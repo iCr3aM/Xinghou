@@ -405,8 +405,11 @@ def main() -> int:
     shader_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt")
     for needle in ["fun LegacyHeroScene", "fun LegacyWeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation"]:
         check(needle in legacy_src, "WeatherScene 回退场景含 " + needle, "")
-    for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "PLANET_AGSL", "SUN_AGSL", "VEIL_AGSL", "starfield", "fbm"]:
+    for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL", "starfield", "fbm"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")
+    check("float horizon = 0.62" in shader_src and "CloudDeckShaderScene" in shader_src
+          and "float horizon = 0.66" in shader_src and "plasma" in shader_src,
+          "场景口径：气态天体 1 bar 云海与太阳光球层第一人称场景", "DECK_AGSL / SUN_AGSL")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
           and settings_src.count('InfoRow("') <= 3,

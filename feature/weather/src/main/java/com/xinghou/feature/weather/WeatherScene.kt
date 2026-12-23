@@ -373,75 +373,88 @@ private fun DrawScope.drawDeepSea(phase: Float, palette: HeroPalette) {
 private fun DrawScope.drawGiantObservation(body: String, phase: Float, palette: HeroPalette) {
     val w = size.width
     val h = size.height
-    drawStars(30, 0.30f, phase, salt = 181 + body.hashCode() % 7)
-    val cx = w * 0.78f + noStreet(phase) * w * 0.015f
-    val cy = h * 0.52f
-    val r = h * 0.46f
-    val planetPath = Path().apply { addOval(androidx.compose.ui.geometry.Rect(cx - r, cy - r, cx + r, cy + r)) }
-    clipPath(planetPath) {
-        drawCircle(Color(0xFF141A2A), radius = r, center = Offset(cx, cy))
-        // 条带：随 phase 轻微平移，形成镜头缓动感
-        repeat(7) { i ->
-            val bandY = cy - r + (i + 0.5f) / 7f * r * 2f + sin((phase * 2.0 * PI).toFloat()) * r * 0.012f
-            val bandColor = when (body) {
-                "jupiter" -> if (i % 2 == 0) palette.accentStart else palette.accentMid
-                "saturn" -> if (i % 2 == 0) palette.accentStart else palette.accentMid
-                "uranus" -> if (i % 2 == 0) palette.accentStart else palette.accentMid
-                else -> if (i % 2 == 0) palette.accentMid else palette.accentEnd
-            }
-            drawOval(
-                color = bandColor,
-                topLeft = Offset(cx - r * 0.95f, bandY - r * 0.11f),
-                size = Size(r * 1.9f, r * 0.20f),
-                alpha = 0.16f + 0.08f * (i % 2),
-            )
-        }
-        // 行星特征：大红斑 / 海王星暗斑 / 天王星细环
-        if (body == "jupiter") {
-            drawOval(
-                color = Color(0xFFD9734F),
-                topLeft = Offset(cx + r * 0.12f, cy + r * 0.22f),
-                size = Size(r * 0.34f, r * 0.18f),
-                alpha = 0.55f,
-            )
-        } else if (body == "neptune") {
-            drawOval(
-                color = Color(0xFF17264A),
-                topLeft = Offset(cx - r * 0.42f, cy + r * 0.10f),
-                size = Size(r * 0.30f, r * 0.13f),
-                alpha = 0.65f,
-            )
-        }
+    val horizon = h * (0.62f + 0.012f * sin((phase * 2f * PI.toFloat()) * 2.0f))
+    val skyLow = when (body) {
+        "saturn" -> Color(0xFFA98752)
+        "uranus" -> Color(0xFF3C7B84)
+        "neptune" -> Color(0xFF295092)
+        "exo_hot_jupiter" -> Color(0xFF7D2A45)
+        "exo_sub_neptune" -> Color(0xFF36617D)
+        else -> Color(0xFF7E4C24)
     }
-    // 边缘大气辉光
+    drawRect(
+        brush = Brush.verticalGradient(listOf(palette.top, skyLow), startY = 0f, endY = horizon),
+        topLeft = Offset.Zero,
+        size = Size(w, horizon),
+    )
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(Color.Transparent, Color.Transparent, palette.accentStart.copy(alpha = 0.35f), Color.Transparent),
-            center = Offset(cx, cy),
-            radius = r * 1.20f,
+            listOf(palette.accentEnd.copy(alpha = 0.55f), Color.Transparent),
+            center = Offset(w * 0.76f, horizon - h * 0.05f),
+            radius = w * 0.5f,
         ),
-        radius = r * 1.20f,
-        center = Offset(cx, cy),
+        radius = w * 0.5f,
+        center = Offset(w * 0.76f, horizon - h * 0.05f),
     )
-    // 土星环
     if (body == "saturn") {
-        repeat(3) { i ->
-            drawOval(
-                color = palette.accentStart,
-                topLeft = Offset(cx - r * (1.55f - i * 0.12f), cy - r * (0.42f - i * 0.05f)),
-                size = Size(r * (3.1f - i * 0.24f), r * (0.84f - i * 0.10f)),
-                alpha = 0.26f - i * 0.05f,
-                style = Stroke(width = (3.2f - i * 0.6f).dp.toPx()),
-            )
-        }
+        drawArc(
+            color = palette.accentStart,
+            startAngle = 196f,
+            sweepAngle = 34f,
+            useCenter = false,
+            topLeft = Offset(w * 0.08f, h * 0.04f),
+            size = Size(w * 0.92f, h * 0.48f),
+            alpha = 0.22f,
+            style = Stroke(width = 5.dp.toPx()),
+        )
     }
     if (body == "uranus") {
-        drawOval(
+        drawArc(
             color = palette.accentStart,
-            topLeft = Offset(cx - r * 1.10f, cy - r * 0.16f),
-            size = Size(r * 2.2f, r * 0.32f),
-            alpha = 0.22f,
-            style = Stroke(width = 2.dp.toPx()),
+            startAngle = 200f,
+            sweepAngle = 26f,
+            useCenter = false,
+            topLeft = Offset(w * 0.14f, h * 0.10f),
+            size = Size(w * 0.80f, h * 0.40f),
+            alpha = 0.14f,
+            style = Stroke(width = 1.5.dp.toPx()),
+        )
+    }
+    // 透视云海
+    repeat(18) { i ->
+        val k = i / 18f
+        val y = horizon + (h - horizon) * (k * k)
+        val drift = mod(phase * w * 0.4f * (0.3f + k) + i * 53f, w * 1.4f) - w * 0.2f
+        val color = if (i % 2 == 0) palette.accentStart else palette.accentMid
+        drawOval(
+            color = color,
+            topLeft = Offset(drift * 0.25f, y - h * 0.01f),
+            size = Size(w * 1.4f, h * (0.022f + 0.035f * (1f - k))),
+            alpha = 0.16f + 0.24f * (1f - k),
+        )
+    }
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(skyLow.copy(alpha = 0f), skyLow.copy(alpha = 0.7f)),
+            startY = horizon - h * 0.07f,
+            endY = horizon + h * 0.04f,
+        ),
+        topLeft = Offset(0f, horizon - h * 0.07f),
+        size = Size(w, h * 0.11f),
+    )
+    if (body == "jupiter") {
+        drawOval(
+            color = Color(0xFFD9734F),
+            topLeft = Offset(w * 0.52f, horizon + h * 0.04f),
+            size = Size(w * 0.30f, h * 0.10f),
+            alpha = 0.45f,
+        )
+    } else if (body == "neptune") {
+        drawOval(
+            color = Color(0xFF17264A),
+            topLeft = Offset(w * 0.56f, horizon + h * 0.05f),
+            size = Size(w * 0.24f, h * 0.08f),
+            alpha = 0.45f,
         )
     }
 }
@@ -451,46 +464,60 @@ private fun noStreet(phase: Float): Float = sin((phase * 2.0 * PI).toFloat())
 private fun DrawScope.drawSunObservation(phase: Float) {
     val w = size.width
     val h = size.height
-    // 日冕外晕
-    drawCircle(
-        brush = Brush.radialGradient(
-            listOf(Color(0xCCF6B85C), Color(0x66F6B85C), Color.Transparent),
-            center = Offset(w * 0.76f, h * 0.30f),
-            radius = w * 0.62f,
+    val horizon = h * (0.66f + 0.018f * sin((phase * 2f * PI.toFloat()) * 3.0f))
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color(0xFF3A1006), Color(0xFF1A0704)),
+            startY = 0f,
+            endY = horizon,
         ),
-        radius = w * 0.62f,
-        center = Offset(w * 0.76f, h * 0.30f),
+        topLeft = Offset.Zero,
+        size = Size(w, horizon),
     )
-    drawCircle(Color(0xBBF6C453), radius = w * 0.24f, center = Offset(w * 0.76f, h * 0.30f))
-    // 米粒组织：缓慢明暗呼吸
-    repeat(26) { i ->
-        val x = rnd(i, 191) * w
-        val y = rnd(i, 193) * h * 0.62f
-        val breath = 0.55f + 0.45f * sin((phase * 2.0 * PI + i * 1.7).toFloat())
-        drawCircle(
-            color = if (i % 2 == 0) Color(0x33FFF1C9) else Color(0x33A6541E),
-            radius = (6f + rnd(i, 197) * 14f).dp.toPx(),
-            center = Offset(x, y),
-            alpha = 0.35f * breath,
-        )
+    // 日冕辉光与日珥弧
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color.Transparent, Color(0x88FF7A2E)),
+            startY = horizon - h * 0.16f,
+            endY = horizon,
+        ),
+        topLeft = Offset(0f, horizon - h * 0.16f),
+        size = Size(w, h * 0.16f),
+    )
+    repeat(2) { i ->
+        val arc = Path().apply {
+            moveTo(w * (0.12f + i * 0.42f), horizon - h * 0.12f)
+            quadraticTo(w * (0.34f + i * 0.42f), horizon - h * (0.46f + 0.06f * sin((phase * 2f * PI + i).toFloat())), w * (0.58f + i * 0.42f), horizon - h * 0.12f)
+        }
+        drawPath(arc, Color(0x66FF7A2E), style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
     }
-    // 日冕射线
-    repeat(12) { i ->
-        val a = (i / 12f) * 2f * PI.toFloat()
-        val r0 = w * 0.28f
-        val r1 = w * (0.34f + 0.05f * sin((phase * 2.0 * PI + i * 2).toFloat()))
-        drawLine(
-            color = Color(0x55F6B957),
-            start = Offset(w * 0.76f + cos(a) * r0, h * 0.30f + sin(a) * r0),
-            end = Offset(w * 0.76f + cos(a) * r1, h * 0.30f + sin(a) * r1),
-            strokeWidth = 2.dp.toPx(),
-            cap = StrokeCap.Round,
+    // 沸腾等离子海面
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color(0xFFC4621E), Color(0xFF7A2A0C), Color(0xFF200805)),
+            startY = horizon,
+            endY = h,
+        ),
+        topLeft = Offset(0f, horizon),
+        size = Size(w, h - horizon),
+    )
+    repeat(30) { i ->
+        val k = rnd(i, 191)
+        val y = horizon + (h - horizon) * (k * k)
+        val scale = 0.4f + k * 0.9f
+        val breath = 0.5f + 0.5f * sin((phase * 2.0 * PI + i * 1.3).toFloat())
+        val x = mod(rnd(i, 193) * w + phase * w * 0.08f * k, w)
+        drawOval(
+            color = if (i % 2 == 0) Color(0x66FFD27A) else Color(0x557A2A0C),
+            topLeft = Offset(x - 18.dp.toPx() * scale, y - 7.dp.toPx() * scale),
+            size = Size(36.dp.toPx() * scale, 14.dp.toPx() * scale),
+            alpha = 0.22f + 0.22f * breath,
         )
     }
     drawOval(
-        color = Color(0xCC140B06),
-        topLeft = Offset(-w * 0.25f, h * 0.74f),
-        size = Size(w * 1.5f, h * 0.42f),
+        color = Color(0xCC3A1206),
+        topLeft = Offset(w * 0.52f, horizon + (h - horizon) * 0.10f),
+        size = Size(w * 0.18f, h * 0.035f),
     )
 }
 
@@ -529,66 +556,9 @@ private fun DrawScope.drawExoRocky(condition: String, phase: Float, palette: Her
 }
 
 private fun DrawScope.drawExoHotJupiter(phase: Float, palette: HeroPalette) {
-    val w = size.width
-    val h = size.height
-    drawStars(26, 0.30f, phase, salt = 241)
-    val cx = w * 0.80f
-    val cy = h * 0.50f
-    val r = h * 0.40f
-    // 炽热昼面弧光
-    drawCircle(Color(0x33E8895E), radius = r * 1.26f, center = Offset(cx, cy))
-    val path = Path().apply { addOval(androidx.compose.ui.geometry.Rect(cx - r, cy - r, cx + r, cy + r)) }
-    clipPath(path) {
-        drawCircle(Color(0xFF2A1220), radius = r, center = Offset(cx, cy))
-        repeat(6) { i ->
-            val bandY = cy - r + (i + 0.5f) / 6f * r * 2f + noStreet(phase) * r * 0.014f
-            drawOval(
-                color = if (i % 2 == 0) palette.accentMid else palette.accentStart,
-                topLeft = Offset(cx - r * 0.95f, bandY - r * 0.10f),
-                size = Size(r * 1.9f, r * 0.17f),
-                alpha = 0.22f + 0.10f * sin((phase * 2.0 * PI + i).toFloat()),
-            )
-        }
-    }
-    drawCircle(
-        brush = Brush.radialGradient(
-            listOf(Color.Transparent, palette.accentMid.copy(alpha = 0.45f), Color.Transparent),
-            center = Offset(cx, cy),
-            radius = r * 1.18f,
-        ),
-        radius = r * 1.18f,
-        center = Offset(cx, cy),
-    )
-    // 恒星反光
-    drawCircle(Color(0x44FFFFFF), radius = w * 0.06f, center = Offset(w * 0.12f, h * 0.22f))
+    drawGiantObservation("exo_hot_jupiter", phase, palette)
 }
 
 private fun DrawScope.drawExoSubNeptune(phase: Float, palette: HeroPalette) {
-    val w = size.width
-    val h = size.height
-    drawStars(28, 0.34f, phase, salt = 271)
-    val cx = w * 0.76f
-    val cy = h * 0.56f
-    val r = h * 0.34f
-    // 厚大气边缘辉光
-    drawCircle(
-        brush = Brush.radialGradient(
-            listOf(Color(0xFF1A3048), Color(0xFF25486A), Color(0x888FC4E8), Color.Transparent),
-            center = Offset(cx, cy),
-            radius = r * 1.24f,
-        ),
-        radius = r * 1.24f,
-        center = Offset(cx, cy),
-    )
-    clipPath(Path().apply { addOval(androidx.compose.ui.geometry.Rect(cx - r, cy - r * 0.96f, cx + r, cy + r * 0.96f)) }) {
-        repeat(4) { i ->
-            val y = cy - r * 0.8f + i * r * 0.45f + noStreet(phase) * r * 0.02f
-            drawOval(
-                color = if (i % 2 == 0) palette.accentMid else palette.accentStart,
-                topLeft = Offset(cx - r, y),
-                size = Size(r * 2f, r * 0.22f),
-                alpha = 0.18f,
-            )
-        }
-    }
+    drawGiantObservation("exo_sub_neptune", phase, palette)
 }

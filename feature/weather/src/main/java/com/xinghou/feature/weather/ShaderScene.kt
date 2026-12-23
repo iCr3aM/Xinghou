@@ -30,7 +30,7 @@ fun HeroScene(
         SceneKind.SUN_PHOTOSPHERE -> SunShaderScene(body, phase, modifier)
         SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
         SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE ->
-            PlanetShaderScene(body, phase, modifier)
+            CloudDeckShaderScene(body, phase, modifier)
         else -> SkyShaderScene(body, palette, phase, modifier)
     }
 }
@@ -155,7 +155,7 @@ private fun SkyShaderScene(
 }
 
 @Composable
-private fun PlanetShaderScene(
+private fun CloudDeckShaderScene(
     body: CelestialBody,
     phase: Float,
     modifier: Modifier,
@@ -164,32 +164,85 @@ private fun PlanetShaderScene(
         LegacyHeroScene(body = body, phase = phase, modifier = modifier)
         return
     }
-    val shader = remember { runCatching { RuntimeShader(PLANET_AGSL) }.getOrNull() }
+    val shader = remember { runCatching { RuntimeShader(DECK_AGSL) }.getOrNull() }
     if (shader == null) {
         LegacyHeroScene(body = body, phase = phase, modifier = modifier)
         return
     }
     val brush = remember(shader) { ShaderBrush(shader) }
-    val style = when (body.scene.kind) {
-        SceneKind.JUPITER_BANDS -> 0f
-        SceneKind.SATURN_RINGS -> 1f
-        SceneKind.URANUS_BANDS -> 2f
-        SceneKind.NEPTUNE_BANDS -> 3f
-        SceneKind.EXO_HOT_JUPITER -> 4f
-        SceneKind.EXO_SUB_NEPTUNE -> 5f
-        else -> 0f
-    }
-    val scene = body.scene
-    val c1 = Color(scene.accentStartColor)
-    val c2 = Color(scene.accentMidColor)
+    val deck = remember(body.scene.kind) { cloudDeckStyle(body.scene.kind) }
     Canvas(modifier = modifier.fillMaxSize()) {
         shader.setFloatUniform("iResolution", size.width, size.height)
         shader.setFloatUniform("iPhase", phase)
-        shader.setFloatUniform("uStyle", style)
-        shader.setFloatUniform("uC1", c1.red, c1.green, c1.blue)
-        shader.setFloatUniform("uC2", c2.red, c2.green, c2.blue)
+        shader.setFloatUniform("uStyle", deck.style)
+        shader.setFloatUniform("uSkyHigh", deck.skyHigh.red, deck.skyHigh.green, deck.skyHigh.blue)
+        shader.setFloatUniform("uSkyLow", deck.skyLow.red, deck.skyLow.green, deck.skyLow.blue)
+        shader.setFloatUniform("uCloudLight", deck.cloudLight.red, deck.cloudLight.green, deck.cloudLight.blue)
+        shader.setFloatUniform("uCloudDark", deck.cloudDark.red, deck.cloudDark.green, deck.cloudDark.blue)
+        shader.setFloatUniform("uGlow", deck.glow.red, deck.glow.green, deck.glow.blue)
         drawRect(brush = brush)
     }
+}
+
+private data class CloudDeckLook(
+    val style: Float,
+    val skyHigh: Color,
+    val skyLow: Color,
+    val cloudLight: Color,
+    val cloudDark: Color,
+    val glow: Color,
+)
+
+/** 1 bar 云层高度第一人称配色：每种气态天体独立云海色系。 */
+private fun cloudDeckStyle(kind: SceneKind): CloudDeckLook = when (kind) {
+    SceneKind.SATURN_RINGS -> CloudDeckLook(
+        style = 1f,
+        skyHigh = Color(0xFF2C2210),
+        skyLow = Color(0xFFA98752),
+        cloudLight = Color(0xFFEFD9A6),
+        cloudDark = Color(0xFF876B3B),
+        glow = Color(0xFFFFE3A8),
+    )
+    SceneKind.URANUS_BANDS -> CloudDeckLook(
+        style = 2f,
+        skyHigh = Color(0xFF082027),
+        skyLow = Color(0xFF3C7B84),
+        cloudLight = Color(0xFFC3E7E8),
+        cloudDark = Color(0xFF4B8D96),
+        glow = Color(0xFFD9F6F2),
+    )
+    SceneKind.NEPTUNE_BANDS -> CloudDeckLook(
+        style = 3f,
+        skyHigh = Color(0xFF07142E),
+        skyLow = Color(0xFF295092),
+        cloudLight = Color(0xFFA6CBF5),
+        cloudDark = Color(0xFF284A93),
+        glow = Color(0xFFD2E5FF),
+    )
+    SceneKind.EXO_HOT_JUPITER -> CloudDeckLook(
+        style = 4f,
+        skyHigh = Color(0xFF1B0A17),
+        skyLow = Color(0xFF7D2A45),
+        cloudLight = Color(0xFFF4B1A2),
+        cloudDark = Color(0xFF5C1D34),
+        glow = Color(0xFFFFB27A),
+    )
+    SceneKind.EXO_SUB_NEPTUNE -> CloudDeckLook(
+        style = 5f,
+        skyHigh = Color(0xFF0A1626),
+        skyLow = Color(0xFF36617D),
+        cloudLight = Color(0xFFCBE3EC),
+        cloudDark = Color(0xFF3C6B84),
+        glow = Color(0xFFDCEFF8),
+    )
+    else -> CloudDeckLook(
+        style = 0f,
+        skyHigh = Color(0xFF2A1A11),
+        skyLow = Color(0xFF7E4C24),
+        cloudLight = Color(0xFFF5DFBB),
+        cloudDark = Color(0xFF9A5C30),
+        glow = Color(0xFFD9A060),
+    )
 }
 
 @Composable
@@ -331,16 +384,19 @@ half4 main(float2 fragCoord) {
             col += float3(0.92, 0.95, 1.0) * flake * twinkle * 0.55 * smoothstep(0.14, 0.32, uv.y);
         }
     } else if (uMode < 2.5) {
-        // 金星：硫酸云带缓慢翻转
-        float flow = t * 1.1;
-        float2 q = p * float2(1.2, 2.0);
-        float w = fbm(q * 0.8 + float2(flow * 0.3, 0.0));
-        float n = fbm(q + float2(flow, 0.0) + float2(w, -w) * 1.6);
-        float n2 = fbm(q * 2.5 + float2(flow * 1.4, 2.0));
-        float swirl = smoothstep(0.28, 0.86, n + n2 * 0.24);
-        float bandMask = smoothstep(0.06, 0.42, uv.y) * (1.0 - smoothstep(0.74, 0.98, uv.y));
-        col = mix(col, uCloudColor, 0.12 + 0.55 * swirl * bandMask);
-        col = mix(col, uBot, smoothstep(0.74, 0.98, uv.y) * 0.75);
+        // 金星：厚重琥珀色硫酸云盖下压暗的玄武岩平原
+        float hline = 0.70 + 0.02 * sin(uv.x * 3.0 + 0.6);
+        float skyT = smoothstep(0.0, hline, uv.y);
+        col = mix(uTop * 0.55, uMid, pow(skyT, 1.4));
+        float flow = t * 0.9;
+        float2 q = p * float2(1.3, 2.4);
+        float w = fbm(q * 0.7 + float2(flow * 0.3, 0.0));
+        float n = fbm(q + float2(flow, 0.0) + float2(w, -w) * 1.2);
+        float bands = 0.5 + 0.5 * sin(uv.y * 22.0 + n * 4.0 + flow);
+        col = mix(col, uCloudColor, bands * 0.24 * (1.0 - smoothstep(hline - 0.14, hline, uv.y)));
+        col += uSunColor * exp(-abs(uv.y - hline) * 8.0) * 0.25;
+        float groundN = fbm(p * float2(5.0, 8.0));
+        col = mix(col, uBot * (0.70 + 0.42 * groundN), smoothstep(hline, hline + 0.085, uv.y));
     } else if (uMode < 3.5) {
         // 月球：星野 + 地平线
         col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.986) * 0.95 * (1.0 - smoothstep(0.45, 0.82, uv.y));
@@ -406,95 +462,85 @@ half4 main(float2 fragCoord) {
 }
 """
 
-private val PLANET_AGSL = """
+private val DECK_AGSL = """
 uniform float2 iResolution;
 uniform float iPhase;
 uniform float uStyle;
-uniform float3 uC1;
-uniform float3 uC2;
+uniform float3 uSkyHigh;
+uniform float3 uSkyLow;
+uniform float3 uCloudLight;
+uniform float3 uCloudDark;
+uniform float3 uGlow;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
     float2 uv = fragCoord / iResolution;
+    float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
-    float3 col = float3(0.018, 0.024, 0.058);
-
-    col += float3(0.85, 0.9, 1.0) * starfield(float2(uv.x * aspect, uv.y) * 150.0, t, 0.988) * 0.9;
-
-    float2 center = float2(0.78 + 0.012 * sin(t * 6.2832), 0.54);
-    float R = 0.46;
-    float2 d = float2((uv.x - center.x) * aspect, uv.y - center.y) / R;
-    float r = length(d);
-
-    if (r < 1.0) {
-        float z = sqrt(max(0.0, 1.0 - r * r));
-        float3 n = float3(d.x, d.y, z);
-        float lat = asin(clamp(n.y, -1.0, 1.0));
-        float lon = atan(n.x, z) + t * 0.35;
-        float bands = 0.0;
-        if (uStyle < 0.5) {
-            float turb = fbm(float2(lon * 1.8, lat * 5.0)) * 0.8 + fbm(float2(lon * 4.0 + 3.0, lat * 12.0)) * 0.3;
-            bands = 0.5 + 0.5 * sin(lat * 11.0 + turb * 3.2);
-        } else if (uStyle < 1.5) {
-            float turb = fbm(float2(lon * 1.4, lat * 6.0)) * 0.6;
-            bands = 0.5 + 0.5 * sin(lat * 16.0 + turb * 2.0);
-        } else if (uStyle < 2.5) {
-            bands = 0.5 + 0.5 * sin(lat * 7.0 + fbm(float2(lon, lat * 3.0)) * 0.8);
-        } else if (uStyle < 3.5) {
-            float turb = fbm(float2(lon * 1.5, lat * 7.0)) * 0.8;
-            bands = 0.5 + 0.5 * sin(lat * 9.0 + turb * 2.5);
-        } else if (uStyle < 4.5) {
-            float turb = fbm(float2(lon * 2.2, lat * 6.0 + t * 0.7));
-            bands = 0.5 + 0.5 * sin(lat * 9.0 + turb * 3.5);
-        } else {
-            bands = 0.35 + 0.25 * fbm(float2(lon * 1.3, lat * 5.0));
-        }
-        float3 base = mix(uC2 * 0.55, uC1, bands);
-        float3 L = normalize(float3(-0.45, -0.35, 0.82));
-        float diff = clamp(dot(n, L), 0.0, 1.0);
-        float3 lit = base * (0.26 + 0.86 * diff);
-        if (uStyle > 3.5) {
-            float glow = pow(1.0 - z, 2.2);
-            lit += mix(uC1, uC2, 0.5) * glow * (uStyle > 4.5 ? 0.55 : 0.65);
-        } else {
-            lit += uC1 * pow(1.0 - z, 3.2) * 0.32;
-        }
-        if (uStyle < 0.5) {
-            float2 sp = float2(d.x - 0.28, d.y - 0.22);
-            float spot = smoothstep(0.17, 0.05, length(float2(sp.x, sp.y * 1.7)));
-            lit = mix(lit, float3(0.78, 0.34, 0.22), spot * 0.72);
-        }
-        if (uStyle > 2.5 && uStyle < 3.5) {
-            float2 sp = float2(d.x + 0.25, d.y - 0.12);
-            float spot = smoothstep(0.16, 0.04, length(float2(sp.x, sp.y * 1.8)));
-            lit *= mix(1.0, 0.4, spot);
-        }
-        col = lit;
-    } else if (uStyle < 1.5 || uStyle > 3.5) {
-        float halo = exp(-(r - 1.0) * 22.0) * (uStyle > 4.5 ? 0.55 : 0.30);
-        col += uC1 * halo;
-    }
-
+    float horizon = 0.62 + 0.012 * sin(uv.x * 2.2 + t * 6.2832);
+    // 1 bar 云层高度的天空：高处深色，接近云海转为明亮霾色
+    float skyT = smoothstep(0.0, horizon, uv.y);
+    float3 col = mix(uSkyHigh, uSkyLow, pow(skyT, 2.2));
+    float2 sunPos = float2(uStyle > 3.5 ? 0.68 : 0.76, horizon - 0.06);
+    float2 sd = float2((uv.x - sunPos.x) * aspect, uv.y - sunPos.y);
+    float sdist = length(sd);
+    col += uGlow * exp(-sdist * (uStyle > 3.5 ? 4.2 : 3.2)) * (uStyle > 3.5 ? 0.50 : 0.34);
+    col = mix(col, uGlow, smoothstep(0.065, 0.018, sdist) * (uStyle > 3.5 ? 0.45 : 0.30));
+    // 土星：天空中淡淡的光环弧
     if (uStyle > 0.5 && uStyle < 1.5) {
-        float2 rd = float2((uv.x - center.x) * aspect, uv.y - center.y) / R;
-        float tilt = -0.42;
-        float2 rr = float2(rd.x * cos(tilt) - rd.y * sin(tilt), (rd.x * sin(tilt) + rd.y * cos(tilt)) * 3.2);
-        float rl = length(rr);
-        if (rl > 1.15 && rl < 1.95) {
-            float ringBand = 0.5 + 0.5 * sin((rl - 1.15) * 28.0);
-            float alpha = smoothstep(1.15, 1.25, rl) * (1.0 - smoothstep(1.80, 1.95, rl)) * (0.22 + 0.34 * ringBand);
-            if (r >= 1.0 || rd.y > 0.15) {
-                col = mix(col, uC2, alpha);
-            }
+        float ringDist = abs((uv.y - 0.25) - 0.20 * (uv.x - 0.5) - 0.05);
+        float ring = smoothstep(0.052, 0.0, ringDist) * (0.40 + 0.28 * sin(uv.x * 9.0));
+        col += uCloudLight * ring * 0.40 * smoothstep(0.0, 0.22, uv.x) * (1.0 - smoothstep(0.78, 1.0, uv.x));
+    }
+    // 天王星：极细暗环
+    if (uStyle > 1.5 && uStyle < 2.5) {
+        float ringDist = abs((uv.y - 0.23) - 0.16 * (uv.x - 0.5));
+        col += uCloudLight * smoothstep(0.022, 0.0, ringDist) * 0.14;
+    }
+    // 云海：地平线以下按透视铺开的多层云顶
+    if (uv.y > horizon - 0.02) {
+        float below = max(uv.y - horizon + 0.02, 0.0015);
+        float inv = 1.0 / (below + 0.035);
+        float2 q1 = float2((uv.x - 0.5) * inv * 0.55 + t * 0.18, inv * 0.28);
+        float n1 = fbm(q1 * 0.9);
+        float bands = 0.5 + 0.5 * sin(uv.y * 70.0 + n1 * 9.0 + t * 0.8);
+        float3 cloud = mix(uCloudDark, uCloudLight, clamp(bands * 0.55 + n1 * 0.45, 0.0, 1.0));
+        float2 q2 = float2((uv.x - 0.5) * inv * 0.95 - t * 0.30, inv * 0.42 + 3.0);
+        float n2 = fbm(q2 * 1.4);
+        cloud = mix(cloud, uCloudLight, smoothstep(0.50, 0.82, n2) * 0.40);
+        cloud *= 0.72 + 0.28 * smoothstep(0.0, 0.25, below);
+        cloud = mix(cloud, uSkyLow, smoothstep(0.12, 0.0, below) * 0.65);
+        col = mix(col, cloud, smoothstep(horizon - 0.02, horizon + 0.015, uv.y));
+        // 木星：大红斑嵌在云海中
+        if (uStyle < 0.5) {
+            float2 vp = float2((uv.x - 0.62) * aspect, (uv.y - (horizon + 0.13)) * 2.4);
+            float vd = length(vp);
+            float swirl = fbm(float2(atan(vp.y, vp.x) * 2.0 + t * 0.6, vd * 5.0));
+            float vortex = smoothstep(0.16, 0.04, vd) * (0.65 + 0.35 * swirl);
+            col = mix(col, float3(0.78, 0.36, 0.24), vortex * 0.55);
+        } else if (uStyle > 2.5 && uStyle < 3.5) {
+            float2 vp = float2((uv.x - 0.66) * aspect, (uv.y - (horizon + 0.12)) * 2.2);
+            col *= mix(1.0, 0.55, smoothstep(0.14, 0.04, length(vp)));
+        }
+        // 冰巨星与亚海王星：快速卷云带
+        if (uStyle > 1.5) {
+            float streak = fbm(float2((uv.x * 2.2 - t * 0.9) * 2.0, (uv.y - horizon) * 16.0));
+            float cirrus = smoothstep(0.62, 0.86, streak)
+                * smoothstep(horizon + 0.25, horizon + 0.02, uv.y)
+                * smoothstep(0.0, 0.04, uv.y - horizon);
+            col += uCloudLight * cirrus * (uStyle > 3.5 ? 0.22 : 0.16);
+        }
+        // 木星与热木星：深云层闪电闪烁
+        if (uStyle < 0.5 || (uStyle > 3.5 && uStyle < 4.5)) {
+            float flash = pow(max(0.0, sin(uv.x * 17.0 + t * 6.2832 * 3.0)), 18.0)
+                * smoothstep(0.42, 0.85, fbm(float2(uv.x * 9.0 + t * 2.0, uv.y * 7.0)));
+            float flick = smoothstep(0.86, 1.0, sin(t * 6.2832 * 7.0 + uv.x * 12.0));
+            col += float3(0.85, 0.90, 1.0) * flash * flick * 0.55 * smoothstep(horizon, horizon + 0.30, uv.y);
         }
     }
-    if (uStyle > 1.5 && uStyle < 2.5) {
-        float2 rd = float2((uv.x - center.x) * aspect, uv.y - center.y) / R;
-        float ring = smoothstep(0.035, 0.0, abs(length(float2(rd.x, rd.y * 7.0)) - 1.55));
-        col = mix(col, uC2, ring * 0.35);
-    }
-    col *= mix(0.60, 1.0, smoothstep(0.0, 0.62, uv.x));
-    col *= mix(0.78, 1.0, smoothstep(0.0, 0.10, uv.y));
+    col = mix(col, uSkyLow * 0.45, smoothstep(0.88, 1.0, uv.y) * 0.5);
+    col *= mix(0.62, 1.0, smoothstep(0.0, 0.62, uv.x));
+    col *= mix(0.78, 1.0, smoothstep(0.0, 0.14, uv.y));
     return half4(col, 1.0);
 }
 """
@@ -506,32 +552,39 @@ $NOISE_COMMON
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
     float2 uv = fragCoord / iResolution;
+    float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
-    float3 col = float3(0.075, 0.032, 0.012);
-    float2 sun = float2(0.76, 0.34);
-    float2 d = float2((uv.x - sun.x) * aspect, uv.y - sun.y);
-    float dist = length(d);
-    col += float3(1.0, 0.60, 0.20) * exp(-dist * 3.6) * 0.55;
-    col += float3(1.0, 0.78, 0.45) * exp(-dist * 9.0) * 0.45;
-    float R = 0.24;
-    if (dist < R) {
-        float r = dist / R;
-        float2 q = d / R * 3.2;
-        float flow = t * 0.9;
-        float g1 = fbm(q + float2(flow, 0.0));
-        float g2 = fbm(q * 2.3 + float2(-flow * 1.2, 1.5));
-        float gran = g1 * 0.65 + g2 * 0.35;
-        float3 base = mix(float3(0.72, 0.26, 0.05), float3(1.0, 0.86, 0.52), smoothstep(0.34, 0.72, gran));
-        float limb = pow(1.0 - r, 0.55);
-        col = base * (0.52 + 0.78 * limb);
-    } else {
-        float ang = atan(d.y, d.x);
-        float rays = pow(max(0.0, sin(ang * 14.0 + t * 6.2832 + sin(ang * 5.0))), 6.0);
-        col += float3(1.0, 0.60, 0.25) * rays * exp(-(dist - R) * 6.0) * 0.35;
+    float horizon = 0.66 + 0.018 * sin(uv.x * 3.0 + t * 3.1416);
+    // 光球层观测平台的天空：深红日冕辉光
+    float skyT = smoothstep(horizon, 0.0, uv.y);
+    float3 col = mix(float3(0.30, 0.08, 0.02), float3(0.030, 0.008, 0.006), skyT);
+    col += float3(1.0, 0.45, 0.12) * exp(-abs(uv.y - horizon) * 10.0) * 0.55;
+    // 日珥弧与日冕流带
+    float arc = exp(-pow((uv.y - (0.36 + 0.12 * sin(uv.x * 4.2 + t * 2.0))) * 16.0, 2.0));
+    col += float3(1.0, 0.36, 0.10) * arc * 0.20 * smoothstep(0.15, 0.9, sin(uv.x * 7.0 + t * 6.2832) * 0.5 + 0.5);
+    float streamer = pow(max(0.0, sin((uv.x * 5.0 - uv.y * 1.5) * 3.1416 + sin(uv.x * 9.0))), 6.0);
+    col += float3(1.0, 0.42, 0.14) * streamer * 0.12 * smoothstep(0.0, 0.55, horizon - uv.y);
+    // 光球米粒组织：沸腾等离子海面
+    if (uv.y > horizon - 0.02) {
+        float below = max(uv.y - horizon + 0.02, 0.0012);
+        float inv = 1.0 / (below + 0.03);
+        float2 q = float2((uv.x - 0.5) * inv * 0.9 + t * 0.35, inv * 0.45);
+        float g1 = fbm(q * 1.1);
+        float g2 = fbm(q * 2.7 + 2.3);
+        float cells = smoothstep(0.34, 0.72, g1 * 0.65 + g2 * 0.35);
+        float3 plasma = mix(float3(0.48, 0.10, 0.02), float3(1.0, 0.76, 0.34), cells);
+        plasma = mix(plasma, float3(1.0, 0.95, 0.78), pow(cells, 3.0) * 0.55);
+        float2 sp = float2((uv.x - 0.62) * aspect, (uv.y - (horizon + 0.14)) * 2.0);
+        plasma *= mix(1.0, 0.22, smoothstep(0.11, 0.03, length(sp)));
+        plasma = mix(plasma, float3(1.0, 0.55, 0.22), smoothstep(0.10, 0.0, below) * 0.55);
+        col = mix(col, plasma, smoothstep(horizon - 0.015, horizon + 0.02, uv.y));
+        float rain = pow(max(0.0, sin(uv.x * 40.0 + t * 6.2832 * 2.0)), 8.0)
+            * smoothstep(horizon + 0.32, horizon + 0.02, uv.y)
+            * smoothstep(0.0, 0.04, uv.y - horizon);
+        col += float3(1.0, 0.72, 0.32) * rain * 0.18;
     }
-    col = mix(col, float3(0.05, 0.03, 0.02), smoothstep(0.80, 0.98, uv.y));
-    col *= mix(0.68, 1.0, smoothstep(0.0, 0.62, uv.x));
-    col *= mix(0.80, 1.0, smoothstep(0.0, 0.10, uv.y));
+    col *= mix(0.66, 1.0, smoothstep(0.0, 0.60, uv.x));
+    col *= mix(0.80, 1.0, smoothstep(0.0, 0.12, uv.y));
     return half4(col, 1.0);
 }
 """

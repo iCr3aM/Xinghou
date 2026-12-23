@@ -120,6 +120,9 @@ def audit_logic_guards() -> None:
     check("fun LegacyHeroScene" in ws and "fun LegacyWeatherVeil" in ws and "dustLevel" in ws
           and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
           "动效守卫：AGSL 写实场景 + 旧版回退 + 尘幕遮温度", "ShaderScene + WeatherScene")
+    check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
+          and "plasma" in sh and "float horizon = 0.66" in sh,
+          "场景守卫：气态天体 1 bar 云海 + 太阳光球层第一人称，旧太空球视角已移除", "")
     check("drawMarsWeather" in ws and "drawEarthWeather" in ws and "drawVenusClouds" in ws
           and "drawGiantObservation" in ws and "drawSunObservation" in ws
           and "drawExoRocky" in ws and "drawExoHotJupiter" in ws and "drawExoSubNeptune" in ws,
