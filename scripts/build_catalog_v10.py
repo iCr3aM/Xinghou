@@ -163,11 +163,18 @@ def load_json(name: str) -> dict:
     return json.loads((PROCESSED / name).read_text(encoding="utf-8"))
 
 
+WEEKDAY_NAMES = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+
 def date_label(index: int) -> str:
     if index == 0:
         return "今天"
     if index == 1:
         return "明天"
+    return WEEKDAY_NAMES[(REF_EPOCH + timedelta(days=index)).weekday()]
+
+
+def date_text(index: int) -> str:
     return (REF_EPOCH + timedelta(days=index)).strftime("%m/%d")
 
 
@@ -189,6 +196,7 @@ def make_forecast15(
         shift = ((index * 3) % (spread * 2 + 1)) - spread
         result.append({
             "label": date_label(index),
+            "dateText": date_text(index),
             "condition": condition,
             "glyph": glyph,
             "lowC": low_c + shift,

@@ -2,12 +2,17 @@ package com.xinghou.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,9 +35,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.theme.XinghouTokens
@@ -42,16 +54,16 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.TemperatureUnit
 
-private val SheetColumnWidth = 62.dp
-private val SheetColumnHeight = 251.dp
-private val CurveBandTop = 90.dp
-private val CurveBandHeight = 62.dp
-private val CellInnerWidth = 56.dp
+private val CardHeight = 416.dp
+private val CurveBandTop = 99.dp
+private val CurveBandHeight = 214.dp
 
 /**
- * 15 日天气预报 Sheet：固定槽位列布局（label 18 / 天气 16 / 日图标 22 / 高温 24 /
- * 曲线带 62 / 低温 22 / 夜图标 20 / 夜天气 16 / 风 28 / 点缀条 3），
- * 曲线带与高低温数值严格对齐；今日列高亮（索引 0）铺满整列。
+ * 15 日天气预报 Sheet：近全屏页面式，标题居中，内部 28dp 大圆角卡片；
+ * 列宽 = 卡片内容宽 / 5（横向滚动 15 天），固定槽位：
+ * 顶部 14 / 星期 22 / 日期副行 15 / 间距 6 / 日图标 26 / 天气 16 /
+ * 曲线区 214 / 夜间天气 16 / 夜图标 24 / 风向风速 22 / 底部留白。
+ * 曲线区由 Canvas + TextMeasurer 绘制平滑双折线、圆点与贴点高低温，今日列整列高亮。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,77 +73,113 @@ fun FifteenDaySheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scene = body.scene
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
-    val sheetBackground = Brush.verticalGradient(
-        listOf(palette.contentBottom, palette.contentTop),
-    )
-    val accentStart = Color(scene.accentStartColor)
-    val accentMid = Color(scene.accentMidColor)
-    val accentEnd = Color(scene.accentEndColor)
-    val todayTint = palette.mid.copy(alpha = 0.78f)
+    val todayTint = palette.mid.copy(alpha = 0.82f)
     val days = body.forecast15.ifEmpty { body.forecast }
+    val sheetHeight = (LocalConfiguration.current.screenHeightDp.dp * 0.94f).coerceAtLeast(480.dp)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.Transparent,
         scrimColor = Color(0x99080C1A),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        dragHandle = null,
         modifier = modifier,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(sheetBackground)
+                .height(sheetHeight)
+                .background(
+                    Brush.verticalGradient(listOf(palette.contentBottom, palette.contentTop)),
+                )
                 .padding(bottom = 20.dp),
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .height(56.dp)
+                    .padding(horizontal = 16.dp),
             ) {
                 Text(
                     text = "15 日天气预报",
                     color = XinghouTokens.TextPrimary,
-                    fontSize = 18.sp,
+                    fontSize = 19.sp,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.align(Alignment.Center),
                 )
-                CloseIcon(onClick = onDismiss)
+                CloseIcon(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                )
             }
-            Box(
+            Spacer(Modifier.height(8.dp))
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp),
             ) {
-                Box(modifier = Modifier.width(SheetColumnWidth * days.size)) {
-                    TemperatureCurve(
-                        days = days,
-                        highColor = accentEnd,
-                        lowColor = accentStart,
+                val columnWidth = maxWidth / 5
+                val cardShape = RoundedCornerShape(28.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(CardHeight)
+                        .clip(cardShape)
+                        .background(palette.mid.copy(alpha = 0.40f))
+                        .border(1.dp, Color.White.copy(alpha = 0.10f), cardShape),
+                ) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(SheetColumnHeight)
-                            .padding(
-                                top = CurveBandTop,
-                                bottom = SheetColumnHeight - CurveBandTop - CurveBandHeight,
-                            ),
-                    )
-                    Row {
-                        days.forEachIndexed { index, day ->
-                            ForecastColumn(
-                                day = day,
+                            .fillMaxSize()
+                            .horizontalScroll(rememberScrollState()),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(columnWidth * days.size)
+                                .height(CardHeight),
+                        ) {
+                            Row(modifier = Modifier.fillMaxSize()) {
+                                days.forEachIndexed { index, _ ->
+                                    Box(
+                                        modifier = Modifier
+                                            .width(columnWidth)
+                                            .height(CardHeight),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (index == 0) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                                                    .clip(RoundedCornerShape(22.dp))
+                                                    .background(todayTint),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            Row(modifier = Modifier.fillMaxSize()) {
+                                days.forEachIndexed { index, day ->
+                                    ForecastColumn(
+                                        day = day,
+                                        unit = unit,
+                                        isToday = index == 0,
+                                        textSecondary = palette.textSecondary,
+                                        columnWidth = columnWidth,
+                                    )
+                                }
+                            }
+                            TemperatureCurve(
+                                days = days,
                                 unit = unit,
-                                isToday = index == 0,
-                                todayTint = todayTint,
-                                accentStart = accentStart,
-                                accentMid = accentMid,
-                                accentEnd = accentEnd,
-                                modifier = Modifier.width(SheetColumnWidth),
+                                columnWidth = columnWidth,
+                                highColor = palette.accentEnd,
+                                lowColor = palette.accentStart,
+                                highTextColor = XinghouTokens.TextPrimary,
+                                lowTextColor = palette.textSecondary,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
                     }
@@ -146,151 +194,264 @@ private fun ForecastColumn(
     day: ForecastDay,
     unit: TemperatureUnit,
     isToday: Boolean,
-    todayTint: Color,
-    accentStart: Color,
-    accentMid: Color,
-    accentEnd: Color,
-    modifier: Modifier = Modifier,
+    textSecondary: Color,
+    columnWidth: Dp,
 ) {
-    val highText = TemperatureFormatter.format(day.highC, unit)
-    val lowText = TemperatureFormatter.format(day.lowC, unit)
+    val innerWidth = (columnWidth - 10.dp).coerceAtLeast(32.dp)
     Column(
-        modifier = modifier
-            .height(SheetColumnHeight)
-            .padding(horizontal = 2.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (isToday) todayTint else Color.Transparent)
-            .padding(horizontal = 2.dp),
+        modifier = Modifier
+            .width(columnWidth)
+            .height(CardHeight),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(10.dp))
-        Box(Modifier.height(18.dp), contentAlignment = Alignment.Center) {
-            val size = autoFitSp(day.label, CellInnerWidth, 12f, 9f)
+        Spacer(Modifier.height(14.dp))
+        Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(day.label, innerWidth, 15f, 10f)
             Text(
                 text = day.label,
-                color = if (isToday) XinghouTokens.TextPrimary else XinghouTokens.TextSecondary,
+                color = if (isToday) XinghouTokens.TextPrimary else textSecondary,
                 fontSize = size.sp,
                 fontWeight = if (isToday) FontWeight.Medium else FontWeight.Normal,
                 maxLines = 1,
             )
         }
-        Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
-            val size = autoFitSp(day.condition, CellInnerWidth, 10f, 8f)
+        Box(Modifier.height(15.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(day.dateText, innerWidth, 11f, 8f)
             Text(
-                text = day.condition,
-                color = XinghouTokens.TextSecondary,
+                text = day.dateText,
+                color = textSecondary,
                 fontSize = size.sp,
                 maxLines = 1,
             )
         }
-        WeatherGlyph(kind = day.glyph, modifier = Modifier.size(22.dp))
-        Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) {
-            val size = autoFitSp(highText, CellInnerWidth, 16f, 10f)
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.height(26.dp), contentAlignment = Alignment.Center) {
+            WeatherGlyph(kind = day.glyph, modifier = Modifier.size(26.dp))
+        }
+        Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(day.condition, innerWidth, 11f, 8f)
             Text(
-                text = highText,
-                color = XinghouTokens.TextPrimary,
+                text = day.condition,
+                color = textSecondary,
                 fontSize = size.sp,
-                fontWeight = FontWeight.Medium,
                 maxLines = 1,
             )
         }
         Spacer(Modifier.height(CurveBandHeight))
-        Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
-            val size = autoFitSp(lowText, CellInnerWidth, 15f, 10f)
-            Text(
-                text = lowText,
-                color = XinghouTokens.TextSecondary,
-                fontSize = size.sp,
-                maxLines = 1,
-            )
-        }
-        WeatherGlyph(kind = day.nightGlyph, modifier = Modifier.size(20.dp))
         Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
-            val size = autoFitSp(day.nightCondition, CellInnerWidth, 10f, 8f)
+            val size = autoFitSp(day.nightCondition, innerWidth, 11f, 8f)
             Text(
                 text = day.nightCondition,
-                color = XinghouTokens.TextSecondary,
+                color = textSecondary,
                 fontSize = size.sp,
                 maxLines = 1,
             )
         }
-        val windParts = day.windText.orEmpty().trim().split(" ").filter { it.isNotBlank() }
-        val windLine1 = windParts.firstOrNull().orEmpty()
-        val windLine2 = if (windParts.size > 1) windParts.drop(1).joinToString(" ") else ""
-        Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val s1 = autoFitSp(windLine1, CellInnerWidth, 9f, 7f)
-                Text(windLine1, color = XinghouTokens.TextSecondary, fontSize = s1.sp, lineHeight = 11.sp, maxLines = 1)
-                if (windLine2.isNotEmpty()) {
-                    val s2 = autoFitSp(windLine2, CellInnerWidth, 9f, 7f)
-                    Text(windLine2, color = XinghouTokens.TextSecondary, fontSize = s2.sp, lineHeight = 11.sp, maxLines = 1)
+        Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) {
+            WeatherGlyph(kind = day.nightGlyph, modifier = Modifier.size(24.dp))
+        }
+        Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+            WindInfo(
+                windText = day.windText,
+                maxWidth = innerWidth,
+                textSecondary = textSecondary,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun WindInfo(
+    windText: String?,
+    maxWidth: Dp,
+    textSecondary: Color,
+) {
+    val raw = windText?.trim().orEmpty()
+    val speedMatch = Regex("\\d+(?:\\.\\d+)?\\s*m/s").find(raw)
+    if (speedMatch == null) {
+        val size = autoFitSp(raw, maxWidth, 10f, 7f)
+        Text(
+            text = raw,
+            color = textSecondary,
+            fontSize = size.sp,
+            maxLines = 1,
+        )
+        return
+    }
+    val prefix = raw.substring(0, speedMatch.range.first).trim()
+    val speedText = raw.substring(speedMatch.range.first).trim().replace(Regex("\\s+"), " ")
+    val angle = windAngle(prefix)
+    val speedSize = autoFitSp(speedText, (maxWidth - 11.dp).coerceAtLeast(18.dp), 10f, 7f)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Canvas(modifier = Modifier.size(width = 8.dp, height = 9.dp)) {
+            rotate(degrees = angle) {
+                val path = Path().apply {
+                    moveTo(size.width * 0.5f, size.height * 0.04f)
+                    lineTo(size.width * 0.96f, size.height * 0.92f)
+                    lineTo(size.width * 0.04f, size.height * 0.92f)
+                    close()
                 }
+                drawPath(path, textSecondary)
             }
         }
-        Box(
-            modifier = Modifier
-                .width(24.dp)
-                .height(3.dp)
-                .clip(RoundedCornerShape(50))
-                .background(Brush.horizontalGradient(listOf(accentStart, accentMid, accentEnd))),
+        Text(
+            text = speedText,
+            color = textSecondary,
+            fontSize = speedSize.sp,
+            maxLines = 1,
         )
-        Spacer(Modifier.height(10.dp))
     }
+}
+
+/** 风向短语换算为来风去向箭头角度（0 度朝上，顺时针）。 */
+private fun windAngle(prefix: String): Float = when {
+    prefix.contains("东北") -> 225f
+    prefix.contains("东南") -> 315f
+    prefix.contains("西南") -> 45f
+    prefix.contains("西北") -> 135f
+    prefix.contains("东") -> 270f
+    prefix.contains("南") -> 0f
+    prefix.contains("西") -> 90f
+    prefix.contains("北") -> 180f
+    else -> 180f
 }
 
 @Composable
 private fun TemperatureCurve(
     days: List<ForecastDay>,
+    unit: TemperatureUnit,
+    columnWidth: Dp,
     highColor: Color,
     lowColor: Color,
+    highTextColor: Color,
+    lowTextColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    val textMeasurer = rememberTextMeasurer()
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     Canvas(modifier = modifier) {
-        if (days.size < 2) return@Canvas
-        val column = size.width / days.size
+        if (days.isEmpty()) return@Canvas
+        val colPx = columnWidth.toPx()
+        val bandTop = CurveBandTop.toPx()
+        val bandHeight = CurveBandHeight.toPx()
+        val reserveTop = 30.dp.toPx()
+        val reserveBottom = 28.dp.toPx()
+        val usableTop = bandTop + reserveTop
+        val usableBottom = bandTop + bandHeight - reserveBottom
         val highs = days.map { it.highC.toFloat() }
         val lows = days.map { it.lowC.toFloat() }
-        val top = highs.maxOrNull() ?: 0f
-        val bottom = lows.minOrNull() ?: 0f
-        val span = (top - bottom).coerceAtLeast(1f)
-        fun yOf(value: Float): Float =
-            size.height - ((value - bottom) / span) * size.height * 0.84f - size.height * 0.08f
+        val maxV = highs.maxOrNull() ?: 0f
+        val minV = lows.minOrNull() ?: 0f
+        val midV = (maxV + minV) / 2f
+        val halfSpan = ((maxV - minV) / 2f).coerceAtLeast(0.5f)
+        val midY = (usableTop + usableBottom) / 2f
+        val halfHeight = (usableBottom - usableTop) / 2f
+        fun yOf(value: Float): Float = midY - ((value - midV) / halfSpan) * halfHeight * 0.94f
+        fun xOf(index: Int): Float = (index + 0.5f) * colPx
 
-        fun drawCurve(values: List<Float>, color: Color) {
+        fun smoothPath(values: List<Float>): Path {
             val path = Path()
-            values.forEachIndexed { index, value ->
-                val x = column * (index + 0.5f)
-                val y = yOf(value)
-                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            val xs = values.indices.map { xOf(it) }
+            val ys = values.map { yOf(it) }
+            path.moveTo(xs.first(), ys.first())
+            for (i in 0 until values.lastIndex) {
+                val p0x = xs[(i - 1).coerceAtLeast(0)]
+                val p0y = ys[(i - 1).coerceAtLeast(0)]
+                val p3x = xs[(i + 2).coerceAtMost(values.lastIndex)]
+                val p3y = ys[(i + 2).coerceAtMost(values.lastIndex)]
+                val c1x = xs[i] + (xs[i + 1] - p0x) / 6f
+                val c1y = ys[i] + (ys[i + 1] - p0y) / 6f
+                val c2x = xs[i + 1] - (p3x - xs[i]) / 6f
+                val c2y = ys[i + 1] - (p3y - ys[i]) / 6f
+                path.cubicTo(c1x, c1y, c2x, c2y, xs[i + 1], ys[i + 1])
             }
-            drawPath(path, color, style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round))
+            return path
+        }
+
+        fun drawSeries(values: List<Float>, color: Color) {
+            drawPath(
+                path = smoothPath(values),
+                color = color,
+                style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round),
+            )
             values.forEachIndexed { index, value ->
                 drawCircle(
                     color = color,
-                    radius = 2.6.dp.toPx(),
-                    center = Offset(column * (index + 0.5f), yOf(value)),
+                    radius = 2.4.dp.toPx(),
+                    center = Offset(xOf(index), yOf(value)),
                 )
             }
         }
-        drawCurve(highs, highColor)
-        drawCurve(lows, lowColor)
+        drawSeries(highs, highColor)
+        drawSeries(lows, lowColor)
+
+        fun drawLabels(values: List<Int>, color: Color, above: Boolean) {
+            values.forEachIndexed { index, value ->
+                val text = TemperatureFormatter.format(value, unit)
+                val em = textWidthEm(text).coerceAtLeast(0.5f)
+                val fitSp = (colPx * 0.86f) / (em * fontScale * density)
+                val fontSize = fitSp.coerceIn(8f, if (above) 14f else 13f)
+                val measured = textMeasurer.measure(
+                    text = text,
+                    style = TextStyle(
+                        color = color,
+                        fontSize = fontSize.sp,
+                        fontWeight = if (above) FontWeight.Medium else FontWeight.Normal,
+                        lineHeight = (fontSize * 1.1f).sp,
+                    ),
+                    maxLines = 1,
+                )
+                val center = xOf(index)
+                val cy = yOf(value.toFloat())
+                val x = center - measured.size.width / 2f
+                val y = if (above) {
+                    cy - measured.size.height - 6.dp.toPx()
+                } else {
+                    cy + 6.dp.toPx()
+                }
+                drawText(measured, topLeft = Offset(x, y))
+            }
+        }
+        drawLabels(days.map { it.highC }, highTextColor, above = true)
+        drawLabels(days.map { it.lowC }, lowTextColor, above = false)
     }
 }
 
 @Composable
-private fun CloseIcon(onClick: () -> Unit) {
+private fun CloseIcon(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
     Box(
-        modifier = Modifier
-            .size(36.dp)
+        modifier = modifier
+            .size(40.dp)
+            .pressScale(interaction, pressedScale = 0.88f)
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.12f))
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = "关闭" },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(14.dp)) {
-            drawLine(Color.White, Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round)
-            drawLine(Color.White, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round)
+        Canvas(modifier = Modifier.size(15.dp)) {
+            drawLine(
+                Color.White,
+                Offset(0f, 0f),
+                Offset(size.width, size.height),
+                strokeWidth = 1.8.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            drawLine(
+                Color.White,
+                Offset(size.width, 0f),
+                Offset(0f, size.height),
+                strokeWidth = 1.8.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
         }
     }
 }

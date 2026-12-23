@@ -311,7 +311,8 @@ def main() -> int:
         bodies = catalog["bodies"]
         valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO", "EXOPLANET", "EQUILIBRIUM"}
         physics_problems: list[str] = []
-        label_re = re.compile(r"^(今天|明天|\d{2}/\d{2})$")
+        label_re = re.compile(r"^(今天|明天|周[一二三四五六日])$")
+        date_re = re.compile(r"^\d{2}/\d{2}$")
         for b in bodies:
             spec = b.get("climateSpec")
             if not spec or spec.get("model") not in valid_models:
@@ -320,9 +321,10 @@ def main() -> int:
             if b["lowC"] > b["temperatureC"] or b["temperatureC"] > b["highC"]:
                 physics_problems.append(f"{b['bodyId']} temperature out of high/low")
             if len(b.get("forecast15", [])) != 15 or any(
-                not label_re.match(day.get("label", "")) for day in b["forecast15"]
+                not label_re.match(day.get("label", "")) or not date_re.match(day.get("dateText", ""))
+                for day in b["forecast15"]
             ):
-                physics_problems.append(f"{b['bodyId']} forecast15 labels date-invalid")
+                physics_problems.append(f"{b['bodyId']} forecast15 labels/dateText invalid")
             if [h.get("timeLabel") for h in b.get("hourly", [])][:1] != ["现在"]:
                 physics_problems.append(f"{b['bodyId']} hourly first label")
             parent = b["parentBodyId"]

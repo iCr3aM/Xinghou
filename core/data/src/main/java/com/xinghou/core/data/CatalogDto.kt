@@ -78,6 +78,7 @@ internal data class SceneDto(
 @Serializable
 internal data class ForecastDayDto(
     val label: String,
+    val dateText: String? = null,
     val condition: String,
     val glyph: String,
     val lowC: Int,

@@ -54,7 +54,9 @@ class ClimateEngineTest {
         assertEquals(6, s.hourly.size)
         assertEquals("今天", s.forecast15[0].label)
         assertEquals("明天", s.forecast15[1].label)
-        assertTrue(s.forecast15[2].label.matches(Regex("\\d{2}/\\d{2}")))
+        assertTrue(s.forecast15[2].label.matches(Regex("周[一二三四五六日]")))
+        assertEquals("12/23", s.forecast15[0].dateText)
+        assertTrue(s.forecast15.all { it.dateText.matches(Regex("\\d{2}/\\d{2}")) })
     }
 
     @Test

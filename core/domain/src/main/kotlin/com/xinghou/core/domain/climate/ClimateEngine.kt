@@ -95,6 +95,7 @@ data class WeatherSnapshot(
 object ClimateEngine {
 
     private val dateFormatter = DateTimeFormatter.ofPattern("MM/dd").withZone(ZoneOffset.UTC)
+    private val weekdayNames = arrayOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
     fun compute(spec: ClimateSpec, epochMillis: Long): WeatherSnapshot {
         val astro = astronomyFor(spec, epochMillis)
@@ -172,6 +173,7 @@ object ClimateEngine {
             val (fDayCond, fNightCond, fDayGlyph, fNightGlyph) = marsCondition(futureTau)
             ForecastDay(
                 label = forecastLabel(k, t),
+                dateText = forecastDate(t),
                 condition = fDayCond,
                 glyph = fDayGlyph,
                 lowC = lo,
@@ -329,7 +331,8 @@ object ClimateEngine {
                 val wave = 1.5 * sin(2.0 * PI * k / period + spec.longitudeEastDeg * DEG)
                 val tempC = kelvinToCelsius(baseK + wave)
                 ForecastDay(
-                    label = forecastLabel(k, t), condition = condition, glyph = glyph,
+                    label = forecastLabel(k, t), dateText = forecastDate(t),
+                    condition = condition, glyph = glyph,
                     lowC = tempC - 1, highC = tempC + 1,
                     nightCondition = nightCondition, nightGlyph = nightGlyph,
                     windText = "恒星风",
@@ -368,7 +371,8 @@ object ClimateEngine {
             val t = epochMillis + k * 86_400_000L
             val wave = 2.0 * sin(2.0 * PI * k / period + spec.longitudeEastDeg * DEG)
             ForecastDay(
-                label = forecastLabel(k, t), condition = condition, glyph = glyph,
+                label = forecastLabel(k, t), dateText = forecastDate(t),
+                condition = condition, glyph = glyph,
                 lowC = kelvinToCelsius(mean - amp * cos(lat) + wave),
                 highC = kelvinToCelsius(mean + amp * cos(lat) + wave),
                 nightCondition = nightCondition, nightGlyph = nightGlyph,
@@ -485,6 +489,7 @@ object ClimateEngine {
             val dayHigh = kelvinToCelsius(window.maxOrNull() ?: highK)
             ForecastDay(
                 label = forecastLabel(k, t),
+                dateText = forecastDate(t),
                 condition = dayPhrase,
                 glyph = WeatherGlyphKind.SUN,
                 lowC = dayLow,
@@ -603,6 +608,7 @@ object ClimateEngine {
         val forecast15 = (0 until 15).map { k ->
             ForecastDay(
                 label = forecastLabel(k, epochMillis + k * 86_400_000L),
+                dateText = forecastDate(epochMillis + k * 86_400_000L),
                 condition = "深海 无光", glyph = WeatherGlyphKind.CLOUD,
                 lowC = 1, highC = 4, nightCondition = "深海 无光", nightGlyph = WeatherGlyphKind.CLOUD,
                 windText = "洋流 0.2 m/s",
@@ -647,6 +653,7 @@ object ClimateEngine {
             val shift = season + 2.0 * sin(k * 0.65 + spec.latitudeDeg * 0.03)
             ForecastDay(
                 label = forecastLabel(k, t),
+                dateText = forecastDate(t),
                 condition = "晴间多云", glyph = WeatherGlyphKind.CLOUD_SUN,
                 lowC = (spec.earthBaseLowC + shift).roundToInt(),
                 highC = (spec.earthBaseHighC + shift).roundToInt(),
@@ -711,6 +718,7 @@ object ClimateEngine {
         val forecast15 = (0 until 15).map { k ->
             ForecastDay(
                 label = forecastLabel(k, epochMillis + k * 86_400_000L),
+                dateText = forecastDate(epochMillis + k * 86_400_000L),
                 condition = condition, glyph = glyph,
                 lowC = tempC, highC = tempC,
                 nightCondition = nightCondition, nightGlyph = glyph,
@@ -723,8 +731,10 @@ object ClimateEngine {
     private fun forecastLabel(index: Int, epochMillis: Long): String = when (index) {
         0 -> "今天"
         1 -> "明天"
-        else -> dateFormatter.format(Instant.ofEpochMilli(epochMillis))
+        else -> weekdayNames[Instant.ofEpochMilli(epochMillis).atZone(ZoneOffset.UTC).dayOfWeek.value - 1]
     }
+
+    private fun forecastDate(epochMillis: Long): String = dateFormatter.format(Instant.ofEpochMilli(epochMillis))
 
     private fun sunriseSunset(declDeg: Double, latDeg: Double): String? {
         val pair = AstronomyEngine.sunriseSunsetHours(declDeg, latDeg)

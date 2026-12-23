@@ -81,9 +81,13 @@ def audit_logic_guards() -> None:
     sheet = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")
     check("isToday = index == 0" in sheet, "逻辑守卫：15 日今日高亮为索引 0", "已排除 index==1 旧 bug")
     close_block = sheet.split("private fun CloseIcon", 1)[-1]
-    check(".clickable(onClick = onClick)" in close_block, "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
-    check("CurveBandTop = 90.dp" in sheet and "CurveBandHeight = 62.dp" in sheet,
-          "UI 守卫：15 日曲线槽位固定", "与高低温文字对齐")
+    check(".clickable(" in close_block and "onClick = onClick" in close_block,
+          "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
+    check("CurveBandTop = 99.dp" in sheet and "CurveBandHeight = 214.dp" in sheet
+          and "drawText(measured" in sheet and "rememberTextMeasurer" in sheet,
+          "UI 守卫：15 日曲线槽位固定且贴点绘制高低温", "TextMeasurer + 214dp 曲线区")
+    check("width = columnWidth" in sheet or "columnWidth = maxWidth / 5" in sheet,
+          "UI 守卫：15 日列宽为卡片内容宽 / 5", "5 列可见横向滚动")
     check('"—"' not in sheet, "UI 守卫：非地球不显示 AQI 占位", "")
     glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
     check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
@@ -161,7 +165,8 @@ def audit_catalog_and_physics() -> None:
     problems: list[str] = []
     valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO", "EXOPLANET", "EQUILIBRIUM"}
     valid_glyphs = {"SUN", "MOON", "CLOUD", "DUST", "RAIN", "SNOW", "CLOUD_SUN"}
-    label_re = re.compile(r"^(今天|明天|\d{2}/\d{2})$")
+    label_re = re.compile(r"^(今天|明天|周[一二三四五六日])$")
+    date_re = re.compile(r"^\d{2}/\d{2}$")
     for b in bodies:
         bid = b["bodyId"]
         spec = b.get("climateSpec", {})
@@ -172,8 +177,10 @@ def audit_catalog_and_physics() -> None:
                 problems.append(f"{bid} non-finite temp")
         if not (b["lowC"] <= b["temperatureC"] <= b["highC"]):
             problems.append(f"{bid} temp outside range")
-        if len(b.get("forecast15", [])) != 15 or any(not label_re.match(d["label"]) for d in b["forecast15"]):
-            problems.append(f"{bid} forecast15 labels")
+        if len(b.get("forecast15", [])) != 15 or any(
+            not label_re.match(d["label"]) or not date_re.match(d.get("dateText", "")) for d in b["forecast15"]
+        ):
+            problems.append(f"{bid} forecast15 labels/dateText")
         if any(d["glyph"] not in valid_glyphs or d["nightGlyph"] not in valid_glyphs for d in b["forecast15"]):
             problems.append(f"{bid} glyph")
         if len(b.get("hourly", [])) != 6:

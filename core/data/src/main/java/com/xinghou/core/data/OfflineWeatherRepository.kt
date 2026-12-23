@@ -193,6 +193,7 @@ class OfflineWeatherRepository(
 
 private fun ForecastDayDto.toForecastDay(): ForecastDay = ForecastDay(
     label = label,
+    dateText = dateText.orEmpty(),
     condition = condition,
     glyph = WeatherGlyphKind.valueOf(glyph),
     lowC = lowC,

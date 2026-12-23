@@ -89,6 +89,7 @@ data class SceneSpec(
 
 data class ForecastDay(
     val label: String,
+    val dateText: String = "",
     val condition: String,
     val glyph: WeatherGlyphKind,
     val lowC: Int,
