@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -60,12 +61,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.fitSp
 import com.xinghou.core.designsystem.component.pressScale
+import com.xinghou.core.designsystem.theme.TabularNumbers
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.domain.destinations.FeaturedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
@@ -103,6 +106,17 @@ fun LocationsRoute(
     val filtered = remember(savedBodies, query) {
         val q = query.trim()
         if (q.isEmpty()) savedBodies else savedBodies.filter { matchesQuery(it, q) }
+    }
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val tempSp = remember(savedBodies, unit, fontScale) {
+        savedBodies.minOfOrNull { fitSp(TemperatureFormatter.format(it.temperatureC, unit), 96f, 30f, 12f, fontScale) }
+            ?: 30f
+    }
+    val rangeSp = remember(savedBodies, unit, fontScale) {
+        savedBodies.minOfOrNull {
+            val text = "${TemperatureFormatter.format(it.highC, unit)} / ${TemperatureFormatter.format(it.lowC, unit)}"
+            fitSp(text, 96f, 12f, 8f, fontScale)
+        } ?: 12f
     }
     val background = remember(palette) {
         if (palette == null) {
@@ -185,7 +199,7 @@ fun LocationsRoute(
         Text(
             text = "已添加目的地",
             color = palette?.textSecondary ?: XinghouTokens.TextSecondary,
-            fontSize = XinghouType.Secondary,
+            fontSize = XinghouType.Compact,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(start = XinghouTokens.PageHorizontalPadding, top = 14.dp, bottom = 6.dp),
         )
@@ -206,6 +220,8 @@ fun LocationsRoute(
                     body = body,
                     label = destinationLabel(body, duplicateNames),
                     unit = unit,
+                    tempSp = tempSp,
+                    rangeSp = rangeSp,
                     editMode = editMode,
                     canRemove = savedIds.size > 1,
                     onClick = {
@@ -245,7 +261,7 @@ fun AddLocationsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val bodies by weatherRepository.observeBodies()
+    val allBodies by weatherRepository.observeBodies()
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val savedIds by weatherRepository.observeSavedBodyIds()
         .collectAsStateWithLifecycle(initialValue = emptyList())
@@ -259,10 +275,11 @@ fun AddLocationsRoute(
         keyboard?.show()
     }
 
-    val duplicateNames = remember(bodies) { duplicateNameSet(bodies) }
-    val filtered = remember(bodies, query) {
+    val featuredBodies = remember(allBodies) { FeaturedDestinations.order(allBodies) }
+    val duplicateNames = remember(featuredBodies) { duplicateNameSet(featuredBodies) }
+    val filtered = remember(featuredBodies, query) {
         val q = query.trim()
-        if (q.isEmpty()) bodies else bodies.filter { matchesQuery(it, q) }
+        if (q.isEmpty()) featuredBodies else featuredBodies.filter { matchesQuery(it, q) }
     }
 
     Column(
@@ -311,18 +328,23 @@ fun AddLocationsRoute(
             CircleIconButton(label = "关闭", onClick = onBack) { CloseGlyph() }
         }
         Text(
-            text = "全部目的地",
+            text = "推荐目的地",
             color = XinghouTokens.TextSecondary,
-            fontSize = XinghouType.Secondary,
+            fontSize = XinghouType.Compact,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(start = XinghouTokens.PageHorizontalPadding, top = 12.dp, bottom = 8.dp),
         )
         LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
+            columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(
+                start = XinghouTokens.PageHorizontalPadding,
+                end = XinghouTokens.PageHorizontalPadding,
+                top = 4.dp,
+                bottom = 24.dp,
+            ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -374,6 +396,8 @@ private fun ManagedDestinationCard(
     body: CelestialBody,
     label: String,
     unit: TemperatureUnit,
+    tempSp: Float,
+    rangeSp: Float,
     editMode: Boolean,
     canRemove: Boolean,
     onClick: () -> Unit,
@@ -430,27 +454,24 @@ private fun ManagedDestinationCard(
             }
             Spacer(Modifier.width(12.dp))
         }
-        BoxWithConstraints(modifier = Modifier.weight(1f)) {
-            val availableWidth = maxWidth
-            Column(modifier = Modifier.fillMaxWidth()) {
-                val titleSize = autoFitSp(label, availableWidth, 17f, 11f)
-                Text(
-                    text = label,
-                    color = XinghouTokens.TextPrimary,
-                    fontSize = titleSize.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(6.dp))
-                val condSize = autoFitSp(body.condition, availableWidth, 12f, 9f)
-                Text(
-                    text = body.condition,
-                    color = palette.textSecondary,
-                    fontSize = condSize.sp,
-                    maxLines = 1,
-                )
-            }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                color = XinghouTokens.TextPrimary,
+                fontSize = XinghouType.CardTitle,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(5.dp))
+            Text(
+                text = body.condition,
+                color = palette.textSecondary,
+                fontSize = XinghouType.Secondary,
+                lineHeight = 16.sp,
+                maxLines = 1,
+            )
         }
         Spacer(Modifier.width(8.dp))
         Column(
@@ -458,21 +479,23 @@ private fun ManagedDestinationCard(
             horizontalAlignment = Alignment.End,
         ) {
             val tempText = TemperatureFormatter.format(body.temperatureC, unit)
-            val tempSize = autoFitSp(tempText, 96.dp, 32f, 13f)
             Text(
                 text = tempText,
                 color = XinghouTokens.TextPrimary,
-                fontSize = tempSize.sp,
+                fontSize = tempSp.sp,
+                lineHeight = (tempSp * 1.12f).sp,
                 fontWeight = FontWeight.Light,
+                style = TabularNumbers,
                 maxLines = 1,
             )
             Spacer(Modifier.height(4.dp))
             val rangeText = "${TemperatureFormatter.format(body.highC, unit)} / ${TemperatureFormatter.format(body.lowC, unit)}"
-            val rangeSize = autoFitSp(rangeText, 96.dp, 12f, 8f)
             Text(
                 text = rangeText,
                 color = palette.textSecondary,
-                fontSize = rangeSize.sp,
+                fontSize = rangeSp.sp,
+                lineHeight = (rangeSp * 1.25f).sp,
+                style = TabularNumbers,
                 maxLines = 1,
             )
         }
@@ -486,30 +509,30 @@ private fun DestinationPill(
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(20.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
-            .pressScale(interaction, pressedScale = 0.94f)
+            .height(52.dp)
+            .pressScale(interaction, pressedScale = 0.95f)
             .clip(shape)
-            .background(Color.White.copy(alpha = if (isSaved) 0.22f else 0.10f))
+            .background(Color.White.copy(alpha = if (isSaved) 0.18f else 0.08f))
             .then(
-                if (isSaved) Modifier.border(1.dp, Color.White.copy(alpha = 0.60f), shape) else Modifier,
+                if (isSaved) Modifier.border(1.dp, Color.White.copy(alpha = 0.55f), shape) else Modifier,
             )
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        BoxWithConstraints(contentAlignment = Alignment.Center) {
-            val size = autoFitSp(label, maxWidth, 13f, 8f)
-            Text(
-                text = label,
-                color = XinghouTokens.TextPrimary,
-                fontSize = size.sp,
-                maxLines = 1,
-            )
-        }
+        Text(
+            text = label,
+            color = XinghouTokens.TextPrimary,
+            fontSize = XinghouType.Body,
+            lineHeight = 18.sp,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

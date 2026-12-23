@@ -155,6 +155,16 @@ def audit_catalog_and_physics() -> None:
           "目录：98 处唯一目的地", f"{len(bodies)} 处")
     check(len({b["parentNameZh"] for b in bodies}) == 12, "目录：12 个主天体（含系外行星）", "")
     check(catalog["defaultBodyId"] == "mars_029", "目录：默认火星耶泽罗", "")
+    catalog_ids = {b["bodyId"] for b in bodies}
+    featured_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/FeaturedDestinations.kt")
+    featured_block = featured_src.split("val Ids: List<String> = listOf(", 1)[-1].split(")", 1)[0]
+    featured_ids = re.findall(r'"([a-z0-9_]+)"', featured_block)
+    check(10 <= len(featured_ids) <= 20 and all(i in catalog_ids for i in featured_ids),
+          "推荐目的地：数量精简且全部存在于目录", f"{len(featured_ids)} 处")
+    locations_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt")
+    check("FeaturedDestinations.order" in locations_src and "推荐目的地" in locations_src
+          and "autoFitSp" not in locations_src and "GridCells.Fixed(2)" in locations_src,
+          "交互守卫：添加页仅列推荐目的地、2 列统一字号", "无逐项缩字")
 
     # 目录字段与 CatalogDto 源码对齐（防 schema 漂移；等效 Kotlin DTO 解析守卫）
     dto_text = read("core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt")
