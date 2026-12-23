@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.pressScale
 import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.domain.TemperatureFormatter
 import com.xinghou.core.domain.repository.SettingsRepository
@@ -122,7 +123,7 @@ fun LocationsRoute(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(54.dp)
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = XinghouTokens.PageHorizontalPadding),
         ) {
             CircleIconButton(
                 label = "关闭",
@@ -179,20 +180,25 @@ fun LocationsRoute(
         SearchField(
             query = query,
             onQueryChange = { query = it },
-            modifier = Modifier.padding(horizontal = 20.dp),
+            modifier = Modifier.padding(horizontal = XinghouTokens.PageHorizontalPadding),
         )
         Text(
             text = "已添加目的地",
             color = palette?.textSecondary ?: XinghouTokens.TextSecondary,
-            fontSize = 13.sp,
+            fontSize = XinghouType.Secondary,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = XinghouTokens.PageHorizontalPadding, top = 14.dp, bottom = 6.dp),
         )
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(
+                start = XinghouTokens.PageHorizontalPadding,
+                end = XinghouTokens.PageHorizontalPadding,
+                top = 4.dp,
+                bottom = 24.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(filtered, key = { it.id }) { body ->
@@ -307,9 +313,9 @@ fun AddLocationsRoute(
         Text(
             text = "全部目的地",
             color = XinghouTokens.TextSecondary,
-            fontSize = 13.sp,
+            fontSize = XinghouType.Secondary,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = XinghouTokens.PageHorizontalPadding, top = 12.dp, bottom = 8.dp),
         )
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),

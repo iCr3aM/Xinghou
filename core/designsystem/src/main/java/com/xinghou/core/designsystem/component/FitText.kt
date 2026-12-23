@@ -27,15 +27,28 @@ fun textWidthEm(text: String): Float {
  * 计算单行文本在 [maxWidth] 内不截断的最大字号（sp）。
  * 会考虑系统字体缩放（fontScale），保证 320dp 宽与 200% 字体下也不溢出。
  */
+fun fitSp(
+    text: String,
+    maxWidthDp: Float,
+    maxSp: Float,
+    minSp: Float,
+    fontScale: Float,
+): Float {
+    val units = max(textWidthEm(text), 0.5f)
+    val fit = maxWidthDp / (units * fontScale.coerceAtLeast(1f)) * 0.98f
+    return fit.coerceIn(minSp, maxSp)
+}
+
 @Composable
 fun autoFitSp(
     text: String,
     maxWidth: Dp,
     maxSp: Float,
     minSp: Float,
-): Float {
-    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    val units = max(textWidthEm(text), 0.5f)
-    val fit = maxWidth.value / (units * fontScale) * 0.98f
-    return fit.coerceIn(minSp, maxSp)
-}
+): Float = fitSp(
+    text = text,
+    maxWidthDp = maxWidth.value,
+    maxSp = maxSp,
+    minSp = minSp,
+    fontScale = LocalDensity.current.fontScale,
+)

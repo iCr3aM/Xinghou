@@ -1,5 +1,6 @@
 package com.xinghou.core.designsystem.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.xinghou.core.model.CelestialBody
@@ -43,11 +44,11 @@ fun heroPalette(body: CelestialBody): HeroPalette {
                 accentEnd = accentEnd,
                 dustLevel = 1.0f,
                 contentTop = Color(0xFF3A2314),
-                contentMid = Color(0xFF25150E),
-                contentBottom = Color(0xFF150C09),
-                cardTint = Color(0xB3472B1C),
-                cardStroke = Color(0x1FFFE6CC),
-                divider = Color(0x14FFE6CC),
+                contentMid = Color(0xFF2A170E),
+                contentBottom = Color(0xFF1A0F0A),
+                cardTint = GlassCardTint,
+                cardStroke = GlassCardStroke,
+                divider = GlassDivider,
                 textSecondary = Color(0xCCF6E7D6),
             )
             condition.contains("高尘") -> HeroPalette(
@@ -59,11 +60,11 @@ fun heroPalette(body: CelestialBody): HeroPalette {
                 accentEnd = accentEnd,
                 dustLevel = 0.68f,
                 contentTop = Color(0xFF33201A),
-                contentMid = Color(0xFF20140F),
-                contentBottom = Color(0xFF120C0A),
-                cardTint = Color(0xB3452B22),
-                cardStroke = Color(0x1FFFE1CC),
-                divider = Color(0x14FFE1CC),
+                contentMid = Color(0xFF23140F),
+                contentBottom = Color(0xFF150C0A),
+                cardTint = GlassCardTint,
+                cardStroke = GlassCardStroke,
+                divider = GlassDivider,
                 textSecondary = Color(0xCCF3E4D4),
             )
             condition.contains("扬尘") -> HeroPalette(
@@ -75,11 +76,11 @@ fun heroPalette(body: CelestialBody): HeroPalette {
                 accentEnd = accentEnd,
                 dustLevel = 0.35f,
                 contentTop = Color(0xFF2E1E1C),
-                contentMid = Color(0xFF1C1314),
-                contentBottom = Color(0xFF110C0D),
-                cardTint = Color(0xB33B2A2A),
-                cardStroke = Color(0x1FFFE2D2),
-                divider = Color(0x14FFE2D2),
+                contentMid = Color(0xFF1F1414),
+                contentBottom = Color(0xFF120D0D),
+                cardTint = GlassCardTint,
+                cardStroke = GlassCardStroke,
+                divider = GlassDivider,
                 textSecondary = Color(0xCCF3E6D8),
             )
             else -> defaultPalette(scene.topColor, scene.midColor, scene.bottomColor,
@@ -99,11 +100,11 @@ fun heroPalette(body: CelestialBody): HeroPalette {
             accentEnd = accentEnd,
             dustLevel = 0f,
             contentTop = if (snow) Color(0xFF232B3E) else Color(0xFF141C30),
-            contentMid = if (snow) Color(0xFF151D30) else Color(0xFF101728),
-            contentBottom = if (snow) Color(0xFF0C1222) else Color(0xFF0A0F1E),
-            cardTint = if (snow) Color(0xB32E3A54) else Color(0xB3233350),
-            cardStroke = if (snow) Color(0x1FDFEAFF) else Color(0x1FD7E4FF),
-            divider = if (snow) Color(0x14DFEAFF) else Color(0x14D7E4FF),
+            contentMid = if (snow) Color(0xFF1A2338) else Color(0xFF101828),
+            contentBottom = if (snow) Color(0xFF101726) else Color(0xFF0B101E),
+            cardTint = GlassCardTint,
+            cardStroke = GlassCardStroke,
+            divider = GlassDivider,
             textSecondary = if (snow) Color(0xCCE4ECFF) else Color(0xCCDCE6FF),
         )
     }
@@ -112,6 +113,10 @@ fun heroPalette(body: CelestialBody): HeroPalette {
         accentStart, accentMid, accentEnd, 0f,
     )
 }
+
+private val GlassCardTint = Color.White.copy(alpha = 0.075f)
+private val GlassCardStroke = Color.White.copy(alpha = 0.12f)
+private val GlassDivider = Color.White.copy(alpha = 0.08f)
 
 private fun defaultPalette(
     topColor: Long,
@@ -124,8 +129,8 @@ private fun defaultPalette(
 ): HeroPalette {
     val sceneMid = Color(midColor)
     val sceneBottom = Color(bottomColor)
-    val contentTop = lerp(sceneBottom, sceneMid, 0.14f)
-    val contentBottom = lerp(sceneBottom, Color(0xFF070A14), 0.65f)
+    val contentTop = lerp(sceneBottom, sceneMid, 0.20f)
+    val contentBottom = lerp(contentTop, Color(0xFF0A0A0D), 0.56f)
     return HeroPalette(
         top = Color(topColor),
         mid = sceneMid,
@@ -135,11 +140,29 @@ private fun defaultPalette(
         accentEnd = accentEnd,
         dustLevel = dustLevel,
         contentTop = contentTop,
-        contentMid = lerp(contentTop, contentBottom, 0.5f),
+        contentMid = lerp(contentTop, contentBottom, 0.48f),
         contentBottom = contentBottom,
-        cardTint = sceneMid.copy(alpha = 0.58f),
-        cardStroke = XinghouTokens.CardStroke,
-        divider = Color.White.copy(alpha = 0.08f),
-        textSecondary = XinghouTokens.TextSecondary,
+        cardTint = GlassCardTint,
+        cardStroke = GlassCardStroke,
+        divider = GlassDivider,
+        textSecondary = Color.White.copy(alpha = 0.72f),
+    )
+}
+
+/**
+ * 整页单一连续渐变：Hero 场景只负责顶部绘制并向下淡出，内容区不是第二张背景，
+ * 而是同一张渐变自然延续，从根上消除 Hero 与内容区的硬边界。
+ */
+fun pageGradientBrush(palette: HeroPalette, heroFraction: Float): Brush {
+    val heroEnd = heroFraction.coerceIn(0.35f, 0.68f) * 0.94f
+    val contentMidStop = heroEnd + (1f - heroEnd) * 0.42f
+    return Brush.verticalGradient(
+        colorStops = arrayOf(
+            0f to palette.top,
+            (heroFraction.coerceIn(0.35f, 0.68f) * 0.5f) to palette.mid,
+            heroEnd to palette.bottom,
+            contentMidStop to palette.contentMid,
+            1f to palette.contentBottom,
+        ),
     )
 }

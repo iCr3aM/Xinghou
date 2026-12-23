@@ -312,14 +312,23 @@ half4 main(float2 fragCoord) {
         float3 cc = mix(uCloudColor * 0.42, uCloudColor * 1.22, shade);
         col = mix(col, cc, cov * (0.20 + 0.52 * uCloud));
         if (uPrecip > 0.5 && uPrecip < 1.5) {
-            float2 rg = float2(p.x * 110.0, p.y * 22.0 - t * 300.0);
-            float rain = step(0.986, hash21(floor(rg)));
-            col += float3(0.68, 0.85, 0.96) * rain * 0.30 * smoothstep(0.12, 0.32, uv.y);
+            float2 rg = float2(p.x * 90.0, p.y * 26.0 - t * 290.0);
+            float2 rc = floor(rg);
+            float2 rf = fract(rg) - 0.5;
+            float2 ro = (float2(hash21(rc + 1.7), hash21(rc + 4.3)) - 0.5) * float2(0.6, 0.2);
+            float rd = length((rf - ro) * float2(1.4, 0.35));
+            float rain = step(0.972, hash21(rc)) * smoothstep(0.16, 0.02, rd);
+            col += float3(0.68, 0.85, 0.96) * rain * 0.34 * smoothstep(0.12, 0.32, uv.y);
         } else if (uPrecip > 1.5) {
-            float2 sg2 = p * 85.0;
-            sg2.y += t * 16.0;
-            float snow = step(0.986, hash21(floor(sg2)));
-            col += float3(0.92, 0.95, 1.0) * snow * 0.50 * smoothstep(0.14, 0.32, uv.y);
+            float2 sg = p * 70.0;
+            sg.y += t * 10.0;
+            float2 sc = floor(sg);
+            float2 sf = fract(sg) - 0.5;
+            float2 so = (float2(hash21(sc + 2.1), hash21(sc + 6.3)) - 0.5) * 0.6;
+            float sdist = length(sf - so);
+            float flake = smoothstep(0.11, 0.02, sdist) * step(0.982, hash21(sc));
+            float twinkle = 0.55 + 0.45 * sin(t * 3.1416 + hash21(sc + 9.1) * 6.28);
+            col += float3(0.92, 0.95, 1.0) * flake * twinkle * 0.55 * smoothstep(0.14, 0.32, uv.y);
         }
     } else if (uMode < 2.5) {
         // 金星：硫酸云带缓慢翻转
@@ -349,13 +358,25 @@ half4 main(float2 fragCoord) {
         float hline = 0.74 + 0.02 * sin(uv.x * 4.5 + 0.5);
         col = mix(col, uBot, smoothstep(hline, hline + 0.10, uv.y));
     } else if (uMode < 5.5) {
-        // 深海：光柱 + 悬浮颗粒
-        float ray = pow(max(0.0, sin(p.x * 8.5 - t * 1.2 + sin(p.y * 4.0))), 4.0) * 0.18;
-        col += uCloudColor * ray * (1.0 - uv.y);
-        float2 g = float2(p.x * 55.0, p.y * 55.0 - t * 8.0);
-        float dots = step(0.982, hash21(floor(g)));
-        col += uCloudColor * dots * 0.45;
-        col = mix(col, uBot * 0.55, smoothstep(0.74, 1.0, uv.y));
+        // 超深渊：几乎无光，仅有极弱海雪与远处生物发光（圆形柔边，无方格）
+        float3 abyss = mix(uTop * 0.42, uBot * 0.30, smoothstep(0.0, 0.95, uv.y));
+        col = abyss;
+        float2 g = float2(p.x * 26.0, p.y * 20.0 - t * 2.2);
+        float2 cell = floor(g);
+        float2 f = fract(g) - 0.5;
+        float2 off = (float2(hash21(cell + 3.1), hash21(cell + 7.7)) - 0.5) * 0.62;
+        float dist = length(f - off);
+        float seed = hash21(cell + 11.3);
+        float size = 0.018 + 0.030 * hash21(cell + 5.9);
+        float snow = smoothstep(size, 0.0, dist);
+        float drift = 0.45 + 0.55 * sin(t * 3.1416 + seed * 6.2832);
+        col += uCloudColor * snow * step(0.70, seed) * (0.07 + 0.13 * drift);
+        float sparkle = smoothstep(0.075, 0.0, dist) * step(0.992, seed);
+        col += float3(0.30, 0.72, 0.80) * sparkle * (0.30 + 0.30 * sin(t * 2.0 + seed * 18.0));
+        float haze = fbm(float2(p.x * 1.6 + t * 0.04, p.y * 2.4));
+        col += uCloudColor * haze * 0.025;
+        col *= mix(0.70, 1.0, smoothstep(0.0, 0.45, uv.y));
+        col *= mix(0.65, 1.0, smoothstep(1.0, 0.52, uv.y));
     } else if (uMode < 6.5) {
         // 水星：强日 + 星野 + 暗地平线
         col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.993) * 0.8 * (1.0 - smoothstep(0.45, 0.82, uv.y));

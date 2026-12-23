@@ -50,7 +50,7 @@ fun LegacyHeroScene(
             SceneKind.NEPTUNE_BANDS -> drawGiantObservation("neptune", phase, palette)
             SceneKind.PLUTO_ICE -> drawPlutoObservation(phase)
             SceneKind.SUN_PHOTOSPHERE -> drawSunObservation(phase)
-            SceneKind.DEEP_SEA -> drawDeepSea(phase)
+            SceneKind.DEEP_SEA -> drawDeepSea(phase, palette)
             SceneKind.EXO_ROCKY -> drawExoRocky(body.condition, phase, palette)
             SceneKind.EXO_HOT_JUPITER -> drawExoHotJupiter(phase, palette)
             SceneKind.EXO_SUB_NEPTUNE -> drawExoSubNeptune(phase, palette)
@@ -335,40 +335,34 @@ private fun DrawScope.drawPlutoObservation(phase: Float) {
     )
 }
 
-private fun DrawScope.drawDeepSea(phase: Float) {
+private fun DrawScope.drawDeepSea(phase: Float, palette: HeroPalette) {
     val w = size.width
     val h = size.height
-    repeat(6) { index ->
-        val y = h * (0.16f + index * 0.11f)
-        drawLine(
-            Color(0x224B86B8),
-            Offset(-w * 0.1f, y),
-            Offset(w * 1.1f, y - h * 0.02f),
-            strokeWidth = 2.dp.toPx(),
+    // 超深渊无光：柔和海雪粒子缓慢下沉，极稀疏生物发光柔点
+    repeat(26) { i ->
+        val seed = rnd(i, 163)
+        val x = seed * w
+        val y = h - mod(rnd(i, 167) * h + phase * h * 0.12f, h)
+        val radius = (0.8f + rnd(i, 173) * 1.8f).dp.toPx()
+        val twinkle = 0.45f + 0.55f * sin((phase * 2.0 * PI + i).toFloat())
+        drawCircle(
+            color = Color(0x8C8FC4E8),
+            radius = radius,
+            center = Offset(x, y),
+            alpha = 0.05f + 0.10f * twinkle,
         )
     }
-    // 隐约透下的光柱
     repeat(4) { i ->
-        val x = mod(rnd(i, 151) * w + phase * w * 0.16f, w * 1.2f) - w * 0.1f
-        drawLine(
-            color = Color(0xFF8FC4E8),
-            start = Offset(x, 0f),
-            end = Offset(x + w * 0.18f, h * 0.82f),
-            strokeWidth = (6f + rnd(i, 157) * 8f).dp.toPx(),
-            cap = StrokeCap.Round,
-            alpha = 0.05f + 0.05f * sin((phase * 2.0 * PI + i).toFloat()),
-        )
-    }
-    // 缓慢上浮的颗粒
-    repeat(18) { i ->
-        val x = rnd(i, 163) * w
-        val y = h - mod(rnd(i, 167) * h + phase * h * 0.4f, h)
-        drawCircle(Color(0x338FC4E8), radius = (1f + rnd(i, 173) * 1.4f).dp.toPx(), center = Offset(x, y))
+        val x = rnd(i, 181) * w
+        val y = h * (0.25f + rnd(i, 191) * 0.6f)
+        val pulse = 0.5f + 0.5f * sin((phase * 2.0 * PI + i * 1.7f).toFloat())
+        drawCircle(Color(0x5530B8CC), radius = 9.dp.toPx(), center = Offset(x, y), alpha = 0.05f + 0.08f * pulse)
+        drawCircle(Color(0x9930B8CC), radius = 2.dp.toPx(), center = Offset(x, y), alpha = 0.12f + 0.18f * pulse)
     }
     drawOval(
-        color = Color(0xCC040B1C),
-        topLeft = Offset(-w * 0.25f, h * 0.72f),
-        size = Size(w * 1.5f, h * 0.46f),
+        color = palette.contentBottom.copy(alpha = 0.55f),
+        topLeft = Offset(-w * 0.25f, h * 0.78f),
+        size = Size(w * 1.5f, h * 0.4f),
     )
 }
 

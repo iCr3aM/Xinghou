@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * 深色沉浸主色板，取自 docs/ui_reference/xiaomi_weather/09-12 四张参考截图
@@ -42,9 +43,29 @@ object XinghouTokens {
     val TopBlurBarHeight = 112.dp
     val BlurRadius = 28.dp
     val CardCorner = 28.dp
-    val PageHorizontalPadding = 20.dp
+    val PageHorizontalPadding = 16.dp
+    val DockHorizontalPadding = 16.dp
+    val HeroTextInset = 24.dp
+    val CardInnerPadding = 18.dp
     val CardSpacing = 12.dp
 }
+
+/** 统一字体层级：同层级元素同字号，避免逐项缩字造成一行内大小不一。 */
+object XinghouType {
+    val PageTitle = 20.sp
+    val SheetTitle = 19.sp
+    val SectionTitle = 15.sp
+    val CardTitle = 16.sp
+    val Body = 14.sp
+    val Compact = 13.sp
+    val Secondary = 12.sp
+    val Micro = 11.sp
+    val DetailValue = 28.sp
+    val HeroStatus = 18.sp
+}
+
+/** 统一数字字形：等宽数字，避免温度变化导致宽度跳动。 */
+val TabularNumbers = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
 
 val LocalMotionEnabled = staticCompositionLocalOf { true }
 

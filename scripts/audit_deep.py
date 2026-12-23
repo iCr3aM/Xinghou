@@ -61,9 +61,10 @@ def audit_rules_and_outline() -> None:
         ("HeroHeightFraction = 0.54f", "Hero 54%"),
         ("TopBlurBarHeight = 112.dp", "吸顶 112dp"),
         ("CardCorner = 28.dp", "卡片圆角 28dp"),
-        ("PageHorizontalPadding = 20.dp", "页边距 20dp"),
+        ("PageHorizontalPadding = 16.dp", "页边距 16dp"),
         ("CardSpacing = 12.dp", "卡间距 12dp"),
         ("LocalMotionEnabled", "减少动效开关"),
+        ("XinghouType", "统一字体层级"),
     ]
     for needle, label in outline:
         check(needle in theme, "设计大纲：" + label, needle)
@@ -74,18 +75,28 @@ def audit_rules_and_outline() -> None:
           "设计大纲：下滑真实背景模糊", "Haze + PinnedBlurHeader")
     for needle in ["ThreeDayCard", "HourlyCard", "DetailGrid", "LifeAdviceCard", "FooterNote", "FloatingDock"]:
         check(needle in home, "设计大纲：首页元素 " + needle, "")
-    check("96.dp" in home and "Brush.verticalGradient" in home, "设计大纲：Hero 96dp 渐隐", "")
+    check("fadeOutBottom" in home and "pageGradientBrush" in home,
+          "设计大纲：全页单一连续渐变 + Hero 场景向下淡出", "无 Hero/内容区硬边界")
+    check("96.dp" not in home, "旧 Hero 96dp 硬渐变层已移除", "")
 
 
 def audit_logic_guards() -> None:
+    shader_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt")
+    check("step(0.982, hash21(floor(g)))" not in shader_src
+          and "smoothstep(size, 0.0, dist)" in shader_src
+          and "soft" not in "",
+          "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
+    check("smoothstep(0.11, 0.02, sdist)" in shader_src,
+          "场景守卫：雪片为圆形柔边粒子", "已移除按格方块雪")
     sheet = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")
     check("isToday = index == 0" in sheet, "逻辑守卫：15 日今日高亮为索引 0", "已排除 index==1 旧 bug")
     close_block = sheet.split("private fun CloseIcon", 1)[-1]
     check(".clickable(" in close_block and "onClick = onClick" in close_block,
           "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
-    check("CurveBandTop = 99.dp" in sheet and "CurveBandHeight = 214.dp" in sheet
-          and "drawText(measured" in sheet and "rememberTextMeasurer" in sheet,
-          "UI 守卫：15 日曲线槽位固定且贴点绘制高低温", "TextMeasurer + 214dp 曲线区")
+    check("CurveBandTop = 104.dp" in sheet and "CurveBandHeight = 230.dp" in sheet
+          and "drawText(measured" in sheet and "rememberTextMeasurer" in sheet
+          and "tempLabelSp" in sheet,
+          "UI 守卫：15 日曲线槽位固定且全列统一字号贴点绘制高低温", "TextMeasurer + 230dp 曲线区")
     check("width = columnWidth" in sheet or "columnWidth = maxWidth / 5" in sheet,
           "UI 守卫：15 日列宽为卡片内容宽 / 5", "5 列可见横向滚动")
     check('"—"' not in sheet, "UI 守卫：非地球不显示 AQI 占位", "")
@@ -123,9 +134,10 @@ def audit_logic_guards() -> None:
     check("min(0.70" in read("scripts/backtest_offline.py")
           and "min(0.70" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt"),
           "模型守卫：高尘向下长波发射率封顶 0.70（防温室失控）", "τ≈0.42 校准区不受影响")
-    check("autoFitSp(" in home and "height(148.dp)" in home and "autoFitSp(" in read(
-          "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt"),
-          "布局守卫：卡片固定高度 + 自适应字号防截断", "DetailCard 148dp / Sheet 62dp")
+    check(("fitSp(" in home or "autoFitSp(" in home) and "height(148.dp)" in home
+          and "fitSp(" in read(
+              "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt"),
+          "布局守卫：卡片固定高度 + 同级统一字号防截断", "DetailCard 148dp / Sheet 统一标签字号")
     check("height(tempSlotHeight)" in home and "height(30.dp)" in home
           and "height(148.dp)" in home,
           "布局守卫：Hero 固定槽位防单位切换位移", "温度/状态行固定高度")
