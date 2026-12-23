@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
@@ -71,13 +72,13 @@ class OfflineWeatherRepository(
         combine(bodiesFlow, selectedBodyId, clockTick) { bodies, selectedId, now ->
             if (selectedId.isBlank()) bodies
             else bodies.map { body -> if (body.id == selectedId) bodyWithWeather(body, now) else body }
-        }
+        }.flowOn(Dispatchers.Default)
 
     override fun observeSelectedBody(): Flow<CelestialBody?> =
         combine(bodiesFlow, selectedBodyId, clockTick) { bodies, selectedId, now ->
             val target = bodies.firstOrNull { it.id == selectedId } ?: bodies.firstOrNull() ?: return@combine null
             bodyWithWeather(target, now)
-        }
+        }.flowOn(Dispatchers.Default)
 
     override suspend fun selectBody(bodyId: String) {
         if (bodiesFlow.value.any { it.id == bodyId }) {
@@ -97,11 +98,25 @@ class OfflineWeatherRepository(
         if (cachedKey == key && cachedBody != null) return cachedBody!!
         val spec = base.climateSpec ?: return base
         val snapshot = ClimateEngine.compute(spec, now)
-        val details = snapshot.sunriseSunsetText?.let { text ->
-            base.details.mapIndexed { index, metric ->
-                if (index == 0 && metric.title == "日照与周期") metric.copy(value = text) else metric
+        val dustTau = snapshot.dustTau
+        val sunriseText = snapshot.sunriseSunsetText
+        val details = base.details.mapIndexed { index, metric ->
+            when {
+                index == 0 && sunriseText != null && metric.title == "日照与周期" ->
+                    metric.copy(value = sunriseText)
+                index == 2 && dustTau != null && metric.title == "天气现象" ->
+                    metric.copy(
+                        value = snapshot.condition,
+                        caption = "尘光学厚度 ${String.format("%.1f", dustTau)}",
+                    )
+                index == 3 && dustTau != null && metric.title == "辐射与紫外线" ->
+                    metric.copy(
+                        value = if (dustTau >= 3.0) "UV 弱" else "UV 强",
+                        caption = if (dustTau >= 3.0) "尘幕遮蔽" else "注意遮蔽",
+                    )
+                else -> metric
             }
-        } ?: base.details
+        }
         val pillText = snapshot.pillText
         val pillKind = snapshot.pillKind
         val pill = if (pillText != null && pillKind != null) {
@@ -207,6 +222,5 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
     advice = advice.map {
         LifeAdvice(label = it.label, glyphKey = it.glyphKey)
     },
-    knowledgeIds = knowledgeIds,
     climateSpec = climateSpec?.toClimateSpec(),
 )

@@ -12,16 +12,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,24 +32,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.GlassCard
 import com.xinghou.core.designsystem.component.WeatherGlyph
+import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.domain.TemperatureFormatter
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureUnit
+import com.xinghou.core.model.WeatherGlyphKind
 import kotlinx.coroutines.launch
 
 @Composable
@@ -71,7 +78,7 @@ fun LocationsRoute(
     val filtered = remember(bodies, query) {
         val q = query.trim()
         if (q.isEmpty()) bodies else bodies.filter { body ->
-            listOf(body.nameZh, body.nameEn, body.locationName, body.condition)
+            listOf(body.nameZh, body.nameEn, body.locationName, body.condition, body.parentNameZh)
                 .any { it.contains(q, ignoreCase = true) }
         }
     }
@@ -81,16 +88,16 @@ fun LocationsRoute(
         modifier = modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom),
-                ),
+                Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom)),
             )
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .navigationBarsPadding(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .height(54.dp)
+                .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -99,7 +106,8 @@ fun LocationsRoute(
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.10f))
-                    .clickable(onClick = onBack),
+                    .clickable(onClick = onBack)
+                    .semantics { contentDescription = "返回" },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.size(16.dp)) {
@@ -122,29 +130,39 @@ fun LocationsRoute(
             )
             Spacer(Modifier.size(36.dp))
         }
-        TextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text("搜索天体或目的地", color = XinghouTokens.TextTertiary, fontSize = 14.sp) },
-            singleLine = true,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .clip(RoundedCornerShape(16.dp)),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.White.copy(alpha = 0.10f),
-                unfocusedContainerColor = Color.White.copy(alpha = 0.08f),
-                focusedTextColor = XinghouTokens.TextPrimary,
-                unfocusedTextColor = XinghouTokens.TextPrimary,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                cursorColor = XinghouTokens.AccentYellow,
-            ),
-        )
-        Spacer(Modifier.height(10.dp))
+                .height(46.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.White.copy(alpha = 0.09f)),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            BasicTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                textStyle = TextStyle(color = XinghouTokens.TextPrimary, fontSize = 14.sp),
+                cursorBrush = SolidColor(XinghouTokens.AccentYellow),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        Text("搜索天体或目的地", color = XinghouTokens.TextTertiary, fontSize = 14.sp)
+                    }
+                    inner()
+                },
+            )
+        }
+        Spacer(Modifier.height(8.dp))
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             groups.forEach { (parentName, items) ->
                 item(key = "header_$parentName") { SectionTitle(parentName) }
@@ -183,7 +201,7 @@ private fun SectionTitle(title: String) {
         color = XinghouTokens.TextSecondary,
         fontSize = 13.sp,
         fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+        modifier = Modifier.height(26.dp),
     )
 }
 
@@ -195,46 +213,51 @@ private fun DestinationCard(
     onClick: () -> Unit,
 ) {
     GlassCard(
-        modifier = Modifier.clickable(onClick = onClick),
-        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(82.dp)
+            .clickable(onClick = onClick),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                WeatherGlyph(
-                    kind = if (isSelected) com.xinghou.core.model.WeatherGlyphKind.SUN
-                    else com.xinghou.core.model.WeatherGlyphKind.CLOUD,
-                    modifier = Modifier.size(22.dp),
-                )
-                Spacer(Modifier.size(10.dp))
-                Column {
-                    Text(
-                        text = body.nameZh,
-                        color = XinghouTokens.TextPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "${body.primaryMetricLabel}  ${body.condition}",
-                        color = XinghouTokens.TextSecondary,
-                        fontSize = 12.sp,
-                    )
-                }
-            }
-            val tempText = TemperatureFormatter.format(body.temperatureC, unit)
-            Text(
-                text = tempText,
-                color = XinghouTokens.TextPrimary,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Light,
+            WeatherGlyph(
+                kind = if (isSelected) WeatherGlyphKind.SUN else WeatherGlyphKind.CLOUD,
+                modifier = Modifier.size(22.dp),
             )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = body.nameZh,
+                    color = XinghouTokens.TextPrimary,
+                    fontSize = 16.sp,
+                    fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "${body.primaryMetricLabel}  ${body.condition}",
+                    color = XinghouTokens.TextSecondary,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            val tempText = TemperatureFormatter.format(body.temperatureC, unit)
+            val tempSize = autoFitSp(tempText, 86.dp, 26f, 12f)
+            Box(modifier = Modifier.width(86.dp), contentAlignment = Alignment.CenterEnd) {
+                Text(
+                    text = tempText,
+                    color = XinghouTokens.TextPrimary,
+                    fontSize = tempSize.sp,
+                    fontWeight = FontWeight.Light,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

@@ -106,7 +106,7 @@ BODY_PROFILE = {
                     metric="1 bar", kind="REFERENCE_1BAR", condition="氨云",
                     pill=("风速 120 m/s", "WIND"),
                     details=[("日照与周期", "自转 9.9 小时", "1 bar", 0.50),
-                             ("大气与气压", "1 bar", "氢氦大气 纬向风 120 m/s", 0.50),
+                             ("大气与气压", "1 bar", "纬向风 120 m/s", 0.50),
                              ("天气现象", "氨云", "云带活动活跃", 0.75),
                              ("辐射与紫外线", "辐射 强", "注意屏蔽", 0.70)],
                     advice=["云层观测", "风暴活跃", "强辐射", "高空风", "留意气压", "云带变化"],
@@ -115,7 +115,7 @@ BODY_PROFILE = {
                    metric="1 bar", kind="REFERENCE_1BAR", condition="晴",
                    pill=("风速 160 m/s", "WIND"),
                    details=[("日照与周期", "自转 10.7 小时", "1 bar", 0.50),
-                            ("大气与气压", "1 bar", "氢氦大气 极区风 160 m/s", 0.50),
+                            ("大气与气压", "1 bar", "极区风 160 m/s", 0.50),
                             ("天气现象", "六边形急流", "极区长期稳定结构", 0.80),
                             ("辐射与紫外线", "辐射 中等", "注意屏蔽", 0.45)],
                    advice=["云层观测", "极寒", "强风", "辐射防护", "高空风", "留意气压"],
@@ -124,7 +124,7 @@ BODY_PROFILE = {
                    metric="1 bar", kind="REFERENCE_1BAR", condition="甲烷云",
                    pill=("风速 90 m/s", "WIND"),
                    details=[("日照与周期", "自转 17.2 小时", "1 bar", 0.50),
-                            ("大气与气压", "1 bar", "氢氦甲烷大气 纬向风 90 m/s", 0.50),
+                            ("大气与气压", "1 bar", "纬向风 90 m/s", 0.50),
                             ("天气现象", "甲烷云", "大气平静", 0.30),
                             ("辐射与紫外线", "辐射 中等", "磁层强", 0.55)],
                    advice=["云层观测", "极寒", "高空风", "辐射防护", "留意气压", "云带变化"],
@@ -133,7 +133,7 @@ BODY_PROFILE = {
                     metric="1 bar", kind="REFERENCE_1BAR", condition="强风",
                     pill=("风速 580 m/s", "WIND"),
                     details=[("日照与周期", "自转 16.1 小时", "1 bar", 0.50),
-                             ("大气与气压", "1 bar", "氢氦甲烷大气 风速 580 m/s", 0.92),
+                             ("大气与气压", "1 bar", "风速 580 m/s", 0.92),
                              ("天气现象", "甲烷云", "超音速风与风暴", 0.85),
                              ("辐射与紫外线", "辐射 中等", "磁层强", 0.60)],
                     advice=["云层观测", "极寒", "强风", "辐射防护", "留意气压", "云带变化"],
@@ -233,7 +233,6 @@ def make_destination(
     night_glyph: str = "MOON",
     night_condition: str = "晴",
     spread: int = 3,
-    knowledge_ids: list[str] | None = None,
 ) -> dict:
     scene = SCENES[scene_key]
     accent = ACCENTS[scene_key]
@@ -276,7 +275,6 @@ def make_destination(
         ],
         "advice": [{"label": label, "glyphKey": advice_glyphs[i % len(advice_glyphs)]}
                    for i, label in enumerate(advice)],
-        "knowledgeIds": knowledge_ids or [],
         "climateSpec": climate_spec,
     }
 
@@ -385,12 +383,11 @@ def build_earth() -> list[dict]:
             pill=pill_override_final, scene_key="earth",
             details=[("日照与周期", f"{sunrise} / {sunset}", f"日出日落  海拔 {elev} m", 0.70),
                      ("大气与气压", pressure_text, f"湿度 {humidity}%  {wind_text}", 0.52),
-                     ("天气现象", condition, "未来 24 小时天气变化平缓", 0.45),
+                     ("天气现象", condition, "未来 24 小时变化平缓", 0.45),
                      ("辐射与紫外线", uv_text, "注意防晒" if uv_max >= 6 else "适宜外出", 0.62)],
             advice=["注意防晒", "留意温差", "适宜出行", "注意补水", "关注风力", "舒适度高"],
             wind_text=wind_text, aqi_text=None, glyph=glyph,
             night_glyph="MOON", night_condition="晴", spread=3,
-            knowledge_ids=["earth_night_clouds"] if dest_id == "earth_everest" else [],
             climate_spec={
                 "model": "EARTH", "bodyId": "earth",
                 "latitudeDeg": lat, "longitudeEastDeg": lon, "elevationM": float(elev),
@@ -440,10 +437,6 @@ def build_non_earth() -> list[dict]:
     places = load_json("selected_places.json")["places"]
     solar = load_json("solar_reference_points.json")["reference_points"]
     result = []
-    knowledge_map = {
-        "mars": "mars_rust_sky", "moon": "moon_long_day", "mercury": "mercury_extreme_swing",
-        "venus": "venus_runaway_greenhouse", "jupiter": "jupiter_no_surface", "saturn": "saturn_hexagon",
-    }
     for place in places:
         body_id = place["body_id"]
         profile = BODY_PROFILE[body_id]
@@ -492,7 +485,6 @@ def build_non_earth() -> list[dict]:
             night_glyph="MOON" if body_id in ("moon", "mars", "pluto", "mercury") else "CLOUD",
             night_condition=profile["condition"],
             spread=0 if body_id in ("venus", "jupiter", "saturn", "uranus", "neptune", "pluto") else 2,
-            knowledge_ids=[knowledge_map[body_id]] if body_id in knowledge_map else [],
             climate_spec=spec,
         ))
 
@@ -614,24 +606,21 @@ def build_exoplanets() -> list[dict]:
             wind_text="恒星风" if landable else ("高空风" if scene_key == "exo_hot_jupiter" else "云层环流"),
             glyph=glyph, night_glyph=night_glyph, night_condition=night_cond,
             spread=1 if landable and not locked else 0,
-            knowledge_ids=[], climate_spec=spec,
+            climate_spec=spec,
         ))
     return result
 
 
 def main() -> None:
-    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-    knowledge = old.get("knowledge", [])
     bodies = build_earth() + build_non_earth() + build_exoplanets()
     catalog = {
         "schemaVersion": "1.0",
         "catalogId": "xinghou_catalog_v10",
         "defaultBodyId": "mars_029",
         "bodies": bodies,
-        "knowledge": knowledge,
     }
     OUT.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {OUT} ({len(bodies)} destinations, {len(knowledge)} knowledge entries)")
+    print(f"wrote {OUT} ({len(bodies)} destinations)")
 
 
 if __name__ == "__main__":

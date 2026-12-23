@@ -122,14 +122,6 @@ data class EnvironmentPill(
     val kind: PillKind,
 )
 
-data class KnowledgeEntry(
-    val id: String,
-    val title: String,
-    val subtitle: String,
-    val body: String,
-    val relatedBodyId: String? = null,
-)
-
 data class CelestialBody(
     val id: String,
     val parentBodyId: String = id,
@@ -152,7 +144,6 @@ data class CelestialBody(
     val hourly: List<HourlyPoint>,
     val details: List<DetailMetric>,
     val advice: List<LifeAdvice>,
-    val knowledgeIds: List<String> = emptyList(),
     val climateSpec: ClimateSpec? = null,
 ) {
     val displayTitle: String

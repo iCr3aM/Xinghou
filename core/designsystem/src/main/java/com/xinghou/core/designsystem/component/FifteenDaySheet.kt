@@ -32,8 +32,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.theme.XinghouTokens
@@ -42,14 +40,16 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.TemperatureUnit
 
-private val SheetColumnWidth = 58.dp
-private val SheetColumnHeight = 272.dp
+private val SheetColumnWidth = 62.dp
+private val SheetColumnHeight = 251.dp
 private val CurveBandTop = 90.dp
-private val CurveBandHeight = 64.dp
+private val CurveBandHeight = 62.dp
+private val CellInnerWidth = 56.dp
 
 /**
- * 15 日预报 Sheet。列高与曲线带使用固定槽位，保证双折线和高低温文字严格对齐；
- * 配色取自当前天体的 scene 与 accent，与 Hero 共用同一组场景 token。
+ * 15 日天气预报 Sheet：固定槽位列布局（label 18 / 天气 16 / 日图标 22 / 高温 24 /
+ * 曲线带 62 / 低温 22 / 夜图标 20 / 夜天气 16 / 风 28 / 点缀条 3），
+ * 曲线带与高低温数值严格对齐；今日列高亮（索引 0）铺满整列。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +66,7 @@ fun FifteenDaySheet(
     val accentStart = Color(scene.accentStartColor)
     val accentMid = Color(scene.accentMidColor)
     val accentEnd = Color(scene.accentEndColor)
-    val todayTint = Color(scene.midColor).copy(alpha = 0.72f)
+    val todayTint = Color(scene.midColor).copy(alpha = 0.78f)
     val days = body.forecast15.ifEmpty { body.forecast }
 
     ModalBottomSheet(
@@ -81,12 +81,13 @@ fun FifteenDaySheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(sheetBackground)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 20.dp),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .height(48.dp)
+                    .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -98,7 +99,7 @@ fun FifteenDaySheet(
                 )
                 CloseIcon(onClick = onDismiss)
             }
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
@@ -148,87 +149,80 @@ private fun ForecastColumn(
     accentEnd: Color,
     modifier: Modifier = Modifier,
 ) {
+    val highText = TemperatureFormatter.format(day.highC, unit)
+    val lowText = TemperatureFormatter.format(day.lowC, unit)
     Column(
         modifier = modifier
             .height(SheetColumnHeight)
-            .padding(horizontal = 2.dp, vertical = 10.dp)
+            .padding(horizontal = 2.dp)
             .clip(RoundedCornerShape(18.dp))
-            .then(if (isToday) Modifier.background(todayTint) else Modifier)
+            .background(if (isToday) todayTint else Color.Transparent)
             .padding(horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Spacer(Modifier.height(10.dp))
         Box(Modifier.height(18.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(day.label, CellInnerWidth, 12f, 9f)
             Text(
                 text = day.label,
                 color = if (isToday) XinghouTokens.TextPrimary else XinghouTokens.TextSecondary,
-                fontSize = 12.sp,
+                fontSize = size.sp,
                 fontWeight = if (isToday) FontWeight.Medium else FontWeight.Normal,
                 maxLines = 1,
             )
         }
         Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(day.condition, CellInnerWidth, 10f, 8f)
             Text(
                 text = day.condition,
                 color = XinghouTokens.TextSecondary,
-                fontSize = 10.sp,
+                fontSize = size.sp,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
         WeatherGlyph(kind = day.glyph, modifier = Modifier.size(22.dp))
-        val highText = TemperatureFormatter.format(day.highC, unit)
-        val lowText = TemperatureFormatter.format(day.lowC, unit)
-        val tempFont = if (highText.length > 4 || lowText.length > 4) 13.sp else 16.sp
         Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(highText, CellInnerWidth, 16f, 10f)
             Text(
                 text = highText,
                 color = XinghouTokens.TextPrimary,
-                fontSize = tempFont,
+                fontSize = size.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
             )
         }
         Spacer(Modifier.height(CurveBandHeight))
         Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(lowText, CellInnerWidth, 15f, 10f)
             Text(
                 text = lowText,
                 color = XinghouTokens.TextSecondary,
-                fontSize = tempFont,
+                fontSize = size.sp,
                 maxLines = 1,
             )
         }
         WeatherGlyph(kind = day.nightGlyph, modifier = Modifier.size(20.dp))
         Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
+            val size = autoFitSp(day.nightCondition, CellInnerWidth, 10f, 8f)
             Text(
                 text = day.nightCondition,
                 color = XinghouTokens.TextSecondary,
-                fontSize = 10.sp,
+                fontSize = size.sp,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
-        Box(Modifier.height(20.dp), contentAlignment = Alignment.Center) {
-            day.aqiText?.let { aqi ->
-                Text(
-                    text = aqi,
-                    color = XinghouTokens.TextPrimary,
-                    fontSize = 10.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(accentStart.copy(alpha = 0.28f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
+        val windParts = day.windText.orEmpty().trim().split(" ").filter { it.isNotBlank() }
+        val windLine1 = windParts.firstOrNull().orEmpty()
+        val windLine2 = if (windParts.size > 1) windParts.drop(1).joinToString(" ") else ""
+        Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                val s1 = autoFitSp(windLine1, CellInnerWidth, 9f, 7f)
+                Text(windLine1, color = XinghouTokens.TextSecondary, fontSize = s1.sp, lineHeight = 11.sp, maxLines = 1)
+                if (windLine2.isNotEmpty()) {
+                    val s2 = autoFitSp(windLine2, CellInnerWidth, 9f, 7f)
+                    Text(windLine2, color = XinghouTokens.TextSecondary, fontSize = s2.sp, lineHeight = 11.sp, maxLines = 1)
+                }
             }
-        }
-        Box(Modifier.height(26.dp), contentAlignment = Alignment.Center) {
-            Text(
-                text = day.windText.orEmpty(),
-                color = XinghouTokens.TextSecondary,
-                fontSize = 9.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
         Box(
             modifier = Modifier
@@ -237,6 +231,7 @@ private fun ForecastColumn(
                 .clip(RoundedCornerShape(50))
                 .background(Brush.horizontalGradient(listOf(accentStart, accentMid, accentEnd))),
         )
+        Spacer(Modifier.height(10.dp))
     }
 }
 
@@ -255,7 +250,9 @@ private fun TemperatureCurve(
         val top = highs.maxOrNull() ?: 0f
         val bottom = lows.minOrNull() ?: 0f
         val span = (top - bottom).coerceAtLeast(1f)
-        fun yOf(value: Float): Float = size.height - ((value - bottom) / span) * size.height * 0.8f - size.height * 0.1f
+        fun yOf(value: Float): Float =
+            size.height - ((value - bottom) / span) * size.height * 0.84f - size.height * 0.08f
+
         fun drawCurve(values: List<Float>, color: Color) {
             val path = Path()
             values.forEachIndexed { index, value ->
@@ -263,11 +260,11 @@ private fun TemperatureCurve(
                 val y = yOf(value)
                 if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            drawPath(path, color, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(path, color, style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round))
             values.forEachIndexed { index, value ->
                 drawCircle(
                     color = color,
-                    radius = 3.dp.toPx(),
+                    radius = 2.6.dp.toPx(),
                     center = Offset(column * (index + 0.5f), yOf(value)),
                 )
             }
@@ -281,16 +278,16 @@ private fun TemperatureCurve(
 private fun CloseIcon(onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(32.dp)
+            .size(36.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.10f))
+            .background(Color.White.copy(alpha = 0.12f))
             .clickable(onClick = onClick)
             .semantics { contentDescription = "关闭" },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(14.dp)) {
-            drawLine(Color.White, Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = 1.5.dp.toPx())
-            drawLine(Color.White, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.5.dp.toPx())
+            drawLine(Color.White, Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round)
+            drawLine(Color.White, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round)
         }
     }
 }

@@ -11,43 +11,35 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.GlassCard
 import com.xinghou.core.designsystem.theme.XinghouTokens
-import com.xinghou.core.domain.repository.SettingsRepository
-import com.xinghou.core.model.TemperatureUnit
 
+/** 数据说明页：只保留必要的模型与来源署名。 */
 @Composable
 fun SettingsRoute(
-    settingsRepository: SettingsRepository,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val unit by settingsRepository.observeTemperatureUnit()
-        .collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
-    val unitLabel = if (unit == TemperatureUnit.FAHRENHEIT) "华氏度 °F  点击首页温度可切换" else "摄氏度 °C  点击首页温度可切换"
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -66,7 +58,8 @@ fun SettingsRoute(
                     .size(36.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.10f))
-                    .clickable(onClick = onBack),
+                    .clickable(onClick = onBack)
+                    .semantics { contentDescription = "返回" },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.size(16.dp)) {
@@ -82,7 +75,7 @@ fun SettingsRoute(
                 }
             }
             Text(
-                text = "设置与数据说明",
+                text = "数据说明",
                 color = XinghouTokens.TextPrimary,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
@@ -94,52 +87,13 @@ fun SettingsRoute(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                InfoCard("关于星候") {
-                    InfoRow("星候", "未来任意目的地的日常天气参考")
-                    InfoRow("当前版本", "1.0.0-alpha01")
-                    InfoRow("目录版本", "catalog_v10  schema 1.0")
-                }
-            }
-            item {
-                InfoCard("显示与语言") {
-                    InfoRow("语言", "中文优先  支持英文")
-                    InfoRow("温度单位", unitLabel)
-                    InfoRow("主题", "深色沉浸")
-                }
-            }
-            item {
-                InfoCard("数据来源与署名") {
-                    InfoRow("天气引擎", "星候离线气候引擎  v1.0")
-                    InfoRow("地球资料", "Weather data by Open-Meteo.com  CC BY 4.0")
-                    InfoRow("天体资料", "NASA  USGS  IAU  PDS  MEDA  Diviner  VIRA")
-                    InfoRow("口径说明", "资料版权归原机构所有，不代表官方背书")
-                }
-            }
-            item {
-                InfoCard("更新信息") {
-                    InfoRow("目录整理日期", "2026-12-23")
-                    InfoRow("目录版本", "catalog_v10  schema 1.0")
-                    InfoRow("数据来源链接", "open-meteo.com")
+                GlassCard(contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp)) {
+                    InfoRow("气候数据", "星候离线气候模型  v1.0")
+                    InfoRow("地球参考", "Weather data by Open-Meteo.com\nCC BY 4.0")
+                    InfoRow("资料归属", "NASA  USGS  IAU  PDS  版权归原机构")
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun InfoCard(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    GlassCard(contentPadding = PaddingValues(18.dp)) {
-        Text(
-            text = title,
-            color = XinghouTokens.TextPrimary,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-        )
-        Spacer(Modifier.height(12.dp))
-        content()
     }
 }
 
@@ -148,16 +102,21 @@ private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 5.dp),
+            .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
-        Text(text = label, color = XinghouTokens.TextSecondary, fontSize = 13.sp)
-        Spacer(Modifier.size(12.dp))
+        Text(
+            text = label,
+            color = XinghouTokens.TextSecondary,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(end = 12.dp),
+        )
         Text(
             text = value,
             color = XinghouTokens.TextPrimary,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
             modifier = Modifier.weight(1f),
         )
     }

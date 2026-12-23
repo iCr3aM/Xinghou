@@ -81,7 +81,7 @@ private fun rnd(i: Int, salt: Int): Float {
 private fun mod(x: Float, m: Float): Float = ((x % m) + m) % m
 
 @Composable
-fun HeroScene(
+fun LegacyHeroScene(
     body: CelestialBody,
     phase: Float,
     modifier: Modifier = Modifier,
@@ -110,7 +110,7 @@ fun HeroScene(
 
 /** 覆盖在 Hero 文字之上的尘幕：沙尘越强，温度被半透明尘雾与流线遮挡得越明显。 */
 @Composable
-fun WeatherVeil(
+fun LegacyWeatherVeil(
     body: CelestialBody,
     phase: Float,
     modifier: Modifier = Modifier,

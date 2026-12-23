@@ -55,10 +55,10 @@ fun PinnedBlurHeader(
             state = hazeState,
             shape = shape,
             style = HazeStyle(
-                backgroundColor = Color(0x991B233E),
-                tints = listOf(HazeTint(Color(0x801D2541))),
+                backgroundColor = Color(0xB31B233E),
+                tints = listOf(HazeTint(Color(0x991D2541))),
                 blurRadius = XinghouTokens.BlurRadius,
-                noiseFactor = 0f,
+                noiseFactor = 0.06f,
             ),
         )
     } else {
@@ -88,7 +88,7 @@ fun PinnedBlurHeader(
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f, fill = false),
             )
             if (onClick != null) {
                 Text(

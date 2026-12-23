@@ -72,7 +72,7 @@ def audit_rules_and_outline() -> None:
           "设计大纲：无底部 Tab", "单页 LazyColumn")
     check("haze(hazeState)" in home and "PinnedBlurHeader" in home,
           "设计大纲：下滑真实背景模糊", "Haze + PinnedBlurHeader")
-    for needle in ["ThreeDayCard", "HourlyCard", "DetailGrid", "LifeAdviceCard", "ExploreBar", "FooterNote", "FloatingDock"]:
+    for needle in ["ThreeDayCard", "HourlyCard", "DetailGrid", "LifeAdviceCard", "FooterNote", "FloatingDock"]:
         check(needle in home, "设计大纲：首页元素 " + needle, "")
     check("96.dp" in home and "Brush.verticalGradient" in home, "设计大纲：Hero 96dp 渐隐", "")
 
@@ -82,14 +82,13 @@ def audit_logic_guards() -> None:
     check("isToday = index == 0" in sheet, "逻辑守卫：15 日今日高亮为索引 0", "已排除 index==1 旧 bug")
     close_block = sheet.split("private fun CloseIcon", 1)[-1]
     check(".clickable(onClick = onClick)" in close_block, "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
-    check("CurveBandTop = 90.dp" in sheet and "CurveBandHeight = 64.dp" in sheet,
+    check("CurveBandTop = 90.dp" in sheet and "CurveBandHeight = 62.dp" in sheet,
           "UI 守卫：15 日曲线槽位固定", "与高低温文字对齐")
     check('"—"' not in sheet, "UI 守卫：非地球不显示 AQI 占位", "")
     glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
     check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
     for screen in [
         "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
-        "feature/knowledge/src/main/java/com/xinghou/feature/knowledge/KnowledgeScreen.kt",
         "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
     ]:
         check("statusBarsPadding()" in read(screen), "UI 守卫：二级页状态栏留白", screen)
@@ -102,13 +101,30 @@ def audit_logic_guards() -> None:
     check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
           "启动守卫：目录在 IO 调度加载", "")
     ws = read("feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
-    check("fun HeroScene" in ws and "fun WeatherVeil" in ws and "dustLevel" in ws,
-          "动效守卫：分层天气场景与尘幕遮温度", "HeroScene + WeatherVeil + heroPalette")
+    sh = read("feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt")
+    check("fun LegacyHeroScene" in ws and "fun LegacyWeatherVeil" in ws and "dustLevel" in ws
+          and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
+          "动效守卫：AGSL 写实场景 + 旧版回退 + 尘幕遮温度", "ShaderScene + WeatherScene")
     check("drawMarsWeather" in ws and "drawEarthWeather" in ws and "drawVenusClouds" in ws
           and "drawGiantObservation" in ws and "drawSunObservation" in ws
           and "drawExoRocky" in ws and "drawExoHotJupiter" in ws and "drawExoSubNeptune" in ws,
           "场景守卫：可登陆天气动画 + 不可登陆航天器观测视角", "Mars/Earth/Venus vs Giant/Sun/Exo")
+    all_src = "\n".join(t for _, t in kotlin_sources())
+    check("星候知识" not in all_src and "ExploreBar" not in all_src and "KnowledgeRoute" not in all_src,
+          "产品守卫：星候知识已彻底移除", "普通天气 App，无科普入口")
+    settings_src = read("feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    check(settings_src.count('InfoRow("') <= 3 and "关于星候" not in settings_src and "显示与语言" not in settings_src,
+          "产品守卫：数据说明页只保留必要说明", "≤3 行")
+    check("min(0.70" in read("scripts/backtest_offline.py")
+          and "min(0.70" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt"),
+          "模型守卫：高尘向下长波发射率封顶 0.70（防温室失控）", "τ≈0.42 校准区不受影响")
+    check("autoFitSp(" in home and "height(148.dp)" in home and "autoFitSp(" in read(
+          "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt"),
+          "布局守卫：卡片固定高度 + 自适应字号防截断", "DetailCard 148dp / Sheet 62dp")
+    check("height(tempSlotHeight)" in home and "height(30.dp)" in home
+          and "height(148.dp)" in home,
+          "布局守卫：Hero 固定槽位防单位切换位移", "温度/状态行固定高度")
     check("HeroScene(" in home and "WeatherVeil(" in home and "onClick = onToggleUnit" in home,
           "交互守卫：Hero 使用新场景且点击温度切换单位", "")
     check("temperature_unit" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt")

@@ -8,7 +8,6 @@ internal data class CatalogDto(
     val catalogId: String,
     val defaultBodyId: String,
     val bodies: List<BodyDto>,
-    val knowledge: List<KnowledgeDto> = emptyList(),
 )
 
 @Serializable
@@ -34,7 +33,6 @@ internal data class BodyDto(
     val hourly: List<HourlyDto> = emptyList(),
     val details: List<DetailMetricDto> = emptyList(),
     val advice: List<AdviceDto> = emptyList(),
-    val knowledgeIds: List<String> = emptyList(),
     val climateSpec: ClimateSpecDto? = null,
 )
 
@@ -109,13 +107,4 @@ internal data class DetailMetricDto(
 internal data class AdviceDto(
     val label: String,
     val glyphKey: String = "dot",
-)
-
-@Serializable
-internal data class KnowledgeDto(
-    val id: String,
-    val title: String,
-    val subtitle: String,
-    val body: String,
-    val relatedBodyId: String? = null,
 )

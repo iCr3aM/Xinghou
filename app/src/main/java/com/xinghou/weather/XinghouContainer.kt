@@ -3,7 +3,6 @@ package com.xinghou.weather
 import android.content.Context
 import com.xinghou.core.data.UserPreferences
 import com.xinghou.core.data.XinghouData
-import com.xinghou.core.domain.repository.KnowledgeRepository
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 
@@ -28,7 +27,6 @@ class XinghouContainer(context: Context) {
     private val data = XinghouData(appContext, userPreferences)
 
     val weatherRepository: WeatherRepository = data.weatherRepository
-    val knowledgeRepository: KnowledgeRepository = data.knowledgeRepository
     val settingsRepository: SettingsRepository = data.settingsRepository
 
     private companion object {

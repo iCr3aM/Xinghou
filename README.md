@@ -2,7 +2,7 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**像深色小米天气一样极简、沉浸的日常天气 App；未来星际出行时打开就能看各天体天气；地球与其它天体并列；可着陆天体写地表温度，无法着陆天体写 1 bar 参考层或光球有效温度。**
 
-**当前状态（2026-12-23 系外行星与场景升级后）**：v1.0 已在 JDK 17 + Android SDK 35 下编译通过（`:core:domain:test` 20 项与 `:app:assembleDebug` 均成功，产出可安装 `app-debug.apk`，含本地原创启动图标）。**完全离线、零联网、无任何权限，所有数据由本地物理气候引擎与已入库公开基准模拟生成**：纯 Kotlin 天文与气候引擎（Mars24、火星 1D 能量平衡 + 季节沙尘与确定性全球风暴、月球 Hayne 温度依赖热传导、水星 3:2 共振、金星 VIRA、巨行星 1 bar、太阳分层表、地球季节摆幅、冥王星能量平衡、12 颗系外行星的地表/云顶温度模型）按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；Hero 支持可登陆天气动画（火星沙尘分级与尘幕遮温度）与不可登陆航天器观测视角，点击主温度可切换 °C/°F；纯标准库回测 19 项、静态审计 90 项、深度交叉审计 61 项全部通过。本轮交叉审计修复了 15 日 Sheet 今日高亮偏移、关闭按钮无响应、双折线错位、长数字溢出等 12 处逻辑与交互缺陷，详见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。
+**当前状态（2026-12-23 写实场景与布局修订后）**：v1.0 已在 JDK 17 + Android SDK 35 下编译通过（`:core:domain:test` 20 项与 `:app:assembleDebug` 均成功，产出可安装 `app-debug.apk`，含本地原创启动图标），并在 API 35 模拟器逐屏截图验收。**完全离线、零联网、无任何权限，所有数据由本地物理气候引擎与已入库公开基准模拟生成**：纯 Kotlin 天文与气候引擎（Mars24、火星 1D 能量平衡 + 季节沙尘与确定性全球风暴、月球 Hayne 温度依赖热传导、水星 3:2 共振、金星 VIRA、巨行星 1 bar、太阳分层表、地球季节摆幅、冥王星能量平衡、12 颗系外行星的地表/云顶温度模型）按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；Hero 使用 AGSL RuntimeShader 写实场景：可登陆天体为 fBm 噪声天气动画（火星沙尘分级 + 尘幕遮温度、地球夜云/月光/雨雪、金星硫酸云带、月球/冥王星等），不可登陆天体为航天器观测视角（木星条带与大红斑、土星环、热木星、太阳米粒组织与日冕）；布局固定槽位 + 自适应字号防截断，点击主温度切换 °C/°F 时元素不位移；已移除星候知识，数据说明页精简为 1 卡 3 行；纯标准库回测 19 项、静态审计 97 项、深度交叉审计 64 项全部通过。本轮交叉审计修复了 15 日 Sheet 今日高亮偏移、关闭按钮无响应、双折线错位、长数字溢出等 12 处逻辑与交互缺陷，详见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。
 
 ## 当前 UI 硬约束
 
@@ -47,8 +47,7 @@ temperature/
 ├─ feature/
 │  ├─ weather/             # 首页路由、ViewModel、HomeScreen、Hero 动效
 │  ├─ locations/           # 目的地搜索与管理
-│  ├─ knowledge/           # 星候知识列表
-│  └─ settings/            # 设置与数据说明
+│  └─ settings/            # 数据说明
 ├─ docs/                   # 现行方案、规范、审计与归档
 ├─ data/                   # 原始资料、处理数据与旧离线包
 └─ scripts/                # 建模、回测、目录与图标生成、审计脚本
@@ -63,8 +62,8 @@ temperature/
 本机可立即运行（全部离线、纯标准库）：
 
 ```powershell
-python scripts\audit_v10.py        # 90 项静态与物理不变量
-python scripts\audit_deep.py       # 61 项规则/逻辑/精度/文献交叉审计
+python scripts\audit_v10.py        # 97 项静态与物理不变量
+python scripts\audit_deep.py       # 64 项规则/逻辑/精度/文献交叉审计
 python scripts\backtest_offline.py # 19 项全天体回测
 python scripts\verify_mars24.py    # Mars24 两组 NASA 算例
 python scripts\build_catalog_v10.py    # 复现正式目录
@@ -93,7 +92,7 @@ $env:ANDROID_HOME = "F:\Cr3aM\Desktop\temperatureAPP\.android-sdk"
 | `data/processed/earth_reference_points_v07.json` | 全球 72 个代表性地球点位 |
 | `data/processed/exoplanet_seed_catalog_v07.json` | 12 颗系外行星离线候选库 |
 | `data/processed/terrain_lut/` | 火星、月球、水星、金星程序化高度 LUT 与锚点 |
-| `data/sources_manifest.csv` | 99 条来源 URL、状态、本地路径与 SHA-256 |
+| `data/sources_manifest.csv` | 101 条来源 URL、状态、本地路径与 SHA-256 |
 
 ## 合规提示
 

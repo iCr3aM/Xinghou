@@ -23,6 +23,5 @@ include(
     ":core:designsystem",
     ":feature:weather",
     ":feature:locations",
-    ":feature:knowledge",
     ":feature:settings",
 )

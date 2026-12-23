@@ -283,7 +283,7 @@
         {
           "title": "天气现象",
           "value": "多云",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -318,9 +318,6 @@
           "label": "舒适度高",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "earth_night_clouds"
       ],
       "climateSpec": {
         "model": "EARTH",
@@ -649,7 +646,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "DEEP_SEA",
         "bodyId": "earth",
@@ -939,7 +935,7 @@
         {
           "title": "天气现象",
           "value": "晴间多云",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -975,7 +971,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -1267,7 +1262,7 @@
         {
           "title": "天气现象",
           "value": "晴",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -1303,7 +1298,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -1595,7 +1589,7 @@
         {
           "title": "天气现象",
           "value": "晴",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -1631,7 +1625,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -1923,7 +1916,7 @@
         {
           "title": "天气现象",
           "value": "晴 极干",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -1959,7 +1952,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -2251,7 +2243,7 @@
         {
           "title": "天气现象",
           "value": "晴间多云",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -2287,7 +2279,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -2579,7 +2570,7 @@
         {
           "title": "天气现象",
           "value": "阴",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -2615,7 +2606,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -2907,7 +2897,7 @@
         {
           "title": "天气现象",
           "value": "晴间多云",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -2943,7 +2933,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -3235,7 +3224,7 @@
         {
           "title": "天气现象",
           "value": "阴",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -3271,7 +3260,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -3563,7 +3551,7 @@
         {
           "title": "天气现象",
           "value": "中雪",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -3599,7 +3587,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -3891,7 +3878,7 @@
         {
           "title": "天气现象",
           "value": "晴 高海拔",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -3927,7 +3914,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -4219,7 +4205,7 @@
         {
           "title": "天气现象",
           "value": "晴 高原风",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -4255,7 +4241,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -4547,7 +4532,7 @@
         {
           "title": "天气现象",
           "value": "阵雨",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -4583,7 +4568,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -4875,7 +4859,7 @@
         {
           "title": "天气现象",
           "value": "多云 湿热",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -4911,7 +4895,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -5203,7 +5186,7 @@
         {
           "title": "天气现象",
           "value": "多云 季风",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -5239,7 +5222,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -5531,7 +5513,7 @@
         {
           "title": "天气现象",
           "value": "阵雨 季风",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -5567,7 +5549,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -5859,7 +5840,7 @@
         {
           "title": "天气现象",
           "value": "晴间多云",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -5895,7 +5876,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -6187,7 +6167,7 @@
         {
           "title": "天气现象",
           "value": "晴间多云",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -6223,7 +6203,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -6515,7 +6494,7 @@
         {
           "title": "天气现象",
           "value": "阵雨",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -6551,7 +6530,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -6843,7 +6821,7 @@
         {
           "title": "天气现象",
           "value": "晴 湿润",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -6879,7 +6857,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -7171,7 +7148,7 @@
         {
           "title": "天气现象",
           "value": "多云 温带",
-          "caption": "未来 24 小时天气变化平缓",
+          "caption": "未来 24 小时变化平缓",
           "meterFraction": 0.45
         },
         {
@@ -7207,7 +7184,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EARTH",
         "bodyId": "earth",
@@ -7535,9 +7511,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
-      ],
       "climateSpec": {
         "model": "MERCURY",
         "bodyId": "mercury",
@@ -7861,9 +7834,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
       ],
       "climateSpec": {
         "model": "MERCURY",
@@ -8189,9 +8159,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
-      ],
       "climateSpec": {
         "model": "MERCURY",
         "bodyId": "mercury",
@@ -8515,9 +8482,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
       ],
       "climateSpec": {
         "model": "MERCURY",
@@ -8843,9 +8807,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
-      ],
       "climateSpec": {
         "model": "MERCURY",
         "bodyId": "mercury",
@@ -9169,9 +9130,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
       ],
       "climateSpec": {
         "model": "MERCURY",
@@ -9497,9 +9455,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
-      ],
       "climateSpec": {
         "model": "MERCURY",
         "bodyId": "mercury",
@@ -9823,9 +9778,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mercury_extreme_swing"
       ],
       "climateSpec": {
         "model": "MERCURY",
@@ -10151,9 +10103,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
-      ],
       "climateSpec": {
         "model": "VENUS",
         "bodyId": "venus",
@@ -10477,9 +10426,6 @@
           "label": "注意防护",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
       ],
       "climateSpec": {
         "model": "VENUS",
@@ -10805,9 +10751,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
-      ],
       "climateSpec": {
         "model": "VENUS",
         "bodyId": "venus",
@@ -11131,9 +11074,6 @@
           "label": "注意防护",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
       ],
       "climateSpec": {
         "model": "VENUS",
@@ -11459,9 +11399,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
-      ],
       "climateSpec": {
         "model": "VENUS",
         "bodyId": "venus",
@@ -11785,9 +11722,6 @@
           "label": "注意防护",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
       ],
       "climateSpec": {
         "model": "VENUS",
@@ -12113,9 +12047,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
-      ],
       "climateSpec": {
         "model": "VENUS",
         "bodyId": "venus",
@@ -12439,9 +12370,6 @@
           "label": "注意防护",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "venus_runaway_greenhouse"
       ],
       "climateSpec": {
         "model": "VENUS",
@@ -12767,9 +12695,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "moon_long_day"
-      ],
       "climateSpec": {
         "model": "MOON",
         "bodyId": "moon",
@@ -13093,9 +13018,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "moon_long_day"
       ],
       "climateSpec": {
         "model": "MOON",
@@ -13421,9 +13343,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "moon_long_day"
-      ],
       "climateSpec": {
         "model": "MOON",
         "bodyId": "moon",
@@ -13747,9 +13666,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "moon_long_day"
       ],
       "climateSpec": {
         "model": "MOON",
@@ -14075,9 +13991,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "moon_long_day"
-      ],
       "climateSpec": {
         "model": "MOON",
         "bodyId": "moon",
@@ -14401,9 +14314,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "moon_long_day"
       ],
       "climateSpec": {
         "model": "MOON",
@@ -14729,9 +14639,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "moon_long_day"
-      ],
       "climateSpec": {
         "model": "MOON",
         "bodyId": "moon",
@@ -15055,9 +14962,6 @@
           "label": "留意日照",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "moon_long_day"
       ],
       "climateSpec": {
         "model": "MOON",
@@ -15383,9 +15287,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "moon_long_day"
-      ],
       "climateSpec": {
         "model": "MOON",
         "bodyId": "moon",
@@ -15710,9 +15611,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "moon_long_day"
-      ],
       "climateSpec": {
         "model": "MOON",
         "bodyId": "moon",
@@ -16036,9 +15934,6 @@
           "label": "关注沙尘",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mars_rust_sky"
       ],
       "climateSpec": {
         "model": "MARS",
@@ -16365,9 +16260,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mars_rust_sky"
-      ],
       "climateSpec": {
         "model": "MARS",
         "bodyId": "mars",
@@ -16692,9 +16584,6 @@
           "label": "关注沙尘",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mars_rust_sky"
       ],
       "climateSpec": {
         "model": "MARS",
@@ -17021,9 +16910,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mars_rust_sky"
-      ],
       "climateSpec": {
         "model": "MARS",
         "bodyId": "mars",
@@ -17348,9 +17234,6 @@
           "label": "关注沙尘",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mars_rust_sky"
       ],
       "climateSpec": {
         "model": "MARS",
@@ -17677,9 +17560,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mars_rust_sky"
-      ],
       "climateSpec": {
         "model": "MARS",
         "bodyId": "mars",
@@ -18004,9 +17884,6 @@
           "label": "关注沙尘",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mars_rust_sky"
       ],
       "climateSpec": {
         "model": "MARS",
@@ -18333,9 +18210,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mars_rust_sky"
-      ],
       "climateSpec": {
         "model": "MARS",
         "bodyId": "mars",
@@ -18660,9 +18534,6 @@
           "label": "关注沙尘",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mars_rust_sky"
       ],
       "climateSpec": {
         "model": "MARS",
@@ -18989,9 +18860,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [
-        "mars_rust_sky"
-      ],
       "climateSpec": {
         "model": "MARS",
         "bodyId": "mars",
@@ -19316,9 +19184,6 @@
           "label": "关注沙尘",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "mars_rust_sky"
       ],
       "climateSpec": {
         "model": "MARS",
@@ -19645,7 +19510,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "PLUTO",
         "bodyId": "pluto",
@@ -19970,7 +19834,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "PLUTO",
         "bodyId": "pluto",
@@ -20295,7 +20158,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "PLUTO",
         "bodyId": "pluto",
@@ -20620,7 +20482,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "PLUTO",
         "bodyId": "pluto",
@@ -20945,7 +20806,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "PLUTO",
         "bodyId": "pluto",
@@ -21270,7 +21130,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "PLUTO",
         "bodyId": "pluto",
@@ -21553,7 +21412,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 纬向风 120 m/s",
+          "caption": "纬向风 120 m/s",
           "meterFraction": 0.5
         },
         {
@@ -21594,9 +21453,6 @@
           "label": "云带变化",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "jupiter_no_surface"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -21884,7 +21740,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 纬向风 120 m/s",
+          "caption": "纬向风 120 m/s",
           "meterFraction": 0.5
         },
         {
@@ -21925,9 +21781,6 @@
           "label": "云带变化",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "jupiter_no_surface"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -22215,7 +22068,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 纬向风 120 m/s",
+          "caption": "纬向风 120 m/s",
           "meterFraction": 0.5
         },
         {
@@ -22256,9 +22109,6 @@
           "label": "云带变化",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "jupiter_no_surface"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -22546,7 +22396,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 纬向风 120 m/s",
+          "caption": "纬向风 120 m/s",
           "meterFraction": 0.5
         },
         {
@@ -22587,9 +22437,6 @@
           "label": "云带变化",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "jupiter_no_surface"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -22877,7 +22724,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 极区风 160 m/s",
+          "caption": "极区风 160 m/s",
           "meterFraction": 0.5
         },
         {
@@ -22918,9 +22765,6 @@
           "label": "留意气压",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "saturn_hexagon"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -23208,7 +23052,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 极区风 160 m/s",
+          "caption": "极区风 160 m/s",
           "meterFraction": 0.5
         },
         {
@@ -23249,9 +23093,6 @@
           "label": "留意气压",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "saturn_hexagon"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -23539,7 +23380,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 极区风 160 m/s",
+          "caption": "极区风 160 m/s",
           "meterFraction": 0.5
         },
         {
@@ -23580,9 +23421,6 @@
           "label": "留意气压",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "saturn_hexagon"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -23870,7 +23708,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦大气 极区风 160 m/s",
+          "caption": "极区风 160 m/s",
           "meterFraction": 0.5
         },
         {
@@ -23911,9 +23749,6 @@
           "label": "留意气压",
           "glyphKey": "book"
         }
-      ],
-      "knowledgeIds": [
-        "saturn_hexagon"
       ],
       "climateSpec": {
         "model": "GIANT",
@@ -24201,7 +24036,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 纬向风 90 m/s",
+          "caption": "纬向风 90 m/s",
           "meterFraction": 0.5
         },
         {
@@ -24243,7 +24078,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "uranus",
@@ -24530,7 +24364,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 纬向风 90 m/s",
+          "caption": "纬向风 90 m/s",
           "meterFraction": 0.5
         },
         {
@@ -24572,7 +24406,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "uranus",
@@ -24859,7 +24692,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 纬向风 90 m/s",
+          "caption": "纬向风 90 m/s",
           "meterFraction": 0.5
         },
         {
@@ -24901,7 +24734,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "uranus",
@@ -25188,7 +25020,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 纬向风 90 m/s",
+          "caption": "纬向风 90 m/s",
           "meterFraction": 0.5
         },
         {
@@ -25230,7 +25062,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "uranus",
@@ -25517,7 +25348,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 风速 580 m/s",
+          "caption": "风速 580 m/s",
           "meterFraction": 0.92
         },
         {
@@ -25559,7 +25390,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "neptune",
@@ -25846,7 +25676,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 风速 580 m/s",
+          "caption": "风速 580 m/s",
           "meterFraction": 0.92
         },
         {
@@ -25888,7 +25718,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "neptune",
@@ -26175,7 +26004,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 风速 580 m/s",
+          "caption": "风速 580 m/s",
           "meterFraction": 0.92
         },
         {
@@ -26217,7 +26046,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "neptune",
@@ -26504,7 +26332,7 @@
         {
           "title": "大气与气压",
           "value": "1 bar",
-          "caption": "氢氦甲烷大气 风速 580 m/s",
+          "caption": "风速 580 m/s",
           "meterFraction": 0.92
         },
         {
@@ -26546,7 +26374,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "GIANT",
         "bodyId": "neptune",
@@ -26875,7 +26702,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "SUN",
         "bodyId": "sun",
@@ -27198,7 +27024,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "SUN",
         "bodyId": "sun",
@@ -27521,7 +27346,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "SUN",
         "bodyId": "sun",
@@ -27844,7 +27668,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "SUN",
         "bodyId": "sun",
@@ -28167,7 +27990,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "SUN",
         "bodyId": "sun",
@@ -28490,7 +28312,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
@@ -28813,7 +28634,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EXOPLANET",
         "bodyId": "exoplanet",
@@ -29141,7 +28961,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EXOPLANET",
         "bodyId": "exoplanet",
@@ -29469,7 +29288,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
@@ -29792,7 +29610,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
@@ -30115,7 +29932,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
@@ -30438,7 +30254,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
@@ -30761,7 +30576,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
@@ -31084,7 +30898,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
@@ -31407,7 +31220,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EXOPLANET",
         "bodyId": "exoplanet",
@@ -31735,7 +31547,6 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EXOPLANET",
         "bodyId": "exoplanet",
@@ -32063,63 +31874,11 @@
           "glyphKey": "book"
         }
       ],
-      "knowledgeIds": [],
       "climateSpec": {
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 567.0
       }
-    }
-  ],
-  "knowledge": [
-    {
-      "id": "earth_night_clouds",
-      "title": "厚重云层为什么让夜空发暗蓝光",
-      "subtitle": "地球 云与夜间大气",
-      "body": "夜间厚云会散射城市灯光与微弱天光，因此呈现深蓝到灰蓝的层次。云层越厚，地面长波辐射被云顶吸收得越多，早晚温差通常会缩小。",
-      "relatedBodyId": "earth"
-    },
-    {
-      "id": "mars_rust_sky",
-      "title": "火星天空为什么是暗橙色",
-      "subtitle": "火星 尘埃与散射",
-      "body": "火星大气稀薄，悬浮的细尘会吸收蓝光并散射红橙光。尘暴时尘粒增大，天空更低饱和、日轮也变得更模糊。",
-      "relatedBodyId": "mars"
-    },
-    {
-      "id": "moon_long_day",
-      "title": "月球的一天为什么长达 29.5 个地球日",
-      "subtitle": "月球 潮汐锁定与昼夜",
-      "body": "月球被地球潮汐锁定，自转周期与公转周期相同，所以一个太阳日约 29.5 个地球日。没有大气保温，月昼与月夜的温差可达两百多摄氏度。",
-      "relatedBodyId": "moon"
-    },
-    {
-      "id": "mercury_extreme_swing",
-      "title": "水星为什么昼夜温差超过 600 K",
-      "subtitle": "水星 无大气与 3:2 自转共振",
-      "body": "水星几乎没有大气来储存和传递热量，加上 3:2 的自转共振，一个太阳日长达 176 个地球日，白天与夜间的温度落差极端。",
-      "relatedBodyId": "mercury"
-    },
-    {
-      "id": "venus_runaway_greenhouse",
-      "title": "金星的硫酸云下为什么恒温 464°C",
-      "subtitle": "金星 失控温室效应",
-      "body": "金星浓密的二氧化碳大气造成强烈温室效应，热量难以散逸，使地表几乎不分昼夜地维持在约 464°C，气压接近地球的 92 倍。",
-      "relatedBodyId": "venus"
-    },
-    {
-      "id": "jupiter_no_surface",
-      "title": "木星为什么没有可以落脚的“地表天气”",
-      "subtitle": "木星 1 bar 气压层",
-      "body": "木星没有固体表面，天气卡片中的温度取 1 bar 气压层，约等于地球海平面气压所在高度。",
-      "relatedBodyId": "jupiter"
-    },
-    {
-      "id": "saturn_hexagon",
-      "title": "土星北极的六边形是怎么形成的",
-      "subtitle": "土星 极区急流与六边形",
-      "body": "土星北极六边形是一道长期存在的急流结构，尺度远大于地球上的风暴。它位于极区高层大气，不是固体地表上的地形。",
-      "relatedBodyId": "saturn"
     }
   ]
 }

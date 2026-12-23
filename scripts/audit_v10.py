@@ -68,14 +68,12 @@ REQUIRED_FILES = [
     "core/domain/src/test/kotlin/com/xinghou/core/domain/climate/ClimateEngineTest.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
-    "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/KnowledgeRepository.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/usecase/WeatherUseCases.kt",
     "core/domain/src/test/kotlin/com/xinghou/core/domain/TemperatureFormatterTest.kt",
     "core/data/build.gradle.kts",
     "core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt",
     "core/data/src/main/java/com/xinghou/core/data/CatalogAssetLoader.kt",
     "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt",
-    "core/data/src/main/java/com/xinghou/core/data/OfflineKnowledgeRepository.kt",
     "core/data/src/main/java/com/xinghou/core/data/OfflineSettingsRepository.kt",
     "core/data/src/main/java/com/xinghou/core/data/XinghouData.kt",
     "core/data/src/main/assets/offline/catalog_v10.json",
@@ -90,13 +88,12 @@ REQUIRED_FILES = [
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FitText.kt",
     "feature/locations/build.gradle.kts",
     "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
-    "feature/knowledge/build.gradle.kts",
-    "feature/knowledge/src/main/java/com/xinghou/feature/knowledge/KnowledgeScreen.kt",
     "feature/settings/build.gradle.kts",
     "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
-    "scripts/build_demo_catalog_v10.py",
     "scripts/build_catalog_v10.py",
     "scripts/backtest_offline.py",
     "scripts/audit_deep.py",
@@ -165,9 +162,10 @@ def main() -> int:
           f"{(ROOT / 'gradle/wrapper/gradle-wrapper.jar').stat().st_size} B")
     settings = read(ROOT / "settings.gradle.kts")
     modules = [":app", ":core:model", ":core:domain", ":core:data", ":core:designsystem",
-               ":feature:weather", ":feature:locations", ":feature:knowledge", ":feature:settings"]
+               ":feature:weather", ":feature:locations", ":feature:settings"]
     missing_mod = [m for m in modules if f'"{m}"' not in settings]
-    check(not missing_mod, "settings 包含 9 个模块", "缺失: " + ", ".join(missing_mod) if missing_mod else "全部 include")
+    check(not missing_mod and ":feature:knowledge" not in settings,
+          "settings 包含 8 个模块（已移除知识模块）", "缺失: " + ", ".join(missing_mod) if missing_mod else "全部 include，无 knowledge")
     toml = read(ROOT / "gradle/libs.versions.toml")
     for key in ["agp = \"8.7.3\"", "kotlin = \"2.0.21\"", "composeBom = \"2024.09.00\"",
                 "androidx-lifecycle-viewmodel-ktx", "kotlinx-serialization-json"]:
@@ -274,9 +272,8 @@ def main() -> int:
         check(catalog.get("defaultBodyId") in body_ids and "深圳" not in str(catalog.get("defaultBodyId")),
               "默认目的地存在且非现实城市", str(catalog.get("defaultBodyId")))
         check(len(set(body_ids)) == len(body_ids), "目的地 ID 唯一", str(len(body_ids)))
-        knowledge = catalog.get("knowledge", [])
-        check(len(knowledge) == 7 and len({k["id"] for k in knowledge}) == 7,
-              "正式目录 7 条知识且 ID 唯一", f"{len(knowledge)} 条")
+        check("knowledge" not in catalog and all("knowledgeIds" not in b for b in catalog["bodies"]),
+              "正式目录无知识模块数据", "普通天气 App 移除星候知识")
         hex_re = re.compile(r"^#[0-9A-Fa-f]{6}$")
         valid_glyphs = {"SUN", "MOON", "CLOUD", "DUST", "RAIN", "SNOW", "CLOUD_SUN"}
         body_problems: list[str] = []
@@ -285,7 +282,7 @@ def main() -> int:
             for field in ["nameZh", "nameEn", "parentBodyId", "parentNameZh", "bodyType", "landable",
                           "primaryMetricLabel", "temperatureKind", "locationName", "condition",
                           "temperatureC", "highC", "lowC", "environmentPill", "scene", "forecast",
-                          "forecast15", "hourly", "details", "advice", "knowledgeIds"]:
+                          "forecast15", "hourly", "details", "advice", "climateSpec"]:
                 if field not in b:
                     body_problems.append(f"{bid} missing {field}")
             scene = b.get("scene", {})
@@ -399,13 +396,28 @@ def main() -> int:
         check(needle in theme, "主题 token 含 " + needle.split(" = ")[0], needle)
     home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     for needle in ["XinghouTokens.HeroHeightFraction", "PinnedBlurHeader", "ThreeDayCard", "HourlyCard",
-                   "DetailGrid", "LifeAdviceCard", "ExploreBar", "FloatingDock", "HeroScene", "WeatherVeil",
+                   "DetailGrid", "LifeAdviceCard", "FooterNote", "FloatingDock", "HeroScene", "WeatherVeil", "autoFitSp",
                    "heroPalette", "onClick = onToggleUnit"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
-    scene_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
-    for needle in ["fun HeroScene", "fun WeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation",
-                   "drawSunObservation", "drawExoRocky", "drawExoHotJupiter", "drawExoSubNeptune"]:
-        check(needle in scene_src, "WeatherScene 含 " + needle, "")
+    legacy_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
+    shader_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt")
+    for needle in ["fun LegacyHeroScene", "fun LegacyWeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation"]:
+        check(needle in legacy_src, "WeatherScene 回退场景含 " + needle, "")
+    for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "PLANET_AGSL", "SUN_AGSL", "VEIL_AGSL", "starfield", "fbm"]:
+        check(needle in shader_src, "ShaderScene 含 " + needle, "")
+    settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
+    check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
+          and settings_src.count('InfoRow("') <= 3,
+          "数据说明页精简为必要信息", "单一卡片≤3 行")
+    nav_src = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
+    check("KNOWLEDGE" not in nav_src and "KnowledgeRoute" not in nav_src and "onOpenKnowledge" not in home
+          and "ExploreBar" not in home and "星候知识" not in home,
+          "星候知识入口与路由已彻底移除", "首页/导航/模块均无知识")
+    check("#0D1226" in read(ROOT / "app/src/main/res/values/themes.xml")
+          and "SystemBarStyle.dark" in read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt"),
+          "窗口底色与系统栏图标适配深色背景", "#0D1226 + light icons")
+    check("AnimatedVisibility" in home and "fadeIn" in home and "fadeOut" in home,
+          "吸顶栏带淡入淡出过渡", "AnimatedVisibility")
     check("temperature_unit" in read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "温度单位切换与持久化已接入", "SharedPreferences + HomeViewModel")
@@ -415,7 +427,7 @@ def main() -> int:
           and ".haze(hazeState)" in home, "吸顶栏真实背景模糊已接入",
           "PinnedBlurHeader 使用 Haze/RenderEffect，HomeScreen 提供 haze source")
     nav = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
-    for route in ["home", "locations", "knowledge", "HomeRoute", "LocationsRoute", "KnowledgeRoute"]:
+    for route in ["home", "locations", "settings", "HomeRoute", "LocationsRoute", "SettingsRoute"]:
         check(route in nav, "导航含 " + route, "")
 
     # 11. 文档关键口径
@@ -423,7 +435,7 @@ def main() -> int:
     for needle in ["约 54%", "112 至 120dp", "#141A2F", "#1A1F39", "#171C32", "真实背景模糊", "主界面不出现"]:
         check(needle in d03, "docs/03 含口径 " + needle, "")
     d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
-    for needle in ["catalog_v10.json", "8 个天体", "7 条知识", "主界面禁止出现", "6 卡加 1"]:
+    for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:
         check(needle in d08, "docs/08 含口径 " + needle, "")
     d14_path = DOCS / "14_v10_全量交叉审计与下一步待办.md"
     check(d14_path.is_file() and d14_path.stat().st_size > 2000, "docs/14 已写入",
@@ -473,7 +485,7 @@ def main() -> int:
 
     # 12. Python 脚本语法可编译（不生成 pyc）
     py_errors: list[str] = []
-    for rel in ["scripts/build_demo_catalog_v10.py", "scripts/build_catalog_v10.py",
+    for rel in ["scripts/build_catalog_v10.py",
                 "scripts/backtest_offline.py", "scripts/audit_deep.py",
                 "scripts/generate_app_icon.py", "scripts/audit_v10.py"]:
         try:

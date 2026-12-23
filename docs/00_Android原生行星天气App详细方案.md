@@ -16,14 +16,14 @@
 | 用户 | 想解决的问题 | 对应功能 |
 |---|---|---|
 | 天文与航天爱好者 | 火星现在几度？是白天吗？ | 天体切换、物理引擎实时读数、本地太阳时 |
-| 家长、教师与学生 | 为什么水星昼夜温差这么大？ | 天气卡、生活建议、星候知识科普 |
+| 家长、教师与学生 | 为什么水星昼夜温差这么大？ | 天气卡与生活建议中的环境提示 |
 | 普通天气 App 用户 | 像看天气一样顺手看外星球 | 深色一页屏、下滑模糊吸顶、环境胶囊 |
 | 未来星际出行设定下的用户 | 哪个天体适合出行？需要防什么？ | 可着陆地表温度、环境提示、参考层口径 |
 
 ### 1.2 当前范围
 
-- **已交付**：12 个主天体共 98 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟挑战者深渊，其它太阳系天体 64 处，系外行星 12 颗 = 4 颗可登陆岩石行星写地表温度 + 8 颗气态/亚海王星/成分未知写云顶温度）、7 条知识、默认火星 耶泽罗撞击坑；纯 Kotlin 天文与气候引擎按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；15 日 Sheet、目的地搜索、设置与数据说明页、Hero 分层天气动画与观测视角、点击温度切换 °C/°F、选中项持久化、本地原创应用图标。
-- **已拍版**：非商业优先、仅中文与英文、先不建 BFF、精选点位覆盖各种气候情况、保留 15 日 Sheet 且对齐参考图 `06_15day.png`、不做 `extreme_objects` 温度图鉴、不做金星 50/60 km 参考层、compileSdk 35、保留手动 `XinghouContainer`、删除现实城市默认入口。
+- **已交付**：12 个主天体共 98 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟挑战者深渊，其它太阳系天体 64 处，系外行星 12 颗 = 4 颗可登陆岩石行星写地表温度 + 8 颗气态/亚海王星/成分未知写云顶温度）、默认火星 耶泽罗撞击坑；普通天气 App，不含科普/知识入口；纯 Kotlin 天文与气候引擎按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；15 日 Sheet、目的地搜索、设置与数据说明页、Hero 分层天气动画与观测视角、点击温度切换 °C/°F、选中项持久化、本地原创应用图标。
+- **已拍版**：非商业优先、仅中文与英文、先不建 BFF、精选点位覆盖各种气候情况、保留 15 日 Sheet 且对齐参考图 `06_15day.png`、不做 `extreme_objects` 温度图鉴、不做金星 50/60 km 参考层、compileSdk 35、保留手动 `XinghouContainer`、删除现实城市默认入口、移除星候知识与一切破坏沉浸感的内容、数据说明只保留必要署名、底部仅悬浮按钮与数据说明入口。
 - **明确不做（v1.0）**：联网数据源、官方预警、雷达、分钟降水、站点 AQI、`extreme_objects` 温度图鉴、金星 50/60 km 云层参考层、账号体系、社区、广告、付费订阅、宇航员任务面板用语。
 - **后续方向**：见 [14 全量交叉审计与下一步待办](14_v10_全量交叉审计与下一步待办.md)。
 
@@ -54,18 +54,17 @@
 - **Hero Stage**：视口约 54%（380 至 560dp 夹紧）。地点标题与下拉箭头、口径副行、自适应 Light 主温度（148sp 起，按字符数 148/124/104/86/72/60/52sp 逐级缩小防截断，≥1000 加千分位逗号）、状态行（长短自适应 18/16/14sp）、环境胶囊。点击主温度切换 °C/°F 并持久化。
 - **场景模式**：可登陆天体播放分层天气动画（远景雾/云层 → 中景云团/尘卷 → 近景光晕/流线，慢漂+缩放景深）；不可登陆天体（太阳、巨行星、系外非可登陆）播放航天器观测视角（星野背景 + 天体大弧面特写 + 边缘大气辉光）。火星按 τ 分晴/扬尘/高尘/尘暴四级换色，尘暴时半透明尘幕与风沙流线覆盖在温度之上。仅 Hero 允许循环动画，后台暂停、系统关闭动画时停用。
 - **动效**：仅 Hero 允许 1 层慢漂加 1 层径向光晕（18s 往复）；不可见或后台暂停；系统动画时长为 0 或 `LocalMotionEnabled=false` 时停用。内容区无循环动画。
-- **内容区**：深蓝黑静态渐变，依次为 3 日卡（含查看 15 日按钮）、24 小时卡、2 列详情卡（值字号按长度 32/28/23/18sp 自适应）、生活建议 3×2 六宫格、星候知识入口、数据说明与来源入口。
+- **内容区**：深蓝黑静态渐变，依次为 3 日卡（含查看 15 日按钮）、24 小时卡、2 列固定高度详情卡（148dp，值按可用宽度与中英文字宽自适应字号）、生活建议 3×2 六宫格、数据说明入口。底部悬浮按钮下方有渐变遮罩，列表底部留白 148dp，避免文字被按钮压住。
 - **底部悬浮**：地点列表、回到此刻、添加地点；白线矢量图标与无障碍描述。
-- **15 日 Sheet**：横向日期列（今天/明天/MM-DD）、昼夜天气、高低温双折线（固定 90dp 槽位对齐文字）、今日列高亮（索引 0）、可点击关闭；配色取当前目的地 scene 与 accent。
+- **15 日 Sheet**：固定 62dp 宽的日期列（今天/明天/MM-DD）、昼夜天气、高低温双折线（固定 90dp 起点与 62dp 槽位对齐文字）、风向/风速两行排版、今日列高亮（索引 0）、可点击关闭；配色取当前目的地 scene 与 accent。
 
 ### 3.2 页面与路由
 
 | 路由 | 状态 | 说明 |
 |---|---|---|
 | `home` | 已实现 | 单页长滚动 + 模糊吸顶 + 15 日 Sheet |
-| `locations` | 已实现 | 98 处目的地按 12 个主天体分组（含系外行星）、搜索过滤、选中态 |
-| `knowledge` | 已实现 | 7 条科普知识卡片，含状态栏留白与矢量返回 |
-| `settings` | 已实现 | 关于、显示与语言、数据来源与署名、更新信息 |
+| `locations` | 已实现 | 98 处目的地按 12 个主天体分组（含系外行星）、搜索过滤、选中态；固定高度卡片 |
+| `settings` | 已实现 | 数据说明：单一卡片 3 行（气候模型、Open-Meteo CC BY 4.0、资料归属） |
 | 晨昏线地图、对比、空间天气 | 未实现 | 见 docs/14 待办 |
 
 ### 3.3 数据流
@@ -88,14 +87,13 @@ UTC Instant（可注入 Clock）
 
 ```text
 :app                    应用壳、MainActivity、NavHost、手动依赖容器、启动图标
-:core:model             纯 Kotlin 领域模型 + ClimateSpec
-:core:domain            仓库接口、用例、TemperatureFormatter、astronomy/climate 引擎、13 项单测
-:core:data              目录 DTO（含 climateSpec）、asset 读取、离线仓库、IO 装配
-:core:designsystem      深色 token、主题、GlassCard、TempRangeBar、PinnedBlurHeader、FifteenDaySheet、WeatherGlyph、FloatingDock
-:feature:weather        首页路由、ViewModel、HomeScreen、Hero 动效
+:core:model             纯 Kotlin 领域模型 + ClimateSpec + TemperatureUnit
+:core:domain            仓库接口、用例、TemperatureFormatter、astronomy/climate 引擎、20 项单测
+:core:data              目录 DTO（含 climateSpec）、asset 读取、离线仓库与设置仓库、IO 装配
+:core:designsystem      深色 token、主题、GlassCard、TempRangeBar、PinnedBlurHeader、FifteenDaySheet、WeatherGlyph、FloatingDock、FitText
+:feature:weather        首页路由、ViewModel、HomeScreen、ShaderScene(AGSL 写实场景) + WeatherScene(回退)
 :feature:locations      目的地搜索与管理
-:feature:knowledge      星候知识列表
-:feature:settings       设置与数据说明
+:feature:settings       数据说明
 ```
 
 依赖方向：`app -> feature:* -> domain -> model`，`app -> data -> domain -> model`，`feature:* -> designsystem -> model`。feature 不直接依赖 data 实现；模型模块不依赖 Android。
@@ -131,7 +129,7 @@ Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compil
 
 - 98 处目的地可切换，首屏、下滑、吸顶与卡片无布局跳动；320dp 宽与长数字不截断（主温度与状态行、详情卡均自适应字号）；点击主温度可在 °C/°F 间切换并在重启后保持。
 - 深色场景只在首屏顶部约 54%；下滑吸顶栏表现真实模糊（API 31+）。
-- `python scripts/audit_v10.py`（90 项）、`python scripts/audit_deep.py`（61 项）、`python scripts/backtest_offline.py`（19 项）、`python scripts/verify_mars24.py`（2 组算例）全部 PASS；`:app:assembleDebug :core:domain:test` 通过（20 项单测）。
+- `python scripts/audit_v10.py`（97 项）、`python scripts/audit_deep.py`（64 项）、`python scripts/backtest_offline.py`（19 项）、`python scripts/verify_mars24.py`（2 组算例）全部 PASS；`:app:assembleDebug :core:domain:test` 通过（20 项单测）；API 35 模拟器逐屏截图验收（主界面、滚动态、15 日 Sheet、目的地、数据说明、火星尘暴、巨行星/太阳/系外观测视角）。
 - 主界面、目录与规范无禁用词、无间隔号；Manifest 无任何权限。
 - 数据来源、许可、目录版本可在设置与数据说明页查得。
 
