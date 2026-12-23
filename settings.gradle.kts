@@ -24,4 +24,5 @@ include(
     ":feature:weather",
     ":feature:locations",
     ":feature:knowledge",
+    ":feature:settings",
 )

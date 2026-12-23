@@ -6,12 +6,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.xinghou.feature.knowledge.KnowledgeRoute
 import com.xinghou.feature.locations.LocationsRoute
+import com.xinghou.feature.settings.SettingsRoute
 import com.xinghou.feature.weather.HomeRoute
 
 private object Routes {
     const val HOME = "home"
     const val LOCATIONS = "locations"
     const val KNOWLEDGE = "knowledge"
+    const val SETTINGS = "settings"
 }
 
 @Composable
@@ -26,6 +28,7 @@ fun XinghouNavHost(container: XinghouContainer) {
                 weatherRepository = container.weatherRepository,
                 onOpenLocations = { navController.navigate(Routes.LOCATIONS) },
                 onOpenKnowledge = { navController.navigate(Routes.KNOWLEDGE) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }
         composable(Routes.LOCATIONS) {
@@ -40,6 +43,9 @@ fun XinghouNavHost(container: XinghouContainer) {
                 knowledgeRepository = container.knowledgeRepository,
                 onBack = { navController.popBackStack() },
             )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsRoute(onBack = { navController.popBackStack() })
         }
     }
 }

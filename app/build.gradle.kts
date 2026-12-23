@@ -48,6 +48,7 @@ dependencies {
     implementation(project(":feature:weather"))
     implementation(project(":feature:locations"))
     implementation(project(":feature:knowledge"))
+    implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -19,6 +19,9 @@ enum class TemperatureKind {
 
     /** 系外行星平衡温度。 */
     EQUILIBRIUM,
+
+    /** 深海最深处温度。 */
+    DEEP_SEA,
 }
 
 enum class SceneKind {
@@ -30,6 +33,10 @@ enum class SceneKind {
     JUPITER_BANDS,
     SATURN_RINGS,
     PLUTO_ICE,
+    SUN_PHOTOSPHERE,
+    URANUS_BANDS,
+    NEPTUNE_BANDS,
+    DEEP_SEA,
 }
 
 enum class WeatherGlyphKind {
@@ -113,6 +120,8 @@ data class KnowledgeEntry(
 
 data class CelestialBody(
     val id: String,
+    val parentBodyId: String = id,
+    val parentNameZh: String = "",
     val nameZh: String,
     val nameEn: String,
     val bodyType: BodyType,
@@ -134,5 +143,5 @@ data class CelestialBody(
     val knowledgeIds: List<String> = emptyList(),
 ) {
     val displayTitle: String
-        get() = "${nameZh} $locationName"
+        get() = if (locationName == nameZh) nameZh else "$nameZh $locationName"
 }

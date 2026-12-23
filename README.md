@@ -2,7 +2,7 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与正式开发前骨架。产品定位是：**像深色小米天气一样极简、沉浸的日常天气 App；未来星际出行时打开就能看各天体天气；地球与其它天体并列；可着陆天体写地表温度，无法着陆天体写 1 bar 参考层或光球有效温度。**
 
-**当前状态（2026-12-23）**：v1.0 骨架已在 JDK 17 + Android SDK 35 下编译通过（`:core:domain:test` 与 `:app:assembleDebug` 均成功，产出 `app-debug.apk`）；真实背景模糊（Haze 1.0.0）、15 日 Sheet（对齐各天体天气色板）、演示目录 15 日序列与沉浸感文案清理已落地，静态审计 73 项全部通过。产品口径已拍版：非商业、中英双语、先不建 BFF、全球精选目的地、不做温度图鉴与金星云层参考层，详见 `docs/12` 第 6 节。
+**当前状态（2026-12-23）**：v1.0 骨架已在 JDK 17 + Android SDK 35 下编译通过（`:core:domain:test` 与 `:app:assembleDebug` 均成功，产出 `app-debug.apk`）；真实背景模糊（Haze 1.0.0）、15 日 Sheet（对齐各天体天气色板）、设置与数据说明、目的地搜索、矢量白线图标、86 处精选目的地正式目录与沉浸感文案清理已落地，静态审计 74 项全部通过。产品口径已拍版：非商业、中英双语、先不建 BFF、全球精选目的地、不做温度图鉴与金星云层参考层，详见 `docs/12` 第 6 节。
 
 ## 当前 UI 硬约束
 
@@ -59,7 +59,7 @@ temperature/
 
 版本基线：Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compileSdk / targetSdk 35、minSdk 26、JDK 17。当前环境无 Android Studio、Android SDK 与 Gradle 缓存，骨架尚未编译验证。
 
-演示数据：`core/data/src/main/assets/offline/catalog_v10.json`，由 `scripts/build_demo_catalog_v10.py` 生成；含 8 个天体（地球、火星、月球、水星、金星、木星、土星、冥王星）与 7 条知识，默认火星。不是完整 11 天体加 12 系外行星正式包，旧 v0.8 包仍保留在 `data/processed/offline_bundle_v08/` 待迁移。
+精选目的地目录：`core/data/src/main/assets/offline/catalog_v10.json`，由 `scripts/build_catalog_v10.py` 生成；含 11 个主天体共 86 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟挑战者深渊最深处，其它天体 64 处）、每处 15 日序列与独立天气色板、7 条知识，默认火星 耶泽罗撞击坑。旧 v0.8 包仅保留作历史输入，不再接入 UI。
 
 ## 快速验证
 
@@ -67,7 +67,7 @@ temperature/
 
 ```powershell
 python scripts\audit_v10.py
-python scripts\build_demo_catalog_v10.py
+python scripts\build_catalog_v10.py
 ```
 
 首次在安装 Android Studio 的环境：
@@ -84,7 +84,7 @@ python scripts\build_demo_catalog_v10.py
 
 | 文件 | 说明 |
 |---|---|
-| `core/data/src/main/assets/offline/catalog_v10.json` | 骨架演示目录，8 天体与 7 条知识 |
+| `core/data/src/main/assets/offline/catalog_v10.json` | 正式精选目的地目录，11 主天体 86 处、15 日序列与 7 条知识 |
 | `data/processed/offline_bundle_v08/` | 旧 v0.8 离线包，保留待迁移，含旧字段与点位冲突 |
 | `data/processed/mars_model_params.json` | 火星 v0.6 校准参数、逐 sol 误差与留出结果 |
 | `data/processed/climate_backtest_report.json` | 全天体回测与误差摘要 |

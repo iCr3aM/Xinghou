@@ -60,6 +60,7 @@ import com.xinghou.core.model.DetailMetric
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.SceneKind
+import com.xinghou.core.model.WeatherGlyphKind
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 
@@ -68,6 +69,7 @@ fun HomeRoute(
     weatherRepository: WeatherRepository,
     onOpenLocations: () -> Unit,
     onOpenKnowledge: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: HomeViewModel = viewModel(
@@ -78,6 +80,7 @@ fun HomeRoute(
         state = state,
         onOpenLocations = onOpenLocations,
         onOpenKnowledge = onOpenKnowledge,
+        onOpenSettings = onOpenSettings,
         onRefresh = viewModel::refresh,
         modifier = modifier,
     )
@@ -88,6 +91,7 @@ fun HomeScreen(
     state: HomeUiState,
     onOpenLocations: () -> Unit,
     onOpenKnowledge: () -> Unit,
+    onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -163,7 +167,7 @@ fun HomeScreen(
                 ExploreBar(onOpenKnowledge = onOpenKnowledge)
             }
             item(key = "footer") {
-                FooterNote(onOpenKnowledge = onOpenKnowledge)
+                FooterNote(onOpenSettings = onOpenSettings)
             }
         }
 
@@ -358,6 +362,45 @@ private fun SceneArtwork(
                 drawCircle(Color(0x55D9E6FF), radius = w * 0.16f, center = Offset(w * 0.80f, h * 0.22f))
                 drawOval(Color(0xAA0A0F1A), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.42f))
             }
+            SceneKind.SUN_PHOTOSPHERE -> {
+                drawCircle(Color(0x44F6B85C), radius = w * 0.36f, center = Offset(w * 0.78f, h * 0.28f))
+                drawCircle(Color(0x88F6C453), radius = w * 0.24f, center = Offset(w * 0.78f, h * 0.28f))
+                drawOval(Color(0xCC140B06), topLeft = Offset(-w * 0.25f, h * 0.74f), size = Size(w * 1.5f, h * 0.42f))
+            }
+            SceneKind.URANUS_BANDS -> {
+                repeat(3) { index ->
+                    val y = h * (0.34f + index * 0.14f)
+                    drawOval(
+                        color = accentMid.copy(alpha = 0.12f),
+                        topLeft = Offset(-w * 0.2f, y),
+                        size = Size(w * 1.4f, h * 0.12f),
+                    )
+                }
+                drawOval(Color(0xAA07111B), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.42f))
+            }
+            SceneKind.NEPTUNE_BANDS -> {
+                repeat(4) { index ->
+                    val y = h * (0.28f + index * 0.12f)
+                    drawOval(
+                        color = accentStart.copy(alpha = 0.14f),
+                        topLeft = Offset(-w * 0.2f, y),
+                        size = Size(w * 1.4f, h * 0.10f),
+                    )
+                }
+                drawOval(Color(0xAA080D1C), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.42f))
+            }
+            SceneKind.DEEP_SEA -> {
+                repeat(6) { index ->
+                    val y = h * (0.18f + index * 0.11f)
+                    drawLine(
+                        Color(0x224B86B8),
+                        Offset(-w * 0.1f, y),
+                        Offset(w * 1.1f, y - h * 0.02f),
+                        strokeWidth = 2.dp.toPx(),
+                    )
+                }
+                drawOval(Color(0xCC040B1C), topLeft = Offset(-w * 0.25f, h * 0.72f), size = Size(w * 1.5f, h * 0.44f))
+            }
         }
     }
 }
@@ -534,6 +577,15 @@ private fun DetailCard(
     }
 }
 
+private fun adviceGlyph(key: String): WeatherGlyphKind = when (key) {
+    "sun", "coat" -> WeatherGlyphKind.SUN
+    "wind", "dust" -> WeatherGlyphKind.DUST
+    "rain" -> WeatherGlyphKind.RAIN
+    "snow" -> WeatherGlyphKind.SNOW
+    "cloud" -> WeatherGlyphKind.CLOUD
+    else -> WeatherGlyphKind.CLOUD_SUN
+}
+
 @Composable
 private fun LifeAdviceCard(body: CelestialBody) {
     GlassCard(
@@ -560,20 +612,10 @@ private fun LifeAdviceCard(body: CelestialBody) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(26.dp)
-                                    .clip(CircleShape)
-                                    .border(1.5.dp, XinghouTokens.TextPrimary, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(XinghouTokens.AccentGreen),
-                                )
-                            }
+                            WeatherGlyph(
+                                kind = adviceGlyph(advice.glyphKey),
+                                modifier = Modifier.size(24.dp),
+                            )
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = advice.label,
@@ -616,14 +658,14 @@ private fun ExploreBar(onOpenKnowledge: () -> Unit) {
 }
 
 @Composable
-private fun FooterNote(onOpenKnowledge: () -> Unit) {
+private fun FooterNote(onOpenSettings: () -> Unit) {
     Text(
         text = "数据说明与来源",
         color = XinghouTokens.TextTertiary,
         fontSize = 12.sp,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpenKnowledge)
+            .clickable(onClick = onOpenSettings)
             .padding(bottom = 8.dp),
         textAlign = TextAlign.Center,
     )

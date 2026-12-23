@@ -64,6 +64,8 @@ private fun ForecastDayDto.toForecastDay(): ForecastDay = ForecastDay(
 
 private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
     id = bodyId,
+    parentBodyId = parentBodyId ?: bodyId,
+    parentNameZh = parentNameZh ?: nameZh,
     nameZh = nameZh,
     nameEn = nameEn,
     bodyType = BodyType.valueOf(bodyType),

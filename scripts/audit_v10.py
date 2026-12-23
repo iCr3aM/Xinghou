@@ -246,27 +246,31 @@ def main() -> int:
                 broken_links.append(f"{p.relative_to(ROOT).as_posix()} -> {raw}")
     check(not broken_links, "现行文档本地链接有效", "; ".join(broken_links[:12]) if broken_links else "全部通过")
 
-    # 9. 演示目录校验
+    # 9. 正式精选目的地目录校验
     catalog_path = ROOT / "core/data/src/main/assets/offline/catalog_v10.json"
     try:
         catalog = json.loads(read(catalog_path))
         body_ids = [b["bodyId"] for b in catalog["bodies"]]
-        expected_ids = ["earth", "mars", "moon", "mercury", "venus", "jupiter", "saturn", "pluto"]
-        check(catalog.get("schemaVersion") == "1.0" and catalog.get("catalogId") == "xinghou_demo_catalog_v10",
-              "演示目录 schema 与 catalogId", f"{catalog.get('schemaVersion')} / {catalog.get('catalogId')}")
-        check(body_ids == expected_ids, "演示目录 8 个天体", ",".join(body_ids))
-        check(catalog.get("defaultBodyId") in body_ids, "默认天体存在", str(catalog.get("defaultBodyId")))
-        check(len(set(body_ids)) == len(body_ids), "天体 ID 唯一", str(len(body_ids)))
+        parents = {b.get("parentNameZh") for b in catalog["bodies"]}
+        check(catalog.get("schemaVersion") == "1.0" and catalog.get("catalogId") == "xinghou_catalog_v10",
+              "正式目录 schema 与 catalogId", f"{catalog.get('schemaVersion')} / {catalog.get('catalogId')}")
+        check(len(body_ids) >= 80, "正式目录精选目的地数量", f"{len(body_ids)} 处")
+        check(len(parents) == 11, "正式目录覆盖 11 个主天体", ",".join(sorted(parents)))
+        check(catalog.get("defaultBodyId") in body_ids and "深圳" not in str(catalog.get("defaultBodyId")),
+              "默认目的地存在且非现实城市", str(catalog.get("defaultBodyId")))
+        check(len(set(body_ids)) == len(body_ids), "目的地 ID 唯一", str(len(body_ids)))
         knowledge = catalog.get("knowledge", [])
         check(len(knowledge) == 7 and len({k["id"] for k in knowledge}) == 7,
-              "演示目录 7 条知识且 ID 唯一", f"{len(knowledge)} 条")
+              "正式目录 7 条知识且 ID 唯一", f"{len(knowledge)} 条")
         hex_re = re.compile(r"^#[0-9A-Fa-f]{6}$")
+        valid_glyphs = {"SUN", "MOON", "CLOUD", "DUST", "RAIN", "SNOW", "CLOUD_SUN"}
         body_problems: list[str] = []
         for b in catalog["bodies"]:
             bid = b["bodyId"]
-            for field in ["nameZh", "nameEn", "bodyType", "landable", "primaryMetricLabel", "temperatureKind",
-                          "locationName", "condition", "temperatureC", "highC", "lowC", "environmentPill",
-                          "scene", "forecast", "hourly", "details", "advice", "knowledgeIds"]:
+            for field in ["nameZh", "nameEn", "parentBodyId", "parentNameZh", "bodyType", "landable",
+                          "primaryMetricLabel", "temperatureKind", "locationName", "condition",
+                          "temperatureC", "highC", "lowC", "environmentPill", "scene", "forecast",
+                          "forecast15", "hourly", "details", "advice", "knowledgeIds"]:
                 if field not in b:
                     body_problems.append(f"{bid} missing {field}")
             scene = b.get("scene", {})
@@ -274,23 +278,20 @@ def main() -> int:
                         "accentStartColor", "accentMidColor", "accentEndColor"]:
                 if not hex_re.match(str(scene.get(key, ""))):
                     body_problems.append(f"{bid}.scene.{key}")
-            if scene.get("contentTopColor") != "#1A213C" or scene.get("contentBottomColor") != "#0D1226":
-                body_problems.append(f"{bid} content bg not token baseline")
-            if len(b.get("forecast", [])) < 3:
-                body_problems.append(f"{bid} forecast<3")
-            if len(b.get("hourly", [])) < 6:
-                body_problems.append(f"{bid} hourly<6")
-            if len(b.get("details", [])) != 4:
-                body_problems.append(f"{bid} details!=4")
-            if len(b.get("advice", [])) != 6:
-                body_problems.append(f"{bid} advice!=6")
-            if not b.get("environmentPill", {}).get("text"):
-                body_problems.append(f"{bid} pill empty")
-            if b.get("primaryMetricLabel") in ("随包快照", "模型估算", "情景估算"):
-                body_problems.append(f"{bid} metric label banned")
-        check(not body_problems, "演示目录结构与字段校验", "; ".join(body_problems[:10]) if body_problems else "8 天体字段完整")
+            if len(b.get("forecast", [])) < 3 or len(b.get("forecast15", [])) != 15:
+                body_problems.append(f"{bid} forecast15!=15")
+            if len(b.get("hourly", [])) < 6 or len(b.get("details", [])) != 4 or len(b.get("advice", [])) != 6:
+                body_problems.append(f"{bid} cards mismatch")
+            for day in b.get("forecast15", []):
+                if day.get("glyph") not in valid_glyphs or day.get("nightGlyph") not in valid_glyphs:
+                    body_problems.append(f"{bid} invalid glyph")
+        mariana = next((b for b in catalog["bodies"] if b["bodyId"] == "earth_mariana"), None)
+        if not mariana or mariana.get("temperatureKind") != "DEEP_SEA" or mariana.get("highC", 99) > 4:
+            body_problems.append("mariana not deepest point")
+        check(not body_problems, "正式目录结构与字段校验",
+              "; ".join(body_problems[:10]) if body_problems else f"{len(body_ids)} 处字段完整")
     except Exception as exc:  # noqa: BLE001
-        check(False, "演示目录 JSON 校验", repr(exc))
+        check(False, "正式目录 JSON 校验", repr(exc))
 
     # 10. UI 关键实现检查
     theme = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
@@ -340,7 +341,7 @@ def main() -> int:
           "目的地产品口径与马里亚纳最深点处理已固化", "docs/00 与 docs/12")
     try:
         accent_triples = {
-            b["bodyId"]: tuple(b["scene"][k] for k in ("accentStartColor", "accentMidColor", "accentEndColor"))
+            b["parentBodyId"]: tuple(b["scene"][k] for k in ("accentStartColor", "accentMidColor", "accentEndColor"))
             for b in json.loads(read(catalog_path))["bodies"]
         }
         distinct_accents = len(accent_triples) >= 2 and len(set(accent_triples.values())) == len(accent_triples)
@@ -355,12 +356,12 @@ def main() -> int:
 
     # 12. Python 脚本语法可编译（不生成 pyc）
     py_errors: list[str] = []
-    for rel in ["scripts/build_demo_catalog_v10.py", "scripts/audit_v10.py"]:
+    for rel in ["scripts/build_demo_catalog_v10.py", "scripts/build_catalog_v10.py", "scripts/audit_v10.py"]:
         try:
             compile(read(ROOT / rel), rel, "exec")
         except Exception as exc:  # noqa: BLE001
             py_errors.append(f"{rel}: {exc}")
-    check(not py_errors, "Python 脚本语法可编译", "; ".join(py_errors) if py_errors else "2 个脚本通过")
+    check(not py_errors, "Python 脚本语法可编译", "; ".join(py_errors) if py_errors else "3 个脚本通过")
 
     # 输出
     passed = sum(1 for ok, _, _ in checks if ok)

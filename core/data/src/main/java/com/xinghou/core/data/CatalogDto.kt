@@ -14,6 +14,8 @@ internal data class CatalogDto(
 @Serializable
 internal data class BodyDto(
     val bodyId: String,
+    val parentBodyId: String? = null,
+    val parentNameZh: String? = null,
     val nameZh: String,
     val nameEn: String,
     val bodyType: String,
