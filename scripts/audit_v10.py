@@ -69,6 +69,9 @@ REQUIRED_FILES = [
     "core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/usecase/WeatherUseCases.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SavedDestinations.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/FeaturedDestinations.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/advice/AdviceEngine.kt",
     "core/domain/src/test/kotlin/com/xinghou/core/domain/TemperatureFormatterTest.kt",
     "core/data/build.gradle.kts",
     "core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt",
@@ -89,7 +92,14 @@ REQUIRED_FILES = [
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/SceneMask.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FitText.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PressScale.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdviceGlyph.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/LifeAdviceSheet.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/DialogSystemBars.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/WeatherTheme.kt",
     "feature/locations/build.gradle.kts",
     "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
     "feature/settings/build.gradle.kts",
@@ -445,9 +455,12 @@ def main() -> int:
     d14_path = DOCS / "14_v10_全量交叉审计与下一步待办.md"
     check(d14_path.is_file() and d14_path.stat().st_size > 2000, "docs/14 已写入",
           f"{d14_path.stat().st_size if d14_path.exists() else 0} B")
-    archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md"]
+    archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md",
+                      "15_工作流切换交接文档.md"]
     still_live = [p for p in archived_paths if (DOCS / p).exists()]
-    check(not still_live, "旧交接与审计文档已归档", "仍存在: " + ", ".join(still_live) if still_live else "11/12/13 已迁入 archive")
+    archive15 = DOCS / "archive/15_v10_交互重构交接文档.md"
+    check(not still_live and archive15.is_file(),
+          "旧交接与审计文档已归档", "仍存在: " + ", ".join(still_live) if still_live else "11/12/13/15 已迁入 archive")
     iconic_ids = ["everest", "mariana_trench"]
     iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
     earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
