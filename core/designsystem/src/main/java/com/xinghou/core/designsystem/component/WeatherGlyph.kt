@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -16,6 +17,14 @@ import com.xinghou.core.model.WeatherGlyphKind
 import kotlin.math.cos
 import kotlin.math.sin
 
+private val SunColor = Color(0xFFF6C453)
+private val MoonColor = Color(0xFFF6C453)
+private val CloudColor = Color(0xFFE8ECF6)
+private val CloudShade = Color(0xFFC3CEE3)
+private val DustColor = Color(0xFFD9A86C)
+private val RainColor = Color(0xFFADD8F5)
+
+/** 精简天气图标：小尺寸下依然清晰的圆润造型与克制配色。 */
 @Composable
 fun WeatherGlyph(
     kind: WeatherGlyphKind,
@@ -23,30 +32,34 @@ fun WeatherGlyph(
 ) {
     Canvas(modifier = modifier) {
         when (kind) {
-            WeatherGlyphKind.SUN -> drawSun(Offset(size.width * 0.5f, size.height * 0.5f), size.minDimension * 0.22f)
+            WeatherGlyphKind.SUN -> drawSun(Offset(size.width * 0.5f, size.height * 0.5f), size.minDimension * 0.23f)
             WeatherGlyphKind.MOON -> drawMoon()
-            WeatherGlyphKind.CLOUD -> drawCloud(Offset(size.width * 0.5f, size.height * 0.55f), size.minDimension * 0.62f)
+            WeatherGlyphKind.CLOUD -> drawCloud(Offset(size.width * 0.5f, size.height * 0.54f), size.minDimension * 0.64f)
             WeatherGlyphKind.CLOUD_SUN -> {
-                drawSun(Offset(size.width * 0.68f, size.height * 0.33f), size.minDimension * 0.16f)
-                drawCloud(Offset(size.width * 0.45f, size.height * 0.60f), size.minDimension * 0.54f)
+                drawSun(Offset(size.width * 0.68f, size.height * 0.32f), size.minDimension * 0.155f)
+                drawCloud(Offset(size.width * 0.44f, size.height * 0.60f), size.minDimension * 0.56f)
             }
-            WeatherGlyphKind.DUST -> {
-                drawCloud(Offset(size.width * 0.50f, size.height * 0.42f), size.minDimension * 0.55f, Color(0xFFD9A86C))
-                drawLine(Color(0xCCD9A86C), Offset(size.width * 0.18f, size.height * 0.74f), Offset(size.width * 0.82f, size.height * 0.74f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-                drawLine(Color(0x99D9A86C), Offset(size.width * 0.28f, size.height * 0.86f), Offset(size.width * 0.72f, size.height * 0.86f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
-            }
+            WeatherGlyphKind.DUST -> drawDust(Offset(size.width * 0.5f, size.height * 0.5f), size.minDimension)
             WeatherGlyphKind.RAIN -> {
-                drawCloud(Offset(size.width * 0.50f, size.height * 0.42f), size.minDimension * 0.54f)
+                drawCloud(Offset(size.width * 0.5f, size.height * 0.40f), size.minDimension * 0.54f)
                 repeat(3) { index ->
-                    val x = size.width * (0.32f + index * 0.18f)
-                    drawLine(Color(0xFFADD8F5), Offset(x, size.height * 0.70f), Offset(x - size.width * 0.04f, size.height * 0.86f), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+                    val x = size.width * (0.31f + index * 0.19f)
+                    drawLine(
+                        color = RainColor,
+                        start = Offset(x + size.width * 0.02f, size.height * 0.70f),
+                        end = Offset(x - size.width * 0.03f, size.height * 0.86f),
+                        strokeWidth = 2.0.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
                 }
             }
             WeatherGlyphKind.SNOW -> {
-                drawCloud(Offset(size.width * 0.50f, size.height * 0.40f), size.minDimension * 0.54f)
+                drawCloud(Offset(size.width * 0.5f, size.height * 0.38f), size.minDimension * 0.54f)
                 repeat(3) { index ->
                     val x = size.width * (0.32f + index * 0.18f)
-                    drawCircle(Color(0xFFE8ECF6), radius = 1.6.dp.toPx(), center = Offset(x, size.height * 0.78f))
+                    val y = size.height * (0.76f + (index % 2) * 0.07f)
+                    drawCircle(Color(0xFFE8ECF6), radius = 1.7.dp.toPx(), center = Offset(x, y))
+                    drawCircle(Color(0x66E8ECF6), radius = 3.0.dp.toPx(), center = Offset(x, y))
                 }
             }
         }
@@ -54,29 +67,41 @@ fun WeatherGlyph(
 }
 
 private fun DrawScope.drawSun(center: Offset, radius: Float) {
-    drawCircle(XinghouTokens.IconSun, radius = radius, center = center)
+    drawCircle(SunColor.copy(alpha = 0.16f), radius = radius * 1.55f, center = center)
+    drawCircle(SunColor, radius = radius, center = center)
+    drawCircle(Color(0xFFFFE7A8), radius = radius * 0.55f, center = Offset(center.x - radius * 0.18f, center.y - radius * 0.18f), alpha = 0.75f)
     repeat(8) { index ->
         val angle = Math.toRadians((index * 45).toDouble())
         val start = Offset(
-            center.x + cos(angle).toFloat() * radius * 1.55f,
-            center.y + sin(angle).toFloat() * radius * 1.55f,
+            center.x + cos(angle).toFloat() * radius * 1.45f,
+            center.y + sin(angle).toFloat() * radius * 1.45f,
         )
         val end = Offset(
-            center.x + cos(angle).toFloat() * radius * 2.0f,
-            center.y + sin(angle).toFloat() * radius * 2.0f,
+            center.x + cos(angle).toFloat() * radius * 1.95f,
+            center.y + sin(angle).toFloat() * radius * 1.95f,
         )
-        drawLine(XinghouTokens.IconSun, start, end, strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(SunColor, start, end, strokeWidth = 1.7.dp.toPx(), cap = StrokeCap.Round)
     }
 }
 
 private fun DrawScope.drawMoon() {
     val radius = size.minDimension * 0.30f
+    val topLeft = Offset(size.width * 0.5f - radius, size.height * 0.5f - radius)
     drawArc(
-        color = XinghouTokens.IconSun,
-        startAngle = 72f,
+        color = MoonColor.copy(alpha = 0.18f),
+        startAngle = 70f,
         sweepAngle = 250f,
         useCenter = false,
-        topLeft = Offset(size.width * 0.5f - radius, size.height * 0.5f - radius),
+        topLeft = topLeft,
+        size = Size(radius * 2f, radius * 2f),
+        style = Stroke(width = radius * 0.86f, cap = StrokeCap.Round),
+    )
+    drawArc(
+        color = MoonColor,
+        startAngle = 72f,
+        sweepAngle = 248f,
+        useCenter = false,
+        topLeft = topLeft,
         size = Size(radius * 2f, radius * 2f),
         style = Stroke(width = radius * 0.62f, cap = StrokeCap.Round),
     )
@@ -85,16 +110,62 @@ private fun DrawScope.drawMoon() {
 private fun DrawScope.drawCloud(
     center: Offset,
     width: Float,
-    color: Color = XinghouTokens.IconCloud,
+    color: Color = CloudColor,
 ) {
     val radius = width * 0.22f
-    drawCircle(color, radius = radius, center = Offset(center.x - width * 0.22f, center.y + radius * 0.25f))
-    drawCircle(color, radius = radius * 1.15f, center = Offset(center.x, center.y - radius * 0.05f))
-    drawCircle(color, radius = radius * 0.9f, center = Offset(center.x + width * 0.22f, center.y + radius * 0.20f))
+    drawCircle(CloudShade, radius = radius * 1.02f, center = Offset(center.x - width * 0.21f, center.y + radius * 0.32f))
+    drawCircle(CloudShade, radius = radius * 1.10f, center = Offset(center.x + width * 0.02f, center.y + radius * 0.10f))
+    drawCircle(CloudShade, radius = radius * 0.92f, center = Offset(center.x + width * 0.22f, center.y + radius * 0.28f))
     drawRoundRect(
-        color = color,
-        topLeft = Offset(center.x - width * 0.45f, center.y + radius * 0.25f),
-        size = Size(width * 0.90f, radius * 1.05f),
+        color = CloudShade,
+        topLeft = Offset(center.x - width * 0.45f, center.y + radius * 0.30f),
+        size = Size(width * 0.90f, radius * 1.02f),
         cornerRadius = CornerRadius(radius * 0.5f, radius * 0.5f),
     )
+    drawCircle(color, radius = radius * 0.94f, center = Offset(center.x - width * 0.21f, center.y + radius * 0.24f))
+    drawCircle(color, radius = radius * 1.04f, center = Offset(center.x + width * 0.02f, center.y + radius * 0.02f))
+    drawCircle(color, radius = radius * 0.86f, center = Offset(center.x + width * 0.22f, center.y + radius * 0.20f))
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(center.x - width * 0.44f, center.y + radius * 0.22f),
+        size = Size(width * 0.88f, radius * 0.94f),
+        cornerRadius = CornerRadius(radius * 0.48f, radius * 0.48f),
+    )
+    // 顶部柔和高光
+    drawRoundRect(
+        color = Color.White.copy(alpha = 0.20f),
+        topLeft = Offset(center.x - width * 0.24f, center.y - radius * 0.36f),
+        size = Size(width * 0.34f, radius * 0.34f),
+        cornerRadius = CornerRadius(radius * 0.34f, radius * 0.34f),
+    )
 }
+
+private fun DrawScope.drawDust(center: Offset, minDim: Float) {
+    // 朦胧日轮
+    drawCircle(DustColor.copy(alpha = 0.20f), radius = minDim * 0.34f, center = Offset(center.x, center.y - minDim * 0.08f))
+    drawCircle(DustColor.copy(alpha = 0.85f), radius = minDim * 0.19f, center = Offset(center.x, center.y - minDim * 0.08f))
+    // 风沙流线
+    val stroke = 1.8.dp.toPx()
+    repeat(3) { index ->
+        val y = size.height * (0.58f + index * 0.13f)
+        val inset = size.width * (0.16f + index * 0.06f)
+        val path = Path().apply {
+            moveTo(inset, y)
+            cubicTo(
+                size.width * 0.36f, y - size.height * 0.07f,
+                size.width * 0.62f, y + size.height * 0.07f,
+                size.width - inset, y,
+            )
+        }
+        drawPath(
+            path = path,
+            color = DustColor.copy(alpha = (0.88f - index * 0.18f)),
+            style = Stroke(width = stroke, cap = StrokeCap.Round),
+        )
+    }
+    drawCircle(DustColor.copy(alpha = 0.75f), radius = 1.3.dp.toPx(), center = Offset(size.width * 0.26f, size.height * 0.36f))
+    drawCircle(DustColor.copy(alpha = 0.55f), radius = 1.0.dp.toPx(), center = Offset(size.width * 0.74f, size.height * 0.42f))
+}
+
+/** 环境胶囊中的状态点颜色。 */
+val XinghouGreen = XinghouTokens.AccentGreen

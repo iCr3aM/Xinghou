@@ -79,11 +79,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xinghou.core.designsystem.component.FifteenDaySheet
 import com.xinghou.core.designsystem.component.FloatingDock
 import com.xinghou.core.designsystem.component.GlassCard
+import com.xinghou.core.designsystem.component.MetricGlyph
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
 import com.xinghou.core.designsystem.component.TempRangeBar
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.fitSp
+import com.xinghou.core.designsystem.component.metricAccent
+import com.xinghou.core.designsystem.component.metricKindForPill
+import com.xinghou.core.designsystem.component.metricKindForTitle
 import com.xinghou.core.designsystem.component.pressScale
 import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.TabularNumbers
@@ -495,7 +499,7 @@ private fun HeroStage(
             }
             Spacer(Modifier.weight(1f))
             Box(modifier = Modifier.height(34.dp), contentAlignment = Alignment.CenterStart) {
-                EnvironmentPillChip(text = body.environmentPill.text)
+                EnvironmentPillChip(text = body.environmentPill.text, kind = body.environmentPill.kind)
             }
             Spacer(Modifier.height(pillBottomPadding))
         }
@@ -511,22 +515,22 @@ private fun HeroStage(
 }
 
 @Composable
-private fun EnvironmentPillChip(text: String) {
+private fun EnvironmentPillChip(text: String, kind: com.xinghou.core.model.PillKind) {
+    val metricKind = metricKindForPill(kind)
     Row(
         modifier = Modifier
             .height(32.dp)
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = 0.14f))
             .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
-            .padding(horizontal = 13.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(9.dp)
-                .clip(CircleShape)
-                .background(XinghouTokens.AccentGreen),
+        MetricGlyph(
+            kind = metricKind,
+            modifier = Modifier.size(14.dp),
+            color = metricAccent(metricKind),
         )
         Text(text = text, color = XinghouTokens.TextPrimary, fontSize = XinghouType.Compact, maxLines = 1)
     }
@@ -742,7 +746,16 @@ private fun DetailCard(
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.height(18.dp), contentAlignment = Alignment.CenterStart) {
+                Row(
+                    modifier = Modifier.height(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    MetricGlyph(
+                        kind = metricKindForTitle(metric.title),
+                        modifier = Modifier.size(14.dp),
+                        color = palette.textSecondary,
+                    )
                     Text(
                         metric.title,
                         color = palette.textSecondary,
