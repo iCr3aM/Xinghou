@@ -16,10 +16,34 @@ class ObserveBodiesUseCase(
     operator fun invoke(): Flow<List<CelestialBody>> = repository.observeBodies()
 }
 
+class ObserveSavedBodyIdsUseCase(
+    private val repository: WeatherRepository,
+) {
+    operator fun invoke(): Flow<List<String>> = repository.observeSavedBodyIds()
+}
+
 class SelectBodyUseCase(
     private val repository: WeatherRepository,
 ) {
     suspend operator fun invoke(bodyId: String) = repository.selectBody(bodyId)
+}
+
+class AddSavedBodyUseCase(
+    private val repository: WeatherRepository,
+) {
+    suspend operator fun invoke(bodyId: String) = repository.addSavedBody(bodyId)
+}
+
+class RemoveSavedBodyUseCase(
+    private val repository: WeatherRepository,
+) {
+    suspend operator fun invoke(bodyId: String) = repository.removeSavedBody(bodyId)
+}
+
+class ResetSavedBodiesUseCase(
+    private val repository: WeatherRepository,
+) {
+    suspend operator fun invoke() = repository.resetSavedBodies()
 }
 
 class RefreshEarthUseCase(

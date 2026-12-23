@@ -19,6 +19,16 @@ class XinghouContainer(context: Context) {
             preferences.edit().putString(KEY_SELECTED_BODY, bodyId).apply()
         }
 
+        override fun loadSavedBodies(): List<String>? =
+            preferences.getString(KEY_SAVED_BODIES, null)
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+
+        override fun saveSavedBodies(bodyIds: List<String>) {
+            preferences.edit().putString(KEY_SAVED_BODIES, bodyIds.joinToString(",")).apply()
+        }
+
         override fun loadTemperatureUnit(): String? = preferences.getString(KEY_TEMPERATURE_UNIT, null)
         override fun saveTemperatureUnit(unit: String) {
             preferences.edit().putString(KEY_TEMPERATURE_UNIT, unit).apply()
@@ -31,6 +41,7 @@ class XinghouContainer(context: Context) {
 
     private companion object {
         const val KEY_SELECTED_BODY = "selected_body_id"
+        const val KEY_SAVED_BODIES = "saved_body_ids"
         const val KEY_TEMPERATURE_UNIT = "temperature_unit"
     }
 }
