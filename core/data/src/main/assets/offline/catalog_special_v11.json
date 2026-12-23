@@ -1065,7 +1065,7 @@
     {
      "title": "温度口径",
      "value": "地表 93.7 K",
-     "caption": "−179.5°C，气压 1.5 bar",
+     "caption": "93.7 K，气压 1.5 bar",
      "meterFraction": 0.5
     },
     {
@@ -1302,8 +1302,8 @@
    "details": [
     {
      "title": "温度口径",
-     "value": "昼面 >2,400°C",
-     "caption": "夜面约 1,500°C；铁凝结",
+     "value": "昼面 >2,673 K",
+     "caption": "夜面约 1,773 K；铁凝结",
      "meterFraction": 0.5
     },
     {
@@ -1381,8 +1381,8 @@
    "details": [
     {
      "title": "温度口径",
-     "value": "昼面约 1,540–2,400°C",
-     "caption": "JWST MIRI 约 1,540°C；裸岩模型约 2,200°C",
+     "value": "昼面约 1,813–2,673 K",
+     "caption": "JWST MIRI 约 1,813 K；裸岩模型约 2,473 K",
      "meterFraction": 0.5
     },
     {

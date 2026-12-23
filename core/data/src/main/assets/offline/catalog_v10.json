@@ -441,7 +441,18 @@
         "earthBaseTempC": -33.0,
         "earthBaseHighC": -29.0,
         "earthBaseLowC": -43.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [
+        "珠峰",
+        "埃佛勒斯峰",
+        "Mount Everest"
+      ],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_mariana",
@@ -879,7 +890,18 @@
         "longitudeEastDeg": 142.5917,
         "elevationM": -10935.0,
         "referenceTempK": 276.15
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [
+        "马里亚纳海沟",
+        "挑战者深渊",
+        "Mariana Trench"
+      ],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_dead_sea",
@@ -1319,7 +1341,14 @@
         "earthBaseTempC": 22.0,
         "earthBaseHighC": 23.0,
         "earthBaseLowC": 18.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_in_salah",
@@ -1759,7 +1788,14 @@
         "earthBaseTempC": 18.0,
         "earthBaseHighC": 20.0,
         "earthBaseLowC": 9.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_death_valley",
@@ -2199,7 +2235,14 @@
         "earthBaseTempC": 14.0,
         "earthBaseHighC": 20.0,
         "earthBaseLowC": 9.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_atacama",
@@ -2639,7 +2682,14 @@
         "earthBaseTempC": 2.0,
         "earthBaseHighC": 6.0,
         "earthBaseLowC": -4.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_south_pole",
@@ -3079,7 +3129,14 @@
         "earthBaseTempC": -23.0,
         "earthBaseHighC": -22.0,
         "earthBaseLowC": -23.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_vostok",
@@ -3519,7 +3576,14 @@
         "earthBaseTempC": -26.0,
         "earthBaseHighC": -25.0,
         "earthBaseLowC": -29.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_north_pole",
@@ -3959,7 +4023,15 @@
         "earthBaseTempC": -18.0,
         "earthBaseHighC": -8.0,
         "earthBaseLowC": -24.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表",
+        "北极"
+      ]
     },
     {
       "bodyId": "earth_summit",
@@ -4399,7 +4471,14 @@
         "earthBaseTempC": -46.0,
         "earthBaseHighC": -45.0,
         "earthBaseLowC": -48.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_longyearbyen",
@@ -4839,7 +4918,14 @@
         "earthBaseTempC": -6.0,
         "earthBaseHighC": -4.0,
         "earthBaseLowC": -8.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_kilimanjaro",
@@ -5279,7 +5365,14 @@
         "earthBaseTempC": -6.0,
         "earthBaseHighC": -2.0,
         "earthBaseLowC": -12.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_tibet",
@@ -5719,7 +5812,14 @@
         "earthBaseTempC": -17.0,
         "earthBaseHighC": -13.0,
         "earthBaseLowC": -23.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_manaus",
@@ -6159,7 +6259,14 @@
         "earthBaseTempC": 24.0,
         "earthBaseHighC": 30.0,
         "earthBaseLowC": 24.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_congo",
@@ -6599,7 +6706,14 @@
         "earthBaseTempC": 27.0,
         "earthBaseHighC": 30.0,
         "earthBaseLowC": 23.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_bengal",
@@ -7039,7 +7153,14 @@
         "earthBaseTempC": 16.0,
         "earthBaseHighC": 20.0,
         "earthBaseLowC": 10.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_typhoon",
@@ -7479,7 +7600,14 @@
         "earthBaseTempC": 19.0,
         "earthBaseHighC": 23.0,
         "earthBaseLowC": 13.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_yakutsk",
@@ -7919,7 +8047,14 @@
         "earthBaseTempC": -52.0,
         "earthBaseHighC": -50.0,
         "earthBaseLowC": -52.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_ushuaia",
@@ -8359,7 +8494,14 @@
         "earthBaseTempC": 5.0,
         "earthBaseHighC": 9.0,
         "earthBaseLowC": 2.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_mediterranean",
@@ -8799,7 +8941,14 @@
         "earthBaseTempC": 14.0,
         "earthBaseHighC": 15.0,
         "earthBaseLowC": 9.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_gbr",
@@ -9239,7 +9388,14 @@
         "earthBaseTempC": 18.0,
         "earthBaseHighC": 22.0,
         "earthBaseLowC": 12.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "earth_south_island",
@@ -9679,7 +9835,14 @@
         "earthBaseTempC": 0.0,
         "earthBaseHighC": 4.0,
         "earthBaseLowC": -6.0
-      }
+      },
+      "parentNameEn": "Earth",
+      "aliases": [],
+      "tags": [
+        "地球",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_001",
@@ -10116,7 +10279,14 @@
         "latitudeDeg": 31.6525,
         "longitudeEastDeg": 161.9848,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_002",
@@ -10553,7 +10723,14 @@
         "latitudeDeg": 27.6609,
         "longitudeEastDeg": 57.3702,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_003",
@@ -10990,7 +11167,14 @@
         "latitudeDeg": 48.1009,
         "longitudeEastDeg": 207.7459,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_004",
@@ -11427,7 +11611,14 @@
         "latitudeDeg": -44.9182,
         "longitudeEastDeg": 250.2168,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_005",
@@ -11864,7 +12055,14 @@
         "latitudeDeg": -16.2329,
         "longitudeEastDeg": 195.3629,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_006",
@@ -12301,7 +12499,14 @@
         "latitudeDeg": 10.6578,
         "longitudeEastDeg": 114.2076,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_007",
@@ -12738,7 +12943,14 @@
         "latitudeDeg": -88.4244,
         "longitudeEastDeg": 203.6415,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "mercury_008",
@@ -13175,7 +13387,14 @@
         "latitudeDeg": 85.7726,
         "longitudeEastDeg": 62.9216,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Mercury",
+      "aliases": [],
+      "tags": [
+        "水星",
+        "行星",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_009",
@@ -13612,7 +13831,15 @@
         "latitudeDeg": 65.2,
         "longitudeEastDeg": 3.3,
         "elevationM": 11000.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_010",
@@ -14049,7 +14276,15 @@
         "latitudeDeg": 0.5,
         "longitudeEastDeg": 194.6,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_011",
@@ -14486,7 +14721,15 @@
         "latitudeDeg": 70.4,
         "longitudeEastDeg": 27.5,
         "elevationM": 4000.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_012",
@@ -14923,7 +15166,15 @@
         "latitudeDeg": -5.8,
         "longitudeEastDeg": 104.8,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_013",
@@ -15360,7 +15611,15 @@
         "latitudeDeg": 45.6,
         "longitudeEastDeg": 165.8,
         "elevationM": -2000.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_014",
@@ -15797,7 +16056,15 @@
         "latitudeDeg": 68.6,
         "longitudeEastDeg": 339.3,
         "elevationM": 3000.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_015",
@@ -16234,7 +16501,15 @@
         "latitudeDeg": -14.8,
         "longitudeEastDeg": 154.8,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "venus_016",
@@ -16671,7 +16946,15 @@
         "latitudeDeg": 25.3,
         "longitudeEastDeg": 282.8,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Venus",
+      "aliases": [],
+      "tags": [
+        "金星",
+        "行星",
+        "云层",
+        "地表"
+      ]
     },
     {
       "bodyId": "moon_017",
@@ -17108,7 +17391,17 @@
         "latitudeDeg": -43.2958,
         "longitudeEastDeg": 348.7847,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [
+        "第谷",
+        "Tycho"
+      ],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_018",
@@ -17545,7 +17838,14 @@
         "latitudeDeg": 9.6209,
         "longitudeEastDeg": 339.9214,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_019",
@@ -17982,7 +18282,14 @@
         "latitudeDeg": -89.67,
         "longitudeEastDeg": 129.78,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_020",
@@ -18419,7 +18726,14 @@
         "latitudeDeg": -85.3303,
         "longitudeEastDeg": 317.8673,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_021",
@@ -18856,7 +19170,14 @@
         "latitudeDeg": 88.6251,
         "longitudeEastDeg": 24.4024,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_022",
@@ -19293,7 +19614,14 @@
         "latitudeDeg": -87.45,
         "longitudeEastDeg": 354.83,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_023",
@@ -19730,7 +20058,14 @@
         "latitudeDeg": 8.3487,
         "longitudeEastDeg": 30.8346,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_024",
@@ -20167,7 +20502,14 @@
         "latitudeDeg": 20.6714,
         "longitudeEastDeg": 303.3226,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_025",
@@ -20604,7 +20946,14 @@
         "latitudeDeg": -84.6,
         "longitudeEastDeg": 31.0,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "moon_026",
@@ -21041,7 +21390,14 @@
         "latitudeDeg": 0.6741,
         "longitudeEastDeg": 23.4732,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Moon",
+      "aliases": [],
+      "tags": [
+        "月球",
+        "卫星",
+        "月面"
+      ]
     },
     {
       "bodyId": "mars_027",
@@ -21479,7 +21835,18 @@
         "longitudeEastDeg": 226.1975,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [
+        "奥林匹斯山",
+        "Olympus Mons"
+      ],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_028",
@@ -21917,7 +22284,15 @@
         "longitudeEastDeg": 137.811,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_029",
@@ -22355,7 +22730,18 @@
         "longitudeEastDeg": 77.6873,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [
+        "耶泽罗",
+        "Jezero"
+      ],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_030",
@@ -22793,7 +23179,15 @@
         "longitudeEastDeg": 154.7372,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_031",
@@ -23231,7 +23625,15 @@
         "longitudeEastDeg": 301.4123,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_032",
@@ -23669,7 +24071,15 @@
         "longitudeEastDeg": 70.5025,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_033",
@@ -24107,7 +24517,15 @@
         "longitudeEastDeg": 117.5168,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_034",
@@ -24545,7 +24963,15 @@
         "longitudeEastDeg": 319.6927,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_035",
@@ -24983,7 +25409,15 @@
         "longitudeEastDeg": 67.103,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_036",
@@ -25421,7 +25855,15 @@
         "longitudeEastDeg": 239.9075,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴"
+      ]
     },
     {
       "bodyId": "mars_037",
@@ -25859,7 +26301,16 @@
         "longitudeEastDeg": 54.96,
         "elevationM": 0.0,
         "tau": 0.42
-      }
+      },
+      "parentNameEn": "Mars",
+      "aliases": [],
+      "tags": [
+        "火星",
+        "行星",
+        "地表",
+        "尘暴",
+        "北极"
+      ]
     },
     {
       "bodyId": "pluto_038",
@@ -26296,7 +26747,14 @@
         "latitudeDeg": 7.62,
         "longitudeEastDeg": 183.22,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Pluto",
+      "aliases": [],
+      "tags": [
+        "冥王星",
+        "矮行星",
+        "冰原"
+      ]
     },
     {
       "bodyId": "pluto_039",
@@ -26733,7 +27191,14 @@
         "latitudeDeg": 19.51,
         "longitudeEastDeg": 178.69,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Pluto",
+      "aliases": [],
+      "tags": [
+        "冥王星",
+        "矮行星",
+        "冰原"
+      ]
     },
     {
       "bodyId": "pluto_040",
@@ -27170,7 +27635,14 @@
         "latitudeDeg": -9.21,
         "longitudeEastDeg": 91.42,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Pluto",
+      "aliases": [],
+      "tags": [
+        "冥王星",
+        "矮行星",
+        "冰原"
+      ]
     },
     {
       "bodyId": "pluto_041",
@@ -27607,7 +28079,14 @@
         "latitudeDeg": 86.0,
         "longitudeEastDeg": 338.0,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Pluto",
+      "aliases": [],
+      "tags": [
+        "冥王星",
+        "矮行星",
+        "冰原"
+      ]
     },
     {
       "bodyId": "pluto_042",
@@ -28044,7 +28523,14 @@
         "latitudeDeg": -15.61,
         "longitudeEastDeg": 177.38,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Pluto",
+      "aliases": [],
+      "tags": [
+        "冥王星",
+        "矮行星",
+        "冰原"
+      ]
     },
     {
       "bodyId": "pluto_043",
@@ -28481,7 +28967,14 @@
         "latitudeDeg": 3.26,
         "longitudeEastDeg": 169.58,
         "elevationM": 0.0
-      }
+      },
+      "parentNameEn": "Pluto",
+      "aliases": [],
+      "tags": [
+        "冥王星",
+        "矮行星",
+        "冰原"
+      ]
     },
     {
       "bodyId": "jupiter_044",
@@ -28922,7 +29415,14 @@
         "reference01BarK": 112.0,
         "latitudeAmpK": 3.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Jupiter",
+      "aliases": [],
+      "tags": [
+        "木星",
+        "气态巨行星",
+        "云带"
+      ]
     },
     {
       "bodyId": "jupiter_045",
@@ -29363,7 +29863,17 @@
         "reference01BarK": 112.0,
         "latitudeAmpK": 3.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Jupiter",
+      "aliases": [
+        "大红斑",
+        "Great Red Spot"
+      ],
+      "tags": [
+        "木星",
+        "气态巨行星",
+        "云带"
+      ]
     },
     {
       "bodyId": "jupiter_046",
@@ -29804,7 +30314,15 @@
         "reference01BarK": 112.0,
         "latitudeAmpK": 3.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Jupiter",
+      "aliases": [],
+      "tags": [
+        "木星",
+        "气态巨行星",
+        "云带",
+        "北极"
+      ]
     },
     {
       "bodyId": "jupiter_047",
@@ -30245,7 +30763,14 @@
         "reference01BarK": 112.0,
         "latitudeAmpK": 3.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Jupiter",
+      "aliases": [],
+      "tags": [
+        "木星",
+        "气态巨行星",
+        "云带"
+      ]
     },
     {
       "bodyId": "saturn_048",
@@ -30686,7 +31211,15 @@
         "reference01BarK": 84.0,
         "latitudeAmpK": 2.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Saturn",
+      "aliases": [],
+      "tags": [
+        "土星",
+        "气态巨行星",
+        "六边形",
+        "环"
+      ]
     },
     {
       "bodyId": "saturn_049",
@@ -31127,7 +31660,23 @@
         "reference01BarK": 84.0,
         "latitudeAmpK": 2.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Saturn",
+      "aliases": [
+        "北极六边形风暴",
+        "土星北极六边形",
+        "土星六边形风暴",
+        "土星北极六角云",
+        "North Polar Hexagon",
+        "Saturn Hexagon"
+      ],
+      "tags": [
+        "土星",
+        "气态巨行星",
+        "六边形",
+        "环",
+        "北极"
+      ]
     },
     {
       "bodyId": "saturn_050",
@@ -31568,7 +32117,15 @@
         "reference01BarK": 84.0,
         "latitudeAmpK": 2.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Saturn",
+      "aliases": [],
+      "tags": [
+        "土星",
+        "气态巨行星",
+        "六边形",
+        "环"
+      ]
     },
     {
       "bodyId": "saturn_051",
@@ -32009,7 +32566,15 @@
         "reference01BarK": 84.0,
         "latitudeAmpK": 2.0,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Saturn",
+      "aliases": [],
+      "tags": [
+        "土星",
+        "气态巨行星",
+        "六边形",
+        "环"
+      ]
     },
     {
       "bodyId": "uranus_052",
@@ -32450,7 +33015,14 @@
         "reference01BarK": 53.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Uranus",
+      "aliases": [],
+      "tags": [
+        "天王星",
+        "冰巨星",
+        "甲烷云"
+      ]
     },
     {
       "bodyId": "uranus_053",
@@ -32891,7 +33463,15 @@
         "reference01BarK": 53.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Uranus",
+      "aliases": [],
+      "tags": [
+        "天王星",
+        "冰巨星",
+        "甲烷云",
+        "北极"
+      ]
     },
     {
       "bodyId": "uranus_054",
@@ -33332,7 +33912,14 @@
         "reference01BarK": 53.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Uranus",
+      "aliases": [],
+      "tags": [
+        "天王星",
+        "冰巨星",
+        "甲烷云"
+      ]
     },
     {
       "bodyId": "uranus_055",
@@ -33773,7 +34360,14 @@
         "reference01BarK": 53.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Uranus",
+      "aliases": [],
+      "tags": [
+        "天王星",
+        "冰巨星",
+        "甲烷云"
+      ]
     },
     {
       "bodyId": "neptune_056",
@@ -34214,7 +34808,14 @@
         "reference01BarK": 55.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Neptune",
+      "aliases": [],
+      "tags": [
+        "海王星",
+        "冰巨星",
+        "强风"
+      ]
     },
     {
       "bodyId": "neptune_057",
@@ -34655,7 +35256,14 @@
         "reference01BarK": 55.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Neptune",
+      "aliases": [],
+      "tags": [
+        "海王星",
+        "冰巨星",
+        "强风"
+      ]
     },
     {
       "bodyId": "neptune_058",
@@ -35096,7 +35704,14 @@
         "reference01BarK": 55.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Neptune",
+      "aliases": [],
+      "tags": [
+        "海王星",
+        "冰巨星",
+        "强风"
+      ]
     },
     {
       "bodyId": "neptune_059",
@@ -35537,7 +36152,14 @@
         "reference01BarK": 55.0,
         "latitudeAmpK": 1.5,
         "referencePressureBar": 1.0
-      }
+      },
+      "parentNameEn": "Neptune",
+      "aliases": [],
+      "tags": [
+        "海王星",
+        "冰巨星",
+        "强风"
+      ]
     },
     {
       "bodyId": "sun_photosphere_equator",
@@ -35972,7 +36594,15 @@
         "model": "SUN",
         "bodyId": "sun",
         "referenceTempK": 5772.0
-      }
+      },
+      "parentNameEn": "Sun",
+      "aliases": [],
+      "tags": [
+        "太阳",
+        "恒星",
+        "光球",
+        "日冕"
+      ]
     },
     {
       "bodyId": "sun_photosphere_corona_1p5",
@@ -36407,7 +37037,15 @@
         "model": "SUN",
         "bodyId": "sun",
         "referenceTempK": 1500000.0
-      }
+      },
+      "parentNameEn": "Sun",
+      "aliases": [],
+      "tags": [
+        "太阳",
+        "恒星",
+        "光球",
+        "日冕"
+      ]
     },
     {
       "bodyId": "sun_umbra_example",
@@ -36842,7 +37480,15 @@
         "model": "SUN",
         "bodyId": "sun",
         "referenceTempK": 4240.0
-      }
+      },
+      "parentNameEn": "Sun",
+      "aliases": [],
+      "tags": [
+        "太阳",
+        "恒星",
+        "光球",
+        "日冕"
+      ]
     },
     {
       "bodyId": "sun_corona_active_example",
@@ -37277,7 +37923,15 @@
         "model": "SUN",
         "bodyId": "sun",
         "referenceTempK": 4000000.0
-      }
+      },
+      "parentNameEn": "Sun",
+      "aliases": [],
+      "tags": [
+        "太阳",
+        "恒星",
+        "光球",
+        "日冕"
+      ]
     },
     {
       "bodyId": "sun_core_center",
@@ -37712,7 +38366,15 @@
         "model": "SUN",
         "bodyId": "sun",
         "referenceTempK": 15000000.0
-      }
+      },
+      "parentNameEn": "Sun",
+      "aliases": [],
+      "tags": [
+        "太阳",
+        "恒星",
+        "光球",
+        "日冕"
+      ]
     },
     {
       "bodyId": "exo_kepler_22b",
@@ -38147,7 +38809,12 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 279.0
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_trappist_1e",
@@ -38587,7 +39254,15 @@
         "dayNightAmpK": 1.5,
         "tidallyLocked": true,
         "orbitalPeriodDays": 6.101013
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [
+        "TRAPPIST-1e",
+        "特拉普斯特1e"
+      ],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_proxima_b",
@@ -39027,7 +39702,12 @@
         "dayNightAmpK": 1.5,
         "tidallyLocked": true,
         "orbitalPeriodDays": 11.18465
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_hd_189733b",
@@ -39462,7 +40142,15 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 1209.0
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [
+        "玻璃雨行星",
+        "HD 189733b"
+      ],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_hd_209458b",
@@ -39897,7 +40585,12 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 1459.0
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_wasp_12b",
@@ -40332,7 +41025,14 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 2601.0
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [
+        "WASP-12b"
+      ],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_k2_18b",
@@ -40767,7 +41467,12 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 284.0
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_51_peg_b",
@@ -41202,7 +41907,12 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 1328.93
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_kepler_452b",
@@ -41637,7 +42347,12 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 265.0
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_lhs_1140b",
@@ -42077,7 +42792,12 @@
         "dayNightAmpK": 8.0,
         "tidallyLocked": false,
         "orbitalPeriodDays": 24.73723
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_kepler_186f",
@@ -42517,7 +43237,12 @@
         "dayNightAmpK": 8.0,
         "tidallyLocked": false,
         "orbitalPeriodDays": 129.9441
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     },
     {
       "bodyId": "exo_gj_1214b",
@@ -42952,7 +43677,12 @@
         "model": "EQUILIBRIUM",
         "bodyId": "exoplanet",
         "referenceTempK": 567.0
-      }
+      },
+      "parentNameEn": "Exoplanet",
+      "aliases": [],
+      "tags": [
+        "系外行星"
+      ]
     }
   ]
 }

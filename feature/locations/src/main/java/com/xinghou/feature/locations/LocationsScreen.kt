@@ -564,8 +564,8 @@ private fun ManagedDestinationCard(
                 .clip(cardShape)
                 .background(Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom)))
                 .pressScale(cardInteraction, pressedScale = 0.975f)
-                .pointerInput(isSaved, body.id) {
-                    if (!isSaved) return@pointerInput
+                .pointerInput(isSaved, canRemove, body.id) {
+                    if (!isSaved || !canRemove) return@pointerInput
                     detectHorizontalDragGestures(
                         onHorizontalDrag = { change, dragAmount ->
                             change.consume()

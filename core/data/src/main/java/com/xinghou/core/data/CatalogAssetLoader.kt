@@ -30,7 +30,7 @@ internal object CatalogAssetLoader {
             if (required) error("Missing catalog asset: $path")
             return null
         }
-        return json.decodeFromString(CatalogDto.serializer(), raw)
+        return runCatching { json.decodeFromString(CatalogDto.serializer(), raw) }.getOrNull()
     }
 }
 

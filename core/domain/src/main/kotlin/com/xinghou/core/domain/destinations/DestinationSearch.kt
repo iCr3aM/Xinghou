@@ -70,7 +70,7 @@ object DestinationSearch {
         val qNorm = normalize(raw)
         if (qNorm.isEmpty()) return emptyList()
         val queryTokens = tokens(raw)
-        val expanded = listOf(raw) + (synonyms[raw]?.let { listOf(it) } ?: emptyList())
+        val expanded = listOf(raw) + ((synonyms[raw] ?: synonyms[qNorm])?.let { listOf(it) } ?: emptyList())
         val singleChar = qNorm.length == 1
         val results = mutableListOf<SearchHit>()
         for (body in bodies) {
@@ -78,22 +78,18 @@ object DestinationSearch {
             if (scope == SearchScope.FEATURED && body.id !in featuredIds) continue
             val docs = docStrings(body)
             var best = 0
-            var matchedParentOnly = false
             for ((text, base) in docs) {
                 val normText = normalize(text)
                 if (normText.isBlank()) continue
-                if (singleChar && base < 800 && !normText.startsWith(qNorm)) continue
+                if (singleChar && base < 800) continue
                 val hit = when {
                     expanded.any { normalize(it) == normText } -> base + 60
                     expanded.any { normText.startsWith(normalize(it)) } -> base + 30
                     expanded.any { normText.contains(normalize(it)) } && qNorm.length >= 2 -> base
-                    queryTokens.size > 1 && queryTokens.all { t -> normText.contains(normalize(t)) } -> base - 80
+                    base >= 800 && queryTokens.size > 1 && queryTokens.all { t -> normText.contains(normalize(t)) } -> base - 80
                     else -> 0
                 }
-                if (hit > best) {
-                    best = hit
-                    matchedParentOnly = base == 460 || base == 440
-                }
+                if (hit > best) best = hit
             }
             if (best > 0) {
                 val bonus = when {

@@ -372,6 +372,11 @@ private fun TemperatureCurve(
 ) {
     val textMeasurer = rememberTextMeasurer()
     val fontScale = LocalDensity.current.fontScale
+    val highTexts = days.map { TemperatureFormatter.formatDayHigh(it, unit, compact = true) }
+    val lowTexts = days.map { TemperatureFormatter.formatDayLow(it, unit, compact = true) }
+    val unifiedLabelSp = (highTexts + lowTexts).minOfOrNull {
+        fitSp(it, (columnWidth * 0.94f).value, tempLabelSp, 6f, fontScale)
+    } ?: tempLabelSp
     Canvas(modifier = modifier) {
         if (days.isEmpty()) return@Canvas
         val colPx = columnWidth.toPx()
@@ -431,12 +436,11 @@ private fun TemperatureCurve(
         fun drawLabels(texts: List<String>, values: List<Float>, color: Color, above: Boolean) {
             texts.forEachIndexed { index, text ->
                 val value = values[index]
-                val labelSp = fitSp(text, (columnWidth * 0.94f).value, tempLabelSp, 7f, fontScale)
                 val measured = textMeasurer.measure(
                     text = text,
                     style = TextStyle(
                         color = color,
-                        fontSize = labelSp.sp,
+                        fontSize = unifiedLabelSp.sp,
                         fontWeight = if (above) FontWeight.Medium else FontWeight.Normal,
                         lineHeight = XinghouLineHeight.DayTemp,
                         fontFeatureSettings = "tnum",
@@ -454,8 +458,8 @@ private fun TemperatureCurve(
                 drawText(measured, topLeft = Offset(x, y))
             }
         }
-        drawLabels(days.map { TemperatureFormatter.formatDayHigh(it, unit, compact = true) }, highs, highTextColor, above = true)
-        drawLabels(days.map { TemperatureFormatter.formatDayLow(it, unit, compact = true) }, lows, lowTextColor, above = false)
+        drawLabels(highTexts, highs, highTextColor, above = true)
+        drawLabels(lowTexts, lows, lowTextColor, above = false)
     }
 }
 

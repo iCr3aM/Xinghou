@@ -60,7 +60,7 @@ object SpecialWeatherEngine {
         "io" to Profile(Pattern.VOLCANO, 130.0, 15.0, 42.46, 0.12, "DETERMINISTIC", 0, "火山羽流 1 km/s", "SO₂ 活跃", PillKind.DUST),
         "enceladus" to Profile(Pattern.GEYSER, 75.0, 12.0, 32.88, 0.40, "DETERMINISTIC", 0, "喷泉 400 m/s", "虎纹 喷泉", PillKind.WIND),
         "wasp_76b" to Profile(Pattern.IRON_RAIN, 2200.0, 450.0, 43.2, 0.55, "DETERMINISTIC", 0, "铁风 5 km/s", "铁雨 傍晚", PillKind.DUST),
-        "cancri_55_e" to Profile(Pattern.LAVA, 1900.0, 350.0, 17.67, 0.25, "DETERMINISTIC", 0, "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE),
+        "cancri_55_e" to Profile(Pattern.LAVA, 2240.0, 430.0, 17.67, 0.25, "DETERMINISTIC", 0, "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE),
     )
 
     fun profileFor(bodyId: String): Profile? = profiles[bodyId]
@@ -72,7 +72,6 @@ object SpecialWeatherEngine {
         val tempK = profile.baseTempK + profile.swingK * sin(2 * PI * phase)
         val prob = probability(profile, phase)
         val (condition, glyph) = conditionFor(profile.pattern, phase, tempK, prob)
-        val currentNorm = positiveFrac((hours + 8.0) / 24.0)
         val nowLabelHour = ((hours + 8.0).toInt() % 24 + 24) % 24
 
         val hourly = (-1..23).map { k ->
@@ -96,7 +95,8 @@ object SpecialWeatherEngine {
             val tK = profile.baseTempK + profile.swingK * sin(2 * PI * p)
             val pDay = probability(profile, p)
             val (cond, g) = conditionFor(profile.pattern, p, tK, pDay)
-            val (nightCond, nightGlyph) = conditionFor(profile.pattern, positiveFrac(p + 0.5), tK, pDay)
+            val nightPhase = positiveFrac(p + 12.0 / profile.periodHours)
+            val (nightCond, nightGlyph) = conditionFor(profile.pattern, nightPhase, tK, pDay)
             val dayMillis = now + k * 86_400_000L
             ForecastDay(
                 label = when (k) { 0 -> "今天"; 1 -> "明天"; else -> weekdayNames[Instant.ofEpochMilli(dayMillis).atZone(ZoneId.systemDefault()).dayOfWeek.value - 1] },
@@ -108,15 +108,21 @@ object SpecialWeatherEngine {
                 nightCondition = nightCond,
                 nightGlyph = nightGlyph,
                 windText = profile.windText,
-                lowK = profile.baseTempK - kotlin.math.abs(profile.swingK),
-                highK = profile.baseTempK + kotlin.math.abs(profile.swingK),
+                lowK = profile.baseTempK - kotlin.math.abs(profile.swingK) * minOf(1.0, 24.0 / profile.periodHours),
+                highK = profile.baseTempK + kotlin.math.abs(profile.swingK) * minOf(1.0, 24.0 / profile.periodHours),
                 probability = if (profile.forecastKind == "PROBABILITY") pDay else null,
             )
         }
         val highK = forecast15.first().highK ?: tempK
         val lowK = forecast15.first().lowK ?: tempK
         val pill = base.environmentPill.copy(text = profile.pillText, kind = profile.pillKind)
-        val details = specialDetails(base, profile, condition, tempK, prob, phase)
+        val details = if (base.details.isNotEmpty()) {
+            base.details.mapIndexed { index, metric ->
+                if (index == 1) metric.copy(caption = if (profile.forecastKind == "PROBABILITY") "未来 24 小时概率约 $prob%" else metric.caption) else metric
+            }
+        } else {
+            specialDetails(base, profile, condition, tempK, prob, phase)
+        }
         val advice = specialAdvice(profile, condition)
         return base.copy(
             temperatureC = 0,
@@ -152,16 +158,16 @@ object SpecialWeatherEngine {
                 prob >= 26 -> "微耀" to WeatherGlyphKind.SUN
                 else -> "宁和" to WeatherGlyphKind.SUN
             }
-            Pattern.XRAY_BINARY -> if (prob >= 55) "X 射线暴" to WeatherGlyphKind.FLARE else "吸积稳定" to WeatherGlyphKind.SUN
+            Pattern.XRAY_BINARY -> if (phase in 0.08..0.42) "X 射线暴" to WeatherGlyphKind.FLARE else "吸积稳定" to WeatherGlyphKind.SUN
             Pattern.JET -> if (phase < 0.5) "喷流朝向" to WeatherGlyphKind.FLARE else "喷流背离" to WeatherGlyphKind.DUST
             Pattern.QUASAR -> if (prob >= 50) "吸积活跃" to WeatherGlyphKind.FLARE else "吸积平稳" to WeatherGlyphKind.SUN
             Pattern.STELLAR_WIND -> if (phase < 0.45) "尘埃 遮蔽" to WeatherGlyphKind.DUST else "星风 强烈" to WeatherGlyphKind.DUST
             Pattern.SHOCK -> "激波 活跃" to WeatherGlyphKind.SHOCK
             Pattern.PULSAR -> "脉冲星风" to WeatherGlyphKind.SHOCK
             Pattern.MAGNETAR -> when {
-                prob >= 78 -> "巨耀发警戒" to WeatherGlyphKind.MAGNETAR
-                prob >= 45 -> "暴发活跃" to WeatherGlyphKind.FLARE
-                prob >= 22 -> "磁层扰动" to WeatherGlyphKind.MAGNETAR
+                prob >= 55 -> "巨耀发警戒" to WeatherGlyphKind.MAGNETAR
+                prob >= 35 -> "暴发活跃" to WeatherGlyphKind.FLARE
+                prob >= 18 -> "磁层扰动" to WeatherGlyphKind.MAGNETAR
                 else -> "磁层宁静" to WeatherGlyphKind.SUN
             }
             Pattern.TITAN -> if (phase in 0.35..0.62) "甲烷雨" to WeatherGlyphKind.RAIN else if (phase < 0.35) "甲烷云" to WeatherGlyphKind.CLOUD else "橙色霾" to WeatherGlyphKind.DUST
