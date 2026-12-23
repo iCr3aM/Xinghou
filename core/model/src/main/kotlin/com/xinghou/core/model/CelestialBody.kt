@@ -74,6 +74,10 @@ data class ForecastDay(
     val glyph: WeatherGlyphKind,
     val lowC: Int,
     val highC: Int,
+    val nightCondition: String = condition,
+    val nightGlyph: WeatherGlyphKind = glyph,
+    val aqiText: String? = null,
+    val windText: String? = null,
 )
 
 data class HourlyPoint(
@@ -123,6 +127,7 @@ data class CelestialBody(
     val environmentPill: EnvironmentPill,
     val scene: SceneSpec,
     val forecast: List<ForecastDay>,
+    val forecast15: List<ForecastDay> = emptyList(),
     val hourly: List<HourlyPoint>,
     val details: List<DetailMetric>,
     val advice: List<LifeAdvice>,

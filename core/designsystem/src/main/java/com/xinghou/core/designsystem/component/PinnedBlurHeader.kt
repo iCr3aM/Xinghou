@@ -21,42 +21,58 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.theme.XinghouTokens
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeChild
 
 /**
  * 下滑后的吸顶毛玻璃栏。
  *
- * 骨架先用「模糊层 + 深色半透明 scrim」表达层级；正式实现时把 blurLayer 替换为
- * Android 12+ RenderEffect / Haze 的真实 backdrop blur，API 26-30 保留当前 scrim 退化。
- * 注意：标题位置、栏高与 180ms 淡入节奏已经按参考图固定，不要在业务页另起一套。
+ * API 31+ 由 Haze 通过 RenderEffect 捕获下方滚动内容并做真实背景模糊，
+ * 只模糊吸顶栏背后区域；API 26 至 30 自动退化为半透明 scrim。
+ * 未传入 [hazeState] 时同样使用 scrim 退化样式。
+ * 标题位置、栏高与淡入节奏按参考图固定，不要在业务页另起一套。
  */
 @Composable
 fun PinnedBlurHeader(
     title: String,
     modifier: Modifier = Modifier,
+    hazeState: HazeState? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    val shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+    val scrim = Brush.verticalGradient(
+        listOf(
+            Color(0xF21B233E),
+            Color(0xD91D2541),
+            Color(0x80151B35),
+        ),
+    )
+    val backdrop = if (hazeState != null) {
+        Modifier.hazeChild(
+            state = hazeState,
+            shape = shape,
+            style = HazeStyle(
+                backgroundColor = Color(0x991B233E),
+                tints = listOf(HazeTint(Color(0x801D2541))),
+                blurRadius = XinghouTokens.BlurRadius,
+                noiseFactor = 0f,
+            ),
+        )
+    } else {
+        Modifier
+            .clip(shape)
+            .blur(XinghouTokens.BlurRadius)
+            .background(scrim)
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(XinghouTokens.TopBlurBarHeight)
-            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
-            .clickable(enabled = onClick != null) { onClick?.invoke() },
+            .clickable(enabled = onClick != null) { onClick?.invoke() }
+            .then(backdrop),
     ) {
-        // TODO(P0): replace with true backdrop blur (RenderEffect / Haze) on API 31+.
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .blur(XinghouTokens.BlurRadius)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(0xF21B233E),
-                            Color(0xD91D2541),
-                            Color(0x80151B35),
-                        ),
-                    ),
-                ),
-        )
         Row(
             modifier = Modifier
                 .fillMaxSize()

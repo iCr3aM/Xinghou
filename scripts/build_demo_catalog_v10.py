@@ -109,7 +109,7 @@ BODIES = [
         scene=("EARTH_NIGHT_CLOUD", "#1A1F39", "#263B63", "#18223F"),
         forecast=[
             ("今天", "晴", "SUN", -41, -26),
-            ("明天", "晴 强风", "WIND", -43, -28),
+            ("明天", "晴 强风", "SUN", -43, -28),
             ("后天", "多云", "CLOUD_SUN", -40, -25),
         ],
         hourly=[
@@ -499,7 +499,46 @@ KNOWLEDGE = [
 ]
 
 
+WEEKDAY_LABELS = ["周三", "周四", "周五", "周六", "周日", "周一", "周二"]
+WIND_TEXT = {
+    "earth": "东南风 3.2 m/s",
+    "mars": "西风 7.4 m/s",
+    "moon": "无风",
+    "mercury": "无风",
+    "venus": "东风 0.4 m/s",
+    "jupiter": "纬向风 120 m/s",
+    "saturn": "极区风 160 m/s",
+    "pluto": "微风 1.2 m/s",
+}
+
+
+def build_forecast15(body: dict) -> list[dict]:
+    """由 3 日种子生成 15 日演示序列，供 15 日 Sheet 使用。"""
+    seed = body["forecast"]
+    labels = ["昨天", "今天", "明天"] + [WEEKDAY_LABELS[i % 7] for i in range(12)]
+    result = []
+    for index, label in enumerate(labels[:15]):
+        base = seed[index % len(seed)]
+        high_shift = ((index * 3) % 5) - 2
+        low_shift = ((index * 2) % 5) - 2
+        is_earth = body["bodyId"] == "earth"
+        result.append({
+            "label": label,
+            "condition": base["condition"],
+            "glyph": base["glyph"],
+            "lowC": base["lowC"] + low_shift,
+            "highC": base["highC"] + high_shift,
+            "nightCondition": "晴" if index % 3 == 0 else base["condition"],
+            "nightGlyph": "MOON" if index % 3 == 0 else base["glyph"],
+            "aqiText": ("优 42" if index % 3 == 0 else "良 68") if is_earth else None,
+            "windText": WIND_TEXT.get(body["bodyId"], "微风 1.0 m/s"),
+        })
+    return result
+
+
 def main() -> None:
+    for body in BODIES:
+        body["forecast15"] = build_forecast15(body)
     catalog = {
         "schemaVersion": "1.0",
         "catalogId": "xinghou_demo_catalog_v10",

@@ -304,8 +304,9 @@ def main() -> int:
         check(needle in home, "HomeScreen 含 " + needle, "")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
-    check("TODO(P0)" in header and "RenderEffect" in header, "模糊吸顶栏标注 P0 占位",
-          "PinnedBlurHeader 含 TODO(P0) 与 RenderEffect 说明")
+    check("hazeChild" in header and "RenderEffect" in header and "HazeState" in header
+          and ".haze(hazeState)" in home, "吸顶栏真实背景模糊已接入",
+          "PinnedBlurHeader 使用 Haze/RenderEffect，HomeScreen 提供 haze source")
     nav = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
     for route in ["home", "locations", "knowledge", "HomeRoute", "LocationsRoute", "KnowledgeRoute"]:
         check(route in nav, "导航含 " + route, "")

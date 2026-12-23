@@ -28,6 +28,7 @@ internal data class BodyDto(
     val environmentPill: PillDto,
     val scene: SceneDto,
     val forecast: List<ForecastDayDto> = emptyList(),
+    val forecast15: List<ForecastDayDto> = emptyList(),
     val hourly: List<HourlyDto> = emptyList(),
     val details: List<DetailMetricDto> = emptyList(),
     val advice: List<AdviceDto> = emptyList(),
@@ -60,6 +61,10 @@ internal data class ForecastDayDto(
     val glyph: String,
     val lowC: Int,
     val highC: Int,
+    val nightCondition: String? = null,
+    val nightGlyph: String? = null,
+    val aqiText: String? = null,
+    val windText: String? = null,
 )
 
 @Serializable

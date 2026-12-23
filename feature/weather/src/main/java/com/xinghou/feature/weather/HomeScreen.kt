@@ -28,7 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.xinghou.core.designsystem.component.FifteenDaySheet
 import com.xinghou.core.designsystem.component.FloatingDock
 import com.xinghou.core.designsystem.component.GlassCard
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
@@ -57,6 +60,8 @@ import com.xinghou.core.model.DetailMetric
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.SceneKind
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 
 @Composable
 fun HomeRoute(
@@ -113,6 +118,8 @@ fun HomeScreen(
         }
 
         val listState = rememberLazyListState()
+        val hazeState = remember { HazeState() }
+        var show15DaySheet by remember { mutableStateOf(false) }
         val showHeader by remember {
             derivedStateOf {
                 listState.firstVisibleItemIndex > 0 ||
@@ -126,7 +133,9 @@ fun HomeScreen(
 
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .haze(hazeState),
             contentPadding = PaddingValues(bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(XinghouTokens.CardSpacing),
         ) {
@@ -139,7 +148,7 @@ fun HomeScreen(
                 )
             }
             item(key = "forecast") {
-                ThreeDayCard(body = body)
+                ThreeDayCard(body = body, onOpen15Day = { show15DaySheet = true })
             }
             item(key = "hourly") {
                 HourlyCard(body = body)
@@ -161,8 +170,16 @@ fun HomeScreen(
         if (showHeader) {
             PinnedBlurHeader(
                 title = body.displayTitle,
+                hazeState = hazeState,
                 onClick = onOpenLocations,
                 modifier = Modifier.align(Alignment.TopCenter),
+            )
+        }
+
+        if (show15DaySheet) {
+            FifteenDaySheet(
+                body = body,
+                onDismiss = { show15DaySheet = false },
             )
         }
 
@@ -367,7 +384,7 @@ private fun EnvironmentPillChip(text: String) {
 }
 
 @Composable
-private fun ThreeDayCard(body: CelestialBody) {
+private fun ThreeDayCard(body: CelestialBody, onOpen15Day: () -> Unit) {
     Column(
         modifier = Modifier
             .padding(horizontal = XinghouTokens.PageHorizontalPadding)
@@ -387,7 +404,7 @@ private fun ThreeDayCard(body: CelestialBody) {
                     .height(46.dp)
                     .clip(RoundedCornerShape(50))
                     .background(Color.White.copy(alpha = 0.10f))
-                    .clickable { },
+                    .clickable(onClick = onOpen15Day),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("查看近15日天气", color = XinghouTokens.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)

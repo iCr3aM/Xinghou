@@ -50,6 +50,18 @@ class OfflineWeatherRepository(
     override suspend fun refreshEarth(): Result<Unit> = Result.success(Unit)
 }
 
+private fun ForecastDayDto.toForecastDay(): ForecastDay = ForecastDay(
+    label = label,
+    condition = condition,
+    glyph = WeatherGlyphKind.valueOf(glyph),
+    lowC = lowC,
+    highC = highC,
+    nightCondition = nightCondition ?: condition,
+    nightGlyph = nightGlyph?.let { WeatherGlyphKind.valueOf(it) } ?: WeatherGlyphKind.valueOf(glyph),
+    aqiText = aqiText,
+    windText = windText,
+)
+
 private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
     id = bodyId,
     nameZh = nameZh,
@@ -78,15 +90,8 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
         accentMidColor = parseHexColor(scene.accentMidColor),
         accentEndColor = parseHexColor(scene.accentEndColor),
     ),
-    forecast = forecast.map {
-        ForecastDay(
-            label = it.label,
-            condition = it.condition,
-            glyph = WeatherGlyphKind.valueOf(it.glyph),
-            lowC = it.lowC,
-            highC = it.highC,
-        )
-    },
+    forecast = forecast.map { it.toForecastDay() },
+    forecast15 = (if (forecast15.isNotEmpty()) forecast15 else forecast).map { it.toForecastDay() },
     hourly = hourly.map {
         HourlyPoint(
             timeLabel = it.timeLabel,
