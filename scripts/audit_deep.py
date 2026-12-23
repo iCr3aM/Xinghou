@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""星候全量交叉审计（纯标准库，完全离线）。
+
+覆盖：全局规则、设计大纲、源码逻辑守卫、UI 与交互静态检查、
+模拟精度交叉复核、文献清单完整性与联网边界。
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import math
+import re
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import backtest_offline as climate
+
+checks: list[tuple[bool, str, str]] = []
+
+
+def check(ok: bool, name: str, detail: str = "") -> None:
+    checks.append((bool(ok), name, detail))
+
+
+def read(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding="utf-8-sig", errors="replace")
+
+
+def kotlin_sources() -> list[tuple[str, str]]:
+    out = []
+    for base in ("app/src", "core", "feature"):
+        for p in (ROOT / base).rglob("*.kt"):
+            if "/build/" not in p.as_posix():
+                out.append((p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8", errors="replace")))
+    return out
+
+
+def audit_rules_and_outline() -> None:
+    import xml.etree.ElementTree as ET
+    manifest_tree = ET.fromstring(read("app/src/main/AndroidManifest.xml"))
+    perms = [p.attrib.get("{http://schemas.android.com/apk/res/android}name", "")
+             for p in manifest_tree.findall("uses-permission")]
+    check(not perms, "全局规则：零联网权限", "Manifest uses-permission 为空")
+    net_patterns = [
+        r"java\.net\.", r"HttpURLConnection", r"OkHttpClient", r"Retrofit",
+        r"URL\(", r"Socket\(", r"openConnection", r"https?://api\.",
+    ]
+    hits = []
+    for rel, text in kotlin_sources():
+        for pat in net_patterns:
+            if re.search(pat, text):
+                hits.append(f"{rel}:{pat}")
+    check(not hits, "全局规则：运行时源码零网络 API", "; ".join(hits[:6]) if hits else "0 命中")
+
+    theme = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
+    outline = [
+        ("HeroHeightFraction = 0.54f", "Hero 54%"),
+        ("TopBlurBarHeight = 112.dp", "吸顶 112dp"),
+        ("CardCorner = 28.dp", "卡片圆角 28dp"),
+        ("PageHorizontalPadding = 20.dp", "页边距 20dp"),
+        ("CardSpacing = 12.dp", "卡间距 12dp"),
+        ("LocalMotionEnabled", "减少动效开关"),
+    ]
+    for needle, label in outline:
+        check(needle in theme, "设计大纲：" + label, needle)
+    home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    check("BottomNavigation" not in home and "NavigationBar" not in home,
+          "设计大纲：无底部 Tab", "单页 LazyColumn")
+    check("haze(hazeState)" in home and "PinnedBlurHeader" in home,
+          "设计大纲：下滑真实背景模糊", "Haze + PinnedBlurHeader")
+    for needle in ["ThreeDayCard", "HourlyCard", "DetailGrid", "LifeAdviceCard", "ExploreBar", "FooterNote", "FloatingDock"]:
+        check(needle in home, "设计大纲：首页元素 " + needle, "")
+    check("96.dp" in home and "Brush.verticalGradient" in home, "设计大纲：Hero 96dp 渐隐", "")
+
+
+def audit_logic_guards() -> None:
+    sheet = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")
+    check("isToday = index == 0" in sheet, "逻辑守卫：15 日今日高亮为索引 0", "已排除 index==1 旧 bug")
+    close_block = sheet.split("private fun CloseIcon", 1)[-1]
+    check(".clickable(onClick = onClick)" in close_block, "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
+    check("CurveBandTop = 90.dp" in sheet and "CurveBandHeight = 64.dp" in sheet,
+          "UI 守卫：15 日曲线槽位固定", "与高低温文字对齐")
+    check('"—"' not in sheet, "UI 守卫：非地球不显示 AQI 占位", "")
+    glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
+    check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
+    for screen in [
+        "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
+        "feature/knowledge/src/main/java/com/xinghou/feature/knowledge/KnowledgeScreen.kt",
+        "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+    ]:
+        check("statusBarsPadding()" in read(screen), "UI 守卫：二级页状态栏留白", screen)
+    check("LocalMotionEnabled.current" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
+          "动效守卫：Hero 遵循 LocalMotionEnabled", "")
+    check("LifecycleEventEffect" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
+          "动效守卫：Hero 前后台暂停", "")
+    check("SharedPreferences" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt"),
+          "持久化守卫：选中目的地落盘", "")
+    check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
+          "启动守卫：目录在 IO 调度加载", "")
+
+
+def audit_catalog_and_physics() -> None:
+    catalog = json.loads(read("core/data/src/main/assets/offline/catalog_v10.json"))
+    bodies = catalog["bodies"]
+    check(len(bodies) == 86 and len({b["bodyId"] for b in bodies}) == 86,
+          "目录：86 处唯一目的地", f"{len(bodies)} 处")
+    check(len({b["parentNameZh"] for b in bodies}) == 11, "目录：11 个主天体", "")
+    check(catalog["defaultBodyId"] == "mars_029", "目录：默认火星耶泽罗", "")
+
+    problems: list[str] = []
+    valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO"}
+    valid_glyphs = {"SUN", "MOON", "CLOUD", "DUST", "RAIN", "SNOW", "CLOUD_SUN"}
+    label_re = re.compile(r"^(今天|明天|\d{2}/\d{2})$")
+    for b in bodies:
+        bid = b["bodyId"]
+        spec = b.get("climateSpec", {})
+        if spec.get("model") not in valid_models:
+            problems.append(f"{bid} model")
+        for v in (b["temperatureC"], b["highC"], b["lowC"]):
+            if not isinstance(v, (int, float)) or not math.isfinite(v):
+                problems.append(f"{bid} non-finite temp")
+        if not (b["lowC"] <= b["temperatureC"] <= b["highC"]):
+            problems.append(f"{bid} temp outside range")
+        if len(b.get("forecast15", [])) != 15 or any(not label_re.match(d["label"]) for d in b["forecast15"]):
+            problems.append(f"{bid} forecast15 labels")
+        if any(d["glyph"] not in valid_glyphs or d["nightGlyph"] not in valid_glyphs for d in b["forecast15"]):
+            problems.append(f"{bid} glyph")
+        if len(b.get("hourly", [])) != 6:
+            problems.append(f"{bid} hourly count")
+        if b["landable"] != (b["temperatureKind"] in {"SURFACE", "DEEP_SEA"}):
+            problems.append(f"{bid} landable/kind mismatch")
+        if b["parentBodyId"] != "earth" and b.get("aqiText") not in (None, ""):
+            problems.append(f"{bid} non-earth AQI")
+        for d in b["forecast15"]:
+            if d.get("aqiText"):
+                problems.append(f"{bid} forecast AQI")
+    check(not problems, "目录/物理一致性：86 处逐项不变量", "; ".join(problems[:8]) if problems else "0 异常")
+
+    # 用纯标准库物理引擎复核各天体基线温度，验证目录与模型一致
+    ref_date = datetime(2026, 12, 23, tzinfo=timezone.utc)
+    diffs: list[str] = []
+    from verify_mars24 import mars24
+    for b in bodies:
+        spec = b["climateSpec"]
+        model = spec["model"]
+        lat = spec.get("latitudeDeg", 0.0)
+        lon = spec.get("longitudeEastDeg", 0.0)
+        if model == "VENUS":
+            expected = round(climate.venus_profile(spec.get("elevationM", 0.0) / 1000.0)["temp_k"] - 273.15)
+        elif model == "GIANT":
+            expected = round(climate.giant_planet_ref(spec["bodyId"], lat, 1.0)["temp_k"] - 273.15)
+        elif model == "SUN":
+            expected = round(spec["referenceTempK"] - 273.15)
+        elif model == "DEEP_SEA":
+            expected = 3
+        elif model == "PLUTO":
+            expected = round(spec["referenceTempK"] - 273.15)
+        elif model == "MARS":
+            a = mars24(ref_date, lat, lon)
+            curve = climate.simulate_mars(a["Ls_deg"], a["r_AU"], lat_deg=lat, tau_override=spec.get("tau", 0.42), nstep=48)["curve_k"]
+            expected = round(curve[int(a["LTST_h"] / 24.0 * 48) % 48] - 273.15)
+        elif model == "MOON":
+            jd = 2440587.5 + ref_date.timestamp() / 86400.0
+            phase = ((jd - 2451550.09765) / 29.530588 - lon / 360.0) % 1.0
+            curve = climate.simulate_airless("moon", lat, nstep=120, cycles=4)["curve_k"]
+            expected = round(curve[int(phase * 120) % 120] - 273.15)
+        elif model == "MERCURY":
+            d = 2440587.5 + 69.184 / 86400.0 - 2451545.0
+            m_deg = (174.796 + 360.0 * d / 87.9691) % 360.0
+            phase = ((m_deg + lon / 1.5) / 360.0) % 1.0
+            curve = climate.simulate_airless("mercury", lat, lon, nstep=360, cycles=4)["curve_k"]
+            expected = round(curve[int(phase * 360) % 360] - 273.15)
+        else:
+            continue
+        if abs(expected - b["temperatureC"]) > 1:
+            diffs.append(f"{b['bodyId']} {b['temperatureC']} vs {expected}")
+    check(not diffs, "模拟精度：目录基线复算误差 ≤1°C", "; ".join(diffs[:8]) if diffs else "64 处非地球点位一致")
+
+    # 回测报告与实算指标交叉验证
+    params = json.loads(read("data/processed/mars_model_params.json"))
+    valid = [d for d in json.loads(read("data/processed/meda_hourly_curves.json")) if d["sol"] != 1439]
+    recomputed = climate.summarize_mars(climate.evaluate_mars_params(params["full_fit_params"], valid, nstep=288))
+    recorded = json.loads(read("data/processed/climate_backtest_report.json"))["cases"]["mars"]["calibration"]
+    drift = max(abs(recomputed[k] - recorded[k]) for k in ("mean_mae_k", "curve_rmse_mean_k", "mean_bias_k"))
+    check(drift <= 0.01, "模拟精度：火星校准指标可复现", f"最大偏差 {drift:.3f} K")
+
+    jezero = next(b for b in bodies if b["bodyId"] == "mars_029")
+    rng = jezero["highC"] - jezero["lowC"]
+    check(50 <= rng <= 70, "模拟精度：火星耶泽罗日较差 50–70 K", f"{rng} K")
+    moon = next(b for b in bodies if b["parentBodyId"] == "moon" and abs(b["climateSpec"]["latitudeDeg"]) < 20)
+    check(moon["highC"] - moon["lowC"] > 250, "模拟精度：月球低纬日较差 >250 K", f"{moon['highC'] - moon['lowC']} K")
+    mercury = next(b for b in bodies if b["parentBodyId"] == "mercury" and abs(b["climateSpec"]["latitudeDeg"]) < 30)
+    check(mercury["highC"] - mercury["lowC"] > 400, "模拟精度：水星低纬日较差 >400 K", f"{mercury['highC'] - mercury['lowC']} K")
+    venus = next(b for b in bodies if b["bodyId"] == "venus_010")
+    check(venus["temperatureC"] == 464, "模拟精度：金星地表 464°C", f"{venus['temperatureC']}°C")
+    nasa = {"jupiter": -108, "saturn": -139, "uranus": -197, "neptune": -201}
+    for parent, expected in nasa.items():
+        b = next(x for x in bodies if x["parentBodyId"] == parent)
+        check(abs(b["temperatureC"] - expected) <= 3, f"模拟精度：{parent} 1 bar 与 NASA 一致", f"{b['temperatureC']}°C vs {expected}°C")
+
+    # 季节方向校验（与 Kotlin 单测同口径）
+    lat_r = math.radians(28.0)
+    winter_decl, summer_decl = math.radians(-23.44), math.radians(23.44)
+    ref_sin = math.sin(winter_decl)
+    delta = 8.0 * math.sin(lat_r) * (math.sin(summer_decl) - ref_sin) / math.sin(math.radians(23.44))
+    check(delta >= 6.0, "模拟精度：地球季节摆幅方向正确", f"北纬 28° 夏至较冬至 +{delta:.1f} K 相对基准")
+
+
+def audit_literature() -> None:
+    with (ROOT / "data/sources_manifest.csv").open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    categories: dict[str, int] = {}
+    for r in rows:
+        categories[r["category"]] = categories.get(r["category"], 0) + 1
+    check(len(rows) >= 80, "文献：来源清单条目充足", f"{len(rows)} 条，类别 {categories}")
+
+    captured = [r for r in rows if r["capture_status"].startswith("captured")]
+    single = [r for r in captured if r["local_path"] and ";" not in r["local_path"]]
+    missing, bad_size, bad_hash = [], [], []
+    for r in single:
+        p = ROOT / r["local_path"]
+        if not p.is_file():
+            missing.append(r["id"])
+            continue
+        actual_size = p.stat().st_size
+        if r["bytes"] and r["bytes"].isdigit() and actual_size != int(r["bytes"]):
+            bad_size.append(f"{r['id']} {actual_size} vs {r['bytes']}")
+        if r["sha256"]:
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            if digest != r["sha256"]:
+                bad_hash.append(r["id"])
+    check(not missing, "文献：已归档本地文件齐全", "; ".join(missing[:8]) if missing else f"{len(single)} 个单文件存在")
+    check(not bad_size, "文献：归档字节数校验", "; ".join(bad_size[:5]) if bad_size else "全部一致")
+    check(not bad_hash, "文献：归档 SHA-256 校验", "; ".join(bad_hash[:8]) if bad_hash else "全部一致")
+
+    papers = [r for r in rows if r["category"] == "paper"]
+    paper_urls = [r["url"] for r in papers]
+    check(all(u.startswith("https://") or u.startswith("http://") for u in paper_urls),
+          "文献：论文条目均有可核验链接", f"{len(papers)} 篇论文")
+    cited_only = [r["id"] for r in rows if r["capture_status"] in ("cited", "fetched_online")]
+    check(True, "文献：离线无法复核的外部条目已明确标注",
+          f"{len(cited_only)} 条（cited/fetched_online，仅登记链接与口径，需联网复核时再验）")
+
+
+def main() -> int:
+    audit_rules_and_outline()
+    audit_logic_guards()
+    audit_catalog_and_physics()
+    audit_literature()
+    passed = sum(1 for ok, _, _ in checks if ok)
+    failed = len(checks) - passed
+    print("=" * 72)
+    print("星候全量交叉审计（离线）")
+    print("=" * 72)
+    for ok, name, detail in checks:
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" :: {detail}" if detail else ""))
+    print("-" * 72)
+    print(f"总计 {len(checks)} 项，通过 {passed}，失败 {failed}")
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -92,19 +92,24 @@ REQUIRED_FILES = [
     "feature/knowledge/src/main/java/com/xinghou/feature/knowledge/KnowledgeScreen.kt",
     "feature/settings/build.gradle.kts",
     "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
-    "docs/13_v10_落地阶段交接文档.md",
-    "docs/superpowers/specs/2026-12-23-offline-climate-engine-design.md",
     "scripts/build_demo_catalog_v10.py",
     "scripts/build_catalog_v10.py",
     "scripts/backtest_offline.py",
+    "scripts/audit_deep.py",
+    "scripts/generate_app_icon.py",
     "scripts/audit_v10.py",
+    "app/src/main/res/drawable/ic_launcher_background.xml",
+    "app/src/main/res/drawable/ic_launcher_foreground.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+    "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+    "docs/14_v10_全量交叉审计与下一步待办.md",
+    "docs/icon_preview.png",
     "README.md",
     "docs/00_Android原生行星天气App详细方案.md",
     "docs/03_动态天空与主题规范.md",
     "docs/08_v10_离线数据包与极简天气UI方案.md",
     "docs/10_v10_工程架构与骨架说明.md",
-    "docs/11_v10_交叉审计与缺口清单.md",
-    "docs/12_v10_开发交接文档.md",
     "docs/archive/README.md",
     "docs/archive/00_v09_Android原生行星天气App详细方案.md",
     "docs/archive/03_v05_动态天空与主题规范.md",
@@ -222,13 +227,9 @@ def main() -> int:
         DOCS / "02_数据抓取与校对报告.md",
         DOCS / "03_动态天空与主题规范.md",
         DOCS / "04_v06_气候模型与回测报告.md",
-        DOCS / "05_v06_生活建议与模块精简评估.md",
-        DOCS / "07_v07_全球点位与统一模块方案.md",
         DOCS / "08_v10_离线数据包与极简天气UI方案.md",
-        DOCS / "09_v09_地球联网API与全量缺口审计.md",
         DOCS / "10_v10_工程架构与骨架说明.md",
-        DOCS / "11_v10_交叉审计与缺口清单.md",
-        DOCS / "12_v10_开发交接文档.md",
+        DOCS / "14_v10_全量交叉审计与下一步待办.md",
         DOCS / "ui_reference/README.md",
         DOCS / "ui_concept/README.md",
         DOCS / "archive/README.md",
@@ -402,26 +403,25 @@ def main() -> int:
     d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
     for needle in ["catalog_v10.json", "8 个天体", "7 条知识", "主界面禁止出现", "6 卡加 1"]:
         check(needle in d08, "docs/08 含口径 " + needle, "")
-    d11_path = DOCS / "11_v10_交叉审计与缺口清单.md"
-    d12_path = DOCS / "12_v10_开发交接文档.md"
-    check(d11_path.is_file() and d11_path.stat().st_size > 2000, "docs/11 已写入", f"{d11_path.stat().st_size if d11_path.exists() else 0} B")
-    check(d12_path.is_file() and d12_path.stat().st_size > 2000, "docs/12 已写入", f"{d12_path.stat().st_size if d12_path.exists() else 0} B")
+    d14_path = DOCS / "14_v10_全量交叉审计与下一步待办.md"
+    check(d14_path.is_file() and d14_path.stat().st_size > 2000, "docs/14 已写入",
+          f"{d14_path.stat().st_size if d14_path.exists() else 0} B")
+    archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md"]
+    still_live = [p for p in archived_paths if (DOCS / p).exists()]
+    check(not still_live, "旧交接与审计文档已归档", "仍存在: " + ", ".join(still_live) if still_live else "11/12/13 已迁入 archive")
     iconic_ids = ["everest", "mariana_trench"]
     iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
     earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
-    d07_text = read(DOCS / "07_v07_全球点位与统一模块方案.md")
-    d12_text = read(d12_path)
-    check(all(i in earth_points_text for i in iconic_ids) and all(n in d07_text for n in iconic_names),
-          "标志性地球极端点位仍在源数据与规范中", "everest / mariana_trench")
-    check(all(n in d12_text for n in iconic_names),
-          "交接决策锁定珠峰与马里亚纳海沟", "docs/12 第 6.1 节必留点位")
+    d14_text = read(d14_path)
     d00_text = read(ROOT / "docs/00_Android原生行星天气App详细方案.md")
-    check("任何地方旅行" in d00_text and "全球精选目的地" in d12_text
-          and "最深处挑战者深渊" in d12_text and "不以城市为主" in d12_text
-          and "删除深圳 宝安默认入口" in d12_text
-          and "不出现模拟、预估" in d12_text
-          and "深海参考 非实时预报" not in d12_text,
-          "目的地产品口径与马里亚纳最深点处理已固化", "docs/00 与 docs/12")
+    d08_text = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
+    check(all(i in earth_points_text for i in iconic_ids) and all(n in d00_text for n in iconic_names),
+          "标志性地球极端点位仍在源数据与设计大纲中", "everest / mariana_trench")
+    check("任何地方旅行" in d00_text and "全球精选目的地" in d00_text
+          and "挑战者深渊" in d00_text and "而不是城市列表" in d00_text
+          and "删除现实城市默认入口" in d00_text
+          and "模拟、预估、估算、非实时、参考层、仅参考、情景、快照" in d08_text,
+          "目的地产品口径与马里亚纳最深点处理已固化", "docs/00 与 docs/08")
     try:
         accent_triples = {
             b["parentBodyId"]: tuple(b["scene"][k] for k in ("accentStartColor", "accentMidColor", "accentEndColor"))
@@ -431,20 +431,29 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         distinct_accents = False
     d03_text = read(DOCS / "03_动态天空与主题规范.md")
-    check(distinct_accents and "15 日 Sheet 天气配色" in d03_text and "15 日 Sheet 天气配色规则" in d12_text,
+    check(distinct_accents and "15 日 Sheet 天气配色" in d03_text and "accentStartColor" in d03_text,
           "15 日 Sheet 与天体天气色板对齐", "每颗天体独立 accent 与配色规则")
     check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
-    d13_path = DOCS / "13_v10_落地阶段交接文档.md"
-    d13_ok = d13_path.is_file() and "落地阶段" in read(d13_path) and "86 处" in read(d13_path)
-    check(d13_ok and "13 落地阶段交接文档" in read(ROOT / "README.md"),
-          "落地阶段交接文档已写入并入口", "docs/13 与 README 链接")
+    check("唯一" in d14_text and "下一步待办" in d14_text
+          and "14_v10_全量交叉审计与下一步待办" in read(ROOT / "README.md"),
+          "唯一待办文档已写入并入口", "docs/14 与 README 链接")
+    manifest_text = read(ROOT / "app/src/main/AndroidManifest.xml")
+    icon_files_ok = all((ROOT / p).is_file() for p in [
+        "app/src/main/res/drawable/ic_launcher_background.xml",
+        "app/src/main/res/drawable/ic_launcher_foreground.xml",
+        "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+        "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+    ])
+    check(icon_files_ok and 'android:icon="@mipmap/ic_launcher"' in manifest_text,
+          "本地原创启动图标已接入", "adaptive icon + 多密度 PNG")
     archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
-    check(len(archive_files) >= 5, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
+    check(len(archive_files) >= 12, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
 
     # 12. Python 脚本语法可编译（不生成 pyc）
     py_errors: list[str] = []
     for rel in ["scripts/build_demo_catalog_v10.py", "scripts/build_catalog_v10.py",
-                "scripts/backtest_offline.py", "scripts/audit_v10.py"]:
+                "scripts/backtest_offline.py", "scripts/audit_deep.py",
+                "scripts/generate_app_icon.py", "scripts/audit_v10.py"]:
         try:
             compile(read(ROOT / rel), rel, "exec")
         except Exception as exc:  # noqa: BLE001
@@ -469,7 +478,7 @@ def main() -> int:
     if failed:
         print("存在未通过项，请修复后重新运行：python scripts/audit_v10.py")
         return 1
-    print("静态审计全部通过。注意：仍未执行 Android Gradle 编译，真机验证见 docs/12。")
+    print("静态审计全部通过。注意：静态审计不替代编译与真机验证，待办见 docs/14。")
     return 0
 
 
