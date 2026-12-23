@@ -11,13 +11,13 @@ enum class TemperatureKind {
     /** 有固体表面的地表温度。 */
     SURFACE,
 
-    /** 气态巨行星统一采用的 1 bar 参考层温度。 */
+    /** 气态巨行星统一采用的 1 bar 气压层温度。 */
     REFERENCE_1BAR,
 
     /** 太阳光球有效温度。 */
     PHOTOSPHERE,
 
-    /** 系外行星平衡温度情景。 */
+    /** 系外行星平衡温度。 */
     EQUILIBRIUM,
 }
 

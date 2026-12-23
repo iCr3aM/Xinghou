@@ -26,6 +26,16 @@ BANNED_UI_TERMS = [
     "热控余量",
     "装甲登陆器",
     "通信延迟",
+    "模拟",
+    "预估",
+    "估算",
+    "非实时",
+    "参考层",
+    "仅参考",
+    "情景",
+    "快照",
+    "不可前往",
+    "仅探测器",
 ]
 MIDDLE_DOT = "\u00b7"
 
@@ -174,6 +184,7 @@ def main() -> int:
     scan_roots = [ROOT / "app/src", ROOT / "core", ROOT / "feature"]
     suffix = {".kt", ".xml", ".json"}
     banned_hits: list[str] = []
+    city_hits: list[str] = []
     dot_hits: list[str] = []
     for base in scan_roots:
         for p in base.rglob("*"):
@@ -184,9 +195,13 @@ def main() -> int:
             for term in BANNED_UI_TERMS:
                 if term in text:
                     banned_hits.append(f"{rel}: {term}")
+            for term in ("深圳", "宝安"):
+                if term in text:
+                    city_hits.append(f"{rel}: {term}")
             if MIDDLE_DOT in text:
                 dot_hits.append(rel)
     check(not banned_hits, "源码与演示目录无主界面禁用词", "; ".join(banned_hits[:8]) if banned_hits else "0 命中")
+    check(not city_hits, "默认入口未使用现实城市", "; ".join(city_hits[:8]) if city_hits else "0 命中")
     check(not dot_hits, "源码与演示目录无间隔号字符", ", ".join(dot_hits[:8]) if dot_hits else "0 命中")
 
     # 7. 现行文档无间隔号字符
@@ -317,7 +332,10 @@ def main() -> int:
           "交接决策锁定珠峰与马里亚纳海沟", "docs/12 第 6.1 节必留点位")
     d00_text = read(ROOT / "docs/00_Android原生行星天气App详细方案.md")
     check("任何地方旅行" in d00_text and "全球精选目的地" in d12_text
-          and "最深处挑战者深渊" in d12_text and "不以城市为主" in d12_text,
+          and "最深处挑战者深渊" in d12_text and "不以城市为主" in d12_text
+          and "删除深圳 宝安默认入口" in d12_text
+          and "不出现模拟、预估" in d12_text
+          and "深海参考 非实时预报" not in d12_text,
           "目的地产品口径与马里亚纳最深点处理已固化", "docs/00 与 docs/12")
     check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
     archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
