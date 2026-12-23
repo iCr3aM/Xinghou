@@ -2,7 +2,7 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**像深色小米天气一样极简、沉浸的日常天气 App；未来星际出行时打开就能看各天体天气；地球与其它天体并列；可着陆天体写地表温度，无法着陆天体写 1 bar 参考层或光球有效温度。**
 
-**当前状态（2026-12-23 交互与场景升级后）**：v1.0 已在 JDK 17 + Android SDK 35 下编译通过（`:core:domain:test` 与 `:app:assembleDebug` 均成功，产出可安装 `app-debug.apk`，含本地原创启动图标），并在 API 35 模拟器逐屏截图验收。**完全离线、零联网、无任何权限，所有数据由本地气候引擎生成**：纯 Kotlin 天文与气候引擎按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；首页为整页连续天气主题渐变（Hero 场景向下淡出、白色玻璃卡片、16dp 边距、统一字体层级），底部三件套为目的地管理、已添加目的地圆点指示器与添加目的地；已添加列表持久化，首页支持圆点/胶囊点击与 Hero 横向拖动切换并带方向过渡。目的地管理页支持编辑移除与恢复默认，添加页仅列 16 处推荐目的地。15 日页重做为 430dp 卡片、5 列可见横向滚动、全列统一字号贴点双温曲线、夜间天气与风向箭头、今日高亮。生活建议由引擎按实时温度/风/尘/昼夜生成并可点击查看三日提醒，配专属线性图标家族与指标图标。场景重构为参考层第一人称：气态天体 1 bar 云海（木星大红斑、海王星暗斑、土星环弧、闪电）、太阳光球层等离子海面、金星玄武岩平原与琥珀云盖、深海无光海雪粒子；应用图标保留原构图并做精致化。不再新增天体或文献/科普内容，保持沉浸式普通天气应用边界。详见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。
+**当前状态（2026-12-23 交互收口与 token 全量收口后）**：v1.0 已在 JDK 17（`C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2`）+ Android SDK 35 下编译通过（`:core:domain:test` 与 `:app:assembleDebug` 均成功，产出可安装 `app-debug.apk`，含本地原创启动图标），并在 API 35 模拟器逐屏截图验收。**完全离线、零联网、无任何权限，所有数据由本地气候引擎生成**：纯 Kotlin 天文与气候引擎按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；首页为整页连续天气主题渐变（Hero 场景向下淡出、白色玻璃卡片、16dp 边距、统一字体层级），底部三件套为目的地管理、已添加目的地圆点指示器与添加目的地；已添加列表持久化，首页支持圆点/胶囊点击与 Hero 横向拖动切换并带方向过渡。目的地管理页支持编辑移除与恢复默认，添加页仅列 16 处推荐目的地。**24 小时卡改为 25 点（前 1 小时 + 现在 + 后 23 整点），小时卡与 15 日卡统一固定 5 列**，华氏度极端值（太阳光球 9,930°F）实测无截断、无溢出、横滑有效；温度文案新增 `formatCompact`（≥1e6 用 M、≥1e5 用 k）；标题/胶囊通过 `cleanNameZh` 去「（约…）」坐标后缀；UI 全部字号/间距/颜色收口 token（`XinghouTokens` 新增 60+ 尺寸槽位）。场景重构为参考层第一人称：气态天体 1 bar 云海（木星大红斑、海王星暗斑、土星环弧、闪电）、太阳光球层等离子海面、金星玄武岩平原与琥珀云盖、珠峰高海拔雪岭星空、深海无光海雪粒子；应用图标保留原构图并做精致化。不再新增天体或文献/科普内容，保持沉浸式普通天气应用边界。详见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。
 
 ## 当前 UI 硬约束
 
@@ -74,9 +74,10 @@ python scripts\generate_app_icon.py    # 复现应用图标
 本机离线构建：
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-17.0.10.7-hotspot"
-$env:ANDROID_HOME = "F:\Cr3aM\Desktop\temperatureAPP\.android-sdk"
-.\.gradle-dist\gradle-8.9\bin\gradle.bat :app:assembleDebug :core:domain:test --offline
+$env:JAVA_HOME = "C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2"
+$env:GRADLE_OPTS = "--enable-native-access=ALL-UNNAMED"
+cd F:\Cr3aM\Desktop\temperatureAPP
+.\gradlew.bat :app:assembleDebug :core:domain:test --offline --no-daemon
 ```
 
 产物：`app/build/outputs/apk/debug/app-debug.apk`。真机安装 `.\gradlew.bat :app:installDebug`。
