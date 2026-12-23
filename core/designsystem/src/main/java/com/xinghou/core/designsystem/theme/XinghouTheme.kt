@@ -71,6 +71,8 @@ object XinghouTokens {
     val PillSavedStroke = Color.White.copy(alpha = 0.55f)
     val SceneCardScrimEdge = Color.Black.copy(alpha = 0.34f)
     val SceneCardScrimMid = Color.Black.copy(alpha = 0.20f)
+    val SceneCardScrimTop = Color.Black.copy(alpha = 0.40f)
+    val SceneCardScrimBottom = Color.Black.copy(alpha = 0.40f)
 
     // 统一间距刻度：业务页面与组件的 padding / spacer / 尺寸一律引用此处。
     val Space0 = 0.dp
@@ -128,7 +130,7 @@ object XinghouTokens {
     val HeroTempSlotCompact = 116.dp
     val HeroContentInset = 48.dp
     val HeroContentMinWidth = 200.dp
-    val HeroBottomFadeHeight = 190.dp
+    val HeroBottomFadeHeight = 110.dp
     val HeroTopPadding = 16.dp
     val HeroTopPaddingCompact = 10.dp
     val HeroTitleRowHeight = 30.dp
@@ -136,7 +138,7 @@ object XinghouTokens {
     val HeroStatusRowHeight = 30.dp
     val HeroPillRowHeight = 34.dp
     val HeroSwipeThreshold = 56.dp
-    val ListBottomPadding = 148.dp
+    val ListBottomPadding = 80.dp
     val PillHorizontalPadding = 12.dp
     val PillIconSize = 14.dp
     val ForecastRowHeight = 40.dp
@@ -151,7 +153,7 @@ object XinghouTokens {
     val DetailValueMinWidth = 48.dp
     val AdviceTileIconSize = 25.dp
     val SheetMinHeight = 480.dp
-    val SheetMaxHeightFraction = 0.94f
+    val SheetMaxHeightFraction = 0.85f
     val SheetHeaderHeight = 56.dp
     val SheetBottomPadding = 20.dp
     val AdviceSheetBottomPadding = 26.dp
@@ -188,6 +190,7 @@ object XinghouTokens {
     val IconButtonSize = 36.dp
     val SheetCloseSize = 40.dp
     val ManageCardHeight = 112.dp
+    val ManageSceneWidth = 120.dp
     val HeroPillGap = 16.dp
     val AddPillHeight = 52.dp
     val TileHeight = 78.dp

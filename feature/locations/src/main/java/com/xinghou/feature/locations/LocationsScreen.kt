@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -422,106 +423,126 @@ private fun ManagedDestinationCard(
                 onClick = onClick,
             ),
     ) {
-        // 卡片内直接渲染真实天气场景，保证管理与首页看到的是同一套天体天气质感。
-        HeroScene(
-            body = body,
-            phase = 0.32f,
-            modifier = Modifier.matchParentSize(),
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            XinghouTokens.SceneCardScrimEdge,
-                            XinghouTokens.SceneCardScrimMid,
-                            XinghouTokens.SceneCardScrimEdge,
+        // 左 1/3 场景条（固定 4:3），右 2/3 文字；避免全屏 shader 被压成一条。
+        Row(
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(XinghouTokens.ManageSceneWidth)
+                    .fillMaxHeight()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(palette.top, palette.mid, palette.bottom),
                         ),
                     ),
-                ),
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = XinghouTokens.CardInnerPadding, vertical = XinghouTokens.Space14),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (editMode) {
-                val removeInteraction = remember { MutableInteractionSource() }
+            ) {
+                HeroScene(
+                    body = body,
+                    phase = 0.32f,
+                    modifier = Modifier.matchParentSize(),
+                )
                 Box(
                     modifier = Modifier
-                        .size(XinghouTokens.Space32)
-                        .pressScale(removeInteraction, pressedScale = 0.88f)
-                        .clip(CircleShape)
+                        .matchParentSize()
                         .background(
-                            if (canRemove) XinghouTokens.RemoveFill else XinghouTokens.RemoveDisabled,
-                        )
-                        .clickable(
-                            enabled = canRemove,
-                            interactionSource = removeInteraction,
-                            indication = null,
-                            onClick = onRemove,
-                        )
-                        .semantics { contentDescription = "移除 $label" },
-                    contentAlignment = Alignment.Center,
+                            Brush.verticalGradient(
+                                listOf(
+                                    XinghouTokens.SceneCardScrimTop,
+                                    Color.Transparent,
+                                    XinghouTokens.SceneCardScrimBottom,
+                                ),
+                            ),
+                        ),
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(horizontal = XinghouTokens.CardInnerPadding, vertical = XinghouTokens.Space14),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Canvas(modifier = Modifier.size(XinghouTokens.Space12)) {
-                        drawLine(
-                            Color.White,
-                            Offset(0f, size.height / 2),
-                            Offset(size.width, size.height / 2),
-                            strokeWidth = XinghouTokens.GlyphStrokeHeavy.toPx(),
-                            cap = StrokeCap.Round,
+                    if (editMode) {
+                        val removeInteraction = remember { MutableInteractionSource() }
+                        Box(
+                            modifier = Modifier
+                                .size(XinghouTokens.Space32)
+                                .pressScale(removeInteraction, pressedScale = 0.88f)
+                                .clip(CircleShape)
+                                .background(
+                                    if (canRemove) XinghouTokens.RemoveFill else XinghouTokens.RemoveDisabled,
+                                )
+                                .clickable(
+                                    enabled = canRemove,
+                                    interactionSource = removeInteraction,
+                                    indication = null,
+                                    onClick = onRemove,
+                                )
+                                .semantics { contentDescription = "移除 $label" },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Canvas(modifier = Modifier.size(XinghouTokens.Space12)) {
+                                drawLine(
+                                    Color.White,
+                                    Offset(0f, size.height / 2),
+                                    Offset(size.width, size.height / 2),
+                                    strokeWidth = XinghouTokens.GlyphStrokeHeavy.toPx(),
+                                    cap = StrokeCap.Round,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.width(XinghouTokens.Space12))
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = label,
+                            color = XinghouTokens.TextPrimary,
+                            fontSize = XinghouType.CardTitle,
+                            lineHeight = XinghouLineHeight.CardTitle,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(XinghouTokens.Space5))
+                        Text(
+                            text = body.condition,
+                            color = palette.textSecondary,
+                            fontSize = XinghouType.Secondary,
+                            lineHeight = XinghouLineHeight.Secondary,
+                            maxLines = 1,
+                        )
+                    }
+                    Spacer(Modifier.width(XinghouTokens.Space8))
+                    Column(
+                        modifier = Modifier.width(XinghouTokens.ManageTempWidth),
+                        horizontalAlignment = Alignment.End,
+                    ) {
+                        val tempText = TemperatureFormatter.formatCompact(body.temperatureC, unit)
+                        Text(
+                            text = tempText,
+                            color = XinghouTokens.TextPrimary,
+                            fontSize = XinghouType.ManageTemp,
+                            lineHeight = XinghouLineHeight.DetailValue,
+                            fontWeight = FontWeight.Light,
+                            style = TabularNumbers,
+                            maxLines = 1,
+                        )
+                        Spacer(Modifier.height(XinghouTokens.Space4))
+                        val rangeText = "${TemperatureFormatter.formatCompact(body.highC, unit)} / ${TemperatureFormatter.formatCompact(body.lowC, unit)}"
+                        Text(
+                            text = rangeText,
+                            color = palette.textSecondary,
+                            fontSize = XinghouType.ManageRange,
+                            lineHeight = XinghouLineHeight.Secondary,
+                            style = TabularNumbers,
+                            maxLines = 1,
                         )
                     }
                 }
-                Spacer(Modifier.width(XinghouTokens.Space12))
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    color = XinghouTokens.TextPrimary,
-                    fontSize = XinghouType.CardTitle,
-                    lineHeight = XinghouLineHeight.CardTitle,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(XinghouTokens.Space5))
-                Text(
-                    text = body.condition,
-                    color = palette.textSecondary,
-                    fontSize = XinghouType.Secondary,
-                    lineHeight = XinghouLineHeight.Secondary,
-                    maxLines = 1,
-                )
-            }
-            Spacer(Modifier.width(XinghouTokens.Space8))
-            Column(
-                modifier = Modifier.width(XinghouTokens.ManageTempWidth),
-                horizontalAlignment = Alignment.End,
-            ) {
-                val tempText = TemperatureFormatter.formatCompact(body.temperatureC, unit)
-                Text(
-                    text = tempText,
-                    color = XinghouTokens.TextPrimary,
-                    fontSize = XinghouType.ManageTemp,
-                    lineHeight = XinghouLineHeight.DetailValue,
-                    fontWeight = FontWeight.Light,
-                    style = TabularNumbers,
-                    maxLines = 1,
-                )
-                Spacer(Modifier.height(XinghouTokens.Space4))
-                val rangeText = "${TemperatureFormatter.formatCompact(body.highC, unit)} / ${TemperatureFormatter.formatCompact(body.lowC, unit)}"
-                Text(
-                    text = rangeText,
-                    color = palette.textSecondary,
-                    fontSize = XinghouType.ManageRange,
-                    lineHeight = XinghouLineHeight.Secondary,
-                    style = TabularNumbers,
-                    maxLines = 1,
-                )
             }
         }
     }

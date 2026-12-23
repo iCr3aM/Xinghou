@@ -425,7 +425,7 @@ private fun HeroStage(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .fadeOutBottom(startFraction = 0.70f, endFraction = 1f)
+                .fadeOutBottom(startFraction = 0.50f, endFraction = 1f)
                 .graphicsLayer(
                     translationX = drift.value * 10f + swipeOffset * 0.14f,
                     translationY = drift.value * 5f,
