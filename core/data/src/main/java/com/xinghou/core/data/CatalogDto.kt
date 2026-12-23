@@ -53,6 +53,9 @@ internal data class ClimateSpecDto(
     val earthBaseTempC: Double = 0.0,
     val earthBaseHighC: Double = 0.0,
     val earthBaseLowC: Double = 0.0,
+    val dayNightAmpK: Double = 1.5,
+    val tidallyLocked: Boolean = false,
+    val orbitalPeriodDays: Double = 1.0,
 )
 
 @Serializable

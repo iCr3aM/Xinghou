@@ -2,6 +2,7 @@ package com.xinghou.core.data
 
 import android.content.Context
 import com.xinghou.core.domain.repository.KnowledgeRepository
+import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import kotlinx.serialization.json.Json
 
@@ -11,7 +12,7 @@ import kotlinx.serialization.json.Json
  */
 class XinghouData(
     context: Context,
-    storage: SelectedBodyStorage? = null,
+    preferences: UserPreferences? = null,
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -21,7 +22,8 @@ class XinghouData(
     val weatherRepository: WeatherRepository = OfflineWeatherRepository(
         context = context,
         json = json,
-        storage = storage,
+        preferences = preferences,
     )
     val knowledgeRepository: KnowledgeRepository = OfflineKnowledgeRepository(context, json)
+    val settingsRepository: SettingsRepository = OfflineSettingsRepository(preferences)
 }

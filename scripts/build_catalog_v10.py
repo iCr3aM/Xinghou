@@ -42,6 +42,9 @@ ACCENTS = {
     "pluto": ["#B9D8F0", "#8FB8DC", "#6F92BE"],
     "sun": ["#F8D692", "#F6B957", "#E8893B"],
     "deep_sea": ["#8FC4E8", "#5E9AC9", "#3C6E9E"],
+    "exo_rocky": ["#9FE3D0", "#F1D77D", "#7FB8E6"],
+    "exo_hot_jupiter": ["#F6C98A", "#D96B6B", "#7EA6E2"],
+    "exo_sub_neptune": ["#8FC4E8", "#B8A8E8", "#6FA7A7"],
 }
 
 SCENES = {
@@ -57,6 +60,9 @@ SCENES = {
     "pluto": ("PLUTO_ICE", "#0B111F", "#1A2538", "#0A0D17"),
     "sun": ("SUN_PHOTOSPHERE", "#2A1508", "#4A260C", "#1A0C05"),
     "deep_sea": ("DEEP_SEA", "#071426", "#0C2340", "#050C18"),
+    "exo_rocky": ("EXO_ROCKY", "#101A2C", "#1C3347", "#0A1220"),
+    "exo_hot_jupiter": ("EXO_HOT_JUPITER", "#1B1220", "#3A1B2E", "#120B14"),
+    "exo_sub_neptune": ("EXO_SUB_NEPTUNE", "#0F1A2A", "#1A3048", "#0A101C"),
 }
 
 BODY_PROFILE = {
@@ -239,7 +245,7 @@ def make_destination(
         "nameZh": name_zh,
         "nameEn": name_en,
         "bodyType": "PLANET",
-        "landable": scene_key not in ("jupiter", "saturn", "uranus", "neptune", "sun"),
+        "landable": scene_key not in ("jupiter", "saturn", "uranus", "neptune", "sun", "exo_hot_jupiter", "exo_sub_neptune"),
         "primaryMetricLabel": metric,
         "temperatureKind": kind,
         "locationName": name_zh,
@@ -405,8 +411,9 @@ def venus_elevation_m(name_en: str) -> float:
 
 def baseline_mars(lat: float, lon: float) -> tuple[int, int, int]:
     astro = mars24(REF_EPOCH, lat, lon)
+    tau = climate.mars_tau(astro["Ls_deg"], climate.mars_year(REF_MS), 0.42)
     curve = climate.simulate_mars(astro["Ls_deg"], astro["r_AU"], lat_deg=lat,
-                                  tau_override=0.42, nstep=48, spinup=7)["curve_k"]
+                                  tau_override=tau, nstep=48, spinup=7)["curve_k"]
     idx = int(astro["LTST_h"] / 24.0 * 48) % 48
     cur = round(curve[idx] - 273.15)
     return cur, round(max(curve) - 273.15), round(min(curve) - 273.15)
@@ -516,10 +523,106 @@ def build_non_earth() -> list[dict]:
     return result
 
 
+EXO_SPEC = {
+    "Kepler-22 b": ("exo_kepler_22b", "开普勒-22b", "Kepler-22b", None),
+    "TRAPPIST-1 e": ("exo_trappist_1e", "TRAPPIST-1e", "TRAPPIST-1e", 0.0),
+    "Proxima Cen b": ("exo_proxima_b", "比邻星 b", "Proxima Centauri b", 0.0),
+    "HD 189733 b": ("exo_hd_189733b", "HD 189733b", "HD 189733b", None),
+    "HD 209458 b": ("exo_hd_209458b", "HD 209458b", "HD 209458b", None),
+    "WASP-12 b": ("exo_wasp_12b", "WASP-12b", "WASP-12b", None),
+    "K2-18 b": ("exo_k2_18b", "K2-18b", "K2-18b", None),
+    "51 Peg b": ("exo_51_peg_b", "飞马座 51b", "51 Pegasi b", None),
+    "Kepler-452 b": ("exo_kepler_452b", "开普勒-452b", "Kepler-452b", None),
+    "LHS 1140 b": ("exo_lhs_1140b", "LHS 1140b", "LHS 1140b", 20.0),
+    "Kepler-186 f": ("exo_kepler_186f", "开普勒-186f", "Kepler-186f", 20.0),
+    "GJ 1214 b": ("exo_gj_1214b", "GJ 1214b", "GJ 1214b", None),
+}
+
+
+def build_exoplanets() -> list[dict]:
+    seed = load_json("exoplanet_seed_catalog_v07.json")["planets"]
+    result = []
+    for pl in seed:
+        name_en_raw = pl["pl_name"]
+        dest_id, name_zh, name_en, lat_override = EXO_SPEC[name_en_raw]
+        period = pl["pl_orbper"]
+        a_au = pl["pl_orbsmax"]
+        teq_archive = pl["pl_eqt"]
+        teq_calc = pl["teq_calc_A030_K"]
+        landable = name_en_raw in climate.EXOPLANET_LANDABLE
+        locked = name_en_raw in climate.EXOPLANET_TIDALLY_LOCKED
+        if landable:
+            mean_k = teq_calc + climate.EXOPLANET_GREENHOUSE_K
+            lat = lat_override if lat_override is not None else 0.0
+            lon = 90.0 if locked else 0.0
+            ltsh = 12.0
+            temp_k = climate.exoplanet_surface_temp_k(pl, ltsh, lat, lon)
+            temp_c = round(temp_k - 273.15)
+            if locked:
+                high_c, low_c = temp_c + 1, temp_c - 1
+            else:
+                amp_c = round(8.0 * math.cos(math.radians(lat)))
+                high_c, low_c = temp_c + amp_c, temp_c - amp_c
+            condition = "晴 温和" if mean_k >= 273 else ("晴 微寒" if mean_k >= 255 else "晴 寒冷")
+            scene_key = "exo_rocky"
+            kind = "SURFACE"
+            metric = "地表温度"
+            details = [
+                ("日照与轨道", f"公转 {period:.2f} 天", "潮汐锁定" if locked else "自转约 24 小时", 0.60),
+                ("大气与气压", "未测定", "含 33 K 温室假设", 0.40),
+                ("天气现象", condition, "无降水观测", 0.35),
+                ("辐射与紫外线", "恒星耀斑" if locked else "恒星辐射", "注意防护", 0.72),
+            ]
+            advice = ["注意保暖", "防辐射", "留意温差", "适宜观测", "注意补水", "关注风暴"]
+            glyph, night_glyph, night_cond = "SUN", "MOON", "晴 寒夜" if mean_k < 273 else "晴 夜"
+            spec = {"model": "EXOPLANET", "bodyId": "exoplanet", "latitudeDeg": lat,
+                    "longitudeEastDeg": lon, "referenceTempK": mean_k,
+                    "dayNightAmpK": 1.5 if locked else 8.0,
+                    "tidallyLocked": locked, "orbitalPeriodDays": period}
+        else:
+            temp_k = teq_archive
+            temp_c = round(temp_k - 273.15)
+            high_c = low_c = temp_c
+            if temp_k >= 1500:
+                condition = "炽热 云层"
+            elif temp_k >= 800:
+                condition = "高温 云层"
+            elif temp_k >= 400:
+                condition = "高温 霾"
+            else:
+                condition = "云层 反射"
+            hot_jupiter = pl["pl_rade"] > 10 and pl["pl_bmasse"] > 100
+            scene_key = "exo_hot_jupiter" if hot_jupiter else "exo_sub_neptune"
+            kind = "EQUILIBRIUM"
+            metric = "云顶温度"
+            details = [
+                ("日照与轨道", f"公转 {period:.2f} 天", f"距恒星 {a_au:.3f} AU", 0.50),
+                ("大气与气压", "无固体表面", "云顶观测", 0.50),
+                ("天气现象", condition, "云层主导", 0.65),
+                ("辐射与紫外线", "恒星辐射", "远距观测", 0.70),
+            ]
+            advice = ["云顶观测", "高温防护", "强辐射", "关注风暴", "远距观测", "留意轨道"]
+            glyph, night_glyph, night_cond = "CLOUD", "CLOUD", condition
+            spec = {"model": "EQUILIBRIUM", "bodyId": "exoplanet", "referenceTempK": temp_k}
+        result.append(make_destination(
+            dest_id=dest_id, parent_body_id=scene_key, parent_name_zh="系外行星",
+            name_zh=name_zh, name_en=name_en,
+            metric=metric, kind=kind, condition=condition,
+            temperature_c=temp_c, high_c=high_c, low_c=low_c,
+            pill=("恒星辐射", "RADIATION"), scene_key=scene_key,
+            details=details, advice=advice,
+            wind_text="恒星风" if landable else ("高空风" if scene_key == "exo_hot_jupiter" else "云层环流"),
+            glyph=glyph, night_glyph=night_glyph, night_condition=night_cond,
+            spread=1 if landable and not locked else 0,
+            knowledge_ids=[], climate_spec=spec,
+        ))
+    return result
+
+
 def main() -> None:
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     knowledge = old.get("knowledge", [])
-    bodies = build_earth() + build_non_earth()
+    bodies = build_earth() + build_non_earth() + build_exoplanets()
     catalog = {
         "schemaVersion": "1.0",
         "catalogId": "xinghou_catalog_v10",

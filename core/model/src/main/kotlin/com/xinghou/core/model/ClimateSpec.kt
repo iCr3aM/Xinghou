@@ -11,6 +11,8 @@ enum class ClimateModelKind {
     EARTH,
     DEEP_SEA,
     PLUTO,
+    EXOPLANET,
+    EQUILIBRIUM,
 }
 
 /**
@@ -31,4 +33,7 @@ data class ClimateSpec(
     val earthBaseTempC: Double = 0.0,
     val earthBaseHighC: Double = 0.0,
     val earthBaseLowC: Double = 0.0,
+    val dayNightAmpK: Double = 1.5,
+    val tidallyLocked: Boolean = false,
+    val orbitalPeriodDays: Double = 1.0,
 )

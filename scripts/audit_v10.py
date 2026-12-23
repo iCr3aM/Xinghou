@@ -60,9 +60,11 @@ REQUIRED_FILES = [
     "core/model/build.gradle.kts",
     "core/model/src/main/kotlin/com/xinghou/core/model/CelestialBody.kt",
     "core/model/src/main/kotlin/com/xinghou/core/model/ClimateSpec.kt",
+    "core/model/src/main/kotlin/com/xinghou/core/model/TemperatureUnit.kt",
     "core/domain/build.gradle.kts",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/astronomy/AstronomyEngine.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/SettingsRepository.kt",
     "core/domain/src/test/kotlin/com/xinghou/core/domain/climate/ClimateEngineTest.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
@@ -74,6 +76,7 @@ REQUIRED_FILES = [
     "core/data/src/main/java/com/xinghou/core/data/CatalogAssetLoader.kt",
     "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt",
     "core/data/src/main/java/com/xinghou/core/data/OfflineKnowledgeRepository.kt",
+    "core/data/src/main/java/com/xinghou/core/data/OfflineSettingsRepository.kt",
     "core/data/src/main/java/com/xinghou/core/data/XinghouData.kt",
     "core/data/src/main/assets/offline/catalog_v10.json",
     "core/designsystem/build.gradle.kts",
@@ -86,6 +89,7 @@ REQUIRED_FILES = [
     "feature/weather/build.gradle.kts",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt",
     "feature/locations/build.gradle.kts",
     "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
     "feature/knowledge/build.gradle.kts",
@@ -266,7 +270,7 @@ def main() -> int:
         check(catalog.get("schemaVersion") == "1.0" and catalog.get("catalogId") == "xinghou_catalog_v10",
               "正式目录 schema 与 catalogId", f"{catalog.get('schemaVersion')} / {catalog.get('catalogId')}")
         check(len(body_ids) >= 80, "正式目录精选目的地数量", f"{len(body_ids)} 处")
-        check(len(parents) == 11, "正式目录覆盖 11 个主天体", ",".join(sorted(parents)))
+        check(len(parents) == 12, "正式目录覆盖 12 个主天体（含系外行星）", ",".join(sorted(parents)))
         check(catalog.get("defaultBodyId") in body_ids and "深圳" not in str(catalog.get("defaultBodyId")),
               "默认目的地存在且非现实城市", str(catalog.get("defaultBodyId")))
         check(len(set(body_ids)) == len(body_ids), "目的地 ID 唯一", str(len(body_ids)))
@@ -308,7 +312,7 @@ def main() -> int:
     try:
         catalog = json.loads(read(catalog_path))
         bodies = catalog["bodies"]
-        valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO"}
+        valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO", "EXOPLANET", "EQUILIBRIUM"}
         physics_problems: list[str] = []
         label_re = re.compile(r"^(今天|明天|\d{2}/\d{2})$")
         for b in bodies:
@@ -359,6 +363,16 @@ def main() -> int:
         }
         if sun_kinds != expected_sun_kinds:
             physics_problems.append("sun temperatureKind mismatch")
+        exo_bodies = [b for b in bodies if b["parentNameZh"] == "系外行星"]
+        exo_landable = [b for b in exo_bodies if b["landable"]]
+        if len(exo_bodies) != 12 or len(exo_landable) != 4:
+            physics_problems.append(f"exoplanets count {len(exo_bodies)}/{len(exo_landable)}")
+        for b in exo_landable:
+            if b["temperatureKind"] != "SURFACE" or b["primaryMetricLabel"] != "地表温度":
+                physics_problems.append(f"{b['bodyId']} landable metric/kind")
+        for b in exo_bodies:
+            if not b["landable"] and (b["temperatureKind"] != "EQUILIBRIUM" or b["primaryMetricLabel"] != "云顶温度"):
+                physics_problems.append(f"{b['bodyId']} non-landable metric/kind")
         check(not physics_problems, "目录物理不变量与日期标签校验",
               "; ".join(physics_problems[:8]) if physics_problems else f"{len(bodies)} 处物理口径一致")
 
@@ -385,8 +399,16 @@ def main() -> int:
         check(needle in theme, "主题 token 含 " + needle.split(" = ")[0], needle)
     home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     for needle in ["XinghouTokens.HeroHeightFraction", "PinnedBlurHeader", "ThreeDayCard", "HourlyCard",
-                   "DetailGrid", "LifeAdviceCard", "ExploreBar", "FloatingDock", "SceneArtwork"]:
+                   "DetailGrid", "LifeAdviceCard", "ExploreBar", "FloatingDock", "HeroScene", "WeatherVeil",
+                   "heroPalette", "clickable(onClick = onToggleUnit)"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
+    scene_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
+    for needle in ["fun HeroScene", "fun WeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation",
+                   "drawSunObservation", "drawExoRocky", "drawExoHotJupiter", "drawExoSubNeptune"]:
+        check(needle in scene_src, "WeatherScene 含 " + needle, "")
+    check("temperature_unit" in read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
+          and "temperatureUnit" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
+          "温度单位切换与持久化已接入", "SharedPreferences + HomeViewModel")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
     check("hazeChild" in header and "RenderEffect" in header and "HazeState" in header

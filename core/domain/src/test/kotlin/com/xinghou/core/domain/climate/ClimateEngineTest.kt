@@ -194,6 +194,49 @@ class ClimateEngineTest {
     }
 
     @Test
+    fun exoplanet_landable_and_equilibrium_models() {
+        val rocky = ClimateEngine.compute(
+            ClimateSpec(
+                model = ClimateModelKind.EXOPLANET, bodyId = "exoplanet",
+                latitudeDeg = 0.0, longitudeEastDeg = 90.0,
+                referenceTempK = 228.48 + 33.0, dayNightAmpK = 1.5,
+                tidallyLocked = true, orbitalPeriodDays = 6.101,
+            ),
+            refEpoch,
+        )
+        assertEquals(-12, rocky.temperatureC)
+        assertTrue(rocky.lowC <= rocky.temperatureC && rocky.temperatureC <= rocky.highC)
+        assertEquals(15, rocky.forecast15.size)
+
+        val hot = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.EQUILIBRIUM, bodyId = "exoplanet", referenceTempK = 1209.0),
+            refEpoch,
+        )
+        assertEquals(936, hot.temperatureC)
+        assertEquals(hot.temperatureC, hot.highC)
+        assertEquals(hot.temperatureC, hot.lowC)
+    }
+
+    @Test
+    fun mars_global_storm_narrows_diurnal_range() {
+        val spec = ClimateSpec(
+            model = ClimateModelKind.MARS, bodyId = "mars",
+            latitudeDeg = 18.44, longitudeEastDeg = 77.45, tau = 0.42,
+        )
+        val stormEpoch = Instant.parse("2028-01-01T00:00:00Z").toEpochMilli()
+        val quietEpoch = Instant.parse("2029-11-18T00:00:00Z").toEpochMilli()
+        val storm = ClimateEngine.compute(spec, stormEpoch)
+        val quiet = ClimateEngine.compute(spec, quietEpoch)
+        assertTrue(ClimateEngine.marsTau(220.0, 39, 0.42) in 6.0..9.0)
+        assertEquals(39, ClimateEngine.marsYear(stormEpoch))
+        assertEquals(40, ClimateEngine.marsYear(quietEpoch))
+        assertTrue("storm ${storm.highC - storm.lowC} vs quiet ${quiet.highC - quiet.lowC}",
+            storm.highC - storm.lowC < quiet.highC - quiet.lowC)
+        assertTrue(storm.condition == "尘暴")
+        assertTrue(storm.pillText?.contains("km") == true)
+    }
+
+    @Test
     fun pluto_energy_balance_matches_fact_sheet_range() {
         val s = ClimateEngine.compute(
             ClimateSpec(model = ClimateModelKind.PLUTO, bodyId = "pluto",

@@ -26,10 +26,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
-/** 选中目的地持久化抽象，由 app 层用 SharedPreferences 实现。 */
-interface SelectedBodyStorage {
-    fun load(): String?
-    fun save(bodyId: String)
+/** 本地偏好抽象，由 app 层用 SharedPreferences 实现。 */
+interface UserPreferences {
+    fun loadSelectedBody(): String?
+    fun saveSelectedBody(bodyId: String)
+    fun loadTemperatureUnit(): String?
+    fun saveTemperatureUnit(unit: String)
 }
 
 /**
@@ -40,7 +42,7 @@ class OfflineWeatherRepository(
     context: Context,
     json: Json,
     private val clock: () -> Long = { System.currentTimeMillis() },
-    private val storage: SelectedBodyStorage? = null,
+    private val preferences: UserPreferences? = null,
 ) : WeatherRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val catalogState = MutableStateFlow<CatalogDto?>(null)
@@ -55,7 +57,7 @@ class OfflineWeatherRepository(
         scope.launch {
             val catalog = CatalogAssetLoader.load(context, json)
             bodiesFlow.value = catalog.bodies.map { it.toDomain() }
-            val persisted = storage?.load()
+            val persisted = preferences?.loadSelectedBody()
             val initial = when {
                 persisted != null && catalog.bodies.any { it.bodyId == persisted } -> persisted
                 else -> catalog.defaultBodyId
@@ -80,7 +82,7 @@ class OfflineWeatherRepository(
     override suspend fun selectBody(bodyId: String) {
         if (bodiesFlow.value.any { it.id == bodyId }) {
             selectedBodyId.value = bodyId
-            storage?.save(bodyId)
+            preferences?.saveSelectedBody(bodyId)
         }
     }
 
@@ -100,7 +102,15 @@ class OfflineWeatherRepository(
                 if (index == 0 && metric.title == "日照与周期") metric.copy(value = text) else metric
             }
         } ?: base.details
+        val pillText = snapshot.pillText
+        val pillKind = snapshot.pillKind
+        val pill = if (pillText != null && pillKind != null) {
+            base.environmentPill.copy(text = pillText, kind = pillKind)
+        } else {
+            base.environmentPill
+        }
         val updated = base.copy(
+            environmentPill = pill,
             temperatureC = snapshot.temperatureC,
             highC = snapshot.highC,
             lowC = snapshot.lowC,
@@ -142,6 +152,9 @@ private fun ClimateSpecDto.toClimateSpec(): ClimateSpec = ClimateSpec(
     earthBaseTempC = earthBaseTempC,
     earthBaseHighC = earthBaseHighC,
     earthBaseLowC = earthBaseLowC,
+    dayNightAmpK = dayNightAmpK,
+    tidallyLocked = tidallyLocked,
+    orbitalPeriodDays = orbitalPeriodDays,
 )
 
 private fun BodyDto.toDomain(): CelestialBody = CelestialBody(

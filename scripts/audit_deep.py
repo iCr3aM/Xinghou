@@ -101,14 +101,27 @@ def audit_logic_guards() -> None:
           "持久化守卫：选中目的地落盘", "")
     check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
           "启动守卫：目录在 IO 调度加载", "")
+    ws = read("feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
+    check("fun HeroScene" in ws and "fun WeatherVeil" in ws and "dustLevel" in ws,
+          "动效守卫：分层天气场景与尘幕遮温度", "HeroScene + WeatherVeil + heroPalette")
+    check("drawMarsWeather" in ws and "drawEarthWeather" in ws and "drawVenusClouds" in ws
+          and "drawGiantObservation" in ws and "drawSunObservation" in ws
+          and "drawExoRocky" in ws and "drawExoHotJupiter" in ws and "drawExoSubNeptune" in ws,
+          "场景守卫：可登陆天气动画 + 不可登陆航天器观测视角", "Mars/Earth/Venus vs Giant/Sun/Exo")
+    home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    check("HeroScene(" in home and "WeatherVeil(" in home and "clickable(onClick = onToggleUnit)" in home,
+          "交互守卫：Hero 使用新场景且点击温度切换单位", "")
+    check("temperature_unit" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
+          and "temperatureUnit" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
+          "设置守卫：°C/°F 切换并持久化", "SharedPreferences temperature_unit")
 
 
 def audit_catalog_and_physics() -> None:
     catalog = json.loads(read("core/data/src/main/assets/offline/catalog_v10.json"))
     bodies = catalog["bodies"]
-    check(len(bodies) == 86 and len({b["bodyId"] for b in bodies}) == 86,
-          "目录：86 处唯一目的地", f"{len(bodies)} 处")
-    check(len({b["parentNameZh"] for b in bodies}) == 11, "目录：11 个主天体", "")
+    check(len(bodies) == 98 and len({b["bodyId"] for b in bodies}) == 98,
+          "目录：98 处唯一目的地", f"{len(bodies)} 处")
+    check(len({b["parentNameZh"] for b in bodies}) == 12, "目录：12 个主天体（含系外行星）", "")
     check(catalog["defaultBodyId"] == "mars_029", "目录：默认火星耶泽罗", "")
 
     # 目录字段与 CatalogDto 源码对齐（防 schema 漂移；等效 Kotlin DTO 解析守卫）
@@ -130,7 +143,7 @@ def audit_catalog_and_physics() -> None:
           "未知: " + ", ".join(sorted(unknown_keys)) if unknown_keys else f"{len(json_spec_keys)} 个键与 DTO 对齐")
 
     problems: list[str] = []
-    valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO"}
+    valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO", "EXOPLANET", "EQUILIBRIUM"}
     valid_glyphs = {"SUN", "MOON", "CLOUD", "DUST", "RAIN", "SNOW", "CLOUD_SUN"}
     label_re = re.compile(r"^(今天|明天|\d{2}/\d{2})$")
     for b in bodies:
@@ -178,9 +191,19 @@ def audit_catalog_and_physics() -> None:
         elif model == "PLUTO":
             expected_prof = climate.pluto_profile(int(ref_date.timestamp() * 1000), lat, lon)
             expected = round(expected_prof["temp_k"] - 273.15)
+        elif model == "EXOPLANET":
+            amp = float(spec.get("dayNightAmpK", 1.5 if spec.get("tidallyLocked") else 8.0))
+            if spec.get("tidallyLocked"):
+                expected = round(spec["referenceTempK"] + amp * math.cos(math.radians(lat)) * math.cos(math.radians(lon)) - 273.15)
+            else:
+                expected = round(spec["referenceTempK"] + amp * math.cos(math.radians(lat)) - 273.15)
+        elif model == "EQUILIBRIUM":
+            expected = round(spec["referenceTempK"] - 273.15)
         elif model == "MARS":
             a = mars24(ref_date, lat, lon)
-            curve = climate.simulate_mars(a["Ls_deg"], a["r_AU"], lat_deg=lat, tau_override=spec.get("tau", 0.42), nstep=48)["curve_k"]
+            ref_ms = int(ref_date.timestamp() * 1000)
+            tau = climate.mars_tau(a["Ls_deg"], climate.mars_year(ref_ms), spec.get("tau", 0.42))
+            curve = climate.simulate_mars(a["Ls_deg"], a["r_AU"], lat_deg=lat, tau_override=tau, nstep=48)["curve_k"]
             expected = round(curve[int(a["LTST_h"] / 24.0 * 48) % 48] - 273.15)
         elif model == "MOON":
             jd = 2440587.5 + ref_date.timestamp() / 86400.0
@@ -197,7 +220,7 @@ def audit_catalog_and_physics() -> None:
             continue
         if abs(expected - b["temperatureC"]) > 1:
             diffs.append(f"{b['bodyId']} {b['temperatureC']} vs {expected}")
-    check(not diffs, "模拟精度：目录基线复算误差 ≤1°C", "; ".join(diffs[:8]) if diffs else "64 处非地球点位一致")
+    check(not diffs, "模拟精度：目录基线复算误差 ≤1°C", "; ".join(diffs[:8]) if diffs else "76 处非地球点位一致")
 
     # 回测报告与实算指标交叉验证
     params = json.loads(read("data/processed/mars_model_params.json"))
@@ -217,6 +240,35 @@ def audit_catalog_and_physics() -> None:
     check(moon["highC"] - moon["lowC"] > 250, "模拟精度：月球低纬日较差 >250 K", f"{moon['highC'] - moon['lowC']} K")
     mercury = next(b for b in bodies if b["parentBodyId"] == "mercury" and abs(b["climateSpec"]["latitudeDeg"]) < 30)
     check(mercury["highC"] - mercury["lowC"] > 400, "模拟精度：水星低纬日较差 >400 K", f"{mercury['highC'] - mercury['lowC']} K")
+    exo = [b for b in bodies if b["parentNameZh"] == "系外行星"]
+    exo_land = [b for b in exo if b["landable"]]
+    exo_non = [b for b in exo if not b["landable"]]
+    check(len(exo) == 12 and len(exo_land) == 4 and len(exo_non) == 8,
+          "系外行星：12 颗 = 4 可登陆 + 8 非可登陆", f"{len(exo)} 颗")
+    seed = {p["pl_name"]: p for p in json.loads(read("data/processed/exoplanet_seed_catalog_v07.json"))["planets"]}
+    exo_problems = []
+    id_to_seed = {
+        "exo_kepler_22b": "Kepler-22 b", "exo_trappist_1e": "TRAPPIST-1 e", "exo_proxima_b": "Proxima Cen b",
+        "exo_hd_189733b": "HD 189733 b", "exo_hd_209458b": "HD 209458 b", "exo_wasp_12b": "WASP-12 b",
+        "exo_k2_18b": "K2-18 b", "exo_51_peg_b": "51 Peg b", "exo_kepler_452b": "Kepler-452 b",
+        "exo_lhs_1140b": "LHS 1140 b", "exo_kepler_186f": "Kepler-186 f", "exo_gj_1214b": "GJ 1214 b",
+    }
+    for b in exo:
+        pl = seed[id_to_seed[b["bodyId"]]]
+        spec = b["climateSpec"]
+        if b["landable"]:
+            expect_k = pl["teq_calc_A030_K"] + 33.0
+            if abs(spec["referenceTempK"] - expect_k) > 0.2 or not (b["lowC"] <= b["temperatureC"] <= b["highC"]):
+                exo_problems.append(f"{b['bodyId']} surface temp")
+        else:
+            if abs(spec["referenceTempK"] - pl["pl_eqt"]) > 0.2 or b["highC"] != b["lowC"]:
+                exo_problems.append(f"{b['bodyId']} cloud-top temp")
+    if {b["bodyId"] for b in exo_non if b["scene"]["kind"] == "EXO_HOT_JUPITER"} != {
+        "exo_hd_189733b", "exo_hd_209458b", "exo_wasp_12b", "exo_51_peg_b"
+    }:
+        exo_problems.append("hot jupiter scene set")
+    check(not exo_problems, "系外行星：可登陆地表温度与不可登陆云顶温度口径",
+          "; ".join(exo_problems[:6]) if exo_problems else "4 地表 = Teq(A0.3)+33 K；8 云顶 = NASA Archive Teq")
     venus = next(b for b in bodies if b["bodyId"] == "venus_010")
     check(venus["temperatureC"] == 464, "模拟精度：金星地表 464°C", f"{venus['temperatureC']}°C")
     pluto = next(b for b in bodies if b["parentBodyId"] == "pluto")

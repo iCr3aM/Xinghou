@@ -6,6 +6,7 @@ import com.xinghou.core.model.ClimateModelKind
 import com.xinghou.core.model.ClimateSpec
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
+import com.xinghou.core.model.PillKind
 import com.xinghou.core.model.WeatherGlyphKind
 import java.time.Instant
 import java.time.ZoneOffset
@@ -24,6 +25,7 @@ import kotlin.math.sqrt
 private const val SIGMA = 5.670374419e-8
 private const val S0 = 1361.0
 private const val DEG = PI / 180.0
+private const val MARS_YEAR_ANCHOR_MS = 1612656000000L
 
 /** 火星 v0.6 校准参数（data/processed/mars_model_params.json，16 个有效 MEDA sol）。 */
 private object MarsParams {
@@ -81,6 +83,8 @@ data class WeatherSnapshot(
     val nightGlyph: WeatherGlyphKind,
     val astronomy: AstronomySnapshot,
     val sunriseSunsetText: String? = null,
+    val pillText: String? = null,
+    val pillKind: PillKind? = null,
 )
 
 /**
@@ -103,6 +107,8 @@ object ClimateEngine {
             ClimateModelKind.EARTH -> computeEarth(spec, epochMillis, astro)
             ClimateModelKind.DEEP_SEA -> computeDeepSea(epochMillis, astro)
             ClimateModelKind.PLUTO -> computePluto(spec, epochMillis, astro)
+            ClimateModelKind.EXOPLANET -> computeExoplanet(spec, epochMillis, astro)
+            ClimateModelKind.EQUILIBRIUM -> computeEquilibrium(spec, epochMillis, astro)
         }
     }
 
@@ -125,11 +131,13 @@ object ClimateEngine {
         ClimateModelKind.SUN -> AstronomyEngine.rotatingBodySolar(epochMillis, 609.12)
         ClimateModelKind.PLUTO -> AstronomyEngine.rotatingBodySolar(epochMillis, 153.282, retrograde = true)
         ClimateModelKind.DEEP_SEA -> AstronomyEngine.earthSolar(epochMillis, spec.latitudeDeg, spec.longitudeEastDeg)
+        ClimateModelKind.EXOPLANET, ClimateModelKind.EQUILIBRIUM -> AstronomyEngine.rotatingBodySolar(epochMillis, 24.0)
     }
 
     private fun computeMars(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
         val nstep = 48
-        val tau = spec.tau.coerceIn(0.05, 4.0)
+        val year = marsYear(epochMillis)
+        val tau = marsTau(astro.lsDeg, year, spec.tau)
         val solarOffsetMs = AstronomyEngine.marsSolDurationMs()
         val baseCurve = marsCurveK(astro.lsDeg, astro.sunDistanceAu, spec.latitudeDeg, tau, nstep)
         val currentK = samplePeriodic(baseCurve, astro.ltstHours / 24.0)
@@ -154,18 +162,21 @@ object ClimateEngine {
         val forecast15 = (0 until 15).map { k ->
             val t = epochMillis + k * solarOffsetMs
             val futureAstro = AstronomyEngine.mars24(t, spec.latitudeDeg, spec.longitudeEastDeg)
+            val futureYear = marsYear(t)
+            val futureTau = marsTau(futureAstro.lsDeg, futureYear, spec.tau)
             val curve = if (k == 0) baseCurve
-            else marsCurveK(futureAstro.lsDeg, futureAstro.sunDistanceAu, spec.latitudeDeg, tau, nstep)
+            else marsCurveK(futureAstro.lsDeg, futureAstro.sunDistanceAu, spec.latitudeDeg, futureTau, nstep)
             val hi = kelvinToCelsius(curve.maxOrNull() ?: currentK)
             val lo = kelvinToCelsius(curve.minOrNull() ?: currentK)
+            val (fDayCond, fNightCond, fDayGlyph, fNightGlyph) = marsCondition(futureTau)
             ForecastDay(
                 label = forecastLabel(k, t),
-                condition = dayCond,
-                glyph = dayGlyph,
+                condition = fDayCond,
+                glyph = fDayGlyph,
                 lowC = lo,
                 highC = hi,
-                nightCondition = nightCond,
-                nightGlyph = nightGlyph,
+                nightCondition = fNightCond,
+                nightGlyph = fNightGlyph,
                 aqiText = null,
                 windText = "西风 7.4 m/s",
             )
@@ -183,7 +194,34 @@ object ClimateEngine {
             nightGlyph = nightGlyph,
             astronomy = astro,
             sunriseSunsetText = sunriseSunset(astro.declinationDeg, spec.latitudeDeg),
+            pillText = marsPill(tau),
+            pillKind = if (tau < 0.5) PillKind.VISIBILITY else PillKind.DUST,
         )
+    }
+
+    /** 火星年：以 MY36 Ls=0（2021-02-07T00:00Z）为锚。 */
+    fun marsYear(epochMillis: Long): Int {
+        val days = (epochMillis - MARS_YEAR_ANCHOR_MS) / 86_400_000.0
+        return 36 + kotlin.math.floor(days / 686.98).toInt()
+    }
+
+    /** 火星沙尘光学厚度：MEDA 校准基线 + Montabone 2015 沙尘季 + 确定性全球风暴。 */
+    fun marsTau(lsDeg: Double, year: Int, baseTau: Double = 0.42): Double {
+        val seasonal = 0.25 * exp(-0.5 * (angdiff(lsDeg, 250.0) / 50.0).let { it * it })
+        val storm = if (year % 3 == 0) 6.8 * exp(-0.5 * (angdiff(lsDeg, 220.0) / 20.0).let { it * it }) else 0.0
+        return (baseTau + seasonal + storm).coerceIn(0.15, 9.0)
+    }
+
+    /** 水平能见度经验式：以 MSL 2018 峰值 τ=8.5、2.7 km 定标。 */
+    fun marsVisibilityKm(tau: Double): Double = 23.0 / max(0.15, tau)
+
+    private fun angdiff(a: Double, b: Double): Double = (a - b + 180.0) % 360.0 - 180.0
+
+    private fun marsPill(tau: Double): String = when {
+        tau < 0.5 -> "能见度 ${marsVisibilityKm(tau).roundToInt()} km"
+        tau < 1.2 -> "扬尘 2 级"
+        tau < 3.0 -> "高尘 3 级"
+        else -> "尘暴 能见度 ${String.format("%.1f", marsVisibilityKm(tau))} km"
     }
 
     /** 移植 backtest_offline.simulate_mars：1D 地表能量平衡 + 32 层土壤热传导 + 2 m 气温松弛。 */
@@ -200,7 +238,7 @@ object ClimateEngine {
         }
         val sToa = DoubleArray(nstep) { S0 / (rAu * rAu) * cosz[it] }
         val fDay = sToa.average()
-        val tau = tauInput.coerceIn(0.05, 4.0)
+        val tau = tauInput.coerceIn(0.05, 9.0)
         val tDeep = max(130.0, min(280.0, MarsParams.TDEEP0 + MarsParams.TDEEP_SLOPE * (fDay - 120.0)))
         val epsAtm = max(0.0, min(0.98, MarsParams.EPS0 + MarsParams.EPS_DUST * tau))
         val k = MarsParams.K_SOIL
@@ -241,7 +279,7 @@ object ClimateEngine {
 
     private fun marsCondition(tau: Double): Quadruple = when {
         tau < 0.5 -> Quadruple("晴", "晴 低温", WeatherGlyphKind.SUN, WeatherGlyphKind.MOON)
-        tau < 1.0 -> Quadruple("扬尘", "扬尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+        tau < 1.2 -> Quadruple("扬尘", "扬尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
         tau < 3.0 -> Quadruple("高尘", "高尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
         else -> Quadruple("尘暴", "尘暴", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
     }
@@ -259,6 +297,99 @@ object ClimateEngine {
         // 水星曲线按轨道平近点角 M 索引；astro.lsDeg 复用为 M（度）。
         val phase = (astro.lsDeg + spec.longitudeEastDeg / 1.5) / 360.0
         return airlessSnapshot(spec, epochMillis, astro, curve, "晴 酷热", "晴 极夜", "日照 无云", "黑夜 无云", phase)
+    }
+
+    /** 可登陆系外岩石行星：参考温度（Teq A=0.3 + 地球式温室 33 K）叠加当地昼夜/轨道变化。 */
+    private fun computeExoplanet(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val mean = spec.referenceTempK
+        val lat = spec.latitudeDeg * DEG
+        val amp = if (spec.tidallyLocked) spec.dayNightAmpK else max(spec.dayNightAmpK, 0.5)
+        val period = max(spec.orbitalPeriodDays, 0.5)
+        val condition = when {
+            mean >= 273.0 -> "晴 温和"
+            mean >= 255.0 -> "晴 微寒"
+            else -> "晴 寒冷"
+        }
+        val nightCondition = if (mean >= 273.0) "晴 夜" else "晴 寒夜"
+        val glyph = WeatherGlyphKind.CLOUD_SUN
+        val nightGlyph = WeatherGlyphKind.MOON
+
+        if (spec.tidallyLocked) {
+            val lockedOffset = amp * cos(lat) * cos(spec.longitudeEastDeg * DEG)
+            val baseK = mean + lockedOffset
+            val currentK = baseK
+            val hourly = (0 until 6).map { k ->
+                HourlyPoint(if (k == 0) "现在" else "+$k 时", kelvinToCelsius(baseK), glyph)
+            }
+            val forecast15 = (0 until 15).map { k ->
+                val t = epochMillis + k * 86_400_000L
+                val wave = 1.5 * sin(2.0 * PI * k / period + spec.longitudeEastDeg * DEG)
+                val tempC = kelvinToCelsius(baseK + wave)
+                ForecastDay(
+                    label = forecastLabel(k, t), condition = condition, glyph = glyph,
+                    lowC = tempC - 1, highC = tempC + 1,
+                    nightCondition = nightCondition, nightGlyph = nightGlyph,
+                    windText = "恒星风",
+                )
+            }
+            return WeatherSnapshot(
+                temperatureC = kelvinToCelsius(currentK),
+                highC = kelvinToCelsius(currentK) + 1,
+                lowC = kelvinToCelsius(currentK) - 1,
+                hourly = hourly,
+                forecast = forecast15.take(3),
+                forecast15 = forecast15,
+                condition = condition,
+                nightCondition = nightCondition,
+                glyph = glyph,
+                nightGlyph = nightGlyph,
+                astronomy = astro,
+            )
+        }
+
+        val ltst = astro.ltstHours
+        fun tempAt(hours: Double): Double = mean + amp * cos(lat) * cos((hours - 12.0) * 15.0 * DEG)
+        val currentC = kelvinToCelsius(tempAt(ltst))
+        val highC = kelvinToCelsius(mean + amp * cos(lat))
+        val lowC = kelvinToCelsius(mean - amp * cos(lat))
+        val hourly = (0 until 6).map { k ->
+            val t = epochMillis + k * 3_600_000L
+            val h = AstronomyEngine.rotatingBodySolar(t, 24.0).ltstHours
+            HourlyPoint(
+                timeLabel = if (k == 0) "现在" else String.format("%02d:00", h.roundToInt() % 24),
+                temperatureC = kelvinToCelsius(tempAt(h)),
+                glyph = glyph,
+            )
+        }
+        val forecast15 = (0 until 15).map { k ->
+            val t = epochMillis + k * 86_400_000L
+            val wave = 2.0 * sin(2.0 * PI * k / period + spec.longitudeEastDeg * DEG)
+            ForecastDay(
+                label = forecastLabel(k, t), condition = condition, glyph = glyph,
+                lowC = kelvinToCelsius(mean - amp * cos(lat) + wave),
+                highC = kelvinToCelsius(mean + amp * cos(lat) + wave),
+                nightCondition = nightCondition, nightGlyph = nightGlyph,
+                windText = "恒星风",
+            )
+        }
+        return WeatherSnapshot(
+            temperatureC = currentC, highC = highC, lowC = lowC, hourly = hourly,
+            forecast = forecast15.take(3), forecast15 = forecast15,
+            condition = condition, nightCondition = nightCondition,
+            glyph = glyph, nightGlyph = nightGlyph, astronomy = astro,
+        )
+    }
+
+    /** 不可登陆系外天体（气态/亚海王星/成分未知）：主读数为云顶温度（= NASA Archive 平衡温度）。 */
+    private fun computeEquilibrium(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val tempK = spec.referenceTempK
+        val condition = when {
+            tempK >= 1500.0 -> "炽热 云层"
+            tempK >= 800.0 -> "高温 云层"
+            tempK >= 400.0 -> "高温 霾"
+            else -> "云层 反射"
+        }
+        return steadySnapshot(epochMillis, astro, kelvinToCelsius(tempK), condition, WeatherGlyphKind.CLOUD, condition)
     }
 
     /** 冥王星有效反照率能量平衡；定标到 NASA fact sheet 24–38 K（含氮冰升华冷却等效）。 */
