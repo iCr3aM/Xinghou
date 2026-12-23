@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
+import com.xinghou.core.designsystem.theme.HeroPalette
+import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneKind
 

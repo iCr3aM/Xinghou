@@ -15,63 +15,13 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
+import com.xinghou.core.designsystem.theme.HeroPalette
+import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneKind
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-
-data class HeroPalette(
-    val top: Color,
-    val mid: Color,
-    val bottom: Color,
-    val accentStart: Color,
-    val accentMid: Color,
-    val accentEnd: Color,
-    val dustLevel: Float,
-)
-
-/** 按当前天气状态推导 Hero 色板：火星沙尘分级改色，地球雨雪降温，其余天体沿用场景色板。 */
-fun heroPalette(body: CelestialBody): HeroPalette {
-    val scene = body.scene
-    val accentStart = Color(scene.accentStartColor)
-    val accentMid = Color(scene.accentMidColor)
-    val accentEnd = Color(scene.accentEndColor)
-    if (body.parentBodyId == "mars") {
-        val condition = body.condition
-        return when {
-            condition.contains("尘暴") -> HeroPalette(
-                Color(0xFF3B2410), Color(0xFF7A4A1E), Color(0xFF241208),
-                accentStart, accentMid, accentEnd, dustLevel = 1.0f,
-            )
-            condition.contains("高尘") -> HeroPalette(
-                Color(0xFF33201A), Color(0xFF6B3B1B), Color(0xFF1F110F),
-                accentStart, accentMid, accentEnd, dustLevel = 0.68f,
-            )
-            condition.contains("扬尘") -> HeroPalette(
-                Color(0xFF2E1E1C), Color(0xFF5C3220), Color(0xFF1C1212),
-                accentStart, accentMid, accentEnd, dustLevel = 0.35f,
-            )
-            else -> HeroPalette(
-                Color(scene.topColor), Color(scene.midColor), Color(scene.bottomColor),
-                accentStart, accentMid, accentEnd, dustLevel = 0f,
-            )
-        }
-    }
-    if (body.parentBodyId == "earth" && (body.condition.contains("雨") || body.condition.contains("雪"))) {
-        val snow = body.condition.contains("雪")
-        return HeroPalette(
-            if (snow) Color(0xFF232B3E) else Color(0xFF141C30),
-            if (snow) Color(0xFF39445C) else Color(0xFF1F2E4C),
-            Color(scene.bottomColor),
-            accentStart, accentMid, accentEnd, dustLevel = 0f,
-        )
-    }
-    return HeroPalette(
-        Color(scene.topColor), Color(scene.midColor), Color(scene.bottomColor),
-        accentStart, accentMid, accentEnd, dustLevel = 0f,
-    )
-}
 
 private fun rnd(i: Int, salt: Int): Float {
     val x = ((i * 1103515245 + salt * 12345) ushr 8) and 0xFFFF

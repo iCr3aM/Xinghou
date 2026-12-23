@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.XinghouTokens
 
@@ -18,14 +19,16 @@ import com.xinghou.core.designsystem.theme.XinghouTokens
 fun GlassCard(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(20.dp),
+    tint: Color = XinghouTokens.CardTint,
+    stroke: Color = XinghouTokens.CardStroke,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(XinghouTokens.CardCorner))
-            .background(XinghouTokens.CardTint)
-            .border(1.dp, XinghouTokens.CardStroke, RoundedCornerShape(XinghouTokens.CardCorner))
+            .background(tint)
+            .border(1.dp, stroke, RoundedCornerShape(XinghouTokens.CardCorner))
             .padding(contentPadding),
         content = content,
     )

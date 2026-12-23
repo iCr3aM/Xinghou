@@ -20,6 +20,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.domain.TemperatureFormatter
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
@@ -60,13 +62,14 @@ fun FifteenDaySheet(
     modifier: Modifier = Modifier,
 ) {
     val scene = body.scene
+    val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val sheetBackground = Brush.verticalGradient(
-        listOf(Color(scene.bottomColor), Color(scene.contentTopColor)),
+        listOf(palette.contentBottom, palette.contentTop),
     )
     val accentStart = Color(scene.accentStartColor)
     val accentMid = Color(scene.accentMidColor)
     val accentEnd = Color(scene.accentEndColor)
-    val todayTint = Color(scene.midColor).copy(alpha = 0.78f)
+    val todayTint = palette.mid.copy(alpha = 0.78f)
     val days = body.forecast15.ifEmpty { body.forecast }
 
     ModalBottomSheet(
