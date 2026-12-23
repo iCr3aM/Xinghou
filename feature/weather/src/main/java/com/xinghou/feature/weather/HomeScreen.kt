@@ -2,11 +2,14 @@ package com.xinghou.feature.weather
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -341,6 +344,9 @@ private fun HeroStage(
                 temperatureText.length == 4 -> 124.sp
                 else -> 148.sp
             }
+            val tempInteraction = remember { MutableInteractionSource() }
+            val tempPressed by tempInteraction.collectIsPressedAsState()
+            val tempScale by animateFloatAsState(if (tempPressed) 0.95f else 1f, label = "tempTap")
             Text(
                 text = temperatureText,
                 color = XinghouTokens.TextPrimary,
@@ -349,7 +355,16 @@ private fun HeroStage(
                 lineHeight = (temperatureSize.value * 1.05f).sp,
                 maxLines = 1,
                 modifier = Modifier
-                    .clickable(onClick = onToggleUnit)
+                    .graphicsLayer {
+                        scaleX = tempScale
+                        scaleY = tempScale
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                    }
+                    .clickable(
+                        interactionSource = tempInteraction,
+                        indication = null,
+                        onClick = onToggleUnit,
+                    )
                     .semantics { contentDescription = "当前温度，点击切换温度单位" },
             )
             val statusLine = "${body.condition}  最高 ${TemperatureFormatter.format(body.highC, unit)}  最低 ${TemperatureFormatter.format(body.lowC, unit)}"

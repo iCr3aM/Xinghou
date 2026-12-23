@@ -109,7 +109,7 @@ def audit_logic_guards() -> None:
           and "drawExoRocky" in ws and "drawExoHotJupiter" in ws and "drawExoSubNeptune" in ws,
           "场景守卫：可登陆天气动画 + 不可登陆航天器观测视角", "Mars/Earth/Venus vs Giant/Sun/Exo")
     home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
-    check("HeroScene(" in home and "WeatherVeil(" in home and "clickable(onClick = onToggleUnit)" in home,
+    check("HeroScene(" in home and "WeatherVeil(" in home and "onClick = onToggleUnit" in home,
           "交互守卫：Hero 使用新场景且点击温度切换单位", "")
     check("temperature_unit" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),

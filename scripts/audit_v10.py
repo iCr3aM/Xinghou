@@ -400,7 +400,7 @@ def main() -> int:
     home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     for needle in ["XinghouTokens.HeroHeightFraction", "PinnedBlurHeader", "ThreeDayCard", "HourlyCard",
                    "DetailGrid", "LifeAdviceCard", "ExploreBar", "FloatingDock", "HeroScene", "WeatherVeil",
-                   "heroPalette", "clickable(onClick = onToggleUnit)"]:
+                   "heroPalette", "onClick = onToggleUnit"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
     scene_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
     for needle in ["fun HeroScene", "fun WeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation",
