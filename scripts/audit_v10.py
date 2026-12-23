@@ -315,6 +315,10 @@ def main() -> int:
           "标志性地球极端点位仍在源数据与规范中", "everest / mariana_trench")
     check(all(n in d12_text for n in iconic_names),
           "交接决策锁定珠峰与马里亚纳海沟", "docs/12 第 6.1 节必留点位")
+    d00_text = read(ROOT / "docs/00_Android原生行星天气App详细方案.md")
+    check("任何地方旅行" in d00_text and "全球精选目的地" in d12_text
+          and "最深处挑战者深渊" in d12_text and "不以城市为主" in d12_text,
+          "目的地产品口径与马里亚纳最深点处理已固化", "docs/00 与 docs/12")
     check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
     archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
     check(len(archive_files) >= 5, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
