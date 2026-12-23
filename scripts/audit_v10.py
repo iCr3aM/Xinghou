@@ -351,6 +351,10 @@ def main() -> int:
     check(distinct_accents and "15 日 Sheet 天气配色" in d03_text and "15 日 Sheet 天气配色规则" in d12_text,
           "15 日 Sheet 与天体天气色板对齐", "每颗天体独立 accent 与配色规则")
     check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
+    d13_path = DOCS / "13_v10_落地阶段交接文档.md"
+    d13_ok = d13_path.is_file() and "落地阶段" in read(d13_path) and "86 处" in read(d13_path)
+    check(d13_ok and "13 落地阶段交接文档" in read(ROOT / "README.md"),
+          "落地阶段交接文档已写入并入口", "docs/13 与 README 链接")
     archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
     check(len(archive_files) >= 5, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
 
