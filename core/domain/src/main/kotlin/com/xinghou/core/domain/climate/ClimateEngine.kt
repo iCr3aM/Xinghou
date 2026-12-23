@@ -294,14 +294,14 @@ object ClimateEngine {
 
     private fun computeMoon(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
         val curve = airlessCurveK("moon", spec.latitudeDeg, nstep = 120, cycles = 4)
-        return airlessSnapshot(spec, epochMillis, astro, curve, "晴 无大气", "晴 月夜", "日照 无云", "月夜 无云")
+        return airlessSnapshot(spec, epochMillis, astro, curve, "晴 无大气", "晴 月夜", "日照 无云", "月夜 无云", windText = "无风")
     }
 
     private fun computeMercury(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
         val curve = airlessCurveK("mercury", spec.latitudeDeg, nstep = 360, cycles = 4)
         // 水星曲线按轨道平近点角 M 索引；astro.lsDeg 复用为 M（度）。
         val phase = (astro.lsDeg + spec.longitudeEastDeg / 1.5) / 360.0
-        return airlessSnapshot(spec, epochMillis, astro, curve, "晴 酷热", "晴 极夜", "日照 无云", "黑夜 无云", phase)
+        return airlessSnapshot(spec, epochMillis, astro, curve, "晴 酷热", "晴 极夜", "日照 无云", "黑夜 无云", phase, windText = "无风")
     }
 
     /** 可登陆系外岩石行星：参考温度（Teq A=0.3 + 地球式温室 33 K）叠加当地昼夜/轨道变化。 */
@@ -396,7 +396,11 @@ object ClimateEngine {
             tempK >= 400.0 -> "高温 霾"
             else -> "云层 反射"
         }
-        return steadySnapshot(epochMillis, astro, kelvinToCelsius(tempK), condition, WeatherGlyphKind.CLOUD, condition)
+        val windText = if (tempK >= 800.0) "高空风" else "云层环流"
+        return steadySnapshot(
+            epochMillis, astro, kelvinToCelsius(tempK), condition, WeatherGlyphKind.CLOUD, condition,
+            windText = windText,
+        )
     }
 
     /** 冥王星有效反照率能量平衡；定标到 NASA fact sheet 24–38 K（含氮冰升华冷却等效）。 */
@@ -409,6 +413,7 @@ object ClimateEngine {
             "晴 极寒", "夜 极寒", "日照 极弱", "极寒 长夜",
             phaseOverride = astro.ltstHours / 24.0,
             isDayOverride = cosz > 0,
+            windText = "微风 1.2 m/s",
         )
     }
 
@@ -459,6 +464,7 @@ object ClimateEngine {
         nightPhrase: String,
         phaseOverride: Double? = null,
         isDayOverride: Boolean? = null,
+        windText: String = "无风",
     ): WeatherSnapshot {
         val phase = phaseOverride ?: (astro.ltstHours / 24.0)
         val currentK = samplePeriodic(curve, phase)
@@ -496,7 +502,7 @@ object ClimateEngine {
                 highC = dayHigh,
                 nightCondition = nightPhrase,
                 nightGlyph = WeatherGlyphKind.MOON,
-                windText = "无风",
+                windText = windText,
             )
         }
         return WeatherSnapshot(
@@ -598,7 +604,14 @@ object ClimateEngine {
             "neptune" -> "强风"
             else -> "云带"
         }
-        return steadySnapshot(epochMillis, astro, tempC, condition, WeatherGlyphKind.CLOUD)
+        val windText = when (spec.bodyId) {
+            "jupiter" -> "纬向风 120 m/s"
+            "saturn" -> "极区风 160 m/s"
+            "uranus" -> "纬向风 90 m/s"
+            "neptune" -> "超音速风 580 m/s"
+            else -> "无风"
+        }
+        return steadySnapshot(epochMillis, astro, tempC, condition, WeatherGlyphKind.CLOUD, windText = windText)
     }
 
     private fun computeDeepSea(epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
@@ -685,7 +698,8 @@ object ClimateEngine {
             spec.referenceTempK
         }
         val tempC = kelvinToCelsius(tempK)
-        return steadySnapshot(epochMillis, astro, tempC, condition, glyph, nightCondition)
+        val windText = if (spec.model == ClimateModelKind.VENUS) "东风 0.4 m/s" else "太阳风 450 km/s"
+        return steadySnapshot(epochMillis, astro, tempC, condition, glyph, nightCondition, windText = windText)
     }
 
     /** VIRA 0–70 km 参考大气：温度按高度线性插值（气压剖面按 ln P 在目录生成期计算）。 */
@@ -711,6 +725,7 @@ object ClimateEngine {
         condition: String,
         glyph: WeatherGlyphKind,
         nightCondition: String = condition,
+        windText: String? = null,
     ): WeatherSnapshot {
         val hourly = (0 until 6).map { k ->
             HourlyPoint(if (k == 0) "现在" else "+$k 时", tempC, glyph)
@@ -722,6 +737,7 @@ object ClimateEngine {
                 condition = condition, glyph = glyph,
                 lowC = tempC, highC = tempC,
                 nightCondition = nightCondition, nightGlyph = glyph,
+                windText = windText,
             )
         }
         return WeatherSnapshot(tempC, tempC, tempC, hourly, forecast15.take(3), forecast15,

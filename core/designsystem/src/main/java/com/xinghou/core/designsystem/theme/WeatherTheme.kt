@@ -83,7 +83,7 @@ fun heroPalette(body: CelestialBody): HeroPalette {
                 textSecondary = Color(0xCCF3E6D8),
             )
             else -> defaultPalette(scene.topColor, scene.midColor, scene.bottomColor,
-                scene.contentTopColor, scene.contentBottomColor, accentStart, accentMid, accentEnd, 0f)
+                accentStart, accentMid, accentEnd, 0f)
         }
     }
     if (body.parentBodyId == "earth" && (body.condition.contains("雨") || body.condition.contains("雪"))) {
@@ -109,7 +109,6 @@ fun heroPalette(body: CelestialBody): HeroPalette {
     }
     return defaultPalette(
         scene.topColor, scene.midColor, scene.bottomColor,
-        scene.contentTopColor, scene.contentBottomColor,
         accentStart, accentMid, accentEnd, 0f,
     )
 }
@@ -118,19 +117,19 @@ private fun defaultPalette(
     topColor: Long,
     midColor: Long,
     bottomColor: Long,
-    contentTopColor: Long,
-    contentBottomColor: Long,
     accentStart: Color,
     accentMid: Color,
     accentEnd: Color,
     dustLevel: Float,
 ): HeroPalette {
-    val contentTop = Color(contentTopColor)
-    val contentBottom = Color(contentBottomColor)
+    val sceneMid = Color(midColor)
+    val sceneBottom = Color(bottomColor)
+    val contentTop = lerp(sceneBottom, sceneMid, 0.14f)
+    val contentBottom = lerp(sceneBottom, Color(0xFF070A14), 0.65f)
     return HeroPalette(
         top = Color(topColor),
-        mid = Color(midColor),
-        bottom = Color(bottomColor),
+        mid = sceneMid,
+        bottom = sceneBottom,
         accentStart = accentStart,
         accentMid = accentMid,
         accentEnd = accentEnd,
@@ -138,7 +137,7 @@ private fun defaultPalette(
         contentTop = contentTop,
         contentMid = lerp(contentTop, contentBottom, 0.5f),
         contentBottom = contentBottom,
-        cardTint = XinghouTokens.CardTint,
+        cardTint = sceneMid.copy(alpha = 0.58f),
         cardStroke = XinghouTokens.CardStroke,
         divider = Color.White.copy(alpha = 0.08f),
         textSecondary = XinghouTokens.TextSecondary,

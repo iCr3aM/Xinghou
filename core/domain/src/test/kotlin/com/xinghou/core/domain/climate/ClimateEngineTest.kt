@@ -242,6 +242,24 @@ class ClimateEngineTest {
     }
 
     @Test
+    fun forecast_wind_text_present_for_all_models() {
+        val samples = listOf(
+            ClimateModelKind.GIANT to ClimateSpec(
+                model = ClimateModelKind.GIANT, bodyId = "jupiter", referenceTempK = 165.0,
+                reference01BarK = 112.0, latitudeAmpK = 3.0,
+            ),
+            ClimateModelKind.VENUS to ClimateSpec(model = ClimateModelKind.VENUS, bodyId = "venus", referenceTempK = 737.0),
+            ClimateModelKind.SUN to ClimateSpec(model = ClimateModelKind.SUN, bodyId = "sun", referenceTempK = 5772.0),
+            ClimateModelKind.PLUTO to ClimateSpec(model = ClimateModelKind.PLUTO, bodyId = "pluto"),
+            ClimateModelKind.EQUILIBRIUM to ClimateSpec(model = ClimateModelKind.EQUILIBRIUM, bodyId = "exo", referenceTempK = 1209.0),
+        )
+        samples.forEach { (model, spec) ->
+            val s = ClimateEngine.compute(spec, refEpoch)
+            assertTrue("$model windText blank", s.forecast15.all { !it.windText.isNullOrBlank() })
+        }
+    }
+
+    @Test
     fun pluto_energy_balance_matches_fact_sheet_range() {
         val s = ClimateEngine.compute(
             ClimateSpec(model = ClimateModelKind.PLUTO, bodyId = "pluto",

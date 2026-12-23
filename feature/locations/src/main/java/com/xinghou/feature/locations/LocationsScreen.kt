@@ -94,6 +94,7 @@ fun LocationsRoute(
     val scope = rememberCoroutineScope()
 
     val palette = selected?.let { heroPalette(it) }
+    val duplicateNames = remember(bodies) { duplicateNameSet(bodies) }
     val savedBodies = remember(bodies, savedIds) {
         val byId = bodies.associateBy { it.id }
         savedIds.mapNotNull { id -> byId[id] }
@@ -197,6 +198,7 @@ fun LocationsRoute(
             items(filtered, key = { it.id }) { body ->
                 ManagedDestinationCard(
                     body = body,
+                    label = destinationLabel(body, duplicateNames),
                     unit = unit,
                     editMode = editMode,
                     canRemove = savedIds.size > 1,
@@ -251,6 +253,7 @@ fun AddLocationsRoute(
         keyboard?.show()
     }
 
+    val duplicateNames = remember(bodies) { duplicateNameSet(bodies) }
     val filtered = remember(bodies, query) {
         val q = query.trim()
         if (q.isEmpty()) bodies else bodies.filter { matchesQuery(it, q) }
@@ -319,7 +322,7 @@ fun AddLocationsRoute(
         ) {
             items(filtered, key = { it.id }) { body ->
                 DestinationPill(
-                    body = body,
+                    label = destinationLabel(body, duplicateNames),
                     isSaved = body.id in savedIds,
                     onClick = {
                         scope.launch {
@@ -353,9 +356,17 @@ private fun matchesQuery(body: CelestialBody, query: String): Boolean =
     listOf(body.nameZh, body.nameEn, body.locationName, body.condition, body.parentNameZh)
         .any { it.contains(query, ignoreCase = true) }
 
+private fun duplicateNameSet(bodies: List<CelestialBody>): Set<String> =
+    bodies.groupingBy { it.nameZh }.eachCount().filter { it.value > 1 }.keys
+
+/** 名称唯一时用短名，重名时用「父天体 + 名称」避免歧义。 */
+private fun destinationLabel(body: CelestialBody, duplicateNames: Set<String>): String =
+    if (body.nameZh in duplicateNames) body.displayTitle else body.nameZh
+
 @Composable
 private fun ManagedDestinationCard(
     body: CelestialBody,
+    label: String,
     unit: TemperatureUnit,
     editMode: Boolean,
     canRemove: Boolean,
@@ -398,7 +409,7 @@ private fun ManagedDestinationCard(
                         indication = null,
                         onClick = onRemove,
                     )
-                    .semantics { contentDescription = "移除 ${body.displayTitle}" },
+                    .semantics { contentDescription = "移除 $label" },
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.size(12.dp)) {
@@ -416,10 +427,9 @@ private fun ManagedDestinationCard(
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val availableWidth = maxWidth
             Column(modifier = Modifier.fillMaxWidth()) {
-                val title = body.displayTitle
-                val titleSize = autoFitSp(title, availableWidth, 17f, 11f)
+                val titleSize = autoFitSp(label, availableWidth, 17f, 11f)
                 Text(
-                    text = title,
+                    text = label,
                     color = XinghouTokens.TextPrimary,
                     fontSize = titleSize.sp,
                     fontWeight = FontWeight.Medium,
@@ -465,7 +475,7 @@ private fun ManagedDestinationCard(
 
 @Composable
 private fun DestinationPill(
-    body: CelestialBody,
+    label: String,
     isSaved: Boolean,
     onClick: () -> Unit,
 ) {
@@ -486,10 +496,9 @@ private fun DestinationPill(
         contentAlignment = Alignment.Center,
     ) {
         BoxWithConstraints(contentAlignment = Alignment.Center) {
-            val title = body.displayTitle
-            val size = autoFitSp(title, maxWidth, 13f, 8f)
+            val size = autoFitSp(label, maxWidth, 13f, 8f)
             Text(
-                text = title,
+                text = label,
                 color = XinghouTokens.TextPrimary,
                 fontSize = size.sp,
                 maxLines = 1,
