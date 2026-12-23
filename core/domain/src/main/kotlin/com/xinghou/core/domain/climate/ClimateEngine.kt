@@ -85,6 +85,7 @@ data class WeatherSnapshot(
     val sunriseSunsetText: String? = null,
     val pillText: String? = null,
     val pillKind: PillKind? = null,
+    val dustTau: Double? = null,
 )
 
 /**
@@ -196,6 +197,7 @@ object ClimateEngine {
             sunriseSunsetText = sunriseSunset(astro.declinationDeg, spec.latitudeDeg),
             pillText = marsPill(tau),
             pillKind = if (tau < 0.5) PillKind.VISIBILITY else PillKind.DUST,
+            dustTau = tau,
         )
     }
 
@@ -240,7 +242,8 @@ object ClimateEngine {
         val fDay = sToa.average()
         val tau = tauInput.coerceIn(0.05, 9.0)
         val tDeep = max(130.0, min(280.0, MarsParams.TDEEP0 + MarsParams.TDEEP_SLOPE * (fDay - 120.0)))
-        val epsAtm = max(0.0, min(0.98, MarsParams.EPS0 + MarsParams.EPS_DUST * tau))
+        // 高尘时向下长波发射率封顶 0.70（低于地表 0.95），避免非物理温室失控；仅 tau > ~2.2 生效。
+        val epsAtm = max(0.0, min(0.70, MarsParams.EPS0 + MarsParams.EPS_DUST * tau))
         val k = MarsParams.K_SOIL
         val cond = k / (dz / 2.0)
         val alpha = k / MarsParams.RHO_C
@@ -724,7 +727,8 @@ object ClimateEngine {
     }
 
     private fun sunriseSunset(declDeg: Double, latDeg: Double): String? {
-        val pair = AstronomyEngine.sunriseSunsetHours(declDeg, latDeg) ?: return null
+        val pair = AstronomyEngine.sunriseSunsetHours(declDeg, latDeg)
+            ?: return if (declDeg * latDeg >= 0.0) "极昼" else "极夜"
         fun fmt(h: Double): String {
             val total = ((h * 60).roundToInt() % 1440 + 1440) % 1440
             return String.format("%02d:%02d", total / 60, total % 60)

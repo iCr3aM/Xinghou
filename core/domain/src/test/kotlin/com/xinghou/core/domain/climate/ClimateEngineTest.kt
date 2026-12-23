@@ -234,6 +234,9 @@ class ClimateEngineTest {
             storm.highC - storm.lowC < quiet.highC - quiet.lowC)
         assertTrue(storm.condition == "尘暴")
         assertTrue(storm.pillText?.contains("km") == true)
+        // 防止高尘向下长波发射率失控：全球风暴下仍应是严寒而非异常高温
+        assertTrue("storm high ${storm.highC}", storm.highC in -90..-20)
+        assertTrue("storm low ${storm.lowC}", storm.lowC in -110..-60)
     }
 
     @Test

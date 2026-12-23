@@ -60,10 +60,10 @@
           "tau_used": 0.42
         },
         "dust_storm_scenario_ls250_tau2p8": {
-          "t_mean_k": 201.35,
-          "t_max_k": 213.28,
-          "t_min_k": 192.8,
-          "diurnal_range_k": 20.48,
+          "t_mean_k": 193.34,
+          "t_max_k": 205.27,
+          "t_min_k": 184.92,
+          "diurnal_range_k": 20.35,
           "tau_used": 2.8
         }
       },
@@ -80,15 +80,15 @@
           "diurnal_range_k": 54.73
         },
         "global_storm_ls220": {
-          "t_mean_k": 347.08,
-          "t_max_k": 361.69,
-          "t_min_k": 332.54,
-          "diurnal_range_k": 29.16
+          "t_mean_k": 204.54,
+          "t_max_k": 220.04,
+          "t_min_k": 193.04,
+          "diurnal_range_k": 27.0
         },
-        "diurnal_range_reduction_k": 25.57,
+        "diurnal_range_reduction_k": 27.73,
         "visibility_at_tau8p5_km": 2.71,
         "observation_basis": "MSL 2018 MY34 全球沙尘暴（Guzewich et al. 2019）：Gale τ 峰值 8.5、能见度 2.7 km、日较差缩小约 30 K、UV 减弱 97%",
-        "conclusion": "确定性全球风暴（MY39 Ls≈220，τ=7.43）把日较差由 54.73 K 压到 29.16 K（缩小 25.57 K，对齐 MSL 2018 的约 30 K）；能见度经验式在 τ=8.5 给出 2.71 km。"
+        "conclusion": "确定性全球风暴（MY39 Ls≈220，τ=7.43）把日较差由 54.73 K 压到 27.0 K（缩小 27.73 K，对齐 MSL 2018 的约 30 K）；能见度经验式在 τ=8.5 给出 2.71 km。"
       }
     },
     "moon": {

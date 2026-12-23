@@ -158,7 +158,9 @@ def simulate_mars(ls_deg: float, r_au: float, lat_deg: float = MARS_LAT_JEZERO,
            p["tau0"] + p["tau_peak"] * math.exp(-0.5 * (_angdiff(ls_deg, 280.0) / 35.0) ** 2))
     tau = float(max(0.05, min(9.0, tau)))
     t_deep = max(130.0, min(280.0, p["tdeep0"] + p["tdeep_slope"] * (f_day - 120.0)))
-    eps_atm = max(0.0, min(0.98, p["eps0"] + p["eps_dust"] * tau))
+    # 高尘时向下长波发射率封顶 0.70（低于地表 0.95），避免超过地表发射率造成非物理温室失控；
+    # 该上限仅在 tau > ~2.2 生效，不改变 MEDA tau≈0.42 校准区。
+    eps_atm = max(0.0, min(0.70, p["eps0"] + p["eps_dust"] * tau))
     albedo, k, H = p["albedo"], p["k_soil"], p["h_sens"]
     tau_air = p["tau_air_h"] * 3600.0
     alpha = k / MARS_AREA_RHO_C
