@@ -1,0 +1,133 @@
+package com.xinghou.core.model
+
+enum class BodyType {
+    STAR,
+    PLANET,
+    DWARF_PLANET,
+    MOON,
+}
+
+enum class TemperatureKind {
+    /** 有固体表面的地表温度。 */
+    SURFACE,
+
+    /** 气态巨行星统一采用的 1 bar 参考层温度。 */
+    REFERENCE_1BAR,
+
+    /** 太阳光球有效温度。 */
+    PHOTOSPHERE,
+
+    /** 系外行星平衡温度情景。 */
+    EQUILIBRIUM,
+}
+
+enum class SceneKind {
+    EARTH_NIGHT_CLOUD,
+    MARS_TWILIGHT,
+    MOON_NIGHT,
+    MERCURY_SOLAR,
+    VENUS_CLOUD,
+    JUPITER_BANDS,
+    SATURN_RINGS,
+    PLUTO_ICE,
+}
+
+enum class WeatherGlyphKind {
+    SUN,
+    MOON,
+    CLOUD,
+    DUST,
+    RAIN,
+    SNOW,
+    CLOUD_SUN,
+}
+
+enum class PillKind {
+    AIR_QUALITY,
+    DUST,
+    RADIATION,
+    VISIBILITY,
+    WIND,
+    SUNLIGHT,
+    TEMPERATURE,
+}
+
+/**
+ * 主题 token 使用 ARGB Long，方便纯 Kotlin 模块保存；
+ * UI 层通过 Color(argb) 转为 Compose Color。
+ */
+data class SceneSpec(
+    val kind: SceneKind,
+    val topColor: Long,
+    val midColor: Long,
+    val bottomColor: Long,
+    val contentTopColor: Long,
+    val contentBottomColor: Long,
+    val accentStartColor: Long,
+    val accentMidColor: Long,
+    val accentEndColor: Long,
+)
+
+data class ForecastDay(
+    val label: String,
+    val condition: String,
+    val glyph: WeatherGlyphKind,
+    val lowC: Int,
+    val highC: Int,
+)
+
+data class HourlyPoint(
+    val timeLabel: String,
+    val temperatureC: Int,
+    val glyph: WeatherGlyphKind,
+)
+
+data class DetailMetric(
+    val title: String,
+    val value: String,
+    val caption: String,
+    val meterFraction: Float? = null,
+)
+
+data class LifeAdvice(
+    val label: String,
+    val glyphKey: String = "dot",
+)
+
+data class EnvironmentPill(
+    val text: String,
+    val kind: PillKind,
+)
+
+data class KnowledgeEntry(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val body: String,
+    val relatedBodyId: String? = null,
+)
+
+data class CelestialBody(
+    val id: String,
+    val nameZh: String,
+    val nameEn: String,
+    val bodyType: BodyType,
+    val landable: Boolean,
+    val primaryMetricLabel: String,
+    val temperatureKind: TemperatureKind,
+    val locationName: String,
+    val condition: String,
+    val temperatureC: Int,
+    val highC: Int,
+    val lowC: Int,
+    val environmentPill: EnvironmentPill,
+    val scene: SceneSpec,
+    val forecast: List<ForecastDay>,
+    val hourly: List<HourlyPoint>,
+    val details: List<DetailMetric>,
+    val advice: List<LifeAdvice>,
+    val knowledgeIds: List<String> = emptyList(),
+) {
+    val displayTitle: String
+        get() = "${nameZh} $locationName"
+}

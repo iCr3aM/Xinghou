@@ -1,0 +1,562 @@
+{
+  "version": "v0.5",
+  "engine": "SkyMood",
+  "description": "非地球行星动态天空/时段/天气主题 token 基线；所有颜色为设计 token，不是实测辐射色度。",
+  "shared": {
+    "card_fill_rule": "card_tint 以 card_alpha 叠在 content_mid 同调背景上",
+    "card_stroke": "#24FFFFFF (白色 14%)",
+    "icon_stroke": "1.5dp，白色 90%，天气现象图标可加 #FFD98A",
+    "text_primary": "#EBFFFFFF (92%)",
+    "text_secondary": "#ADFFFFFF (68%)",
+    "text_tertiary": "#80FFFFFF (50%)",
+    "transition_ms": 1200,
+    "dust_thresholds_tau": {
+      "clear": "<0.3",
+      "haze": "0.3-0.6",
+      "blowing": "0.6-1.0",
+      "storm": ">=1.0"
+    }
+  },
+  "scenarios": {
+    "mars_day_clear": {
+      "planet": "mars",
+      "planet_name": "火星",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 48.0,
+        "evening": false,
+        "dust_tau": 0.3,
+        "dust_strength": 0.043,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#807A9B",
+        "hero_sky_mid": "#A88C90",
+        "hero_sky_bottom": "#D6AF95",
+        "content_top": "#C39478",
+        "content_mid": "#B58A70",
+        "content_bottom": "#A97C66",
+        "accent_start": "#F0CFA7",
+        "accent_mid": "#EBB98C",
+        "accent_end": "#D98F68",
+        "card_tint": "#BF9A84",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#C69D8A",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#9B8389"
+      }
+    },
+    "mars_day_dust": {
+      "planet": "mars",
+      "planet_name": "火星",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 35.0,
+        "evening": false,
+        "dust_tau": 2.5,
+        "dust_strength": 1.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#968786",
+        "hero_sky_mid": "#A58F86",
+        "hero_sky_bottom": "#B99F8D",
+        "content_top": "#B6947E",
+        "content_mid": "#AC8D78",
+        "content_bottom": "#A48471",
+        "accent_start": "#EAC49C",
+        "accent_mid": "#E6B487",
+        "accent_end": "#D8946C",
+        "card_tint": "#B89D8B",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#C59F8A",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#988580"
+      }
+    },
+    "mars_dusk_dust": {
+      "planet": "mars",
+      "planet_name": "火星",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": -1.0,
+        "evening": true,
+        "dust_tau": 0.8,
+        "dust_strength": 0.261,
+        "stage_weights": {
+          "twilight": 1.0,
+          "day": 0.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#554B6C",
+        "hero_sky_mid": "#806276",
+        "hero_sky_bottom": "#DDA07A",
+        "content_top": "#7D5B6B",
+        "content_mid": "#A4706A",
+        "content_bottom": "#C2856D",
+        "accent_start": "#EFC49D",
+        "accent_mid": "#EDA678",
+        "accent_end": "#D98C65",
+        "card_tint": "#B1847F",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#D29C84",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#785E72"
+      }
+    },
+    "mars_night_clear": {
+      "planet": "mars",
+      "planet_name": "火星",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": -30.0,
+        "evening": false,
+        "dust_tau": 0.25,
+        "dust_strength": 0.022,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 0.0,
+          "night": 1.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#1D1C36",
+        "hero_sky_mid": "#302B46",
+        "hero_sky_bottom": "#5B4455",
+        "content_top": "#3B3247",
+        "content_mid": "#332C42",
+        "content_bottom": "#292339",
+        "accent_start": "#D8BCA3",
+        "accent_mid": "#C19A88",
+        "accent_end": "#9D7880",
+        "card_tint": "#504A5C",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#685F76",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#312D47"
+      }
+    },
+    "mars_dawn_clear": {
+      "planet": "mars",
+      "planet_name": "火星",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 2.0,
+        "evening": false,
+        "dust_tau": 0.3,
+        "dust_strength": 0.043,
+        "stage_weights": {
+          "twilight": 0.926,
+          "day": 0.074,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#52517A",
+        "hero_sky_mid": "#786380",
+        "hero_sky_bottom": "#C69780",
+        "content_top": "#796076",
+        "content_mid": "#966E73",
+        "content_bottom": "#AC7E73",
+        "accent_start": "#CFB29E",
+        "accent_mid": "#CC9A80",
+        "accent_end": "#BC846F",
+        "card_tint": "#A58287",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#BD978C",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#715F7A"
+      }
+    },
+    "moon_day": {
+      "planet": "moon",
+      "planet_name": "月球",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 50.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#151A24",
+        "hero_sky_mid": "#2B303A",
+        "hero_sky_bottom": "#4E5662",
+        "content_top": "#5B6270",
+        "content_mid": "#4A5361",
+        "content_bottom": "#3B4452",
+        "accent_start": "#E8ECF2",
+        "accent_mid": "#C9D3DF",
+        "accent_end": "#9FB0C2",
+        "card_tint": "#636B77",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#6B717D",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#2D323D"
+      }
+    },
+    "moon_night": {
+      "planet": "moon",
+      "planet_name": "月球",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": -35.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 0.0,
+          "night": 1.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#0E1730",
+        "hero_sky_mid": "#1C2945",
+        "hero_sky_bottom": "#32425A",
+        "content_top": "#263650",
+        "content_mid": "#1D2A42",
+        "content_bottom": "#152035",
+        "accent_start": "#A8C3DE",
+        "accent_mid": "#DCE5F0",
+        "accent_end": "#E3EAF3",
+        "card_tint": "#3D485C",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#58667A",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#202C47"
+      }
+    },
+    "mercury_day": {
+      "planet": "mercury",
+      "planet_name": "水星",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 40.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#191714",
+        "hero_sky_mid": "#332B24",
+        "hero_sky_bottom": "#6E5D4D",
+        "content_top": "#5A4E42",
+        "content_mid": "#4A4037",
+        "content_bottom": "#3B332C",
+        "accent_start": "#E8D3BA",
+        "accent_mid": "#D0B08D",
+        "accent_end": "#B38A67",
+        "card_tint": "#635B53",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#6B625B",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#342D2A"
+      }
+    },
+    "mercury_night": {
+      "planet": "mercury",
+      "planet_name": "水星",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": -30.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 0.0,
+          "night": 1.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#0B0C12",
+        "hero_sky_mid": "#171922",
+        "hero_sky_bottom": "#2A2A35",
+        "content_top": "#282B37",
+        "content_mid": "#1F222D",
+        "content_bottom": "#171923",
+        "accent_start": "#BFC3D0",
+        "accent_mid": "#9FA6B8",
+        "accent_end": "#7E879D",
+        "card_tint": "#3E414A",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#50535E",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#1B1E28"
+      }
+    },
+    "venus_surface": {
+      "planet": "venus",
+      "planet_name": "金星（地表恒定硫酸霾）",
+      "phase_note": "地表硫酸霾恒定，时段不改变地面天色",
+      "inputs": {
+        "sun_alt_deg": 30.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#8A6F58",
+        "hero_sky_mid": "#B08E6C",
+        "hero_sky_bottom": "#D2B28A",
+        "content_top": "#A78666",
+        "content_mid": "#947458",
+        "content_bottom": "#82644C",
+        "accent_start": "#F1D8B4",
+        "accent_mid": "#E5C192",
+        "accent_end": "#D09F6C",
+        "card_tint": "#A3876F",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#AB9079",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#A28569"
+      }
+    },
+    "jupiter_day": {
+      "planet": "jupiter",
+      "planet_name": "木星（1 bar 参考层）",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 40.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#8C7B78",
+        "hero_sky_mid": "#B79B87",
+        "hero_sky_bottom": "#DFC4A8",
+        "content_top": "#B08B6F",
+        "content_mid": "#9A7861",
+        "content_bottom": "#846552",
+        "accent_start": "#F3D6B0",
+        "accent_mid": "#E9BC8B",
+        "accent_end": "#D39A70",
+        "card_tint": "#A88B77",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#AE9380",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#A89081"
+      }
+    },
+    "jupiter_night": {
+      "planet": "jupiter",
+      "planet_name": "木星（1 bar 参考层）",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": -30.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 0.0,
+          "night": 1.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#151B32",
+        "hero_sky_mid": "#292C46",
+        "hero_sky_bottom": "#4E465C",
+        "content_top": "#383348",
+        "content_mid": "#2D2B3F",
+        "content_bottom": "#232235",
+        "accent_start": "#D6C0AE",
+        "accent_mid": "#BC9E92",
+        "accent_end": "#9C7F83",
+        "card_tint": "#4A495A",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#5F5C70",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#2B2E47"
+      }
+    },
+    "saturn_day": {
+      "planet": "saturn",
+      "planet_name": "土星（1 bar 参考层）",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 35.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#908878",
+        "hero_sky_mid": "#B8A88C",
+        "hero_sky_bottom": "#DECBA7",
+        "content_top": "#B39A75",
+        "content_mid": "#9E8566",
+        "content_bottom": "#897158",
+        "accent_start": "#F4E3BF",
+        "accent_mid": "#EACB94",
+        "accent_end": "#D6AD74",
+        "card_tint": "#AC967B",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#B3A086",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#A99B85"
+      }
+    },
+    "uranus_day": {
+      "planet": "uranus",
+      "planet_name": "天王星（1 bar 参考层）",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 40.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#8CA3AE",
+        "hero_sky_mid": "#AEC4C8",
+        "hero_sky_bottom": "#CFE0DE",
+        "content_top": "#7BA6A9",
+        "content_mid": "#699194",
+        "content_bottom": "#587B7F",
+        "accent_start": "#D9F0EC",
+        "accent_mid": "#B8E0DB",
+        "accent_end": "#9AC9C7",
+        "card_tint": "#7EA0A3",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#86A6A9",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#A0B4BA"
+      }
+    },
+    "neptune_day": {
+      "planet": "neptune",
+      "planet_name": "海王星（1 bar 参考层）",
+      "phase_note": "按太阳高度角平滑混合（黄昏/黎明由 evening 选择）",
+      "inputs": {
+        "sun_alt_deg": 35.0,
+        "evening": false,
+        "dust_tau": null,
+        "dust_strength": 0.0,
+        "stage_weights": {
+          "twilight": 0.0,
+          "day": 1.0,
+          "night": 0.0
+        }
+      },
+      "tokens": {
+        "hero_sky_top": "#6F84B0",
+        "hero_sky_mid": "#8FA3CE",
+        "hero_sky_bottom": "#B8C5E2",
+        "content_top": "#5576B2",
+        "content_mid": "#47679E",
+        "content_bottom": "#3B588A",
+        "accent_start": "#CDE0FF",
+        "accent_mid": "#A9C4F2",
+        "accent_end": "#86A6DC",
+        "card_tint": "#617CAC",
+        "card_alpha": 0.62,
+        "card_stroke": "#24FFFFFF",
+        "button_tint": "#6E87B4",
+        "button_alpha": 0.56,
+        "text_primary": "#EBFFFFFF",
+        "text_secondary": "#ADFFFFFF",
+        "text_tertiary": "#80FFFFFF",
+        "ink_candidate": "#8597BF"
+      }
+    }
+  }
+}

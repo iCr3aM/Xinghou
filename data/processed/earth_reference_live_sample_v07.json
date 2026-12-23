@@ -1,0 +1,7232 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-21T11:00:43.094408+00:00",
+  "provider": "Open-Meteo (forecast + CAMS air quality)",
+  "attribution": "Weather data by Open-Meteo.com (CC BY 4.0). https://open-meteo.com/",
+  "license_note": "Free API is for non-commercial use; commercial distribution requires a paid plan or self-hosting.",
+  "point_file": "data/processed/earth_reference_points_v07.json",
+  "point_count": 72,
+  "success_count": 72,
+  "error_count": 0,
+  "errors": {},
+  "points": {
+    "mcmurdo_station": {
+      "point": {
+        "id": "mcmurdo_station",
+        "name_zh": "麦克默多站 南极海岸",
+        "name_en": "McMurdo Station",
+        "region": "polar_extreme",
+        "country_or_area": "南极洲",
+        "lat": -77.8419,
+        "lon": 166.6863,
+        "elevation_m": 10,
+        "category": "polar",
+        "surface_type": "land",
+        "climate_rationale": "南极海岸与罗斯海，对比内陆冰穹"
+      },
+      "forecast": {
+        "timezone": "Antarctica/McMurdo",
+        "utc_offset_seconds": 46800,
+        "elevation": 10.0,
+        "current": {
+          "time": "2026-12-21T23:45",
+          "interval": 900,
+          "temperature_2m": -4.1,
+          "relative_humidity_2m": 82,
+          "apparent_temperature": -8.2,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 7.8,
+          "wind_direction_10m": 82,
+          "surface_pressure": 988.4
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -2.0,
+            -1.3,
+            0.5
+          ],
+          "temperature_2m_min": [
+            -6.1,
+            -6.7,
+            -4.1
+          ],
+          "sunrise": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "sunset": [
+            "2026-12-22T00:00",
+            "2026-12-23T00:00",
+            "2026-12-24T00:00"
+          ],
+          "uv_index_max": [
+            5.25,
+            5.55,
+            5.3
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T23:00",
+        "interval": 3600,
+        "european_aqi": 11,
+        "us_aqi": 15,
+        "pm2_5": 2.3,
+        "pm10": 3.4,
+        "ozone": 32.0,
+        "uv_index": 0.5
+      }
+    },
+    "south_pole": {
+      "point": {
+        "id": "south_pole",
+        "name_zh": "南极点 阿蒙森-斯科特站",
+        "name_en": "South Pole Station",
+        "region": "polar_extreme",
+        "country_or_area": "南极洲",
+        "lat": -89.9999,
+        "lon": 0.0,
+        "elevation_m": 2835,
+        "category": "polar",
+        "surface_type": "ice",
+        "climate_rationale": "南极冰盖顶点，极夜/极昼与极端低温"
+      },
+      "forecast": {
+        "timezone": "Antarctica/McMurdo",
+        "utc_offset_seconds": 46800,
+        "elevation": 2835.0,
+        "current": {
+          "time": "2026-12-21T23:45",
+          "interval": 900,
+          "temperature_2m": -23.1,
+          "relative_humidity_2m": 77,
+          "apparent_temperature": -28.9,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 12.1,
+          "wind_direction_10m": 65,
+          "surface_pressure": 686.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -22.5,
+            -21.8,
+            -20.4
+          ],
+          "temperature_2m_min": [
+            -23.3,
+            -23.2,
+            -22.4
+          ],
+          "sunrise": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "sunset": [
+            "2026-12-22T00:00",
+            "2026-12-23T00:00",
+            "2026-12-24T00:00"
+          ],
+          "uv_index_max": [
+            3.4,
+            3.5,
+            3.45
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T23:00",
+        "interval": 3600,
+        "european_aqi": 12,
+        "us_aqi": 16,
+        "pm2_5": 1.3,
+        "pm10": 1.5,
+        "ozone": 35.0,
+        "uv_index": 2.2
+      }
+    },
+    "longyearbyen": {
+      "point": {
+        "id": "longyearbyen",
+        "name_zh": "朗伊尔城 斯瓦尔巴",
+        "name_en": "Longyearbyen",
+        "region": "polar_extreme",
+        "country_or_area": "挪威",
+        "lat": 78.2232,
+        "lon": 15.6267,
+        "elevation_m": 20,
+        "category": "polar",
+        "surface_type": "land",
+        "climate_rationale": "北极圈内长期人类聚居点"
+      },
+      "forecast": {
+        "timezone": "Arctic/Longyearbyen",
+        "utc_offset_seconds": 3600,
+        "elevation": 20.0,
+        "current": {
+          "time": "2026-12-21T11:45",
+          "interval": 900,
+          "temperature_2m": -5.5,
+          "relative_humidity_2m": 87,
+          "apparent_temperature": -9.5,
+          "precipitation": 0.08,
+          "weather_code": 73,
+          "wind_speed_10m": 6.5,
+          "wind_direction_10m": 58,
+          "surface_pressure": 984.3
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -4.1,
+            -7.8,
+            -15.0
+          ],
+          "temperature_2m_min": [
+            -7.8,
+            -17.0,
+            -18.0
+          ],
+          "sunrise": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "sunset": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "uv_index_max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "precipitation_probability_max": [
+            100,
+            100,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T11:00",
+        "interval": 3600,
+        "european_aqi": 25,
+        "us_aqi": 32,
+        "pm2_5": 1.3,
+        "pm10": 2.2,
+        "ozone": 69.0,
+        "uv_index": 0.0
+      }
+    },
+    "vostok_station": {
+      "point": {
+        "id": "vostok_station",
+        "name_zh": "东方站 南极寒极",
+        "name_en": "Vostok Station",
+        "region": "polar_extreme",
+        "country_or_area": "南极洲",
+        "lat": -78.464,
+        "lon": 106.834,
+        "elevation_m": 3488,
+        "category": "polar",
+        "surface_type": "ice",
+        "climate_rationale": "地球记录最低气温区域之一，典型冰穹气候"
+      },
+      "forecast": {
+        "timezone": "Antarctica/Vostok",
+        "utc_offset_seconds": 18000,
+        "elevation": 3488.0,
+        "current": {
+          "time": "2026-12-21T15:45",
+          "interval": 900,
+          "temperature_2m": -25.7,
+          "relative_humidity_2m": 70,
+          "apparent_temperature": -32.6,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 19.1,
+          "wind_direction_10m": 189,
+          "surface_pressure": 627.3
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -25.3,
+            -25.2,
+            -26.0
+          ],
+          "temperature_2m_min": [
+            -29.1,
+            -29.5,
+            -29.3
+          ],
+          "sunrise": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "sunset": [
+            "2026-12-22T00:00",
+            "2026-12-23T00:00",
+            "2026-12-24T00:00"
+          ],
+          "uv_index_max": [
+            5.95,
+            5.95,
+            5.95
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T15:00",
+        "interval": 3600,
+        "european_aqi": 14,
+        "us_aqi": 19,
+        "pm2_5": 1.2,
+        "pm10": 1.3,
+        "ozone": 41.0,
+        "uv_index": 2.65
+      }
+    },
+    "north_pole": {
+      "point": {
+        "id": "north_pole",
+        "name_zh": "北极点 海冰参考",
+        "name_en": "North Pole",
+        "region": "polar_extreme",
+        "country_or_area": "北冰洋",
+        "lat": 90.0,
+        "lon": 0.0,
+        "elevation_m": 0,
+        "category": "polar_ocean",
+        "surface_type": "sea_ice",
+        "climate_rationale": "北极海冰与北冰洋，无陆地；API 为海平面气温"
+      },
+      "forecast": {
+        "timezone": "Etc/GMT",
+        "utc_offset_seconds": 0,
+        "elevation": 0.0,
+        "current": {
+          "time": "2026-12-21T10:45",
+          "interval": 900,
+          "temperature_2m": -18.1,
+          "relative_humidity_2m": 74,
+          "apparent_temperature": -27.3,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 37.1,
+          "wind_direction_10m": 84,
+          "surface_pressure": 988.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -7.7,
+            -20.5,
+            -25.7
+          ],
+          "temperature_2m_min": [
+            -24.3,
+            -25.6,
+            -28.5
+          ],
+          "sunrise": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "sunset": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "uv_index_max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "precipitation_probability_max": [
+            100,
+            0,
+            4
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T10:00",
+        "interval": 3600,
+        "european_aqi": 24,
+        "us_aqi": 31,
+        "pm2_5": 0.7,
+        "pm10": 1.2,
+        "ozone": 67.0,
+        "uv_index": 0.0
+      }
+    },
+    "everest": {
+      "point": {
+        "id": "everest",
+        "name_zh": "珠穆朗玛峰",
+        "name_en": "Mount Everest",
+        "region": "polar_extreme",
+        "country_or_area": "中国 尼泊尔边界",
+        "lat": 27.9881,
+        "lon": 86.925,
+        "elevation_m": 8849,
+        "category": "extreme_elevation",
+        "surface_type": "mountain",
+        "climate_rationale": "地球最高峰，低气压与低气温高原边界"
+      },
+      "forecast": {
+        "timezone": "Asia/Kathmandu",
+        "utc_offset_seconds": 20700,
+        "elevation": 8849.0,
+        "current": {
+          "time": "2026-12-21T16:30",
+          "interval": 900,
+          "temperature_2m": -33.3,
+          "relative_humidity_2m": 20,
+          "apparent_temperature": -38.7,
+          "precipitation": 0.0,
+          "weather_code": 2,
+          "wind_speed_10m": 7.9,
+          "wind_direction_10m": 250,
+          "surface_pressure": 331.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -28.7,
+            -29.6,
+            -32.3
+          ],
+          "temperature_2m_min": [
+            -43.1,
+            -40.7,
+            -43.0
+          ],
+          "sunrise": [
+            "2026-12-21T06:44",
+            "2026-12-22T06:44",
+            "2026-12-23T06:45"
+          ],
+          "sunset": [
+            "2026-12-21T17:06",
+            "2026-12-22T17:06",
+            "2026-12-23T17:07"
+          ],
+          "uv_index_max": [
+            7.15,
+            7.15,
+            6.75
+          ],
+          "precipitation_probability_max": [
+            0,
+            4,
+            15
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T15:45",
+        "interval": 3600,
+        "european_aqi": 41,
+        "us_aqi": 46,
+        "pm2_5": 4.8,
+        "pm10": 5.3,
+        "ozone": 101.0,
+        "uv_index": 0.75
+      }
+    },
+    "summit_greenland": {
+      "point": {
+        "id": "summit_greenland",
+        "name_zh": "格陵兰冰盖顶点",
+        "name_en": "Summit Station Greenland",
+        "region": "polar_extreme",
+        "country_or_area": "格陵兰",
+        "lat": 72.58,
+        "lon": -38.46,
+        "elevation_m": 3216,
+        "category": "polar",
+        "surface_type": "ice",
+        "climate_rationale": "格陵兰冰穹，北大西洋高纬冰盖参考"
+      },
+      "forecast": {
+        "timezone": "America/Nuuk",
+        "utc_offset_seconds": -7200,
+        "elevation": 3216.0,
+        "current": {
+          "time": "2026-12-21T08:45",
+          "interval": 900,
+          "temperature_2m": -46.4,
+          "relative_humidity_2m": 68,
+          "apparent_temperature": -53.5,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 20.4,
+          "wind_direction_10m": 267,
+          "surface_pressure": 635.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -45.0,
+            -44.6,
+            -42.7
+          ],
+          "temperature_2m_min": [
+            -47.5,
+            -48.7,
+            -50.9
+          ],
+          "sunrise": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "sunset": [
+            "2026-12-21T00:00",
+            "2026-12-22T00:00",
+            "2026-12-23T00:00"
+          ],
+          "uv_index_max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T08:00",
+        "interval": 3600,
+        "european_aqi": 33,
+        "us_aqi": 40,
+        "pm2_5": 0.2,
+        "pm10": 0.2,
+        "ozone": 85.0,
+        "uv_index": 0.0
+      }
+    },
+    "dead_sea": {
+      "point": {
+        "id": "dead_sea",
+        "name_zh": "死海 最低陆地",
+        "name_en": "Dead Sea",
+        "region": "polar_extreme",
+        "country_or_area": "约旦 以色列边界",
+        "lat": 31.5,
+        "lon": 35.5,
+        "elevation_m": -430,
+        "category": "extreme_elevation",
+        "surface_type": "land",
+        "climate_rationale": "地球最低陆地表面，高气压低海拔参考"
+      },
+      "forecast": {
+        "timezone": "Asia/Amman",
+        "utc_offset_seconds": 10800,
+        "elevation": -430.0,
+        "current": {
+          "time": "2026-12-21T13:45",
+          "interval": 900,
+          "temperature_2m": 22.3,
+          "relative_humidity_2m": 34,
+          "apparent_temperature": 19.6,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 11.6,
+          "wind_direction_10m": 324,
+          "surface_pressure": 1075.5
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            23.0,
+            23.6,
+            24.0
+          ],
+          "temperature_2m_min": [
+            18.0,
+            19.1,
+            19.6
+          ],
+          "sunrise": [
+            "2026-12-21T07:32",
+            "2026-12-22T07:33",
+            "2026-12-23T07:33"
+          ],
+          "sunset": [
+            "2026-12-21T17:38",
+            "2026-12-22T17:39",
+            "2026-12-23T17:39"
+          ],
+          "uv_index_max": [
+            3.8,
+            3.8,
+            3.2
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T13:00",
+        "interval": 3600,
+        "european_aqi": 32,
+        "us_aqi": 43,
+        "pm2_5": 11.0,
+        "pm10": 21.3,
+        "ozone": 81.0,
+        "uv_index": 3.1
+      }
+    },
+    "in_salah": {
+      "point": {
+        "id": "in_salah",
+        "name_zh": "因萨拉赫 撒哈拉",
+        "name_en": "In Salah",
+        "region": "polar_extreme",
+        "country_or_area": "阿尔及利亚",
+        "lat": 27.234,
+        "lon": 2.455,
+        "elevation_m": 273,
+        "category": "extreme_heat",
+        "surface_type": "land",
+        "climate_rationale": "撒哈拉沙漠腹地，极端干热参考"
+      },
+      "forecast": {
+        "timezone": "Africa/Algiers",
+        "utc_offset_seconds": 3600,
+        "elevation": 273.0,
+        "current": {
+          "time": "2026-12-21T11:45",
+          "interval": 900,
+          "temperature_2m": 17.7,
+          "relative_humidity_2m": 31,
+          "apparent_temperature": 13.5,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 17.7,
+          "wind_direction_10m": 51,
+          "surface_pressure": 992.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            20.4,
+            20.9,
+            20.7
+          ],
+          "temperature_2m_min": [
+            9.4,
+            7.5,
+            9.3
+          ],
+          "sunrise": [
+            "2026-12-21T07:35",
+            "2026-12-22T07:35",
+            "2026-12-23T07:36"
+          ],
+          "sunset": [
+            "2026-12-21T18:00",
+            "2026-12-22T18:01",
+            "2026-12-23T18:01"
+          ],
+          "uv_index_max": [
+            4.2,
+            4.15,
+            4.2
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T11:00",
+        "interval": 3600,
+        "european_aqi": 91,
+        "us_aqi": 187,
+        "pm2_5": 29.4,
+        "pm10": 236.1,
+        "ozone": 68.0,
+        "uv_index": 2.9
+      }
+    },
+    "death_valley": {
+      "point": {
+        "id": "death_valley",
+        "name_zh": "死亡谷 极端高温",
+        "name_en": "Death Valley",
+        "region": "polar_extreme",
+        "country_or_area": "美国",
+        "lat": 36.505,
+        "lon": -117.079,
+        "elevation_m": -86,
+        "category": "extreme_heat",
+        "surface_type": "land",
+        "climate_rationale": "北美极端干热盆地"
+      },
+      "forecast": {
+        "timezone": "America/Los_Angeles",
+        "utc_offset_seconds": -28800,
+        "elevation": -86.0,
+        "current": {
+          "time": "2026-12-21T02:45",
+          "interval": 900,
+          "temperature_2m": 14.5,
+          "relative_humidity_2m": 49,
+          "apparent_temperature": 12.3,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 5.2,
+          "wind_direction_10m": 270,
+          "surface_pressure": 1015.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            19.5,
+            14.0,
+            14.0
+          ],
+          "temperature_2m_min": [
+            9.3,
+            9.1,
+            7.9
+          ],
+          "sunrise": [
+            "2026-12-21T06:56",
+            "2026-12-22T06:57",
+            "2026-12-23T06:57"
+          ],
+          "sunset": [
+            "2026-12-21T16:36",
+            "2026-12-22T16:36",
+            "2026-12-23T16:37"
+          ],
+          "uv_index_max": [
+            3.3,
+            3.2,
+            3.3
+          ],
+          "precipitation_probability_max": [
+            11,
+            1,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T02:00",
+        "interval": 3600,
+        "european_aqi": 30,
+        "us_aqi": 42,
+        "pm2_5": 10.2,
+        "pm10": 12.0,
+        "ozone": 56.0,
+        "uv_index": 0.0
+      }
+    },
+    "beijing": {
+      "point": {
+        "id": "beijing",
+        "name_zh": "北京",
+        "name_en": "Beijing",
+        "region": "china",
+        "country_or_area": "中国",
+        "lat": 39.9042,
+        "lon": 116.4074,
+        "elevation_m": 44,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带季风气候，华北代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Shanghai",
+        "utc_offset_seconds": 28800,
+        "elevation": 44.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": -1.9,
+          "relative_humidity_2m": 42,
+          "apparent_temperature": -6.6,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 8.0,
+          "wind_direction_10m": 207,
+          "surface_pressure": 1020.5
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            1.8,
+            1.8,
+            3.4
+          ],
+          "temperature_2m_min": [
+            -8.3,
+            -8.7,
+            -7.0
+          ],
+          "sunrise": [
+            "2026-12-21T07:32",
+            "2026-12-22T07:32",
+            "2026-12-23T07:33"
+          ],
+          "sunset": [
+            "2026-12-21T16:52",
+            "2026-12-22T16:53",
+            "2026-12-23T16:53"
+          ],
+          "uv_index_max": [
+            2.5,
+            2.45,
+            2.35
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 136,
+        "us_aqi": 215,
+        "pm2_5": 231.0,
+        "pm10": 236.1,
+        "ozone": 0.0,
+        "uv_index": 0.0
+      }
+    },
+    "mariana_trench": {
+      "point": {
+        "id": "mariana_trench",
+        "name_zh": "马里亚纳海沟 挑战者深渊",
+        "name_en": "Challenger Deep, Mariana Trench",
+        "region": "polar_extreme",
+        "country_or_area": "西太平洋",
+        "lat": 11.3733,
+        "lon": 142.5917,
+        "elevation_m": 0,
+        "category": "extreme_ocean",
+        "surface_type": "ocean",
+        "climate_rationale": "地球最深海沟；API 只给海面天气，深度温压另列参考",
+        "deep_reference": {
+          "depth_m": 10935,
+          "pressure_bar": 1093,
+          "temperature_c": [
+            1,
+            4
+          ],
+          "note": "海面天气来自 Open-Meteo；深海温压为参考值，不是预报"
+        }
+      },
+      "forecast": {
+        "timezone": "Etc/GMT-10",
+        "utc_offset_seconds": 36000,
+        "elevation": 0.0,
+        "current": {
+          "time": "2026-12-21T20:45",
+          "interval": 900,
+          "temperature_2m": 28.5,
+          "relative_humidity_2m": 68,
+          "apparent_temperature": 28.1,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 36.2,
+          "wind_direction_10m": 71,
+          "surface_pressure": 1013.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            28.7,
+            28.4,
+            28.5
+          ],
+          "temperature_2m_min": [
+            27.6,
+            27.5,
+            26.4
+          ],
+          "sunrise": [
+            "2026-12-21T06:43",
+            "2026-12-22T06:44",
+            "2026-12-23T06:44"
+          ],
+          "sunset": [
+            "2026-12-21T18:11",
+            "2026-12-22T18:11",
+            "2026-12-23T18:12"
+          ],
+          "uv_index_max": [
+            7.4,
+            7.4,
+            7.4
+          ],
+          "precipitation_probability_max": [
+            14,
+            40,
+            86
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "deep_reference": {
+        "depth_m": 10935,
+        "pressure_bar": 1093,
+        "temperature_c": [
+          1,
+          4
+        ],
+        "note": "海面天气来自 Open-Meteo；深海温压为参考值，不是预报"
+      },
+      "air_quality": {
+        "time": "2026-12-21T20:00",
+        "interval": 3600,
+        "european_aqi": 41,
+        "us_aqi": 64,
+        "pm2_5": 16.2,
+        "pm10": 27.9,
+        "ozone": 74.0,
+        "uv_index": 0.0
+      }
+    },
+    "harbin": {
+      "point": {
+        "id": "harbin",
+        "name_zh": "哈尔滨",
+        "name_en": "Harbin",
+        "region": "china",
+        "country_or_area": "中国",
+        "lat": 45.8038,
+        "lon": 126.5349,
+        "elevation_m": 150,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "中温带大陆性季风，东北严寒代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Shanghai",
+        "utc_offset_seconds": 28800,
+        "elevation": 150.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": -8.9,
+          "relative_humidity_2m": 59,
+          "apparent_temperature": -14.7,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 14.8,
+          "wind_direction_10m": 223,
+          "surface_pressure": 1001.3
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -7.5,
+            -4.7,
+            -12.0
+          ],
+          "temperature_2m_min": [
+            -16.3,
+            -12.3,
+            -19.3
+          ],
+          "sunrise": [
+            "2026-12-21T07:11",
+            "2026-12-22T07:12",
+            "2026-12-23T07:12"
+          ],
+          "sunset": [
+            "2026-12-21T15:51",
+            "2026-12-22T15:52",
+            "2026-12-23T15:52"
+          ],
+          "uv_index_max": [
+            1.65,
+            1.75,
+            1.6
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 48,
+        "us_aqi": 98,
+        "pm2_5": 28.5,
+        "pm10": 34.9,
+        "ozone": 33.0,
+        "uv_index": 0.0
+      }
+    },
+    "shanghai": {
+      "point": {
+        "id": "shanghai",
+        "name_zh": "上海",
+        "name_en": "Shanghai",
+        "region": "china",
+        "country_or_area": "中国",
+        "lat": 31.2304,
+        "lon": 121.4737,
+        "elevation_m": 4,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚热带季风气候，长江口代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Shanghai",
+        "utc_offset_seconds": 28800,
+        "elevation": 4.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": 2.3,
+          "relative_humidity_2m": 74,
+          "apparent_temperature": -0.8,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 4.7,
+          "wind_direction_10m": 137,
+          "surface_pressure": 1031.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            5.7,
+            12.5,
+            13.8
+          ],
+          "temperature_2m_min": [
+            -2.4,
+            -0.7,
+            7.0
+          ],
+          "sunrise": [
+            "2026-12-21T06:48",
+            "2026-12-22T06:48",
+            "2026-12-23T06:49"
+          ],
+          "sunset": [
+            "2026-12-21T16:55",
+            "2026-12-22T16:55",
+            "2026-12-23T16:56"
+          ],
+          "uv_index_max": [
+            3.8,
+            3.85,
+            0.65
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            53
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 142,
+        "us_aqi": 160,
+        "pm2_5": 244.0,
+        "pm10": 249.6,
+        "ozone": 0.0,
+        "uv_index": 0.0
+      }
+    },
+    "guangzhou": {
+      "point": {
+        "id": "guangzhou",
+        "name_zh": "广州",
+        "name_en": "Guangzhou",
+        "region": "china",
+        "country_or_area": "中国",
+        "lat": 23.1291,
+        "lon": 113.2644,
+        "elevation_m": 15,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "南亚热带季风气候，华南代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Shanghai",
+        "utc_offset_seconds": 28800,
+        "elevation": 15.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": 10.8,
+          "relative_humidity_2m": 67,
+          "apparent_temperature": 8.8,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 5.2,
+          "wind_direction_10m": 6,
+          "surface_pressure": 1022.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            13.2,
+            17.3,
+            20.9
+          ],
+          "temperature_2m_min": [
+            3.8,
+            6.8,
+            13.5
+          ],
+          "sunrise": [
+            "2026-12-21T07:03",
+            "2026-12-22T07:03",
+            "2026-12-23T07:04"
+          ],
+          "sunset": [
+            "2026-12-21T17:46",
+            "2026-12-22T17:46",
+            "2026-12-23T17:47"
+          ],
+          "uv_index_max": [
+            5.4,
+            3.35,
+            2.35
+          ],
+          "precipitation_probability_max": [
+            0,
+            27,
+            47
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 74,
+        "us_aqi": 89,
+        "pm2_5": 78.5,
+        "pm10": 79.4,
+        "ozone": 50.0,
+        "uv_index": 0.0
+      }
+    },
+    "lhasa": {
+      "point": {
+        "id": "lhasa",
+        "name_zh": "拉萨",
+        "name_en": "Lhasa",
+        "region": "china",
+        "country_or_area": "中国",
+        "lat": 29.652,
+        "lon": 91.1721,
+        "elevation_m": 3650,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "高原高山气候，青藏高原代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Shanghai",
+        "utc_offset_seconds": 28800,
+        "elevation": 3650.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": 5.8,
+          "relative_humidity_2m": 9,
+          "apparent_temperature": 1.3,
+          "precipitation": 0.0,
+          "weather_code": 2,
+          "wind_speed_10m": 3.6,
+          "wind_direction_10m": 229,
+          "surface_pressure": 655.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            11.1,
+            12.5,
+            12.9
+          ],
+          "temperature_2m_min": [
+            -4.8,
+            0.7,
+            2.7
+          ],
+          "sunrise": [
+            "2026-12-21T08:46",
+            "2026-12-22T08:46",
+            "2026-12-23T08:47"
+          ],
+          "sunset": [
+            "2026-12-21T19:00",
+            "2026-12-22T19:01",
+            "2026-12-23T19:01"
+          ],
+          "uv_index_max": [
+            5.4,
+            5.45,
+            5.45
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 63,
+        "us_aqi": 77,
+        "pm2_5": 11.1,
+        "pm10": 12.7,
+        "ozone": 125.0,
+        "uv_index": 0.3
+      }
+    },
+    "tokyo": {
+      "point": {
+        "id": "tokyo",
+        "name_zh": "东京",
+        "name_en": "Tokyo",
+        "region": "east_asia",
+        "country_or_area": "日本",
+        "lat": 35.6762,
+        "lon": 139.6503,
+        "elevation_m": 40,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚热带季风，太平洋沿岸大城市"
+      },
+      "forecast": {
+        "timezone": "Asia/Tokyo",
+        "utc_offset_seconds": 32400,
+        "elevation": 40.0,
+        "current": {
+          "time": "2026-12-21T19:45",
+          "interval": 900,
+          "temperature_2m": 2.1,
+          "relative_humidity_2m": 91,
+          "apparent_temperature": -0.3,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 3.1,
+          "wind_direction_10m": 315,
+          "surface_pressure": 1021.4
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            3.3,
+            9.5,
+            11.6
+          ],
+          "temperature_2m_min": [
+            0.8,
+            -1.1,
+            0.5
+          ],
+          "sunrise": [
+            "2026-12-21T06:47",
+            "2026-12-22T06:47",
+            "2026-12-23T06:48"
+          ],
+          "sunset": [
+            "2026-12-21T16:31",
+            "2026-12-22T16:32",
+            "2026-12-23T16:32"
+          ],
+          "uv_index_max": [
+            1.5,
+            3.0,
+            2.65
+          ],
+          "precipitation_probability_max": [
+            100,
+            0,
+            7
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T19:00",
+        "interval": 3600,
+        "european_aqi": 65,
+        "us_aqi": 57,
+        "pm2_5": 32.7,
+        "pm10": 33.4,
+        "ozone": 3.0,
+        "uv_index": 0.0
+      }
+    },
+    "urumqi": {
+      "point": {
+        "id": "urumqi",
+        "name_zh": "乌鲁木齐",
+        "name_en": "Urumqi",
+        "region": "china",
+        "country_or_area": "中国",
+        "lat": 43.8256,
+        "lon": 87.6168,
+        "elevation_m": 800,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带大陆性干旱气候，西北代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Shanghai",
+        "utc_offset_seconds": 28800,
+        "elevation": 800.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": -11.5,
+          "relative_humidity_2m": 81,
+          "apparent_temperature": -15.2,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 0.6,
+          "wind_direction_10m": 18,
+          "surface_pressure": 930.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -10.4,
+            -9.2,
+            -9.0
+          ],
+          "temperature_2m_min": [
+            -20.4,
+            -17.9,
+            -17.7
+          ],
+          "sunrise": [
+            "2026-12-21T09:40",
+            "2026-12-22T09:41",
+            "2026-12-23T09:41"
+          ],
+          "sunset": [
+            "2026-12-21T18:35",
+            "2026-12-22T18:35",
+            "2026-12-23T18:36"
+          ],
+          "uv_index_max": [
+            1.6,
+            1.65,
+            1.2
+          ],
+          "precipitation_probability_max": [
+            2,
+            100,
+            100
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 81,
+        "us_aqi": 163,
+        "pm2_5": 92.7,
+        "pm10": 99.0,
+        "ozone": 23.0,
+        "uv_index": 0.05
+      }
+    },
+    "singapore": {
+      "point": {
+        "id": "singapore",
+        "name_zh": "新加坡",
+        "name_en": "Singapore",
+        "region": "southeast_asia",
+        "country_or_area": "新加坡",
+        "lat": 1.3521,
+        "lon": 103.8198,
+        "elevation_m": 15,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "赤道热带雨林气候，城市国家代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Singapore",
+        "utc_offset_seconds": 28800,
+        "elevation": 15.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": 25.5,
+          "relative_humidity_2m": 98,
+          "apparent_temperature": 32.0,
+          "precipitation": 0.2,
+          "weather_code": 53,
+          "wind_speed_10m": 2.5,
+          "wind_direction_10m": 172,
+          "surface_pressure": 1007.8
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            31.8,
+            30.9,
+            30.2
+          ],
+          "temperature_2m_min": [
+            24.4,
+            23.7,
+            23.4
+          ],
+          "sunrise": [
+            "2026-12-21T07:01",
+            "2026-12-22T07:01",
+            "2026-12-23T07:02"
+          ],
+          "sunset": [
+            "2026-12-21T19:04",
+            "2026-12-22T19:04",
+            "2026-12-23T19:05"
+          ],
+          "uv_index_max": [
+            8.15,
+            7.4,
+            8.4
+          ],
+          "precipitation_probability_max": [
+            98,
+            100,
+            100
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 41,
+        "us_aqi": 54,
+        "pm2_5": 13.6,
+        "pm10": 17.1,
+        "ozone": 63.0,
+        "uv_index": 0.3
+      }
+    },
+    "haikou": {
+      "point": {
+        "id": "haikou",
+        "name_zh": "海口",
+        "name_en": "Haikou",
+        "region": "china",
+        "country_or_area": "中国",
+        "lat": 20.044,
+        "lon": 110.3417,
+        "elevation_m": 10,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带季风气候，海南岛代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Shanghai",
+        "utc_offset_seconds": 28800,
+        "elevation": 10.0,
+        "current": {
+          "time": "2026-12-21T18:45",
+          "interval": 900,
+          "temperature_2m": 16.3,
+          "relative_humidity_2m": 69,
+          "apparent_temperature": 14.3,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 15.6,
+          "wind_direction_10m": 66,
+          "surface_pressure": 1020.4
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            18.0,
+            21.2,
+            22.0
+          ],
+          "temperature_2m_min": [
+            13.0,
+            18.1,
+            20.9
+          ],
+          "sunrise": [
+            "2026-12-21T07:08",
+            "2026-12-22T07:09",
+            "2026-12-23T07:09"
+          ],
+          "sunset": [
+            "2026-12-21T18:04",
+            "2026-12-22T18:04",
+            "2026-12-23T18:05"
+          ],
+          "uv_index_max": [
+            4.85,
+            3.45,
+            3.9
+          ],
+          "precipitation_probability_max": [
+            41,
+            6,
+            71
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T18:00",
+        "interval": 3600,
+        "european_aqi": 45,
+        "us_aqi": 67,
+        "pm2_5": 18.3,
+        "pm10": 21.9,
+        "ozone": 105.0,
+        "uv_index": 0.0
+      }
+    },
+    "bangkok": {
+      "point": {
+        "id": "bangkok",
+        "name_zh": "曼谷",
+        "name_en": "Bangkok",
+        "region": "southeast_asia",
+        "country_or_area": "泰国",
+        "lat": 13.7563,
+        "lon": 100.5018,
+        "elevation_m": 2,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带草原与季风过渡，中南半岛代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Bangkok",
+        "utc_offset_seconds": 25200,
+        "elevation": 2.0,
+        "current": {
+          "time": "2026-12-21T17:45",
+          "interval": 900,
+          "temperature_2m": 28.1,
+          "relative_humidity_2m": 54,
+          "apparent_temperature": 29.7,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 8.8,
+          "wind_direction_10m": 85,
+          "surface_pressure": 1012.4
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            30.3,
+            30.6,
+            32.4
+          ],
+          "temperature_2m_min": [
+            23.7,
+            21.9,
+            22.4
+          ],
+          "sunrise": [
+            "2026-12-21T06:36",
+            "2026-12-22T06:36",
+            "2026-12-23T06:37"
+          ],
+          "sunset": [
+            "2026-12-21T17:55",
+            "2026-12-22T17:56",
+            "2026-12-23T17:56"
+          ],
+          "uv_index_max": [
+            6.95,
+            6.9,
+            6.2
+          ],
+          "precipitation_probability_max": [
+            9,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T17:00",
+        "interval": 3600,
+        "european_aqi": 78,
+        "us_aqi": 110,
+        "pm2_5": 15.5,
+        "pm10": 15.8,
+        "ozone": 155.0,
+        "uv_index": 0.25
+      }
+    },
+    "jakarta": {
+      "point": {
+        "id": "jakarta",
+        "name_zh": "雅加达",
+        "name_en": "Jakarta",
+        "region": "southeast_asia",
+        "country_or_area": "印度尼西亚",
+        "lat": -6.2088,
+        "lon": 106.8456,
+        "elevation_m": 8,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带季风，爪哇岛代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Jakarta",
+        "utc_offset_seconds": 25200,
+        "elevation": 8.0,
+        "current": {
+          "time": "2026-12-21T17:45",
+          "interval": 900,
+          "temperature_2m": 26.2,
+          "relative_humidity_2m": 95,
+          "apparent_temperature": 31.6,
+          "precipitation": 0.23,
+          "weather_code": 53,
+          "wind_speed_10m": 9.8,
+          "wind_direction_10m": 290,
+          "surface_pressure": 1007.6
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            28.7,
+            28.6,
+            30.1
+          ],
+          "temperature_2m_min": [
+            24.8,
+            25.3,
+            24.6
+          ],
+          "sunrise": [
+            "2026-12-21T05:35",
+            "2026-12-22T05:36",
+            "2026-12-23T05:36"
+          ],
+          "sunset": [
+            "2026-12-21T18:05",
+            "2026-12-22T18:05",
+            "2026-12-23T18:06"
+          ],
+          "uv_index_max": [
+            5.75,
+            8.85,
+            8.65
+          ],
+          "precipitation_probability_max": [
+            100,
+            47,
+            84
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T17:00",
+        "interval": 3600,
+        "european_aqi": 63,
+        "us_aqi": 106,
+        "pm2_5": 56.8,
+        "pm10": 58.3,
+        "ozone": 10.0,
+        "uv_index": 0.2
+      }
+    },
+    "hanoi": {
+      "point": {
+        "id": "hanoi",
+        "name_zh": "河内",
+        "name_en": "Hanoi",
+        "region": "southeast_asia",
+        "country_or_area": "越南",
+        "lat": 21.0278,
+        "lon": 105.8342,
+        "elevation_m": 16,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚热带季风，红河三角洲代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Bangkok",
+        "utc_offset_seconds": 25200,
+        "elevation": 16.0,
+        "current": {
+          "time": "2026-12-21T17:45",
+          "interval": 900,
+          "temperature_2m": 14.6,
+          "relative_humidity_2m": 68,
+          "apparent_temperature": 13.9,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 2.7,
+          "wind_direction_10m": 200,
+          "surface_pressure": 1019.5
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            16.5,
+            18.3,
+            19.8
+          ],
+          "temperature_2m_min": [
+            9.5,
+            10.5,
+            15.4
+          ],
+          "sunrise": [
+            "2026-12-21T06:29",
+            "2026-12-22T06:29",
+            "2026-12-23T06:30"
+          ],
+          "sunset": [
+            "2026-12-21T17:20",
+            "2026-12-22T17:20",
+            "2026-12-23T17:21"
+          ],
+          "uv_index_max": [
+            5.7,
+            4.3,
+            1.25
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            8
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T17:00",
+        "interval": 3600,
+        "european_aqi": 57,
+        "us_aqi": 73,
+        "pm2_5": 45.6,
+        "pm10": 46.3,
+        "ozone": 97.0,
+        "uv_index": 0.0
+      }
+    },
+    "new_delhi": {
+      "point": {
+        "id": "new_delhi",
+        "name_zh": "新德里",
+        "name_en": "New Delhi",
+        "region": "south_asia",
+        "country_or_area": "印度",
+        "lat": 28.6139,
+        "lon": 77.209,
+        "elevation_m": 216,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "半干旱与季风过渡，南亚北部代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Kolkata",
+        "utc_offset_seconds": 19800,
+        "elevation": 216.0,
+        "current": {
+          "time": "2026-12-21T16:15",
+          "interval": 900,
+          "temperature_2m": 21.6,
+          "relative_humidity_2m": 65,
+          "apparent_temperature": 22.7,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 3.1,
+          "wind_direction_10m": 156,
+          "surface_pressure": 990.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            22.5,
+            23.0,
+            21.1
+          ],
+          "temperature_2m_min": [
+            10.3,
+            11.2,
+            12.5
+          ],
+          "sunrise": [
+            "2026-12-21T07:09",
+            "2026-12-22T07:10",
+            "2026-12-23T07:10"
+          ],
+          "sunset": [
+            "2026-12-21T17:29",
+            "2026-12-22T17:29",
+            "2026-12-23T17:30"
+          ],
+          "uv_index_max": [
+            3.65,
+            3.65,
+            3.6
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T15:30",
+        "interval": 3600,
+        "european_aqi": 101,
+        "us_aqi": 255,
+        "pm2_5": 68.9,
+        "pm10": 76.6,
+        "ozone": 181.0,
+        "uv_index": 0.9
+      }
+    },
+    "sapporo": {
+      "point": {
+        "id": "sapporo",
+        "name_zh": "札幌",
+        "name_en": "Sapporo",
+        "region": "east_asia",
+        "country_or_area": "日本",
+        "lat": 43.0618,
+        "lon": 141.3545,
+        "elevation_m": 26,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "冷温带积雪气候，北海道代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Tokyo",
+        "utc_offset_seconds": 32400,
+        "elevation": 26.0,
+        "current": {
+          "time": "2026-12-21T19:45",
+          "interval": 900,
+          "temperature_2m": -6.3,
+          "relative_humidity_2m": 84,
+          "apparent_temperature": -10.5,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 6.9,
+          "wind_direction_10m": 187,
+          "surface_pressure": 1019.8
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -3.0,
+            -0.0,
+            2.8
+          ],
+          "temperature_2m_min": [
+            -15.9,
+            -8.6,
+            -4.5
+          ],
+          "sunrise": [
+            "2026-12-21T07:02",
+            "2026-12-22T07:02",
+            "2026-12-23T07:03"
+          ],
+          "sunset": [
+            "2026-12-21T16:02",
+            "2026-12-22T16:02",
+            "2026-12-23T16:03"
+          ],
+          "uv_index_max": [
+            2.05,
+            2.25,
+            2.15
+          ],
+          "precipitation_probability_max": [
+            62,
+            80,
+            49
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T19:00",
+        "interval": 3600,
+        "european_aqi": 47,
+        "us_aqi": 58,
+        "pm2_5": 21.1,
+        "pm10": 22.9,
+        "ozone": 41.0,
+        "uv_index": 0.0
+      }
+    },
+    "chennai": {
+      "point": {
+        "id": "chennai",
+        "name_zh": "金奈",
+        "name_en": "Chennai",
+        "region": "south_asia",
+        "country_or_area": "印度",
+        "lat": 13.0827,
+        "lon": 80.2707,
+        "elevation_m": 6,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带干湿季，南亚东南沿海代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Kolkata",
+        "utc_offset_seconds": 19800,
+        "elevation": 6.0,
+        "current": {
+          "time": "2026-12-21T16:15",
+          "interval": 900,
+          "temperature_2m": 27.9,
+          "relative_humidity_2m": 63,
+          "apparent_temperature": 29.9,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 13.0,
+          "wind_direction_10m": 49,
+          "surface_pressure": 1012.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            29.4,
+            28.9,
+            29.1
+          ],
+          "temperature_2m_min": [
+            24.6,
+            24.3,
+            24.6
+          ],
+          "sunrise": [
+            "2026-12-21T06:26",
+            "2026-12-22T06:26",
+            "2026-12-23T06:27"
+          ],
+          "sunset": [
+            "2026-12-21T17:47",
+            "2026-12-22T17:48",
+            "2026-12-23T17:48"
+          ],
+          "uv_index_max": [
+            6.75,
+            6.25,
+            6.7
+          ],
+          "precipitation_probability_max": [
+            29,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T15:30",
+        "interval": 3600,
+        "european_aqi": 68,
+        "us_aqi": 154,
+        "pm2_5": 66.1,
+        "pm10": 75.7,
+        "ozone": 132.0,
+        "uv_index": 1.45
+      }
+    },
+    "mumbai": {
+      "point": {
+        "id": "mumbai",
+        "name_zh": "孟买",
+        "name_en": "Mumbai",
+        "region": "south_asia",
+        "country_or_area": "印度",
+        "lat": 19.076,
+        "lon": 72.8777,
+        "elevation_m": 14,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带季风，阿拉伯海沿岸代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Kolkata",
+        "utc_offset_seconds": 19800,
+        "elevation": 14.0,
+        "current": {
+          "time": "2026-12-21T16:15",
+          "interval": 900,
+          "temperature_2m": 28.6,
+          "relative_humidity_2m": 53,
+          "apparent_temperature": 29.9,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 10.8,
+          "wind_direction_10m": 303,
+          "surface_pressure": 1010.8
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            31.0,
+            31.7,
+            31.0
+          ],
+          "temperature_2m_min": [
+            22.0,
+            20.9,
+            20.8
+          ],
+          "sunrise": [
+            "2026-12-21T07:07",
+            "2026-12-22T07:07",
+            "2026-12-23T07:08"
+          ],
+          "sunset": [
+            "2026-12-21T18:06",
+            "2026-12-22T18:06",
+            "2026-12-23T18:07"
+          ],
+          "uv_index_max": [
+            4.8,
+            5.15,
+            6.05
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            2
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T15:30",
+        "interval": 3600,
+        "european_aqi": 106,
+        "us_aqi": 176,
+        "pm2_5": 86.1,
+        "pm10": 89.6,
+        "ozone": 186.0,
+        "uv_index": 1.5
+      }
+    },
+    "dubai": {
+      "point": {
+        "id": "dubai",
+        "name_zh": "迪拜",
+        "name_en": "Dubai",
+        "region": "middle_east",
+        "country_or_area": "阿联酋",
+        "lat": 25.2048,
+        "lon": 55.2708,
+        "elevation_m": 5,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带沙漠气候，波斯湾沿岸代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Dubai",
+        "utc_offset_seconds": 14400,
+        "elevation": 5.0,
+        "current": {
+          "time": "2026-12-21T14:45",
+          "interval": 900,
+          "temperature_2m": 23.2,
+          "relative_humidity_2m": 38,
+          "apparent_temperature": 21.0,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 11.6,
+          "wind_direction_10m": 5,
+          "surface_pressure": 1020.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            23.4,
+            23.0,
+            22.9
+          ],
+          "temperature_2m_min": [
+            17.0,
+            18.5,
+            17.8
+          ],
+          "sunrise": [
+            "2026-12-21T06:59",
+            "2026-12-22T07:00",
+            "2026-12-23T07:00"
+          ],
+          "sunset": [
+            "2026-12-21T17:34",
+            "2026-12-22T17:34",
+            "2026-12-23T17:35"
+          ],
+          "uv_index_max": [
+            5.05,
+            5.0,
+            5.0
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T14:00",
+        "interval": 3600,
+        "european_aqi": 40,
+        "us_aqi": 68,
+        "pm2_5": 15.8,
+        "pm10": 24.2,
+        "ozone": 90.0,
+        "uv_index": 3.2
+      }
+    },
+    "istanbul": {
+      "point": {
+        "id": "istanbul",
+        "name_zh": "伊斯坦布尔",
+        "name_en": "Istanbul",
+        "region": "middle_east",
+        "country_or_area": "土耳其",
+        "lat": 41.0082,
+        "lon": 28.9784,
+        "elevation_m": 39,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "地中海与黑海过渡，欧亚交界代表"
+      },
+      "forecast": {
+        "timezone": "Europe/Istanbul",
+        "utc_offset_seconds": 10800,
+        "elevation": 39.0,
+        "current": {
+          "time": "2026-12-21T13:45",
+          "interval": 900,
+          "temperature_2m": 15.2,
+          "relative_humidity_2m": 61,
+          "apparent_temperature": 12.4,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 15.0,
+          "wind_direction_10m": 191,
+          "surface_pressure": 1015.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            15.3,
+            13.8,
+            15.9
+          ],
+          "temperature_2m_min": [
+            11.0,
+            9.7,
+            9.6
+          ],
+          "sunrise": [
+            "2026-12-21T08:25",
+            "2026-12-22T08:26",
+            "2026-12-23T08:26"
+          ],
+          "sunset": [
+            "2026-12-21T17:38",
+            "2026-12-22T17:39",
+            "2026-12-23T17:40"
+          ],
+          "uv_index_max": [
+            2.25,
+            1.0,
+            1.5
+          ],
+          "precipitation_probability_max": [
+            0,
+            85,
+            5
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T13:00",
+        "interval": 3600,
+        "european_aqi": 40,
+        "us_aqi": 62,
+        "pm2_5": 14.8,
+        "pm10": 21.7,
+        "ozone": 49.0,
+        "uv_index": 1.5
+      }
+    },
+    "tehran": {
+      "point": {
+        "id": "tehran",
+        "name_zh": "德黑兰",
+        "name_en": "Tehran",
+        "region": "middle_east",
+        "country_or_area": "伊朗",
+        "lat": 35.6892,
+        "lon": 51.389,
+        "elevation_m": 1200,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "半干旱大陆性气候，伊朗高原代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Tehran",
+        "utc_offset_seconds": 12600,
+        "elevation": 1200.0,
+        "current": {
+          "time": "2026-12-21T14:15",
+          "interval": 900,
+          "temperature_2m": 7.3,
+          "relative_humidity_2m": 48,
+          "apparent_temperature": 4.0,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 5.4,
+          "wind_direction_10m": 222,
+          "surface_pressure": 890.8
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            7.4,
+            7.3,
+            6.6
+          ],
+          "temperature_2m_min": [
+            -3.0,
+            -1.5,
+            -1.6
+          ],
+          "sunrise": [
+            "2026-12-21T07:10",
+            "2026-12-22T07:10",
+            "2026-12-23T07:11"
+          ],
+          "sunset": [
+            "2026-12-21T16:54",
+            "2026-12-22T16:55",
+            "2026-12-23T16:55"
+          ],
+          "uv_index_max": [
+            3.25,
+            3.35,
+            3.35
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T13:30",
+        "interval": 3600,
+        "european_aqi": 104,
+        "us_aqi": 157,
+        "pm2_5": 57.6,
+        "pm10": 58.9,
+        "ozone": 19.0,
+        "uv_index": 1.45
+      }
+    },
+    "madrid": {
+      "point": {
+        "id": "madrid",
+        "name_zh": "马德里",
+        "name_en": "Madrid",
+        "region": "europe",
+        "country_or_area": "西班牙",
+        "lat": 40.4168,
+        "lon": -3.7038,
+        "elevation_m": 667,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "地中海大陆性，伊比利亚高原代表"
+      },
+      "forecast": {
+        "timezone": "Europe/Madrid",
+        "utc_offset_seconds": 3600,
+        "elevation": 667.0,
+        "current": {
+          "time": "2026-12-21T11:45",
+          "interval": 900,
+          "temperature_2m": 7.4,
+          "relative_humidity_2m": 63,
+          "apparent_temperature": 3.7,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 11.9,
+          "wind_direction_10m": 267,
+          "surface_pressure": 944.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            7.8,
+            11.6,
+            11.5
+          ],
+          "temperature_2m_min": [
+            5.0,
+            5.9,
+            4.0
+          ],
+          "sunrise": [
+            "2026-12-21T08:34",
+            "2026-12-22T08:34",
+            "2026-12-23T08:35"
+          ],
+          "sunset": [
+            "2026-12-21T17:51",
+            "2026-12-22T17:52",
+            "2026-12-23T17:52"
+          ],
+          "uv_index_max": [
+            1.35,
+            2.4,
+            2.15
+          ],
+          "precipitation_probability_max": [
+            18,
+            15,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T11:00",
+        "interval": 3600,
+        "european_aqi": 20,
+        "us_aqi": 29,
+        "pm2_5": 3.8,
+        "pm10": 9.1,
+        "ozone": 59.0,
+        "uv_index": 0.5
+      }
+    },
+    "london": {
+      "point": {
+        "id": "london",
+        "name_zh": "伦敦",
+        "name_en": "London",
+        "region": "europe",
+        "country_or_area": "英国",
+        "lat": 51.5074,
+        "lon": -0.1278,
+        "elevation_m": 11,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带海洋性气候，西欧代表"
+      },
+      "forecast": {
+        "timezone": "Europe/London",
+        "utc_offset_seconds": 0,
+        "elevation": 11.0,
+        "current": {
+          "time": "2026-12-21T10:45",
+          "interval": 900,
+          "temperature_2m": 7.8,
+          "relative_humidity_2m": 78,
+          "apparent_temperature": 4.4,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 13.3,
+          "wind_direction_10m": 203,
+          "surface_pressure": 1002.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            9.0,
+            7.9,
+            11.2
+          ],
+          "temperature_2m_min": [
+            7.1,
+            4.4,
+            4.5
+          ],
+          "sunrise": [
+            "2026-12-21T08:03",
+            "2026-12-22T08:04",
+            "2026-12-23T08:04"
+          ],
+          "sunset": [
+            "2026-12-21T15:53",
+            "2026-12-22T15:54",
+            "2026-12-23T15:54"
+          ],
+          "uv_index_max": [
+            0.15,
+            0.25,
+            1.0
+          ],
+          "precipitation_probability_max": [
+            100,
+            4,
+            12
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T10:00",
+        "interval": 3600,
+        "european_aqi": 55,
+        "us_aqi": 35,
+        "pm2_5": 7.5,
+        "pm10": 14.7,
+        "ozone": 8.0,
+        "uv_index": 0.25
+      }
+    },
+    "berlin": {
+      "point": {
+        "id": "berlin",
+        "name_zh": "柏林",
+        "name_en": "Berlin",
+        "region": "europe",
+        "country_or_area": "德国",
+        "lat": 52.52,
+        "lon": 13.405,
+        "elevation_m": 34,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带大陆性过渡，中欧代表"
+      },
+      "forecast": {
+        "timezone": "Europe/Berlin",
+        "utc_offset_seconds": 3600,
+        "elevation": 34.0,
+        "current": {
+          "time": "2026-12-21T11:45",
+          "interval": 900,
+          "temperature_2m": 5.4,
+          "relative_humidity_2m": 87,
+          "apparent_temperature": 3.2,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 4.7,
+          "wind_direction_10m": 212,
+          "surface_pressure": 1001.4
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            7.0,
+            5.1,
+            5.1
+          ],
+          "temperature_2m_min": [
+            3.0,
+            1.3,
+            1.9
+          ],
+          "sunrise": [
+            "2026-12-21T08:14",
+            "2026-12-22T08:15",
+            "2026-12-23T08:15"
+          ],
+          "sunset": [
+            "2026-12-21T15:54",
+            "2026-12-22T15:54",
+            "2026-12-23T15:55"
+          ],
+          "uv_index_max": [
+            0.95,
+            0.35,
+            0.95
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            78
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T11:00",
+        "interval": 3600,
+        "european_aqi": 45,
+        "us_aqi": 69,
+        "pm2_5": 17.6,
+        "pm10": 20.7,
+        "ozone": 9.0,
+        "uv_index": 0.25
+      }
+    },
+    "rome": {
+      "point": {
+        "id": "rome",
+        "name_zh": "罗马",
+        "name_en": "Rome",
+        "region": "europe",
+        "country_or_area": "意大利",
+        "lat": 41.9028,
+        "lon": 12.4964,
+        "elevation_m": 21,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "地中海气候，南欧代表"
+      },
+      "forecast": {
+        "timezone": "Europe/Rome",
+        "utc_offset_seconds": 3600,
+        "elevation": 21.0,
+        "current": {
+          "time": "2026-12-21T11:45",
+          "interval": 900,
+          "temperature_2m": 13.6,
+          "relative_humidity_2m": 75,
+          "apparent_temperature": 12.0,
+          "precipitation": 0.08,
+          "weather_code": 80,
+          "wind_speed_10m": 9.5,
+          "wind_direction_10m": 205,
+          "surface_pressure": 1004.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            14.6,
+            13.4,
+            15.4
+          ],
+          "temperature_2m_min": [
+            9.2,
+            5.9,
+            7.3
+          ],
+          "sunrise": [
+            "2026-12-21T07:34",
+            "2026-12-22T07:34",
+            "2026-12-23T07:35"
+          ],
+          "sunset": [
+            "2026-12-21T16:41",
+            "2026-12-22T16:42",
+            "2026-12-23T16:42"
+          ],
+          "uv_index_max": [
+            2.25,
+            1.55,
+            2.25
+          ],
+          "precipitation_probability_max": [
+            93,
+            23,
+            20
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T11:00",
+        "interval": 3600,
+        "european_aqi": 27,
+        "us_aqi": 33,
+        "pm2_5": 3.2,
+        "pm10": 7.8,
+        "ozone": 51.0,
+        "uv_index": 0.75
+      }
+    },
+    "reykjavik": {
+      "point": {
+        "id": "reykjavik",
+        "name_zh": "雷克雅未克",
+        "name_en": "Reykjavik",
+        "region": "europe",
+        "country_or_area": "冰岛",
+        "lat": 64.1466,
+        "lon": -21.9426,
+        "elevation_m": 61,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚极地海洋性气候，北大西洋代表"
+      },
+      "forecast": {
+        "timezone": "Atlantic/Reykjavik",
+        "utc_offset_seconds": 0,
+        "elevation": 61.0,
+        "current": {
+          "time": "2026-12-21T10:45",
+          "interval": 900,
+          "temperature_2m": 0.6,
+          "relative_humidity_2m": 73,
+          "apparent_temperature": -6.8,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 32.4,
+          "wind_direction_10m": 19,
+          "surface_pressure": 975.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            1.6,
+            0.6,
+            3.1
+          ],
+          "temperature_2m_min": [
+            -0.3,
+            -1.9,
+            -3.0
+          ],
+          "sunrise": [
+            "2026-12-21T11:21",
+            "2026-12-22T11:22",
+            "2026-12-23T11:22"
+          ],
+          "sunset": [
+            "2026-12-21T15:29",
+            "2026-12-22T15:30",
+            "2026-12-23T15:31"
+          ],
+          "uv_index_max": [
+            0.1,
+            0.1,
+            0.05
+          ],
+          "precipitation_probability_max": [
+            100,
+            17,
+            56
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T10:00",
+        "interval": 3600,
+        "european_aqi": 26,
+        "us_aqi": 35,
+        "pm2_5": 0.8,
+        "pm10": 1.5,
+        "ozone": 72.0,
+        "uv_index": 0.0
+      }
+    },
+    "moscow": {
+      "point": {
+        "id": "moscow",
+        "name_zh": "莫斯科",
+        "name_en": "Moscow",
+        "region": "russia",
+        "country_or_area": "俄罗斯",
+        "lat": 55.7558,
+        "lon": 37.6173,
+        "elevation_m": 156,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带大陆性气候，东欧平原代表"
+      },
+      "forecast": {
+        "timezone": "Europe/Moscow",
+        "utc_offset_seconds": 10800,
+        "elevation": 156.0,
+        "current": {
+          "time": "2026-12-21T13:45",
+          "interval": 900,
+          "temperature_2m": 1.1,
+          "relative_humidity_2m": 97,
+          "apparent_temperature": -2.1,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 8.0,
+          "wind_direction_10m": 162,
+          "surface_pressure": 1003.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            1.2,
+            2.8,
+            2.2
+          ],
+          "temperature_2m_min": [
+            0.5,
+            0.9,
+            0.8
+          ],
+          "sunrise": [
+            "2026-12-21T08:57",
+            "2026-12-22T08:58",
+            "2026-12-23T08:58"
+          ],
+          "sunset": [
+            "2026-12-21T15:57",
+            "2026-12-22T15:58",
+            "2026-12-23T15:58"
+          ],
+          "uv_index_max": [
+            0.5,
+            0.15,
+            0.3
+          ],
+          "precipitation_probability_max": [
+            3,
+            80,
+            6
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T13:00",
+        "interval": 3600,
+        "european_aqi": 61,
+        "us_aqi": 105,
+        "pm2_5": 52.9,
+        "pm10": 62.0,
+        "ozone": 2.0,
+        "uv_index": 0.2
+      }
+    },
+    "sochi": {
+      "point": {
+        "id": "sochi",
+        "name_zh": "索契",
+        "name_en": "Sochi",
+        "region": "russia",
+        "country_or_area": "俄罗斯",
+        "lat": 43.6028,
+        "lon": 39.7342,
+        "elevation_m": 30,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚热带湿润气候，黑海沿岸代表"
+      },
+      "forecast": {
+        "timezone": "Europe/Moscow",
+        "utc_offset_seconds": 10800,
+        "elevation": 30.0,
+        "current": {
+          "time": "2026-12-21T13:45",
+          "interval": 900,
+          "temperature_2m": 14.0,
+          "relative_humidity_2m": 38,
+          "apparent_temperature": 11.6,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 2.0,
+          "wind_direction_10m": 225,
+          "surface_pressure": 1022.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            14.6,
+            15.6,
+            14.6
+          ],
+          "temperature_2m_min": [
+            6.2,
+            8.0,
+            5.9
+          ],
+          "sunrise": [
+            "2026-12-21T07:51",
+            "2026-12-22T07:51",
+            "2026-12-23T07:52"
+          ],
+          "sunset": [
+            "2026-12-21T16:47",
+            "2026-12-22T16:47",
+            "2026-12-23T16:48"
+          ],
+          "uv_index_max": [
+            2.05,
+            2.05,
+            1.95
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T13:00",
+        "interval": 3600,
+        "european_aqi": 29,
+        "us_aqi": 32,
+        "pm2_5": 5.3,
+        "pm10": 7.4,
+        "ozone": 66.0,
+        "uv_index": 1.1
+      }
+    },
+    "stockholm": {
+      "point": {
+        "id": "stockholm",
+        "name_zh": "斯德哥尔摩",
+        "name_en": "Stockholm",
+        "region": "europe",
+        "country_or_area": "瑞典",
+        "lat": 59.3293,
+        "lon": 18.0686,
+        "elevation_m": 28,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "冷温带/北方森林气候，北欧代表"
+      },
+      "forecast": {
+        "timezone": "Europe/Stockholm",
+        "utc_offset_seconds": 3600,
+        "elevation": 28.0,
+        "current": {
+          "time": "2026-12-21T11:45",
+          "interval": 900,
+          "temperature_2m": 5.4,
+          "relative_humidity_2m": 92,
+          "apparent_temperature": 3.5,
+          "precipitation": 0.25,
+          "weather_code": 55,
+          "wind_speed_10m": 4.0,
+          "wind_direction_10m": 268,
+          "surface_pressure": 994.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            5.4,
+            2.6,
+            3.2
+          ],
+          "temperature_2m_min": [
+            2.4,
+            2.1,
+            2.2
+          ],
+          "sunrise": [
+            "2026-12-21T08:43",
+            "2026-12-22T08:43",
+            "2026-12-23T08:44"
+          ],
+          "sunset": [
+            "2026-12-21T14:48",
+            "2026-12-22T14:48",
+            "2026-12-23T14:49"
+          ],
+          "uv_index_max": [
+            0.05,
+            0.15,
+            0.2
+          ],
+          "precipitation_probability_max": [
+            100,
+            1,
+            7
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T11:00",
+        "interval": 3600,
+        "european_aqi": 37,
+        "us_aqi": 47,
+        "pm2_5": 7.9,
+        "pm10": 11.5,
+        "ozone": 16.0,
+        "uv_index": 0.0
+      }
+    },
+    "new_york": {
+      "point": {
+        "id": "new_york",
+        "name_zh": "纽约",
+        "name_en": "New York",
+        "region": "north_america",
+        "country_or_area": "美国",
+        "lat": 40.7128,
+        "lon": -74.006,
+        "elevation_m": 10,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "湿润大陆性/副热带过渡，美国东北部代表"
+      },
+      "forecast": {
+        "timezone": "America/New_York",
+        "utc_offset_seconds": -18000,
+        "elevation": 10.0,
+        "current": {
+          "time": "2026-12-21T05:45",
+          "interval": 900,
+          "temperature_2m": 4.1,
+          "relative_humidity_2m": 73,
+          "apparent_temperature": -0.3,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 14.8,
+          "wind_direction_10m": 246,
+          "surface_pressure": 1005.4
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            10.5,
+            7.4,
+            12.9
+          ],
+          "temperature_2m_min": [
+            1.8,
+            -0.2,
+            4.4
+          ],
+          "sunrise": [
+            "2026-12-21T07:16",
+            "2026-12-22T07:17",
+            "2026-12-23T07:17"
+          ],
+          "sunset": [
+            "2026-12-21T16:31",
+            "2026-12-22T16:32",
+            "2026-12-23T16:32"
+          ],
+          "uv_index_max": [
+            2.4,
+            2.55,
+            0.9
+          ],
+          "precipitation_probability_max": [
+            6,
+            2,
+            62
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T05:00",
+        "interval": 3600,
+        "european_aqi": 50,
+        "us_aqi": 60,
+        "pm2_5": 9.0,
+        "pm10": 9.6,
+        "ozone": 14.0,
+        "uv_index": 0.0
+      }
+    },
+    "yakutsk": {
+      "point": {
+        "id": "yakutsk",
+        "name_zh": "雅库茨克",
+        "name_en": "Yakutsk",
+        "region": "russia",
+        "country_or_area": "俄罗斯",
+        "lat": 62.0355,
+        "lon": 129.6755,
+        "elevation_m": 102,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "极端大陆性亚寒带，北半球寒极城市代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Yakutsk",
+        "utc_offset_seconds": 32400,
+        "elevation": 102.0,
+        "current": {
+          "time": "2026-12-21T19:45",
+          "interval": 900,
+          "temperature_2m": -52.2,
+          "relative_humidity_2m": 61,
+          "apparent_temperature": -57.0,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 4.2,
+          "wind_direction_10m": 301,
+          "surface_pressure": 1011.3
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -49.9,
+            -44.8,
+            -45.0
+          ],
+          "temperature_2m_min": [
+            -52.3,
+            -52.4,
+            -49.0
+          ],
+          "sunrise": [
+            "2026-12-21T09:45",
+            "2026-12-22T09:45",
+            "2026-12-23T09:46"
+          ],
+          "sunset": [
+            "2026-12-21T14:53",
+            "2026-12-22T14:54",
+            "2026-12-23T14:54"
+          ],
+          "uv_index_max": [
+            0.25,
+            0.15,
+            0.25
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T19:00",
+        "interval": 3600,
+        "european_aqi": 41,
+        "us_aqi": 57,
+        "pm2_5": 16.9,
+        "pm10": 17.9,
+        "ozone": 23.0,
+        "uv_index": 0.0
+      }
+    },
+    "vladivostok": {
+      "point": {
+        "id": "vladivostok",
+        "name_zh": "符拉迪沃斯托克",
+        "name_en": "Vladivostok",
+        "region": "russia",
+        "country_or_area": "俄罗斯",
+        "lat": 43.1155,
+        "lon": 131.8855,
+        "elevation_m": 20,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带季风，远东太平洋沿岸代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Vladivostok",
+        "utc_offset_seconds": 36000,
+        "elevation": 20.0,
+        "current": {
+          "time": "2026-12-21T20:45",
+          "interval": 900,
+          "temperature_2m": -7.4,
+          "relative_humidity_2m": 67,
+          "apparent_temperature": -10.9,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 0.2,
+          "wind_direction_10m": 90,
+          "surface_pressure": 1022.6
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -6.1,
+            -0.3,
+            -0.6
+          ],
+          "temperature_2m_min": [
+            -16.2,
+            -8.2,
+            -6.7
+          ],
+          "sunrise": [
+            "2026-12-21T08:40",
+            "2026-12-22T08:40",
+            "2026-12-23T08:41"
+          ],
+          "sunset": [
+            "2026-12-21T17:39",
+            "2026-12-22T17:40",
+            "2026-12-23T17:40"
+          ],
+          "uv_index_max": [
+            1.95,
+            1.95,
+            1.95
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            4
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T20:00",
+        "interval": 3600,
+        "european_aqi": 42,
+        "us_aqi": 54,
+        "pm2_5": 19.0,
+        "pm10": 25.1,
+        "ozone": 54.0,
+        "uv_index": 0.0
+      }
+    },
+    "chicago": {
+      "point": {
+        "id": "chicago",
+        "name_zh": "芝加哥",
+        "name_en": "Chicago",
+        "region": "north_america",
+        "country_or_area": "美国",
+        "lat": 41.8781,
+        "lon": -87.6298,
+        "elevation_m": 181,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "湿润大陆性，五大湖代表"
+      },
+      "forecast": {
+        "timezone": "America/Chicago",
+        "utc_offset_seconds": -21600,
+        "elevation": 181.0,
+        "current": {
+          "time": "2026-12-21T04:45",
+          "interval": 900,
+          "temperature_2m": -0.9,
+          "relative_humidity_2m": 90,
+          "apparent_temperature": -4.4,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 7.2,
+          "wind_direction_10m": 259,
+          "surface_pressure": 992.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            6.5,
+            12.6,
+            13.1
+          ],
+          "temperature_2m_min": [
+            -2.1,
+            3.7,
+            4.4
+          ],
+          "sunrise": [
+            "2026-12-21T07:14",
+            "2026-12-22T07:15",
+            "2026-12-23T07:15"
+          ],
+          "sunset": [
+            "2026-12-21T16:22",
+            "2026-12-22T16:23",
+            "2026-12-23T16:23"
+          ],
+          "uv_index_max": [
+            2.2,
+            1.2,
+            0.6
+          ],
+          "precipitation_probability_max": [
+            1,
+            49,
+            90
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T04:00",
+        "interval": 3600,
+        "european_aqi": 47,
+        "us_aqi": 62,
+        "pm2_5": 12.0,
+        "pm10": 14.8,
+        "ozone": 20.0,
+        "uv_index": 0.0
+      }
+    },
+    "miami": {
+      "point": {
+        "id": "miami",
+        "name_zh": "迈阿密",
+        "name_en": "Miami",
+        "region": "north_america",
+        "country_or_area": "美国",
+        "lat": 25.7617,
+        "lon": -80.1918,
+        "elevation_m": 2,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带季风气候，佛罗里达代表"
+      },
+      "forecast": {
+        "timezone": "America/New_York",
+        "utc_offset_seconds": -18000,
+        "elevation": 2.0,
+        "current": {
+          "time": "2026-12-21T05:45",
+          "interval": 900,
+          "temperature_2m": 18.6,
+          "relative_humidity_2m": 73,
+          "apparent_temperature": 18.7,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 7.6,
+          "wind_direction_10m": 126,
+          "surface_pressure": 1017.5
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            24.2,
+            24.5,
+            26.2
+          ],
+          "temperature_2m_min": [
+            18.3,
+            19.8,
+            23.9
+          ],
+          "sunrise": [
+            "2026-12-21T07:03",
+            "2026-12-22T07:03",
+            "2026-12-23T07:04"
+          ],
+          "sunset": [
+            "2026-12-21T17:34",
+            "2026-12-22T17:35",
+            "2026-12-23T17:35"
+          ],
+          "uv_index_max": [
+            3.6,
+            4.5,
+            4.95
+          ],
+          "precipitation_probability_max": [
+            5,
+            40,
+            23
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T05:00",
+        "interval": 3600,
+        "european_aqi": 40,
+        "us_aqi": 50,
+        "pm2_5": 10.3,
+        "pm10": 16.5,
+        "ozone": 100.0,
+        "uv_index": 0.0
+      }
+    },
+    "phoenix": {
+      "point": {
+        "id": "phoenix",
+        "name_zh": "菲尼克斯",
+        "name_en": "Phoenix",
+        "region": "north_america",
+        "country_or_area": "美国",
+        "lat": 33.4484,
+        "lon": -112.074,
+        "elevation_m": 331,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带沙漠气候，美国西南部代表"
+      },
+      "forecast": {
+        "timezone": "America/Phoenix",
+        "utc_offset_seconds": -25200,
+        "elevation": 331.0,
+        "current": {
+          "time": "2026-12-21T03:45",
+          "interval": 900,
+          "temperature_2m": 8.8,
+          "relative_humidity_2m": 68,
+          "apparent_temperature": 5.7,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 10.0,
+          "wind_direction_10m": 93,
+          "surface_pressure": 971.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            20.2,
+            13.6,
+            11.5
+          ],
+          "temperature_2m_min": [
+            6.9,
+            4.9,
+            7.8
+          ],
+          "sunrise": [
+            "2026-12-21T07:28",
+            "2026-12-22T07:28",
+            "2026-12-23T07:29"
+          ],
+          "sunset": [
+            "2026-12-21T17:24",
+            "2026-12-22T17:25",
+            "2026-12-23T17:25"
+          ],
+          "uv_index_max": [
+            3.95,
+            3.8,
+            3.75
+          ],
+          "precipitation_probability_max": [
+            20,
+            11,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T03:00",
+        "interval": 3600,
+        "european_aqi": 53,
+        "us_aqi": 65,
+        "pm2_5": 17.3,
+        "pm10": 18.7,
+        "ozone": 14.0,
+        "uv_index": 0.0
+      }
+    },
+    "san_francisco": {
+      "point": {
+        "id": "san_francisco",
+        "name_zh": "旧金山",
+        "name_en": "San Francisco",
+        "region": "north_america",
+        "country_or_area": "美国",
+        "lat": 37.7749,
+        "lon": -122.4194,
+        "elevation_m": 16,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "地中海气候，加州沿岸代表"
+      },
+      "forecast": {
+        "timezone": "America/Los_Angeles",
+        "utc_offset_seconds": -28800,
+        "elevation": 16.0,
+        "current": {
+          "time": "2026-12-21T02:45",
+          "interval": 900,
+          "temperature_2m": 8.1,
+          "relative_humidity_2m": 75,
+          "apparent_temperature": 4.7,
+          "precipitation": 0.1,
+          "weather_code": 51,
+          "wind_speed_10m": 13.2,
+          "wind_direction_10m": 277,
+          "surface_pressure": 1010.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            10.5,
+            11.2,
+            12.0
+          ],
+          "temperature_2m_min": [
+            5.5,
+            5.2,
+            7.7
+          ],
+          "sunrise": [
+            "2026-12-21T07:21",
+            "2026-12-22T07:21",
+            "2026-12-23T07:22"
+          ],
+          "sunset": [
+            "2026-12-21T16:54",
+            "2026-12-22T16:54",
+            "2026-12-23T16:55"
+          ],
+          "uv_index_max": [
+            2.85,
+            2.95,
+            2.9
+          ],
+          "precipitation_probability_max": [
+            55,
+            1,
+            1
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T02:00",
+        "interval": 3600,
+        "european_aqi": 30,
+        "us_aqi": 52,
+        "pm2_5": 5.0,
+        "pm10": 8.5,
+        "ozone": 79.0,
+        "uv_index": 0.0
+      }
+    },
+    "toronto": {
+      "point": {
+        "id": "toronto",
+        "name_zh": "多伦多",
+        "name_en": "Toronto",
+        "region": "north_america",
+        "country_or_area": "加拿大",
+        "lat": 43.6532,
+        "lon": -79.3832,
+        "elevation_m": 76,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "湿润大陆性，加拿大东部代表"
+      },
+      "forecast": {
+        "timezone": "America/Toronto",
+        "utc_offset_seconds": -18000,
+        "elevation": 76.0,
+        "current": {
+          "time": "2026-12-21T05:45",
+          "interval": 900,
+          "temperature_2m": 0.8,
+          "relative_humidity_2m": 85,
+          "apparent_temperature": -3.2,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 11.7,
+          "wind_direction_10m": 271,
+          "surface_pressure": 997.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            4.9,
+            6.4,
+            10.5
+          ],
+          "temperature_2m_min": [
+            0.2,
+            -0.2,
+            5.9
+          ],
+          "sunrise": [
+            "2026-12-21T07:47",
+            "2026-12-22T07:48",
+            "2026-12-23T07:48"
+          ],
+          "sunset": [
+            "2026-12-21T16:43",
+            "2026-12-22T16:44",
+            "2026-12-23T16:44"
+          ],
+          "uv_index_max": [
+            1.85,
+            1.95,
+            1.5
+          ],
+          "precipitation_probability_max": [
+            45,
+            2,
+            98
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T05:00",
+        "interval": 3600,
+        "european_aqi": 21,
+        "us_aqi": 47,
+        "pm2_5": 1.1,
+        "pm10": 1.4,
+        "ozone": 62.0,
+        "uv_index": 0.0
+      }
+    },
+    "anchorage": {
+      "point": {
+        "id": "anchorage",
+        "name_zh": "安克雷奇",
+        "name_en": "Anchorage",
+        "region": "north_america",
+        "country_or_area": "美国",
+        "lat": 61.2181,
+        "lon": -149.9003,
+        "elevation_m": 29,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚寒带海洋性/大陆性过渡，阿拉斯加代表"
+      },
+      "forecast": {
+        "timezone": "America/Anchorage",
+        "utc_offset_seconds": -32400,
+        "elevation": 29.0,
+        "current": {
+          "time": "2026-12-21T01:45",
+          "interval": 900,
+          "temperature_2m": -20.3,
+          "relative_humidity_2m": 84,
+          "apparent_temperature": -24.7,
+          "precipitation": 0.0,
+          "weather_code": 45,
+          "wind_speed_10m": 3.1,
+          "wind_direction_10m": 357,
+          "surface_pressure": 1005.3
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -12.2,
+            -6.3,
+            -3.4
+          ],
+          "temperature_2m_min": [
+            -20.6,
+            -12.6,
+            -9.9
+          ],
+          "sunrise": [
+            "2026-12-21T10:14",
+            "2026-12-22T10:15",
+            "2026-12-23T10:15"
+          ],
+          "sunset": [
+            "2026-12-21T15:41",
+            "2026-12-22T15:41",
+            "2026-12-23T15:42"
+          ],
+          "uv_index_max": [
+            0.25,
+            0.2,
+            0.25
+          ],
+          "precipitation_probability_max": [
+            14,
+            98,
+            65
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T01:00",
+        "interval": 3600,
+        "european_aqi": 49,
+        "us_aqi": 68,
+        "pm2_5": 21.9,
+        "pm10": 22.8,
+        "ozone": 22.0,
+        "uv_index": 0.0
+      }
+    },
+    "yellowknife": {
+      "point": {
+        "id": "yellowknife",
+        "name_zh": "耶洛奈夫",
+        "name_en": "Yellowknife",
+        "region": "north_america",
+        "country_or_area": "加拿大",
+        "lat": 62.454,
+        "lon": -114.3718,
+        "elevation_m": 206,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚寒带大陆性，加拿大北部代表"
+      },
+      "forecast": {
+        "timezone": "America/Edmonton",
+        "utc_offset_seconds": -21600,
+        "elevation": 206.0,
+        "current": {
+          "time": "2026-12-21T04:45",
+          "interval": 900,
+          "temperature_2m": -20.5,
+          "relative_humidity_2m": 84,
+          "apparent_temperature": -25.9,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 10.5,
+          "wind_direction_10m": 263,
+          "surface_pressure": 985.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            -17.5,
+            -25.1,
+            -19.7
+          ],
+          "temperature_2m_min": [
+            -25.7,
+            -26.7,
+            -25.2
+          ],
+          "sunrise": [
+            "2026-12-21T11:06",
+            "2026-12-22T11:07",
+            "2026-12-23T11:07"
+          ],
+          "sunset": [
+            "2026-12-21T16:04",
+            "2026-12-22T16:04",
+            "2026-12-23T16:05"
+          ],
+          "uv_index_max": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            2
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T04:00",
+        "interval": 3600,
+        "european_aqi": 25,
+        "us_aqi": 33,
+        "pm2_5": 0.3,
+        "pm10": 0.4,
+        "ozone": 69.0,
+        "uv_index": 0.0
+      }
+    },
+    "seoul": {
+      "point": {
+        "id": "seoul",
+        "name_zh": "首尔",
+        "name_en": "Seoul",
+        "region": "east_asia",
+        "country_or_area": "韩国",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "elevation_m": 38,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带季风，朝鲜半岛代表"
+      },
+      "forecast": {
+        "timezone": "Asia/Seoul",
+        "utc_offset_seconds": 32400,
+        "elevation": 38.0,
+        "current": {
+          "time": "2026-12-21T19:45",
+          "interval": 900,
+          "temperature_2m": 0.9,
+          "relative_humidity_2m": 77,
+          "apparent_temperature": -2.0,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 2.7,
+          "wind_direction_10m": 113,
+          "surface_pressure": 1024.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            2.5,
+            6.8,
+            9.5
+          ],
+          "temperature_2m_min": [
+            -5.4,
+            -1.9,
+            1.8
+          ],
+          "sunrise": [
+            "2026-12-21T07:42",
+            "2026-12-22T07:43",
+            "2026-12-23T07:43"
+          ],
+          "sunset": [
+            "2026-12-21T17:17",
+            "2026-12-22T17:17",
+            "2026-12-23T17:18"
+          ],
+          "uv_index_max": [
+            2.55,
+            2.4,
+            2.05
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            11
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T19:00",
+        "interval": 3600,
+        "european_aqi": 67,
+        "us_aqi": 87,
+        "pm2_5": 59.3,
+        "pm10": 67.5,
+        "ozone": 0.0,
+        "uv_index": 0.0
+      }
+    },
+    "mexico_city": {
+      "point": {
+        "id": "mexico_city",
+        "name_zh": "墨西哥城",
+        "name_en": "Mexico City",
+        "region": "north_america",
+        "country_or_area": "墨西哥",
+        "lat": 19.4326,
+        "lon": -99.1332,
+        "elevation_m": 2240,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带高原气候，中美洲高原代表"
+      },
+      "forecast": {
+        "timezone": "America/Mexico_City",
+        "utc_offset_seconds": -21600,
+        "elevation": 2240.0,
+        "current": {
+          "time": "2026-12-21T04:45",
+          "interval": 900,
+          "temperature_2m": 12.3,
+          "relative_humidity_2m": 78,
+          "apparent_temperature": 11.7,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 0.9,
+          "wind_direction_10m": 90,
+          "surface_pressure": 783.5
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            22.7,
+            25.5,
+            23.7
+          ],
+          "temperature_2m_min": [
+            11.3,
+            10.8,
+            11.4
+          ],
+          "sunrise": [
+            "2026-12-21T07:05",
+            "2026-12-22T07:06",
+            "2026-12-23T07:06"
+          ],
+          "sunset": [
+            "2026-12-21T18:03",
+            "2026-12-22T18:04",
+            "2026-12-23T18:04"
+          ],
+          "uv_index_max": [
+            6.15,
+            6.6,
+            6.05
+          ],
+          "precipitation_probability_max": [
+            7,
+            2,
+            2
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T04:00",
+        "interval": 3600,
+        "european_aqi": 56,
+        "us_aqi": 85,
+        "pm2_5": 39.0,
+        "pm10": 39.2,
+        "ozone": 0.0,
+        "uv_index": 0.0
+      }
+    },
+    "bogota": {
+      "point": {
+        "id": "bogota",
+        "name_zh": "波哥大",
+        "name_en": "Bogota",
+        "region": "south_america",
+        "country_or_area": "哥伦比亚",
+        "lat": 4.711,
+        "lon": -74.0721,
+        "elevation_m": 2640,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "赤道高原气候，安第斯北段代表"
+      },
+      "forecast": {
+        "timezone": "America/Bogota",
+        "utc_offset_seconds": -18000,
+        "elevation": 2640.0,
+        "current": {
+          "time": "2026-12-21T05:45",
+          "interval": 900,
+          "temperature_2m": 11.7,
+          "relative_humidity_2m": 90,
+          "apparent_temperature": 11.0,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 4.9,
+          "wind_direction_10m": 54,
+          "surface_pressure": 749.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            21.9,
+            21.8,
+            22.9
+          ],
+          "temperature_2m_min": [
+            11.7,
+            12.4,
+            10.3
+          ],
+          "sunrise": [
+            "2026-12-21T05:59",
+            "2026-12-22T05:59",
+            "2026-12-23T06:00"
+          ],
+          "sunset": [
+            "2026-12-21T17:50",
+            "2026-12-22T17:50",
+            "2026-12-23T17:51"
+          ],
+          "uv_index_max": [
+            7.15,
+            6.5,
+            7.5
+          ],
+          "precipitation_probability_max": [
+            100,
+            91,
+            92
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T05:00",
+        "interval": 3600,
+        "european_aqi": 38,
+        "us_aqi": 66,
+        "pm2_5": 14.2,
+        "pm10": 14.9,
+        "ozone": 21.0,
+        "uv_index": 0.0
+      }
+    },
+    "quito": {
+      "point": {
+        "id": "quito",
+        "name_zh": "基多",
+        "name_en": "Quito",
+        "region": "south_america",
+        "country_or_area": "厄瓜多尔",
+        "lat": -0.1807,
+        "lon": -78.4678,
+        "elevation_m": 2850,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "赤道高山气候，赤道线代表"
+      },
+      "forecast": {
+        "timezone": "America/Guayaquil",
+        "utc_offset_seconds": -18000,
+        "elevation": 2850.0,
+        "current": {
+          "time": "2026-12-21T05:45",
+          "interval": 900,
+          "temperature_2m": 10.0,
+          "relative_humidity_2m": 84,
+          "apparent_temperature": 8.9,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 2.5,
+          "wind_direction_10m": 262,
+          "surface_pressure": 728.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            20.1,
+            17.9,
+            20.1
+          ],
+          "temperature_2m_min": [
+            10.1,
+            10.5,
+            9.3
+          ],
+          "sunrise": [
+            "2026-12-21T06:08",
+            "2026-12-22T06:08",
+            "2026-12-23T06:09"
+          ],
+          "sunset": [
+            "2026-12-21T18:16",
+            "2026-12-22T18:16",
+            "2026-12-23T18:17"
+          ],
+          "uv_index_max": [
+            8.25,
+            7.0,
+            8.95
+          ],
+          "precipitation_probability_max": [
+            61,
+            91,
+            79
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T05:00",
+        "interval": 3600,
+        "european_aqi": 22,
+        "us_aqi": 36,
+        "pm2_5": 4.6,
+        "pm10": 4.6,
+        "ozone": 3.0,
+        "uv_index": 0.0
+      }
+    },
+    "lima": {
+      "point": {
+        "id": "lima",
+        "name_zh": "利马",
+        "name_en": "Lima",
+        "region": "south_america",
+        "country_or_area": "秘鲁",
+        "lat": -12.0464,
+        "lon": -77.0428,
+        "elevation_m": 154,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "沿海沙漠气候，秘鲁寒流代表"
+      },
+      "forecast": {
+        "timezone": "America/Lima",
+        "utc_offset_seconds": -18000,
+        "elevation": 154.0,
+        "current": {
+          "time": "2026-12-21T05:45",
+          "interval": 900,
+          "temperature_2m": 25.0,
+          "relative_humidity_2m": 83,
+          "apparent_temperature": 28.8,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 8.1,
+          "wind_direction_10m": 141,
+          "surface_pressure": 991.5
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            29.0,
+            28.0,
+            28.5
+          ],
+          "temperature_2m_min": [
+            25.0,
+            24.9,
+            25.1
+          ],
+          "sunrise": [
+            "2026-12-21T05:41",
+            "2026-12-22T05:41",
+            "2026-12-23T05:42"
+          ],
+          "sunset": [
+            "2026-12-21T18:31",
+            "2026-12-22T18:32",
+            "2026-12-23T18:32"
+          ],
+          "uv_index_max": [
+            9.8,
+            9.75,
+            9.9
+          ],
+          "precipitation_probability_max": [
+            2,
+            29,
+            24
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T05:00",
+        "interval": 3600,
+        "european_aqi": 26,
+        "us_aqi": 55,
+        "pm2_5": 8.0,
+        "pm10": 11.4,
+        "ozone": 33.0,
+        "uv_index": 0.0
+      }
+    },
+    "buenos_aires": {
+      "point": {
+        "id": "buenos_aires",
+        "name_zh": "布宜诺斯艾利斯",
+        "name_en": "Buenos Aires",
+        "region": "south_america",
+        "country_or_area": "阿根廷",
+        "lat": -34.6037,
+        "lon": -58.3816,
+        "elevation_m": 25,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "湿润亚热带气候，拉普拉塔平原代表"
+      },
+      "forecast": {
+        "timezone": "America/Argentina/Buenos_Aires",
+        "utc_offset_seconds": -10800,
+        "elevation": 25.0,
+        "current": {
+          "time": "2026-12-21T07:45",
+          "interval": 900,
+          "temperature_2m": 25.4,
+          "relative_humidity_2m": 82,
+          "apparent_temperature": 29.1,
+          "precipitation": 0.13,
+          "weather_code": 53,
+          "wind_speed_10m": 8.6,
+          "wind_direction_10m": 30,
+          "surface_pressure": 1007.0
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            33.7,
+            28.3,
+            28.7
+          ],
+          "temperature_2m_min": [
+            24.3,
+            22.4,
+            23.4
+          ],
+          "sunrise": [
+            "2026-12-21T05:37",
+            "2026-12-22T05:37",
+            "2026-12-23T05:38"
+          ],
+          "sunset": [
+            "2026-12-21T20:06",
+            "2026-12-22T20:06",
+            "2026-12-23T20:07"
+          ],
+          "uv_index_max": [
+            9.35,
+            9.35,
+            7.8
+          ],
+          "precipitation_probability_max": [
+            83,
+            80,
+            55
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T07:00",
+        "interval": 3600,
+        "european_aqi": 28,
+        "us_aqi": 55,
+        "pm2_5": 8.8,
+        "pm10": 9.3,
+        "ozone": 45.0,
+        "uv_index": 0.4
+      }
+    },
+    "sao_paulo": {
+      "point": {
+        "id": "sao_paulo",
+        "name_zh": "圣保罗",
+        "name_en": "Sao Paulo",
+        "region": "south_america",
+        "country_or_area": "巴西",
+        "lat": -23.5505,
+        "lon": -46.6333,
+        "elevation_m": 760,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚热带高原气候，巴西东南部代表"
+      },
+      "forecast": {
+        "timezone": "America/Sao_Paulo",
+        "utc_offset_seconds": -10800,
+        "elevation": 760.0,
+        "current": {
+          "time": "2026-12-21T07:45",
+          "interval": 900,
+          "temperature_2m": 24.1,
+          "relative_humidity_2m": 80,
+          "apparent_temperature": 27.4,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 5.0,
+          "wind_direction_10m": 322,
+          "surface_pressure": 932.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            31.8,
+            32.2,
+            32.9
+          ],
+          "temperature_2m_min": [
+            20.2,
+            20.4,
+            22.5
+          ],
+          "sunrise": [
+            "2026-12-21T05:16",
+            "2026-12-22T05:17",
+            "2026-12-23T05:17"
+          ],
+          "sunset": [
+            "2026-12-21T18:52",
+            "2026-12-22T18:52",
+            "2026-12-23T18:53"
+          ],
+          "uv_index_max": [
+            9.85,
+            9.8,
+            9.95
+          ],
+          "precipitation_probability_max": [
+            98,
+            63,
+            51
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T07:00",
+        "interval": 3600,
+        "european_aqi": 48,
+        "us_aqi": 68,
+        "pm2_5": 29.6,
+        "pm10": 29.9,
+        "ozone": 72.0,
+        "uv_index": 1.35
+      }
+    },
+    "manaus": {
+      "point": {
+        "id": "manaus",
+        "name_zh": "马瑙斯",
+        "name_en": "Manaus",
+        "region": "south_america",
+        "country_or_area": "巴西",
+        "lat": -3.119,
+        "lon": -60.0217,
+        "elevation_m": 92,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带雨林气候，亚马逊腹地代表"
+      },
+      "forecast": {
+        "timezone": "America/Manaus",
+        "utc_offset_seconds": -14400,
+        "elevation": 92.0,
+        "current": {
+          "time": "2026-12-21T06:45",
+          "interval": 900,
+          "temperature_2m": 24.4,
+          "relative_humidity_2m": 94,
+          "apparent_temperature": 29.1,
+          "precipitation": 0.73,
+          "weather_code": 81,
+          "wind_speed_10m": 7.1,
+          "wind_direction_10m": 74,
+          "surface_pressure": 1002.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            30.3,
+            29.6,
+            30.4
+          ],
+          "temperature_2m_min": [
+            24.3,
+            24.6,
+            23.8
+          ],
+          "sunrise": [
+            "2026-12-21T05:49",
+            "2026-12-22T05:49",
+            "2026-12-23T05:50"
+          ],
+          "sunset": [
+            "2026-12-21T18:07",
+            "2026-12-22T18:07",
+            "2026-12-23T18:08"
+          ],
+          "uv_index_max": [
+            8.75,
+            8.35,
+            7.35
+          ],
+          "precipitation_probability_max": [
+            93,
+            89,
+            79
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T07:00",
+        "interval": 3600,
+        "european_aqi": 51,
+        "us_aqi": 85,
+        "pm2_5": 33.8,
+        "pm10": 38.0,
+        "ozone": 31.0,
+        "uv_index": 0.5
+      }
+    },
+    "brasilia": {
+      "point": {
+        "id": "brasilia",
+        "name_zh": "巴西利亚",
+        "name_en": "Brasilia",
+        "region": "south_america",
+        "country_or_area": "巴西",
+        "lat": -15.7939,
+        "lon": -47.8828,
+        "elevation_m": 1172,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带草原气候，巴西高原代表"
+      },
+      "forecast": {
+        "timezone": "America/Sao_Paulo",
+        "utc_offset_seconds": -10800,
+        "elevation": 1172.0,
+        "current": {
+          "time": "2026-12-21T07:45",
+          "interval": 900,
+          "temperature_2m": 21.1,
+          "relative_humidity_2m": 84,
+          "apparent_temperature": 22.5,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 10.9,
+          "wind_direction_10m": 129,
+          "surface_pressure": 889.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            29.3,
+            30.7,
+            31.0
+          ],
+          "temperature_2m_min": [
+            18.7,
+            20.2,
+            21.5
+          ],
+          "sunrise": [
+            "2026-12-21T05:37",
+            "2026-12-22T05:38",
+            "2026-12-23T05:38"
+          ],
+          "sunset": [
+            "2026-12-21T18:41",
+            "2026-12-22T18:42",
+            "2026-12-23T18:42"
+          ],
+          "uv_index_max": [
+            9.7,
+            9.5,
+            9.75
+          ],
+          "precipitation_probability_max": [
+            73,
+            4,
+            39
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T08:00",
+        "interval": 3600,
+        "european_aqi": 27,
+        "us_aqi": 36,
+        "pm2_5": 6.0,
+        "pm10": 6.5,
+        "ozone": 74.0,
+        "uv_index": 3.0
+      }
+    },
+    "ushuaia": {
+      "point": {
+        "id": "ushuaia",
+        "name_zh": "乌斯怀亚",
+        "name_en": "Ushuaia",
+        "region": "south_america",
+        "country_or_area": "阿根廷",
+        "lat": -54.8019,
+        "lon": -68.303,
+        "elevation_m": 23,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "亚极地海洋性气候，火地岛代表"
+      },
+      "forecast": {
+        "timezone": "America/Argentina/Ushuaia",
+        "utc_offset_seconds": -10800,
+        "elevation": 23.0,
+        "current": {
+          "time": "2026-12-21T07:45",
+          "interval": 900,
+          "temperature_2m": 5.2,
+          "relative_humidity_2m": 76,
+          "apparent_temperature": 1.9,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 9.3,
+          "wind_direction_10m": 227,
+          "surface_pressure": 1003.1
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            9.4,
+            13.4,
+            14.7
+          ],
+          "temperature_2m_min": [
+            2.2,
+            5.8,
+            7.4
+          ],
+          "sunrise": [
+            "2026-12-21T04:51",
+            "2026-12-22T04:51",
+            "2026-12-23T04:52"
+          ],
+          "sunset": [
+            "2026-12-21T22:11",
+            "2026-12-22T22:11",
+            "2026-12-23T22:11"
+          ],
+          "uv_index_max": [
+            7.15,
+            6.0,
+            7.05
+          ],
+          "precipitation_probability_max": [
+            24,
+            45,
+            89
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T07:00",
+        "interval": 3600,
+        "european_aqi": 9,
+        "us_aqi": 12,
+        "pm2_5": 0.9,
+        "pm10": 1.4,
+        "ozone": 27.0,
+        "uv_index": 0.5
+      }
+    },
+    "santiago": {
+      "point": {
+        "id": "santiago",
+        "name_zh": "圣地亚哥",
+        "name_en": "Santiago",
+        "region": "south_america",
+        "country_or_area": "智利",
+        "lat": -33.4489,
+        "lon": -70.6693,
+        "elevation_m": 520,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "地中海气候，智利中部代表"
+      },
+      "forecast": {
+        "timezone": "America/Santiago",
+        "utc_offset_seconds": -10800,
+        "elevation": 520.0,
+        "current": {
+          "time": "2026-12-21T08:00",
+          "interval": 900,
+          "temperature_2m": 19.8,
+          "relative_humidity_2m": 53,
+          "apparent_temperature": 19.5,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 2.2,
+          "wind_direction_10m": 5,
+          "surface_pressure": 953.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            27.8,
+            27.8,
+            23.4
+          ],
+          "temperature_2m_min": [
+            18.3,
+            16.7,
+            14.8
+          ],
+          "sunrise": [
+            "2026-12-21T06:29",
+            "2026-12-22T06:30",
+            "2026-12-23T06:30"
+          ],
+          "sunset": [
+            "2026-12-21T20:51",
+            "2026-12-22T20:52",
+            "2026-12-23T20:52"
+          ],
+          "uv_index_max": [
+            4.15,
+            9.4,
+            6.85
+          ],
+          "precipitation_probability_max": [
+            0,
+            8,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T08:00",
+        "interval": 3600,
+        "european_aqi": 56,
+        "us_aqi": 94,
+        "pm2_5": 43.7,
+        "pm10": 50.5,
+        "ozone": 46.0,
+        "uv_index": 0.65
+      }
+    },
+    "cairo": {
+      "point": {
+        "id": "cairo",
+        "name_zh": "开罗",
+        "name_en": "Cairo",
+        "region": "africa",
+        "country_or_area": "埃及",
+        "lat": 30.0444,
+        "lon": 31.2357,
+        "elevation_m": 23,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带沙漠气候，尼罗河三角洲代表"
+      },
+      "forecast": {
+        "timezone": "Africa/Cairo",
+        "utc_offset_seconds": 7200,
+        "elevation": 23.0,
+        "current": {
+          "time": "2026-12-21T13:00",
+          "interval": 900,
+          "temperature_2m": 20.9,
+          "relative_humidity_2m": 32,
+          "apparent_temperature": 17.8,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 11.5,
+          "wind_direction_10m": 41,
+          "surface_pressure": 1018.6
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            21.6,
+            24.0,
+            25.8
+          ],
+          "temperature_2m_min": [
+            7.6,
+            8.1,
+            10.7
+          ],
+          "sunrise": [
+            "2026-12-21T06:46",
+            "2026-12-22T06:47",
+            "2026-12-23T06:47"
+          ],
+          "sunset": [
+            "2026-12-21T16:59",
+            "2026-12-22T17:00",
+            "2026-12-23T17:00"
+          ],
+          "uv_index_max": [
+            3.75,
+            3.7,
+            2.2
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T13:00",
+        "interval": 3600,
+        "european_aqi": 40,
+        "us_aqi": 123,
+        "pm2_5": 15.6,
+        "pm10": 33.2,
+        "ozone": 86.0,
+        "uv_index": 3.1
+      }
+    },
+    "lagos": {
+      "point": {
+        "id": "lagos",
+        "name_zh": "拉各斯",
+        "name_en": "Lagos",
+        "region": "africa",
+        "country_or_area": "尼日利亚",
+        "lat": 6.5244,
+        "lon": 3.3792,
+        "elevation_m": 11,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带季风气候，西非沿岸代表"
+      },
+      "forecast": {
+        "timezone": "Africa/Lagos",
+        "utc_offset_seconds": 3600,
+        "elevation": 11.0,
+        "current": {
+          "time": "2026-12-21T12:00",
+          "interval": 900,
+          "temperature_2m": 31.1,
+          "relative_humidity_2m": 63,
+          "apparent_temperature": 37.2,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 5.8,
+          "wind_direction_10m": 178,
+          "surface_pressure": 1012.5
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            31.5,
+            32.4,
+            32.3
+          ],
+          "temperature_2m_min": [
+            25.8,
+            26.4,
+            26.9
+          ],
+          "sunrise": [
+            "2026-12-21T06:52",
+            "2026-12-22T06:52",
+            "2026-12-23T06:53"
+          ],
+          "sunset": [
+            "2026-12-21T18:36",
+            "2026-12-22T18:37",
+            "2026-12-23T18:37"
+          ],
+          "uv_index_max": [
+            7.5,
+            7.5,
+            7.5
+          ],
+          "precipitation_probability_max": [
+            63,
+            41,
+            75
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T12:00",
+        "interval": 3600,
+        "european_aqi": 95,
+        "us_aqi": 215,
+        "pm2_5": 123.9,
+        "pm10": 250.5,
+        "ozone": 148.0,
+        "uv_index": 6.0
+      }
+    },
+    "marrakesh": {
+      "point": {
+        "id": "marrakesh",
+        "name_zh": "马拉喀什",
+        "name_en": "Marrakesh",
+        "region": "africa",
+        "country_or_area": "摩洛哥",
+        "lat": 31.6295,
+        "lon": -7.9811,
+        "elevation_m": 466,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "半干旱地中海过渡，西北非代表"
+      },
+      "forecast": {
+        "timezone": "Africa/Casablanca",
+        "utc_offset_seconds": 0,
+        "elevation": 466.0,
+        "current": {
+          "time": "2026-12-21T11:00",
+          "interval": 900,
+          "temperature_2m": 11.3,
+          "relative_humidity_2m": 80,
+          "apparent_temperature": 9.7,
+          "precipitation": 0.0,
+          "weather_code": 2,
+          "wind_speed_10m": 7.5,
+          "wind_direction_10m": 73,
+          "surface_pressure": 972.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            17.0,
+            17.9,
+            19.6
+          ],
+          "temperature_2m_min": [
+            7.5,
+            6.0,
+            6.8
+          ],
+          "sunrise": [
+            "2026-12-21T07:27",
+            "2026-12-22T07:27",
+            "2026-12-23T07:28"
+          ],
+          "sunset": [
+            "2026-12-21T17:32",
+            "2026-12-22T17:33",
+            "2026-12-23T17:33"
+          ],
+          "uv_index_max": [
+            4.1,
+            3.9,
+            4.15
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T11:00",
+        "interval": 3600,
+        "european_aqi": 27,
+        "us_aqi": 50,
+        "pm2_5": 6.2,
+        "pm10": 15.9,
+        "ozone": 73.0,
+        "uv_index": 2.5
+      }
+    },
+    "sydney": {
+      "point": {
+        "id": "sydney",
+        "name_zh": "悉尼",
+        "name_en": "Sydney",
+        "region": "oceania",
+        "country_or_area": "澳大利亚",
+        "lat": -33.8688,
+        "lon": 151.2093,
+        "elevation_m": 58,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "湿润亚热带气候，澳大利亚东岸代表"
+      },
+      "forecast": {
+        "timezone": "Australia/Sydney",
+        "utc_offset_seconds": 39600,
+        "elevation": 58.0,
+        "current": {
+          "time": "2026-12-21T22:00",
+          "interval": 900,
+          "temperature_2m": 21.0,
+          "relative_humidity_2m": 82,
+          "apparent_temperature": 21.5,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 15.9,
+          "wind_direction_10m": 33,
+          "surface_pressure": 1011.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            25.1,
+            26.8,
+            31.7
+          ],
+          "temperature_2m_min": [
+            16.4,
+            17.7,
+            19.9
+          ],
+          "sunrise": [
+            "2026-12-21T05:40",
+            "2026-12-22T05:41",
+            "2026-12-23T05:41"
+          ],
+          "sunset": [
+            "2026-12-21T20:05",
+            "2026-12-22T20:05",
+            "2026-12-23T20:06"
+          ],
+          "uv_index_max": [
+            9.45,
+            9.5,
+            8.9
+          ],
+          "precipitation_probability_max": [
+            0,
+            0,
+            98
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T22:00",
+        "interval": 3600,
+        "european_aqi": 32,
+        "us_aqi": 57,
+        "pm2_5": 11.1,
+        "pm10": 17.0,
+        "ozone": 36.0,
+        "uv_index": 0.0
+      }
+    },
+    "kinshasa": {
+      "point": {
+        "id": "kinshasa",
+        "name_zh": "金沙萨",
+        "name_en": "Kinshasa",
+        "region": "africa",
+        "country_or_area": "刚果民主共和国",
+        "lat": -4.4419,
+        "lon": 15.2663,
+        "elevation_m": 240,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带雨林气候，刚果盆地代表"
+      },
+      "forecast": {
+        "timezone": "Africa/Kinshasa",
+        "utc_offset_seconds": 3600,
+        "elevation": 240.0,
+        "current": {
+          "time": "2026-12-21T12:00",
+          "interval": 900,
+          "temperature_2m": 26.8,
+          "relative_humidity_2m": 83,
+          "apparent_temperature": 32.0,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 5.1,
+          "wind_direction_10m": 243,
+          "surface_pressure": 986.9
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            29.7,
+            30.7,
+            31.9
+          ],
+          "temperature_2m_min": [
+            23.4,
+            23.9,
+            23.1
+          ],
+          "sunrise": [
+            "2026-12-21T05:45",
+            "2026-12-22T05:46",
+            "2026-12-23T05:46"
+          ],
+          "sunset": [
+            "2026-12-21T18:08",
+            "2026-12-22T18:09",
+            "2026-12-23T18:09"
+          ],
+          "uv_index_max": [
+            7.6,
+            7.75,
+            8.6
+          ],
+          "precipitation_probability_max": [
+            86,
+            37,
+            58
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T12:00",
+        "interval": 3600,
+        "european_aqi": 30,
+        "us_aqi": 56,
+        "pm2_5": 6.2,
+        "pm10": 6.5,
+        "ozone": 79.0,
+        "uv_index": 8.4
+      }
+    },
+    "cape_town": {
+      "point": {
+        "id": "cape_town",
+        "name_zh": "开普敦",
+        "name_en": "Cape Town",
+        "region": "africa",
+        "country_or_area": "南非",
+        "lat": -33.9249,
+        "lon": 18.4241,
+        "elevation_m": 15,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "地中海气候，非洲西南端代表"
+      },
+      "forecast": {
+        "timezone": "Africa/Johannesburg",
+        "utc_offset_seconds": 7200,
+        "elevation": 15.0,
+        "current": {
+          "time": "2026-12-21T13:00",
+          "interval": 900,
+          "temperature_2m": 23.6,
+          "relative_humidity_2m": 59,
+          "apparent_temperature": 25.8,
+          "precipitation": 0.0,
+          "weather_code": 1,
+          "wind_speed_10m": 13.3,
+          "wind_direction_10m": 272,
+          "surface_pressure": 1012.4
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            23.8,
+            22.4,
+            21.7
+          ],
+          "temperature_2m_min": [
+            17.7,
+            16.0,
+            15.8
+          ],
+          "sunrise": [
+            "2026-12-21T05:31",
+            "2026-12-22T05:32",
+            "2026-12-23T05:32"
+          ],
+          "sunset": [
+            "2026-12-21T19:57",
+            "2026-12-22T19:57",
+            "2026-12-23T19:58"
+          ],
+          "uv_index_max": [
+            9.6,
+            5.7,
+            9.4
+          ],
+          "precipitation_probability_max": [
+            45,
+            100,
+            2
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T13:00",
+        "interval": 3600,
+        "european_aqi": 77,
+        "us_aqi": 90,
+        "pm2_5": 41.9,
+        "pm10": 49.0,
+        "ozone": 153.0,
+        "uv_index": 11.1
+      }
+    },
+    "nairobi": {
+      "point": {
+        "id": "nairobi",
+        "name_zh": "内罗毕",
+        "name_en": "Nairobi",
+        "region": "africa",
+        "country_or_area": "肯尼亚",
+        "lat": -1.2921,
+        "lon": 36.8219,
+        "elevation_m": 1795,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带高原气候，东非高原代表"
+      },
+      "forecast": {
+        "timezone": "Africa/Nairobi",
+        "utc_offset_seconds": 10800,
+        "elevation": 1795.0,
+        "current": {
+          "time": "2026-12-21T14:00",
+          "interval": 900,
+          "temperature_2m": 25.0,
+          "relative_humidity_2m": 45,
+          "apparent_temperature": 24.5,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 17.5,
+          "wind_direction_10m": 50,
+          "surface_pressure": 827.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            25.0,
+            25.7,
+            25.9
+          ],
+          "temperature_2m_min": [
+            14.5,
+            14.9,
+            14.6
+          ],
+          "sunrise": [
+            "2026-12-21T06:24",
+            "2026-12-22T06:25",
+            "2026-12-23T06:25"
+          ],
+          "sunset": [
+            "2026-12-21T18:36",
+            "2026-12-22T18:37",
+            "2026-12-23T18:37"
+          ],
+          "uv_index_max": [
+            9.2,
+            9.1,
+            9.0
+          ],
+          "precipitation_probability_max": [
+            76,
+            49,
+            37
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T14:00",
+        "interval": 3600,
+        "european_aqi": 35,
+        "us_aqi": 49,
+        "pm2_5": 6.0,
+        "pm10": 7.0,
+        "ozone": 90.0,
+        "uv_index": 9.9
+      }
+    },
+    "perth": {
+      "point": {
+        "id": "perth",
+        "name_zh": "珀斯",
+        "name_en": "Perth",
+        "region": "oceania",
+        "country_or_area": "澳大利亚",
+        "lat": -31.9505,
+        "lon": 115.8605,
+        "elevation_m": 15,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "地中海气候，澳大利亚西岸代表"
+      },
+      "forecast": {
+        "timezone": "Australia/Perth",
+        "utc_offset_seconds": 28800,
+        "elevation": 15.0,
+        "current": {
+          "time": "2026-12-21T19:00",
+          "interval": 900,
+          "temperature_2m": 20.4,
+          "relative_humidity_2m": 58,
+          "apparent_temperature": 17.2,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 25.9,
+          "wind_direction_10m": 202,
+          "surface_pressure": 1013.3
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            23.6,
+            26.7,
+            32.2
+          ],
+          "temperature_2m_min": [
+            18.2,
+            15.1,
+            16.5
+          ],
+          "sunrise": [
+            "2026-12-21T05:07",
+            "2026-12-22T05:07",
+            "2026-12-23T05:08"
+          ],
+          "sunset": [
+            "2026-12-21T19:22",
+            "2026-12-22T19:22",
+            "2026-12-23T19:23"
+          ],
+          "uv_index_max": [
+            9.3,
+            9.55,
+            9.5
+          ],
+          "precipitation_probability_max": [
+            78,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T19:00",
+        "interval": 3600,
+        "european_aqi": 24,
+        "us_aqi": 29,
+        "pm2_5": 6.9,
+        "pm10": 10.9,
+        "ozone": 48.0,
+        "uv_index": 0.05
+      }
+    },
+    "melbourne": {
+      "point": {
+        "id": "melbourne",
+        "name_zh": "墨尔本",
+        "name_en": "Melbourne",
+        "region": "oceania",
+        "country_or_area": "澳大利亚",
+        "lat": -37.8136,
+        "lon": 144.9631,
+        "elevation_m": 31,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带海洋性气候，澳大利亚东南代表"
+      },
+      "forecast": {
+        "timezone": "Australia/Melbourne",
+        "utc_offset_seconds": 39600,
+        "elevation": 31.0,
+        "current": {
+          "time": "2026-12-21T22:00",
+          "interval": 900,
+          "temperature_2m": 32.6,
+          "relative_humidity_2m": 27,
+          "apparent_temperature": 31.7,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 9.4,
+          "wind_direction_10m": 20,
+          "surface_pressure": 1007.6
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            37.9,
+            38.7,
+            32.7
+          ],
+          "temperature_2m_min": [
+            15.6,
+            26.4,
+            12.8
+          ],
+          "sunrise": [
+            "2026-12-21T05:54",
+            "2026-12-22T05:55",
+            "2026-12-23T05:55"
+          ],
+          "sunset": [
+            "2026-12-21T20:41",
+            "2026-12-22T20:42",
+            "2026-12-23T20:42"
+          ],
+          "uv_index_max": [
+            9.35,
+            9.4,
+            1.9
+          ],
+          "precipitation_probability_max": [
+            12,
+            0,
+            100
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T22:00",
+        "interval": 3600,
+        "european_aqi": 30,
+        "us_aqi": 41,
+        "pm2_5": 9.9,
+        "pm10": 11.1,
+        "ozone": 48.0,
+        "uv_index": 0.0
+      }
+    },
+    "alice_springs": {
+      "point": {
+        "id": "alice_springs",
+        "name_zh": "爱丽斯泉",
+        "name_en": "Alice Springs",
+        "region": "oceania",
+        "country_or_area": "澳大利亚",
+        "lat": -23.698,
+        "lon": 133.8807,
+        "elevation_m": 545,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带沙漠气候，澳大利亚内陆代表"
+      },
+      "forecast": {
+        "timezone": "Australia/Darwin",
+        "utc_offset_seconds": 34200,
+        "elevation": 545.0,
+        "current": {
+          "time": "2026-12-21T20:30",
+          "interval": 900,
+          "temperature_2m": 32.9,
+          "relative_humidity_2m": 18,
+          "apparent_temperature": 30.3,
+          "precipitation": 0.0,
+          "weather_code": 0,
+          "wind_speed_10m": 10.2,
+          "wind_direction_10m": 51,
+          "surface_pressure": 947.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            38.2,
+            38.9,
+            31.2
+          ],
+          "temperature_2m_min": [
+            25.1,
+            27.2,
+            22.4
+          ],
+          "sunrise": [
+            "2026-12-21T05:44",
+            "2026-12-22T05:44",
+            "2026-12-23T05:45"
+          ],
+          "sunset": [
+            "2026-12-21T19:20",
+            "2026-12-22T19:20",
+            "2026-12-23T19:21"
+          ],
+          "uv_index_max": [
+            9.55,
+            9.25,
+            8.85
+          ],
+          "precipitation_probability_max": [
+            0,
+            2,
+            2
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T20:30",
+        "interval": 3600,
+        "european_aqi": 21,
+        "us_aqi": 37,
+        "pm2_5": 1.9,
+        "pm10": 4.6,
+        "ozone": 61.0,
+        "uv_index": 0.0
+      }
+    },
+    "darwin": {
+      "point": {
+        "id": "darwin",
+        "name_zh": "达尔文",
+        "name_en": "Darwin",
+        "region": "oceania",
+        "country_or_area": "澳大利亚",
+        "lat": -12.4634,
+        "lon": 130.8456,
+        "elevation_m": 30,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "热带草原气候，澳大利亚北部代表"
+      },
+      "forecast": {
+        "timezone": "Australia/Darwin",
+        "utc_offset_seconds": 34200,
+        "elevation": 30.0,
+        "current": {
+          "time": "2026-12-21T20:30",
+          "interval": 900,
+          "temperature_2m": 27.7,
+          "relative_humidity_2m": 85,
+          "apparent_temperature": 32.2,
+          "precipitation": 0.18,
+          "weather_code": 53,
+          "wind_speed_10m": 15.3,
+          "wind_direction_10m": 304,
+          "surface_pressure": 1003.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            31.9,
+            29.3,
+            27.9
+          ],
+          "temperature_2m_min": [
+            26.0,
+            25.3,
+            25.9
+          ],
+          "sunrise": [
+            "2026-12-21T06:18",
+            "2026-12-22T06:19",
+            "2026-12-23T06:19"
+          ],
+          "sunset": [
+            "2026-12-21T19:10",
+            "2026-12-22T19:10",
+            "2026-12-23T19:11"
+          ],
+          "uv_index_max": [
+            9.4,
+            9.25,
+            8.1
+          ],
+          "precipitation_probability_max": [
+            97,
+            100,
+            100
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T20:30",
+        "interval": 3600,
+        "european_aqi": 13,
+        "us_aqi": 26,
+        "pm2_5": 1.4,
+        "pm10": 1.6,
+        "ozone": 38.0,
+        "uv_index": 0.0
+      }
+    },
+    "auckland": {
+      "point": {
+        "id": "auckland",
+        "name_zh": "奥克兰",
+        "name_en": "Auckland",
+        "region": "oceania",
+        "country_or_area": "新西兰",
+        "lat": -36.8485,
+        "lon": 174.7633,
+        "elevation_m": 20,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带海洋性气候，新西兰代表"
+      },
+      "forecast": {
+        "timezone": "Pacific/Auckland",
+        "utc_offset_seconds": 46800,
+        "elevation": 20.0,
+        "current": {
+          "time": "2026-12-22T00:00",
+          "interval": 900,
+          "temperature_2m": 17.0,
+          "relative_humidity_2m": 81,
+          "apparent_temperature": 15.5,
+          "precipitation": 0.03,
+          "weather_code": 51,
+          "wind_speed_10m": 18.8,
+          "wind_direction_10m": 250,
+          "surface_pressure": 1007.2
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-22",
+            "2026-12-23",
+            "2026-12-24"
+          ],
+          "temperature_2m_max": [
+            21.3,
+            22.6,
+            20.9
+          ],
+          "temperature_2m_min": [
+            16.2,
+            14.5,
+            12.7
+          ],
+          "sunrise": [
+            "2026-12-22T05:58",
+            "2026-12-23T05:58",
+            "2026-12-24T05:59"
+          ],
+          "sunset": [
+            "2026-12-22T20:40",
+            "2026-12-23T20:40",
+            "2026-12-24T20:40"
+          ],
+          "uv_index_max": [
+            9.25,
+            9.3,
+            9.3
+          ],
+          "precipitation_probability_max": [
+            45,
+            0,
+            0
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-22T00:00",
+        "interval": 3600,
+        "european_aqi": 20,
+        "us_aqi": 55,
+        "pm2_5": 5.0,
+        "pm10": 8.0,
+        "ozone": 29.0,
+        "uv_index": 0.0
+      }
+    },
+    "vancouver": {
+      "point": {
+        "id": "vancouver",
+        "name_zh": "温哥华",
+        "name_en": "Vancouver",
+        "region": "north_america",
+        "country_or_area": "加拿大",
+        "lat": 49.2827,
+        "lon": -123.1207,
+        "elevation_m": 2,
+        "category": "city",
+        "surface_type": "land",
+        "climate_rationale": "温带海洋性，加拿大西岸代表"
+      },
+      "forecast": {
+        "timezone": "America/Vancouver",
+        "utc_offset_seconds": -25200,
+        "elevation": 2.0,
+        "current": {
+          "time": "2026-12-21T04:00",
+          "interval": 900,
+          "temperature_2m": 1.7,
+          "relative_humidity_2m": 76,
+          "apparent_temperature": -2.3,
+          "precipitation": 0.0,
+          "weather_code": 3,
+          "wind_speed_10m": 11.2,
+          "wind_direction_10m": 249,
+          "surface_pressure": 995.7
+        },
+        "current_units": {
+          "time": "iso8601",
+          "interval": "seconds",
+          "temperature_2m": "°C",
+          "relative_humidity_2m": "%",
+          "apparent_temperature": "°C",
+          "precipitation": "mm",
+          "weather_code": "wmo code",
+          "wind_speed_10m": "km/h",
+          "wind_direction_10m": "°",
+          "surface_pressure": "hPa"
+        },
+        "daily": {
+          "time": [
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "temperature_2m_max": [
+            5.1,
+            3.8,
+            5.4
+          ],
+          "temperature_2m_min": [
+            0.8,
+            -0.8,
+            1.3
+          ],
+          "sunrise": [
+            "2026-12-21T09:05",
+            "2026-12-22T09:05",
+            "2026-12-23T09:06"
+          ],
+          "sunset": [
+            "2026-12-21T17:16",
+            "2026-12-22T17:16",
+            "2026-12-23T17:17"
+          ],
+          "uv_index_max": [
+            1.05,
+            0.7,
+            0.5
+          ],
+          "precipitation_probability_max": [
+            11,
+            2,
+            95
+          ]
+        },
+        "daily_units": {
+          "time": "iso8601",
+          "temperature_2m_max": "°C",
+          "temperature_2m_min": "°C",
+          "sunrise": "iso8601",
+          "sunset": "iso8601",
+          "uv_index_max": "",
+          "precipitation_probability_max": "%"
+        }
+      },
+      "air_quality": {
+        "time": "2026-12-21T04:00",
+        "interval": 3600,
+        "european_aqi": 35,
+        "us_aqi": 29,
+        "pm2_5": 6.3,
+        "pm10": 7.0,
+        "ozone": 50.0,
+        "uv_index": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,504 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-21",
+  "cases": {
+    "mars": {
+      "status": "backtested",
+      "calibration": {
+        "n_sols": 16,
+        "mean_bias_k": -1.37,
+        "mean_mae_k": 2.9,
+        "mean_rmse_k": 4.94,
+        "max_mae_k": 4.14,
+        "max_rmse_k": 4.9,
+        "min_mae_k": 2.83,
+        "min_rmse_k": 4.01,
+        "range_mae_k": 4.61,
+        "curve_rmse_mean_k": 5.25,
+        "curve_rmse_worst_k": 7.12
+      },
+      "holdout_test_4_unseen_sols": {
+        "n_sols": 4,
+        "mean_bias_k": -2.74,
+        "mean_mae_k": 2.74,
+        "mean_rmse_k": 4.22,
+        "max_mae_k": 5.97,
+        "max_rmse_k": 6.15,
+        "min_mae_k": 1.68,
+        "min_rmse_k": 1.96,
+        "range_mae_k": 5.03,
+        "curve_rmse_mean_k": 5.77,
+        "curve_rmse_worst_k": 7.14
+      },
+      "params": {
+        "albedo": 0.455,
+        "k_soil": 0.0443,
+        "h_sens": 6.69,
+        "eps0": 0.51,
+        "eps_dust": 0.0876,
+        "tau_air_h": 0.538,
+        "tdeep0": 210.2,
+        "tdeep_slope": 0.0249,
+        "tau0": 0.42,
+        "tau_peak": 0.0
+      },
+      "thermal_inertia_si": 230.6,
+      "examples": {
+        "jezero_clear_tau0p3": {
+          "t_mean_k": 226.43,
+          "t_max_k": 264.22,
+          "t_min_k": 199.37,
+          "diurnal_range_k": 64.85,
+          "tau_used": 0.3
+        },
+        "jezero_nominal": {
+          "t_mean_k": 222.88,
+          "t_max_k": 258.49,
+          "t_min_k": 197.83,
+          "diurnal_range_k": 60.66,
+          "tau_used": 0.42
+        },
+        "dust_storm_scenario_ls250_tau2p8": {
+          "t_mean_k": 201.35,
+          "t_max_k": 213.28,
+          "t_min_k": 192.8,
+          "diurnal_range_k": 20.48,
+          "tau_used": 2.8
+        }
+      },
+      "conclusion": "16 个有效 MEDA 季节 sol：日均 MAE 2.9 K、最高 MAE 4.1 K、最低 MAE 2.8 K、24h 曲线 RMSE 5.25 K；4 个未见 sol 留出测试曲线 RMSE 5.77 K。"
+    },
+    "moon": {
+      "status": "backtested_against_published_benchmark",
+      "model_equator": {
+        "t_mean_k": 220.19,
+        "t_max_k": 385.27,
+        "t_min_k": 95.67,
+        "diurnal_range_k": 289.6
+      },
+      "reference": {
+        "t_max_k": 389.0,
+        "t_min_k": 93.0,
+        "t_mean_k": 213.0,
+        "basis": "Diviner / revised TWO equatorial benchmark (Tmax 387–397 K; Tmin 95 K; Tmean 213 K)"
+      },
+      "errors_k": {
+        "max": -3.73,
+        "min": 2.67,
+        "mean": 7.19
+      },
+      "params": {
+        "albedo": 0.12,
+        "inertia_si": 55.0,
+        "rho_c": 1100000.0,
+        "emissivity": 0.95,
+        "t_init": 210.0
+      },
+      "conclusion": "赤道模型 385.3 / 94.8 / 219.9 K 对 DIVINER 基准 389 / 93 / 213 K；极值误差约 2–4 K，日均偏高约 7 K（常热导率近似）。"
+    },
+    "mercury": {
+      "status": "backtested_against_published_benchmark",
+      "hot_pole_lon0": {
+        "t_mean_k": 338.91,
+        "t_max_k": 705.48,
+        "t_min_k": 92.32,
+        "diurnal_range_k": 613.16
+      },
+      "warm_region_lon90": {
+        "t_mean_k": 95.51,
+        "t_max_k": 216.08,
+        "t_min_k": 71.67,
+        "diurnal_range_k": 144.4
+      },
+      "reference": {
+        "day_max_k": 703.15,
+        "night_min_k": 93.15,
+        "basis": "NASA Science: day ~430°C (703 K), night ~-180°C (93 K)"
+      },
+      "errors_k": {
+        "hot_pole_max": 2.33,
+        "hot_pole_min": -0.83
+      },
+      "params": {
+        "albedo": 0.1,
+        "inertia_si": 45.0,
+        "rho_c": 1000000.0,
+        "emissivity": 0.95,
+        "t_init": 320.0
+      },
+      "conclusion": "3:2 自旋共振 + 偏心轨道使 0°/180° 成为热极（最高约 700 K），90°/270° 为相对冷经度；与 NASA 白昼 430°C/夜间 -180°C 量级吻合（峰值差约 3 K，夜间差约 10 K）。"
+    },
+    "venus": {
+      "status": "validated_table_model",
+      "points": [
+        {
+          "body": "venus",
+          "altitude_km": 0.0,
+          "layer": "地表/低层大气",
+          "temp_k": 737.0,
+          "temp_c": 463.85,
+          "pressure_bar": 92.1,
+          "pressure_atm_earth": 90.896,
+          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+        },
+        {
+          "body": "venus",
+          "altitude_km": 10.5,
+          "layer": "地表/低层大气",
+          "temp_k": 654.3,
+          "temp_c": 381.15,
+          "pressure_bar": 45.955,
+          "pressure_atm_earth": 45.354,
+          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+        },
+        {
+          "body": "venus",
+          "altitude_km": 50.0,
+          "layer": "硫酸云层（下层）",
+          "temp_k": 350.0,
+          "temp_c": 76.85,
+          "pressure_bar": 1.066,
+          "pressure_atm_earth": 1.052,
+          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+        },
+        {
+          "body": "venus",
+          "altitude_km": 60.0,
+          "layer": "云顶/上层霾",
+          "temp_k": 263.0,
+          "temp_c": -10.15,
+          "pressure_bar": 0.2357,
+          "pressure_atm_earth": 0.233,
+          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+        },
+        {
+          "body": "venus",
+          "altitude_km": 70.0,
+          "layer": "云顶/上层霾",
+          "temp_k": 230.0,
+          "temp_c": -43.15,
+          "pressure_bar": 0.0369,
+          "pressure_atm_earth": 0.036,
+          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+        }
+      ],
+      "reference_anchors": [
+        {
+          "altitude_km": 0,
+          "temp_k": 737,
+          "pressure_bar": 92.1
+        },
+        {
+          "altitude_km": 50,
+          "temp_k": 350,
+          "pressure_bar": 1.066
+        },
+        {
+          "altitude_km": 60,
+          "temp_k": 263,
+          "pressure_bar": 0.2357
+        },
+        {
+          "altitude_km": 70,
+          "temp_k": 230,
+          "pressure_bar": 0.0369
+        }
+      ],
+      "conclusion": "模型为 0–70 km、5 km 节点的参考大气插值表；相对表节点误差 0；与 NASA/VIRA 独立锚点（737 K, 92 bar；50 km 350 K/1.066 bar；云顶 230 K）偏差 <=2 K、<=0.1 bar。最大不确定性是绝对定标约 10 K 与地形/纬向变化。"
+    },
+    "giant_planets": {
+      "status": "validated_against_nasa_1bar_means",
+      "planets": {
+        "jupiter": {
+          "model_1bar_equator": {
+            "body": "jupiter",
+            "lat_deg": 0.0,
+            "pressure_bar": 1.0,
+            "temp_k": 166.0,
+            "temp_c": -107.15,
+            "reference_layer": "1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "model_0p1bar_equator": {
+            "body": "jupiter",
+            "lat_deg": 0.0,
+            "pressure_bar": 0.1,
+            "temp_k": 113.0,
+            "temp_c": -160.15,
+            "reference_layer": "0.1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "nasa_1bar_mean_k": 163.15,
+          "error_1bar_vs_nasa_k": 1.85,
+          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+        },
+        "saturn": {
+          "model_1bar_equator": {
+            "body": "saturn",
+            "lat_deg": 0.0,
+            "pressure_bar": 1.0,
+            "temp_k": 134.67,
+            "temp_c": -138.48,
+            "reference_layer": "1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "model_0p1bar_equator": {
+            "body": "saturn",
+            "lat_deg": 0.0,
+            "pressure_bar": 0.1,
+            "temp_k": 84.67,
+            "temp_c": -188.48,
+            "reference_layer": "0.1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "nasa_1bar_mean_k": 133.15,
+          "error_1bar_vs_nasa_k": 0.85,
+          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+        },
+        "uranus": {
+          "model_1bar_equator": {
+            "body": "uranus",
+            "lat_deg": 0.0,
+            "pressure_bar": 1.0,
+            "temp_k": 76.5,
+            "temp_c": -196.65,
+            "reference_layer": "1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "model_0p1bar_equator": {
+            "body": "uranus",
+            "lat_deg": 0.0,
+            "pressure_bar": 0.1,
+            "temp_k": 53.5,
+            "temp_c": -219.65,
+            "reference_layer": "0.1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "nasa_1bar_mean_k": 78.15,
+          "error_1bar_vs_nasa_k": -2.15,
+          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+        },
+        "neptune": {
+          "model_1bar_equator": {
+            "body": "neptune",
+            "lat_deg": 0.0,
+            "pressure_bar": 1.0,
+            "temp_k": 72.5,
+            "temp_c": -200.65,
+            "reference_layer": "1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "model_0p1bar_equator": {
+            "body": "neptune",
+            "lat_deg": 0.0,
+            "pressure_bar": 0.1,
+            "temp_k": 55.5,
+            "temp_c": -217.65,
+            "reference_layer": "0.1 bar",
+            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+          },
+          "nasa_1bar_mean_k": 73.15,
+          "error_1bar_vs_nasa_k": -1.15,
+          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+        }
+      },
+      "conclusion": "1 bar 参考层全球平均与 NASA Fact Sheet 的偏差：木星约 2 K、土星约 1 K、天王星约 2 K、海王星约 1 K；0.1 bar 锚点来自 NSSDC/文献表。"
+    },
+    "sun": {
+      "status": "reference_layer_table",
+      "nominal_teff_k": 5772.003,
+      "iau_nominal_teff_k": 5772.0,
+      "error_k": 0.0034,
+      "layers": [
+        {
+          "layer": "photosphere_quiet",
+          "name_zh": "光球 宁静区参考面",
+          "altitude_km": 0,
+          "temp_k": 5772,
+          "temp_c": 5499,
+          "range_k": [
+            5500,
+            6050
+          ],
+          "basis": "IAU 2015 标称有效温度 5772 K；NASA 光球约 5,500°C；光球底到顶约 6500→4100 K 的模型剖面为参考",
+          "ui_label": "光球参考 5772 K"
+        },
+        {
+          "layer": "photosphere_sunspot_umbra",
+          "name_zh": "太阳黑子本影",
+          "altitude_km": 0,
+          "temp_k": 4240,
+          "temp_c": 3967,
+          "range_k": [
+            3800,
+            4500
+          ],
+          "basis": "典型黑子本影约 4240 K",
+          "ui_label": "黑子本影 约 4240 K"
+        },
+        {
+          "layer": "photosphere_sunspot_penumbra",
+          "name_zh": "太阳黑子半影",
+          "altitude_km": 0,
+          "temp_k": 5680,
+          "temp_c": 5407,
+          "range_k": [
+            5400,
+            5800
+          ],
+          "basis": "典型黑子半影约 5680 K",
+          "ui_label": "黑子半影 约 5680 K"
+        },
+        {
+          "layer": "chromosphere_plage",
+          "name_zh": "色球 谱斑/活动区",
+          "altitude_km": 1500,
+          "temp_k": null,
+          "range_k": [
+            8000,
+            20000
+          ],
+          "basis": "色球约 8000–20000 K（非热平衡，温度表示粒子平均动能）",
+          "ui_label": "色球 8000–20000 K"
+        },
+        {
+          "layer": "corona_quiet",
+          "name_zh": "日冕 宁静区",
+          "altitude_km": 100000,
+          "temp_k": 1500000,
+          "temp_c": 1499727,
+          "range_k": [
+            1000000,
+            2000000
+          ],
+          "basis": "日冕平均约 1–2 MK；NASA 日冕可达约 2,000,000°C",
+          "ui_label": "日冕 约 1–2 MK"
+        },
+        {
+          "layer": "corona_active_region",
+          "name_zh": "日冕 活动区",
+          "altitude_km": 100000,
+          "temp_k": 4000000,
+          "temp_c": 3999727,
+          "range_k": [
+            3000000,
+            5000000
+          ],
+          "basis": "活动区日冕通常 3–5 MK（模型/观测范围）",
+          "ui_label": "活动区日冕 约 3–5 MK"
+        },
+        {
+          "layer": "flare_transient",
+          "name_zh": "耀斑/瞬变高温区",
+          "altitude_km": 100000,
+          "temp_k": 20000000,
+          "temp_c": 19999727,
+          "range_k": [
+            10000000,
+            20000000
+          ],
+          "basis": "瞬变可升至约 2×10^7 K",
+          "ui_label": "耀斑瞬变 最高约 20 MK"
+        },
+        {
+          "layer": "core",
+          "name_zh": "太阳核心（内部参考点）",
+          "altitude_km": -695700,
+          "temp_k": 15000000,
+          "temp_c": 14999727,
+          "basis": "NASA：核心约 15,000,000°C；不属于大气层点位，仅作科普层级",
+          "ui_label": "核心 约 15 MK"
+        }
+      ],
+      "conclusion": "光球有效温度由 IAU 标称 L/R 反算 5772 K；点位温度由参考层与磁活动特征表决定（光球 5772 K、本影约 4240 K、色球 8000–20000 K、日冕 1–2 MK、耀斑最高约 20 MK），不存在单一表面温度。"
+    },
+    "exoplanets": {
+      "status": "teq_cross_check_only_no_weather_backtest",
+      "items": [
+        {
+          "id": "kepler_22b",
+          "name_zh": "开普勒-22b",
+          "teq_model_k": 261.0,
+          "teq_literature_k": 262.0,
+          "error_k": -0.95,
+          "status": "scenario_only"
+        },
+        {
+          "id": "trappist_1e",
+          "name_zh": "TRAPPIST-1e",
+          "teq_model_k": 249.9,
+          "teq_literature_k": 246.1,
+          "error_k": 3.85,
+          "status": "scenario_only"
+        },
+        {
+          "id": "proxima_b",
+          "name_zh": "比邻星 b",
+          "teq_model_k": 229.4,
+          "teq_literature_k": 234.0,
+          "error_k": -4.62,
+          "status": "scenario_only"
+        },
+        {
+          "id": "hd_189733b",
+          "name_zh": "HD 189733b",
+          "teq_model_k": 1208.1,
+          "teq_literature_k": 1200.0,
+          "error_k": 8.13,
+          "status": "scenario_only"
+        }
+      ],
+      "conclusion": "仅能校对平衡温度；没有原位气象数据，反照率/温室/大气成分未知会让表面温度相差数十 K 以上，因此只做情景卡，不做每日预报。"
+    }
+  },
+  "error_reduction_actions": [
+    {
+      "target": "Mars",
+      "action": "用 MCD v6.2 的 Ls×纬度×高程气候态 LUT 替换部分全局有效参数（尤其深地温度与反照率）",
+      "expected_gain": "日均误差 2–3 K -> 1–2 K；消除季节性系统偏差",
+      "cost": "离线打包 LUT 约 50–200 KB/点"
+    },
+    {
+      "target": "Mars",
+      "action": "接入 MOLA MEGDR 低分辨率 DEM（高程/坡度）+ 反照率/热惯量图，修正 Jezero 之外点位",
+      "expected_gain": "高海拔/陡坡点降 3–8 K；极区与火山口更明显",
+      "cost": "20–100 MB 纹理或 2–5 MB 压缩高度图"
+    },
+    {
+      "target": "Mars",
+      "action": "把尘埃 τ 做成显式情景（晴 0.3 / 名义 0.6 / 尘暴 2.5–3.5）并记录情景标签",
+      "expected_gain": "避免把 MY36 低尘校准误用到全球尘暴日；极端日误差可从 >15 K 降至约 5 K",
+      "cost": "零额外数据，只需 UI 控件"
+    },
+    {
+      "target": "Moon",
+      "action": "使用 Hayne et al. (2017) 的温度依赖热导率/密度剖面（I=55±2 SI @273 K, k=7.4e-4→3.4e-3, ρ=1100→1800）与入射角反照率",
+      "expected_gain": "日均 7 K 偏高可压到约 2–3 K；峰值更接近 387–397 K",
+      "cost": "参数表 10 行"
+    },
+    {
+      "target": "Moon/Mercury",
+      "action": "用 LOLA/MESSENGER DEM 做坡度/阴影与局部热惯量；岩石异常区标注 >50 K 暖夜",
+      "expected_gain": "撞击坑/极区 PSR 点位误差从 >10 K 降至 3–5 K",
+      "cost": "低分辨率 DEM + 5–10 条规则"
+    },
+    {
+      "target": "Venus",
+      "action": "采用完整 VIRA 2.0/Akatsuki 剖面与地形高度，不把云顶当单一层",
+      "expected_gain": "保留 ±10 K 绝对定标不确定度；地形温度误差 <2 K",
+      "cost": "表格 100 行"
+    },
+    {
+      "target": "Sun",
+      "action": "接入 NOAA SWPC 活动区/GOES X 射线通量，动态标记黑子与耀斑，不计算假“地表温度”",
+      "expected_gain": "活动区位置与空间天气提示可用；避免伪精确",
+      "cost": "1 个公开 JSON 接口"
+    },
+    {
+      "target": "Exoplanets",
+      "action": "只显示 Teq 与“无大气/薄大气/浓 CO2”情景带，不纳入每日预报",
+      "expected_gain": "避免把未知大气当成事实；用户可理解不确定性",
+      "cost": "每个情景 4–6 个参数"
+    }
+  ]
+}

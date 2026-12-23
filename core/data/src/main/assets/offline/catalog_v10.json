@@ -1,0 +1,1168 @@
+{
+  "schemaVersion": "1.0",
+  "catalogId": "xinghou_demo_catalog_v10",
+  "defaultBodyId": "mars",
+  "bodies": [
+    {
+      "bodyId": "earth",
+      "nameZh": "地球",
+      "nameEn": "Earth",
+      "bodyType": "PLANET",
+      "landable": true,
+      "primaryMetricLabel": "地表温度",
+      "temperatureKind": "SURFACE",
+      "locationName": "深圳 宝安",
+      "condition": "多云",
+      "temperatureC": 26,
+      "highC": 29,
+      "lowC": 22,
+      "environmentPill": {
+        "text": "空气优 42",
+        "kind": "AIR_QUALITY"
+      },
+      "scene": {
+        "kind": "EARTH_NIGHT_CLOUD",
+        "topColor": "#1A1F39",
+        "midColor": "#263B63",
+        "bottomColor": "#18223F",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "今天",
+          "condition": "多云",
+          "glyph": "CLOUD_SUN",
+          "lowC": 22,
+          "highC": 29
+        },
+        {
+          "label": "明天",
+          "condition": "小雨",
+          "glyph": "RAIN",
+          "lowC": 23,
+          "highC": 27
+        },
+        {
+          "label": "后天",
+          "condition": "多云",
+          "glyph": "CLOUD_SUN",
+          "lowC": 22,
+          "highC": 28
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": 26,
+          "glyph": "CLOUD_SUN"
+        },
+        {
+          "timeLabel": "15:00",
+          "temperatureC": 27,
+          "glyph": "CLOUD_SUN"
+        },
+        {
+          "timeLabel": "16:00",
+          "temperatureC": 27,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "17:00",
+          "temperatureC": 26,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "18:00",
+          "temperatureC": 25,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "19:00",
+          "temperatureC": 24,
+          "glyph": "MOON"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "日落 17:44",
+          "caption": "约 4 小时后",
+          "meterFraction": 0.7
+        },
+        {
+          "title": "大气与气压",
+          "value": "1012 hPa",
+          "caption": "湿度 67% 东南风 3.2 m/s",
+          "meterFraction": 0.52
+        },
+        {
+          "title": "天气现象",
+          "value": "多云",
+          "caption": "未来 24 小时无明显降水",
+          "meterFraction": 0.45
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "UV 5",
+          "caption": "中等 空气优 42",
+          "meterFraction": 0.5
+        }
+      ],
+      "advice": [
+        {
+          "label": "适宜短袖",
+          "glyphKey": "shirt"
+        },
+        {
+          "label": "注意防晒",
+          "glyphKey": "sun"
+        },
+        {
+          "label": "宜户外运动",
+          "glyphKey": "run"
+        },
+        {
+          "label": "适宜洗车",
+          "glyphKey": "car"
+        },
+        {
+          "label": "不用带伞",
+          "glyphKey": "umbrella"
+        },
+        {
+          "label": "注意补水",
+          "glyphKey": "drop"
+        }
+      ],
+      "knowledgeIds": [
+        "earth_night_clouds"
+      ]
+    },
+    {
+      "bodyId": "mars",
+      "nameZh": "火星",
+      "nameEn": "Mars",
+      "bodyType": "PLANET",
+      "landable": true,
+      "primaryMetricLabel": "地表温度",
+      "temperatureKind": "SURFACE",
+      "locationName": "耶泽罗撞击坑",
+      "condition": "晴 扬尘",
+      "temperatureC": -63,
+      "highC": -58,
+      "lowC": -78,
+      "environmentPill": {
+        "text": "扬尘 2 级",
+        "kind": "DUST"
+      },
+      "scene": {
+        "kind": "MARS_TWILIGHT",
+        "topColor": "#2A1B1E",
+        "midColor": "#4A2420",
+        "bottomColor": "#1B1115",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "今天",
+          "condition": "扬尘",
+          "glyph": "DUST",
+          "lowC": -78,
+          "highC": -58
+        },
+        {
+          "label": "明天",
+          "condition": "晴",
+          "glyph": "SUN",
+          "lowC": -72,
+          "highC": -54
+        },
+        {
+          "label": "后天",
+          "condition": "晴",
+          "glyph": "SUN",
+          "lowC": -74,
+          "highC": -56
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": -63,
+          "glyph": "DUST"
+        },
+        {
+          "timeLabel": "15:00",
+          "temperatureC": -61,
+          "glyph": "DUST"
+        },
+        {
+          "timeLabel": "16:00",
+          "temperatureC": -60,
+          "glyph": "DUST"
+        },
+        {
+          "timeLabel": "17:00",
+          "temperatureC": -63,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "18:00",
+          "temperatureC": -67,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "19:00",
+          "temperatureC": -70,
+          "glyph": "SUN"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "日落 18:51",
+          "caption": "约 3 小时后",
+          "meterFraction": 0.65
+        },
+        {
+          "title": "大气与气压",
+          "value": "6.1 mbar",
+          "caption": "水汽 8% 东北风 3.6 m/s",
+          "meterFraction": 0.06
+        },
+        {
+          "title": "天气现象",
+          "value": "扬尘",
+          "caption": "能见度尚可 尘暴风险低",
+          "meterFraction": 0.35
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "UV 3",
+          "caption": "中等 扬尘 2 级",
+          "meterFraction": 0.3
+        }
+      ],
+      "advice": [
+        {
+          "label": "注意保暖",
+          "glyphKey": "coat"
+        },
+        {
+          "label": "注意防尘",
+          "glyphKey": "mask"
+        },
+        {
+          "label": "昼夜温差",
+          "glyphKey": "thermo"
+        },
+        {
+          "label": "减少外出",
+          "glyphKey": "home"
+        },
+        {
+          "label": "加压环境",
+          "glyphKey": "gauge"
+        },
+        {
+          "label": "关注沙尘",
+          "glyphKey": "wind"
+        }
+      ],
+      "knowledgeIds": [
+        "mars_rust_sky"
+      ]
+    },
+    {
+      "bodyId": "moon",
+      "nameZh": "月球",
+      "nameEn": "Moon",
+      "bodyType": "MOON",
+      "landable": true,
+      "primaryMetricLabel": "月面地表温度",
+      "temperatureKind": "SURFACE",
+      "locationName": "静海",
+      "condition": "月夜 无大气",
+      "temperatureC": -23,
+      "highC": -18,
+      "lowC": -28,
+      "environmentPill": {
+        "text": "辐射 中等",
+        "kind": "RADIATION"
+      },
+      "scene": {
+        "kind": "MOON_NIGHT",
+        "topColor": "#0D1730",
+        "midColor": "#1A2846",
+        "bottomColor": "#0B1020",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "月夜",
+          "condition": "无大气",
+          "glyph": "MOON",
+          "lowC": -28,
+          "highC": -18
+        },
+        {
+          "label": "后夜",
+          "condition": "无大气",
+          "glyph": "MOON",
+          "lowC": -29,
+          "highC": -23
+        },
+        {
+          "label": "月昼",
+          "condition": "无大气",
+          "glyph": "SUN",
+          "lowC": -25,
+          "highC": -15
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": -23,
+          "glyph": "MOON"
+        },
+        {
+          "timeLabel": "21:00",
+          "temperatureC": -25,
+          "glyph": "MOON"
+        },
+        {
+          "timeLabel": "22:00",
+          "temperatureC": -26,
+          "glyph": "MOON"
+        },
+        {
+          "timeLabel": "23:00",
+          "temperatureC": -27,
+          "glyph": "MOON"
+        },
+        {
+          "timeLabel": "00:00",
+          "temperatureC": -28,
+          "glyph": "MOON"
+        },
+        {
+          "timeLabel": "01:00",
+          "temperatureC": -28,
+          "glyph": "MOON"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "月夜",
+          "caption": "约 7 天后日出",
+          "meterFraction": 0.25
+        },
+        {
+          "title": "大气与气压",
+          "value": "0 Pa",
+          "caption": "真空 无大气",
+          "meterFraction": 0.0
+        },
+        {
+          "title": "天气现象",
+          "value": "无大气",
+          "caption": "无云无降水",
+          "meterFraction": 0.0
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "辐射 中等",
+          "caption": "注意屏蔽",
+          "meterFraction": 0.45
+        }
+      ],
+      "advice": [
+        {
+          "label": "注意保暖",
+          "glyphKey": "coat"
+        },
+        {
+          "label": "防辐射",
+          "glyphKey": "shield"
+        },
+        {
+          "label": "昼夜温差",
+          "glyphKey": "thermo"
+        },
+        {
+          "label": "减少外出",
+          "glyphKey": "home"
+        },
+        {
+          "label": "注意防尘",
+          "glyphKey": "mask"
+        },
+        {
+          "label": "留意月夜",
+          "glyphKey": "moon"
+        }
+      ],
+      "knowledgeIds": [
+        "moon_long_day"
+      ]
+    },
+    {
+      "bodyId": "mercury",
+      "nameZh": "水星",
+      "nameEn": "Mercury",
+      "bodyType": "PLANET",
+      "landable": true,
+      "primaryMetricLabel": "地表温度",
+      "temperatureKind": "SURFACE",
+      "locationName": "卡洛里盆地",
+      "condition": "酷热 无大气",
+      "temperatureC": 167,
+      "highC": 172,
+      "lowC": 158,
+      "environmentPill": {
+        "text": "辐射 极强",
+        "kind": "RADIATION"
+      },
+      "scene": {
+        "kind": "MERCURY_SOLAR",
+        "topColor": "#0C0B0B",
+        "midColor": "#27221D",
+        "bottomColor": "#0D0C0A",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "当前",
+          "condition": "无大气",
+          "glyph": "SUN",
+          "lowC": 158,
+          "highC": 172
+        },
+        {
+          "label": "日照",
+          "condition": "无大气",
+          "glyph": "SUN",
+          "lowC": 160,
+          "highC": 170
+        },
+        {
+          "label": "阴影",
+          "condition": "无大气",
+          "glyph": "SUN",
+          "lowC": 157,
+          "highC": 173
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": 167,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "15:00",
+          "temperatureC": 170,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "16:00",
+          "temperatureC": 172,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "17:00",
+          "temperatureC": 168,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "18:00",
+          "temperatureC": 160,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "19:00",
+          "temperatureC": 152,
+          "glyph": "SUN"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "日落 16:40",
+          "caption": "即将日落",
+          "meterFraction": 0.7
+        },
+        {
+          "title": "大气与气压",
+          "value": "0 Pa",
+          "caption": "真空 风速 0 m/s",
+          "meterFraction": 0.0
+        },
+        {
+          "title": "天气现象",
+          "value": "晴",
+          "caption": "无云无降水",
+          "meterFraction": 0.1
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "辐射 极强",
+          "caption": "注意遮蔽",
+          "meterFraction": 0.95
+        }
+      ],
+      "advice": [
+        {
+          "label": "避免外出",
+          "glyphKey": "home"
+        },
+        {
+          "label": "强辐射",
+          "glyphKey": "shield"
+        },
+        {
+          "label": "防热冲击",
+          "glyphKey": "sun"
+        },
+        {
+          "label": "昼夜温差",
+          "glyphKey": "thermo"
+        },
+        {
+          "label": "无大气",
+          "glyphKey": "wind"
+        },
+        {
+          "label": "仅参考",
+          "glyphKey": "book"
+        }
+      ],
+      "knowledgeIds": [
+        "mercury_extreme_swing"
+      ]
+    },
+    {
+      "bodyId": "venus",
+      "nameZh": "金星",
+      "nameEn": "Venus",
+      "bodyType": "PLANET",
+      "landable": true,
+      "primaryMetricLabel": "地表温度",
+      "temperatureKind": "SURFACE",
+      "locationName": "阿佛洛狄忒高地",
+      "condition": "硫酸云",
+      "temperatureC": 464,
+      "highC": 465,
+      "lowC": 462,
+      "environmentPill": {
+        "text": "能见度 2 km",
+        "kind": "VISIBILITY"
+      },
+      "scene": {
+        "kind": "VENUS_CLOUD",
+        "topColor": "#2A1C0E",
+        "midColor": "#4A3216",
+        "bottomColor": "#1A1108",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "今天",
+          "condition": "硫酸云",
+          "glyph": "CLOUD",
+          "lowC": 462,
+          "highC": 465
+        },
+        {
+          "label": "明天",
+          "condition": "硫酸云",
+          "glyph": "CLOUD",
+          "lowC": 463,
+          "highC": 466
+        },
+        {
+          "label": "后天",
+          "condition": "硫酸云",
+          "glyph": "CLOUD",
+          "lowC": 461,
+          "highC": 465
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": 464,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "15:00",
+          "temperatureC": 464,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "16:00",
+          "temperatureC": 463,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "17:00",
+          "temperatureC": 464,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "18:00",
+          "temperatureC": 463,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "19:00",
+          "temperatureC": 462,
+          "glyph": "CLOUD"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "日落 18:20",
+          "caption": "约 2 小时后",
+          "meterFraction": 0.6
+        },
+        {
+          "title": "大气与气压",
+          "value": "92 bar",
+          "caption": "硫酸云 风速 0.4 m/s",
+          "meterFraction": 0.98
+        },
+        {
+          "title": "天气现象",
+          "value": "硫酸云",
+          "caption": "能见度 2 km",
+          "meterFraction": 0.35
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "辐射 弱",
+          "caption": "云层遮蔽",
+          "meterFraction": 0.2
+        }
+      ],
+      "advice": [
+        {
+          "label": "避免外出",
+          "glyphKey": "home"
+        },
+        {
+          "label": "极端高温",
+          "glyphKey": "sun"
+        },
+        {
+          "label": "高压环境",
+          "glyphKey": "gauge"
+        },
+        {
+          "label": "硫酸云",
+          "glyphKey": "cloud"
+        },
+        {
+          "label": "仅探测器",
+          "glyphKey": "probe"
+        },
+        {
+          "label": "注意防护",
+          "glyphKey": "shield"
+        }
+      ],
+      "knowledgeIds": [
+        "venus_runaway_greenhouse"
+      ]
+    },
+    {
+      "bodyId": "jupiter",
+      "nameZh": "木星",
+      "nameEn": "Jupiter",
+      "bodyType": "PLANET",
+      "landable": false,
+      "primaryMetricLabel": "1 bar 参考层",
+      "temperatureKind": "REFERENCE_1BAR",
+      "locationName": "大红斑",
+      "condition": "氨云",
+      "temperatureC": -108,
+      "highC": -104,
+      "lowC": -112,
+      "environmentPill": {
+        "text": "风速 120 m/s",
+        "kind": "WIND"
+      },
+      "scene": {
+        "kind": "JUPITER_BANDS",
+        "topColor": "#221C2C",
+        "midColor": "#3A2A36",
+        "bottomColor": "#171320",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "今天",
+          "condition": "氨云",
+          "glyph": "CLOUD",
+          "lowC": -112,
+          "highC": -104
+        },
+        {
+          "label": "明天",
+          "condition": "氨云",
+          "glyph": "CLOUD",
+          "lowC": -110,
+          "highC": -103
+        },
+        {
+          "label": "后天",
+          "condition": "氨云",
+          "glyph": "CLOUD",
+          "lowC": -113,
+          "highC": -105
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": -108,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "15:00",
+          "temperatureC": -107,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "16:00",
+          "temperatureC": -106,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "17:00",
+          "temperatureC": -107,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "18:00",
+          "temperatureC": -108,
+          "glyph": "CLOUD"
+        },
+        {
+          "timeLabel": "19:00",
+          "temperatureC": -108,
+          "glyph": "CLOUD"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "自转 9.9 小时",
+          "caption": "1 bar 参考层",
+          "meterFraction": 0.5
+        },
+        {
+          "title": "大气与气压",
+          "value": "1 bar",
+          "caption": "氢氦大气 纬向风 120 m/s",
+          "meterFraction": 0.5
+        },
+        {
+          "title": "天气现象",
+          "value": "氨云",
+          "caption": "大红斑涡流活跃",
+          "meterFraction": 0.75
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "辐射 强",
+          "caption": "注意屏蔽",
+          "meterFraction": 0.7
+        }
+      ],
+      "advice": [
+        {
+          "label": "无地表",
+          "glyphKey": "probe"
+        },
+        {
+          "label": "风暴活跃",
+          "glyphKey": "wind"
+        },
+        {
+          "label": "强辐射",
+          "glyphKey": "shield"
+        },
+        {
+          "label": "参考层",
+          "glyphKey": "book"
+        },
+        {
+          "label": "不可前往",
+          "glyphKey": "home"
+        },
+        {
+          "label": "仅参考",
+          "glyphKey": "gauge"
+        }
+      ],
+      "knowledgeIds": [
+        "jupiter_no_surface"
+      ]
+    },
+    {
+      "bodyId": "saturn",
+      "nameZh": "土星",
+      "nameEn": "Saturn",
+      "bodyType": "PLANET",
+      "landable": false,
+      "primaryMetricLabel": "1 bar 参考层",
+      "temperatureKind": "REFERENCE_1BAR",
+      "locationName": "北极六边形",
+      "condition": "晴",
+      "temperatureC": -185,
+      "highC": -181,
+      "lowC": -189,
+      "environmentPill": {
+        "text": "风速 160 m/s",
+        "kind": "WIND"
+      },
+      "scene": {
+        "kind": "SATURN_RINGS",
+        "topColor": "#171D2B",
+        "midColor": "#2C3448",
+        "bottomColor": "#121724",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "今天",
+          "condition": "晴",
+          "glyph": "SUN",
+          "lowC": -189,
+          "highC": -181
+        },
+        {
+          "label": "明天",
+          "condition": "晴",
+          "glyph": "SUN",
+          "lowC": -187,
+          "highC": -180
+        },
+        {
+          "label": "后天",
+          "condition": "晴",
+          "glyph": "SUN",
+          "lowC": -190,
+          "highC": -182
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": -185,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "15:00",
+          "temperatureC": -184,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "16:00",
+          "temperatureC": -183,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "17:00",
+          "temperatureC": -184,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "18:00",
+          "temperatureC": -186,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "19:00",
+          "temperatureC": -187,
+          "glyph": "SUN"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "自转 10.7 小时",
+          "caption": "1 bar 参考层",
+          "meterFraction": 0.5
+        },
+        {
+          "title": "大气与气压",
+          "value": "1 bar",
+          "caption": "氢氦大气 极区风 160 m/s",
+          "meterFraction": 0.5
+        },
+        {
+          "title": "天气现象",
+          "value": "六边形急流",
+          "caption": "极区长期稳定结构",
+          "meterFraction": 0.8
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "辐射 中等",
+          "caption": "注意屏蔽",
+          "meterFraction": 0.45
+        }
+      ],
+      "advice": [
+        {
+          "label": "无地表",
+          "glyphKey": "probe"
+        },
+        {
+          "label": "极寒",
+          "glyphKey": "thermo"
+        },
+        {
+          "label": "强风",
+          "glyphKey": "wind"
+        },
+        {
+          "label": "辐射防护",
+          "glyphKey": "shield"
+        },
+        {
+          "label": "参考层",
+          "glyphKey": "book"
+        },
+        {
+          "label": "不可前往",
+          "glyphKey": "home"
+        }
+      ],
+      "knowledgeIds": [
+        "saturn_hexagon"
+      ]
+    },
+    {
+      "bodyId": "pluto",
+      "nameZh": "冥王星",
+      "nameEn": "Pluto",
+      "bodyType": "DWARF_PLANET",
+      "landable": true,
+      "primaryMetricLabel": "地表温度",
+      "temperatureKind": "SURFACE",
+      "locationName": "汤博区",
+      "condition": "极寒 稀薄大气",
+      "temperatureC": -229,
+      "highC": -227,
+      "lowC": -233,
+      "environmentPill": {
+        "text": "日照 极弱",
+        "kind": "SUNLIGHT"
+      },
+      "scene": {
+        "kind": "PLUTO_ICE",
+        "topColor": "#0B111F",
+        "midColor": "#1A2538",
+        "bottomColor": "#0A0D17",
+        "contentTopColor": "#1A213C",
+        "contentBottomColor": "#0D1226",
+        "accentStartColor": "#BFE3A8",
+        "accentMidColor": "#F3D97A",
+        "accentEndColor": "#F0B16E"
+      },
+      "forecast": [
+        {
+          "label": "当前",
+          "condition": "极寒",
+          "glyph": "SUN",
+          "lowC": -233,
+          "highC": -227
+        },
+        {
+          "label": "周期 2",
+          "condition": "极寒",
+          "glyph": "SUN",
+          "lowC": -232,
+          "highC": -226
+        },
+        {
+          "label": "周期 3",
+          "condition": "极寒",
+          "glyph": "SUN",
+          "lowC": -235,
+          "highC": -229
+        }
+      ],
+      "hourly": [
+        {
+          "timeLabel": "现在",
+          "temperatureC": -229,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "15:00",
+          "temperatureC": -228,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "16:00",
+          "temperatureC": -228,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "17:00",
+          "temperatureC": -230,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "18:00",
+          "temperatureC": -232,
+          "glyph": "SUN"
+        },
+        {
+          "timeLabel": "19:00",
+          "temperatureC": -233,
+          "glyph": "SUN"
+        }
+      ],
+      "details": [
+        {
+          "title": "日照与周期",
+          "value": "光照 暮光",
+          "caption": "氮冰地表",
+          "meterFraction": 0.2
+        },
+        {
+          "title": "大气与气压",
+          "value": "0.01 bar",
+          "caption": "稀薄 风速 1.2 m/s",
+          "meterFraction": 0.01
+        },
+        {
+          "title": "天气现象",
+          "value": "晴 极寒",
+          "caption": "无降水",
+          "meterFraction": 0.1
+        },
+        {
+          "title": "辐射与紫外线",
+          "value": "辐射 极弱",
+          "caption": "日照极弱",
+          "meterFraction": 0.1
+        }
+      ],
+      "advice": [
+        {
+          "label": "注意保暖",
+          "glyphKey": "coat"
+        },
+        {
+          "label": "防辐射",
+          "glyphKey": "shield"
+        },
+        {
+          "label": "极寒",
+          "glyphKey": "thermo"
+        },
+        {
+          "label": "减少外出",
+          "glyphKey": "home"
+        },
+        {
+          "label": "注意防尘",
+          "glyphKey": "mask"
+        },
+        {
+          "label": "仅参考",
+          "glyphKey": "book"
+        }
+      ],
+      "knowledgeIds": []
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "earth_night_clouds",
+      "title": "厚重云层为什么让夜空发暗蓝光",
+      "subtitle": "地球 云与夜间大气",
+      "body": "夜间厚云会散射城市灯光与微弱天光，因此呈现深蓝到灰蓝的层次。云层越厚，地面长波辐射被云顶吸收得越多，早晚温差通常会缩小。",
+      "relatedBodyId": "earth"
+    },
+    {
+      "id": "mars_rust_sky",
+      "title": "火星天空为什么是暗橙色",
+      "subtitle": "火星 尘埃与散射",
+      "body": "火星大气稀薄，悬浮的细尘会吸收蓝光并散射红橙光。尘暴时尘粒增大，天空更低饱和、日轮也变得更模糊。",
+      "relatedBodyId": "mars"
+    },
+    {
+      "id": "moon_long_day",
+      "title": "月球的一天为什么长达 29.5 个地球日",
+      "subtitle": "月球 潮汐锁定与昼夜",
+      "body": "月球被地球潮汐锁定，自转周期与公转周期相同，所以一个太阳日约 29.5 个地球日。没有大气保温，月昼与月夜的温差可达两百多摄氏度。",
+      "relatedBodyId": "moon"
+    },
+    {
+      "id": "mercury_extreme_swing",
+      "title": "水星为什么昼夜温差超过 600 K",
+      "subtitle": "水星 无大气与 3:2 自转共振",
+      "body": "水星几乎没有大气来储存和传递热量，加上 3:2 的自转共振，一个太阳日长达 176 个地球日，白天与夜间的温度落差极端。",
+      "relatedBodyId": "mercury"
+    },
+    {
+      "id": "venus_runaway_greenhouse",
+      "title": "金星的硫酸云下为什么恒温 464°C",
+      "subtitle": "金星 失控温室效应",
+      "body": "金星浓密的二氧化碳大气造成强烈温室效应，热量难以散逸，使地表几乎不分昼夜地维持在约 464°C，气压接近地球的 92 倍。",
+      "relatedBodyId": "venus"
+    },
+    {
+      "id": "jupiter_no_surface",
+      "title": "木星为什么没有可以落脚的“地表天气”",
+      "subtitle": "木星 气态巨行星参考层",
+      "body": "木星没有明确的固体表面，我们通常把 1 bar 气压高度定义为参考层。日常天气卡片中的温度都指这个参考层，而不是地面温度。",
+      "relatedBodyId": "jupiter"
+    },
+    {
+      "id": "saturn_hexagon",
+      "title": "土星北极的六边形是怎么形成的",
+      "subtitle": "土星 极区急流与六边形",
+      "body": "土星北极六边形是一道长期存在的急流结构，尺度远大于地球上的风暴。它位于极区高层大气，不是固体地表上的地形。",
+      "relatedBodyId": "saturn"
+    }
+  ]
+}

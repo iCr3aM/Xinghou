@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+**/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 临时分析文件
+docs/ui_reference/xiaomi_weather/_crop_*.png
+
+# 原始下载资料与历史概念大图（来源与 SHA-256 见 data/sources_manifest.csv）
+data/raw/
+docs/ui_concept/*.png
+docs/ui_concept/legacy_v0/
+docs/ui_concept/legacy_v02/
+docs/ui_concept/legacy_v03/
+docs/ui_concept/legacy_v04/
+docs/ui_concept/legacy_v05_dot/

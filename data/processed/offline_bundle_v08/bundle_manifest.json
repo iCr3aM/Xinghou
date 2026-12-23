@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "bundle_id": "skylore_offline_v08_2026-12-21",
+  "bundle_name_zh": "星候 随包任务参考包 v0.8",
+  "built_at": "2026-12-21",
+  "network_required": false,
+  "runtime_network_calls": [],
+  "android_permissions": {
+    "INTERNET": false,
+    "ACCESS_NETWORK_STATE": false
+  },
+  "uniform_cards": [
+    "3日/3周期预报",
+    "24小时/24周期曲线",
+    "日照与周期",
+    "大气与气压",
+    "天气现象",
+    "辐射与紫外线",
+    "生活与作业建议"
+  ],
+  "ui_separator_policy": "只用空格分隔 不使用间隔号",
+  "snapshot_notice": "所有动态读数均为随包冻结快照或模型参考，不是实时预报；界面必须标注数据日期。",
+  "files": {
+    "bodies_mission_catalog_v08.json": {
+      "count": 12,
+      "note": "11 个太阳系天体加 1 条系外行星规则"
+    },
+    "earth_snapshot_pack_v08.json": {
+      "count": 72,
+      "note": "地球 72 点冻结快照"
+    },
+    "exoplanet_seed_offline_v08.json": {
+      "count": 12,
+      "note": "系外行星随包候选 需用户添加"
+    },
+    "earth_reference_points_v08.json": {
+      "count": 72,
+      "note": "地球点位元数据"
+    },
+    "solar_reference_points_v08.json": {
+      "note": "太阳参考层与固定点"
+    },
+    "solar_system_points_v08.json": {
+      "note": "太阳系固定点位目录"
+    },
+    "terrain_lut": {
+      "note": "程序化地貌高度图与锚点"
+    },
+    "mars_meda_hourly_reference_v08.json": {
+      "note": "火星 MEDA 校准参考曲线"
+    },
+    "mars_model_params_v08.json": {
+      "note": "火星模型参数"
+    },
+    "climate_backtest_report_v08.json": {
+      "note": "回测报告"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-21",
+  "body_id": "sun",
+  "name_zh": "太阳",
+  "name_en": "Sun",
+  "core_rule": "太阳没有固体表面。点位的温度由“参考层 + 日面坐标/高度 + 磁活动特征”共同定义，而不是像火星那样只由经纬度决定。",
+  "coordinate_system": {
+    "surface": "日面坐标：日面纬度 heliographic latitude + 卡林顿经度 Carrington longitude（随太阳自转，约 25.4 天赤道周期）",
+    "vertical": "径向参考层：光球（光学表面，约 0 km）→ 色球（约 500–2000 km）→ 过渡区 → 日冕（>2000 km，常以 1.5 R_sun 参考）",
+    "notes": "同一经纬度在不同参考层可以有相差几个数量级的温度；经纬度只负责定位，温度查层/特征表。"
+  },
+  "layer_temperature_table": [
+    {"layer": "photosphere_quiet", "name_zh": "光球 宁静区参考面", "altitude_km": 0, "temp_k": 5772, "temp_c": 5499, "range_k": [5500, 6050], "basis": "IAU 2015 标称有效温度 5772 K；NASA 光球约 5,500°C；光球底到顶约 6500→4100 K 的模型剖面为参考", "ui_label": "光球参考 5772 K"},
+    {"layer": "photosphere_sunspot_umbra", "name_zh": "太阳黑子本影", "altitude_km": 0, "temp_k": 4240, "temp_c": 3967, "range_k": [3800, 4500], "basis": "典型黑子本影约 4240 K", "ui_label": "黑子本影 约 4240 K"},
+    {"layer": "photosphere_sunspot_penumbra", "name_zh": "太阳黑子半影", "altitude_km": 0, "temp_k": 5680, "temp_c": 5407, "range_k": [5400, 5800], "basis": "典型黑子半影约 5680 K", "ui_label": "黑子半影 约 5680 K"},
+    {"layer": "chromosphere_plage", "name_zh": "色球 谱斑/活动区", "altitude_km": 1500, "temp_k": null, "range_k": [8000, 20000], "basis": "色球约 8000–20000 K（非热平衡，温度表示粒子平均动能）", "ui_label": "色球 8000–20000 K"},
+    {"layer": "corona_quiet", "name_zh": "日冕 宁静区", "altitude_km": 100000, "temp_k": 1500000, "temp_c": 1499727, "range_k": [1000000, 2000000], "basis": "日冕平均约 1–2 MK；NASA 日冕可达约 2,000,000°C", "ui_label": "日冕 约 1–2 MK"},
+    {"layer": "corona_active_region", "name_zh": "日冕 活动区", "altitude_km": 100000, "temp_k": 4000000, "temp_c": 3999727, "range_k": [3000000, 5000000], "basis": "活动区日冕通常 3–5 MK（模型/观测范围）", "ui_label": "活动区日冕 约 3–5 MK"},
+    {"layer": "flare_transient", "name_zh": "耀斑/瞬变高温区", "altitude_km": 100000, "temp_k": 20000000, "temp_c": 19999727, "range_k": [10000000, 20000000], "basis": "瞬变可升至约 2×10^7 K", "ui_label": "耀斑瞬变 最高约 20 MK"},
+    {"layer": "core", "name_zh": "太阳核心（内部参考点）", "altitude_km": -695700, "temp_k": 15000000, "temp_c": 14999727, "basis": "NASA：核心约 15,000,000°C；不属于大气层点位，仅作科普层级", "ui_label": "核心 约 15 MK"}
+  ],
+  "reference_points": [
+    {"id": "sun_photosphere_equator", "name_zh": "太阳 光球参考面 赤道 0°", "layer": "photosphere_quiet", "helio_lat_deg": 0.0, "carrington_lon_deg": 0.0, "radial_rsun": 1.0, "temp_k": 5772, "point_kind": "reference_surface"},
+    {"id": "sun_photosphere_corona_1p5", "name_zh": "太阳 日冕参考层 1.5 R_sun", "layer": "corona_quiet", "helio_lat_deg": 0.0, "carrington_lon_deg": 0.0, "radial_rsun": 1.5, "temp_k": 1500000, "point_kind": "reference_atmosphere"},
+    {"id": "sun_umbra_example", "name_zh": "太阳黑子本影 示例点", "layer": "photosphere_sunspot_umbra", "helio_lat_deg": 17.0, "carrington_lon_deg": 0.0, "radial_rsun": 1.0, "temp_k": 4240, "point_kind": "magnetic_feature_reference"},
+    {"id": "sun_corona_active_example", "name_zh": "太阳活动区 日冕 示例点", "layer": "corona_active_region", "helio_lat_deg": 17.0, "carrington_lon_deg": 0.0, "radial_rsun": 1.05, "temp_k": 4000000, "point_kind": "magnetic_feature_reference"},
+    {"id": "sun_core_center", "name_zh": "太阳核心 中心参考点", "layer": "core", "helio_lat_deg": 0.0, "carrington_lon_deg": 0.0, "radial_rsun": 0.0, "temp_k": 15000000, "point_kind": "interior_reference"}
+  ],
+  "live_solar_regions_sample": {
+    "source": "NOAA SWPC Solar Regions JSON",
+    "source_url": "https://services.swpc.noaa.gov/json/solar_regions.json",
+    "observed_date": "2026-12-21",
+    "note": "可选用实时层：把 SWPC 活动区坐标映射为日面标记点，温度仍查层/特征表；没有观测时回退到静态参考点位。",
+    "active_regions": [
+      {"region": 4593, "location": "S16W23", "lat_deg": -16, "lon_deg": -23, "area": 30, "spot_class": "Cai", "number_spots": 4, "temp_band_k": [4240, 5772]},
+      {"region": 4594, "location": "N12E04", "lat_deg": 12, "lon_deg": 4, "area": 10, "spot_class": "Hrx", "number_spots": 1, "temp_band_k": [4240, 5772]},
+      {"region": 4592, "location": "N17W56", "lat_deg": 17, "lon_deg": -56, "area": 10, "spot_class": "Axx", "number_spots": 1, "temp_band_k": [4240, 5772]}
+    ]
+  },
+  "ui_behavior": [
+    "首屏默认显示“光球参考层 5772 K”，并在标题下标注“参考层 非固体表面”。",
+    "点位选择先选层（光球/色球/日冕/核心），再点日面标记；同一坐标切层会改变温度，这是设计特性。",
+    "若读取 SWPC 活动区，标记旁只显示‘黑子本影约 4240 K / 光球 5772 K’区间，不伪造单一实测点温。",
+    "预报/生活建议改为‘空间天气与观测建议’（耀斑、日冕物质抛射、辐射风险），不显示降水、湿度、体感等地球天气项。"
+  ]
+}

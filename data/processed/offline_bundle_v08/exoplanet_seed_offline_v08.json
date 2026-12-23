@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "pack_id": "exoplanet_seed_offline_v08",
+  "source": "随包冻结候选库 12 颗，原始参数来自 NASA Exoplanet Archive pscomppars 构建期快照",
+  "offline_notice": "运行时零网络请求；系外行星不默认加入主列表，需用户手动从候选库添加或手动输入参数。",
+  "formula_teq": "Teq = Teff * sqrt(Rs * 0.00465047 / (2 * a)) * (1 - A)^0.25",
+  "default_albedo": 0.3,
+  "albedo_range": [
+    0.0,
+    0.5
+  ],
+  "greenhouse_option_C": 0.0,
+  "note": "平衡温度不是表面温度；大气反照率、温室效应和热再分配未知会让真实表面温度偏差数十 K 以上。",
+  "planets": [
+    {
+      "name": "Kepler-22 b",
+      "host_star": "Kepler-22",
+      "pl_rade": 2.1,
+      "pl_bmasse": 9.1,
+      "pl_orbper_d": 289.863876,
+      "pl_orbsmax_au": 0.812,
+      "st_teff_K": 5596.0,
+      "st_rad_rsun": 0.869,
+      "pl_eqt_archive_K": 279.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 279.2,
+        "A_0.3": 255.3,
+        "A_0.5": 234.7
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2011,
+      "distance_pc": 194.642,
+      "caveat": "22°C 不是观测值；262 K 是发现论文的平衡温度假设，只有再加类地温室约 33 K 才接近 295 K。"
+    },
+    {
+      "name": "TRAPPIST-1 e",
+      "host_star": "TRAPPIST-1",
+      "pl_rade": 0.92,
+      "pl_bmasse": 0.692,
+      "pl_orbper_d": 6.101013,
+      "pl_orbsmax_au": 0.02925,
+      "st_teff_K": 2566.0,
+      "st_rad_rsun": 0.1192,
+      "pl_eqt_archive_K": 249.7,
+      "teq_K_by_albedo": {
+        "A_0.0": 249.8,
+        "A_0.3": 228.5,
+        "A_0.5": 210.0
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2017,
+      "distance_pc": 12.42988881,
+      "caveat": ""
+    },
+    {
+      "name": "Proxima Cen b",
+      "host_star": "Proxima Cen",
+      "pl_rade": 1.02,
+      "pl_bmasse": 1.055,
+      "pl_orbper_d": 11.18465,
+      "pl_orbsmax_au": 0.04848,
+      "st_teff_K": 2900.0,
+      "st_rad_rsun": 0.141,
+      "pl_eqt_archive_K": 218.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 238.5,
+        "A_0.3": 218.1,
+        "A_0.5": 200.5
+      },
+      "discovery_method": "Radial Velocity",
+      "discovery_year": 2016,
+      "distance_pc": 1.30119,
+      "caveat": "22°C 属类地温室情景假设，不是观测；红矮星耀斑环境需另评估。"
+    },
+    {
+      "name": "HD 189733 b",
+      "host_star": "HD 189733",
+      "pl_rade": 12.66617,
+      "pl_bmasse": 359.1479,
+      "pl_orbper_d": 2.21857567,
+      "pl_orbsmax_au": 0.03126,
+      "st_teff_K": 5052.0,
+      "st_rad_rsun": 0.75,
+      "pl_eqt_archive_K": 1209.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 1193.3,
+        "A_0.3": 1091.5,
+        "A_0.5": 1003.4
+      },
+      "discovery_method": "Radial Velocity",
+      "discovery_year": 2005,
+      "distance_pc": 19.7638,
+      "caveat": "热木星，平衡温度高，非类地表面；仅作情景对比。"
+    },
+    {
+      "name": "HD 209458 b",
+      "host_star": "HD 209458",
+      "pl_rade": 15.58051,
+      "pl_bmasse": 232.0159,
+      "pl_orbper_d": 3.52474859,
+      "pl_orbsmax_au": 0.04707,
+      "st_teff_K": 6091.0,
+      "st_rad_rsun": 1.19,
+      "pl_eqt_archive_K": 1459.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 1476.8,
+        "A_0.3": 1350.8,
+        "A_0.5": 1241.8
+      },
+      "discovery_method": "Radial Velocity",
+      "discovery_year": 1999,
+      "distance_pc": 48.3016,
+      "caveat": "热木星，平衡温度高，非类地表面；仅作情景对比。"
+    },
+    {
+      "name": "WASP-12 b",
+      "host_star": "WASP-12",
+      "pl_rade": 22.02564708,
+      "pl_bmasse": 467.2101,
+      "pl_orbper_d": 1.091418901,
+      "pl_orbsmax_au": 0.0234,
+      "st_teff_K": 6265.0,
+      "st_rad_rsun": 1.69,
+      "pl_eqt_archive_K": 2601.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 2567.4,
+        "A_0.3": 2348.4,
+        "A_0.5": 2158.9
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2008,
+      "distance_pc": 427.246,
+      "caveat": "热木星，平衡温度高，非类地表面；仅作情景对比。"
+    },
+    {
+      "name": "K2-18 b",
+      "host_star": "K2-18",
+      "pl_rade": 2.37,
+      "pl_bmasse": 8.92,
+      "pl_orbper_d": 32.939623,
+      "pl_orbsmax_au": 0.1429,
+      "st_teff_K": 3457.0,
+      "st_rad_rsun": 0.411,
+      "pl_eqt_archive_K": 284.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 282.7,
+        "A_0.3": 258.6,
+        "A_0.5": 237.7
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2015,
+      "distance_pc": 38.0266,
+      "caveat": ""
+    },
+    {
+      "name": "51 Peg b",
+      "host_star": "51 Peg",
+      "pl_rade": 14.1,
+      "pl_bmasse": 193.87532827,
+      "pl_orbper_d": 4.2307966,
+      "pl_orbsmax_au": 0.052,
+      "st_teff_K": 5761.0,
+      "st_rad_rsun": 1.19,
+      "pl_eqt_archive_K": 1328.93,
+      "teq_K_by_albedo": {
+        "A_0.0": 1328.9,
+        "A_0.3": 1215.6,
+        "A_0.5": 1117.5
+      },
+      "discovery_method": "Radial Velocity",
+      "discovery_year": 1995,
+      "distance_pc": 15.4614,
+      "caveat": "热木星，平衡温度高，非类地表面；仅作情景对比。"
+    },
+    {
+      "name": "Kepler-452 b",
+      "host_star": "Kepler-452",
+      "pl_rade": 1.63,
+      "pl_bmasse": 3.29,
+      "pl_orbper_d": 384.843,
+      "pl_orbsmax_au": 1.046,
+      "st_teff_K": 5757.0,
+      "st_rad_rsun": 1.11,
+      "pl_eqt_archive_K": 265.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 286.0,
+        "A_0.3": 261.6,
+        "A_0.5": 240.5
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2015,
+      "distance_pc": 551.727,
+      "caveat": ""
+    },
+    {
+      "name": "LHS 1140 b",
+      "host_star": "LHS 1140",
+      "pl_rade": 1.73,
+      "pl_bmasse": 5.6,
+      "pl_orbper_d": 24.73723,
+      "pl_orbsmax_au": 0.0946,
+      "st_teff_K": 3096.0,
+      "st_rad_rsun": 0.2159,
+      "pl_eqt_archive_K": 226.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 225.5,
+        "A_0.3": 206.3,
+        "A_0.5": 189.7
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2017,
+      "distance_pc": 14.9861,
+      "caveat": ""
+    },
+    {
+      "name": "Kepler-186 f",
+      "host_star": "Kepler-186",
+      "pl_rade": 1.17,
+      "pl_bmasse": 1.71,
+      "pl_orbper_d": 129.9441,
+      "pl_orbsmax_au": 0.432,
+      "st_teff_K": 3755.0,
+      "st_rad_rsun": 0.523,
+      "pl_eqt_archive_K": 177.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 199.2,
+        "A_0.3": 182.2,
+        "A_0.5": 167.5
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2014,
+      "distance_pc": 177.594,
+      "caveat": ""
+    },
+    {
+      "name": "GJ 1214 b",
+      "host_star": "GJ 1214",
+      "pl_rade": 2.733,
+      "pl_bmasse": 8.41,
+      "pl_orbper_d": 1.580404531,
+      "pl_orbsmax_au": 0.01505,
+      "st_teff_K": 3101.0,
+      "st_rad_rsun": 0.2162,
+      "pl_eqt_archive_K": 567.0,
+      "teq_K_by_albedo": {
+        "A_0.0": 566.8,
+        "A_0.3": 518.4,
+        "A_0.5": 476.6
+      },
+      "discovery_method": "Transit",
+      "discovery_year": 2009,
+      "distance_pc": 14.6427,
+      "caveat": ""
+    }
+  ]
+}

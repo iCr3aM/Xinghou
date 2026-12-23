@@ -1,0 +1,878 @@
+{
+  "generated_at_utc": "2026-12-21T07:06:16Z",
+  "source": "NASA PDS Atmospheres Node / Mars 2020 MEDA calibrated environment",
+  "base_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/",
+  "sampling_method": "one sol nearest each archive range midpoint; midpoint skipped only if no CAL_ATS product exists",
+  "range_count": 17,
+  "sample_count": 17,
+  "download_note": "fetched with curl through local proxy (direct PDS throughput ~6 KB/s, proxy ~100 KB/s on 2026-12-21)",
+  "samples": [
+    {
+      "range": "sol_0000_0089",
+      "sol": 44,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0000_0089/sol_0044/",
+      "csv_filename": "WE__0044___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0000_0089/sol_0044/WE__0044___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 8966976,
+      "csv_sha256": "b2075c5e23277b5d0cd999ae766c25d1388444b5efa55e5de2067c43e7500eed",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0000_0089/sol_0044/WE__0044___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0044/WE__0044___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0044/WE__0044___________CAL_ATS_________________P01.xml",
+      "rows": 112086,
+      "ltst_first": "0043 23:37:35",
+      "ltst_last": "0044 22:43:17",
+      "five_sensor_mean": {
+        "min_k": 194.46,
+        "min_time_ltst": "0044 05:42:33",
+        "max_k": 252.16,
+        "max_time_ltst": "0044 14:46:36",
+        "avg_k": 222.82,
+        "diurnal_range_k": 57.7
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 190.99,
+          "max": 258.1,
+          "avg": 219.75
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 193.66,
+          "max": 263.71,
+          "avg": 223.87
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 192.53,
+          "max": 254.69,
+          "avg": 221.48
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 195.1,
+          "max": 252.07,
+          "avg": 222.68
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 195.98,
+          "max": 256.52,
+          "avg": 226.32
+        }
+      },
+      "same_time_spread_k": 24.73
+    },
+    {
+      "range": "sol_0090_0179",
+      "sol": 134,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0090_0179/sol_0134/",
+      "csv_filename": "WE__0134___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0090_0179/sol_0134/WE__0134___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 7764096,
+      "csv_sha256": "20ec8cc35a75bb7d5acb97dc08951d9881b0f2cb95254718555ed4b4effd52f7",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0090_0179/sol_0134/WE__0134___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0134/WE__0134___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0134/WE__0134___________CAL_ATS_________________P01.xml",
+      "rows": 97050,
+      "ltst_first": "0134 00:05:49",
+      "ltst_last": "0134 23:11:44",
+      "five_sensor_mean": {
+        "min_k": 194.31,
+        "min_time_ltst": "0134 05:06:45",
+        "max_k": 250.79,
+        "max_time_ltst": "0134 14:47:36",
+        "avg_k": 219.34,
+        "diurnal_range_k": 56.48
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 190.18,
+          "max": 254.93,
+          "avg": 216.99
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 194.04,
+          "max": 260.62,
+          "avg": 221.14
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 193.74,
+          "max": 250.23,
+          "avg": 217.95
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 197.29,
+          "max": 250.59,
+          "avg": 220.63
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 195.18,
+          "max": 253.54,
+          "avg": 219.99
+        }
+      },
+      "same_time_spread_k": 24.59
+    },
+    {
+      "range": "sol_0180_0299",
+      "sol": 239,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0180_0299/sol_0239/",
+      "csv_filename": "WE__0239___________CAL_ATS_________________P02.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0180_0299/sol_0239/WE__0239___________CAL_ATS_________________P02.CSV",
+      "csv_bytes": 4004843,
+      "csv_sha256": "9fc7325e243224e03b39efb8d243622277c6deef9360aa07ec09868f99e5622b",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0180_0299/sol_0239/WE__0239___________CAL_ATS_________________P02.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0239/WE__0239___________CAL_ATS_________________P02.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0239/WE__0239___________CAL_ATS_________________P02.xml",
+      "rows": 50693,
+      "ltst_first": "0239 00:22:35",
+      "ltst_last": "0240 00:22:39",
+      "five_sensor_mean": {
+        "min_k": 199.81,
+        "min_time_ltst": "0239 04:24:38",
+        "max_k": 261.61,
+        "max_time_ltst": "0239 16:01:13",
+        "avg_k": 225.73,
+        "diurnal_range_k": 61.8
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 196.15,
+          "max": 260.62,
+          "avg": 221.43
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 198.4,
+          "max": 259.43,
+          "avg": 223.52
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 197.68,
+          "max": 263.51,
+          "avg": 223.82
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 202.61,
+          "max": 269.45,
+          "avg": 232.6
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 199.9,
+          "max": 267.78,
+          "avg": 227.27
+        }
+      },
+      "same_time_spread_k": 27.29
+    },
+    {
+      "range": "sol_0300_0419",
+      "sol": 359,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0300_0419/sol_0359/",
+      "csv_filename": "WE__0359___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0300_0419/sol_0359/WE__0359___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 4124765,
+      "csv_sha256": "3abb2d99c5564d09ba5ef853c0377e9c3a4f0c2ac1ffef47d715c3e36d16cc5d",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0300_0419/sol_0359/WE__0359___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0359/WE__0359___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0359/WE__0359___________CAL_ATS_________________P01.xml",
+      "rows": 52211,
+      "ltst_first": "0359 00:39:35",
+      "ltst_last": "0360 00:39:34",
+      "five_sensor_mean": {
+        "min_k": 198.45,
+        "min_time_ltst": "0359 05:07:48",
+        "max_k": 264.17,
+        "max_time_ltst": "0359 13:48:39",
+        "avg_k": 225.13,
+        "diurnal_range_k": 65.72
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 195.0,
+          "max": 263.82,
+          "avg": 222.43
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 197.66,
+          "max": 273.62,
+          "avg": 224.41
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 197.13,
+          "max": 273.27,
+          "avg": 225.25
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 200.59,
+          "max": 264.66,
+          "avg": 226.27
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 199.31,
+          "max": 264.38,
+          "avg": 227.3
+        }
+      },
+      "same_time_spread_k": 29.57
+    },
+    {
+      "range": "sol_0420_0539",
+      "sol": 479,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0420_0539/sol_0479/",
+      "csv_filename": "WE__0479___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0420_0539/sol_0479/WE__0479___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 4366584,
+      "csv_sha256": "473032b0d4662231986272a2085cd3d201ba58a612424a4f80a23b48bbb0ad95",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0420_0539/sol_0479/WE__0479___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0479/WE__0479___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0479/WE__0479___________CAL_ATS_________________P01.xml",
+      "rows": 55272,
+      "ltst_first": "0479 00:04:55",
+      "ltst_last": "0480 00:04:10",
+      "five_sensor_mean": {
+        "min_k": 192.64,
+        "min_time_ltst": "0479 06:09:32",
+        "max_k": 253.52,
+        "max_time_ltst": "0479 14:55:05",
+        "avg_k": 220.35,
+        "diurnal_range_k": 60.88
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 190.27,
+          "max": 249.14,
+          "avg": 215.91
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 191.94,
+          "max": 259.35,
+          "avg": 217.83
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 191.6,
+          "max": 266.14,
+          "avg": 223.23
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 193.72,
+          "max": 256.25,
+          "avg": 225.09
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 192.58,
+          "max": 247.22,
+          "avg": 219.7
+        }
+      },
+      "same_time_spread_k": 35.82
+    },
+    {
+      "range": "sol_0540_0659",
+      "sol": 599,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0540_0659/sol_0599/",
+      "csv_filename": "WE__0599___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0540_0659/sol_0599/WE__0599___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 2190450,
+      "csv_sha256": "f0ea9e98b83a033122d04a85b319b5a137fbdadc1f3bcb002e2eea0b3c2dc400",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0540_0659/sol_0599/WE__0599___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0599/WE__0599___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0599/WE__0599___________CAL_ATS_________________P01.xml",
+      "rows": 27726,
+      "ltst_first": "0598 23:09:05",
+      "ltst_last": "0599 22:24:43",
+      "five_sensor_mean": {
+        "min_k": 190.97,
+        "min_time_ltst": "0599 05:56:24",
+        "max_k": 257.3,
+        "max_time_ltst": "0599 13:14:25",
+        "avg_k": 217.68,
+        "diurnal_range_k": 66.33
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 188.86,
+          "max": 258.0,
+          "avg": 216.0
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 191.01,
+          "max": 252.34,
+          "avg": 215.85
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 189.57,
+          "max": 261.31,
+          "avg": 216.12
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 193.82,
+          "max": 266.16,
+          "avg": 221.85
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 190.49,
+          "max": 264.74,
+          "avg": 218.58
+        }
+      },
+      "same_time_spread_k": 30.84
+    },
+    {
+      "range": "sol_0660_0779",
+      "sol": 719,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0660_0779/sol_0719/",
+      "csv_filename": "WE__0719___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0660_0779/sol_0719/WE__0719___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 3843051,
+      "csv_sha256": "1b144d2bdd543921bfb609f6aceba33c3de366a367eff6b26a7991d027155c9b",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0660_0779/sol_0719/WE__0719___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0719/WE__0719___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0719/WE__0719___________CAL_ATS_________________P01.xml",
+      "rows": 48645,
+      "ltst_first": "0718 23:39:59",
+      "ltst_last": "0719 23:40:17",
+      "five_sensor_mean": {
+        "min_k": 192.7,
+        "min_time_ltst": "0719 05:14:15",
+        "max_k": 261.15,
+        "max_time_ltst": "0719 14:45:51",
+        "avg_k": 222.47,
+        "diurnal_range_k": 68.44
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 190.65,
+          "max": 265.6,
+          "avg": 222.41
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 193.43,
+          "max": 257.88,
+          "avg": 220.81
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 191.18,
+          "max": 261.67,
+          "avg": 221.09
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 193.17,
+          "max": 267.59,
+          "avg": 222.44
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 193.2,
+          "max": 275.49,
+          "avg": 225.59
+        }
+      },
+      "same_time_spread_k": 34.63
+    },
+    {
+      "range": "sol_0780_0899",
+      "sol": 839,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0780_0899/sol_0839/",
+      "csv_filename": "WE__0839___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0780_0899/sol_0839/WE__0839___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 3842972,
+      "csv_sha256": "ec1ceae22f0e44c8876933a0c35e2fb6d698fe6101398c605c2bb2db14c4aa44",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0780_0899/sol_0839/WE__0839___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0839/WE__0839___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0839/WE__0839___________CAL_ATS_________________P01.xml",
+      "rows": 48644,
+      "ltst_first": "0839 00:13:00",
+      "ltst_last": "0840 00:13:06",
+      "five_sensor_mean": {
+        "min_k": 199.19,
+        "min_time_ltst": "0839 05:18:46",
+        "max_k": 249.81,
+        "max_time_ltst": "0839 13:59:32",
+        "avg_k": 222.98,
+        "diurnal_range_k": 50.61
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 197.74,
+          "max": 248.67,
+          "avg": 219.6
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 198.04,
+          "max": 264.02,
+          "avg": 223.34
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 197.99,
+          "max": 255.84,
+          "avg": 221.53
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 202.1,
+          "max": 253.15,
+          "avg": 227.6
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 199.01,
+          "max": 252.39,
+          "avg": 222.84
+        }
+      },
+      "same_time_spread_k": 31.23
+    },
+    {
+      "range": "sol_0900_1019",
+      "sol": 959,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0900_1019/sol_0959/",
+      "csv_filename": "WE__0959___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0900_1019/sol_0959/WE__0959___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 5285512,
+      "csv_sha256": "3d5d1d462c3fd6a22fd687b4beb4f535e8a875422eddb23ac0c167e2deee4bb1",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_0900_1019/sol_0959/WE__0959___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_0959/WE__0959___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_0959/WE__0959___________CAL_ATS_________________P01.xml",
+      "rows": 66904,
+      "ltst_first": "0959 00:30:13",
+      "ltst_last": "0960 00:30:22",
+      "five_sensor_mean": {
+        "min_k": 201.93,
+        "min_time_ltst": "0959 05:22:35",
+        "max_k": 258.71,
+        "max_time_ltst": "0959 14:11:57",
+        "avg_k": 224.55,
+        "diurnal_range_k": 56.78
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 200.58,
+          "max": 255.39,
+          "avg": 222.87
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 201.31,
+          "max": 268.22,
+          "avg": 226.01
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 201.24,
+          "max": 265.14,
+          "avg": 223.11
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 201.81,
+          "max": 260.55,
+          "avg": 224.11
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 202.45,
+          "max": 259.14,
+          "avg": 226.64
+        }
+      },
+      "same_time_spread_k": 28.58
+    },
+    {
+      "range": "sol_1020_1139",
+      "sol": 1079,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1020_1139/sol_1079/",
+      "csv_filename": "WE__1079___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1020_1139/sol_1079/WE__1079___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 4106753,
+      "csv_sha256": "aea3dbfaba5b8e8da56c65a59796c038446781441c064c44193fd2804dcf1fe6",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1020_1139/sol_1079/WE__1079___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1079/WE__1079___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1079/WE__1079___________CAL_ATS_________________P01.xml",
+      "rows": 51983,
+      "ltst_first": "1079 00:36:40",
+      "ltst_last": "1080 00:36:24",
+      "five_sensor_mean": {
+        "min_k": 199.73,
+        "min_time_ltst": "1079 05:46:59",
+        "max_k": 254.75,
+        "max_time_ltst": "1079 14:00:05",
+        "avg_k": 223.82,
+        "diurnal_range_k": 55.02
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 199.14,
+          "max": 250.63,
+          "avg": 222.24
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 198.59,
+          "max": 252.71,
+          "avg": 222.21
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 198.58,
+          "max": 265.4,
+          "avg": 225.59
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 199.86,
+          "max": 257.85,
+          "avg": 224.89
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 200.26,
+          "max": 251.47,
+          "avg": 224.17
+        }
+      },
+      "same_time_spread_k": 23.18
+    },
+    {
+      "range": "sol_1140_1259",
+      "sol": 1199,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1140_1259/sol_1199/",
+      "csv_filename": "WE__1199___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1140_1259/sol_1199/WE__1199___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 673176,
+      "csv_sha256": "9cff5d81ee6bebda28a1ad98d2670956ae11f732cec6c4595282d310f28a4995",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1140_1259/sol_1199/WE__1199___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1199/WE__1199___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1199/WE__1199___________CAL_ATS_________________P01.xml",
+      "rows": 8520,
+      "ltst_first": "1198 23:30:00",
+      "ltst_last": "1199 22:35:11",
+      "five_sensor_mean": {
+        "min_k": 189.82,
+        "min_time_ltst": "1199 06:35:29",
+        "max_k": 248.79,
+        "max_time_ltst": "1199 13:32:52",
+        "avg_k": 213.53,
+        "diurnal_range_k": 58.97
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 188.6,
+          "max": 243.25,
+          "avg": 211.84
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 187.83,
+          "max": 260.11,
+          "avg": 211.87
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 187.63,
+          "max": 263.22,
+          "avg": 214.38
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 190.73,
+          "max": 251.05,
+          "avg": 215.41
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 191.45,
+          "max": 244.12,
+          "avg": 214.14
+        }
+      },
+      "same_time_spread_k": 31.12
+    },
+    {
+      "range": "sol_1260_1379",
+      "sol": 1319,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1260_1379/sol_1319/",
+      "csv_filename": "WE__1319___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1260_1379/sol_1319/WE__1319___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 2277666,
+      "csv_sha256": "081582ac9da6ebb712017a5219b3f7c17c890e68206b1ed07ae638e4113ec528",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1260_1379/sol_1319/WE__1319___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1319/WE__1319___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1319/WE__1319___________CAL_ATS_________________P01.xml",
+      "rows": 28830,
+      "ltst_first": "1318 23:16:33",
+      "ltst_last": "1319 22:32:34",
+      "five_sensor_mean": {
+        "min_k": 194.65,
+        "min_time_ltst": "1319 04:28:17",
+        "max_k": 257.82,
+        "max_time_ltst": "1319 14:30:52",
+        "avg_k": 226.0,
+        "diurnal_range_k": 63.17
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 192.94,
+          "max": 264.15,
+          "avg": 227.24
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 193.06,
+          "max": 257.33,
+          "avg": 222.1
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 193.04,
+          "max": 253.29,
+          "avg": 222.0
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 199.01,
+          "max": 254.16,
+          "avg": 228.02
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 194.18,
+          "max": 270.64,
+          "avg": 230.65
+        }
+      },
+      "same_time_spread_k": 34.35
+    },
+    {
+      "range": "sol_1380_1499",
+      "sol": 1439,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1380_1499/sol_1439/",
+      "csv_filename": "WE__1439___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1380_1499/sol_1439/WE__1439___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 1618964,
+      "csv_sha256": "678a4a3ccd28e041c2d511bd8baba7489975e78dc8c45fb7499d6d16d6807b22",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1380_1499/sol_1439/WE__1439___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1439/WE__1439___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1439/WE__1439___________CAL_ATS_________________P01.xml",
+      "rows": 20492,
+      "ltst_first": "1438 23:57:23",
+      "ltst_last": "1439 09:27:57",
+      "five_sensor_mean": {
+        "min_k": 199.84,
+        "min_time_ltst": "1439 05:10:04",
+        "max_k": 228.51,
+        "max_time_ltst": "1439 09:26:33",
+        "avg_k": 207.48,
+        "diurnal_range_k": 28.66
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 198.48,
+          "max": 230.66,
+          "avg": 206.54
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 198.82,
+          "max": 243.88,
+          "avg": 209.77
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 199.58,
+          "max": 238.88,
+          "avg": 208.29
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 200.99,
+          "max": 218.36,
+          "avg": 205.98
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 200.65,
+          "max": 221.38,
+          "avg": 206.81
+        }
+      },
+      "same_time_spread_k": 28.49
+    },
+    {
+      "range": "sol_1500_1619",
+      "sol": 1559,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1500_1619/sol_1559/",
+      "csv_filename": "WE__1559___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1500_1619/sol_1559/WE__1559___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 3831675,
+      "csv_sha256": "cccd7347b2b5efe6c8a6d60dc13f94f55517eaeceda8cbae31cc0a9c8a4c7cd0",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1500_1619/sol_1559/WE__1559___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1559/WE__1559___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1559/WE__1559___________CAL_ATS_________________P01.xml",
+      "rows": 48501,
+      "ltst_first": "1559 00:20:19",
+      "ltst_last": "1560 00:20:22",
+      "five_sensor_mean": {
+        "min_k": 199.04,
+        "min_time_ltst": "1559 04:38:20",
+        "max_k": 256.6,
+        "max_time_ltst": "1559 14:56:02",
+        "avg_k": 223.7,
+        "diurnal_range_k": 57.56
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 196.24,
+          "max": 259.95,
+          "avg": 221.8
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 198.56,
+          "max": 264.63,
+          "avg": 222.93
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 197.89,
+          "max": 255.85,
+          "avg": 222.2
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 201.18,
+          "max": 258.49,
+          "avg": 227.24
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 199.03,
+          "max": 258.48,
+          "avg": 224.31
+        }
+      },
+      "same_time_spread_k": 31.95
+    },
+    {
+      "range": "sol_1620_1739",
+      "sol": 1679,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1620_1739/sol_1679/",
+      "csv_filename": "WE__1679___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1620_1739/sol_1679/WE__1679___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 7013163,
+      "csv_sha256": "35ed8f956d0bd82e173f4a670ecb543d6ad7f6452123295b710bfb6e3799faf1",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1620_1739/sol_1679/WE__1679___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1679/WE__1679___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1679/WE__1679___________CAL_ATS_________________P01.xml",
+      "rows": 88773,
+      "ltst_first": "1679 00:37:54",
+      "ltst_last": "1680 00:38:01",
+      "five_sensor_mean": {
+        "min_k": 198.17,
+        "min_time_ltst": "1679 05:41:22",
+        "max_k": 268.18,
+        "max_time_ltst": "1679 15:26:32",
+        "avg_k": 226.84,
+        "diurnal_range_k": 70.01
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 196.29,
+          "max": 266.64,
+          "avg": 222.68
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 197.27,
+          "max": 260.61,
+          "avg": 226.02
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 197.05,
+          "max": 271.14,
+          "avg": 226.76
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 199.02,
+          "max": 279.59,
+          "avg": 230.65
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 200.26,
+          "max": 277.33,
+          "avg": 228.08
+        }
+      },
+      "same_time_spread_k": 30.41
+    },
+    {
+      "range": "sol_1740_1859",
+      "sol": 1799,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1740_1859/sol_1799/",
+      "csv_filename": "WE__1799___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1740_1859/sol_1799/WE__1799___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 3831675,
+      "csv_sha256": "9d72020efea1b957cd402978766ae2f8417f1c07c99ebb45fb6f65b1a1e1a30f",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1740_1859/sol_1799/WE__1799___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1799/WE__1799___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1799/WE__1799___________CAL_ATS_________________P01.xml",
+      "rows": 48501,
+      "ltst_first": "1799 00:15:49",
+      "ltst_last": "1800 00:15:09",
+      "five_sensor_mean": {
+        "min_k": 195.87,
+        "min_time_ltst": "1799 06:21:42",
+        "max_k": 251.32,
+        "max_time_ltst": "1799 13:59:09",
+        "avg_k": 216.64,
+        "diurnal_range_k": 55.45
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 193.61,
+          "max": 251.35,
+          "avg": 214.36
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 195.86,
+          "max": 254.4,
+          "avg": 216.29
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 194.01,
+          "max": 265.17,
+          "avg": 216.44
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 196.02,
+          "max": 253.57,
+          "avg": 217.93
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 196.06,
+          "max": 248.11,
+          "avg": 218.16
+        }
+      },
+      "same_time_spread_k": 25.7
+    },
+    {
+      "range": "sol_1860_1979",
+      "sol": 1919,
+      "pds_sol_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1860_1979/sol_1919/",
+      "csv_filename": "WE__1919___________CAL_ATS_________________P01.CSV",
+      "csv_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1860_1979/sol_1919/WE__1919___________CAL_ATS_________________P01.CSV",
+      "csv_bytes": 2062707,
+      "csv_sha256": "348a484c7be666e0499a6ae846184f10b8025b8ff241cb9708281b63b1b9d562",
+      "xml_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/sol_1860_1979/sol_1919/WE__1919___________CAL_ATS_________________P01.xml",
+      "local_csv": "data/raw/live_api/meda_samples/sol_1919/WE__1919___________CAL_ATS_________________P01.CSV",
+      "local_xml": "data/raw/live_api/meda_samples/sol_1919/WE__1919___________CAL_ATS_________________P01.xml",
+      "rows": 26109,
+      "ltst_first": "1919 11:10:23",
+      "ltst_last": "1919 23:10:15",
+      "five_sensor_mean": {
+        "min_k": 205.55,
+        "min_time_ltst": "1919 22:59:01",
+        "max_k": 257.82,
+        "max_time_ltst": "1919 13:59:03",
+        "avg_k": 232.56,
+        "diurnal_range_k": 52.27
+      },
+      "per_sensor_k": {
+        "ATS_LOCAL_TEMP1": {
+          "min": 201.15,
+          "max": 256.89,
+          "avg": 231.57
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min": 203.31,
+          "max": 255.03,
+          "avg": 228.7
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min": 204.1,
+          "max": 260.2,
+          "avg": 229.15
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min": 210.38,
+          "max": 270.45,
+          "avg": 239.48
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min": 206.97,
+          "max": 256.36,
+          "avg": 233.88
+        }
+      },
+      "same_time_spread_k": 34.11
+    }
+  ]
+}

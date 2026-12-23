@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-21",
+  "disclaimer": "程序化地貌示意，非实测 DEM；仅用于视觉/分区占位，不可用于科学计算。",
+  "grid": [
+    512,
+    256
+  ],
+  "projection": "equirectangular lat 90..-90 lon -180..180",
+  "bodies": {
+    "mars": {
+      "file_8bit": "mars_procedural_height_8bit.png",
+      "file_16bit": "mars_procedural_height_16bit.png",
+      "height_min_km": -7.6,
+      "height_max_km": 19.64,
+      "color_scale_km": [
+        -10,
+        22
+      ],
+      "real_anchor_km": {
+        "Hellas": -8.2,
+        "Olympus_Mons": 21.3,
+        "Valles_Marineris": -4.0,
+        "northern_lowlands": -3.0,
+        "southern_highlands": 1.5
+      },
+      "synthetic_noise_std_km": 0.38
+    },
+    "moon": {
+      "file_8bit": "moon_procedural_height_8bit.png",
+      "file_16bit": "moon_procedural_height_16bit.png",
+      "height_min_km": -7.21,
+      "height_max_km": 3.62,
+      "color_scale_km": [
+        -9,
+        6
+      ],
+      "real_anchor_km": {
+        "South_Pole_Aitken": -9.0,
+        "Mare_Imbrium": -3.5,
+        "highlands": 2.0,
+        "Tranquillitatis": -2.5
+      },
+      "synthetic_noise_std_km": 0.42
+    },
+    "mercury": {
+      "file_8bit": "mercury_procedural_height_8bit.png",
+      "file_16bit": "mercury_procedural_height_16bit.png",
+      "height_min_km": -3.97,
+      "height_max_km": 2.13,
+      "color_scale_km": [
+        -4.5,
+        3.5
+      ],
+      "real_anchor_km": {
+        "Caloris_Planitia": -3.0,
+        "Rachmaninoff": -2.0,
+        "Rembrandt": -2.0
+      },
+      "synthetic_noise_std_km": 0.55
+    },
+    "venus": {
+      "file_8bit": "venus_procedural_height_8bit.png",
+      "file_16bit": "venus_procedural_height_16bit.png",
+      "height_min_km": -3.0,
+      "height_max_km": 11.2,
+      "color_scale_km": [
+        -3,
+        11
+      ],
+      "real_anchor_km": {
+        "Maxwell_Montes": 11.0,
+        "Ishtar_Terra": 4.0,
+        "Atalanta_Planitia": -2.0,
+        "Lakshmi_Planum": 3.0
+      },
+      "synthetic_noise_std_km": 0.35
+    }
+  }
+}

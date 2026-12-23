@@ -1,0 +1,102 @@
+﻿id,body_id,name_zh,point_group,lat_deg,lon_deg_east,elevation_m,temperature_method
+mercury_001,mercury,卡洛里盆地,iau_named_feature,31.6525,161.9848,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+mercury_002,mercury,拉赫玛尼诺夫撞击坑,iau_named_feature,27.6609,57.3702,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+mercury_003,mercury,莎士比亚撞击坑,iau_named_feature,48.1009,207.7459,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+mercury_004,mercury,米开朗基罗撞击坑,iau_named_feature,-44.9182,250.2168,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+mercury_005,mercury,托尔斯泰撞击坑,iau_named_feature,-16.2329,195.3629,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+mercury_006,mercury,埃米内斯库撞击坑,iau_named_feature,10.6578,114.2076,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+mercury_007,mercury,赵孟頫撞击坑,iau_named_feature,-88.4244,203.6415,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+mercury_008,mercury,普罗科菲耶夫撞击坑,iau_named_feature,85.7726,62.9216,,1D 月壤热传导模型 + MESSENGER 反照率/热惯量/地形与极区 PSR 修正；无实时实测，显示‘模型估算’
+venus_009,venus,麦克斯韦山脉,iau_named_feature,65.2,3.3,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+venus_010,venus,玛阿特山,iau_named_feature,0.5,194.6,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+venus_011,venus,伊师塔高地,iau_named_feature,70.4,27.5,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+venus_012,venus,阿佛洛狄忒高地,iau_named_feature,-5.8,104.8,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+venus_013,venus,阿塔兰忒平原,iau_named_feature,45.6,165.8,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+venus_014,venus,拉克什米高原,iau_named_feature,68.6,339.3,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+venus_015,venus,狄安娜峡谷,iau_named_feature,-14.8,154.8,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+venus_016,venus,贝塔区,iau_named_feature,25.3,282.8,,表面等温基准 737 K + 高度直减率 7.6–8 K/km；云层/云顶按 VIRA 类似高度剖面；无地面实时预报
+moon_017,moon,第谷撞击坑,iau_named_feature,-43.2958,348.7847,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_018,moon,哥白尼撞击坑,iau_named_feature,9.6209,339.9214,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_019,moon,沙克尔顿撞击坑,iau_named_feature,-89.67,129.78,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_020,moon,卡比厄斯撞击坑,iau_named_feature,-85.3303,317.8673,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_021,moon,皮里撞击坑,iau_named_feature,88.6251,24.4024,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_022,moon,霍沃思撞击坑,iau_named_feature,-87.45,354.83,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_023,moon,静海,iau_named_feature,8.3487,30.8346,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_024,moon,风暴洋,iau_named_feature,20.6714,303.3226,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_025,moon,穆顿山,iau_named_feature,-84.6,31.0,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+moon_026,moon,静海基地,iau_named_feature,0.6741,23.4732,,Diviner GCP 0.5°×0.5°×0.25 当地太阳时查找表；极区 PSR 用高分辨率温度图/模型覆盖；显示‘Diviner 气候态’
+mars_027,mars,奥林匹斯山,iau_named_feature,18.6528,226.1975,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_028,mars,盖尔撞击坑,iau_named_feature,-5.3672,137.811,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_029,mars,耶泽罗撞击坑,iau_named_feature,18.4082,77.6873,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_030,mars,埃律西昂平原,iau_named_feature,2.979,154.7372,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_031,mars,水手号峡谷,iau_named_feature,-14.0059,301.4123,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_032,mars,希腊平原,iau_named_feature,-42.4301,70.5025,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_033,mars,乌托邦平原,iau_named_feature,46.7363,117.5168,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_034,mars,克律塞平原,iau_named_feature,28.4333,319.6927,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_035,mars,大瑟提斯高原,iau_named_feature,9.2007,67.103,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_036,mars,阿尔西亚山,iau_named_feature,-8.2571,239.9075,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+mars_037,mars,北极高原,iau_named_feature,87.32,54.96,,MCD v6.2（回退 v6.1）2 m 气温/地表温度/气压/风/尘光学厚度 + Mars24 时间；Gale 用 REMS 实测、Jezero 用 MEDA 校准数据、Elysium 用 InSight 归档；其余点显示气候模型/融合值
+pluto_038,pluto,汤博区,iau_named_feature,7.62,183.22,,表面 N2 冰反照率 + 稀薄大气能量平衡/季节模型；v1.1 扩展，非 v1.0 必须
+pluto_039,pluto,斯普特尼克平原,iau_named_feature,19.51,178.69,,表面 N2 冰反照率 + 稀薄大气能量平衡/季节模型；v1.1 扩展，非 v1.0 必须
+pluto_040,pluto,贝尔顿区,iau_named_feature,-9.21,91.42,,表面 N2 冰反照率 + 稀薄大气能量平衡/季节模型；v1.1 扩展，非 v1.0 必须
+pluto_041,pluto,洛厄尔区,iau_named_feature,86.0,338.0,,表面 N2 冰反照率 + 稀薄大气能量平衡/季节模型；v1.1 扩展，非 v1.0 必须
+pluto_042,pluto,丹增山脉,iau_named_feature,-15.61,177.38,,表面 N2 冰反照率 + 稀薄大气能量平衡/季节模型；v1.1 扩展，非 v1.0 必须
+pluto_043,pluto,希拉里山脉,iau_named_feature,3.26,169.58,,表面 N2 冰反照率 + 稀薄大气能量平衡/季节模型；v1.1 扩展，非 v1.0 必须
+jupiter_044,jupiter,赤道带,reference_latitude_band,0.0,,,1 bar / 0.1 bar 参考层 + 纬向平均与季节/纬度修正；大红斑等大气特征不提供固定点精确温度
+jupiter_045,jupiter,大红斑纬度带（约 22°S）,reference_latitude_band,-22.0,,,1 bar / 0.1 bar 参考层 + 纬向平均与季节/纬度修正；大红斑等大气特征不提供固定点精确温度
+jupiter_046,jupiter,北极区（约 75°N+）,reference_latitude_band,75.0,,,1 bar / 0.1 bar 参考层 + 纬向平均与季节/纬度修正；大红斑等大气特征不提供固定点精确温度
+jupiter_047,jupiter,南极区（约 75°S−）,reference_latitude_band,-75.0,,,1 bar / 0.1 bar 参考层 + 纬向平均与季节/纬度修正；大红斑等大气特征不提供固定点精确温度
+saturn_048,saturn,赤道带,reference_latitude_band,0.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节热结构修正；北极六边形为纬度带，不是固定经度点位
+saturn_049,saturn,北极六边形纬度带（约 78°N）,reference_latitude_band,78.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节热结构修正；北极六边形为纬度带，不是固定经度点位
+saturn_050,saturn,北中纬带（约 45°N）,reference_latitude_band,45.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节热结构修正；北极六边形为纬度带，不是固定经度点位
+saturn_051,saturn,南极区（约 75°S−）,reference_latitude_band,-75.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节热结构修正；北极六边形为纬度带，不是固定经度点位
+uranus_052,uranus,赤道带,reference_latitude_band,0.0,,,1 bar / 0.1 bar 参考层 + 极端倾角季节项；无 IAU 命名表面点位，仅参考纬度带
+uranus_053,uranus,北极区（约 80°N）,reference_latitude_band,80.0,,,1 bar / 0.1 bar 参考层 + 极端倾角季节项；无 IAU 命名表面点位，仅参考纬度带
+uranus_054,uranus,南极区（约 80°S）,reference_latitude_band,-80.0,,,1 bar / 0.1 bar 参考层 + 极端倾角季节项；无 IAU 命名表面点位，仅参考纬度带
+uranus_055,uranus,中纬带（约 45°N）,reference_latitude_band,45.0,,,1 bar / 0.1 bar 参考层 + 极端倾角季节项；无 IAU 命名表面点位，仅参考纬度带
+neptune_056,neptune,赤道带,reference_latitude_band,0.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节/高度项；大暗斑为历史瞬态特征，不设为固定点
+neptune_057,neptune,北中纬带（约 45°N）,reference_latitude_band,45.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节/高度项；大暗斑为历史瞬态特征，不设为固定点
+neptune_058,neptune,南极区（约 80°S）,reference_latitude_band,-80.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节/高度项；大暗斑为历史瞬态特征，不设为固定点
+neptune_059,neptune,南中纬带（约 45°S）,reference_latitude_band,-45.0,,,1 bar / 0.1 bar 参考层 + 纬向/季节/高度项；大暗斑为历史瞬态特征，不设为固定点
+earth_beijing,earth,北京,mainland_31,39.9042,116.4074,44,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_tianjin,earth,天津,mainland_31,39.3434,117.3616,5,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_shijiazhuang,earth,石家庄,mainland_31,38.0428,114.5149,83,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_taiyuan,earth,太原,mainland_31,37.8706,112.5489,800,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_hohhot,earth,呼和浩特,mainland_31,40.8424,111.749,1065,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_shenyang,earth,沈阳,mainland_31,41.8057,123.4315,55,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_changchun,earth,长春,mainland_31,43.8171,125.3235,237,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_harbin,earth,哈尔滨,mainland_31,45.8038,126.5349,150,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_shanghai,earth,上海,mainland_31,31.2304,121.4737,4,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_nanjing,earth,南京,mainland_31,32.0603,118.7969,15,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_hangzhou,earth,杭州,mainland_31,30.2741,120.1551,10,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_hefei,earth,合肥,mainland_31,31.8206,117.2272,30,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_fuzhou,earth,福州,mainland_31,26.0745,119.2965,10,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_nanchang,earth,南昌,mainland_31,28.682,115.8579,25,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_jinan,earth,济南,mainland_31,36.6512,117.1201,55,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_zhengzhou,earth,郑州,mainland_31,34.7466,113.6254,110,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_wuhan,earth,武汉,mainland_31,30.5928,114.3055,25,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_changsha,earth,长沙,mainland_31,28.2282,112.9388,45,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_guangzhou,earth,广州,mainland_31,23.1291,113.2644,15,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_nanning,earth,南宁,mainland_31,22.817,108.3665,80,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_haikou,earth,海口,mainland_31,20.044,110.3417,10,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_chongqing,earth,重庆,mainland_31,29.563,106.5516,259,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_chengdu,earth,成都,mainland_31,30.5728,104.0668,500,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_guiyang,earth,贵阳,mainland_31,26.647,106.6302,1075,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_kunming,earth,昆明,mainland_31,25.0389,102.7183,1890,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_lhasa,earth,拉萨,mainland_31,29.652,91.1721,3650,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_xian,earth,西安,mainland_31,34.3416,108.9398,400,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_lanzhou,earth,兰州,mainland_31,36.0611,103.8343,1520,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_xining,earth,西宁,mainland_31,36.6171,101.7782,2275,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_yinchuan,earth,银川,mainland_31,38.4872,106.2309,1115,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_urumqi,earth,乌鲁木齐,mainland_31,43.8256,87.6168,800,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_hongkong,earth,香港,greater_china_optional,22.3193,114.1694,20,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_macau,earth,澳门,greater_china_optional,22.1987,113.5439,6,"Open-Meteo forecast API (live model data, not simulated by this app)"
+earth_taipei,earth,台北,greater_china_optional,25.033,121.5654,10,"Open-Meteo forecast API (live model data, not simulated by this app)"
+sun_photosphere_equator,sun,太阳 光球参考面 赤道 0°,reference_surface,,,,reference layer + magnetic feature table (no solid surface)
+sun_photosphere_corona_1p5,sun,太阳 日冕参考层 1.5 R_sun,reference_atmosphere,,,,reference layer + magnetic feature table (no solid surface)
+sun_umbra_example,sun,太阳黑子本影 示例点,magnetic_feature_reference,,,,reference layer + magnetic feature table (no solid surface)
+sun_corona_active_example,sun,太阳活动区 日冕 示例点,magnetic_feature_reference,,,,reference layer + magnetic feature table (no solid surface)
+sun_core_center,sun,太阳核心 中心参考点,interior_reference,,,,reference layer + magnetic feature table (no solid surface)
+sun_noaa_region_4593_sample,sun,太阳活动区 4593（示例）,live_active_region_sample,-16,-23,,SWPC location sample + photosphere/sunspot temperature band
+sun_noaa_region_4594_sample,sun,太阳活动区 4594（示例）,live_active_region_sample,12,4,,SWPC location sample + photosphere/sunspot temperature band
+sun_noaa_region_4592_sample,sun,太阳活动区 4592（示例）,live_active_region_sample,17,-56,,SWPC location sample + photosphere/sunspot temperature band

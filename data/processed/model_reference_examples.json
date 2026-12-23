@@ -1,0 +1,228 @@
+{
+  "generated_at": "2026-12-21",
+  "subsolar_radiative_equilibrium": {
+    "moon": {
+      "subsolar_equilibrium_k": 387.2,
+      "subsolar_equilibrium_c": 114.1,
+      "note": "零热惯量局部辐射平衡参考值：使用平均太阳能流与球面反照率；近日点、反照率随入射角变化、粗糙度与热惯性会移动实际昼夜峰值（如水星近日点白昼可比该值高约 60 K）。"
+    },
+    "mercury": {
+      "subsolar_equilibrium_k": 629.6,
+      "subsolar_equilibrium_c": 356.5,
+      "note": "零热惯量局部辐射平衡参考值：使用平均太阳能流与球面反照率；近日点、反照率随入射角变化、粗糙度与热惯性会移动实际昼夜峰值（如水星近日点白昼可比该值高约 60 K）。"
+    },
+    "mars": {
+      "subsolar_equilibrium_k": 300.6,
+      "subsolar_equilibrium_c": 27.4,
+      "note": "零热惯量局部辐射平衡参考值：使用平均太阳能流与球面反照率；近日点、反照率随入射角变化、粗糙度与热惯性会移动实际昼夜峰值（如水星近日点白昼可比该值高约 60 K）。"
+    }
+  },
+  "venus_altitude_examples": {
+    "Maxwell_Montes_10.5km": {
+      "altitude_km": 10.5,
+      "temp_k": 654.3,
+      "temp_c": 381.15,
+      "pressure_bar": 45.7111,
+      "bracket_km": [
+        10,
+        15
+      ]
+    },
+    "Lakshmi_Planum_3km": {
+      "altitude_km": 3.0,
+      "temp_k": 712.2,
+      "temp_c": 439.05,
+      "pressure_bar": 75.855,
+      "bracket_km": [
+        0,
+        5
+      ]
+    },
+    "Atalanta_Planitia_-1km": {
+      "altitude_km": 0.0,
+      "temp_k": 735.0,
+      "temp_c": 461.85,
+      "pressure_bar": 92.1,
+      "bracket_km": [
+        0,
+        5
+      ]
+    },
+    "cloud_50km": {
+      "altitude_km": 50.0,
+      "temp_k": 350.0,
+      "temp_c": 76.85,
+      "pressure_bar": 1.066,
+      "bracket_km": [
+        45,
+        50
+      ]
+    },
+    "cloud_60km": {
+      "altitude_km": 60.0,
+      "temp_k": 263.0,
+      "temp_c": -10.15,
+      "pressure_bar": 0.2357,
+      "bracket_km": [
+        55,
+        60
+      ]
+    },
+    "cloud_70km": {
+      "altitude_km": 70.0,
+      "temp_k": 230.0,
+      "temp_c": -43.15,
+      "pressure_bar": 0.0369,
+      "bracket_km": [
+        65,
+        70
+      ]
+    }
+  },
+  "moon_diviner_sample": {
+    "sample": "global_cumul_avg_cyl_00n10n_002_head250k.bin (lon -179.75, lat 0.25–9.75, 10°N band)",
+    "valid_bins": 1282,
+    "max_tbol_k": 390.68,
+    "max_bin": {
+      "lon": -179.75,
+      "lat": 7.75,
+      "local_time_h": 12.12
+    },
+    "min_tbol_k": 92.54,
+    "min_bin": {
+      "lon": -179.75,
+      "lat": 4.25,
+      "local_time_h": 5.62
+    },
+    "night_example": {
+      "lat": 0.25,
+      "lon": -179.75,
+      "local_time_h": 1.38,
+      "tbol_k": 101.3
+    },
+    "consistency": "样本极值 390.7 K / 92.5 K 与 Williams et al. (2017) 全球结论（赤道正午约 387–397 K，黎明前约 95 K）一致。"
+  },
+  "mars_dust_risk_examples": [
+    {
+      "name": "Curiosity 快照 (Sol 4995, Ls=341°) — 非尘暴季",
+      "input": {
+        "ls_deg": 341.0,
+        "tau": null,
+        "wind_ms": null
+      },
+      "output": {
+        "ls_deg": 341.0,
+        "season": "perihelion",
+        "level": 0,
+        "label": "无沙尘提示",
+        "reasons": [],
+        "disclaimer": "模型/科普风险分级，不是 NASA 或任何航天机构发布的实时预警。"
+      }
+    },
+    {
+      "name": "尘暴季+高尘情景 (Ls=250°, τ=1.4)",
+      "input": {
+        "ls_deg": 250.0,
+        "tau": 1.4,
+        "wind_ms": 12.0
+      },
+      "output": {
+        "ls_deg": 250.0,
+        "season": "perihelion",
+        "level": 3,
+        "label": "高提示（区域尘暴情景）",
+        "reasons": [
+          "Ls 位于 185°–315° 的历史全球尘暴窗口",
+          "模型/观测柱尘光学厚度 τ=1.40 ≥ 0.5",
+          "满足 τ≥1.0、或风≥17 m/s、或观测到起沙/浑浊"
+        ],
+        "disclaimer": "模型/科普风险分级，不是 NASA 或任何航天机构发布的实时预警。"
+      }
+    },
+    {
+      "name": "全球尘暴情景 (Ls=205°, τ=3.5, 风 25 m/s)",
+      "input": {
+        "ls_deg": 205.0,
+        "tau": 3.5,
+        "wind_ms": 25.0
+      },
+      "output": {
+        "ls_deg": 205.0,
+        "season": "perihelion",
+        "level": 4,
+        "label": "极端（全球性尘暴情景）",
+        "reasons": [
+          "Ls 位于 185°–315° 的历史全球尘暴窗口",
+          "接近区域尘暴偏好窗口（约 Ls 225°/315°）",
+          "模型/观测柱尘光学厚度 τ=3.50 ≥ 0.5",
+          "满足 τ≥1.0、或风≥17 m/s、或观测到起沙/浑浊",
+          "τ≥3.0，对应全球性尘暴量级；非官方实时预警"
+        ],
+        "disclaimer": "模型/科普风险分级，不是 NASA 或任何航天机构发布的实时预警。"
+      }
+    }
+  ],
+  "giant_planet_reference_levels": {
+    "jupiter": [
+      {
+        "pressure_bar": 1.0,
+        "temp_k": 165,
+        "temp_c": -108
+      },
+      {
+        "pressure_bar": 0.1,
+        "temp_k": 112,
+        "temp_c": -161
+      }
+    ],
+    "saturn": [
+      {
+        "pressure_bar": 1.0,
+        "temp_k": 134,
+        "temp_c": -139
+      },
+      {
+        "pressure_bar": 0.1,
+        "temp_k": 84,
+        "temp_c": -189
+      }
+    ],
+    "uranus": [
+      {
+        "pressure_bar": 1.0,
+        "temp_k": 76,
+        "temp_c": -197
+      },
+      {
+        "pressure_bar": 0.1,
+        "temp_k": 53,
+        "temp_c": -220
+      }
+    ],
+    "neptune": [
+      {
+        "pressure_bar": 1.0,
+        "temp_k": 72,
+        "temp_c": -201
+      },
+      {
+        "pressure_bar": 0.1,
+        "temp_k": 55,
+        "temp_c": -218
+      }
+    ]
+  },
+  "mars_gale_now": {
+    "utc": "2026-12-21T03:48:55Z",
+    "lat": -5.3672,
+    "lon_east": 137.811,
+    "ls_deg": 38.6295,
+    "mst": "17:13:44.19",
+    "lmst": "02:24:58.83",
+    "ltst": "02:11:32.66",
+    "subsolar_lat_deg": 15.5661,
+    "sun_earth_distance_au": 1.6395,
+    "solar_zenith_deg": 146.151,
+    "is_daytime": false
+  }
+}

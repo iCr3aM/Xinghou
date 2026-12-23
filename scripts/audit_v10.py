@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""星候 v1.0 静态交叉审计脚本。
+
+在无法运行 Android SDK 的机器上，对仓库骨架、演示目录、现行文档、归档与链接做
+可重复的静态校验。它不是编译替代品；首次在 Android Studio 同步后仍需执行 Gradle 构建。
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+BANNED_UI_TERMS = [
+    "随包快照",
+    "离线快照",
+    "模型估算",
+    "情景估算",
+    "任务身份",
+    "出舱窗口",
+    "气闸",
+    "热控余量",
+    "装甲登陆器",
+    "通信延迟",
+]
+MIDDLE_DOT = "\u00b7"
+
+REQUIRED_FILES = [
+    "settings.gradle.kts",
+    "build.gradle.kts",
+    "gradle.properties",
+    "gradle/libs.versions.toml",
+    "gradlew",
+    "gradlew.bat",
+    "gradle/wrapper/gradle-wrapper.jar",
+    "gradle/wrapper/gradle-wrapper.properties",
+    "app/build.gradle.kts",
+    "app/proguard-rules.pro",
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/java/com/xinghou/weather/MainActivity.kt",
+    "app/src/main/java/com/xinghou/weather/XinghouApplication.kt",
+    "app/src/main/java/com/xinghou/weather/XinghouContainer.kt",
+    "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt",
+    "app/src/main/res/values/strings.xml",
+    "app/src/main/res/values/themes.xml",
+    "core/model/build.gradle.kts",
+    "core/model/src/main/kotlin/com/xinghou/core/model/CelestialBody.kt",
+    "core/domain/build.gradle.kts",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/KnowledgeRepository.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/usecase/WeatherUseCases.kt",
+    "core/domain/src/test/kotlin/com/xinghou/core/domain/TemperatureFormatterTest.kt",
+    "core/data/build.gradle.kts",
+    "core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt",
+    "core/data/src/main/java/com/xinghou/core/data/CatalogAssetLoader.kt",
+    "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt",
+    "core/data/src/main/java/com/xinghou/core/data/OfflineKnowledgeRepository.kt",
+    "core/data/src/main/java/com/xinghou/core/data/XinghouData.kt",
+    "core/data/src/main/assets/offline/catalog_v10.json",
+    "core/designsystem/build.gradle.kts",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/GlassCard.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/TempRangeBar.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt",
+    "feature/weather/build.gradle.kts",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "feature/locations/build.gradle.kts",
+    "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
+    "feature/knowledge/build.gradle.kts",
+    "feature/knowledge/src/main/java/com/xinghou/feature/knowledge/KnowledgeScreen.kt",
+    "scripts/build_demo_catalog_v10.py",
+    "scripts/audit_v10.py",
+    "README.md",
+    "docs/00_Android原生行星天气App详细方案.md",
+    "docs/03_动态天空与主题规范.md",
+    "docs/08_v10_离线数据包与极简天气UI方案.md",
+    "docs/10_v10_工程架构与骨架说明.md",
+    "docs/11_v10_交叉审计与缺口清单.md",
+    "docs/12_v10_开发交接文档.md",
+    "docs/archive/README.md",
+    "docs/archive/00_v09_Android原生行星天气App详细方案.md",
+    "docs/archive/03_v05_动态天空与主题规范.md",
+    "docs/archive/06_v06_交叉审计与缺口清单.md",
+    "docs/archive/08_v08_离线随包与极简天气UI方案.md",
+    "docs/archive/08_v08_离线随包与宇航员任务风格方案.md",
+]
+REFERENCE_IMAGES = [f"{i:02d}_{name}.png" for i, name in [
+    (1, "home"), (2, "hourly_details"), (3, "cards_life"), (4, "city_manage"),
+    (5, "city_search"), (6, "15day"), (7, "hourly_nextday"), (8, "dusk_clear"),
+    (9, "dark_home"), (10, "dark_home_degree"), (11, "dark_hourly_cards"), (12, "dark_life_grid"),
+]]
+
+checks: list[tuple[bool, str, str]] = []
+
+
+def check(ok: bool, name: str, detail: str = "") -> None:
+    checks.append((bool(ok), name, detail))
+
+
+def read(path: pathlib.Path) -> str:
+    return path.read_text(encoding="utf-8-sig", errors="replace")
+
+
+def main() -> int:
+    # 1. 必需文件
+    missing = [p for p in REQUIRED_FILES if not (ROOT / p).is_file()]
+    check(not missing, "必需文件存在", "缺失: " + ", ".join(missing) if missing else f"{len(REQUIRED_FILES)} 项齐全")
+    empty = [p for p in REQUIRED_FILES if (ROOT / p).is_file() and (ROOT / p).stat().st_size == 0]
+    check(not empty, "必需文件非空", "空文件: " + ", ".join(empty) if empty else "全部非空")
+
+    # 2. 旧路径已清理
+    old_paths = ["docs/06_v06_交叉审计与缺口清单.md", "docs/08_v08_离线随包与极简天气UI方案.md",
+                 "docs/08_v08_离线随包与宇航员任务风格方案.md"]
+    still = [p for p in old_paths if (ROOT / p).exists()]
+    check(not still, "旧文档已归档且原路径清理", "仍存在: " + ", ".join(still) if still else "3 个旧路径均已迁移")
+
+    # 3. 参考截图
+    ref_dir = DOCS / "ui_reference" / "xiaomi_weather"
+    missing_refs = [n for n in REFERENCE_IMAGES if not (ref_dir / n).is_file()]
+    check(not missing_refs, "12 张参考截图齐全", "缺失: " + ", ".join(missing_refs) if missing_refs else "01 至 12 全部存在")
+    crops = list(ref_dir.glob("_crop_*.png"))
+    check(not crops, "临时裁剪文件已清理", "仍有: " + ", ".join(p.name for p in crops) if crops else "无 _crop 文件")
+
+    # 4. Gradle 配置
+    wrapper = read(ROOT / "gradle/wrapper/gradle-wrapper.properties")
+    check("gradle-8.9-bin.zip" in wrapper, "Gradle Wrapper 指向 8.9", "distributionUrl 含 gradle-8.9-bin.zip")
+    check((ROOT / "gradle/wrapper/gradle-wrapper.jar").stat().st_size > 40000, "wrapper jar 大小合理",
+          f"{(ROOT / 'gradle/wrapper/gradle-wrapper.jar').stat().st_size} B")
+    settings = read(ROOT / "settings.gradle.kts")
+    modules = [":app", ":core:model", ":core:domain", ":core:data", ":core:designsystem",
+               ":feature:weather", ":feature:locations", ":feature:knowledge"]
+    missing_mod = [m for m in modules if f'"{m}"' not in settings]
+    check(not missing_mod, "settings 包含 8 个模块", "缺失: " + ", ".join(missing_mod) if missing_mod else "全部 include")
+    toml = read(ROOT / "gradle/libs.versions.toml")
+    for key in ["agp = \"8.7.3\"", "kotlin = \"2.0.21\"", "composeBom = \"2024.09.00\"",
+                "androidx-lifecycle-viewmodel-ktx", "kotlinx-serialization-json"]:
+        check(key in toml, f"版本目录含 {key.split('=')[0].strip()}", key)
+
+    # 5. Manifest / 资源
+    try:
+        manifest = ET.fromstring(read(ROOT / "app/src/main/AndroidManifest.xml"))
+        ns = "{http://schemas.android.com/apk/res/android}"
+        app = manifest.find("application")
+        act = app.find("activity") if app is not None else None
+        ok_manifest = (
+            app is not None
+            and app.attrib.get(ns + "name") == ".XinghouApplication"
+            and act is not None
+            and act.attrib.get(ns + "name") == ".MainActivity"
+            and act.attrib.get(ns + "exported") == "true"
+            and manifest.find(".//action") is not None
+        )
+        check(ok_manifest, "Manifest 结构与入口 Activity", "XinghouApplication / MainActivity / LAUNCHER")
+        perms = [p.attrib.get(ns + "name", "") for p in manifest.findall("uses-permission")]
+        check(not any("INTERNET" in p for p in perms), "骨架暂未声明 INTERNET 权限",
+              "离线演示目录阶段保持无网络权限" if not perms else ", ".join(perms))
+        strings = read(ROOT / "app/src/main/res/values/strings.xml")
+        check("星候" in strings and 'name="app_name"' in strings, "app_name 资源存在", "星候")
+        themes = read(ROOT / "app/src/main/res/values/themes.xml")
+        check('parent="android:Theme.Material.NoActionBar"' in themes and "windowLightStatusBar" in themes,
+              "深色无 ActionBar 主题资源", "Theme.Material.NoActionBar")
+    except Exception as exc:  # noqa: BLE001
+        check(False, "Manifest / 资源解析", repr(exc))
+
+    # 6. Kotlin / XML / JSON 源码扫描：禁用 UI 文案与间隔号
+    scan_roots = [ROOT / "app/src", ROOT / "core", ROOT / "feature"]
+    suffix = {".kt", ".xml", ".json"}
+    banned_hits: list[str] = []
+    dot_hits: list[str] = []
+    for base in scan_roots:
+        for p in base.rglob("*"):
+            if not p.is_file() or p.suffix not in suffix or "/build/" in p.as_posix():
+                continue
+            text = read(p)
+            rel = p.relative_to(ROOT).as_posix()
+            for term in BANNED_UI_TERMS:
+                if term in text:
+                    banned_hits.append(f"{rel}: {term}")
+            if MIDDLE_DOT in text:
+                dot_hits.append(rel)
+    check(not banned_hits, "源码与演示目录无主界面禁用词", "; ".join(banned_hits[:8]) if banned_hits else "0 命中")
+    check(not dot_hits, "源码与演示目录无间隔号字符", ", ".join(dot_hits[:8]) if dot_hits else "0 命中")
+
+    # 7. 现行文档无间隔号字符
+    live_docs = [
+        ROOT / "README.md",
+        DOCS / "00_Android原生行星天气App详细方案.md",
+        DOCS / "01_行星温度与气候建模规格.md",
+        DOCS / "02_数据抓取与校对报告.md",
+        DOCS / "03_动态天空与主题规范.md",
+        DOCS / "04_v06_气候模型与回测报告.md",
+        DOCS / "05_v06_生活建议与模块精简评估.md",
+        DOCS / "07_v07_全球点位与统一模块方案.md",
+        DOCS / "08_v10_离线数据包与极简天气UI方案.md",
+        DOCS / "09_v09_地球联网API与全量缺口审计.md",
+        DOCS / "10_v10_工程架构与骨架说明.md",
+        DOCS / "11_v10_交叉审计与缺口清单.md",
+        DOCS / "12_v10_开发交接文档.md",
+        DOCS / "ui_reference/README.md",
+        DOCS / "ui_concept/README.md",
+        DOCS / "archive/README.md",
+    ]
+    doc_dot = [p.relative_to(ROOT).as_posix() for p in live_docs if p.exists() and MIDDLE_DOT in read(p)]
+    check(not doc_dot, "现行文档无间隔号字符", ", ".join(doc_dot) if doc_dot else "0 命中")
+
+    # 8. 文档链接检查（仅现行文档）
+    broken_links: list[str] = []
+    for p in live_docs:
+        if not p.exists():
+            continue
+        text = read(p)
+        for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", text):
+            raw = m.group(1).strip()
+            if re.match(r"^(https?://|mailto:|#)", raw):
+                continue
+            target = raw.split("#", 1)[0].strip()
+            if not target:
+                continue
+            # 当前文档中存在把路径放在反引号或尖括号里的情况，这里只校验标准 Markdown 链接
+            target = target.strip("<>")
+            resolved = (p.parent / target).resolve()
+            if not resolved.exists():
+                broken_links.append(f"{p.relative_to(ROOT).as_posix()} -> {raw}")
+    check(not broken_links, "现行文档本地链接有效", "; ".join(broken_links[:12]) if broken_links else "全部通过")
+
+    # 9. 演示目录校验
+    catalog_path = ROOT / "core/data/src/main/assets/offline/catalog_v10.json"
+    try:
+        catalog = json.loads(read(catalog_path))
+        body_ids = [b["bodyId"] for b in catalog["bodies"]]
+        expected_ids = ["earth", "mars", "moon", "mercury", "venus", "jupiter", "saturn", "pluto"]
+        check(catalog.get("schemaVersion") == "1.0" and catalog.get("catalogId") == "xinghou_demo_catalog_v10",
+              "演示目录 schema 与 catalogId", f"{catalog.get('schemaVersion')} / {catalog.get('catalogId')}")
+        check(body_ids == expected_ids, "演示目录 8 个天体", ",".join(body_ids))
+        check(catalog.get("defaultBodyId") in body_ids, "默认天体存在", str(catalog.get("defaultBodyId")))
+        check(len(set(body_ids)) == len(body_ids), "天体 ID 唯一", str(len(body_ids)))
+        knowledge = catalog.get("knowledge", [])
+        check(len(knowledge) == 7 and len({k["id"] for k in knowledge}) == 7,
+              "演示目录 7 条知识且 ID 唯一", f"{len(knowledge)} 条")
+        hex_re = re.compile(r"^#[0-9A-Fa-f]{6}$")
+        body_problems: list[str] = []
+        for b in catalog["bodies"]:
+            bid = b["bodyId"]
+            for field in ["nameZh", "nameEn", "bodyType", "landable", "primaryMetricLabel", "temperatureKind",
+                          "locationName", "condition", "temperatureC", "highC", "lowC", "environmentPill",
+                          "scene", "forecast", "hourly", "details", "advice", "knowledgeIds"]:
+                if field not in b:
+                    body_problems.append(f"{bid} missing {field}")
+            scene = b.get("scene", {})
+            for key in ["topColor", "midColor", "bottomColor", "contentTopColor", "contentBottomColor",
+                        "accentStartColor", "accentMidColor", "accentEndColor"]:
+                if not hex_re.match(str(scene.get(key, ""))):
+                    body_problems.append(f"{bid}.scene.{key}")
+            if scene.get("contentTopColor") != "#1A213C" or scene.get("contentBottomColor") != "#0D1226":
+                body_problems.append(f"{bid} content bg not token baseline")
+            if len(b.get("forecast", [])) < 3:
+                body_problems.append(f"{bid} forecast<3")
+            if len(b.get("hourly", [])) < 6:
+                body_problems.append(f"{bid} hourly<6")
+            if len(b.get("details", [])) != 4:
+                body_problems.append(f"{bid} details!=4")
+            if len(b.get("advice", [])) != 6:
+                body_problems.append(f"{bid} advice!=6")
+            if not b.get("environmentPill", {}).get("text"):
+                body_problems.append(f"{bid} pill empty")
+            if b.get("primaryMetricLabel") in ("随包快照", "模型估算", "情景估算"):
+                body_problems.append(f"{bid} metric label banned")
+        check(not body_problems, "演示目录结构与字段校验", "; ".join(body_problems[:10]) if body_problems else "8 天体字段完整")
+    except Exception as exc:  # noqa: BLE001
+        check(False, "演示目录 JSON 校验", repr(exc))
+
+    # 10. UI 关键实现检查
+    theme = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
+    for needle in ["HeroHeightFraction = 0.54f", "TopBlurBarHeight = 112.dp", "CardCorner = 28.dp",
+                   "SceneFallbackTop = Color(0xFF141A2F)", "ContentTop = Color(0xFF1A213C)",
+                   "AccentGreen = Color(0xFFCDE3A6)", "AccentOrange = Color(0xFFF0B16E)"]:
+        check(needle in theme, "主题 token 含 " + needle.split(" = ")[0], needle)
+    home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    for needle in ["XinghouTokens.HeroHeightFraction", "PinnedBlurHeader", "ThreeDayCard", "HourlyCard",
+                   "DetailGrid", "LifeAdviceCard", "ExploreBar", "FloatingDock", "SceneArtwork"]:
+        check(needle in home, "HomeScreen 含 " + needle, "")
+    check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
+    header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
+    check("TODO(P0)" in header and "RenderEffect" in header, "模糊吸顶栏标注 P0 占位",
+          "PinnedBlurHeader 含 TODO(P0) 与 RenderEffect 说明")
+    nav = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
+    for route in ["home", "locations", "knowledge", "HomeRoute", "LocationsRoute", "KnowledgeRoute"]:
+        check(route in nav, "导航含 " + route, "")
+
+    # 11. 文档关键口径
+    d03 = read(DOCS / "03_动态天空与主题规范.md")
+    for needle in ["约 54%", "112 至 120dp", "#141A2F", "#1A1F39", "#171C32", "真实背景模糊", "主界面不出现"]:
+        check(needle in d03, "docs/03 含口径 " + needle, "")
+    d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
+    for needle in ["catalog_v10.json", "8 个天体", "7 条知识", "主界面禁止出现", "6 卡加 1"]:
+        check(needle in d08, "docs/08 含口径 " + needle, "")
+    d11_path = DOCS / "11_v10_交叉审计与缺口清单.md"
+    d12_path = DOCS / "12_v10_开发交接文档.md"
+    check(d11_path.is_file() and d11_path.stat().st_size > 2000, "docs/11 已写入", f"{d11_path.stat().st_size if d11_path.exists() else 0} B")
+    check(d12_path.is_file() and d12_path.stat().st_size > 2000, "docs/12 已写入", f"{d12_path.stat().st_size if d12_path.exists() else 0} B")
+    check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
+    archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
+    check(len(archive_files) >= 5, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
+
+    # 12. Python 脚本语法可编译（不生成 pyc）
+    py_errors: list[str] = []
+    for rel in ["scripts/build_demo_catalog_v10.py", "scripts/audit_v10.py"]:
+        try:
+            compile(read(ROOT / rel), rel, "exec")
+        except Exception as exc:  # noqa: BLE001
+            py_errors.append(f"{rel}: {exc}")
+    check(not py_errors, "Python 脚本语法可编译", "; ".join(py_errors) if py_errors else "2 个脚本通过")
+
+    # 输出
+    passed = sum(1 for ok, _, _ in checks if ok)
+    failed = len(checks) - passed
+    print("=" * 72)
+    print("星候 v1.0 交叉审计")
+    print(f"根目录: {ROOT}")
+    print("=" * 72)
+    for ok, name, detail in checks:
+        mark = "PASS" if ok else "FAIL"
+        line = f"[{mark}] {name}"
+        if detail:
+            line += f" :: {detail}"
+        print(line)
+    print("-" * 72)
+    print(f"总计 {len(checks)} 项，通过 {passed}，失败 {failed}")
+    if failed:
+        print("存在未通过项，请修复后重新运行：python scripts/audit_v10.py")
+        return 1
+    print("静态审计全部通过。注意：仍未执行 Android Gradle 编译，真机验证见 docs/12。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

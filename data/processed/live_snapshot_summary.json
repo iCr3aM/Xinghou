@@ -1,0 +1,546 @@
+{
+  "schema_version": "1.0",
+  "snapshot_utc": "2026-12-21T03:48:55Z",
+  "snapshot_local": "2026-12-21T11:48:55+08:00",
+  "notes": [
+    "这是方案阶段的本地校对快照，用来证明数据源可获取、字段可解析；不是 App 运行时的生产缓存。",
+    "API 返回的最新记录时间不一定等于快照时间，必须单独展示 data_time 与 fetched_at。"
+  ],
+  "msl_rems": {
+    "source_url": "https://mars.nasa.gov/rss/api/?feed=weather&category=msl&feedtype=json&ver=1.0",
+    "local_file": "data/raw/live_api/msl_weather.json",
+    "record_count": 4745,
+    "newest_record": {
+      "sol": "4995",
+      "terrestrial_date": "2026-08-25",
+      "ls_deg": "341",
+      "season": "Month 12",
+      "min_temp_c": "-71",
+      "max_temp_c": "-5",
+      "pressure_pa": "777",
+      "pressure_trend": "Higher",
+      "atmo_opacity": "Sunny",
+      "sunrise": "06:46",
+      "sunset": "18:51",
+      "uv_index": "Moderate",
+      "min_ground_temp_c": "-84",
+      "max_ground_temp_c": "4"
+    },
+    "oldest_record": {
+      "sol": "1",
+      "terrestrial_date": "2012-08-07"
+    },
+    "finding": "Curiosity/Gale 的 REMS 数据可用且字段完整；但本快照最新仅到 2026-08-25（Sol 4995），相对抓取日滞后约 4 个月，UI 必须显示 record date。"
+  },
+  "insight_weather": {
+    "source_url": "https://mars.nasa.gov/rss/api/?feed=weather&category=insight&feedtype=json&ver=1.0",
+    "local_file": "data/raw/live_api/insight_weather.json",
+    "sol_keys": [],
+    "finding": "API 返回 0 个 sol；InSight 任务已于 2022-12 结束。Elysium Planitia 当前只显示 MCD 气候估算或归档数据，不显示‘实时实测’。"
+  },
+  "meda_ats_index": {
+    "source_url": "https://atmos.nmsu.edu/data_and_services/atmospheres_data/PERSEVERANCE/logs/MARS22_MEDA_ATS_CAlibrated_Del13.csv",
+    "local_file": "data/raw/live_api/mars2020_meda_ats_del13.csv",
+    "product": "Mars 2020 MEDA Air Temperature Sensor Calibrated Data — product index (Del 13)",
+    "rows": 1413,
+    "sol_range": [
+      1,
+      1499
+    ],
+    "first_midpoint_utc": "2021-02-19T21:50:17.98Z",
+    "last_midpoint_utc": "2025-05-08T21:45:35.51Z",
+    "note": "该 CSV 是 PDS 产品索引（每个文件对应一个 sol/一段观测），不是逐秒温度序列；生产管线需再下载对应 PDS 数据文件。"
+  },
+  "meda_calibrated_env": {
+    "source_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/",
+    "directory_listing_files": [
+      "data/raw/live_api/meda_bundle_sol_dirs_20261221.html",
+      "data/raw/live_api/meda_sol1860_1979_listing_20261221.html"
+    ],
+    "sol_range_directories": 17,
+    "first_range": "sol_0000_0089",
+    "last_range": "sol_1860_1979",
+    "latest_sol_in_bundle": "sol_1979",
+    "bundle_last_modified": "2026-12-08 (per PDS directory index)",
+    "sol_0001_ats": {
+      "local_file": "data/raw/live_api/meda_sol0001/WE__0001___________CAL_ATS_________________P01.CSV",
+      "rows": 1795,
+      "ltst_first": "0001 15:27:28",
+      "ltst_last": "0001 15:56:34",
+      "sensors": {
+        "ATS_LOCAL_TEMP1": {
+          "min_k": 244.76,
+          "max_k": 254.75,
+          "mean_k": 249.53
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min_k": 267.78,
+          "max_k": 272.18,
+          "mean_k": 270.45
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min_k": 248.79,
+          "max_k": 255.9,
+          "mean_k": 252.8
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min_k": 242.65,
+          "max_k": 247.57,
+          "mean_k": 245.42
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min_k": 246.25,
+          "max_k": 254.29,
+          "mean_k": 250.46
+        }
+      },
+      "five_sensor_mean": {
+        "min_k": 250.66,
+        "min_ltst": "0001 15:56:12",
+        "min_c": -22.49,
+        "max_k": 256.45,
+        "max_ltst": "0001 15:28:05",
+        "max_c": -16.7,
+        "mean_k": 253.73,
+        "mean_c": -19.42,
+        "daily_range_k": 5.79
+      },
+      "note": "ATS_LOCAL_TEMP1..5 为 5 个局地空气温度传感器；五传感器均值是本方案为校验做的聚合，生产应优先采用经质控的气温产品并保留离散度。"
+    },
+    "sol_1979_ats": {
+      "local_file": "data/raw/live_api/meda_sol1979/WE__1979___________CAL_ATS_________________P01.CSV",
+      "rows": 50331,
+      "ltst_first": "1978 23:14:19",
+      "ltst_last": "1979 23:14:29",
+      "sensors": {
+        "ATS_LOCAL_TEMP1": {
+          "min_k": 192.68,
+          "max_k": 263.7,
+          "mean_k": 217.93
+        },
+        "ATS_LOCAL_TEMP2": {
+          "min_k": 194.68,
+          "max_k": 263.41,
+          "mean_k": 221.19
+        },
+        "ATS_LOCAL_TEMP3": {
+          "min_k": 194.7,
+          "max_k": 252.95,
+          "mean_k": 218.73
+        },
+        "ATS_LOCAL_TEMP4": {
+          "min_k": 200.48,
+          "max_k": 256.14,
+          "mean_k": 222.62
+        },
+        "ATS_LOCAL_TEMP5": {
+          "min_k": 195.03,
+          "max_k": 270.96,
+          "mean_k": 222.16
+        }
+      },
+      "five_sensor_mean": {
+        "min_k": 196.11,
+        "min_ltst": "1979 06:15:58",
+        "min_c": -77.04,
+        "max_k": 256.83,
+        "max_ltst": "1979 14:08:05",
+        "max_c": -16.32,
+        "mean_k": 220.53,
+        "mean_c": -52.62,
+        "daily_range_k": 60.72
+      },
+      "note": "ATS_LOCAL_TEMP1..5 为 5 个局地空气温度传感器；五传感器均值是本方案为校验做的聚合，生产应优先采用经质控的气温产品并保留离散度。"
+    },
+    "finding": "PDS 校准环境数据可直接按 sol 目录取 CSV；Sol 1979 是当前最新完整索尔样本（50,331 行），可直接作为 Jezero 昼夜曲线基线。"
+  },
+  "meda_seasonal_samples": {
+    "local_file": "data/processed/meda_seasonal_samples.json",
+    "source_url": "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/",
+    "sampling_method": "one sol nearest each archive range midpoint; midpoint skipped only if no CAL_ATS product exists",
+    "range_count": 17,
+    "sample_count": 17,
+    "sols": [
+      44,
+      134,
+      239,
+      359,
+      479,
+      599,
+      719,
+      839,
+      959,
+      1079,
+      1199,
+      1319,
+      1439,
+      1559,
+      1679,
+      1799,
+      1919
+    ],
+    "columns": [
+      "sol",
+      "rows",
+      "avg_k",
+      "min_k",
+      "max_k",
+      "diurnal_range_k"
+    ],
+    "table": [
+      {
+        "sol": 44,
+        "rows": 112086,
+        "avg_k": 222.82,
+        "min_k": 194.46,
+        "max_k": 252.16,
+        "diurnal_range_k": 57.7
+      },
+      {
+        "sol": 134,
+        "rows": 97050,
+        "avg_k": 219.34,
+        "min_k": 194.31,
+        "max_k": 250.79,
+        "diurnal_range_k": 56.48
+      },
+      {
+        "sol": 239,
+        "rows": 50693,
+        "avg_k": 225.73,
+        "min_k": 199.81,
+        "max_k": 261.61,
+        "diurnal_range_k": 61.8
+      },
+      {
+        "sol": 359,
+        "rows": 52211,
+        "avg_k": 225.13,
+        "min_k": 198.45,
+        "max_k": 264.17,
+        "diurnal_range_k": 65.72
+      },
+      {
+        "sol": 479,
+        "rows": 55272,
+        "avg_k": 220.35,
+        "min_k": 192.64,
+        "max_k": 253.52,
+        "diurnal_range_k": 60.88
+      },
+      {
+        "sol": 599,
+        "rows": 27726,
+        "avg_k": 217.68,
+        "min_k": 190.97,
+        "max_k": 257.3,
+        "diurnal_range_k": 66.33
+      },
+      {
+        "sol": 719,
+        "rows": 48645,
+        "avg_k": 222.47,
+        "min_k": 192.7,
+        "max_k": 261.15,
+        "diurnal_range_k": 68.44
+      },
+      {
+        "sol": 839,
+        "rows": 48644,
+        "avg_k": 222.98,
+        "min_k": 199.19,
+        "max_k": 249.81,
+        "diurnal_range_k": 50.61
+      },
+      {
+        "sol": 959,
+        "rows": 66904,
+        "avg_k": 224.55,
+        "min_k": 201.93,
+        "max_k": 258.71,
+        "diurnal_range_k": 56.78
+      },
+      {
+        "sol": 1079,
+        "rows": 51983,
+        "avg_k": 223.82,
+        "min_k": 199.73,
+        "max_k": 254.75,
+        "diurnal_range_k": 55.02
+      },
+      {
+        "sol": 1199,
+        "rows": 8520,
+        "avg_k": 213.53,
+        "min_k": 189.82,
+        "max_k": 248.79,
+        "diurnal_range_k": 58.97
+      },
+      {
+        "sol": 1319,
+        "rows": 28830,
+        "avg_k": 226.0,
+        "min_k": 194.65,
+        "max_k": 257.82,
+        "diurnal_range_k": 63.17
+      },
+      {
+        "sol": 1439,
+        "rows": 20492,
+        "avg_k": 207.48,
+        "min_k": 199.84,
+        "max_k": 228.51,
+        "diurnal_range_k": 28.66
+      },
+      {
+        "sol": 1559,
+        "rows": 48501,
+        "avg_k": 223.7,
+        "min_k": 199.04,
+        "max_k": 256.6,
+        "diurnal_range_k": 57.56
+      },
+      {
+        "sol": 1679,
+        "rows": 88773,
+        "avg_k": 226.84,
+        "min_k": 198.17,
+        "max_k": 268.18,
+        "diurnal_range_k": 70.01
+      },
+      {
+        "sol": 1799,
+        "rows": 48501,
+        "avg_k": 216.64,
+        "min_k": 195.87,
+        "max_k": 251.32,
+        "diurnal_range_k": 55.45
+      },
+      {
+        "sol": 1919,
+        "rows": 26109,
+        "avg_k": 232.56,
+        "min_k": 205.55,
+        "max_k": 257.82,
+        "diurnal_range_k": 52.27
+      }
+    ],
+    "total_csv_bytes": 69805028,
+    "finding": "17 个 PDS 档案分段各取中点代表 sol 的全 sol ATS 五传感器均值，可与 Sol 1/1979 合并成 18 个跨季节校验点；数值为局地传感器均值，不是官方 2 m 气温产品。"
+  },
+  "mcd_web_v62": {
+    "mcd_v62_web_interface": {
+      "local_file": "data/raw/docs/mcd_python_v62_web_interface_notes.md",
+      "exists": true,
+      "bytes": 7494,
+      "note": "web_fetch 实测官方 Web Interface 在线，标题 Mars Climate Database v6.2: The Web Interface；已摘录变量/时间空间坐标/11 个航天器预设/情景/绘图选项；未提交表单、未取得格点"
+    },
+    "mcd_v61_user_manual_excerpt": {
+      "local_file": "data/raw/docs/mcd_user_manual_v61_excerpt.md",
+      "exists": true,
+      "bytes": 3636,
+      "note": "v6.1 手册前段：5.625°×3.75° 网格、地表至约 300 km、每日 12 次×12 火星月=144 典型时刻、20 情景、dust storm τ=5 仅 Ls 180–360°、完整约 45 GB、MY24–MY35、NetCDF+Fortran/C/Python/IDL/Matlab 接口"
+    }
+  },
+  "nmc_china_alerts": {
+    "source_url": "https://www.nmc.cn/rest/findAlarm?pageNo=1&pageSize=20",
+    "local_file": "data/raw/live_api/nmc_alarm_snapshot.json",
+    "code": 0,
+    "message": "success",
+    "page_no": 1,
+    "page_size": 20,
+    "total_page": 40,
+    "total_count": 784,
+    "returned_items": 20,
+    "top_items": [
+      {
+        "alertid": "21020041600000_20261221125100",
+        "issuetime": "2026/12/21 12:52",
+        "url": "/publish/alarm/21020041600000_20261221125100.html",
+        "title": "辽宁省大连市气象台发布大风蓝色预警信号",
+        "pic": "https://image.nmc.cn/assets/img/alarm/p0007004.png"
+      },
+      {
+        "alertid": "33011041600000_20261221125326",
+        "issuetime": "2026/12/21 12:49",
+        "url": "/publish/alarm/33011041600000_20261221125326.html",
+        "title": "浙江省杭州市余杭区气象台发布道路结冰黄色预警信号",
+        "pic": "https://image.nmc.cn/assets/img/alarm/p0011003.png"
+      },
+      {
+        "alertid": "41048141600000_20261221124855",
+        "issuetime": "2026/12/21 12:48",
+        "url": "/publish/alarm/41048141600000_20261221124855.html",
+        "title": "河南省平顶山市舞钢市气象台发布大风蓝色预警信号",
+        "pic": "https://image.nmc.cn/assets/img/alarm/p0007004.png"
+      }
+    ],
+    "highest_level_alarms": [
+      {
+        "alertid": "45000041600200_20261221100653",
+        "issuetime": "2026/12/21 10:00",
+        "url": "/publish/alarm/45000041600200_20261221100653.html",
+        "title": "广西壮族自治区气象台发布冰冻黄色预警",
+        "pic": "https://image.nmc.cn/assets/img/alarm/p0000003.png"
+      },
+      {
+        "alertid": "43000041600000_20261220161127",
+        "issuetime": "2026/12/20 15:58",
+        "url": "/publish/alarm/43000041600000_20261220161127.html",
+        "title": "湖南省气象台发布大雾黄色预警",
+        "pic": "https://image.nmc.cn/assets/img/alarm/p0005003.png"
+      }
+    ],
+    "level_stat": {
+      "province": {
+        "r": 0,
+        "b": 1,
+        "y": 3,
+        "o": 0
+      },
+      "city": {
+        "r": 0,
+        "b": 17,
+        "y": 32,
+        "o": 5
+      },
+      "county": {
+        "r": 4,
+        "b": 181,
+        "y": 454,
+        "o": 87
+      }
+    },
+    "finding": "中国气象局 NMC 预警接口返回结构化 JSON（标题/发布时间/详情 URL/等级图标），可用作地球官方预警源候选；上线前需确认使用条款、频率与缓存策略，并保留原文链接。"
+  },
+  "diviner_gcp": {
+    "source_url": "https://pds-geosciences.wustl.edu/lro/urn-nasa-pds-lro_diviner_derived1/data_derived_gcp/",
+    "local_files": [
+      "data/raw/diviner_gcp/collection_data_derived_gcp_inventory.csv",
+      "data/raw/diviner_gcp/global_cumul_avg_cyl_00n10n_002.lbl",
+      "data/raw/diviner_gcp/global_cumul_avg_cyl_00n10n_002_head250k.bin"
+    ],
+    "products_listed": 18,
+    "coverage": "2009-07-05 至 2015-04-01；0.5°×0.5°，24 小时当地太阳时每 15 分钟一档（每 10° 纬度带一个 TAB，18 个文件）",
+    "sample_row": {
+      "clon": -179.75,
+      "clat": 0.25,
+      "ltim": 1.38,
+      "tbol_k": 101.2984
+    },
+    "size_note": "每个纬度带 TAB 约 156 MB，18 个约 2.8 GB；App 只需压缩后的 tbol 查找表：保留 0.5°×0.25h 并量化预计 5–20 MB，降到 1°×1h 约 3 MB。"
+  },
+  "noaa_swpc": {
+    "alerts_url": "https://services.swpc.noaa.gov/products/alerts.json",
+    "scales_url": "https://services.swpc.noaa.gov/products/noaa-scales.json",
+    "xray_url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-1-day.json",
+    "alerts_count": 41,
+    "latest_alert": {
+      "issue_datetime": "2026-12-20 23:57:14.543",
+      "product_id": "K04W",
+      "first_lines": [
+        "Space Weather Message Code: WARK04",
+        "Serial Number: 5468",
+        "Issue Time: 2026 Dec 20 2357 UTC",
+        ""
+      ]
+    },
+    "scales_today": {
+      "DateStamp": "2026-12-21",
+      "TimeStamp": "03:19:00",
+      "R": {
+        "Scale": "0",
+        "Text": "none",
+        "MinorProb": null,
+        "MajorProb": null
+      },
+      "S": {
+        "Scale": "0",
+        "Text": "none",
+        "Prob": null
+      },
+      "G": {
+        "Scale": "0",
+        "Text": "none"
+      }
+    },
+    "scales_tomorrow": {
+      "DateStamp": "2026-12-21",
+      "TimeStamp": "03:19:00",
+      "R": {
+        "Scale": null,
+        "Text": null,
+        "MinorProb": "1",
+        "MajorProb": "1"
+      },
+      "S": {
+        "Scale": null,
+        "Text": null,
+        "Prob": "1"
+      },
+      "G": {
+        "Scale": "1",
+        "Text": "minor"
+      }
+    },
+    "xray_latest": {
+      "time_tag": "2026-12-21T03:38:00Z",
+      "satellite": 18,
+      "flux": 1.5048604495859763e-07,
+      "observed_flux": 1.5538827824457258e-07,
+      "electron_correction": 4.902230177350475e-09,
+      "electron_contaminaton": false,
+      "energy": "0.1-0.8nm"
+    },
+    "finding": "空间天气告警与 R/S/G 等级可实时获取；短信/推送端可用于全行星‘太阳活动’提示，但不能等同局地天气预警。"
+  },
+  "open_meteo_earth": {
+    "forecast_url": "https://api.open-meteo.com/v1/forecast",
+    "air_quality_url": "https://air-quality-api.open-meteo.com/v1/air-quality",
+    "sample_location": "深圳（22.5431N, 114.0579E）",
+    "forecast_current": {
+      "time": "2026-12-21T11:15",
+      "interval": 900,
+      "temperature_2m": 10.4,
+      "relative_humidity_2m": 61,
+      "apparent_temperature": 7.5,
+      "precipitation": 0.0,
+      "weather_code": 2,
+      "wind_speed_10m": 8.9,
+      "wind_direction_10m": 32,
+      "surface_pressure": 1026.7
+    },
+    "air_quality_current": {
+      "time": "2026-12-21T11:00",
+      "interval": 3600,
+      "us_aqi": 75,
+      "european_aqi": 50,
+      "pm10": 32.5,
+      "pm2_5": 32.0,
+      "carbon_monoxide": 536.0,
+      "nitrogen_dioxide": 27.6,
+      "sulphur_dioxide": 34.0,
+      "ozone": 53.0
+    },
+    "licensing_note": "Open-Meteo 免费非商业 API 限 <10,000 次/日；商业发布需购买商业许可并保留 CAMS/Open-Meteo 署名。"
+  },
+  "mars24_audit": {
+    "algorithm_url": "https://www.giss.nasa.gov/tools/mars24/help/algorithm.html",
+    "benchmark_1": "2000-01-06T00:00:00Z → MST 23:59:39, Ls 277.1876°, EOT -5.1877°, zenith 154.2618°（已通过脚本断言）",
+    "benchmark_2": "Spirit 目标 2004-01-03T13:46:31Z → LTST 00:00:00.7, azimuth 179.994°（已通过脚本断言）",
+    "gale_snapshot": {
+      "utc": "2026-12-21T03:48:55Z",
+      "lat": -5.3672,
+      "lon_east": 137.811,
+      "ls_deg": 38.6295,
+      "mst": "17:13:44.19",
+      "lmst": "02:24:58.83",
+      "ltst": "02:11:32.66",
+      "subsolar_lat_deg": 15.5661,
+      "sun_earth_distance_au": 1.6395,
+      "solar_zenith_deg": 146.151,
+      "is_daytime": false
+    },
+    "verification_script": "scripts/verify_mars24.py"
+  }
+}
