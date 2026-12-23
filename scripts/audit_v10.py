@@ -306,6 +306,15 @@ def main() -> int:
     d12_path = DOCS / "12_v10_开发交接文档.md"
     check(d11_path.is_file() and d11_path.stat().st_size > 2000, "docs/11 已写入", f"{d11_path.stat().st_size if d11_path.exists() else 0} B")
     check(d12_path.is_file() and d12_path.stat().st_size > 2000, "docs/12 已写入", f"{d12_path.stat().st_size if d12_path.exists() else 0} B")
+    iconic_ids = ["everest", "mariana_trench"]
+    iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
+    earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
+    d07_text = read(DOCS / "07_v07_全球点位与统一模块方案.md")
+    d12_text = read(d12_path)
+    check(all(i in earth_points_text for i in iconic_ids) and all(n in d07_text for n in iconic_names),
+          "标志性地球极端点位仍在源数据与规范中", "everest / mariana_trench")
+    check(all(n in d12_text for n in iconic_names),
+          "交接决策锁定珠峰与马里亚纳海沟", "docs/12 第 6.1 节必留点位")
     check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
     archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
     check(len(archive_files) >= 5, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
