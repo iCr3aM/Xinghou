@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,11 +33,19 @@ import com.xinghou.core.designsystem.theme.XinghouTokens
 
 private enum class DockIcon { LIST, PLUS }
 
+private const val MaxVisibleDots = 7
+
+/**
+ * 底部三件套：左侧目的地管理、右侧添加目的地、中央胶囊指示器
+ * （小箭头 + 已添加目的地圆点，当前页圆点加宽高亮；点击切到下一个目的地）。
+ */
 @Composable
 fun FloatingDock(
-    onLocationsClick: () -> Unit,
-    onNowClick: () -> Unit,
+    pageCount: Int,
+    currentPage: Int,
+    onManageClick: () -> Unit,
     onAddClick: () -> Unit,
+    onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -44,32 +55,72 @@ fun FloatingDock(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DockCircle(icon = DockIcon.LIST, label = "地点与星球", onClick = onLocationsClick)
-        Box(
-            modifier = Modifier
-                .height(44.dp)
-                .clip(RoundedCornerShape(50))
-                .background(Color.White.copy(alpha = 0.12f))
-                .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
-                .clickable(onClick = onNowClick)
-                .padding(horizontal = 18.dp),
-            contentAlignment = Alignment.Center,
+        DockCircle(icon = DockIcon.LIST, label = "目的地管理", onClick = onManageClick)
+        PageIndicator(
+            pageCount = pageCount,
+            currentPage = currentPage,
+            onClick = onNextClick,
+        )
+        DockCircle(icon = DockIcon.PLUS, label = "添加目的地", onClick = onAddClick)
+    }
+}
+
+@Composable
+private fun PageIndicator(
+    pageCount: Int,
+    currentPage: Int,
+    onClick: () -> Unit,
+) {
+    val safeCount = pageCount.coerceAtLeast(1)
+    val safeCurrent = currentPage.coerceIn(0, safeCount - 1)
+    val visibleCount = minOf(MaxVisibleDots, safeCount)
+    val windowStart = (safeCurrent - visibleCount / 2)
+        .coerceIn(0, (safeCount - visibleCount).coerceAtLeast(0))
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .height(44.dp)
+            .pressScale(interaction, pressedScale = 0.96f)
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.12f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .semantics { contentDescription = "第 ${safeCurrent + 1} 个目的地，共 $safeCount 个，点击切换到下一个" }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Canvas(modifier = Modifier.size(width = 8.dp, height = 12.dp)) {
+            val path = Path().apply {
+                moveTo(size.width * 0.18f, size.height * 0.10f)
+                lineTo(size.width * 0.82f, size.height * 0.5f)
+                lineTo(size.width * 0.18f, size.height * 0.90f)
+            }
+            drawPath(
+                path,
+                color = XinghouTokens.TextPrimary.copy(alpha = 0.78f),
+                style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Canvas(modifier = Modifier.size(18.dp)) {
-                val stroke = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-                val c = Offset(size.width / 2, size.height / 2)
-                drawCircle(XinghouTokens.TextPrimary, radius = size.minDimension * 0.36f, center = c, style = stroke)
-                drawLine(
-                    XinghouTokens.TextPrimary,
-                    Offset(size.width * 0.5f, size.height * 0.02f),
-                    Offset(size.width * 0.5f, size.height * 0.30f),
-                    strokeWidth = 1.5.dp.toPx(),
-                    cap = StrokeCap.Round,
+            repeat(visibleCount) { offset ->
+                val index = windowStart + offset
+                val active = index == safeCurrent
+                Box(
+                    modifier = Modifier
+                        .height(6.dp)
+                        .width(if (active) 18.dp else 6.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            if (active) Color.White.copy(alpha = 0.92f)
+                            else Color.White.copy(alpha = 0.34f),
+                        ),
                 )
-                drawCircle(XinghouTokens.TextPrimary, radius = 2.dp.toPx(), center = c)
             }
         }
-        DockCircle(icon = DockIcon.PLUS, label = "添加地点", onClick = onAddClick)
     }
 }
 
@@ -79,13 +130,15 @@ private fun DockCircle(
     label: String,
     onClick: () -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
             .size(52.dp)
+            .pressScale(interaction, pressedScale = 0.92f)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.12f))
             .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

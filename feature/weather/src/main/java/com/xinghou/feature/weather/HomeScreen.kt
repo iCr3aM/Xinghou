@@ -1,17 +1,26 @@
 package com.xinghou.feature.weather
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -40,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,11 +82,13 @@ import com.xinghou.core.designsystem.component.PinnedBlurHeader
 import com.xinghou.core.designsystem.component.TempRangeBar
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.pressScale
 import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
@@ -88,11 +101,14 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import kotlinx.coroutines.isActive
 
+private val AppleEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
 @Composable
 fun HomeRoute(
     weatherRepository: WeatherRepository,
     settingsRepository: SettingsRepository,
-    onOpenLocations: () -> Unit,
+    onOpenManage: () -> Unit,
+    onOpenAdd: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,9 +118,11 @@ fun HomeRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HomeScreen(
         state = state,
-        onOpenLocations = onOpenLocations,
+        onOpenManage = onOpenManage,
+        onOpenAdd = onOpenAdd,
         onOpenSettings = onOpenSettings,
-        onRefresh = viewModel::refresh,
+        onSelectNext = viewModel::selectNext,
+        onSelectPrevious = viewModel::selectPrevious,
         onToggleUnit = viewModel::toggleTemperatureUnit,
         modifier = modifier,
     )
@@ -113,26 +131,20 @@ fun HomeRoute(
 @Composable
 fun HomeScreen(
     state: HomeUiState,
-    onOpenLocations: () -> Unit,
+    onOpenManage: () -> Unit,
+    onOpenAdd: () -> Unit,
     onOpenSettings: () -> Unit,
-    onRefresh: () -> Unit,
+    onSelectNext: () -> Unit = {},
+    onSelectPrevious: () -> Unit = {},
     onToggleUnit: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val unit = state.temperatureUnit
     val body = state.selectedBody
-    val palette = remember(body?.condition, body?.scene) {
-        body?.let { heroPalette(it) }
+    val contentBackground = remember {
+        Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom))
     }
-    val contentBackground = remember(palette) {
-        if (palette == null) {
-            Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom))
-        } else {
-            Brush.verticalGradient(
-                listOf(palette.contentTop, palette.contentMid, palette.contentBottom),
-            )
-        }
-    }
+    val motionEnabled = LocalMotionEnabled.current
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -145,20 +157,115 @@ fun HomeScreen(
             return@Box
         }
 
-        val listState = rememberLazyListState()
-        val hazeState = remember { HazeState() }
         var show15DaySheet by remember { mutableStateOf(false) }
-        val showHeader by remember {
-            derivedStateOf {
-                listState.firstVisibleItemIndex > 0 ||
-                    listState.firstVisibleItemScrollOffset > 150
-            }
-        }
-        val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
-        val heroHeight = (screenHeightDp * XinghouTokens.HeroHeightFraction)
-            .coerceAtLeast(380.dp)
-            .coerceAtMost(560.dp)
+        val savedIds = state.savedBodyIds
 
+        AnimatedContent(
+            targetState = body,
+            transitionSpec = {
+                homeSwitchTransition(
+                    savedIds = savedIds,
+                    fromId = initialState.id,
+                    toId = targetState.id,
+                    motionEnabled = motionEnabled,
+                )
+            },
+            contentKey = { it.id },
+            label = "homeBody",
+            modifier = Modifier.fillMaxSize(),
+        ) { targetBody ->
+            HomePageContent(
+                body = targetBody,
+                palette = heroPalette(targetBody),
+                unit = unit,
+                savedIds = savedIds,
+                onOpenManage = onOpenManage,
+                onToggleUnit = onToggleUnit,
+                onSelectNext = onSelectNext,
+                onSelectPrevious = onSelectPrevious,
+                onOpen15Day = { show15DaySheet = true },
+                onOpenSettings = onOpenSettings,
+            )
+        }
+
+        if (show15DaySheet) {
+            FifteenDaySheet(
+                body = body,
+                unit = unit,
+                onDismiss = { show15DaySheet = false },
+            )
+        }
+
+        val pageCount = savedIds.size.coerceAtLeast(1)
+        val currentPage = state.selectedIndex.coerceIn(0, pageCount - 1)
+        FloatingDock(
+            pageCount = pageCount,
+            currentPage = currentPage,
+            onManageClick = onOpenManage,
+            onAddClick = onOpenAdd,
+            onNextClick = onSelectNext,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding(),
+        )
+    }
+}
+
+private fun homeSwitchTransition(
+    savedIds: List<String>,
+    fromId: String,
+    toId: String,
+    motionEnabled: Boolean,
+): ContentTransform {
+    if (!motionEnabled) {
+        return fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+    }
+    val direction = SavedDestinations.direction(savedIds, fromId, toId)
+    val enter = slideInHorizontally(tween(320, easing = AppleEasing)) { width ->
+        (direction * width * 0.28f).toInt()
+    } + fadeIn(tween(240)) + scaleIn(tween(320, easing = AppleEasing), initialScale = 0.97f)
+    val exit = slideOutHorizontally(tween(320, easing = AppleEasing)) { width ->
+        (-direction * width * 0.28f).toInt()
+    } + fadeOut(tween(200)) + scaleOut(tween(260, easing = AppleEasing), targetScale = 0.97f)
+    return enter togetherWith exit
+}
+
+@Composable
+private fun HomePageContent(
+    body: CelestialBody,
+    palette: HeroPalette,
+    unit: TemperatureUnit,
+    savedIds: List<String>,
+    onOpenManage: () -> Unit,
+    onToggleUnit: () -> Unit,
+    onSelectNext: () -> Unit,
+    onSelectPrevious: () -> Unit,
+    onOpen15Day: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val hazeState = remember { HazeState() }
+    val showHeader by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 ||
+                listState.firstVisibleItemScrollOffset > 150
+        }
+    }
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
+    val heroHeight = (screenHeightDp * XinghouTokens.HeroHeightFraction)
+        .coerceAtLeast(380.dp)
+        .coerceAtMost(560.dp)
+    var swipeOffset by remember { mutableFloatStateOf(0f) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(palette.contentTop, palette.contentMid, palette.contentBottom),
+                ),
+            ),
+    ) {
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -167,29 +274,47 @@ fun HomeScreen(
             contentPadding = PaddingValues(bottom = 148.dp),
             verticalArrangement = Arrangement.spacedBy(XinghouTokens.CardSpacing),
         ) {
-            val pagePalette = palette ?: heroPalette(body)
             item(key = "hero") {
                 HeroStage(
                     body = body,
                     heroHeight = heroHeight,
                     unit = unit,
-                    palette = pagePalette,
-                    onTitleClick = onOpenLocations,
-                    onRefresh = onRefresh,
+                    palette = palette,
+                    swipeOffset = swipeOffset,
+                    onTitleClick = onOpenManage,
                     onToggleUnit = onToggleUnit,
+                    modifier = Modifier.pointerInput(body.id, savedIds) {
+                        val threshold = 56.dp.toPx()
+                        detectHorizontalDragGestures(
+                            onDragStart = { swipeOffset = 0f },
+                            onDragEnd = {
+                                if (swipeOffset <= -threshold) {
+                                    onSelectNext()
+                                } else if (swipeOffset >= threshold) {
+                                    onSelectPrevious()
+                                }
+                                swipeOffset = 0f
+                            },
+                            onDragCancel = { swipeOffset = 0f },
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                swipeOffset = (swipeOffset + dragAmount).coerceIn(-220f, 220f)
+                            },
+                        )
+                    },
                 )
             }
             item(key = "forecast") {
-                ThreeDayCard(body = body, unit = unit, palette = pagePalette, onOpen15Day = { show15DaySheet = true })
+                ThreeDayCard(body = body, unit = unit, palette = palette, onOpen15Day = onOpen15Day)
             }
             item(key = "hourly") {
-                HourlyCard(body = body, unit = unit, palette = pagePalette)
+                HourlyCard(body = body, unit = unit, palette = palette)
             }
             item(key = "details") {
-                DetailGrid(body = body, palette = pagePalette)
+                DetailGrid(body = body, palette = palette)
             }
             item(key = "advice") {
-                LifeAdviceCard(body = body, palette = pagePalette)
+                LifeAdviceCard(body = body, palette = palette)
             }
             item(key = "footer") {
                 FooterNote(onOpenSettings = onOpenSettings)
@@ -205,20 +330,12 @@ fun HomeScreen(
             PinnedBlurHeader(
                 title = body.displayTitle,
                 hazeState = hazeState,
-                onClick = onOpenLocations,
-            )
-        }
-
-        if (show15DaySheet) {
-            FifteenDaySheet(
-                body = body,
-                unit = unit,
-                onDismiss = { show15DaySheet = false },
+                onClick = onOpenManage,
             )
         }
 
         // 底部渐变遮罩：让内容自然收束到底部悬浮按钮下方，避免文字被按钮压住。
-        val scrimBottom = palette?.contentBottom ?: XinghouTokens.ContentBottom
+        val scrimBottom = palette.contentBottom
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -232,14 +349,6 @@ fun HomeScreen(
                     ),
                 ),
         )
-        FloatingDock(
-            onLocationsClick = onOpenLocations,
-            onNowClick = onRefresh,
-            onAddClick = onOpenLocations,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding(),
-        )
     }
 }
 
@@ -250,8 +359,9 @@ private fun HeroStage(
     unit: TemperatureUnit,
     palette: HeroPalette,
     onTitleClick: () -> Unit,
-    onRefresh: () -> Unit,
     onToggleUnit: () -> Unit,
+    modifier: Modifier = Modifier,
+    swipeOffset: Float = 0f,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var isForeground by remember(lifecycleOwner) { mutableStateOf(true) }
@@ -284,7 +394,7 @@ private fun HeroStage(
     val contentWidth = (screenWidth - 48.dp).coerceAtLeast(200.dp)
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(heroHeight)
             .clip(RoundedCornerShape(bottomStart = 0.dp, bottomEnd = 0.dp)),
@@ -298,7 +408,7 @@ private fun HeroStage(
             modifier = Modifier
                 .matchParentSize()
                 .graphicsLayer(
-                    translationX = drift.value * 10f,
+                    translationX = drift.value * 10f + swipeOffset * 0.14f,
                     translationY = drift.value * 5f,
                     scaleX = 1f + drift.value * 0.012f,
                     scaleY = 1f + drift.value * 0.012f,
@@ -340,14 +450,14 @@ private fun HeroStage(
                 )
                 Text(
                     text = "  ⌄",
-                    color = XinghouTokens.TextSecondary,
+                    color = palette.textSecondary,
                     fontSize = 16.sp,
                 )
             }
             Box(modifier = Modifier.height(18.dp), contentAlignment = Alignment.CenterStart) {
                 Text(
                     text = body.primaryMetricLabel,
-                    color = XinghouTokens.TextSecondary,
+                    color = palette.textSecondary,
                     fontSize = 13.sp,
                     maxLines = 1,
                 )
@@ -438,6 +548,7 @@ private fun ThreeDayCard(
     palette: HeroPalette,
     onOpen15Day: () -> Unit,
 ) {
+    val buttonInteraction = remember { MutableInteractionSource() }
     GlassCard(
         modifier = Modifier
             .padding(horizontal = XinghouTokens.PageHorizontalPadding)
@@ -463,9 +574,10 @@ private fun ThreeDayCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(46.dp)
+                .pressScale(buttonInteraction, pressedScale = 0.97f)
                 .clip(RoundedCornerShape(50))
                 .background(Color.White.copy(alpha = 0.10f))
-                .clickable(onClick = onOpen15Day),
+                .clickable(interactionSource = buttonInteraction, indication = null, onClick = onOpen15Day),
             contentAlignment = Alignment.Center,
         ) {
             Text("查看 15 日天气", color = XinghouTokens.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
