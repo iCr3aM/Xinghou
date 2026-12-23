@@ -1,9 +1,11 @@
 package com.xinghou.core.data
 
 import android.content.Context
+import com.xinghou.core.domain.advice.AdviceEngine
 import com.xinghou.core.domain.climate.ClimateEngine
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.WeatherRepository
+import com.xinghou.core.model.AdviceIcon
 import com.xinghou.core.model.BodyType
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ClimateModelKind
@@ -175,6 +177,13 @@ class OfflineWeatherRepository(
         } else {
             base.environmentPill
         }
+        val advice = AdviceEngine.advise(
+            spec = spec,
+            snapshot = snapshot,
+            parentBodyId = base.parentBodyId,
+            bodyId = base.id,
+            landable = base.landable,
+        ).ifEmpty { base.advice }
         val updated = base.copy(
             environmentPill = pill,
             temperatureC = snapshot.temperatureC,
@@ -185,6 +194,7 @@ class OfflineWeatherRepository(
             forecast15 = snapshot.forecast15,
             hourly = snapshot.hourly,
             details = details,
+            advice = advice,
         )
         weatherCache[key] = updated
         return updated
@@ -203,6 +213,15 @@ private fun ForecastDayDto.toForecastDay(): ForecastDay = ForecastDay(
     aqiText = aqiText,
     windText = windText,
 )
+
+private fun legacyAdviceIcon(glyphKey: String): AdviceIcon = when (glyphKey) {
+    "coat", "thermo" -> AdviceIcon.THERMO
+    "shield", "book" -> AdviceIcon.SHIELD
+    "sun" -> AdviceIcon.SUN
+    "wind" -> AdviceIcon.WIND
+    "dust" -> AdviceIcon.DUST
+    else -> AdviceIcon.OBSERVE
+}
 
 private fun ClimateSpecDto.toClimateSpec(): ClimateSpec = ClimateSpec(
     model = ClimateModelKind.valueOf(model),
@@ -271,7 +290,14 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
         )
     },
     advice = advice.map {
-        LifeAdvice(label = it.label, glyphKey = it.glyphKey)
+        LifeAdvice(
+            label = it.label,
+            glyphKey = it.glyphKey,
+            icon = it.icon?.let { name -> runCatching { AdviceIcon.valueOf(name) }.getOrNull() }
+                ?: legacyAdviceIcon(it.glyphKey),
+            reason = it.reason.orEmpty(),
+            detail = it.detail.orEmpty(),
+        )
     },
     climateSpec = climateSpec?.toClimateSpec(),
 )

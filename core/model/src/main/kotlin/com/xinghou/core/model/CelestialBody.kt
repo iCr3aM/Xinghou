@@ -113,9 +113,29 @@ data class DetailMetric(
     val meterFraction: Float? = null,
 )
 
+enum class AdviceIcon {
+    SUIT,
+    SHIELD,
+    SUN,
+    THERMO,
+    WIND,
+    DUST,
+    PRESSURE,
+    WATER,
+    PULSE,
+    SLEEP,
+    SIGNAL,
+    OBSERVE,
+    EQUIPMENT,
+    STORM,
+}
+
 data class LifeAdvice(
     val label: String,
     val glyphKey: String = "dot",
+    val icon: AdviceIcon = AdviceIcon.OBSERVE,
+    val reason: String = "",
+    val detail: String = "",
 )
 
 data class EnvironmentPill(

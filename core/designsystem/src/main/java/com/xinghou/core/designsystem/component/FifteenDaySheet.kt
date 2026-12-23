@@ -1,8 +1,5 @@
 package com.xinghou.core.designsystem.component
 
-import android.os.Build
-import android.view.View
-import android.view.WindowInsetsController
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +25,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +38,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -105,26 +100,7 @@ fun FifteenDaySheet(
         dragHandle = null,
         modifier = modifier,
     ) {
-        val sheetView = LocalView.current
-        DisposableEffect(sheetView) {
-            // Sheet 位于独立 Dialog 窗口，需单独清掉主题带来的浅色系统栏图标标记。
-            val apply = Runnable {
-                val root = sheetView.rootView
-                val lightFlags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                    View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                @Suppress("DEPRECATION")
-                root.systemUiVisibility = root.systemUiVisibility and lightFlags.inv()
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    root.windowInsetsController?.setSystemBarsAppearance(
-                        0,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                    )
-                }
-            }
-            sheetView.post(apply)
-            onDispose { }
-        }
+        DarkDialogSystemBars()
         Column(
             modifier = Modifier
                 .fillMaxWidth()

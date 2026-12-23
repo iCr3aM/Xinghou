@@ -76,9 +76,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.xinghou.core.designsystem.component.AdviceGlyph
 import com.xinghou.core.designsystem.component.FifteenDaySheet
 import com.xinghou.core.designsystem.component.FloatingDock
 import com.xinghou.core.designsystem.component.GlassCard
+import com.xinghou.core.designsystem.component.LifeAdviceSheet
 import com.xinghou.core.designsystem.component.MetricGlyph
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
 import com.xinghou.core.designsystem.component.TempRangeBar
@@ -104,8 +106,8 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.DetailMetric
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
+import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.TemperatureUnit
-import com.xinghou.core.model.WeatherGlyphKind
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import kotlinx.coroutines.isActive
@@ -265,6 +267,7 @@ private fun HomePageContent(
         pageGradientBrush(palette, heroHeight.value / screenHeightDp.value.coerceAtLeast(1f))
     }
     var swipeOffset by remember { mutableFloatStateOf(0f) }
+    var selectedAdvice by remember { mutableStateOf<LifeAdvice?>(null) }
 
     Box(
         modifier = Modifier
@@ -319,7 +322,11 @@ private fun HomePageContent(
                 DetailGrid(body = body, palette = palette)
             }
             item(key = "advice") {
-                LifeAdviceCard(body = body, palette = palette)
+                LifeAdviceCard(
+                    body = body,
+                    palette = palette,
+                    onAdviceClick = { selectedAdvice = it },
+                )
             }
             item(key = "footer") {
                 FooterNote(onOpenSettings = onOpenSettings)
@@ -354,6 +361,14 @@ private fun HomePageContent(
                     ),
                 ),
         )
+        selectedAdvice?.let { advice ->
+            LifeAdviceSheet(
+                body = body,
+                advice = advice,
+                unit = unit,
+                onDismiss = { selectedAdvice = null },
+            )
+        }
     }
 }
 
@@ -797,17 +812,12 @@ private fun DetailCard(
     }
 }
 
-private fun adviceGlyph(key: String): WeatherGlyphKind = when (key) {
-    "sun", "coat" -> WeatherGlyphKind.SUN
-    "wind", "dust" -> WeatherGlyphKind.DUST
-    "rain" -> WeatherGlyphKind.RAIN
-    "snow" -> WeatherGlyphKind.SNOW
-    "cloud" -> WeatherGlyphKind.CLOUD
-    else -> WeatherGlyphKind.CLOUD_SUN
-}
-
 @Composable
-private fun LifeAdviceCard(body: CelestialBody, palette: HeroPalette) {
+private fun LifeAdviceCard(
+    body: CelestialBody,
+    palette: HeroPalette,
+    onAdviceClick: (LifeAdvice) -> Unit,
+) {
     GlassCard(
         modifier = Modifier
             .padding(horizontal = XinghouTokens.PageHorizontalPadding)
@@ -825,34 +835,50 @@ private fun LifeAdviceCard(body: CelestialBody, palette: HeroPalette) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     rowItems.forEach { advice ->
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(78.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(Color.White.copy(alpha = 0.08f))
-                                .padding(horizontal = 6.dp, vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            WeatherGlyph(
-                                kind = adviceGlyph(advice.glyphKey),
-                                modifier = Modifier.size(24.dp),
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = advice.label,
-                                color = XinghouTokens.TextPrimary,
-                                fontSize = XinghouType.Compact,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                            )
-                        }
+                        AdviceTile(
+                            advice = advice,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onAdviceClick(advice) },
+                        )
                     }
                     repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AdviceTile(
+    advice: LifeAdvice,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Column(
+        modifier = modifier
+            .height(78.dp)
+            .pressScale(interaction, pressedScale = 0.94f)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.08f))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .semantics { contentDescription = "${advice.label}，点击查看建议" }
+            .padding(horizontal = 6.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        AdviceGlyph(
+            icon = advice.icon,
+            modifier = Modifier.size(25.dp),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = advice.label,
+            color = XinghouTokens.TextPrimary,
+            fontSize = XinghouType.Compact,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+        )
     }
 }
 

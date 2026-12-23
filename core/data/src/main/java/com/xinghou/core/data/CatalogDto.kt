@@ -108,4 +108,7 @@ internal data class DetailMetricDto(
 internal data class AdviceDto(
     val label: String,
     val glyphKey: String = "dot",
+    val icon: String? = null,
+    val reason: String? = null,
+    val detail: String? = null,
 )
