@@ -138,7 +138,7 @@ object XinghouTokens {
     val HeroStatusRowHeight = 30.dp
     val HeroPillRowHeight = 34.dp
     val HeroSwipeThreshold = 56.dp
-    val ListBottomPadding = 80.dp
+    val ListBottomPadding = 128.dp
     val PillHorizontalPadding = 12.dp
     val PillIconSize = 14.dp
     val ForecastRowHeight = 40.dp
@@ -211,7 +211,7 @@ object XinghouTokens {
     val Hairline = 1.dp
     val PillHeight = 32.dp
     val CardButtonHeight = 46.dp
-    val ManageTempWidth = 104.dp
+    val ManageTempWidth = 92.dp
     val HourlyVisibleColumns = 5
     val DayVisibleColumns = 5
 }
