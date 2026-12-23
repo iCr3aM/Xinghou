@@ -2,7 +2,7 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**像深色小米天气一样极简、沉浸的日常天气 App；未来星际出行时打开就能看各天体天气；地球与其它天体并列；可着陆天体写地表温度，无法着陆天体写 1 bar 参考层或光球有效温度。**
 
-**当前状态（2026-12-23 交互收口与 token 全量收口后）**：v1.0 已在 JDK 17（`C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2`）+ Android SDK 35 下编译通过（`:core:domain:test` 与 `:app:assembleDebug` 均成功，产出可安装 `app-debug.apk`，含本地原创启动图标），并在 API 35 模拟器逐屏截图验收。**完全离线、零联网、无任何权限，所有数据由本地气候引擎生成**：纯 Kotlin 天文与气候引擎按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；首页为整页连续天气主题渐变（Hero 场景向下淡出、白色玻璃卡片、16dp 边距、统一字体层级），底部三件套为目的地管理、已添加目的地圆点指示器与添加目的地；已添加列表持久化，首页支持圆点/胶囊点击与 Hero 横向拖动切换并带方向过渡。目的地管理页支持编辑移除与恢复默认，添加页仅列 16 处推荐目的地。**24 小时卡改为 25 点（前 1 小时 + 现在 + 后 23 整点），小时卡与 15 日卡统一固定 5 列**，华氏度极端值（太阳光球 9,930°F）实测无截断、无溢出、横滑有效；温度文案新增 `formatCompact`（≥1e6 用 M、≥1e5 用 k）；标题/胶囊通过 `cleanNameZh` 去「（约…）」坐标后缀；UI 全部字号/间距/颜色收口 token（`XinghouTokens` 新增 60+ 尺寸槽位）。场景重构为参考层第一人称：气态天体 1 bar 云海（木星大红斑、海王星暗斑、土星环弧、闪电）、太阳光球层等离子海面、金星玄武岩平原与琥珀云盖、珠峰高海拔雪岭星空、深海无光海雪粒子；应用图标保留原构图并做精致化。不再新增天体或文献/科普内容，保持沉浸式普通天气应用边界。详见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。
+**当前状态（2026-12-23 交互收口与 token 全量收口后）**：v1.0 已在 JDK 17（`C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2`）+ Android SDK 35 下编译通过（`:core:domain:test` 与 `:app:assembleDebug` 均成功，产出可安装 `app-debug.apk`，含本地原创启动图标），在 API 35 模拟器逐屏截图验收（旧截图已过时；HEAD `c0f1405` 的新审计截图与遗留问题见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md) 第 1.11 节与 `docs/screenshots/audit_20261223/`）。**完全离线、零联网、无任何权限，所有数据由本地气候引擎生成**：纯 Kotlin 天文与气候引擎按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；首页为整页连续天气主题渐变（Hero 场景向下淡出、白色玻璃卡片、16dp 边距、统一字体层级），底部三件套为目的地管理、已添加目的地圆点指示器与添加目的地；已添加列表持久化，首页支持圆点/胶囊点击与 Hero 横向拖动切换并带方向过渡。目的地管理页支持编辑移除与恢复默认，添加页仅列 16 处推荐目的地。**24 小时卡改为 25 点（前 1 小时 + 现在 + 后 23 整点），小时卡与 15 日卡统一固定 5 列**，华氏度极端值（太阳光球 9,930°F）实测无截断、无溢出、横滑有效；温度文案新增 `formatCompact`（≥1e6 用 M、≥1e5 用 k）；标题/胶囊通过 `cleanNameZh` 去「（约…）」坐标后缀；字号与间距基本收口 token（颜色与透明度仍有残留，详见 docs/14 1.11）。场景为参考层第一人称：气态天体 1 bar 云海、太阳光球层、金星地表、珠峰高海拔、深海粒子等，但真实感与布局仍有待修复项（docs/14 1.11）。应用图标保留原构图并做精致化。不再新增文献/科普内容，保持沉浸式普通天气应用边界。详见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。
 
 ## 当前 UI 硬约束
 
@@ -56,7 +56,7 @@ temperature/
 
 版本基线：Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compileSdk / targetSdk 35、minSdk 26、JDK 17。工作区已预置 JDK 17、Android SDK 35 与本地 Gradle 8.9（见 `docs/10` 第 2 节），编译与单测均已离线通过。
 
-精选目的地目录：`core/data/src/main/assets/offline/catalog_v10.json`，由 `scripts/build_catalog_v10.py` 生成；含 12 个主天体共 98 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟挑战者深渊最深处，其它太阳系天体 64 处，系外行星 12 颗 = 4 可登陆写地表温度 + 8 不可登陆写云顶温度）、每处 `climateSpec` 与 15 日序列、独立天气色板、7 条知识，默认火星 耶泽罗撞击坑。运行时由 `AstronomyEngine` 与 `ClimateEngine` 按当前 UTC 覆盖为物理一致的动态天气。旧 v0.8 包仅保留作历史输入，不再接入 UI。
+精选目的地目录：`core/data/src/main/assets/offline/catalog_v10.json`，由 `scripts/build_catalog_v10.py` 生成；含 12 个主天体共 98 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟挑战者深渊最深处，其它太阳系天体 64 处，系外行星 12 颗 = 4 可登陆写地表温度 + 8 不可登陆写云顶温度）、每处 `climateSpec` 与 15 日序列、独立天气色板，默认火星 耶泽罗撞击坑。运行时由 `AstronomyEngine` 与 `ClimateEngine` 按当前 UTC 覆盖为物理一致的动态天气。旧 v0.8 包仅保留作历史输入，不再接入 UI。
 
 ## 快速验证
 
@@ -86,7 +86,7 @@ cd F:\Cr3aM\Desktop\temperatureAPP
 
 | 文件 | 说明 |
 |---|---|
-| `core/data/src/main/assets/offline/catalog_v10.json` | 正式精选目的地目录，12 主天体 98 处（含 12 颗系外行星）、`climateSpec`、15 日序列与 7 条知识 |
+| `core/data/src/main/assets/offline/catalog_v10.json` | 正式精选目的地目录，12 主天体 98 处（含 12 颗系外行星）、`climateSpec` 与 15 日序列 |
 | `data/processed/offline_bundle_v08/` | 旧 v0.8 离线包，仅历史输入，不接入 UI |
 | `data/processed/mars_model_params.json` | 火星 v0.6 校准参数、逐 sol 误差与留出结果 |
 | `data/processed/climate_backtest_report.json` | 全天体回测与误差摘要（schema 1.1，由 `backtest_offline.py` 生成） |
