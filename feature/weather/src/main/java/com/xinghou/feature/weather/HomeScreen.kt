@@ -433,10 +433,12 @@ private fun HeroStage(
                 .padding(horizontal = 24.dp)
                 .padding(top = if (compact) 10.dp else 16.dp),
         ) {
+            val titleInteraction = remember { MutableInteractionSource() }
             Row(
                 modifier = Modifier
                     .height(30.dp)
-                    .clickable(onClick = onTitleClick),
+                    .pressScale(titleInteraction, pressedScale = 0.97f)
+                    .clickable(interactionSource = titleInteraction, indication = null, onClick = onTitleClick),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(

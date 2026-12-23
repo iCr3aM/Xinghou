@@ -60,8 +60,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.xinghou.core.designsystem.component.GlassCard
-import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.pressScale
 import com.xinghou.core.designsystem.theme.XinghouTokens
