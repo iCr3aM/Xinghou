@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 后侧轨道 -->
+    <group android:rotation="-26" android:pivotX="54" android:pivotY="54">
+        <path
+            android:pathData="M 22,54 A 32,12 0 1 1 86,54 A 32,12 0 1 1 22,54"
+            android:strokeColor="#CDE3A6"
+            android:strokeAlpha="0.45"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round" />
+    </group>
+
+    <!-- 暮光行星 -->
+    <path
+        android:pathData="M 54,36.5 A 17.5,17.5 0 1 1 53.99,36.5 Z"
+        android:fillColor="#F1D77D" />
+    <path
+        android:pathData="M 54,36.5 A 17.5,17.5 0 1 0 54,71.5 A 12.5,17.5 0 1 1 54,36.5 Z"
+        android:fillColor="#2A1B1E"
+        android:fillAlpha="0.62" />
+
+    <!-- 前侧轨道 -->
+    <group android:rotation="-26" android:pivotX="54" android:pivotY="54">
+        <path
+            android:pathData="M 22,54 A 32,12 0 0 0 86,54"
+            android:strokeColor="#CDE3A6"
+            android:strokeAlpha="0.90"
+            android:strokeWidth="2.1"
+            android:strokeLineCap="round" />
+    </group>
+
+    <!-- 星点 -->
+    <path
+        android:pathData="M 78,22 L 79.3,26.7 L 84,28 L 79.3,29.3 L 78,34 L 76.7,29.3 L 72,28 L 76.7,26.7 Z"
+        android:fillColor="#F8D692" />
+    <path
+        android:pathData="M 30,75.8 A 2.2,2.2 0 1 1 29.99,75.8 Z"
+        android:fillColor="#B8D0F0" />
+</vector>
