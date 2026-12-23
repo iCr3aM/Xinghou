@@ -14,7 +14,17 @@ OUT = ROOT / "core" / "data" / "src" / "main" / "assets" / "offline" / "catalog_
 
 CONTENT_TOP = "#1A213C"
 CONTENT_BOTTOM = "#0D1226"
-ACCENT = ["#BFE3A8", "#F3D97A", "#F0B16E"]
+# 每颗天体独立的天气色板，供 Hero 场景动画、温度条与 15 日 Sheet 共用
+ACCENTS = {
+    "earth": ["#BFE3A8", "#F1D77D", "#F0B16E"],
+    "mars": ["#E3B98C", "#E8955E", "#C96B45"],
+    "moon": ["#B8D0F0", "#DCE7F8", "#96B0D8"],
+    "mercury": ["#F3DCA8", "#F2B66B", "#E07A3E"],
+    "venus": ["#F2D6A0", "#E8B368", "#C98245"],
+    "jupiter": ["#E8C6A8", "#D9A17B", "#B87E62"],
+    "saturn": ["#DFD3B0", "#C9B685", "#A7956A"],
+    "pluto": ["#B9D8F0", "#8FB8DC", "#6F92BE"],
+}
 
 
 def body(
@@ -60,9 +70,9 @@ def body(
             "bottomColor": scene[3],
             "contentTopColor": CONTENT_TOP,
             "contentBottomColor": CONTENT_BOTTOM,
-            "accentStartColor": ACCENT[0],
-            "accentMidColor": ACCENT[1],
-            "accentEndColor": ACCENT[2],
+            "accentStartColor": ACCENTS[body_id][0],
+            "accentMidColor": ACCENTS[body_id][1],
+            "accentEndColor": ACCENTS[body_id][2],
         },
         "forecast": [
             {"label": label, "condition": cond, "glyph": glyph, "lowC": low, "highC": high}

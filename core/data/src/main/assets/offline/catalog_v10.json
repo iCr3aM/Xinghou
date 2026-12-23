@@ -28,7 +28,7 @@
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
         "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
+        "accentMidColor": "#F1D77D",
         "accentEndColor": "#F0B16E"
       },
       "forecast": [
@@ -166,9 +166,9 @@
         "bottomColor": "#1B1115",
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
-        "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
-        "accentEndColor": "#F0B16E"
+        "accentStartColor": "#E3B98C",
+        "accentMidColor": "#E8955E",
+        "accentEndColor": "#C96B45"
       },
       "forecast": [
         {
@@ -305,9 +305,9 @@
         "bottomColor": "#0B1020",
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
-        "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
-        "accentEndColor": "#F0B16E"
+        "accentStartColor": "#B8D0F0",
+        "accentMidColor": "#DCE7F8",
+        "accentEndColor": "#96B0D8"
       },
       "forecast": [
         {
@@ -444,9 +444,9 @@
         "bottomColor": "#0D0C0A",
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
-        "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
-        "accentEndColor": "#F0B16E"
+        "accentStartColor": "#F3DCA8",
+        "accentMidColor": "#F2B66B",
+        "accentEndColor": "#E07A3E"
       },
       "forecast": [
         {
@@ -583,9 +583,9 @@
         "bottomColor": "#1A1108",
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
-        "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
-        "accentEndColor": "#F0B16E"
+        "accentStartColor": "#F2D6A0",
+        "accentMidColor": "#E8B368",
+        "accentEndColor": "#C98245"
       },
       "forecast": [
         {
@@ -722,9 +722,9 @@
         "bottomColor": "#171320",
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
-        "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
-        "accentEndColor": "#F0B16E"
+        "accentStartColor": "#E8C6A8",
+        "accentMidColor": "#D9A17B",
+        "accentEndColor": "#B87E62"
       },
       "forecast": [
         {
@@ -861,9 +861,9 @@
         "bottomColor": "#121724",
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
-        "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
-        "accentEndColor": "#F0B16E"
+        "accentStartColor": "#DFD3B0",
+        "accentMidColor": "#C9B685",
+        "accentEndColor": "#A7956A"
       },
       "forecast": [
         {
@@ -1000,9 +1000,9 @@
         "bottomColor": "#0A0D17",
         "contentTopColor": "#1A213C",
         "contentBottomColor": "#0D1226",
-        "accentStartColor": "#BFE3A8",
-        "accentMidColor": "#F3D97A",
-        "accentEndColor": "#F0B16E"
+        "accentStartColor": "#B9D8F0",
+        "accentMidColor": "#8FB8DC",
+        "accentEndColor": "#6F92BE"
       },
       "forecast": [
         {

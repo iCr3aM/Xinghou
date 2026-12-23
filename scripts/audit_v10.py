@@ -337,6 +337,17 @@ def main() -> int:
           and "不出现模拟、预估" in d12_text
           and "深海参考 非实时预报" not in d12_text,
           "目的地产品口径与马里亚纳最深点处理已固化", "docs/00 与 docs/12")
+    try:
+        accent_triples = {
+            b["bodyId"]: tuple(b["scene"][k] for k in ("accentStartColor", "accentMidColor", "accentEndColor"))
+            for b in json.loads(read(catalog_path))["bodies"]
+        }
+        distinct_accents = len(accent_triples) >= 2 and len(set(accent_triples.values())) == len(accent_triples)
+    except Exception:  # noqa: BLE001
+        distinct_accents = False
+    d03_text = read(DOCS / "03_动态天空与主题规范.md")
+    check(distinct_accents and "15 日 Sheet 天气配色" in d03_text and "15 日 Sheet 天气配色规则" in d12_text,
+          "15 日 Sheet 与天体天气色板对齐", "每颗天体独立 accent 与配色规则")
     check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
     archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
     check(len(archive_files) >= 5, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
