@@ -460,7 +460,7 @@
       "lowC": 1,
       "environmentPill": {
         "text": "水压 1,093 bar",
-        "kind": "TEMPERATURE"
+        "kind": "WATER_PRESSURE"
       },
       "scene": {
         "kind": "DEEP_SEA",
@@ -830,7 +830,7 @@
         {
           "title": "大气与气压",
           "value": "1,093 bar",
-          "caption": "海水 1 至 4°C",
+          "caption": "海底低温海水，盐度稳定",
           "meterFraction": 1.0
         },
         {
@@ -30692,13 +30692,13 @@
       "bodyId": "saturn_049",
       "parentBodyId": "saturn",
       "parentNameZh": "土星",
-      "nameZh": "北极六边形纬度带（约 78°N）",
+      "nameZh": "北极六边形",
       "nameEn": "North Polar Hexagon",
       "bodyType": "PLANET",
       "landable": false,
       "primaryMetricLabel": "1 bar",
       "temperatureKind": "REFERENCE_1BAR",
-      "locationName": "北极六边形纬度带（约 78°N）",
+      "locationName": "北极六边形",
       "condition": "晴",
       "temperatureC": -140,
       "highC": -140,

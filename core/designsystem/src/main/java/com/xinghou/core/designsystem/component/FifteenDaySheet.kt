@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -48,6 +50,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.theme.TabularNumbers
+import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.fitSp
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
@@ -107,12 +111,13 @@ fun FifteenDaySheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(sheetHeight)
-                .statusBarsPadding()
                 .background(
                     Brush.verticalGradient(
                         listOf(palette.contentTop, palette.contentMid, palette.contentBottom),
                     ),
                 )
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(bottom = XinghouTokens.Space20),
         ) {
             Box(
@@ -220,6 +225,10 @@ private fun ForecastColumn(
     textSecondary: Color,
     columnWidth: Dp,
 ) {
+    val labelSp = autoFitSp(day.label, columnWidth, XinghouType.SectionTitle.value, 8f)
+    val dateSp = autoFitSp(day.dateText, columnWidth, XinghouType.Micro.value, 7f)
+    val condSp = autoFitSp(day.condition, columnWidth, XinghouType.Micro.value, 7f)
+    val nightSp = autoFitSp(day.nightCondition, columnWidth, XinghouType.Micro.value, 7f)
     Column(
         modifier = Modifier
             .width(columnWidth)
@@ -231,8 +240,8 @@ private fun ForecastColumn(
             Text(
                 text = day.label,
                 color = if (isToday) XinghouTokens.TextPrimary else textSecondary,
-                fontSize = XinghouType.SectionTitle,
-                lineHeight = XinghouLineHeight.SectionTitle,
+                fontSize = labelSp.sp,
+                lineHeight = (labelSp * 1.25f).sp,
                 fontWeight = if (isToday) FontWeight.Medium else FontWeight.Normal,
                 maxLines = 1,
             )
@@ -241,8 +250,8 @@ private fun ForecastColumn(
             Text(
                 text = day.dateText,
                 color = textSecondary,
-                fontSize = XinghouType.Micro,
-                lineHeight = XinghouLineHeight.Micro,
+                fontSize = dateSp.sp,
+                lineHeight = (dateSp * 1.25f).sp,
                 style = TabularNumbers,
                 maxLines = 1,
             )
@@ -255,8 +264,8 @@ private fun ForecastColumn(
             Text(
                 text = day.condition,
                 color = textSecondary,
-                fontSize = XinghouType.Micro,
-                lineHeight = XinghouLineHeight.Micro,
+                fontSize = condSp.sp,
+                lineHeight = (condSp * 1.25f).sp,
                 maxLines = 1,
             )
         }
@@ -265,8 +274,8 @@ private fun ForecastColumn(
             Text(
                 text = day.nightCondition,
                 color = textSecondary,
-                fontSize = XinghouType.Micro,
-                lineHeight = XinghouLineHeight.Micro,
+                fontSize = nightSp.sp,
+                lineHeight = (nightSp * 1.25f).sp,
                 maxLines = 1,
             )
         }
@@ -277,6 +286,7 @@ private fun ForecastColumn(
             WindInfo(
                 windText = day.windText,
                 textSecondary = textSecondary,
+                columnWidth = columnWidth,
             )
         }
         Spacer(Modifier.weight(1f))
@@ -294,14 +304,16 @@ private fun rawWindSpeed(text: String?): String? {
 private fun WindInfo(
     windText: String?,
     textSecondary: Color,
+    columnWidth: Dp,
 ) {
     val raw = windText?.trim().orEmpty()
     val speedText = rawWindSpeed(raw)
     if (speedText == null) {
+        val phraseSp = autoFitSp(raw, columnWidth, XinghouType.DayWind.value, 6f)
         Text(
             text = raw,
             color = textSecondary,
-            fontSize = XinghouType.DayWind,
+            fontSize = phraseSp.sp,
             lineHeight = XinghouLineHeight.DayWind,
             maxLines = 1,
         )
@@ -315,19 +327,17 @@ private fun WindInfo(
     ) {
         Canvas(modifier = Modifier.size(width = XinghouTokens.Space8, height = XinghouTokens.Space9)) {
             rotate(degrees = angle) {
-                val path = Path().apply {
-                    moveTo(size.width * 0.5f, size.height * 0.04f)
-                    lineTo(size.width * 0.96f, size.height * 0.92f)
-                    lineTo(size.width * 0.04f, size.height * 0.92f)
-                    close()
-                }
-                drawPath(path, textSecondary)
+                val stroke = XinghouTokens.GlyphStrokeBold.toPx()
+                drawLine(textSecondary, Offset(size.width * 0.5f, size.height * 0.88f), Offset(size.width * 0.5f, size.height * 0.12f), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(textSecondary, Offset(size.width * 0.5f, size.height * 0.12f), Offset(size.width * 0.20f, size.height * 0.42f), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(textSecondary, Offset(size.width * 0.5f, size.height * 0.12f), Offset(size.width * 0.80f, size.height * 0.42f), strokeWidth = stroke, cap = StrokeCap.Round)
             }
         }
+        val speedSp = autoFitSp(speedText, (columnWidth - XinghouTokens.Space12).coerceAtLeast(XinghouTokens.Space18), XinghouType.DayWind.value, 6f)
         Text(
             text = speedText,
             color = textSecondary,
-            fontSize = XinghouType.DayWind,
+            fontSize = speedSp.sp,
             lineHeight = XinghouLineHeight.DayWind,
             style = TabularNumbers,
             maxLines = 1,
@@ -361,6 +371,7 @@ private fun TemperatureCurve(
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
+    val fontScale = LocalDensity.current.fontScale
     Canvas(modifier = modifier) {
         if (days.isEmpty()) return@Canvas
         val colPx = columnWidth.toPx()
@@ -370,8 +381,8 @@ private fun TemperatureCurve(
         val reserveBottom = XinghouTokens.Space30.toPx()
         val usableTop = bandTop + reserveTop
         val usableBottom = bandTop + bandHeight - reserveBottom
-        val highs = days.map { it.highC.toFloat() }
-        val lows = days.map { it.lowC.toFloat() }
+        val highs = days.map { (it.highK ?: it.highC.toDouble()).toFloat() }
+        val lows = days.map { (it.lowK ?: it.lowC.toDouble()).toFloat() }
         val maxV = highs.maxOrNull() ?: 0f
         val minV = lows.minOrNull() ?: 0f
         val midV = (maxV + minV) / 2f
@@ -417,14 +428,15 @@ private fun TemperatureCurve(
         drawSeries(highs, highColor)
         drawSeries(lows, lowColor)
 
-        fun drawLabels(values: List<Int>, color: Color, above: Boolean) {
-            values.forEachIndexed { index, value ->
-                val text = TemperatureFormatter.formatCompact(value, unit)
+        fun drawLabels(texts: List<String>, values: List<Float>, color: Color, above: Boolean) {
+            texts.forEachIndexed { index, text ->
+                val value = values[index]
+                val labelSp = fitSp(text, (columnWidth * 0.94f).value, tempLabelSp, 7f, fontScale)
                 val measured = textMeasurer.measure(
                     text = text,
                     style = TextStyle(
                         color = color,
-                        fontSize = tempLabelSp.sp,
+                        fontSize = labelSp.sp,
                         fontWeight = if (above) FontWeight.Medium else FontWeight.Normal,
                         lineHeight = XinghouLineHeight.DayTemp,
                         fontFeatureSettings = "tnum",
@@ -432,7 +444,7 @@ private fun TemperatureCurve(
                     maxLines = 1,
                 )
                 val center = xOf(index)
-                val cy = yOf(value.toFloat())
+                val cy = yOf(value)
                 val x = center - measured.size.width / 2f
                 val y = if (above) {
                     cy - measured.size.height - XinghouTokens.Space8.toPx()
@@ -442,8 +454,8 @@ private fun TemperatureCurve(
                 drawText(measured, topLeft = Offset(x, y))
             }
         }
-        drawLabels(days.map { it.highC }, highTextColor, above = true)
-        drawLabels(days.map { it.lowC }, lowTextColor, above = false)
+        drawLabels(days.map { TemperatureFormatter.formatDayHigh(it, unit, compact = true) }, highs, highTextColor, above = true)
+        drawLabels(days.map { TemperatureFormatter.formatDayLow(it, unit, compact = true) }, lows, lowTextColor, above = false)
     }
 }
 

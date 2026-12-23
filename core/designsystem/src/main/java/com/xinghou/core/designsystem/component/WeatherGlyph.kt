@@ -62,6 +62,37 @@ fun WeatherGlyph(
                     drawCircle(XinghouTokens.IconCloud.copy(alpha = 0.4f), radius = XinghouTokens.GlyphHalo.toPx(), center = Offset(x, y))
                 }
             }
+            WeatherGlyphKind.FLARE -> drawFlare()
+            WeatherGlyphKind.SHOCK -> drawShock()
+            WeatherGlyphKind.MAGNETAR -> drawMagnetar()
+            WeatherGlyphKind.IRON_RAIN -> {
+                drawSun(Offset(size.width * 0.62f, size.height * 0.34f), size.minDimension * 0.16f)
+                repeat(4) { index ->
+                    val x = size.width * (0.25f + index * 0.16f)
+                    val y = size.height * (0.55f + (index % 2) * 0.12f)
+                    drawLine(DustColor, Offset(x, y), Offset(x - size.width * 0.04f, y + size.height * 0.16f), strokeWidth = XinghouTokens.GlyphStrokeExtra.toPx(), cap = StrokeCap.Round)
+                }
+            }
+            WeatherGlyphKind.METHANE -> drawCloud(Offset(size.width * 0.5f, size.height * 0.48f), size.minDimension * 0.64f, color = XinghouTokens.MetricDust)
+            WeatherGlyphKind.PLUME -> {
+                drawCircle(XinghouTokens.AccentOrange, radius = size.minDimension * 0.22f, center = Offset(size.width * 0.5f, size.height * 0.72f))
+                repeat(3) { index ->
+                    val x = size.width * (0.36f + index * 0.14f)
+                    drawLine(XinghouTokens.AccentYellow, Offset(x, size.height * 0.60f), Offset(x + (index - 1) * size.width * 0.06f, size.height * 0.16f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                }
+            }
+            WeatherGlyphKind.GEYSER -> {
+                repeat(3) { index ->
+                    val x = size.width * (0.34f + index * 0.16f)
+                    drawLine(RainColor, Offset(x, size.height * 0.78f), Offset(x + (index - 1) * size.width * 0.04f, size.height * 0.20f), strokeWidth = XinghouTokens.GlyphStrokeExtra.toPx(), cap = StrokeCap.Round)
+                    drawCircle(RainColor.copy(alpha = 0.5f), radius = size.minDimension * 0.06f, center = Offset(x + (index - 1) * size.width * 0.04f, size.height * 0.18f))
+                }
+            }
+            WeatherGlyphKind.LAVA -> {
+                drawCircle(XinghouTokens.AccentOrange, radius = size.minDimension * 0.36f, center = Offset(size.width * 0.5f, size.height * 0.62f))
+                drawCircle(XinghouTokens.AccentYellow, radius = size.minDimension * 0.20f, center = Offset(size.width * 0.48f, size.height * 0.56f))
+                drawCircle(XinghouTokens.IconSunHighlight.copy(alpha = 0.8f), radius = size.minDimension * 0.10f, center = Offset(size.width * 0.44f, size.height * 0.48f))
+            }
         }
     }
 }
@@ -85,26 +116,62 @@ private fun DrawScope.drawSun(center: Offset, radius: Float) {
 }
 
 private fun DrawScope.drawMoon() {
-    val radius = size.minDimension * 0.30f
-    val topLeft = Offset(size.width * 0.5f - radius, size.height * 0.5f - radius)
-    drawArc(
-        color = MoonColor.copy(alpha = 0.18f),
-        startAngle = 70f,
-        sweepAngle = 250f,
-        useCenter = false,
-        topLeft = topLeft,
-        size = Size(radius * 2f, radius * 2f),
-        style = Stroke(width = radius * 0.86f, cap = StrokeCap.Round),
-    )
-    drawArc(
-        color = MoonColor,
-        startAngle = 72f,
-        sweepAngle = 248f,
-        useCenter = false,
-        topLeft = topLeft,
-        size = Size(radius * 2f, radius * 2f),
-        style = Stroke(width = radius * 0.62f, cap = StrokeCap.Round),
-    )
+    val center = Offset(size.width * 0.5f, size.height * 0.5f)
+    val radius = size.minDimension * 0.34f
+    drawCircle(MoonColor.copy(alpha = 0.18f), radius = radius * 1.25f, center = center)
+    // 饱满弯月：大圆减偏移圆，避免细弧看起来像字母 C
+    val moon = Path().apply {
+        addOval(androidx.compose.ui.geometry.Rect(center.x - radius, center.y - radius, center.x + radius, center.y + radius))
+    }
+    val cut = Path().apply {
+        addOval(androidx.compose.ui.geometry.Rect(center.x - radius * 0.35f, center.y - radius * 1.05f, center.x + radius * 1.45f, center.y + radius * 0.95f))
+    }
+    val crescent = Path().apply { op(moon, cut, androidx.compose.ui.graphics.PathOperation.Difference) }
+    drawPath(crescent, MoonColor)
+}
+
+private fun DrawScope.drawFlare() {
+    val center = Offset(size.width * 0.5f, size.height * 0.5f)
+    drawSun(center, size.minDimension * 0.22f)
+    drawCircle(XinghouTokens.AccentOrange.copy(alpha = 0.35f), radius = size.minDimension * 0.46f, center = center)
+    repeat(6) { index ->
+        val angle = Math.toRadians((index * 60 + 15).toDouble())
+        val start = Offset(center.x + kotlin.math.cos(angle).toFloat() * size.minDimension * 0.32f, center.y + kotlin.math.sin(angle).toFloat() * size.minDimension * 0.32f)
+        val end = Offset(center.x + kotlin.math.cos(angle).toFloat() * size.minDimension * 0.46f, center.y + kotlin.math.sin(angle).toFloat() * size.minDimension * 0.46f)
+        drawLine(XinghouTokens.AccentYellow, start, end, strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+    }
+}
+
+private fun DrawScope.drawShock() {
+    val center = Offset(size.width * 0.5f, size.height * 0.5f)
+    repeat(3) { index ->
+        val r = size.minDimension * (0.18f + index * 0.12f)
+        drawCircle(
+            color = if (index % 2 == 0) XinghouTokens.AccentOrange else XinghouTokens.AccentYellow,
+            radius = r,
+            center = center,
+            alpha = 0.85f - index * 0.18f,
+            style = Stroke(width = XinghouTokens.GlyphStrokeBold.toPx()),
+        )
+    }
+    drawCircle(XinghouTokens.IconSunHighlight, radius = size.minDimension * 0.10f, center = center)
+}
+
+private fun DrawScope.drawMagnetar() {
+    val center = Offset(size.width * 0.5f, size.height * 0.5f)
+    drawCircle(XinghouTokens.IconRain, radius = size.minDimension * 0.14f, center = center)
+    repeat(4) { index ->
+        val r = size.minDimension * (0.24f + index * 0.07f)
+        drawArc(
+            color = XinghouTokens.IconRain.copy(alpha = 0.8f - index * 0.15f),
+            startAngle = 200f + index * 20f,
+            sweepAngle = 140f,
+            useCenter = false,
+            topLeft = Offset(center.x - r, center.y - r),
+            size = Size(r * 2f, r * 2f),
+            style = Stroke(width = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round),
+        )
+    }
 }
 
 private fun DrawScope.drawCloud(

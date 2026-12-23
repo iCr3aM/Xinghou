@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""生成硬科幻特殊天体目录 catalog_special_v11.json（18 个长期观测对象）。
+运行：python scripts/build_special_catalog.py
+所有温度以 K 记录；运行期由 SpecialWeatherEngine 按当前时间重算。"""
+import io, json, math, datetime
+
+OUT = "core/data/src/main/assets/offline/catalog_special_v11.json"
+
+def fmt(n):
+    return int(n) if float(n).is_integer() else round(float(n), 2)
+
+# id, parentBodyId, parentZh, parentEn, nameZh, nameEn, bodyType, landable, metricLabel, tempKind, category, pattern, baseK, swingK, periodH, phase, kind, probBase, wind, pill, pillKind, aliases, tags, sceneKind, colors, description
+OBJECTS = [
+    ("bh_sgr_a","sgr_a","人马座","Sagittarius","A*","Sagittarius A*","BLACK_HOLE",False,"吸积流电子温度","ACCRETION_PLASMA","BLACK_HOLE","FLARE",1.0e10,2.0e9,24.0,0.12,"PROBABILITY",55,"相对论风 1000 km/s","耀发概率 监测中","RADIATION",
+     ["人马座A*","Sgr A*","银心黑洞","银河系中心黑洞"],["黑洞","银河系","耀发","射电源"],"BLACK_HOLE",("#0E0A12","#3A1A12","#120A0A","#100C14","#050407"),
+     [("温度口径","吸积流电子温度","光子环外缘观测面；10^9–10^10 K"),("观测层","光子环外缘","约 6–12 r_g 热斑轨道"),("耀发节奏","1–2 次/天","单次约 40 分钟，无固定周期"),("历史","1974 年发现","GRAVITY 2018、EHT 2022、JWST 2024")]),
+    ("bh_m87","m87","室女座","Virgo","M87*","M87*","BLACK_HOLE",False,"吸积流电子温度","ACCRETION_PLASMA","BLACK_HOLE","FLARE",2.0e10,5.0e9,168.0,0.35,"PROBABILITY",34,"喷流 0.99c","磁场 4 年翻转","RADIATION",
+     ["室女座A*","M87 黑洞","室女A黑洞"],["黑洞","喷流","磁场","EHT"],"BLACK_HOLE",("#0B0A14","#2B1A2E","#120C14","#0D0A14","#050408"),
+     [("温度口径","吸积流电子温度","10^9–10^11 K；事件视界外缘"),("观测层","事件视界外缘","环直径 42 μas，喷流基部"),("磁场","4 年翻转","2017→2021 偏振方向反转"),("历史","1918 年发现喷流","EHT 2019 首图、2025 多历元")]),
+    ("bh_cyg_x1","cygnus_x1","天鹅座","Cygnus","X-1","Cygnus X-1","BLACK_HOLE",False,"吸积盘内缘温度","ACCRETION_PLASMA","BLACK_HOLE","XRAY_BINARY",1.0e7,2.0e6,134.4,0.20,"DETERMINISTIC",40,"伴星风 1500 km/s","X 射线 双星","RADIATION",
+     ["天鹅座X-1","Cyg X-1","Cyg X-1"],["黑洞","X射线双星","吸积盘"],"BLACK_HOLE",("#0A0C18","#1D2240","#0C0D18","#0B0D1A","#05060C"),
+     [("温度口径","吸积盘内缘约 10^7 K","X 射线吸积盘"),("轨道","5.6 天","伴星 HDE 226868，40.6 M☉"),("黑洞","21.2 M☉","高自旋 a* ≥ 0.95"),("历史","1964 年发现","2021 Science 精确测量")]),
+    ("bh_ss433","ss433","天鹰座","Aquila","SS 433","SS 433","BLACK_HOLE",False,"喷流等离子体温度","ACCRETION_PLASMA","BLACK_HOLE","JET",2.0e7,5.0e6,313.92,0.42,"DETERMINISTIC",0,"喷流 0.26c","进动 162 天","WIND",
+     ["SS433","W50 中心"],["黑洞","微类星体","喷流","进动"],"BLACK_HOLE",("#0A1014","#13303A","#0A1518","#081014","#04080A"),
+     [("温度口径","X 射线等离子体约 10^7 K 量级","高电离 Fe、Si 谱线"),("周期","162.4 天进动","轨道 13.08 天，章动 6.28 天"),("喷流","0.26c","双向相对论喷流"),("历史","1977–79 年发现","长期 X 射线与 VLBI 监测")]),
+    ("quasar_3c273","3c273","室女座","Virgo","3C 273","3C 273","BLACK_HOLE",False,"吸积盘温度","ACCRETION_PLASMA","BLACK_HOLE","QUASAR",1.0e5,2.0e4,2160.0,0.15,"PROBABILITY",30,"宽线区风 7000 km/s","类星体 光变","RADIATION",
+     ["3C273","类星体 3C 273"],["黑洞","类星体","喷流"],"BLACK_HOLE",("#0A0E1C","#202A52","#10142A","#0A0E1C","#05060C"),
+     [("温度口径","吸积盘约 10^4–10^5 K","日冕约 10^9 K"),("红移","z = 0.158","光行距离约 24 亿光年"),("喷流","视超光速","1963 年首个确认类星体"),("历史","1963 年至今","长期多波段光变监测")]),
+    ("star_betelgeuse","betelgeuse","猎户座","Orion","参宿四","Betelgeuse","SUPERNOVA_PROGENITOR",False,"光球温度","PHOTOSPHERE","SUPERNOVA_PROGENITOR","STELLAR_WIND",3600.0,150.0,9600.0,0.22,"DETERMINISTIC",0,"星风 30 km/s","尘埃 透明度 0.8","DUST",
+     ["参宿四","Alpha Orionis","Betelgeuse"],["超新星","红超巨星","星风","中微子"],"SUPERNOVA_PROGENITOR",("#1A0E0A","#4A1E12","#1A0C08","#120A08","#080404"),
+     [("温度口径","光球 3,600±200 K","红超巨星表面"),("距离质量","约 408–548 ly","质量约 14–19 M☉"),("周期","约 400 天","次周期约 6 年；2019 大变暗为尘埃"),("历史","1837 年起变光记录","Harper 2008、Dupree 2020")]),
+    ("star_eta_carinae","eta_carinae","船底座","Carina","海山二","Eta Carinae","SUPERNOVA_PROGENITOR",False,"主星表面温度","PHOTOSPHERE","SUPERNOVA_PROGENITOR","STELLAR_WIND",25000.0,3000.0,48550.0,0.75,"DETERMINISTIC",0,"星风碰撞 1000 km/s","双星 5.54 年","WIND",
+     ["海山二","Eta Carinae","船底座η"],["超新星候选","亮蓝变星","双星","星风碰撞"],"SUPERNOVA_PROGENITOR",("#140A12","#4A1630","#1A0A16","#100810","#060406"),
+     [("温度口径","主星 15,000–30,000 K","伴星约 37,200 K"),("轨道","5.54 年","下次近星点约 2031"),("事件","1843 大喷发","超新星相似体，不是真超新星"),("历史","1677 年哈雷记录","长期 X 射线极小监测")]),
+    ("sn1987a","sn1987a","大麦哲伦云","Large Magellanic Cloud","SN 1987A","SN 1987A","SUPERNOVA_REMNANT",False,"激波等离子体温度","SHOCK_PLASMA","SUPERNOVA_REMNANT","SHOCK",3.3e7,2.0e6,8760.0,0.10,"DETERMINISTIC",0,"激波 1500 km/s","激波 前沿","RADIATION",
+     ["SN1987A","1987A","超新星1987A"],["超新星","遗迹","中微子","激波"],"SUPERNOVA_REMNANT",("#0A0A1A","#2A1A5A","#1A0A2A","#0A0818","#04040C"),
+     [("温度口径","激波等离子体约 3.3×10^7 K","XRISM 2025 2.84 keV"),("中微子","24 事例","1987 年早于光约 3 小时"),("结构","三重环","赤道环与两个外环"),("历史","1987 年爆发","持续 30 余年多波段监测")]),
+    ("crab_nebula","crab","金牛座","Taurus","蟹状星云","Crab Nebula","SUPERNOVA_REMNANT",False,"丝状气体温度","SURFACE","SUPERNOVA_REMNANT","PULSAR",14500.0,1000.0,24.0,0.30,"DETERMINISTIC",0,"脉冲星风 1500 km/s","同步辐射 活跃","RADIATION",
+     ["M1","蟹状星云 M1","Crab"],["超新星","遗迹","脉冲星","同步辐射"],"SUPERNOVA_REMNANT",("#0A0C18","#153048","#101A2A","#080C14","#04060A"),
+     [("温度口径","丝状体 11,000–18,000 K","X 射线为同步辐射，无统一热温度"),("脉冲星","33.1 ms","1968 年发现，2017 年最大 glitch"),("历史","1054 年记录","天关客星，970 年观测史"),("距离","约 6,500 ly","直径约 11 ly，膨胀约 1500 km/s")]),
+    ("cas_a","cas_a","仙后座","Cassiopeia","A","Cassiopeia A","SUPERNOVA_REMNANT",False,"激波等离子体温度","SHOCK_PLASMA","SUPERNOVA_REMNANT","SHOCK",5.0e7,3.0e6,8760.0,0.48,"DETERMINISTIC",0,"激波 7500 km/s","激波 前沿","RADIATION",
+     ["仙后座A","Cas A","仙后座 A"],["超新星","遗迹","X射线","JWST"],"SUPERNOVA_REMNANT",("#0A0C18","#1E3C56","#121C2C","#0A0C14","#04060A"),
+     [("温度口径","X 射线气体约 5×10^7 K","激波速度约 7500 km/s"),("历史","约 1680 年爆发","1947 年射电发现"),("观测","Chandra 1999","JWST 2023；44Ti 分布"),("距离","约 11,000 ly","银河系最年轻核心坍缩遗迹之一")]),
+    ("tycho_snr","tycho","仙后座","Cassiopeia","第谷超新星遗迹","Tycho's Supernova Remnant","SUPERNOVA_REMNANT",False,"激波气体温度","SHOCK_PLASMA","SUPERNOVA_REMNANT","SHOCK",5.0e7,2.0e6,8760.0,0.62,"DETERMINISTIC",0,"激波 1800 km/s","激波 壳层","RADIATION",
+     ["第谷遗迹","SN 1572","Tycho SNR"],["超新星","遗迹","Ia型","第谷"],"SUPERNOVA_REMNANT",("#0A0E18","#263A52","#141E30","#0A0E16","#04060A"),
+     [("温度口径","激波气体约 10^7–10^8 K（约）","暖尘埃约 90 K"),("历史","1572 年爆发","第谷记录，3C 10"),("运动","Hα 约 1800 km/s","X 射线壳层"),("类型","Ia 型超新星","Gomez 2011、Kirshner 1987")]),
+    ("sgr_1806_20","sgr_1806","银河系","Milky Way","SGR 1806-20","SGR 1806-20","MAGNETAR",False,"磁星表面温度","MAGNETAR_SURFACE","MAGNETAR","MAGNETAR",7.2e6,1.0e6,720.0,0.18,"PROBABILITY",25,"磁层粒子流","磁场 10^15 G","RADIATION",
+     ["SGR1806-20","SGR 1806-20","磁星"],["磁星","中子星","巨耀发","星震"],"MAGNETAR",("#100A18","#3A1E5A","#1C0E2C","#100A18","#06040A"),
+     [("温度口径","磁星表面 kT 0.62 keV","约 7.2×10^6 K"),("磁场","约 10^15 G","软伽马射线重复源"),("巨耀发","2004-12-27","380 秒；首 0.2 秒约太阳 25 万年辐射"),("历史","1979 年 SGR 类发现","Hurley 2005、Younes 2017")]),
+    ("sgr_j1935_2154","sgr_1935","银河系","Milky Way","SGR J1935+2154","SGR J1935+2154","MAGNETAR",False,"磁星表面温度","MAGNETAR_SURFACE","MAGNETAR","MAGNETAR",6.0e6,1.0e6,720.0,0.56,"PROBABILITY",20,"射电暴 候选","FRB 200428","RADIATION",
+     ["SGR1935+2154","SGR J1935+2154","FRB 200428"],["磁星","FRB","快速射电暴","中子星"],"MAGNETAR",("#0C0A1C","#2C245C","#16122E","#0C0A18","#05040C"),
+     [("温度口径","宁静态 kT≈0.5 keV","约 6×10^6 K；暴发时 1.63 keV"),("事件","FRB 200428","2020-04-28，提前约 8.6 秒 X 射线暴"),("自转","3.24 s","2022 年 spin-down glitch"),("历史","2014 年发现","Bochenek 2020、Israel 2016、Ge 2024")]),
+    ("titan","titan","土星","Saturn","土卫六","Titan","MOON",True,"地表温度","SURFACE","MOON","TITAN",93.7,3.0,720.0,0.35,"DETERMINISTIC",0,"甲烷风 5 m/s","甲烷 循环","WIND",
+     ["Titan","泰坦","土卫6"],["卫星","甲烷","甲烷雨","甲烷湖","着陆"],"TITAN",("#1A140C","#5A4220","#241A0C","#120E08","#080604"),
+     [("温度口径","地表 93.7 K","−179.5°C，气压 1.5 bar"),("天气循环","甲烷云雨湖海","土星年 29.5 年季节"),("发现","1655 年","Huygens 2005 着陆，Cassini 2004–2017"),("地貌","湖泊与河道","Nature Geoscience 2018")]),
+    ("io","io","木星","Jupiter","木卫一","Io","MOON",True,"地表温度","SURFACE","MOON","VOLCANO",130.0,15.0,42.46,0.12,"DETERMINISTIC",0,"火山羽流 1 km/s","SO₂ 活跃","DUST",
+     ["Io","木卫1","艾奥"],["卫星","火山","SO2","着陆"],"IO",("#18120A","#6A5418","#2A1E0A","#140E06","#080604"),
+     [("温度口径","平均约 130 K","火山热点 1,300–1,600 K"),("天气","SO₂ 大气食相塌缩","每约 1.7 天一次；羽流 300–400 km"),("轨道","1.769 天","与木星潮汐锁定"),("历史","1610 年发现","Voyager 1979、Galileo、Juno")]),
+    ("enceladus","enceladus","土星","Saturn","土卫二","Enceladus","MOON",True,"地表温度","SURFACE","MOON","GEYSER",75.0,12.0,32.88,0.40,"DETERMINISTIC",0,"喷泉 400 m/s","虎纹 喷泉","WIND",
+     ["Enceladus","恩克拉多斯","土卫2"],["卫星","冰喷泉","冰下海洋","着陆"],"ENCELADUS",("#0A141C","#205A78","#0E2230","#081018","#04080C"),
+     [("温度口径","表面平均 75 K","虎纹热点最高约 145 K"),("喷泉","101 个喷口","约 400 m/s；JWST 羽流约 10,000 km"),("周期","1.370 天","潮汐周期"),("历史","1789 年发现","Cassini 2005 起、JWST 2023")]),
+    ("wasp_76b","wasp_76b","飞马座","Pegasus","WASP-76b","WASP-76b","PLANET",False,"云顶温度","SURFACE","EXOPLANET","IRON_RAIN",2200.0,450.0,43.2,0.55,"DETERMINISTIC",0,"铁风 5 km/s","铁雨 傍晚","DUST",
+     ["WASP 76b","WASP-76b","铁雨行星"],["系外行星","超热木星","铁雨","铁风"],"HOT_JUPITER",("#1A0E0E","#7A2A22","#2A1212","#140A0C","#080404"),
+     [("温度口径","昼面 >2,400°C","夜面约 1,500°C；铁凝结"),("周期","1.8 天","潮汐锁定"),("事件","傍晚铁雨","Fe I 蓝移约 −4.7 km/s"),("历史","2016 公布","ESO 2020、ESPRESSO 2024")]),
+    ("cancri_55_e","cancri_55_e","巨蟹座","Cancer","55 Cancri e","55 Cancri e","PLANET",False,"熔岩海表面温度","SURFACE","EXOPLANET","LAVA",1900.0,350.0,17.67,0.25,"DETERMINISTIC",0,"岩浆海热对流","岩浆海","TEMPERATURE",
+     ["55 Cnc e","巨蟹座55e","Janssen"],["系外行星","熔岩行星","岩浆洋","潮汐锁定"],"LAVA_PLANET",("#1A0C06","#8A3410","#2A1206","#140A04","#080402"),
+     [("温度口径","昼面约 1,540–2,400°C","JWST MIRI 约 1,540°C；裸岩模型约 2,200°C"),("周期","0.736 天","潮汐锁定"),("大气","CO₂/CO 或 N₂ 争议","火山云可能短暂出现"),("历史","2004 年发现","2024 JWST、Zilinskas 2025")]),
+]
+
+def scene_colors(colors):
+    top, mid, bot, ctop, cbot = colors
+    return {
+        "kind": "",  # filled per object
+        "topColor": top, "midColor": mid, "bottomColor": bot,
+        "contentTopColor": ctop, "contentBottomColor": cbot,
+        "accentStartColor": "#9AD4F0", "accentMidColor": "#F1D77D", "accentEndColor": "#F0B16E",
+    }
+
+def build():
+    bodies = []
+    for (bid,pid,pzh,pen,nzh,nen,btype,landable,metric,tkind,cat,pattern,base,swing,period,phase,fkind,prob,wind,pill,pkind,aliases,tags,skind,colors,details) in OBJECTS:
+        scene = scene_colors(colors); scene["kind"] = skind
+        body = {
+            "bodyId": bid, "parentBodyId": pid, "parentNameZh": pzh, "parentNameEn": pen,
+            "nameZh": nzh, "nameEn": nen, "bodyType": btype, "landable": landable,
+            "primaryMetricLabel": metric, "temperatureKind": tkind, "locationName": nzh,
+            "condition": "监测中", "temperatureC": 0, "highC": 0, "lowC": 0,
+            "environmentPill": {"text": pill, "kind": pkind},
+            "scene": scene,
+            "forecast": [], "forecast15": [], "hourly": [],
+            "details": [{"title": t, "value": v, "caption": c, "meterFraction": 0.5} for (t,v,c) in details],
+            "advice": [],
+            "climateSpec": None,
+            "category": cat, "aliases": aliases, "tags": tags,
+            "extremeTemperatureK": base, "extremeHighK": base + abs(swing),
+            "extremeLowK": base - abs(swing), "forecastKind": fkind,
+        }
+        bodies.append(body)
+    out = {
+        "schemaVersion": "2.0",
+        "catalogId": "xinghou-special-v11",
+        "defaultBodyId": bodies[0]["bodyId"],
+        "bodies": bodies,
+    }
+    io.open(OUT, "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False, indent=1))
+
+if __name__ == "__main__":
+    build()
+    print("wrote", OUT)

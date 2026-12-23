@@ -155,7 +155,7 @@ private fun defaultPalette(
  */
 fun pageGradientBrush(palette: HeroPalette, heroFraction: Float): Brush {
     val heroEnd = heroFraction.coerceIn(0.35f, 0.68f) * 0.94f
-    val contentMidStop = heroEnd + (1f - heroEnd) * 0.18f
+    val contentMidStop = heroEnd + (1f - heroEnd) * 0.26f
     return Brush.verticalGradient(
         colorStops = arrayOf(
             0f to palette.top,

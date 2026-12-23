@@ -34,6 +34,14 @@ internal data class BodyDto(
     val details: List<DetailMetricDto> = emptyList(),
     val advice: List<AdviceDto> = emptyList(),
     val climateSpec: ClimateSpecDto? = null,
+    val parentNameEn: String = "",
+    val category: String = "",
+    val aliases: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val extremeTemperatureK: Double? = null,
+    val extremeHighK: Double? = null,
+    val extremeLowK: Double? = null,
+    val forecastKind: String = "NORMAL",
 )
 
 @Serializable
@@ -87,6 +95,9 @@ internal data class ForecastDayDto(
     val nightGlyph: String? = null,
     val aqiText: String? = null,
     val windText: String? = null,
+    val lowK: Double? = null,
+    val highK: Double? = null,
+    val probability: Int? = null,
 )
 
 @Serializable
@@ -94,6 +105,8 @@ internal data class HourlyDto(
     val timeLabel: String,
     val temperatureC: Int,
     val glyph: String,
+    val temperatureK: Double? = null,
+    val probability: Int? = null,
 )
 
 @Serializable

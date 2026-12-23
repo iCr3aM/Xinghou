@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -74,6 +78,9 @@ fun LifeAdviceSheet(
                         listOf(palette.contentTop, palette.contentMid, palette.contentBottom),
                     ),
                 )
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(bottom = XinghouTokens.Space26),
         ) {
             Box(
@@ -100,8 +107,9 @@ fun LifeAdviceSheet(
                     .fillMaxWidth()
                     .padding(horizontal = XinghouTokens.PageHorizontalPadding),
             ) {
+                Column(modifier = Modifier.padding(start = XinghouTokens.Space8)) {
                 Text(
-                    text = "${body.condition}  ${TemperatureFormatter.format(body.highC, unit)} / ${TemperatureFormatter.format(body.lowC, unit)}",
+                    text = "${body.condition}  ${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}",
                     color = palette.textSecondary,
                     fontSize = XinghouType.Compact,
                     lineHeight = XinghouLineHeight.Compact,
@@ -119,7 +127,7 @@ fun LifeAdviceSheet(
                 if (advice.reason.isNotBlank()) {
                     Spacer(Modifier.height(XinghouTokens.Space6))
                     Text(
-                        text = advice.reason,
+                        text = TemperatureFormatter.formatAdviceText(advice.reason, unit),
                         color = palette.textSecondary,
                         fontSize = XinghouType.Body,
                         lineHeight = XinghouLineHeight.Body,
@@ -129,18 +137,20 @@ fun LifeAdviceSheet(
                 if (advice.detail.isNotBlank()) {
                     Spacer(Modifier.height(XinghouTokens.Space6))
                     Text(
-                        text = advice.detail,
+                        text = TemperatureFormatter.formatAdviceText(advice.detail, unit),
                         color = palette.textSecondary,
                         fontSize = XinghouType.Secondary,
                         lineHeight = XinghouLineHeight.Compact,
                         maxLines = 3,
                     )
                 }
+                }
                 Spacer(Modifier.height(XinghouTokens.Space18))
                 val shape = RoundedCornerShape(XinghouTokens.SheetCardCorner)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = XinghouTokens.Space0)
                         .clip(shape)
                         .background(Color.White.copy(alpha = 0.06f))
                         .border(XinghouTokens.Space1, Color.White.copy(alpha = 0.10f), shape)
@@ -174,7 +184,7 @@ fun LifeAdviceSheet(
                                 )
                                 Spacer(Modifier.height(XinghouTokens.Space5))
                                 Text(
-                                    text = "${TemperatureFormatter.formatCompact(day.highC, unit)}/${TemperatureFormatter.formatCompact(day.lowC, unit)}",
+                                    text = "${TemperatureFormatter.formatDayHigh(day, unit)}/${TemperatureFormatter.formatDayLow(day, unit)}",
                                     color = palette.textSecondary,
                                     fontSize = XinghouType.Secondary,
                                     lineHeight = XinghouLineHeight.Secondary,

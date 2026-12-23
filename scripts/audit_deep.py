@@ -58,7 +58,7 @@ def audit_rules_and_outline() -> None:
 
     theme = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
     outline = [
-        ("HeroHeightFraction = 0.54f", "Hero 54%"),
+        ("HeroHeightFraction = 0.48f", "Hero 48%"),
         ("TopBlurBarHeight = 112.dp", "吸顶 112dp"),
         ("CardCorner = 28.dp", "卡片圆角 28dp"),
         ("PageHorizontalPadding = 16.dp", "页边距 16dp"),
@@ -83,8 +83,7 @@ def audit_rules_and_outline() -> None:
 def audit_logic_guards() -> None:
     shader_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
     check("step(0.982, hash21(floor(g)))" not in shader_src
-          and "smoothstep(size, 0.0, dist)" in shader_src
-          and "soft" not in "",
+          and "smoothstep(size, 0.0, dist)" in shader_src,
           "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
     check("smoothstep(0.11, 0.02, sdist)" in shader_src,
           "场景守卫：雪片为圆形柔边粒子", "已移除按格方块雪")
@@ -95,13 +94,37 @@ def audit_logic_guards() -> None:
           "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
     check("XinghouTokens.DayCurveBandTop" in sheet and "XinghouTokens.DayCurveBandHeight" in sheet
           and "drawText(measured" in sheet and "rememberTextMeasurer" in sheet
-          and "formatCompact" in sheet,
+          and "formatDayHigh" in sheet and "formatDayLow" in sheet,
           "UI 守卫：15 日曲线槽位固定且全列统一字号贴点绘制高低温", "TextMeasurer + token 曲线区")
     check("XinghouTokens.DayVisibleColumns" in sheet,
           "UI 守卫：15 日列宽为卡片内容宽 / 统一可见列数", "固定 5 列横向滚动")
     check('"—"' not in sheet, "UI 守卫：非地球不显示 AQI 占位", "")
     glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
     check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
+    special_path = ROOT / "core/data/src/main/assets/offline/catalog_special_v11.json"
+    try:
+        special = json.loads(read(special_path))["bodies"]
+        special_ok = (len(special) == 18
+                      and all(b.get("extremeTemperatureK") and b.get("category") for b in special)
+                      and {b["bodyId"] for b in special} >= {"bh_sgr_a", "sn1987a", "sgr_1806_20", "titan"})
+    except Exception:
+        special_ok = False
+    check(special_ok, "特殊天体：18 处硬科幻观测对象与 K 本征温度已入目录", "catalog_special_v11.json")
+    check("MaxCount: Int = 10" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SavedDestinations.kt")
+          and "DestinationSearch" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/DestinationSearch.kt"),
+          "交互守卫：统一可添加上限 10 与独立搜索 domain", "SavedDestinations + DestinationSearch")
+    check("KELVIN" in read("core/model/src/main/kotlin/com/xinghou/core/model/TemperatureUnit.kt")
+          and "formatKelvin" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt")
+          and "×10" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt"),
+          "单位守卫：°C/°F/K 与极端温度科学计数", "TemperatureFormatter")
+    check("palette" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
+          and "palette = palette" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
+          "视觉守卫：顶部模糊随当前主题色派生", "PinnedBlurHeader palette")
+    loc_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt")
+    check("DestinationSearch.search" in loc_src and "MaxCount" in loc_src
+          and "detectHorizontalDragGestures" in loc_src and "恢复默认" in loc_src
+          and "editMode" not in loc_src,
+          "交互守卫：管理页整卡左滑删除、右上仅恢复默认、无编辑态", "LocationsScreen")
     for screen in [
         "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
         "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
@@ -138,9 +161,11 @@ def audit_logic_guards() -> None:
           and "min(0.70" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt"),
           "模型守卫：高尘向下长波发射率封顶 0.70（防温室失控）", "τ≈0.42 校准区不受影响")
     check(("fitSp(" in home or "autoFitSp(" in home) and "XinghouTokens.DetailCardHeight" in home
-          and "formatCompact" in read(
-              "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt"),
-          "布局守卫：卡片固定高度 + 同级统一字号防截断", "DetailCard 148dp / Sheet 统一标签字号")
+          and ("autoFitSp(" in read(
+              "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")
+              or "fitSp(" in read(
+              "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")),
+          "布局守卫：卡片固定高度 + 同级统一字号防截断", "DetailCard 148dp / Sheet 自适应标签字号")
     check("height(tempSlotHeight)" in home
           and "XinghouTokens.HeroTitleRowHeight" in home
           and "XinghouTokens.HeroDescriptorRowHeight" in home
@@ -170,8 +195,9 @@ def audit_catalog_and_physics() -> None:
           "推荐目的地：数量精简且全部存在于目录", f"{len(featured_ids)} 处")
     locations_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt")
     check("FeaturedDestinations.order" in locations_src and "推荐目的地" in locations_src
-          and "autoFitSp" not in locations_src and "GridCells.Fixed(2)" in locations_src,
-          "交互守卫：添加页仅列推荐目的地、2 列统一字号", "无逐项缩字")
+          and "DestinationSearch.search" in locations_src and "SearchScope.ALL" in locations_src
+          and "GridCells.Fixed(2)" in locations_src and "SavedDestinations.MaxCount" in locations_src,
+          "交互守卫：添加页默认推荐 16 处、搜索全目录、10 个上限与 2 列网格", "DestinationSearch + MaxCount")
 
     # 目录字段与 CatalogDto 源码对齐（防 schema 漂移；等效 Kotlin DTO 解析守卫）
     dto_text = read("core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt")
@@ -371,9 +397,10 @@ def audit_literature() -> None:
     paper_urls = [r["url"] for r in papers]
     check(all(u.startswith("https://") or u.startswith("http://") for u in paper_urls),
           "文献：论文条目均有可核验链接", f"{len(papers)} 篇论文")
-    cited_only = [r["id"] for r in rows if r["capture_status"] in ("cited", "fetched_online")]
-    check(True, "文献：离线无法复核的外部条目已明确标注",
-          f"{len(cited_only)} 条（cited/fetched_online，仅登记链接与口径，需联网复核时再验）")
+    cited_only = [r for r in rows if r["capture_status"] in ("cited", "fetched_online")]
+    check(len(cited_only) > 0 and all(r.get("url", "").startswith("http") for r in cited_only),
+          "文献：离线无法复核的外部条目已明确标注",
+          f"{len(cited_only)} 条（cited/fetched_online，已登记链接，需联网复核时再验）")
 
 
 def main() -> int:

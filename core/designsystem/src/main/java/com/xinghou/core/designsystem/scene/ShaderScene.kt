@@ -29,7 +29,8 @@ fun HeroScene(
     when (body.scene.kind) {
         SceneKind.SUN_PHOTOSPHERE -> SunShaderScene(body, phase, modifier)
         SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
-        SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE ->
+        SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
+        SceneKind.HOT_JUPITER ->
             CloudDeckShaderScene(body, phase, modifier)
         else -> SkyShaderScene(body, palette, phase, modifier)
     }
@@ -55,6 +56,13 @@ private fun weatherVeilLook(body: CelestialBody, palette: HeroPalette): VeilLook
             kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.EXO_SUB_NEPTUNE ->
             VeilLook(0.22f, Color(0xFFE4D2AE))
         kind == SceneKind.PLUTO_ICE -> VeilLook(0.22f, Color(0xFFB9D8F0))
+        kind == SceneKind.SUPERNOVA_REMNANT || kind == SceneKind.SUPERNOVA_PROGENITOR -> VeilLook(0.26f, Color(0xFFFFB066))
+        kind == SceneKind.MAGNETAR -> VeilLook(0.24f, Color(0xFFB9E2FF))
+        kind == SceneKind.BLACK_HOLE -> VeilLook(0.18f, Color(0xFFFFC98A))
+        kind == SceneKind.TITAN -> VeilLook(0.30f, Color(0xFFE0A050))
+        kind == SceneKind.IO -> VeilLook(0.22f, Color(0xFFFFC060))
+        kind == SceneKind.ENCELADUS -> VeilLook(0.20f, Color(0xFFB9E4FF))
+        kind == SceneKind.LAVA_PLANET -> VeilLook(0.26f, Color(0xFFFF8A3A))
         else -> null
     }
 }
@@ -161,6 +169,34 @@ private fun SkyShaderScene(
         SceneKind.EXO_ROCKY -> {
             mode = 7f; cloud = 0.35f; precip = 0f
             cloudColor = palette.accentStart; sunColor = Color(0xFFF0965E); sunPos = Offset(0.16f, 0.30f)
+        }
+        SceneKind.BLACK_HOLE -> {
+            mode = 9f; cloud = 1f; precip = 0f
+            cloudColor = Color(0xFFFFB15A); sunColor = Color(0xFFFFD9A0); sunPos = Offset(0.56f, 0.42f)
+        }
+        SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR -> {
+            mode = 10f; cloud = 0.8f; precip = 0f
+            cloudColor = Color(0xFFFF9A50); sunColor = Color(0xFFFFE8C0); sunPos = Offset(0.5f, 0.44f)
+        }
+        SceneKind.MAGNETAR -> {
+            mode = 11f; cloud = 0.7f; precip = 0f
+            cloudColor = Color(0xFFBFE6FF); sunColor = Color(0xFFE8F6FF); sunPos = Offset(0.5f, 0.42f)
+        }
+        SceneKind.TITAN -> {
+            mode = 12f; cloud = 0.6f; precip = 0f
+            cloudColor = Color(0xFFFFC878); sunColor = Color(0xFFFFD28A); sunPos = Offset(0.72f, 0.24f)
+        }
+        SceneKind.IO -> {
+            mode = 13f; cloud = 0.5f; precip = 0f
+            cloudColor = Color(0xFFFFB347); sunColor = Color(0xFFFFD27A); sunPos = Offset(0.76f, 0.28f)
+        }
+        SceneKind.ENCELADUS -> {
+            mode = 14f; cloud = 0.6f; precip = 0f
+            cloudColor = Color(0xFFDCEAF4); sunColor = Color(0xFFEAF6FF); sunPos = Offset(0.5f, 0.28f)
+        }
+        SceneKind.LAVA_PLANET -> {
+            mode = 15f; cloud = 0.6f; precip = 0f
+            cloudColor = Color(0xFFFF7A2E); sunColor = Color(0xFFFFB15A); sunPos = Offset(0.5f, 0.36f)
         }
         else -> {
             mode = 3f; cloud = 0f; precip = 0f
@@ -490,7 +526,7 @@ half4 main(float2 fragCoord) {
         col = mix(col, uCloudColor, smoothstep(0.54, 0.80, n) * 0.22 * (1.0 - smoothstep(0.58, 0.86, uv.y)));
         float hline = 0.72 + 0.026 * sin(uv.x * 4.6 + 0.8);
         col = mix(col, uBot * 0.85, smoothstep(hline, hline + 0.08, uv.y));
-    } else {
+    } else if (uMode < 8.5) {
         // 高海拔雪山：夜为深蓝星空与雪山脊线，昼为透亮高寒天空
         float night = uNight;
         float horizon = 0.60 + 0.028 * sin(uv.x * 3.4 + 0.6) + 0.016 * sin(uv.x * 8.0);
@@ -500,7 +536,8 @@ half4 main(float2 fragCoord) {
         if (night > 0.5) {
             col += float3(0.85, 0.90, 1.0) * starfield(p * 140.0, t, 0.984) * 0.95
                 * (1.0 - smoothstep(0.34, 0.70, uv.y));
-            float band = exp(-pow((uv.y - 0.32 - 0.10 * sin(uv.x * 3.0 + 0.8)) * 4.6, 2.0));
+            float bd = (uv.y - 0.32 - 0.10 * sin(uv.x * 3.0 + 0.8)) * 4.6;
+            float band = exp(-(bd * bd));
             float dust = fbm(p * float2(3.0, 6.0) + float2(t * 0.02, 0.0));
             col += float3(0.34, 0.40, 0.62) * band * dust * 0.36;
             float2 md = float2((uv.x - 0.22) * aspect, uv.y - 0.18);
@@ -527,6 +564,89 @@ half4 main(float2 fragCoord) {
         float haze = fbm(float2(uv.x * 3.0 - t * 0.6, uv.y * 18.0));
         col += snowBase * smoothstep(0.62, 0.90, haze) * 0.12
             * smoothstep(0.40, 0.62, uv.y) * (1.0 - smoothstep(0.68, 0.84, uv.y));
+    } else if (uMode < 9.5) {
+        // 黑洞：事件视界阴影、光子环、吸积盘透镜与轨道热斑
+        col = mix(uTop, uBot, smoothstep(0.0, 1.0, uv.y));
+        float2 c = float2(0.56, 0.42);
+        float2 d = float2((uv.x - c.x) * aspect, uv.y - c.y);
+        float dist = length(d);
+        float ang = atan(d.y, d.x);
+        float disk = smoothstep(0.34, 0.05, abs(d.y - 0.06 * sin(ang * 2.0)) / (0.18 + 0.06 * uv.x));
+        float diskMask = smoothstep(0.07, 0.16, dist) * (1.0 - smoothstep(0.30, 0.42, dist));
+        col = mix(col, mix(float3(1.0, 0.42, 0.12), float3(1.0, 0.86, 0.55), smoothstep(0.0, 0.4, dist)), disk * diskMask * (0.70 + 0.25 * sin(ang * 6.0 + t * 6.2832)));
+        col += float3(1.0, 0.68, 0.32) * exp(-abs(dist - 0.105) * 42.0) * 0.95;
+        col += float3(1.0, 0.45, 0.15) * exp(-dist * 7.0) * 0.42;
+        col = mix(col, float3(0.008, 0.004, 0.006), smoothstep(0.115, 0.085, dist));
+        float2 hp = float2(c.x + 0.20 * cos(t * 6.2832), c.y + 0.035 * sin(t * 6.2832));
+        col += float3(1.0, 0.92, 0.72) * exp(-length(float2((uv.x - hp.x) * aspect, uv.y - hp.y)) * 52.0) * 1.2;
+    } else if (uMode < 10.5) {
+        // 超新星遗迹/前身星：膨胀壳层与丝状辐射
+        float2 c = float2(0.5, 0.44);
+        float2 d = float2((uv.x - c.x) * aspect, uv.y - c.y);
+        float dist = length(d);
+        float n = fbm(float2(atan(d.y, d.x) * 2.4, dist * 7.0 + t * 1.6));
+        float shell = exp(-abs(dist - (0.20 + 0.02 * sin(t * 6.2832))) * 15.0) * (0.5 + 0.5 * n);
+        float inner = exp(-dist * 9.0) * (0.35 + 0.35 * fbm(float2(uv.x * 5.0 + t, uv.y * 5.0)));
+        col += mix(float3(1.0, 0.38, 0.12), float3(0.55, 0.78, 1.0), n) * shell * 1.05;
+        col += float3(1.0, 0.82, 0.55) * inner * 0.9;
+        col += float3(1.0, 0.55, 0.22) * exp(-abs(dist - 0.31) * 28.0) * 0.35 * (0.6 + 0.4 * n);
+    } else if (uMode < 11.5) {
+        // 磁星：强磁场弧与表面亮点
+        col = mix(uTop, uMid, smoothstep(0.0, 0.8, uv.y));
+        float2 c = float2(0.5, 0.44);
+        float2 d = float2((uv.x - c.x) * aspect, uv.y - c.y);
+        float dist = length(d);
+        float ang = atan(d.y, d.x);
+        for (int i = 0; i < 4; i++) {
+            float rr = 0.12 + float(i) * 0.075;
+            float arc = exp(-abs(dist - rr) * 34.0) * (0.55 + 0.45 * sin(ang * 3.0 + float(i) * 1.7 + t * 6.2832));
+            col += float3(0.62, 0.86, 1.0) * arc * (0.65 - float(i) * 0.10);
+        }
+        col += float3(0.85, 0.95, 1.0) * exp(-dist * 22.0) * 1.3;
+        col += float3(0.6, 0.8, 1.0) * exp(-abs(dist - 0.085) * 60.0) * 0.9;
+    } else if (uMode < 12.5) {
+        // 土卫六：橙色浓霾、低角度微光与甲烷湖海地平线
+        float hline = 0.64 + 0.012 * sin(uv.x * 3.0 + t * 6.2832);
+        col = mix(uTop * 0.7, uMid, smoothstep(0.0, hline, uv.y));
+        col += uSunColor * exp(-abs(uv.y - hline) * 9.0) * 0.45;
+        col += uSunColor * exp(-length(float2((uv.x - 0.72) * aspect, uv.y - 0.24)) * 6.0) * 0.35;
+        float hz = fbm(float2(uv.x * 2.4 + t * 0.6, uv.y * 9.0));
+        col += uCloudColor * hz * 0.18 * smoothstep(0.0, hline, uv.y);
+        float lake = smoothstep(0.03, 0.0, abs(uv.y - (hline + 0.035 + 0.02 * sin(uv.x * 7.0))));
+        col = mix(col, float3(0.035, 0.03, 0.025), smoothstep(hline, hline + 0.04, uv.y));
+        col += float3(0.55, 0.38, 0.18) * lake * 0.35;
+    } else if (uMode < 13.5) {
+        // 木卫一：硫磺平原与火山羽流
+        float hline = 0.68 + 0.02 * sin(uv.x * 4.0);
+        col = mix(uTop, uMid, smoothstep(0.0, hline, uv.y));
+        col += uSunColor * exp(-abs(uv.y - hline) * 10.0) * 0.25;
+        float ground = fbm(float2(uv.x * 6.0, uv.y * 9.0));
+        float3 g = mix(float3(0.38, 0.26, 0.07), float3(0.85, 0.58, 0.12), ground);
+        col = mix(col, g, smoothstep(hline, hline + 0.05, uv.y));
+        float2 pp = float2(uv.x - 0.34, uv.y - hline);
+        float plume = exp(-abs(pp.x) * 26.0) * smoothstep(0.34, 0.0, pp.y) * (0.5 + 0.5 * fbm(float2(uv.x * 12.0 + t * 2.0, uv.y * 6.0)));
+        col += float3(1.0, 0.62, 0.18) * plume * 0.9;
+    } else if (uMode < 14.5) {
+        // 土卫二：冰壳与南极喷泉
+        float hline = 0.70 + 0.015 * sin(uv.x * 3.0);
+        col = mix(uTop, uMid, smoothstep(0.0, hline, uv.y));
+        float3 ice = mix(float3(0.55, 0.68, 0.78), float3(0.90, 0.95, 1.0), fbm(float2(uv.x * 7.0, uv.y * 8.0)));
+        col = mix(col, ice, smoothstep(hline, hline + 0.03, uv.y));
+        for (int i = 0; i < 4; i++) {
+            float x = 0.24 + float(i) * 0.17;
+            float plume = exp(-abs(uv.x - x - 0.02 * sin(uv.y * 40.0 + t * 6.2832)) * 80.0) * smoothstep(hline, hline - 0.38, uv.y) * smoothstep(0.0, 0.06, hline - uv.y);
+            col += float3(0.78, 0.90, 1.0) * plume * 0.48;
+        }
+    } else if (uMode < 15.5) {
+        // 熔岩行星：岩浆海与暗壳
+        float hline = 0.60 + 0.025 * sin(uv.x * 3.5 + t * 6.2832);
+        col = mix(uTop, uMid, smoothstep(0.0, hline, uv.y));
+        col += float3(1.0, 0.42, 0.10) * exp(-abs(uv.y - hline) * 7.0) * 0.55;
+        float m = fbm(float2((uv.x - 0.5) * 3.0 / (uv.y - hline + 0.06), (uv.y - hline) * 8.0) + t * 0.6);
+        float3 lava = mix(float3(0.30, 0.05, 0.02), float3(1.0, 0.55, 0.14), smoothstep(0.35, 0.72, m));
+        col = mix(col, lava, smoothstep(hline, hline + 0.03, uv.y));
+        float crack = smoothstep(0.62, 0.78, fbm(float2(uv.x * 8.0, uv.y * 16.0 + t * 0.5)));
+        col += float3(1.0, 0.78, 0.35) * crack * 0.22 * smoothstep(hline, hline + 0.04, uv.y);
     }
     col *= mix(0.70, 1.0, smoothstep(0.0, 0.62, uv.x));
     col *= mix(0.80, 1.0, smoothstep(0.0, 0.10, uv.y));
@@ -639,7 +759,8 @@ half4 main(float2 fragCoord) {
     float3 col = mix(float3(0.42, 0.14, 0.035), float3(0.045, 0.014, 0.008), skyT);
     col += float3(1.0, 0.62, 0.22) * exp(-abs(uv.y - horizon) * 9.0) * 0.70;
     // 日珥弧与日冕流带
-    float arc = exp(-pow((uv.y - (0.34 + 0.11 * sin(uv.x * 4.2 + t * 2.0))) * 15.0, 2.0));
+    float ad = (uv.y - (0.34 + 0.11 * sin(uv.x * 4.2 + t * 2.0))) * 15.0;
+    float arc = exp(-(ad * ad));
     col += float3(1.0, 0.44, 0.12) * arc * 0.26 * smoothstep(0.15, 0.9, sin(uv.x * 7.0 + t * 6.2832) * 0.5 + 0.5);
     float streamer = pow(max(0.0, sin((uv.x * 5.0 - uv.y * 1.5) * 3.1416 + sin(uv.x * 9.0))), 6.0);
     col += float3(1.0, 0.48, 0.16) * streamer * 0.14 * smoothstep(0.0, 0.52, horizon - uv.y);

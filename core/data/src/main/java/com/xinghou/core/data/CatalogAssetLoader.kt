@@ -5,12 +5,31 @@ import kotlinx.serialization.json.Json
 
 internal object CatalogAssetLoader {
     const val CATALOG_ASSET_PATH = "offline/catalog_v10.json"
+    const val SPECIAL_CATALOG_ASSET_PATH = "offline/catalog_special_v11.json"
 
     fun load(context: Context, json: Json): CatalogDto {
-        val raw = context.applicationContext.assets
-            .open(CATALOG_ASSET_PATH)
-            .bufferedReader(Charsets.UTF_8)
-            .use { it.readText() }
+        val base = loadAsset(context, json, CATALOG_ASSET_PATH) ?: error("Missing catalog asset")
+        val special = loadAsset(context, json, SPECIAL_CATALOG_ASSET_PATH, required = false)
+        if (special == null) return base
+        return base.copy(bodies = base.bodies + special.bodies)
+    }
+
+    private fun loadAsset(
+        context: Context,
+        json: Json,
+        path: String,
+        required: Boolean = true,
+    ): CatalogDto? {
+        val raw = runCatching {
+            context.applicationContext.assets
+                .open(path)
+                .bufferedReader(Charsets.UTF_8)
+                .use { it.readText() }
+        }.getOrNull()
+        if (raw == null) {
+            if (required) error("Missing catalog asset: $path")
+            return null
+        }
         return json.decodeFromString(CatalogDto.serializer(), raw)
     }
 }

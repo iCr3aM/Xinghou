@@ -3,6 +3,7 @@ package com.xinghou.core.data
 import android.content.Context
 import com.xinghou.core.domain.advice.AdviceEngine
 import com.xinghou.core.domain.climate.ClimateEngine
+import com.xinghou.core.domain.climate.SpecialWeatherEngine
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.AdviceIcon
@@ -86,7 +87,13 @@ class OfflineWeatherRepository(
         combine(bodiesFlow, selectedBodyId, savedBodyIds, clockTick) { bodies, selectedId, savedIds, now ->
             if (selectedId.isBlank()) return@combine bodies
             val weatherIds = (savedIds + selectedId).toSet()
-            bodies.map { body -> if (body.id in weatherIds) bodyWithWeather(body, now) else body }
+            bodies.map { body ->
+                if (body.id in weatherIds || SpecialWeatherEngine.profileFor(body.id) != null) {
+                    bodyWithWeather(body, now)
+                } else {
+                    body
+                }
+            }
         }.flowOn(Dispatchers.Default)
 
     override fun observeSelectedBody(): Flow<CelestialBody?> =
@@ -149,6 +156,9 @@ class OfflineWeatherRepository(
         val key = base.id to now
         weatherCache[key]?.let { return it }
         if (weatherCache.size > 256) weatherCache.clear()
+        if (base.climateSpec == null && SpecialWeatherEngine.profileFor(base.id) != null) {
+            return SpecialWeatherEngine.compute(base, now).also { weatherCache[key] = it }
+        }
         val spec = base.climateSpec ?: return base
         val snapshot = ClimateEngine.compute(spec, now)
         val dustTau = snapshot.dustTau
@@ -212,6 +222,9 @@ private fun ForecastDayDto.toForecastDay(): ForecastDay = ForecastDay(
     nightGlyph = nightGlyph?.let { WeatherGlyphKind.valueOf(it) } ?: WeatherGlyphKind.valueOf(glyph),
     aqiText = aqiText,
     windText = windText,
+    lowK = lowK,
+    highK = highK,
+    probability = probability,
 )
 
 private fun legacyAdviceIcon(glyphKey: String): AdviceIcon = when (glyphKey) {
@@ -246,6 +259,7 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
     id = bodyId,
     parentBodyId = parentBodyId ?: bodyId,
     parentNameZh = parentNameZh ?: nameZh,
+    parentNameEn = parentNameEn,
     nameZh = nameZh,
     nameEn = nameEn,
     bodyType = BodyType.valueOf(bodyType),
@@ -279,6 +293,8 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
             timeLabel = it.timeLabel,
             temperatureC = it.temperatureC,
             glyph = WeatherGlyphKind.valueOf(it.glyph),
+            temperatureK = it.temperatureK,
+            probability = it.probability,
         )
     },
     details = details.map {
@@ -300,4 +316,11 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
         )
     },
     climateSpec = climateSpec?.toClimateSpec(),
+    category = category,
+    aliases = aliases,
+    tags = tags,
+    extremeTemperatureK = extremeTemperatureK,
+    extremeHighK = extremeHighK,
+    extremeLowK = extremeLowK,
+    forecastKind = forecastKind,
 )

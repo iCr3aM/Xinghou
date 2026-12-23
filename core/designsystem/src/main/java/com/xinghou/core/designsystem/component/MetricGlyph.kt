@@ -45,6 +45,7 @@ fun metricKindForPill(kind: PillKind): MetricGlyphKind = when (kind) {
     PillKind.WIND -> MetricGlyphKind.WIND
     PillKind.SUNLIGHT -> MetricGlyphKind.SUNLIGHT
     PillKind.TEMPERATURE -> MetricGlyphKind.TEMPERATURE
+    PillKind.WATER_PRESSURE -> MetricGlyphKind.WATER_PRESSURE
 }
 
 fun metricAccent(kind: MetricGlyphKind): Color = when (kind) {

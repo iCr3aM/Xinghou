@@ -222,10 +222,13 @@ object ClimateEngine {
     private fun angdiff(a: Double, b: Double): Double = (a - b + 180.0) % 360.0 - 180.0
 
     private fun marsPill(tau: Double): String = when {
-        tau < 0.5 -> "能见度 ${marsVisibilityKm(tau).roundToInt()} km"
+        tau < 0.5 -> {
+            val approx = (marsVisibilityKm(tau) / 5.0).roundToInt() * 5
+            "能见度 约 $approx km"
+        }
         tau < 1.2 -> "扬尘 2 级"
         tau < 3.0 -> "高尘 3 级"
-        else -> "尘暴 能见度 ${String.format("%.1f", marsVisibilityKm(tau))} km"
+        else -> "尘暴 能见度 约 ${String.format(java.util.Locale.US, "%.1f", marsVisibilityKm(tau))} km"
     }
 
     /** 移植 backtest_offline.simulate_mars：1D 地表能量平衡 + 32 层土壤热传导 + 2 m 气温松弛。 */

@@ -403,7 +403,7 @@ def main() -> int:
 
     # 10. UI 关键实现检查
     theme = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
-    for needle in ["HeroHeightFraction = 0.54f", "TopBlurBarHeight = 112.dp", "CardCorner = 28.dp",
+    for needle in ["HeroHeightFraction = 0.48f", "TopBlurBarHeight = 112.dp", "CardCorner = 28.dp",
                    "SceneFallbackTop = Color(0xFF141A2F)", "ContentTop = Color(0xFF1A213C)",
                    "AccentGreen = Color(0xFFCDE3A6)", "AccentOrange = Color(0xFFF0B16E)"]:
         check(needle in theme, "主题 token 含 " + needle.split(" = ")[0], needle)
@@ -449,7 +449,7 @@ def main() -> int:
 
     # 11. 文档关键口径
     d03 = read(DOCS / "03_动态天空与主题规范.md")
-    for needle in ["约 54%", "112 至 120dp", "#141A2F", "#1A1F39", "#171C32", "真实背景模糊", "主界面不出现"]:
+    for needle in ["约 48%", "112 至 120dp", "#141A2F", "#1A1F39", "#171C32", "真实背景模糊", "主界面不出现"]:
         check(needle in d03, "docs/03 含口径 " + needle, "")
     d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
     for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:

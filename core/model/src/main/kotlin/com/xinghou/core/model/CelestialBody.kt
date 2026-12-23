@@ -5,6 +5,11 @@ enum class BodyType {
     PLANET,
     DWARF_PLANET,
     MOON,
+    BLACK_HOLE,
+    SUPERNOVA_REMNANT,
+    SUPERNOVA_PROGENITOR,
+    NOVA,
+    MAGNETAR,
 }
 
 enum class TemperatureKind {
@@ -31,6 +36,18 @@ enum class TemperatureKind {
 
     /** 深海最深处温度。 */
     DEEP_SEA,
+
+    /** 吸积流电子温度（黑洞）。 */
+    ACCRETION_PLASMA,
+
+    /** 激波等离子体温度（超新星遗迹/新星）。 */
+    SHOCK_PLASMA,
+
+    /** 磁星表面温度。 */
+    MAGNETAR_SURFACE,
+
+    /** 再发新星白矮星表面/包层温度。 */
+    NOVA_SURFACE,
 }
 
 enum class SceneKind {
@@ -49,6 +66,15 @@ enum class SceneKind {
     URANUS_BANDS,
     NEPTUNE_BANDS,
     DEEP_SEA,
+    BLACK_HOLE,
+    SUPERNOVA_REMNANT,
+    SUPERNOVA_PROGENITOR,
+    MAGNETAR,
+    TITAN,
+    IO,
+    ENCELADUS,
+    HOT_JUPITER,
+    LAVA_PLANET,
 }
 
 enum class WeatherGlyphKind {
@@ -59,6 +85,14 @@ enum class WeatherGlyphKind {
     RAIN,
     SNOW,
     CLOUD_SUN,
+    FLARE,
+    SHOCK,
+    MAGNETAR,
+    IRON_RAIN,
+    METHANE,
+    PLUME,
+    GEYSER,
+    LAVA,
 }
 
 enum class PillKind {
@@ -69,6 +103,7 @@ enum class PillKind {
     WIND,
     SUNLIGHT,
     TEMPERATURE,
+    WATER_PRESSURE,
 }
 
 /**
@@ -98,12 +133,17 @@ data class ForecastDay(
     val nightGlyph: WeatherGlyphKind = glyph,
     val aqiText: String? = null,
     val windText: String? = null,
+    val lowK: Double? = null,
+    val highK: Double? = null,
+    val probability: Int? = null,
 )
 
 data class HourlyPoint(
     val timeLabel: String,
     val temperatureC: Int,
     val glyph: WeatherGlyphKind,
+    val temperatureK: Double? = null,
+    val probability: Int? = null,
 )
 
 data class DetailMetric(
@@ -166,11 +206,41 @@ data class CelestialBody(
     val details: List<DetailMetric>,
     val advice: List<LifeAdvice>,
     val climateSpec: ClimateSpec? = null,
+    val parentNameEn: String = "",
+    val category: String = "",
+    val aliases: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+    val extremeTemperatureK: Double? = null,
+    val extremeHighK: Double? = null,
+    val extremeLowK: Double? = null,
+    val forecastKind: String = "NORMAL",
+    val specialSpec: SpecialSpec? = null,
 ) {
     /** 面向界面的净名称：去掉坐标类括注，避免破坏沉浸感。 */
     val cleanNameZh: String
         get() = nameZh.replace(Regex("（约[^）]*）"), "").replace(Regex("\\(约[^)]*\\)"), "").trim()
 
     val displayTitle: String
-        get() = if (parentNameZh.isBlank() || parentNameZh == nameZh) cleanNameZh else "$parentNameZh $cleanNameZh"
+        get() = when {
+            parentNameZh.isBlank() || cleanNameZh.startsWith(parentNameZh) -> cleanNameZh
+            parentNameZh == nameZh -> cleanNameZh
+            else -> "$parentNameZh $cleanNameZh"
+        }
 }
+
+/** 特殊天体运行期天气配置：温度用 K 表示，避免普通 Int 摄氏度溢出。 */
+data class SpecialSpec(
+    val pattern: String,
+    val baseTempK: Double,
+    val swingK: Double = 0.0,
+    val periodHours: Double = 24.0,
+    val phaseOffset: Double = 0.0,
+    val extremeHighK: Double = baseTempK,
+    val extremeLowK: Double = baseTempK,
+    val forecastKind: String = "DETERMINISTIC",
+    val probabilityBase: Int = 0,
+    val windText: String = "",
+    val pillText: String = "",
+    val pillKind: PillKind = PillKind.RADIATION,
+    val alertWord: String = "",
+)

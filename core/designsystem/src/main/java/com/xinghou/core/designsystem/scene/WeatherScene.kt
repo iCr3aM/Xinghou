@@ -58,6 +58,14 @@ fun LegacyHeroScene(
             SceneKind.EXO_ROCKY -> drawExoRocky(body.condition, phase, palette)
             SceneKind.EXO_HOT_JUPITER -> drawExoHotJupiter(phase, palette)
             SceneKind.EXO_SUB_NEPTUNE -> drawExoSubNeptune(phase, palette)
+            SceneKind.BLACK_HOLE -> drawBlackHoleLegacy(phase, palette)
+            SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR -> drawSupernovaLegacy(phase, palette)
+            SceneKind.MAGNETAR -> drawMagnetarLegacy(phase, palette)
+            SceneKind.TITAN -> drawTitanLegacy(phase, palette)
+            SceneKind.IO -> drawIoLegacy(phase, palette)
+            SceneKind.ENCELADUS -> drawEnceladusLegacy(phase, palette)
+            SceneKind.HOT_JUPITER -> drawGiantObservation("jupiter", phase, palette)
+            SceneKind.LAVA_PLANET -> drawLavaLegacy(phase, palette)
         }
     }
 }
@@ -629,4 +637,82 @@ private fun DrawScope.drawExoHotJupiter(phase: Float, palette: HeroPalette) {
 
 private fun DrawScope.drawExoSubNeptune(phase: Float, palette: HeroPalette) {
     drawGiantObservation("exo_sub_neptune", phase, palette)
+}
+
+
+// ---------------------------------------------------------------------------
+// 特殊天体：硬科幻观测点场景（API<33 回退，AGSL 在 ShaderScene 中）
+// ---------------------------------------------------------------------------
+
+private fun DrawScope.drawBlackHoleLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom)))
+    val c = Offset(w * 0.55f, h * 0.42f)
+    drawCircle(Color(0xFF0A0508), radius = w * 0.20f, center = c)
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD9A0), Color(0xFFFF7A2E), Color.Transparent), center = c, radius = w * 0.34f), radius = w * 0.34f, center = c)
+    drawCircle(Color(0xFF050305), radius = w * 0.145f, center = c)
+    drawArc(Color(0xFFFFC46A), 190f, 160f, false, topLeft = Offset(c.x - w * 0.32f, c.y - w * 0.09f), size = Size(w * 0.64f, w * 0.18f), style = Stroke(width = (w * 0.012f).coerceAtLeast(2f)))
+    val a = (phase * 2 * PI).toFloat()
+    drawCircle(Color(0xFFFFF0C8), radius = w * 0.025f, center = Offset(c.x + cos(a) * w * 0.22f, c.y + sin(a) * w * 0.06f))
+}
+
+private fun DrawScope.drawSupernovaLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom)))
+    val c = Offset(w * 0.5f, h * 0.44f)
+    repeat(4) { i ->
+        val r = w * (0.14f + i * 0.055f) * (0.94f + 0.06f * sin((phase * 2 * PI + i).toFloat()))
+        drawCircle(if (i % 2 == 0) Color(0x88FF9A4A) else Color(0x669AD4F0), radius = r, center = c, style = Stroke(width = (w * 0.012f).coerceAtLeast(2f)))
+    }
+    drawCircle(Color(0xCCFFF2D0), radius = w * 0.035f, center = c)
+}
+
+private fun DrawScope.drawMagnetarLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom)))
+    val c = Offset(w * 0.5f, h * 0.44f)
+    drawCircle(Color(0xFFBFE6FF), radius = w * 0.07f, center = c)
+    repeat(6) { i ->
+        val r = w * (0.12f + i * 0.055f)
+        drawArc(Color(0x88BFE6FF), 200f + i * 12f + phase * 40f, 140f, false, Offset(c.x - r, c.y - r), Size(r * 2, r * 2), style = Stroke(width = (w * 0.008f).coerceAtLeast(1.5f)))
+    }
+}
+
+private fun DrawScope.drawTitanLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF3A2A16), Color(0xFFB07A32), Color(0xFF6B4A1E))), size = Size(w, h * 0.68f))
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF2A1C0E), Color(0xFF120C06))), topLeft = Offset(0f, h * 0.68f), size = Size(w, h * 0.32f))
+    repeat(5) { i ->
+        val x = ((phase + i * 0.21f) % 1f) * w
+        drawOval(Color(0x44FFD28A), Offset(x - w * 0.18f, h * (0.18f + i * 0.08f)), Size(w * 0.36f, h * 0.06f))
+    }
+}
+
+private fun DrawScope.drawIoLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF120A08), Color(0xFF4A2A12), Color(0xFF1A0E06))), size = Size(w, h * 0.62f))
+    drawRect(Color(0xFF2A1A0A), Offset(0f, h * 0.62f), Size(w, h * 0.38f))
+    val x = w * 0.35f
+    drawOval(Color(0xCCFFB347), Offset(x - w * 0.12f, h * 0.50f), Size(w * 0.24f, h * 0.08f))
+    repeat(3) { i -> drawLine(Color(0x88FFD27A), Offset(x + i * w * 0.02f, h * 0.50f), Offset(x + (i - 1) * w * 0.06f, h * 0.16f), strokeWidth = (w * 0.015f).coerceAtLeast(2f)) }
+}
+
+private fun DrawScope.drawEnceladusLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF040A14), Color(0xFF0E2434), Color(0xFF1A3648))))
+    drawRect(Color(0xFFDCEAF4), Offset(0f, h * 0.68f), Size(w, h * 0.32f))
+    repeat(4) { i ->
+        val x = w * (0.25f + i * 0.16f)
+        drawLine(Color(0x88DCEAF4), Offset(x, h * 0.68f), Offset(x + (i - 1.5f) * w * 0.03f, h * 0.24f), strokeWidth = (w * 0.012f).coerceAtLeast(2f))
+    }
+}
+
+private fun DrawScope.drawLavaLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF1A0A04), Color(0xFF6A2208), Color(0xFF2A0C04))))
+    drawOval(Color(0xFFE0601E), Offset(-w * 0.1f, h * 0.58f), Size(w * 1.2f, h * 0.42f))
+    repeat(5) { i ->
+        val x = w * (0.1f + i * 0.2f)
+        drawOval(Color(0xAAFFD27A), Offset(x, h * (0.64f + 0.04f * sin((phase * 2 * PI + i).toFloat()))), Size(w * 0.14f, h * 0.025f))
+    }
 }

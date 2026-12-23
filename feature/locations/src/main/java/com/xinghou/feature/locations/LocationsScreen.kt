@@ -1,13 +1,15 @@
 package com.xinghou.feature.locations
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -30,12 +33,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,8 +55,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,22 +71,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.pressScale
-import com.xinghou.core.designsystem.scene.HeroScene
+import com.xinghou.core.designsystem.scene.LegacyHeroScene
 import com.xinghou.core.designsystem.theme.TabularNumbers
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.domain.destinations.DestinationSearch
 import com.xinghou.core.domain.destinations.FeaturedDestinations
+import com.xinghou.core.domain.destinations.SearchScope
+import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureUnit
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** 目的地管理页：左上 X、居中标题、右上 ⋮ 菜单（编辑/完成、恢复默认列表）。 */
+/** 目的地管理页：整卡天气背景，右上仅恢复默认，左滑卡片露出删除按钮。 */
 @Composable
 fun LocationsRoute(
     weatherRepository: WeatherRepository,
@@ -85,35 +100,30 @@ fun LocationsRoute(
     onSelected: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val bodies by weatherRepository.observeBodies()
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val selected by weatherRepository.observeSelectedBody()
-        .collectAsStateWithLifecycle(initialValue = null)
-    val savedIds by weatherRepository.observeSavedBodyIds()
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val unit by settingsRepository.observeTemperatureUnit()
-        .collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
+    val bodies by weatherRepository.observeBodies().collectAsStateWithLifecycle(initialValue = emptyList())
+    val selected by weatherRepository.observeSelectedBody().collectAsStateWithLifecycle(initialValue = null)
+    val savedIds by weatherRepository.observeSavedBodyIds().collectAsStateWithLifecycle(initialValue = emptyList())
+    val unit by settingsRepository.observeTemperatureUnit().collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
     var query by remember { mutableStateOf("") }
-    var editMode by remember { mutableStateOf(false) }
-    var menuExpanded by remember { mutableStateOf(false) }
+    var showResetConfirm by remember { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-
     val palette = selected?.let { heroPalette(it) }
     val duplicateNames = remember(bodies) { duplicateNameSet(bodies) }
     val savedBodies = remember(bodies, savedIds) {
         val byId = bodies.associateBy { it.id }
         savedIds.mapNotNull { id -> byId[id] }
     }
-    val filtered = remember(savedBodies, query) {
+    val featuredIds = remember(bodies) { FeaturedDestinations.order(bodies).map { it.id }.toSet() }
+    val savedSet = remember(savedIds) { savedIds.toSet() }
+    val filtered = remember(bodies, savedBodies, query, savedSet, featuredIds) {
         val q = query.trim()
-        if (q.isEmpty()) savedBodies else savedBodies.filter { matchesQuery(it, q) }
+        if (q.isEmpty()) savedBodies
+        else DestinationSearch.search(bodies, q, SearchScope.ALL, savedSet, featuredIds).map { it.body }
     }
     val background = remember(palette) {
-        if (palette == null) {
-            Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom))
-        } else {
-            Brush.verticalGradient(listOf(palette.contentTop, palette.contentMid, palette.contentBottom))
-        }
+        if (palette == null) Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom))
+        else Brush.verticalGradient(listOf(palette.contentTop, palette.contentMid, palette.contentBottom))
     }
 
     Column(
@@ -129,11 +139,7 @@ fun LocationsRoute(
                 .height(XinghouTokens.TopBarHeight)
                 .padding(horizontal = XinghouTokens.PageHorizontalPadding),
         ) {
-            CircleIconButton(
-                label = "关闭",
-                onClick = onBack,
-                modifier = Modifier.align(Alignment.CenterStart),
-            ) { CloseGlyph() }
+            CircleIconButton(label = "关闭", onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) { CloseGlyph() }
             Text(
                 text = "目的地管理",
                 color = XinghouTokens.TextPrimary,
@@ -142,60 +148,54 @@ fun LocationsRoute(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.align(Alignment.Center),
             )
-            Box(modifier = Modifier.align(Alignment.CenterEnd)) {
-                CircleIconButton(
-                    label = "更多操作",
-                    onClick = { menuExpanded = true },
-                ) { MoreGlyph() }
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false },
-                ) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = if (editMode) "完成" else "编辑",
-                                color = XinghouTokens.TextPrimary,
-                                fontSize = XinghouType.Body,
-                                lineHeight = XinghouLineHeight.Body,
-                            )
-                        },
-                        onClick = {
-                            editMode = !editMode
-                            menuExpanded = false
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = "恢复默认列表",
-                                color = XinghouTokens.TextPrimary,
-                                fontSize = XinghouType.Body,
-                                lineHeight = XinghouLineHeight.Body,
-                            )
-                        },
-                        onClick = {
-                            menuExpanded = false
-                            editMode = false
-                            query = ""
-                            scope.launch { weatherRepository.resetSavedBodies() }
-                        },
-                    )
-                }
+            TextButton(
+                onClick = { showResetConfirm = true },
+                modifier = Modifier.align(Alignment.CenterEnd),
+            ) {
+                Text(
+                    text = "恢复默认",
+                    color = XinghouTokens.TextPrimary,
+                    fontSize = XinghouType.Body,
+                    lineHeight = XinghouLineHeight.Body,
+                )
             }
         }
         SearchField(
             query = query,
-            onQueryChange = { query = it },
+            onQueryChange = { query = it; notice = "" },
             modifier = Modifier.padding(horizontal = XinghouTokens.PageHorizontalPadding),
         )
-        Text(
-            text = "已添加目的地",
-            color = palette?.textSecondary ?: XinghouTokens.TextSecondary,
-            fontSize = XinghouType.Compact,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = XinghouTokens.PageHorizontalPadding, top = XinghouTokens.Space14, bottom = XinghouTokens.Space6),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = XinghouTokens.PageHorizontalPadding, end = XinghouTokens.PageHorizontalPadding, top = XinghouTokens.Space14, bottom = XinghouTokens.Space6),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = if (query.isBlank()) "已添加目的地" else "搜索结果：${filtered.size} 处",
+                color = palette?.textSecondary ?: XinghouTokens.TextSecondary,
+                fontSize = XinghouType.Compact,
+                lineHeight = XinghouLineHeight.Compact,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = "${savedIds.size} / ${SavedDestinations.MaxCount}",
+                color = if (savedIds.size >= SavedDestinations.MaxCount) XinghouTokens.AccentOrange else palette?.textSecondary ?: XinghouTokens.TextSecondary,
+                fontSize = XinghouType.Micro,
+                lineHeight = XinghouLineHeight.Micro,
+                style = TabularNumbers,
+            )
+        }
+        if (notice.isNotBlank()) {
+            Text(
+                text = notice,
+                color = XinghouTokens.AccentOrange,
+                fontSize = XinghouType.Secondary,
+                lineHeight = XinghouLineHeight.Secondary,
+                modifier = Modifier.padding(horizontal = XinghouTokens.PageHorizontalPadding, vertical = XinghouTokens.Space4),
+            )
+        }
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
@@ -209,14 +209,26 @@ fun LocationsRoute(
             verticalArrangement = Arrangement.spacedBy(XinghouTokens.CardSpacing),
         ) {
             items(filtered, key = { it.id }) { body ->
+                val isSaved = body.id in savedSet
+                val label = destinationLabel(body, duplicateNames)
                 ManagedDestinationCard(
                     body = body,
-                    label = destinationLabel(body, duplicateNames),
+                    label = label,
                     unit = unit,
-                    editMode = editMode,
-                    canRemove = savedIds.size > 1,
+                    isSaved = isSaved,
+                    canRemove = isSaved && savedIds.size > 1,
                     onClick = {
-                        if (!editMode) {
+                        if (!isSaved) {
+                            if (savedIds.size >= SavedDestinations.MaxCount) {
+                                notice = "最多添加 ${SavedDestinations.MaxCount} 个目的地，请先删除一个"
+                            } else {
+                                scope.launch {
+                                    weatherRepository.addSavedBody(body.id)
+                                    weatherRepository.selectBody(body.id)
+                                    onSelected()
+                                }
+                            }
+                        } else {
                             scope.launch {
                                 weatherRepository.selectBody(body.id)
                                 onSelected()
@@ -230,56 +242,90 @@ fun LocationsRoute(
             }
             if (filtered.isEmpty()) {
                 item(key = "empty") {
-                    Text(
-                        text = "没有匹配的目的地",
-                        color = XinghouTokens.TextSecondary,
-                        fontSize = XinghouType.Body,
-                        lineHeight = XinghouLineHeight.Body,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = XinghouTokens.Space32),
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = XinghouTokens.Space32),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = if (query.isBlank()) "还没有添加目的地" else "未找到“${query.trim()}”",
+                            color = XinghouTokens.TextPrimary,
+                            fontSize = XinghouType.Body,
+                            lineHeight = XinghouLineHeight.Body,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(XinghouTokens.Space8))
+                        Text(
+                            text = "试试：火星、木星、珠穆朗玛峰、黑洞、超新星、土卫六",
+                            color = XinghouTokens.TextSecondary,
+                            fontSize = XinghouType.Secondary,
+                            lineHeight = XinghouLineHeight.Secondary,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }
     }
+    if (showResetConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirm = false },
+            containerColor = XinghouTokens.ContentTop,
+            title = {
+                Text("恢复默认列表", color = XinghouTokens.TextPrimary, fontSize = XinghouType.CardTitle)
+            },
+            text = {
+                Text("将清空自定义列表并恢复 4 个默认目的地，是否继续？", color = XinghouTokens.TextSecondary, fontSize = XinghouType.Body)
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showResetConfirm = false
+                    query = ""
+                    scope.launch { weatherRepository.resetSavedBodies() }
+                }) { Text("恢复默认", color = XinghouTokens.AccentOrange) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirm = false }) { Text("取消", color = XinghouTokens.TextSecondary) }
+            },
+        )
+    }
 }
 
-/** 添加目的地页：顶部搜索胶囊 + 右侧 X，推荐目的地 2 列胶囊，已添加带浅色描边。 */
+/** 添加目的地页：默认 16 个推荐；输入关键词检索全目录；最多添加 10 个目的地。 */
 @Composable
 fun AddLocationsRoute(
     weatherRepository: WeatherRepository,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val allBodies by weatherRepository.observeBodies()
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val savedIds by weatherRepository.observeSavedBodyIds()
-        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val allBodies by weatherRepository.observeBodies().collectAsStateWithLifecycle(initialValue = emptyList())
+    val savedIds by weatherRepository.observeSavedBodyIds().collectAsStateWithLifecycle(initialValue = emptyList())
     var query by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
+    val savedSet = remember(savedIds) { savedIds.toSet() }
+    val capReached = savedIds.size >= SavedDestinations.MaxCount
 
     LaunchedEffect(Unit) {
+        delay(320)
         focusRequester.requestFocus()
         keyboard?.show()
     }
 
     val featuredBodies = remember(allBodies) { FeaturedDestinations.order(allBodies) }
-    val duplicateNames = remember(featuredBodies) { duplicateNameSet(featuredBodies) }
-    val filtered = remember(featuredBodies, query) {
+    val featuredIds = remember(featuredBodies) { featuredBodies.map { it.id }.toSet() }
+    val duplicateNames = remember(allBodies) { duplicateNameSet(allBodies) }
+    val filtered = remember(allBodies, featuredBodies, query, savedSet, featuredIds) {
         val q = query.trim()
-        if (q.isEmpty()) featuredBodies else featuredBodies.filter { matchesQuery(it, q) }
+        if (q.isEmpty()) featuredBodies
+        else DestinationSearch.search(allBodies, q, SearchScope.ALL, savedSet, featuredIds).map { it.body }
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom)),
-            )
+            .background(Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom)))
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
@@ -301,7 +347,7 @@ fun AddLocationsRoute(
             ) {
                 BasicTextField(
                     value = query,
-                    onValueChange = { query = it },
+                    onValueChange = { query = it; notice = "" },
                     singleLine = true,
                     textStyle = TextStyle(
                         color = XinghouTokens.TextPrimary,
@@ -312,30 +358,68 @@ fun AddLocationsRoute(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
-                        .padding(horizontal = XinghouTokens.Space18),
+                        .padding(start = XinghouTokens.Space40, end = if (query.isEmpty()) XinghouTokens.Space12 else XinghouTokens.Space40),
                     decorationBox = { inner ->
-                        if (query.isEmpty()) {
-                            Text(
-                                "搜索目的地",
-                                color = XinghouTokens.TextTertiary,
-                                fontSize = XinghouType.Body,
-                                lineHeight = XinghouLineHeight.Body,
-                            )
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            if (query.isEmpty()) {
+                                Text(
+                                    "搜索目的地、黑洞、超新星",
+                                    color = XinghouTokens.TextTertiary,
+                                    fontSize = XinghouType.Body,
+                                    lineHeight = XinghouLineHeight.Body,
+                                )
+                            }
+                            inner()
                         }
-                        inner()
                     },
                 )
+                SearchGlyph(modifier = Modifier.padding(start = XinghouTokens.Space14))
+                if (query.isNotEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = XinghouTokens.Space12)
+                            .size(XinghouTokens.Space24)
+                            .clip(CircleShape)
+                            .clickable { query = "" }
+                            .semantics { contentDescription = "清除搜索" },
+                        contentAlignment = Alignment.Center,
+                    ) { ClearGlyph() }
+                }
             }
             CircleIconButton(label = "关闭", onClick = onBack) { CloseGlyph() }
         }
-        Text(
-            text = "推荐目的地",
-            color = XinghouTokens.TextSecondary,
-            fontSize = XinghouType.Compact,
-            lineHeight = XinghouLineHeight.Compact,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = XinghouTokens.PageHorizontalPadding, top = XinghouTokens.Space12, bottom = XinghouTokens.Space8),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = XinghouTokens.PageHorizontalPadding, end = XinghouTokens.PageHorizontalPadding, top = XinghouTokens.Space12, bottom = XinghouTokens.Space8),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = if (query.isBlank()) "推荐目的地" else "全部目的地：${filtered.size} 处",
+                color = XinghouTokens.TextSecondary,
+                fontSize = XinghouType.Compact,
+                lineHeight = XinghouLineHeight.Compact,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",
+                color = if (capReached) XinghouTokens.AccentOrange else XinghouTokens.TextSecondary,
+                fontSize = XinghouType.Micro,
+                lineHeight = XinghouLineHeight.Micro,
+                style = TabularNumbers,
+            )
+        }
+        if (capReached || notice.isNotBlank()) {
+            Text(
+                text = notice.ifBlank { "已达 ${SavedDestinations.MaxCount} 个目的地上限，删除一个后再添加" },
+                color = XinghouTokens.AccentOrange,
+                fontSize = XinghouType.Secondary,
+                lineHeight = XinghouLineHeight.Secondary,
+                modifier = Modifier.padding(horizontal = XinghouTokens.PageHorizontalPadding, vertical = XinghouTokens.Space4),
+            )
+        }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier
@@ -351,48 +435,67 @@ fun AddLocationsRoute(
             verticalArrangement = Arrangement.spacedBy(XinghouTokens.Space10),
         ) {
             items(filtered, key = { it.id }) { body ->
+                val isSaved = body.id in savedSet
                 DestinationPill(
                     label = destinationLabel(body, duplicateNames),
-                    isSaved = body.id in savedIds,
+                    isSaved = isSaved,
+                    enabled = isSaved || !capReached,
                     onClick = {
-                        scope.launch {
-                            if (body.id !in savedIds) {
-                                weatherRepository.addSavedBody(body.id)
+                        if (isSaved) {
+                            scope.launch {
+                                weatherRepository.selectBody(body.id)
+                                onBack()
                             }
-                            weatherRepository.selectBody(body.id)
-                            onBack()
+                        } else if (capReached) {
+                            notice = "已达 ${SavedDestinations.MaxCount} 个目的地上限，请先删除一个"
+                        } else {
+                            scope.launch {
+                                weatherRepository.addSavedBody(body.id)
+                                weatherRepository.selectBody(body.id)
+                                onBack()
+                            }
                         }
                     },
                 )
             }
             if (filtered.isEmpty()) {
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        text = "没有匹配的目的地",
-                        color = XinghouTokens.TextSecondary,
-                        fontSize = XinghouType.Body,
-                        lineHeight = XinghouLineHeight.Body,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = XinghouTokens.Space32),
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = XinghouTokens.Space32),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = "未找到“${query.trim()}”",
+                            color = XinghouTokens.TextPrimary,
+                            fontSize = XinghouType.Body,
+                            lineHeight = XinghouLineHeight.Body,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(XinghouTokens.Space8))
+                        Text(
+                            text = "试试：火星、木星、珠穆朗玛峰、黑洞、超新星、土卫六",
+                            color = XinghouTokens.TextSecondary,
+                            fontSize = XinghouType.Secondary,
+                            lineHeight = XinghouLineHeight.Secondary,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-private fun matchesQuery(body: CelestialBody, query: String): Boolean =
-    listOf(body.nameZh, body.cleanNameZh, body.nameEn, body.locationName, body.condition, body.parentNameZh)
-        .any { it.contains(query, ignoreCase = true) }
-
 private fun duplicateNameSet(bodies: List<CelestialBody>): Set<String> =
     bodies.groupingBy { it.cleanNameZh }.eachCount().filter { it.value > 1 }.keys
 
 /** 名称唯一时用短名，重名时用「父天体 + 名称」；过长名称优先在空格处换行。 */
 private fun destinationLabel(body: CelestialBody, duplicateNames: Set<String>): String {
-    val raw = if (body.cleanNameZh in duplicateNames) body.displayTitle else body.cleanNameZh
+    val raw = when {
+        body.category.isNotBlank() -> body.displayTitle
+        body.cleanNameZh in duplicateNames -> body.displayTitle
+        else -> body.cleanNameZh
+    }
     return if (raw.length > 10 && raw.contains(" ")) raw.replaceFirst(" ", "\n") else raw
 }
 
@@ -401,7 +504,7 @@ private fun ManagedDestinationCard(
     body: CelestialBody,
     label: String,
     unit: TemperatureUnit,
-    editMode: Boolean,
+    isSaved: Boolean,
     canRemove: Boolean,
     onClick: () -> Unit,
     onRemove: () -> Unit,
@@ -409,139 +512,177 @@ private fun ManagedDestinationCard(
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val cardInteraction = remember { MutableInteractionSource() }
     val cardShape = RoundedCornerShape(XinghouTokens.CardCorner)
+    val revealWidth = XinghouTokens.Space76
+    val revealPx = with(LocalDensity.current) { revealWidth.toPx() }
+    val offset = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val compact = screenWidthDp < 360
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(XinghouTokens.ManageCardHeight)
-            .pressScale(cardInteraction, pressedScale = if (editMode) 1f else 0.97f)
             .clip(cardShape)
-            .background(XinghouTokens.ManageCardBackdrop)
-            .border(XinghouTokens.Hairline, XinghouTokens.ManageCardStroke, cardShape)
-            .clickable(
-                interactionSource = cardInteraction,
-                indication = null,
-                onClick = onClick,
-            ),
+            .background(XinghouTokens.RemoveFill),
     ) {
-        // 左 1/3 场景条（固定 4:3），右 2/3 文字；避免全屏 shader 被压成一条。
-        Row(
-            modifier = Modifier.fillMaxSize(),
-        ) {
+        if (isSaved) {
             Box(
                 modifier = Modifier
-                    .width(XinghouTokens.ManageSceneWidth)
+                    .align(Alignment.CenterEnd)
+                    .width(revealWidth)
                     .fillMaxHeight()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(palette.top, palette.mid, palette.bottom),
-                        ),
-                    ),
+                    .clickable(enabled = canRemove, onClick = onRemove)
+                    .semantics {
+                        contentDescription = if (canRemove) "移除 $label" else "至少保留一个目的地"
+                    },
+                contentAlignment = Alignment.Center,
             ) {
-                HeroScene(
-                    body = body,
-                    phase = 0.32f,
-                    modifier = Modifier.matchParentSize(),
-                )
                 Box(
                     modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    XinghouTokens.SceneCardScrimTop,
-                                    Color.Transparent,
-                                    XinghouTokens.SceneCardScrimBottom,
-                                ),
-                            ),
-                        ),
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(horizontal = XinghouTokens.CardInnerPadding, vertical = XinghouTokens.Space14),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .size(XinghouTokens.Space44)
+                        .clip(CircleShape)
+                        .background(if (canRemove) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f)),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    if (editMode) {
-                        val removeInteraction = remember { MutableInteractionSource() }
-                        Box(
-                            modifier = Modifier
-                                .size(XinghouTokens.Space32)
-                                .pressScale(removeInteraction, pressedScale = 0.88f)
-                                .clip(CircleShape)
-                                .background(
-                                    if (canRemove) XinghouTokens.RemoveFill else XinghouTokens.RemoveDisabled,
-                                )
-                                .clickable(
-                                    enabled = canRemove,
-                                    interactionSource = removeInteraction,
-                                    indication = null,
-                                    onClick = onRemove,
-                                )
-                                .semantics { contentDescription = "移除 $label" },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Canvas(modifier = Modifier.size(XinghouTokens.Space12)) {
-                                drawLine(
-                                    Color.White,
-                                    Offset(0f, size.height / 2),
-                                    Offset(size.width, size.height / 2),
-                                    strokeWidth = XinghouTokens.GlyphStrokeHeavy.toPx(),
-                                    cap = StrokeCap.Round,
-                                )
+                    Canvas(modifier = Modifier.size(XinghouTokens.Space16)) {
+                        drawLine(
+                            color = Color.White.copy(alpha = if (canRemove) 1f else 0.4f),
+                            start = Offset(size.width * 0.2f, size.height * 0.5f),
+                            end = Offset(size.width * 0.8f, size.height * 0.5f),
+                            strokeWidth = XinghouTokens.GlyphStrokeExtra.toPx(),
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { translationX = offset.value }
+                .clip(cardShape)
+                .background(Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom)))
+                .pressScale(cardInteraction, pressedScale = 0.975f)
+                .pointerInput(isSaved, body.id) {
+                    if (!isSaved) return@pointerInput
+                    detectHorizontalDragGestures(
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            scope.launch {
+                                val target = (offset.value + dragAmount).coerceIn(-revealPx, 0f)
+                                offset.snapTo(target)
                             }
+                        },
+                        onDragEnd = {
+                            scope.launch {
+                                val target = if (offset.value < -revealPx * 0.4f) -revealPx else 0f
+                                offset.animateTo(target, spring(dampingRatio = 0.85f, stiffness = 420f))
+                            }
+                        },
+                        onDragCancel = {
+                            scope.launch { offset.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 420f)) }
+                        },
+                    )
+                }
+                .clickable(
+                    interactionSource = cardInteraction,
+                    indication = null,
+                    onClick = {
+                        if (offset.value != 0f && isSaved) {
+                            scope.launch { offset.animateTo(0f, spring(dampingRatio = 0.85f, stiffness = 420f)) }
+                        } else {
+                            onClick()
                         }
-                        Spacer(Modifier.width(XinghouTokens.Space12))
+                    },
+                )
+                .border(XinghouTokens.Hairline, XinghouTokens.GlassStroke, cardShape)
+                .semantics {
+                    role = Role.Button
+                    contentDescription = "$label ${body.condition} ${TemperatureFormatter.formatBody(body, unit)}"
+                },
+        ) {
+            LegacyHeroScene(
+                body = body,
+                phase = 0.32f,
+                modifier = Modifier.matchParentSize(),
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            0f to Color.Black.copy(alpha = 0.46f),
+                            0.55f to Color.Black.copy(alpha = 0.22f),
+                            1f to Color.Black.copy(alpha = 0.34f),
+                        ),
+                    ),
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = XinghouTokens.Space16, vertical = XinghouTokens.Space14),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = label,
+                        color = Color.White,
+                        fontSize = if (compact) XinghouType.Body else XinghouType.CardTitle,
+                        lineHeight = if (compact) XinghouLineHeight.Body else XinghouLineHeight.CardTitle,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(XinghouTokens.Space4))
+                    Text(
+                        text = body.condition,
+                        color = Color.White.copy(alpha = 0.86f),
+                        fontSize = XinghouType.Secondary,
+                        lineHeight = XinghouLineHeight.Secondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!isSaved) {
+                        Spacer(Modifier.height(XinghouTokens.Space2))
+                        Text(
+                            text = "点击添加",
+                            color = Color.White.copy(alpha = 0.72f),
+                            fontSize = XinghouType.Micro,
+                            lineHeight = XinghouLineHeight.Micro,
+                        )
                     }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = label,
-                            color = XinghouTokens.TextPrimary,
-                            fontSize = XinghouType.CardTitle,
-                            lineHeight = XinghouLineHeight.CardTitle,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.height(XinghouTokens.Space5))
-                        Text(
-                            text = body.condition,
-                            color = palette.textSecondary,
-                            fontSize = XinghouType.Secondary,
-                            lineHeight = XinghouLineHeight.Secondary,
-                            maxLines = 1,
-                        )
-                    }
-                    Spacer(Modifier.width(XinghouTokens.Space8))
-                    Column(
-                        modifier = Modifier.width(XinghouTokens.ManageTempWidth),
-                        horizontalAlignment = Alignment.End,
-                    ) {
-                        val tempText = TemperatureFormatter.formatCompact(body.temperatureC, unit)
-                        Text(
-                            text = tempText,
-                            color = XinghouTokens.TextPrimary,
-                            fontSize = XinghouType.ManageTemp,
-                            lineHeight = XinghouLineHeight.DetailValue,
-                            fontWeight = FontWeight.Light,
-                            style = TabularNumbers,
-                            maxLines = 1,
-                        )
-                        Spacer(Modifier.height(XinghouTokens.Space4))
-                        val rangeText = "${TemperatureFormatter.formatCompact(body.highC, unit)} / ${TemperatureFormatter.formatCompact(body.lowC, unit)}"
-                        Text(
-                            text = rangeText,
-                            color = palette.textSecondary,
-                            fontSize = XinghouType.ManageRange,
-                            lineHeight = XinghouLineHeight.Secondary,
-                            style = TabularNumbers,
-                            maxLines = 1,
-                        )
-                    }
+                }
+                Spacer(Modifier.width(XinghouTokens.Space8))
+                Column(
+                    modifier = Modifier.widthIn(min = XinghouTokens.Space64, max = if (compact) XinghouTokens.Space84 else XinghouTokens.ManageTempWidth),
+                    horizontalAlignment = Alignment.End,
+                ) {
+                    val tempText = TemperatureFormatter.formatBody(body, unit, compact = true)
+                    val tempSp = autoFitSp(tempText, if (compact) 84.dp else 92.dp, XinghouType.ManageTemp.value, 13f)
+                    Text(
+                        text = tempText,
+                        color = Color.White,
+                        fontSize = tempSp.sp,
+                        lineHeight = XinghouLineHeight.DetailValue,
+                        fontWeight = FontWeight.Light,
+                        style = TabularNumbers,
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.height(XinghouTokens.Space3))
+                    val rangeText = "${TemperatureFormatter.formatBodyHigh(body, unit, compact = true)} / ${TemperatureFormatter.formatBodyLow(body, unit, compact = true)}"
+                    val rangeSp = autoFitSp(rangeText, if (compact) 84.dp else 92.dp, XinghouType.ManageRange.value, 8f)
+                    Text(
+                        text = rangeText,
+                        color = Color.White.copy(alpha = 0.82f),
+                        fontSize = rangeSp.sp,
+                        lineHeight = XinghouLineHeight.Secondary,
+                        style = TabularNumbers,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -552,6 +693,7 @@ private fun ManagedDestinationCard(
 private fun DestinationPill(
     label: String,
     isSaved: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -560,19 +702,23 @@ private fun DestinationPill(
         modifier = Modifier
             .fillMaxWidth()
             .height(XinghouTokens.AddPillHeight)
-            .pressScale(interaction, pressedScale = 0.95f)
+            .pressScale(interaction, pressedScale = if (enabled) 0.95f else 1f)
             .clip(shape)
             .background(if (isSaved) XinghouTokens.PillSavedFill else XinghouTokens.GlassFill)
             .then(
                 if (isSaved) Modifier.border(XinghouTokens.Hairline, XinghouTokens.PillSavedStroke, shape) else Modifier,
             )
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .clickable(enabled = enabled, interactionSource = interaction, indication = null, onClick = onClick)
+            .semantics {
+                role = Role.Button
+                contentDescription = if (isSaved) "$label 已添加" else label
+            }
             .padding(horizontal = XinghouTokens.Space12),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
-            color = XinghouTokens.TextPrimary,
+            color = if (enabled) XinghouTokens.TextPrimary else XinghouTokens.TextTertiary,
             fontSize = XinghouType.AddPill,
             lineHeight = XinghouLineHeight.Compact,
             textAlign = TextAlign.Center,
@@ -608,19 +754,63 @@ private fun SearchField(
             cursorBrush = SolidColor(XinghouTokens.AccentYellow),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = XinghouTokens.Space16),
+                .padding(start = XinghouTokens.Space40, end = if (query.isEmpty()) XinghouTokens.Space16 else XinghouTokens.Space40),
             decorationBox = { inner ->
-                if (query.isEmpty()) {
-                    Text(
-                        "搜索目的地",
-                        color = XinghouTokens.TextTertiary,
-                        fontSize = XinghouType.Body,
-                        lineHeight = XinghouLineHeight.Body,
-                    )
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    if (query.isEmpty()) {
+                        Text(
+                            "搜索目的地、黑洞、超新星",
+                            color = XinghouTokens.TextTertiary,
+                            fontSize = XinghouType.Body,
+                            lineHeight = XinghouLineHeight.Body,
+                        )
+                    }
+                    inner()
                 }
-                inner()
             },
         )
+        SearchGlyph(modifier = Modifier.padding(start = XinghouTokens.Space14))
+        if (query.isNotEmpty()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = XinghouTokens.Space12)
+                    .size(XinghouTokens.Space24)
+                    .clip(CircleShape)
+                    .clickable { onQueryChange("") }
+                    .semantics { contentDescription = "清除搜索" },
+                contentAlignment = Alignment.Center,
+            ) { ClearGlyph() }
+        }
+    }
+}
+
+@Composable
+private fun SearchGlyph(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(XinghouTokens.Space16)) {
+        val stroke = XinghouTokens.GlyphStrokeBold.toPx()
+        drawCircle(
+            color = XinghouTokens.TextSecondary,
+            radius = size.minDimension * 0.32f,
+            center = Offset(size.width * 0.43f, size.height * 0.43f),
+            style = Stroke(width = stroke),
+        )
+        drawLine(
+            color = XinghouTokens.TextSecondary,
+            start = Offset(size.width * 0.66f, size.height * 0.66f),
+            end = Offset(size.width * 0.90f, size.height * 0.90f),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+private fun ClearGlyph() {
+    Canvas(modifier = Modifier.size(XinghouTokens.Space10)) {
+        val stroke = XinghouTokens.GlyphStrokeBold.toPx()
+        drawLine(XinghouTokens.TextPrimary, Offset(0f, 0f), Offset(size.width, size.height), strokeWidth = stroke, cap = StrokeCap.Round)
+        drawLine(XinghouTokens.TextPrimary, Offset(size.width, 0f), Offset(0f, size.height), strokeWidth = stroke, cap = StrokeCap.Round)
     }
 }
 
@@ -639,7 +829,10 @@ private fun CircleIconButton(
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.10f))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .semantics { contentDescription = label },
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+            },
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -663,19 +856,5 @@ private fun CloseGlyph() {
             strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(),
             cap = StrokeCap.Round,
         )
-    }
-}
-
-@Composable
-private fun MoreGlyph() {
-    Canvas(modifier = Modifier.size(width = XinghouTokens.Space6, height = XinghouTokens.Space18)) {
-        val radius = XinghouTokens.GlyphStrokeBold.toPx()
-        listOf(0.16f, 0.5f, 0.84f).forEach { y ->
-            drawCircle(
-                color = XinghouTokens.TextPrimary,
-                radius = radius,
-                center = Offset(size.width / 2f, size.height * y),
-            )
-        }
     }
 }

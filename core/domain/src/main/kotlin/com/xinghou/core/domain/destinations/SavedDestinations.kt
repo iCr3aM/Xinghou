@@ -6,6 +6,9 @@ package com.xinghou.core.domain.destinations
  */
 object SavedDestinations {
 
+    /** 统一可添加上限：普通地点与特殊天体合并计数，对齐小米天气最多 10 个城市。 */
+    const val MaxCount: Int = 10
+
     val DefaultIds: List<String> = listOf(
         "mars_029",
         "earth_everest",
@@ -15,23 +18,30 @@ object SavedDestinations {
 
     /** 过滤有效目的地并去重；为空时回退到默认列表，默认列表也不可用时取目录第一个。 */
     fun normalize(raw: List<String>?, available: Set<String>): List<String> {
-        val cleaned = raw.orEmpty().filter { it in available }.distinct()
+        val cleaned = raw.orEmpty().filter { it in available }.distinct().take(MaxCount)
         if (cleaned.isNotEmpty()) return cleaned
-        val defaults = DefaultIds.filter { it in available }.distinct()
+        val defaults = DefaultIds.filter { it in available }.distinct().take(MaxCount)
         if (defaults.isNotEmpty()) return defaults
         return available.take(1)
     }
 
     fun ensureContains(saved: List<String>, available: Set<String>, bodyId: String?): List<String> {
         val base = normalize(saved, available)
-        if (bodyId != null && bodyId in available && bodyId !in base) return base + bodyId
+        if (bodyId != null && bodyId in available && bodyId !in base && base.size < MaxCount) {
+            return base + bodyId
+        }
         return base
     }
 
+    fun canAdd(saved: List<String>, available: Set<String>, bodyId: String): Boolean =
+        bodyId in available && bodyId !in saved && saved.size < MaxCount
+
     fun add(saved: List<String>, available: Set<String>, bodyId: String): List<String> {
-        if (bodyId !in available || bodyId in saved) return saved
+        if (!canAdd(saved, available, bodyId)) return saved
         return saved + bodyId
     }
+
+    fun remainingSlots(saved: List<String>): Int = (MaxCount - saved.size).coerceAtLeast(0)
 
     /** 至少保留 1 个；删除不存在项或最后一个项时返回原列表。 */
     fun remove(saved: List<String>, bodyId: String): List<String> {

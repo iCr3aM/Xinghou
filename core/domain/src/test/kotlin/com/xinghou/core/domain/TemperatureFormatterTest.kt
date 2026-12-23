@@ -39,8 +39,26 @@ class TemperatureFormatterTest {
     }
 
     @Test
-    fun unitTogglesBetweenCelsiusAndFahrenheit() {
+    fun unitTogglesBetweenCelsiusFahrenheitAndKelvin() {
         assertEquals(TemperatureUnit.FAHRENHEIT, TemperatureUnit.CELSIUS.toggled())
-        assertEquals(TemperatureUnit.CELSIUS, TemperatureUnit.FAHRENHEIT.toggled())
+        assertEquals(TemperatureUnit.KELVIN, TemperatureUnit.FAHRENHEIT.toggled())
+        assertEquals(TemperatureUnit.CELSIUS, TemperatureUnit.KELVIN.toggled())
+        assertEquals("273K", TemperatureFormatter.format(0, TemperatureUnit.KELVIN))
+    }
+
+    @Test
+    fun extremeKelvinUsesScientificNotationAndUnitConversion() {
+        assertEquals("1.0×10¹⁰°", TemperatureFormatter.formatKelvin(1.0e10, TemperatureUnit.CELSIUS))
+        assertEquals("1.0×10¹⁰K", TemperatureFormatter.formatKelvin(1.0e10, TemperatureUnit.KELVIN))
+        assertEquals("3,600K", TemperatureFormatter.formatKelvin(3600.0, TemperatureUnit.KELVIN))
+        assertEquals("3.3×10⁷°", TemperatureFormatter.formatKelvin(3.3e7, TemperatureUnit.CELSIUS))
+        assertEquals("1e10K", TemperatureFormatter.formatKelvin(1.0e10, TemperatureUnit.KELVIN, compact = true))
+    }
+
+    @Test
+    fun advicePlaceholderResolvesWithSelectedUnit() {
+        assertEquals("最低 −73°", TemperatureFormatter.formatAdviceText("最低 {{T:-73}}", TemperatureUnit.CELSIUS))
+        assertEquals("最低 −99°F", TemperatureFormatter.formatAdviceText("最低 {{T:-73}}", TemperatureUnit.FAHRENHEIT))
+        assertEquals("最低 200K", TemperatureFormatter.formatAdviceText("最低 {{T:-73}}", TemperatureUnit.KELVIN))
     }
 }

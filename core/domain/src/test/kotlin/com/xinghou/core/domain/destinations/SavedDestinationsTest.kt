@@ -70,6 +70,15 @@ class SavedDestinationsTest {
     }
 
     @Test
+    fun add_respectsUnifiedCapOfTen() {
+        val many = (1..12).map { "b$it" }.toSet()
+        var saved = emptyList<String>()
+        for (id in many) saved = SavedDestinations.add(saved, many, id)
+        assertEquals(SavedDestinations.MaxCount, saved.size)
+        assertEquals(saved, SavedDestinations.add(saved, many, "b99".also { /* unknown */ }))
+    }
+
+    @Test
     fun direction_reportsForwardAndBackward() {
         val saved = listOf("a", "b", "c")
         assertEquals(1, SavedDestinations.direction(saved, "a", "b"))

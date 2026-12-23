@@ -21,7 +21,7 @@ fun Modifier.pressScale(
     val motionEnabled = LocalMotionEnabled.current
     val scale by animateFloatAsState(
         targetValue = if (pressed && motionEnabled) pressedScale else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+        animationSpec = spring(dampingRatio = 0.85f, stiffness = 1000f),
         label = "pressScale",
     )
     return this.graphicsLayer {

@@ -45,7 +45,8 @@ object AdviceEngine {
         }
     }
 
-    private fun temp(value: Int): String = TemperatureFormatter.format(value, com.xinghou.core.model.TemperatureUnit.CELSIUS)
+    /** 温度占位符在 UI 层按当前单位渲染，避免切换 °C/°F/K 后正文残留旧单位。 */
+    private fun temp(value: Int): String = "{{T:$value}}"
 
     private fun windOf(snapshot: WeatherSnapshot): String =
         snapshot.forecast15.firstOrNull()?.windText?.trim().orEmpty()

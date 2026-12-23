@@ -109,6 +109,10 @@ object XinghouTokens {
     val Space52 = 52.dp
     val Space56 = 56.dp
     val Space60 = 60.dp
+    val Space64 = 64.dp
+    val Space76 = 76.dp
+    val Space84 = 84.dp
+    val Space92 = 92.dp
 
     // 图形描边与点位：Canvas 图标统一引用，避免逐个写魔法数。
     val GlyphStrokeThin = 1.2.dp
@@ -153,7 +157,7 @@ object XinghouTokens {
     val DetailValueMinWidth = 48.dp
     val AdviceTileIconSize = 25.dp
     val SheetMinHeight = 480.dp
-    val SheetMaxHeightFraction = 0.85f
+    val SheetMaxHeightFraction = 0.94f
     val SheetHeaderHeight = 56.dp
     val SheetBottomPadding = 20.dp
     val AdviceSheetBottomPadding = 26.dp
@@ -170,7 +174,7 @@ object XinghouTokens {
     val GlassBorder = 1.dp
     val TempRangeBarHeight = 6.dp
 
-    const val HeroHeightFraction = 0.54f
+    const val HeroHeightFraction = 0.48f
     val TopBlurBarHeight = 112.dp
     val BlurRadius = 28.dp
     val CardCorner = 28.dp
@@ -195,9 +199,9 @@ object XinghouTokens {
     val AddPillHeight = 52.dp
     val TileHeight = 78.dp
     val DetailCardHeight = 148.dp
-    val SheetCardHeight = 430.dp
-    val DayCurveBandHeight = 230.dp
-    val DayCurveBandTop = 104.dp
+    val SheetCardHeight = 372.dp
+    val DayCurveBandHeight = 170.dp
+    val DayCurveBandTop = 96.dp
     val DaySlotTop = 14.dp
     val DaySlotLabel = 22.dp
     val DaySlotDate = 16.dp

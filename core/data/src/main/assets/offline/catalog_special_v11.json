@@ -1,0 +1,1427 @@
+{
+ "schemaVersion": "2.0",
+ "catalogId": "xinghou-special-v11",
+ "defaultBodyId": "bh_sgr_a",
+ "bodies": [
+  {
+   "bodyId": "bh_sgr_a",
+   "parentBodyId": "sgr_a",
+   "parentNameZh": "人马座",
+   "parentNameEn": "Sagittarius",
+   "nameZh": "A*",
+   "nameEn": "Sagittarius A*",
+   "bodyType": "BLACK_HOLE",
+   "landable": false,
+   "primaryMetricLabel": "吸积流电子温度",
+   "temperatureKind": "ACCRETION_PLASMA",
+   "locationName": "A*",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "耀发概率 监测中",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "BLACK_HOLE",
+    "topColor": "#0E0A12",
+    "midColor": "#3A1A12",
+    "bottomColor": "#120A0A",
+    "contentTopColor": "#100C14",
+    "contentBottomColor": "#050407",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "吸积流电子温度",
+     "caption": "光子环外缘观测面；10^9–10^10 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "观测层",
+     "value": "光子环外缘",
+     "caption": "约 6–12 r_g 热斑轨道",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "耀发节奏",
+     "value": "1–2 次/天",
+     "caption": "单次约 40 分钟，无固定周期",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1974 年发现",
+     "caption": "GRAVITY 2018、EHT 2022、JWST 2024",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "BLACK_HOLE",
+   "aliases": [
+    "人马座A*",
+    "Sgr A*",
+    "银心黑洞",
+    "银河系中心黑洞"
+   ],
+   "tags": [
+    "黑洞",
+    "银河系",
+    "耀发",
+    "射电源"
+   ],
+   "extremeTemperatureK": 10000000000.0,
+   "extremeHighK": 12000000000.0,
+   "extremeLowK": 8000000000.0,
+   "forecastKind": "PROBABILITY"
+  },
+  {
+   "bodyId": "bh_m87",
+   "parentBodyId": "m87",
+   "parentNameZh": "室女座",
+   "parentNameEn": "Virgo",
+   "nameZh": "M87*",
+   "nameEn": "M87*",
+   "bodyType": "BLACK_HOLE",
+   "landable": false,
+   "primaryMetricLabel": "吸积流电子温度",
+   "temperatureKind": "ACCRETION_PLASMA",
+   "locationName": "M87*",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "磁场 4 年翻转",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "BLACK_HOLE",
+    "topColor": "#0B0A14",
+    "midColor": "#2B1A2E",
+    "bottomColor": "#120C14",
+    "contentTopColor": "#0D0A14",
+    "contentBottomColor": "#050408",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "吸积流电子温度",
+     "caption": "10^9–10^11 K；事件视界外缘",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "观测层",
+     "value": "事件视界外缘",
+     "caption": "环直径 42 μas，喷流基部",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "磁场",
+     "value": "4 年翻转",
+     "caption": "2017→2021 偏振方向反转",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1918 年发现喷流",
+     "caption": "EHT 2019 首图、2025 多历元",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "BLACK_HOLE",
+   "aliases": [
+    "室女座A*",
+    "M87 黑洞",
+    "室女A黑洞"
+   ],
+   "tags": [
+    "黑洞",
+    "喷流",
+    "磁场",
+    "EHT"
+   ],
+   "extremeTemperatureK": 20000000000.0,
+   "extremeHighK": 25000000000.0,
+   "extremeLowK": 15000000000.0,
+   "forecastKind": "PROBABILITY"
+  },
+  {
+   "bodyId": "bh_cyg_x1",
+   "parentBodyId": "cygnus_x1",
+   "parentNameZh": "天鹅座",
+   "parentNameEn": "Cygnus",
+   "nameZh": "X-1",
+   "nameEn": "Cygnus X-1",
+   "bodyType": "BLACK_HOLE",
+   "landable": false,
+   "primaryMetricLabel": "吸积盘内缘温度",
+   "temperatureKind": "ACCRETION_PLASMA",
+   "locationName": "X-1",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "X 射线 双星",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "BLACK_HOLE",
+    "topColor": "#0A0C18",
+    "midColor": "#1D2240",
+    "bottomColor": "#0C0D18",
+    "contentTopColor": "#0B0D1A",
+    "contentBottomColor": "#05060C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "吸积盘内缘约 10^7 K",
+     "caption": "X 射线吸积盘",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "5.6 天",
+     "caption": "伴星 HDE 226868，40.6 M☉",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "黑洞",
+     "value": "21.2 M☉",
+     "caption": "高自旋 a* ≥ 0.95",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1964 年发现",
+     "caption": "2021 Science 精确测量",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "BLACK_HOLE",
+   "aliases": [
+    "天鹅座X-1",
+    "Cyg X-1",
+    "Cyg X-1"
+   ],
+   "tags": [
+    "黑洞",
+    "X射线双星",
+    "吸积盘"
+   ],
+   "extremeTemperatureK": 10000000.0,
+   "extremeHighK": 12000000.0,
+   "extremeLowK": 8000000.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "bh_ss433",
+   "parentBodyId": "ss433",
+   "parentNameZh": "天鹰座",
+   "parentNameEn": "Aquila",
+   "nameZh": "SS 433",
+   "nameEn": "SS 433",
+   "bodyType": "BLACK_HOLE",
+   "landable": false,
+   "primaryMetricLabel": "喷流等离子体温度",
+   "temperatureKind": "ACCRETION_PLASMA",
+   "locationName": "SS 433",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "进动 162 天",
+    "kind": "WIND"
+   },
+   "scene": {
+    "kind": "BLACK_HOLE",
+    "topColor": "#0A1014",
+    "midColor": "#13303A",
+    "bottomColor": "#0A1518",
+    "contentTopColor": "#081014",
+    "contentBottomColor": "#04080A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "X 射线等离子体约 10^7 K 量级",
+     "caption": "高电离 Fe、Si 谱线",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "周期",
+     "value": "162.4 天进动",
+     "caption": "轨道 13.08 天，章动 6.28 天",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "喷流",
+     "value": "0.26c",
+     "caption": "双向相对论喷流",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1977–79 年发现",
+     "caption": "长期 X 射线与 VLBI 监测",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "BLACK_HOLE",
+   "aliases": [
+    "SS433",
+    "W50 中心"
+   ],
+   "tags": [
+    "黑洞",
+    "微类星体",
+    "喷流",
+    "进动"
+   ],
+   "extremeTemperatureK": 20000000.0,
+   "extremeHighK": 25000000.0,
+   "extremeLowK": 15000000.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "quasar_3c273",
+   "parentBodyId": "3c273",
+   "parentNameZh": "室女座",
+   "parentNameEn": "Virgo",
+   "nameZh": "3C 273",
+   "nameEn": "3C 273",
+   "bodyType": "BLACK_HOLE",
+   "landable": false,
+   "primaryMetricLabel": "吸积盘温度",
+   "temperatureKind": "ACCRETION_PLASMA",
+   "locationName": "3C 273",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "类星体 光变",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "BLACK_HOLE",
+    "topColor": "#0A0E1C",
+    "midColor": "#202A52",
+    "bottomColor": "#10142A",
+    "contentTopColor": "#0A0E1C",
+    "contentBottomColor": "#05060C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "吸积盘约 10^4–10^5 K",
+     "caption": "日冕约 10^9 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "红移",
+     "value": "z = 0.158",
+     "caption": "光行距离约 24 亿光年",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "喷流",
+     "value": "视超光速",
+     "caption": "1963 年首个确认类星体",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1963 年至今",
+     "caption": "长期多波段光变监测",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "BLACK_HOLE",
+   "aliases": [
+    "3C273",
+    "类星体 3C 273"
+   ],
+   "tags": [
+    "黑洞",
+    "类星体",
+    "喷流"
+   ],
+   "extremeTemperatureK": 100000.0,
+   "extremeHighK": 120000.0,
+   "extremeLowK": 80000.0,
+   "forecastKind": "PROBABILITY"
+  },
+  {
+   "bodyId": "star_betelgeuse",
+   "parentBodyId": "betelgeuse",
+   "parentNameZh": "猎户座",
+   "parentNameEn": "Orion",
+   "nameZh": "参宿四",
+   "nameEn": "Betelgeuse",
+   "bodyType": "SUPERNOVA_PROGENITOR",
+   "landable": false,
+   "primaryMetricLabel": "光球温度",
+   "temperatureKind": "PHOTOSPHERE",
+   "locationName": "参宿四",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "尘埃 透明度 0.8",
+    "kind": "DUST"
+   },
+   "scene": {
+    "kind": "SUPERNOVA_PROGENITOR",
+    "topColor": "#1A0E0A",
+    "midColor": "#4A1E12",
+    "bottomColor": "#1A0C08",
+    "contentTopColor": "#120A08",
+    "contentBottomColor": "#080404",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "光球 3,600±200 K",
+     "caption": "红超巨星表面",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "距离质量",
+     "value": "约 408–548 ly",
+     "caption": "质量约 14–19 M☉",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "周期",
+     "value": "约 400 天",
+     "caption": "次周期约 6 年；2019 大变暗为尘埃",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1837 年起变光记录",
+     "caption": "Harper 2008、Dupree 2020",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "SUPERNOVA_PROGENITOR",
+   "aliases": [
+    "参宿四",
+    "Alpha Orionis",
+    "Betelgeuse"
+   ],
+   "tags": [
+    "超新星",
+    "红超巨星",
+    "星风",
+    "中微子"
+   ],
+   "extremeTemperatureK": 3600.0,
+   "extremeHighK": 3750.0,
+   "extremeLowK": 3450.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "star_eta_carinae",
+   "parentBodyId": "eta_carinae",
+   "parentNameZh": "船底座",
+   "parentNameEn": "Carina",
+   "nameZh": "海山二",
+   "nameEn": "Eta Carinae",
+   "bodyType": "SUPERNOVA_PROGENITOR",
+   "landable": false,
+   "primaryMetricLabel": "主星表面温度",
+   "temperatureKind": "PHOTOSPHERE",
+   "locationName": "海山二",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "双星 5.54 年",
+    "kind": "WIND"
+   },
+   "scene": {
+    "kind": "SUPERNOVA_PROGENITOR",
+    "topColor": "#140A12",
+    "midColor": "#4A1630",
+    "bottomColor": "#1A0A16",
+    "contentTopColor": "#100810",
+    "contentBottomColor": "#060406",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "主星 15,000–30,000 K",
+     "caption": "伴星约 37,200 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "5.54 年",
+     "caption": "下次近星点约 2031",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "事件",
+     "value": "1843 大喷发",
+     "caption": "超新星相似体，不是真超新星",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1677 年哈雷记录",
+     "caption": "长期 X 射线极小监测",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "SUPERNOVA_PROGENITOR",
+   "aliases": [
+    "海山二",
+    "Eta Carinae",
+    "船底座η"
+   ],
+   "tags": [
+    "超新星候选",
+    "亮蓝变星",
+    "双星",
+    "星风碰撞"
+   ],
+   "extremeTemperatureK": 25000.0,
+   "extremeHighK": 28000.0,
+   "extremeLowK": 22000.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "sn1987a",
+   "parentBodyId": "sn1987a",
+   "parentNameZh": "大麦哲伦云",
+   "parentNameEn": "Large Magellanic Cloud",
+   "nameZh": "SN 1987A",
+   "nameEn": "SN 1987A",
+   "bodyType": "SUPERNOVA_REMNANT",
+   "landable": false,
+   "primaryMetricLabel": "激波等离子体温度",
+   "temperatureKind": "SHOCK_PLASMA",
+   "locationName": "SN 1987A",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "激波 前沿",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "SUPERNOVA_REMNANT",
+    "topColor": "#0A0A1A",
+    "midColor": "#2A1A5A",
+    "bottomColor": "#1A0A2A",
+    "contentTopColor": "#0A0818",
+    "contentBottomColor": "#04040C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "激波等离子体约 3.3×10^7 K",
+     "caption": "XRISM 2025 2.84 keV",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "中微子",
+     "value": "24 事例",
+     "caption": "1987 年早于光约 3 小时",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "结构",
+     "value": "三重环",
+     "caption": "赤道环与两个外环",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1987 年爆发",
+     "caption": "持续 30 余年多波段监测",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "SUPERNOVA_REMNANT",
+   "aliases": [
+    "SN1987A",
+    "1987A",
+    "超新星1987A"
+   ],
+   "tags": [
+    "超新星",
+    "遗迹",
+    "中微子",
+    "激波"
+   ],
+   "extremeTemperatureK": 33000000.0,
+   "extremeHighK": 35000000.0,
+   "extremeLowK": 31000000.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "crab_nebula",
+   "parentBodyId": "crab",
+   "parentNameZh": "金牛座",
+   "parentNameEn": "Taurus",
+   "nameZh": "蟹状星云",
+   "nameEn": "Crab Nebula",
+   "bodyType": "SUPERNOVA_REMNANT",
+   "landable": false,
+   "primaryMetricLabel": "丝状气体温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "蟹状星云",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "同步辐射 活跃",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "SUPERNOVA_REMNANT",
+    "topColor": "#0A0C18",
+    "midColor": "#153048",
+    "bottomColor": "#101A2A",
+    "contentTopColor": "#080C14",
+    "contentBottomColor": "#04060A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "丝状体 11,000–18,000 K",
+     "caption": "X 射线为同步辐射，无统一热温度",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "脉冲星",
+     "value": "33.1 ms",
+     "caption": "1968 年发现，2017 年最大 glitch",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1054 年记录",
+     "caption": "天关客星，970 年观测史",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "距离",
+     "value": "约 6,500 ly",
+     "caption": "直径约 11 ly，膨胀约 1500 km/s",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "SUPERNOVA_REMNANT",
+   "aliases": [
+    "M1",
+    "蟹状星云 M1",
+    "Crab"
+   ],
+   "tags": [
+    "超新星",
+    "遗迹",
+    "脉冲星",
+    "同步辐射"
+   ],
+   "extremeTemperatureK": 14500.0,
+   "extremeHighK": 15500.0,
+   "extremeLowK": 13500.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "cas_a",
+   "parentBodyId": "cas_a",
+   "parentNameZh": "仙后座",
+   "parentNameEn": "Cassiopeia",
+   "nameZh": "A",
+   "nameEn": "Cassiopeia A",
+   "bodyType": "SUPERNOVA_REMNANT",
+   "landable": false,
+   "primaryMetricLabel": "激波等离子体温度",
+   "temperatureKind": "SHOCK_PLASMA",
+   "locationName": "A",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "激波 前沿",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "SUPERNOVA_REMNANT",
+    "topColor": "#0A0C18",
+    "midColor": "#1E3C56",
+    "bottomColor": "#121C2C",
+    "contentTopColor": "#0A0C14",
+    "contentBottomColor": "#04060A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "X 射线气体约 5×10^7 K",
+     "caption": "激波速度约 7500 km/s",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "约 1680 年爆发",
+     "caption": "1947 年射电发现",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "观测",
+     "value": "Chandra 1999",
+     "caption": "JWST 2023；44Ti 分布",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "距离",
+     "value": "约 11,000 ly",
+     "caption": "银河系最年轻核心坍缩遗迹之一",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "SUPERNOVA_REMNANT",
+   "aliases": [
+    "仙后座A",
+    "Cas A",
+    "仙后座 A"
+   ],
+   "tags": [
+    "超新星",
+    "遗迹",
+    "X射线",
+    "JWST"
+   ],
+   "extremeTemperatureK": 50000000.0,
+   "extremeHighK": 53000000.0,
+   "extremeLowK": 47000000.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "tycho_snr",
+   "parentBodyId": "tycho",
+   "parentNameZh": "仙后座",
+   "parentNameEn": "Cassiopeia",
+   "nameZh": "第谷超新星遗迹",
+   "nameEn": "Tycho's Supernova Remnant",
+   "bodyType": "SUPERNOVA_REMNANT",
+   "landable": false,
+   "primaryMetricLabel": "激波气体温度",
+   "temperatureKind": "SHOCK_PLASMA",
+   "locationName": "第谷超新星遗迹",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "激波 壳层",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "SUPERNOVA_REMNANT",
+    "topColor": "#0A0E18",
+    "midColor": "#263A52",
+    "bottomColor": "#141E30",
+    "contentTopColor": "#0A0E16",
+    "contentBottomColor": "#04060A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "激波气体约 10^7–10^8 K（约）",
+     "caption": "暖尘埃约 90 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1572 年爆发",
+     "caption": "第谷记录，3C 10",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "运动",
+     "value": "Hα 约 1800 km/s",
+     "caption": "X 射线壳层",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "类型",
+     "value": "Ia 型超新星",
+     "caption": "Gomez 2011、Kirshner 1987",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "SUPERNOVA_REMNANT",
+   "aliases": [
+    "第谷遗迹",
+    "SN 1572",
+    "Tycho SNR"
+   ],
+   "tags": [
+    "超新星",
+    "遗迹",
+    "Ia型",
+    "第谷"
+   ],
+   "extremeTemperatureK": 50000000.0,
+   "extremeHighK": 52000000.0,
+   "extremeLowK": 48000000.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "sgr_1806_20",
+   "parentBodyId": "sgr_1806",
+   "parentNameZh": "银河系",
+   "parentNameEn": "Milky Way",
+   "nameZh": "SGR 1806-20",
+   "nameEn": "SGR 1806-20",
+   "bodyType": "MAGNETAR",
+   "landable": false,
+   "primaryMetricLabel": "磁星表面温度",
+   "temperatureKind": "MAGNETAR_SURFACE",
+   "locationName": "SGR 1806-20",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "磁场 10^15 G",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "MAGNETAR",
+    "topColor": "#100A18",
+    "midColor": "#3A1E5A",
+    "bottomColor": "#1C0E2C",
+    "contentTopColor": "#100A18",
+    "contentBottomColor": "#06040A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "磁星表面 kT 0.62 keV",
+     "caption": "约 7.2×10^6 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "磁场",
+     "value": "约 10^15 G",
+     "caption": "软伽马射线重复源",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "巨耀发",
+     "value": "2004-12-27",
+     "caption": "380 秒；首 0.2 秒约太阳 25 万年辐射",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1979 年 SGR 类发现",
+     "caption": "Hurley 2005、Younes 2017",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "MAGNETAR",
+   "aliases": [
+    "SGR1806-20",
+    "SGR 1806-20",
+    "磁星"
+   ],
+   "tags": [
+    "磁星",
+    "中子星",
+    "巨耀发",
+    "星震"
+   ],
+   "extremeTemperatureK": 7200000.0,
+   "extremeHighK": 8200000.0,
+   "extremeLowK": 6200000.0,
+   "forecastKind": "PROBABILITY"
+  },
+  {
+   "bodyId": "sgr_j1935_2154",
+   "parentBodyId": "sgr_1935",
+   "parentNameZh": "银河系",
+   "parentNameEn": "Milky Way",
+   "nameZh": "SGR J1935+2154",
+   "nameEn": "SGR J1935+2154",
+   "bodyType": "MAGNETAR",
+   "landable": false,
+   "primaryMetricLabel": "磁星表面温度",
+   "temperatureKind": "MAGNETAR_SURFACE",
+   "locationName": "SGR J1935+2154",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "FRB 200428",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "MAGNETAR",
+    "topColor": "#0C0A1C",
+    "midColor": "#2C245C",
+    "bottomColor": "#16122E",
+    "contentTopColor": "#0C0A18",
+    "contentBottomColor": "#05040C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "宁静态 kT≈0.5 keV",
+     "caption": "约 6×10^6 K；暴发时 1.63 keV",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "事件",
+     "value": "FRB 200428",
+     "caption": "2020-04-28，提前约 8.6 秒 X 射线暴",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "自转",
+     "value": "3.24 s",
+     "caption": "2022 年 spin-down glitch",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2014 年发现",
+     "caption": "Bochenek 2020、Israel 2016、Ge 2024",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "MAGNETAR",
+   "aliases": [
+    "SGR1935+2154",
+    "SGR J1935+2154",
+    "FRB 200428"
+   ],
+   "tags": [
+    "磁星",
+    "FRB",
+    "快速射电暴",
+    "中子星"
+   ],
+   "extremeTemperatureK": 6000000.0,
+   "extremeHighK": 7000000.0,
+   "extremeLowK": 5000000.0,
+   "forecastKind": "PROBABILITY"
+  },
+  {
+   "bodyId": "titan",
+   "parentBodyId": "titan",
+   "parentNameZh": "土星",
+   "parentNameEn": "Saturn",
+   "nameZh": "土卫六",
+   "nameEn": "Titan",
+   "bodyType": "MOON",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "土卫六",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "甲烷 循环",
+    "kind": "WIND"
+   },
+   "scene": {
+    "kind": "TITAN",
+    "topColor": "#1A140C",
+    "midColor": "#5A4220",
+    "bottomColor": "#241A0C",
+    "contentTopColor": "#120E08",
+    "contentBottomColor": "#080604",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "地表 93.7 K",
+     "caption": "−179.5°C，气压 1.5 bar",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "天气循环",
+     "value": "甲烷云雨湖海",
+     "caption": "土星年 29.5 年季节",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "发现",
+     "value": "1655 年",
+     "caption": "Huygens 2005 着陆，Cassini 2004–2017",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "地貌",
+     "value": "湖泊与河道",
+     "caption": "Nature Geoscience 2018",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "MOON",
+   "aliases": [
+    "Titan",
+    "泰坦",
+    "土卫6"
+   ],
+   "tags": [
+    "卫星",
+    "甲烷",
+    "甲烷雨",
+    "甲烷湖",
+    "着陆"
+   ],
+   "extremeTemperatureK": 93.7,
+   "extremeHighK": 96.7,
+   "extremeLowK": 90.7,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "io",
+   "parentBodyId": "io",
+   "parentNameZh": "木星",
+   "parentNameEn": "Jupiter",
+   "nameZh": "木卫一",
+   "nameEn": "Io",
+   "bodyType": "MOON",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "木卫一",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "SO₂ 活跃",
+    "kind": "DUST"
+   },
+   "scene": {
+    "kind": "IO",
+    "topColor": "#18120A",
+    "midColor": "#6A5418",
+    "bottomColor": "#2A1E0A",
+    "contentTopColor": "#140E06",
+    "contentBottomColor": "#080604",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "平均约 130 K",
+     "caption": "火山热点 1,300–1,600 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "天气",
+     "value": "SO₂ 大气食相塌缩",
+     "caption": "每约 1.7 天一次；羽流 300–400 km",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "1.769 天",
+     "caption": "与木星潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1610 年发现",
+     "caption": "Voyager 1979、Galileo、Juno",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "MOON",
+   "aliases": [
+    "Io",
+    "木卫1",
+    "艾奥"
+   ],
+   "tags": [
+    "卫星",
+    "火山",
+    "SO2",
+    "着陆"
+   ],
+   "extremeTemperatureK": 130.0,
+   "extremeHighK": 145.0,
+   "extremeLowK": 115.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "enceladus",
+   "parentBodyId": "enceladus",
+   "parentNameZh": "土星",
+   "parentNameEn": "Saturn",
+   "nameZh": "土卫二",
+   "nameEn": "Enceladus",
+   "bodyType": "MOON",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "土卫二",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "虎纹 喷泉",
+    "kind": "WIND"
+   },
+   "scene": {
+    "kind": "ENCELADUS",
+    "topColor": "#0A141C",
+    "midColor": "#205A78",
+    "bottomColor": "#0E2230",
+    "contentTopColor": "#081018",
+    "contentBottomColor": "#04080C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "表面平均 75 K",
+     "caption": "虎纹热点最高约 145 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "喷泉",
+     "value": "101 个喷口",
+     "caption": "约 400 m/s；JWST 羽流约 10,000 km",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "周期",
+     "value": "1.370 天",
+     "caption": "潮汐周期",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1789 年发现",
+     "caption": "Cassini 2005 起、JWST 2023",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "MOON",
+   "aliases": [
+    "Enceladus",
+    "恩克拉多斯",
+    "土卫2"
+   ],
+   "tags": [
+    "卫星",
+    "冰喷泉",
+    "冰下海洋",
+    "着陆"
+   ],
+   "extremeTemperatureK": 75.0,
+   "extremeHighK": 87.0,
+   "extremeLowK": 63.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "wasp_76b",
+   "parentBodyId": "wasp_76b",
+   "parentNameZh": "飞马座",
+   "parentNameEn": "Pegasus",
+   "nameZh": "WASP-76b",
+   "nameEn": "WASP-76b",
+   "bodyType": "PLANET",
+   "landable": false,
+   "primaryMetricLabel": "云顶温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "WASP-76b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "铁雨 傍晚",
+    "kind": "DUST"
+   },
+   "scene": {
+    "kind": "HOT_JUPITER",
+    "topColor": "#1A0E0E",
+    "midColor": "#7A2A22",
+    "bottomColor": "#2A1212",
+    "contentTopColor": "#140A0C",
+    "contentBottomColor": "#080404",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "昼面 >2,400°C",
+     "caption": "夜面约 1,500°C；铁凝结",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "周期",
+     "value": "1.8 天",
+     "caption": "潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "事件",
+     "value": "傍晚铁雨",
+     "caption": "Fe I 蓝移约 −4.7 km/s",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2016 公布",
+     "caption": "ESO 2020、ESPRESSO 2024",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "WASP 76b",
+    "WASP-76b",
+    "铁雨行星"
+   ],
+   "tags": [
+    "系外行星",
+    "超热木星",
+    "铁雨",
+    "铁风"
+   ],
+   "extremeTemperatureK": 2200.0,
+   "extremeHighK": 2650.0,
+   "extremeLowK": 1750.0,
+   "forecastKind": "DETERMINISTIC"
+  },
+  {
+   "bodyId": "cancri_55_e",
+   "parentBodyId": "cancri_55_e",
+   "parentNameZh": "巨蟹座",
+   "parentNameEn": "Cancer",
+   "nameZh": "55 Cancri e",
+   "nameEn": "55 Cancri e",
+   "bodyType": "PLANET",
+   "landable": false,
+   "primaryMetricLabel": "熔岩海表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "55 Cancri e",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "岩浆海",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "LAVA_PLANET",
+    "topColor": "#1A0C06",
+    "midColor": "#8A3410",
+    "bottomColor": "#2A1206",
+    "contentTopColor": "#140A04",
+    "contentBottomColor": "#080402",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度口径",
+     "value": "昼面约 1,540–2,400°C",
+     "caption": "JWST MIRI 约 1,540°C；裸岩模型约 2,200°C",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "周期",
+     "value": "0.736 天",
+     "caption": "潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "CO₂/CO 或 N₂ 争议",
+     "caption": "火山云可能短暂出现",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2004 年发现",
+     "caption": "2024 JWST、Zilinskas 2025",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "55 Cnc e",
+    "巨蟹座55e",
+    "Janssen"
+   ],
+   "tags": [
+    "系外行星",
+    "熔岩行星",
+    "岩浆洋",
+    "潮汐锁定"
+   ],
+   "extremeTemperatureK": 1900.0,
+   "extremeHighK": 2250.0,
+   "extremeLowK": 1550.0,
+   "forecastKind": "DETERMINISTIC"
+  }
+ ]
+}

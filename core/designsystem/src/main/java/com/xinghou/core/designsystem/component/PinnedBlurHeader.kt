@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
@@ -43,25 +44,31 @@ fun PinnedBlurHeader(
     title: String,
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
+    palette: HeroPalette? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(bottomStart = XinghouTokens.Space24, bottomEnd = XinghouTokens.Space24)
+    val topTint = palette?.contentTop ?: XinghouTokens.HeaderBlurTop
+    val midTint = palette?.top ?: XinghouTokens.HeaderBlurMid
+    val bottomTint = palette?.mid ?: XinghouTokens.HeaderBlurBottom
     val scrim = Brush.verticalGradient(
         listOf(
-            XinghouTokens.HeaderBlurTop,
-            XinghouTokens.HeaderBlurMid,
-            XinghouTokens.HeaderBlurBottom,
+            topTint.copy(alpha = 0.94f),
+            midTint.copy(alpha = 0.86f),
+            bottomTint.copy(alpha = 0.52f),
         ),
     )
+    val hazeBackground = topTint.copy(alpha = 0.62f)
+    val hazeTint = midTint.copy(alpha = 0.52f)
     val backdrop = if (hazeState != null) {
         Modifier.hazeChild(
             state = hazeState,
             shape = shape,
             style = HazeStyle(
-                backgroundColor = XinghouTokens.HeaderHazeBackground,
-                tints = listOf(HazeTint(XinghouTokens.HeaderHazeTint)),
+                backgroundColor = hazeBackground,
+                tints = listOf(HazeTint(hazeTint)),
                 blurRadius = XinghouTokens.BlurRadius,
-                noiseFactor = 0.06f,
+                noiseFactor = 0.05f,
             ),
         )
     } else {
