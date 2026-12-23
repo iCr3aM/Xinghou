@@ -26,6 +26,7 @@ fun XinghouNavHost(container: XinghouContainer) {
         composable(Routes.HOME) {
             HomeRoute(
                 weatherRepository = container.weatherRepository,
+                settingsRepository = container.settingsRepository,
                 onOpenLocations = { navController.navigate(Routes.LOCATIONS) },
                 onOpenKnowledge = { navController.navigate(Routes.KNOWLEDGE) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -34,6 +35,7 @@ fun XinghouNavHost(container: XinghouContainer) {
         composable(Routes.LOCATIONS) {
             LocationsRoute(
                 weatherRepository = container.weatherRepository,
+                settingsRepository = container.settingsRepository,
                 onBack = { navController.popBackStack() },
                 onSelected = { navController.popBackStack() },
             )
@@ -45,7 +47,10 @@ fun XinghouNavHost(container: XinghouContainer) {
             )
         }
         composable(Routes.SETTINGS) {
-            SettingsRoute(onBack = { navController.popBackStack() })
+            SettingsRoute(
+                settingsRepository = container.settingsRepository,
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

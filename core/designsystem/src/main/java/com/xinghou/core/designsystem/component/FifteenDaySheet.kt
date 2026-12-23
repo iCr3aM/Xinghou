@@ -40,6 +40,7 @@ import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.domain.TemperatureFormatter
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
+import com.xinghou.core.model.TemperatureUnit
 
 private val SheetColumnWidth = 58.dp
 private val SheetColumnHeight = 272.dp
@@ -54,6 +55,7 @@ private val CurveBandHeight = 64.dp
 @Composable
 fun FifteenDaySheet(
     body: CelestialBody,
+    unit: TemperatureUnit = TemperatureUnit.CELSIUS,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -119,6 +121,7 @@ fun FifteenDaySheet(
                         days.forEachIndexed { index, day ->
                             ForecastColumn(
                                 day = day,
+                                unit = unit,
                                 isToday = index == 0,
                                 todayTint = todayTint,
                                 accentStart = accentStart,
@@ -137,6 +140,7 @@ fun FifteenDaySheet(
 @Composable
 private fun ForecastColumn(
     day: ForecastDay,
+    unit: TemperatureUnit,
     isToday: Boolean,
     todayTint: Color,
     accentStart: Color,
@@ -172,11 +176,14 @@ private fun ForecastColumn(
             )
         }
         WeatherGlyph(kind = day.glyph, modifier = Modifier.size(22.dp))
+        val highText = TemperatureFormatter.format(day.highC, unit)
+        val lowText = TemperatureFormatter.format(day.lowC, unit)
+        val tempFont = if (highText.length > 4 || lowText.length > 4) 13.sp else 16.sp
         Box(Modifier.height(24.dp), contentAlignment = Alignment.Center) {
             Text(
-                text = TemperatureFormatter.formatCelsius(day.highC),
+                text = highText,
                 color = XinghouTokens.TextPrimary,
-                fontSize = 16.sp,
+                fontSize = tempFont,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
             )
@@ -184,9 +191,9 @@ private fun ForecastColumn(
         Spacer(Modifier.height(CurveBandHeight))
         Box(Modifier.height(22.dp), contentAlignment = Alignment.Center) {
             Text(
-                text = TemperatureFormatter.formatCelsius(day.lowC),
+                text = lowText,
                 color = XinghouTokens.TextSecondary,
-                fontSize = 15.sp,
+                fontSize = tempFont,
                 maxLines = 1,
             )
         }

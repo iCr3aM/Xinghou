@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,14 +33,21 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.GlassCard
 import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.domain.repository.SettingsRepository
+import com.xinghou.core.model.TemperatureUnit
 
 @Composable
 fun SettingsRoute(
+    settingsRepository: SettingsRepository,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val unit by settingsRepository.observeTemperatureUnit()
+        .collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
+    val unitLabel = if (unit == TemperatureUnit.FAHRENHEIT) "华氏度 °F  点击首页温度可切换" else "摄氏度 °C  点击首页温度可切换"
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -95,7 +103,7 @@ fun SettingsRoute(
             item {
                 InfoCard("显示与语言") {
                     InfoRow("语言", "中文优先  支持英文")
-                    InfoRow("温度单位", "摄氏度 °C")
+                    InfoRow("温度单位", unitLabel)
                     InfoRow("主题", "深色沉浸")
                 }
             }

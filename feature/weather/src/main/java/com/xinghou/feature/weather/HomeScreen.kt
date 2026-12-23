@@ -36,6 +36,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -64,12 +66,13 @@ import com.xinghou.core.designsystem.component.TempRangeBar
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.DetailMetric
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
-import com.xinghou.core.model.SceneKind
+import com.xinghou.core.model.TemperatureUnit
 import com.xinghou.core.model.WeatherGlyphKind
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
@@ -77,13 +80,14 @@ import dev.chrisbanes.haze.haze
 @Composable
 fun HomeRoute(
     weatherRepository: WeatherRepository,
+    settingsRepository: SettingsRepository,
     onOpenLocations: () -> Unit,
     onOpenKnowledge: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: HomeViewModel = viewModel(
-        factory = HomeViewModel.factory(weatherRepository),
+        factory = HomeViewModel.factory(weatherRepository, settingsRepository),
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HomeScreen(
@@ -92,6 +96,7 @@ fun HomeRoute(
         onOpenKnowledge = onOpenKnowledge,
         onOpenSettings = onOpenSettings,
         onRefresh = viewModel::refresh,
+        onToggleUnit = viewModel::toggleTemperatureUnit,
         modifier = modifier,
     )
 }
@@ -103,8 +108,10 @@ fun HomeScreen(
     onOpenKnowledge: () -> Unit,
     onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
+    onToggleUnit: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val unit = state.temperatureUnit
     val body = state.selectedBody
     val contentBackground = remember(body) {
         if (body == null) {
@@ -157,15 +164,17 @@ fun HomeScreen(
                 HeroStage(
                     body = body,
                     heroHeight = heroHeight,
+                    unit = unit,
                     onTitleClick = onOpenLocations,
                     onRefresh = onRefresh,
+                    onToggleUnit = onToggleUnit,
                 )
             }
             item(key = "forecast") {
-                ThreeDayCard(body = body, onOpen15Day = { show15DaySheet = true })
+                ThreeDayCard(body = body, unit = unit, onOpen15Day = { show15DaySheet = true })
             }
             item(key = "hourly") {
-                HourlyCard(body = body)
+                HourlyCard(body = body, unit = unit)
             }
             item(key = "details") {
                 DetailGrid(body = body)
@@ -193,6 +202,7 @@ fun HomeScreen(
         if (show15DaySheet) {
             FifteenDaySheet(
                 body = body,
+                unit = unit,
                 onDismiss = { show15DaySheet = false },
             )
         }
@@ -212,21 +222,33 @@ fun HomeScreen(
 private fun HeroStage(
     body: CelestialBody,
     heroHeight: androidx.compose.ui.unit.Dp,
+    unit: TemperatureUnit,
     onTitleClick: () -> Unit,
     onRefresh: () -> Unit,
+    onToggleUnit: () -> Unit,
 ) {
     val scene = body.scene
+    val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val lifecycleOwner = LocalLifecycleOwner.current
     var isForeground by remember(lifecycleOwner) { mutableStateOf(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { isForeground = true }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { isForeground = false }
     val motionEnabled = LocalMotionEnabled.current && isForeground
     val drift = remember { Animatable(0f) }
+    val phase = remember { Animatable(0f) }
     LaunchedEffect(motionEnabled) {
         if (motionEnabled) {
             while (isActive) {
                 drift.animateTo(1f, tween(durationMillis = 18_000, easing = LinearEasing))
                 drift.animateTo(0f, tween(durationMillis = 18_000, easing = LinearEasing))
+            }
+        }
+    }
+    LaunchedEffect(motionEnabled) {
+        if (motionEnabled) {
+            while (isActive) {
+                phase.animateTo(1f, tween(durationMillis = 26_000, easing = LinearEasing))
+                phase.snapTo(0f)
             }
         }
     }
@@ -240,13 +262,7 @@ private fun HeroStage(
             modifier = Modifier
                 .matchParentSize()
                 .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color(scene.topColor),
-                            Color(scene.midColor),
-                            Color(scene.bottomColor),
-                        ),
-                    ),
+                    Brush.verticalGradient(listOf(palette.top, palette.mid, palette.bottom)),
                 ),
         )
         Box(
@@ -259,12 +275,7 @@ private fun HeroStage(
                     scaleY = 1f + drift.value * 0.012f,
                 ),
         ) {
-            SceneArtwork(
-                kind = scene.kind,
-                accentStart = Color(scene.accentStartColor),
-                accentMid = Color(scene.accentMidColor),
-                modifier = Modifier.matchParentSize(),
-            )
+            HeroScene(body = body, phase = phase.value, modifier = Modifier.matchParentSize())
         }
         Box(
             modifier = Modifier
@@ -272,7 +283,7 @@ private fun HeroStage(
                 .graphicsLayer(alpha = 0.04f + drift.value * 0.05f)
                 .background(
                     Brush.radialGradient(
-                        listOf(Color(scene.accentMidColor), Color.Transparent),
+                        listOf(palette.accentMid, Color.Transparent),
                     ),
                 ),
         )
@@ -306,6 +317,7 @@ private fun HeroStage(
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
                     text = "  ⌄",
@@ -319,7 +331,7 @@ private fun HeroStage(
                 color = XinghouTokens.TextSecondary,
                 fontSize = 13.sp,
             )
-            val temperatureText = TemperatureFormatter.formatCelsius(body.temperatureC)
+            val temperatureText = TemperatureFormatter.format(body.temperatureC, unit)
             val temperatureSize = when {
                 temperatureText.length >= 9 -> 52.sp
                 temperatureText.length >= 8 -> 60.sp
@@ -336,8 +348,11 @@ private fun HeroStage(
                 fontWeight = FontWeight.Light,
                 lineHeight = (temperatureSize.value * 1.05f).sp,
                 maxLines = 1,
+                modifier = Modifier
+                    .clickable(onClick = onToggleUnit)
+                    .semantics { contentDescription = "当前温度，点击切换温度单位" },
             )
-            val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatCelsius(body.highC)}  最低 ${TemperatureFormatter.formatCelsius(body.lowC)}"
+            val statusLine = "${body.condition}  最高 ${TemperatureFormatter.format(body.highC, unit)}  最低 ${TemperatureFormatter.format(body.lowC, unit)}"
             val statusSize = if (statusLine.length > 22) 14.sp else if (statusLine.length > 17) 16.sp else 18.sp
             Text(
                 text = statusLine,
@@ -350,111 +365,15 @@ private fun HeroStage(
             Spacer(Modifier.height(14.dp))
             EnvironmentPillChip(text = body.environmentPill.text)
         }
+        // 沙尘暴等天气下，半透明尘幕覆盖在文字之上，让温度被隐隐约约挡住。
+        WeatherVeil(
+            body = body,
+            phase = phase.value,
+            modifier = Modifier.matchParentSize(),
+        )
     }
 }
 
-@Composable
-private fun SceneArtwork(
-    kind: SceneKind,
-    accentStart: Color,
-    accentMid: Color,
-    modifier: Modifier = Modifier,
-) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        when (kind) {
-            SceneKind.EARTH_NIGHT_CLOUD -> {
-                drawCircle(Color(0x33A9B9D8), radius = w * 0.34f, center = Offset(w * 0.78f, h * 0.16f))
-                drawOval(Color(0x660A0E1E), topLeft = Offset(-w * 0.18f, h * 0.66f), size = Size(w * 1.36f, h * 0.42f))
-            }
-            SceneKind.MARS_TWILIGHT -> {
-                drawCircle(Color(0x33E2A26B), radius = w * 0.23f, center = Offset(w * 0.82f, h * 0.24f))
-                drawOval(Color(0x880F0A0E), topLeft = Offset(-w * 0.2f, h * 0.68f), size = Size(w * 1.4f, h * 0.42f))
-            }
-            SceneKind.MOON_NIGHT -> {
-                repeat(22) { index ->
-                    val x = ((index * 37) % 100) / 100f * w
-                    val y = ((index * 53) % 55) / 100f * h
-                    drawCircle(Color.White.copy(alpha = 0.30f), radius = 1.2.dp.toPx(), center = Offset(x, y))
-                }
-                drawOval(Color(0xAA050913), topLeft = Offset(-w * 0.25f, h * 0.73f), size = Size(w * 1.5f, h * 0.45f))
-            }
-            SceneKind.MERCURY_SOLAR -> {
-                drawCircle(Color(0x55FFF1D0), radius = w * 0.28f, center = Offset(w * 0.72f, h * 0.28f))
-                drawCircle(Color(0xCCFFF5E0), radius = w * 0.12f, center = Offset(w * 0.72f, h * 0.28f))
-                drawOval(Color(0xCC0B0B0D), topLeft = Offset(-w * 0.3f, h * 0.75f), size = Size(w * 1.6f, h * 0.42f))
-            }
-            SceneKind.VENUS_CLOUD -> {
-                drawOval(Color(0x44E8B773), topLeft = Offset(-w * 0.2f, h * 0.38f), size = Size(w * 0.95f, h * 0.26f))
-                drawOval(Color(0x33E8B773), topLeft = Offset(w * 0.32f, h * 0.22f), size = Size(w * 0.9f, h * 0.22f))
-                drawOval(Color(0x88160E08), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.4f))
-            }
-            SceneKind.JUPITER_BANDS -> {
-                repeat(5) { index ->
-                    val y = h * (0.28f + index * 0.11f)
-                    drawOval(
-                        color = if (index % 2 == 0) accentMid.copy(alpha = 0.16f) else accentStart.copy(alpha = 0.10f),
-                        topLeft = Offset(-w * 0.22f, y),
-                        size = Size(w * 1.5f, h * 0.14f),
-                    )
-                }
-            }
-            SceneKind.SATURN_RINGS -> {
-                drawOval(
-                    color = accentMid.copy(alpha = 0.20f),
-                    topLeft = Offset(-w * 0.1f, h * 0.42f),
-                    size = Size(w * 1.25f, h * 0.42f),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx()),
-                )
-                drawOval(Color(0x660A0F1C), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.42f))
-            }
-            SceneKind.PLUTO_ICE -> {
-                drawCircle(Color(0x55D9E6FF), radius = w * 0.16f, center = Offset(w * 0.80f, h * 0.22f))
-                drawOval(Color(0xAA0A0F1A), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.42f))
-            }
-            SceneKind.SUN_PHOTOSPHERE -> {
-                drawCircle(Color(0x44F6B85C), radius = w * 0.36f, center = Offset(w * 0.78f, h * 0.28f))
-                drawCircle(Color(0x88F6C453), radius = w * 0.24f, center = Offset(w * 0.78f, h * 0.28f))
-                drawOval(Color(0xCC140B06), topLeft = Offset(-w * 0.25f, h * 0.74f), size = Size(w * 1.5f, h * 0.42f))
-            }
-            SceneKind.URANUS_BANDS -> {
-                repeat(3) { index ->
-                    val y = h * (0.34f + index * 0.14f)
-                    drawOval(
-                        color = accentMid.copy(alpha = 0.12f),
-                        topLeft = Offset(-w * 0.2f, y),
-                        size = Size(w * 1.4f, h * 0.12f),
-                    )
-                }
-                drawOval(Color(0xAA07111B), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.42f))
-            }
-            SceneKind.NEPTUNE_BANDS -> {
-                repeat(4) { index ->
-                    val y = h * (0.28f + index * 0.12f)
-                    drawOval(
-                        color = accentStart.copy(alpha = 0.14f),
-                        topLeft = Offset(-w * 0.2f, y),
-                        size = Size(w * 1.4f, h * 0.10f),
-                    )
-                }
-                drawOval(Color(0xAA080D1C), topLeft = Offset(-w * 0.2f, h * 0.72f), size = Size(w * 1.4f, h * 0.42f))
-            }
-            SceneKind.DEEP_SEA -> {
-                repeat(6) { index ->
-                    val y = h * (0.18f + index * 0.11f)
-                    drawLine(
-                        Color(0x224B86B8),
-                        Offset(-w * 0.1f, y),
-                        Offset(w * 1.1f, y - h * 0.02f),
-                        strokeWidth = 2.dp.toPx(),
-                    )
-                }
-                drawOval(Color(0xCC040B1C), topLeft = Offset(-w * 0.25f, h * 0.72f), size = Size(w * 1.5f, h * 0.44f))
-            }
-        }
-    }
-}
 
 @Composable
 private fun EnvironmentPillChip(text: String) {
@@ -478,7 +397,7 @@ private fun EnvironmentPillChip(text: String) {
 }
 
 @Composable
-private fun ThreeDayCard(body: CelestialBody, onOpen15Day: () -> Unit) {
+private fun ThreeDayCard(body: CelestialBody, unit: TemperatureUnit, onOpen15Day: () -> Unit) {
     Column(
         modifier = Modifier
             .padding(horizontal = XinghouTokens.PageHorizontalPadding)
@@ -486,7 +405,7 @@ private fun ThreeDayCard(body: CelestialBody, onOpen15Day: () -> Unit) {
     ) {
         GlassCard {
             body.forecast.forEachIndexed { index, day ->
-                ForecastRow(day = day, body = body)
+                ForecastRow(day = day, body = body, unit = unit)
                 if (index != body.forecast.lastIndex) {
                     Spacer(Modifier.height(10.dp))
                 }
@@ -508,7 +427,7 @@ private fun ThreeDayCard(body: CelestialBody, onOpen15Day: () -> Unit) {
 }
 
 @Composable
-private fun ForecastRow(day: ForecastDay, body: CelestialBody) {
+private fun ForecastRow(day: ForecastDay, body: CelestialBody, unit: TemperatureUnit) {
     val range = (day.highC - day.lowC).coerceAtLeast(1).toFloat()
     val lowSpanFraction = 0.58f
     val visibleWidth = (range / (range + 14f)).coerceIn(0.25f, 0.82f)
@@ -520,7 +439,10 @@ private fun ForecastRow(day: ForecastDay, body: CelestialBody) {
         Text(day.label, color = XinghouTokens.TextPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(42.dp))
         Text(day.condition, color = XinghouTokens.TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(62.dp))
         WeatherGlyph(kind = day.glyph, modifier = Modifier.size(22.dp))
-        Text(TemperatureFormatter.formatCelsius(day.lowC), color = XinghouTokens.TextPrimary, fontSize = 15.sp, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(38.dp))
+        val lowText = TemperatureFormatter.format(day.lowC, unit)
+        val highText = TemperatureFormatter.format(day.highC, unit)
+        val tempSize = if (lowText.length > 4 || highText.length > 4) 12.sp else 15.sp
+        Text(lowText, color = XinghouTokens.TextPrimary, fontSize = tempSize, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(44.dp))
         TempRangeBar(
             fraction = lowSpanFraction * visibleWidth,
             modifier = Modifier.weight(1f),
@@ -528,12 +450,12 @@ private fun ForecastRow(day: ForecastDay, body: CelestialBody) {
             accentMid = Color(body.scene.accentMidColor),
             accentEnd = Color(body.scene.accentEndColor),
         )
-        Text(TemperatureFormatter.formatCelsius(day.highC), color = XinghouTokens.TextPrimary, fontSize = 15.sp, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(38.dp))
+        Text(highText, color = XinghouTokens.TextPrimary, fontSize = tempSize, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(44.dp))
     }
 }
 
 @Composable
-private fun HourlyCard(body: CelestialBody) {
+private fun HourlyCard(body: CelestialBody, unit: TemperatureUnit) {
     Column(
         modifier = Modifier
             .padding(horizontal = XinghouTokens.PageHorizontalPadding)
@@ -552,10 +474,11 @@ private fun HourlyCard(body: CelestialBody) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(point.timeLabel, color = XinghouTokens.TextSecondary, fontSize = 13.sp)
                         Spacer(Modifier.height(10.dp))
+                        val hourText = TemperatureFormatter.format(point.temperatureC, unit)
                         Text(
-                            TemperatureFormatter.formatCelsius(point.temperatureC),
+                            hourText,
                             color = XinghouTokens.TextPrimary,
-                            fontSize = 20.sp,
+                            fontSize = if (hourText.length > 4) 15.sp else 20.sp,
                             fontWeight = FontWeight.Light,
                         )
                         Spacer(Modifier.height(8.dp))

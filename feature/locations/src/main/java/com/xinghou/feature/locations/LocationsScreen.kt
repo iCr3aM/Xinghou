@@ -45,13 +45,16 @@ import com.xinghou.core.designsystem.component.GlassCard
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
+import com.xinghou.core.model.TemperatureUnit
 import kotlinx.coroutines.launch
 
 @Composable
 fun LocationsRoute(
     weatherRepository: WeatherRepository,
+    settingsRepository: SettingsRepository,
     onBack: () -> Unit,
     onSelected: () -> Unit,
     modifier: Modifier = Modifier,
@@ -60,6 +63,8 @@ fun LocationsRoute(
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val selected by weatherRepository.observeSelectedBody()
         .collectAsStateWithLifecycle(initialValue = null)
+    val unit by settingsRepository.observeTemperatureUnit()
+        .collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
     var query by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
@@ -146,6 +151,7 @@ fun LocationsRoute(
                 items(items, key = { it.id }) { body ->
                     DestinationCard(
                         body = body,
+                        unit = unit,
                         isSelected = selected?.id == body.id,
                         onClick = {
                             scope.launch {
@@ -184,6 +190,7 @@ private fun SectionTitle(title: String) {
 @Composable
 private fun DestinationCard(
     body: CelestialBody,
+    unit: TemperatureUnit,
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -221,8 +228,9 @@ private fun DestinationCard(
                     )
                 }
             }
+            val tempText = TemperatureFormatter.format(body.temperatureC, unit)
             Text(
-                text = TemperatureFormatter.formatCelsius(body.temperatureC),
+                text = tempText,
                 color = XinghouTokens.TextPrimary,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Light,

@@ -1,9 +1,10 @@
 package com.xinghou.weather
 
 import android.content.Context
-import com.xinghou.core.data.SelectedBodyStorage
+import com.xinghou.core.data.UserPreferences
 import com.xinghou.core.data.XinghouData
 import com.xinghou.core.domain.repository.KnowledgeRepository
+import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 
 /**
@@ -13,18 +14,25 @@ import com.xinghou.core.domain.repository.WeatherRepository
 class XinghouContainer(context: Context) {
     private val appContext = context.applicationContext
     private val preferences = appContext.getSharedPreferences("xinghou_state", Context.MODE_PRIVATE)
-    private val storage = object : SelectedBodyStorage {
-        override fun load(): String? = preferences.getString(KEY_SELECTED_BODY, null)
-        override fun save(bodyId: String) {
+    private val userPreferences = object : UserPreferences {
+        override fun loadSelectedBody(): String? = preferences.getString(KEY_SELECTED_BODY, null)
+        override fun saveSelectedBody(bodyId: String) {
             preferences.edit().putString(KEY_SELECTED_BODY, bodyId).apply()
         }
+
+        override fun loadTemperatureUnit(): String? = preferences.getString(KEY_TEMPERATURE_UNIT, null)
+        override fun saveTemperatureUnit(unit: String) {
+            preferences.edit().putString(KEY_TEMPERATURE_UNIT, unit).apply()
+        }
     }
-    private val data = XinghouData(appContext, storage)
+    private val data = XinghouData(appContext, userPreferences)
 
     val weatherRepository: WeatherRepository = data.weatherRepository
     val knowledgeRepository: KnowledgeRepository = data.knowledgeRepository
+    val settingsRepository: SettingsRepository = data.settingsRepository
 
     private companion object {
         const val KEY_SELECTED_BODY = "selected_body_id"
+        const val KEY_TEMPERATURE_UNIT = "temperature_unit"
     }
 }
