@@ -1,5 +1,8 @@
 package com.xinghou.feature.weather
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,11 +29,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import android.provider.Settings
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.isActive
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -206,6 +217,24 @@ private fun HeroStage(
     onRefresh: () -> Unit,
 ) {
     val scene = body.scene
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isForeground by remember(lifecycleOwner) { mutableStateOf(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { isForeground = true }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { isForeground = false }
+    val context = LocalContext.current
+    val reduceMotion = remember(context) {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+    val motionEnabled = !reduceMotion && isForeground
+    val drift = remember { Animatable(0f) }
+    LaunchedEffect(motionEnabled) {
+        if (motionEnabled) {
+            while (isActive) {
+                drift.animateTo(1f, tween(durationMillis = 18_000, easing = LinearEasing))
+                drift.animateTo(0f, tween(durationMillis = 18_000, easing = LinearEasing))
+            }
+        }
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -225,11 +254,32 @@ private fun HeroStage(
                     ),
                 ),
         )
-        SceneArtwork(
-            kind = scene.kind,
-            accentStart = Color(scene.accentStartColor),
-            accentMid = Color(scene.accentMidColor),
-            modifier = Modifier.matchParentSize(),
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer(
+                    translationX = drift.value * 10f,
+                    translationY = drift.value * 5f,
+                    scaleX = 1f + drift.value * 0.012f,
+                    scaleY = 1f + drift.value * 0.012f,
+                ),
+        ) {
+            SceneArtwork(
+                kind = scene.kind,
+                accentStart = Color(scene.accentStartColor),
+                accentMid = Color(scene.accentMidColor),
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer(alpha = 0.04f + drift.value * 0.05f)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(scene.accentMidColor), Color.Transparent),
+                    ),
+                ),
         )
         // 场景只在首屏上半部分出现，底部收束到内容背景，避免把动画/云层铺到整页。
         Box(

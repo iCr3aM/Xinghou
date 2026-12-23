@@ -59,7 +59,11 @@ REQUIRED_FILES = [
     "app/src/main/res/values/themes.xml",
     "core/model/build.gradle.kts",
     "core/model/src/main/kotlin/com/xinghou/core/model/CelestialBody.kt",
+    "core/model/src/main/kotlin/com/xinghou/core/model/ClimateSpec.kt",
     "core/domain/build.gradle.kts",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/astronomy/AstronomyEngine.kt",
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt",
+    "core/domain/src/test/kotlin/com/xinghou/core/domain/climate/ClimateEngineTest.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/KnowledgeRepository.kt",
@@ -86,7 +90,13 @@ REQUIRED_FILES = [
     "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
     "feature/knowledge/build.gradle.kts",
     "feature/knowledge/src/main/java/com/xinghou/feature/knowledge/KnowledgeScreen.kt",
+    "feature/settings/build.gradle.kts",
+    "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+    "docs/13_v10_落地阶段交接文档.md",
+    "docs/superpowers/specs/2026-12-23-offline-climate-engine-design.md",
     "scripts/build_demo_catalog_v10.py",
+    "scripts/build_catalog_v10.py",
+    "scripts/backtest_offline.py",
     "scripts/audit_v10.py",
     "README.md",
     "docs/00_Android原生行星天气App详细方案.md",
@@ -146,9 +156,9 @@ def main() -> int:
           f"{(ROOT / 'gradle/wrapper/gradle-wrapper.jar').stat().st_size} B")
     settings = read(ROOT / "settings.gradle.kts")
     modules = [":app", ":core:model", ":core:domain", ":core:data", ":core:designsystem",
-               ":feature:weather", ":feature:locations", ":feature:knowledge"]
+               ":feature:weather", ":feature:locations", ":feature:knowledge", ":feature:settings"]
     missing_mod = [m for m in modules if f'"{m}"' not in settings]
-    check(not missing_mod, "settings 包含 8 个模块", "缺失: " + ", ".join(missing_mod) if missing_mod else "全部 include")
+    check(not missing_mod, "settings 包含 9 个模块", "缺失: " + ", ".join(missing_mod) if missing_mod else "全部 include")
     toml = read(ROOT / "gradle/libs.versions.toml")
     for key in ["agp = \"8.7.3\"", "kotlin = \"2.0.21\"", "composeBom = \"2024.09.00\"",
                 "androidx-lifecycle-viewmodel-ktx", "kotlinx-serialization-json"]:
@@ -293,6 +303,79 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         check(False, "正式目录 JSON 校验", repr(exc))
 
+    # 9b. 物理化气候引擎与目录不变量
+    try:
+        catalog = json.loads(read(catalog_path))
+        bodies = catalog["bodies"]
+        valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO"}
+        physics_problems: list[str] = []
+        label_re = re.compile(r"^(今天|明天|\d{2}/\d{2})$")
+        for b in bodies:
+            spec = b.get("climateSpec")
+            if not spec or spec.get("model") not in valid_models:
+                physics_problems.append(f"{b['bodyId']} climateSpec.model invalid")
+                continue
+            if b["lowC"] > b["temperatureC"] or b["temperatureC"] > b["highC"]:
+                physics_problems.append(f"{b['bodyId']} temperature out of high/low")
+            if len(b.get("forecast15", [])) != 15 or any(
+                not label_re.match(day.get("label", "")) for day in b["forecast15"]
+            ):
+                physics_problems.append(f"{b['bodyId']} forecast15 labels date-invalid")
+            if [h.get("timeLabel") for h in b.get("hourly", [])][:1] != ["现在"]:
+                physics_problems.append(f"{b['bodyId']} hourly first label")
+            parent = b["parentBodyId"]
+            rng = b["highC"] - b["lowC"]
+            lat = abs(float(spec.get("latitudeDeg", 0)))
+            # 极区点位太阳高度角低，日较差小是物理正确；只约束中低纬代表点。
+            if parent == "mars" and lat < 30 and rng < 45:
+                physics_problems.append(f"{b['bodyId']} mars low-lat range {rng} < 45 K")
+            if parent == "moon" and lat < 30 and rng < 200:
+                physics_problems.append(f"{b['bodyId']} moon low-lat range {rng} < 200 K")
+            if parent == "mercury" and lat < 30 and rng < 400:
+                physics_problems.append(f"{b['bodyId']} mercury low-lat range {rng} < 400 K")
+            if parent == "venus" and rng != 0:
+                physics_problems.append(f"{b['bodyId']} venus should be isothermal")
+            if parent == "sun" and (b["highC"] != b["temperatureC"] or b["lowC"] != b["temperatureC"]):
+                physics_problems.append(f"{b['bodyId']} sun must not fabricate high/low")
+            if b["bodyId"] == "mars_029" and not (50 <= rng <= 70):
+                physics_problems.append(f"mars_029 diurnal range {rng} outside 50–70 K")
+            if b["bodyId"] == "earth_everest" and "强风" in b["environmentPill"]["text"]:
+                physics_problems.append("earth_everest mislabels 2.2 m/s as strong wind")
+            if "空气优 42" in b["environmentPill"]["text"]:
+                physics_problems.append(f"{b['bodyId']} hardcoded AQI pill")
+        nasa_1bar_c = {"jupiter": -108, "saturn": -139, "uranus": -197, "neptune": -201}
+        for parent, expected in nasa_1bar_c.items():
+            point = next((b for b in bodies if b["parentBodyId"] == parent), None)
+            if not point or abs(point["temperatureC"] - expected) > 3:
+                physics_problems.append(f"{parent} 1 bar {point['temperatureC'] if point else None} vs {expected}")
+        sun_kinds = {b["bodyId"]: b["temperatureKind"] for b in bodies if b["parentBodyId"] == "sun"}
+        expected_sun_kinds = {
+            "sun_photosphere_equator": "PHOTOSPHERE",
+            "sun_photosphere_corona_1p5": "CORONA",
+            "sun_umbra_example": "SUNSPOT_UMBRA",
+            "sun_corona_active_example": "CORONA",
+            "sun_core_center": "SOLAR_CORE",
+        }
+        if sun_kinds != expected_sun_kinds:
+            physics_problems.append("sun temperatureKind mismatch")
+        check(not physics_problems, "目录物理不变量与日期标签校验",
+              "; ".join(physics_problems[:8]) if physics_problems else f"{len(bodies)} 处物理口径一致")
+
+        report = json.loads(read(ROOT / "data/processed/climate_backtest_report.json"))
+        cases = report.get("cases", {})
+        stale_conclusions = []
+        if "94.8 / 219.9" in cases.get("moon", {}).get("conclusion", ""):
+            stale_conclusions.append("moon conclusion stale")
+        if "夜间差约 10 K" in cases.get("mercury", {}).get("conclusion", ""):
+            stale_conclusions.append("mercury conclusion stale")
+        if cases.get("venus", {}).get("max_anchor_temp_error_k", 9) > 2:
+            stale_conclusions.append("venus anchor error > 2 K")
+        check(report.get("schema_version") == "1.1" and len(cases) == 7 and not stale_conclusions,
+              "离线回测报告结论与计算值一致",
+              "; ".join(stale_conclusions) if stale_conclusions else "7 类天体回测，无过时结论")
+    except Exception as exc:  # noqa: BLE001
+        check(False, "目录物理不变量与回测报告校验", repr(exc))
+
     # 10. UI 关键实现检查
     theme = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
     for needle in ["HeroHeightFraction = 0.54f", "TopBlurBarHeight = 112.dp", "CardCorner = 28.dp",
@@ -360,7 +443,8 @@ def main() -> int:
 
     # 12. Python 脚本语法可编译（不生成 pyc）
     py_errors: list[str] = []
-    for rel in ["scripts/build_demo_catalog_v10.py", "scripts/build_catalog_v10.py", "scripts/audit_v10.py"]:
+    for rel in ["scripts/build_demo_catalog_v10.py", "scripts/build_catalog_v10.py",
+                "scripts/backtest_offline.py", "scripts/audit_v10.py"]:
         try:
             compile(read(ROOT / rel), rel, "exec")
         except Exception as exc:  # noqa: BLE001

@@ -1,6 +1,7 @@
 {
-  "schema_version": "1.0",
-  "generated_at": "2026-12-21",
+  "schema_version": "1.1",
+  "generated_at": "2026-12-23",
+  "runner": "scripts/backtest_offline.py (stdlib only, offline)",
   "cases": {
     "mars": {
       "status": "backtested",
@@ -66,7 +67,7 @@
           "tau_used": 2.8
         }
       },
-      "conclusion": "16 个有效 MEDA 季节 sol：日均 MAE 2.9 K、最高 MAE 4.1 K、最低 MAE 2.8 K、24h 曲线 RMSE 5.25 K；4 个未见 sol 留出测试曲线 RMSE 5.77 K。"
+      "conclusion": "16 个有效 MEDA 季节 sol：日均 MAE 2.9 K、最高 MAE 4.14 K、最低 MAE 2.83 K、24 h 曲线 RMSE 5.25 K；4 个未见 sol 留出测试曲线 RMSE 5.77 K。"
     },
     "moon": {
       "status": "backtested_against_published_benchmark",
@@ -80,7 +81,7 @@
         "t_max_k": 389.0,
         "t_min_k": 93.0,
         "t_mean_k": 213.0,
-        "basis": "Diviner / revised TWO equatorial benchmark (Tmax 387–397 K; Tmin 95 K; Tmean 213 K)"
+        "basis": "Diviner / revised TWO equatorial benchmark"
       },
       "errors_k": {
         "max": -3.73,
@@ -94,7 +95,7 @@
         "emissivity": 0.95,
         "t_init": 210.0
       },
-      "conclusion": "赤道模型 385.3 / 94.8 / 219.9 K 对 DIVINER 基准 389 / 93 / 213 K；极值误差约 2–4 K，日均偏高约 7 K（常热导率近似）。"
+      "conclusion": "赤道模型 385.27 / 95.67 / 220.19 K 对 Diviner 基准 389.0 / 93.0 / 213.0 K；极值误差 -3.73 / 2.67 K，日均偏高 7.19 K（常热导率近似）。"
     },
     "mercury": {
       "status": "backtested_against_published_benchmark",
@@ -113,7 +114,7 @@
       "reference": {
         "day_max_k": 703.15,
         "night_min_k": 93.15,
-        "basis": "NASA Science: day ~430°C (703 K), night ~-180°C (93 K)"
+        "basis": "NASA Science: day ~430°C (703 K), night ~−180°C (93 K)"
       },
       "errors_k": {
         "hot_pole_max": 2.33,
@@ -126,10 +127,11 @@
         "emissivity": 0.95,
         "t_init": 320.0
       },
-      "conclusion": "3:2 自旋共振 + 偏心轨道使 0°/180° 成为热极（最高约 700 K），90°/270° 为相对冷经度；与 NASA 白昼 430°C/夜间 -180°C 量级吻合（峰值差约 3 K，夜间差约 10 K）。"
+      "conclusion": "3:2 自旋共振 + 偏心轨道使 0°/180° 成为热极；与 NASA 白昼 430°C/夜间 −180°C 对比，峰值差 2.33 K、夜间差 -0.83 K；90° 经度最高 216.08 K。"
     },
     "venus": {
       "status": "validated_table_model",
+      "interpolation": "temperature linear in altitude; pressure linear in ln(P)",
       "points": [
         {
           "body": "venus",
@@ -138,8 +140,7 @@
           "temp_k": 737.0,
           "temp_c": 463.85,
           "pressure_bar": 92.1,
-          "pressure_atm_earth": 90.896,
-          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+          "pressure_atm_earth": 90.896
         },
         {
           "body": "venus",
@@ -147,9 +148,8 @@
           "layer": "地表/低层大气",
           "temp_k": 654.3,
           "temp_c": 381.15,
-          "pressure_bar": 45.955,
-          "pressure_atm_earth": 45.354,
-          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+          "pressure_bar": 45.7111,
+          "pressure_atm_earth": 45.113
         },
         {
           "body": "venus",
@@ -158,8 +158,7 @@
           "temp_k": 350.0,
           "temp_c": 76.85,
           "pressure_bar": 1.066,
-          "pressure_atm_earth": 1.052,
-          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+          "pressure_atm_earth": 1.052
         },
         {
           "body": "venus",
@@ -168,8 +167,16 @@
           "temp_k": 263.0,
           "temp_c": -10.15,
           "pressure_bar": 0.2357,
-          "pressure_atm_earth": 0.233,
-          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+          "pressure_atm_earth": 0.233
+        },
+        {
+          "body": "venus",
+          "altitude_km": 65.0,
+          "layer": "云顶/上层霾",
+          "temp_k": 243.0,
+          "temp_c": -30.15,
+          "pressure_bar": 0.0976,
+          "pressure_atm_earth": 0.096
         },
         {
           "body": "venus",
@@ -178,8 +185,7 @@
           "temp_k": 230.0,
           "temp_c": -43.15,
           "pressure_bar": 0.0369,
-          "pressure_atm_earth": 0.036,
-          "note": "金星地表昼夜温差约 0；温度主要由海拔决定（约 7.6–8 K/km）。云层为硫酸云滴，不是地球降雨。"
+          "pressure_atm_earth": 0.036
         }
       ],
       "reference_anchors": [
@@ -199,12 +205,18 @@
           "pressure_bar": 0.2357
         },
         {
+          "altitude_km": 65,
+          "temp_k": 243,
+          "pressure_bar": 0.09765
+        },
+        {
           "altitude_km": 70,
           "temp_k": 230,
           "pressure_bar": 0.0369
         }
       ],
-      "conclusion": "模型为 0–70 km、5 km 节点的参考大气插值表；相对表节点误差 0；与 NASA/VIRA 独立锚点（737 K, 92 bar；50 km 350 K/1.066 bar；云顶 230 K）偏差 <=2 K、<=0.1 bar。最大不确定性是绝对定标约 10 K 与地形/纬向变化。"
+      "max_anchor_temp_error_k": 0.0,
+      "conclusion": "0–70 km VIRA 节点按高度线性插值温度、按 ln P 插值气压；锚点温度误差 0.0 K，麦克斯韦山脉 10.5 km 为 381.15°C / 45.7111 bar，落在文献 380–390°C 区间；绝对定标仍有约 10 K 不确定度。"
     },
     "giant_planets": {
       "status": "validated_against_nasa_1bar_means",
@@ -216,8 +228,7 @@
             "pressure_bar": 1.0,
             "temp_k": 166.0,
             "temp_c": -107.15,
-            "reference_layer": "1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "1 bar"
           },
           "model_0p1bar_equator": {
             "body": "jupiter",
@@ -225,12 +236,10 @@
             "pressure_bar": 0.1,
             "temp_k": 113.0,
             "temp_c": -160.15,
-            "reference_layer": "0.1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "0.1 bar"
           },
           "nasa_1bar_mean_k": 163.15,
-          "error_1bar_vs_nasa_k": 1.85,
-          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+          "error_1bar_vs_nasa_k": 1.85
         },
         "saturn": {
           "model_1bar_equator": {
@@ -239,8 +248,7 @@
             "pressure_bar": 1.0,
             "temp_k": 134.67,
             "temp_c": -138.48,
-            "reference_layer": "1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "1 bar"
           },
           "model_0p1bar_equator": {
             "body": "saturn",
@@ -248,12 +256,10 @@
             "pressure_bar": 0.1,
             "temp_k": 84.67,
             "temp_c": -188.48,
-            "reference_layer": "0.1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "0.1 bar"
           },
           "nasa_1bar_mean_k": 133.15,
-          "error_1bar_vs_nasa_k": 0.85,
-          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+          "error_1bar_vs_nasa_k": 0.85
         },
         "uranus": {
           "model_1bar_equator": {
@@ -262,8 +268,7 @@
             "pressure_bar": 1.0,
             "temp_k": 76.5,
             "temp_c": -196.65,
-            "reference_layer": "1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "1 bar"
           },
           "model_0p1bar_equator": {
             "body": "uranus",
@@ -271,12 +276,10 @@
             "pressure_bar": 0.1,
             "temp_k": 53.5,
             "temp_c": -219.65,
-            "reference_layer": "0.1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "0.1 bar"
           },
           "nasa_1bar_mean_k": 78.15,
-          "error_1bar_vs_nasa_k": -2.15,
-          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+          "error_1bar_vs_nasa_k": -2.15
         },
         "neptune": {
           "model_1bar_equator": {
@@ -285,8 +288,7 @@
             "pressure_bar": 1.0,
             "temp_k": 72.5,
             "temp_c": -200.65,
-            "reference_layer": "1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "1 bar"
           },
           "model_0p1bar_equator": {
             "body": "neptune",
@@ -294,15 +296,13 @@
             "pressure_bar": 0.1,
             "temp_k": 55.5,
             "temp_c": -217.65,
-            "reference_layer": "0.1 bar",
-            "note": "气态/冰巨行星没有固体表面；这是参考气压层温度（1 bar ≈ 地球海平面气压），不是地面气温。"
+            "reference_layer": "0.1 bar"
           },
           "nasa_1bar_mean_k": 73.15,
-          "error_1bar_vs_nasa_k": -1.15,
-          "note": "global-mean of latitude term is zero; compare global mean 1-bar value with NASA fact sheet."
+          "error_1bar_vs_nasa_k": -1.15
         }
       },
-      "conclusion": "1 bar 参考层全球平均与 NASA Fact Sheet 的偏差：木星约 2 K、土星约 1 K、天王星约 2 K、海王星约 1 K；0.1 bar 锚点来自 NSSDC/文献表。"
+      "conclusion": "1 bar 参考层全球平均与 NASA Fact Sheet 的偏差均在 3 K 内；0.1 bar 锚点来自 NSSDC/文献表，不是地面气温。"
     },
     "sun": {
       "status": "reference_layer_table",
@@ -410,7 +410,7 @@
           "ui_label": "核心 约 15 MK"
         }
       ],
-      "conclusion": "光球有效温度由 IAU 标称 L/R 反算 5772 K；点位温度由参考层与磁活动特征表决定（光球 5772 K、本影约 4240 K、色球 8000–20000 K、日冕 1–2 MK、耀斑最高约 20 MK），不存在单一表面温度。"
+      "conclusion": "光球有效温度由 IAU 2015 标称 L/R 反算 5772 K；各点位按参考层与磁活动特征表给唯一值，无固体表面。"
     },
     "exoplanets": {
       "status": "teq_cross_check_only_no_weather_backtest",
@@ -448,7 +448,7 @@
           "status": "scenario_only"
         }
       ],
-      "conclusion": "仅能校对平衡温度；没有原位气象数据，反照率/温室/大气成分未知会让表面温度相差数十 K 以上，因此只做情景卡，不做每日预报。"
+      "conclusion": "仅校对平衡温度；无原位气象数据，只做情景卡，不做每日预报。"
     }
   },
   "error_reduction_actions": [

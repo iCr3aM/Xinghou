@@ -35,6 +35,24 @@ internal data class BodyDto(
     val details: List<DetailMetricDto> = emptyList(),
     val advice: List<AdviceDto> = emptyList(),
     val knowledgeIds: List<String> = emptyList(),
+    val climateSpec: ClimateSpecDto? = null,
+)
+
+@Serializable
+internal data class ClimateSpecDto(
+    val model: String,
+    val bodyId: String = "",
+    val latitudeDeg: Double = 0.0,
+    val longitudeEastDeg: Double = 0.0,
+    val elevationM: Double = 0.0,
+    val tau: Double = 0.42,
+    val referenceTempK: Double = 0.0,
+    val referencePressureBar: Double = 1.0,
+    val reference01BarK: Double = 0.0,
+    val latitudeAmpK: Double = 0.0,
+    val earthBaseTempC: Double = 0.0,
+    val earthBaseHighC: Double = 0.0,
+    val earthBaseLowC: Double = 0.0,
 )
 
 @Serializable

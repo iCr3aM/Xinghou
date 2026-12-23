@@ -1,0 +1,149 @@
+package com.xinghou.core.domain.climate
+
+import com.xinghou.core.domain.astronomy.AstronomyEngine
+import com.xinghou.core.model.ClimateModelKind
+import com.xinghou.core.model.ClimateSpec
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+
+class ClimateEngineTest {
+
+    private val refEpoch = Instant.parse("2026-12-23T00:00:00Z").toEpochMilli()
+
+    @Test
+    fun mars24_matchesNasaWorkedExample1() {
+        val a = AstronomyEngine.mars24(
+            Instant.parse("2000-01-06T00:00:00Z").toEpochMilli(),
+            latDeg = 0.0,
+            lonEastDeg = 0.0,
+            ttMinusUtcS = 64.184,
+        )
+        assertEquals(277.18758, a.lsDeg, 0.02)
+        assertEquals(23.64840, a.ltstHours, 0.001)
+        assertEquals(-25.22824, a.declinationDeg, 0.02)
+        assertEquals(154.26176, a.solarZenithDeg, 0.02)
+        assertEquals(191.03905, a.solarAzimuthDeg, 0.02)
+    }
+
+    @Test
+    fun mars24_matchesNasaWorkedExample2() {
+        val a = AstronomyEngine.mars24(
+            Instant.parse("2004-01-03T13:46:31Z").toEpochMilli(),
+            latDeg = -14.640,
+            lonEastDeg = 360.0 - 184.702,
+            ttMinusUtcS = 64.184,
+        )
+        assertTrue("LTST near midnight: ${a.ltstHours}", a.ltstHours < 0.002 || a.ltstHours > 23.998)
+        assertEquals(180.0, a.solarAzimuthDeg, 0.2)
+    }
+
+    @Test
+    fun mars_jezero_hasMedaConsistentDiurnalRange() {
+        val spec = ClimateSpec(
+            model = ClimateModelKind.MARS, bodyId = "mars",
+            latitudeDeg = 18.44, longitudeEastDeg = 77.45, tau = 0.42,
+        )
+        val s = ClimateEngine.compute(spec, refEpoch)
+        assertTrue("diurnal range ${s.highC - s.lowC}", s.highC - s.lowC in 50..70)
+        assertTrue("high ${s.highC}", s.highC > -25 && s.highC < 0)
+        assertTrue("low ${s.lowC}", s.lowC < -65 && s.lowC > -85)
+        assertTrue(s.lowC <= s.temperatureC && s.temperatureC <= s.highC)
+        assertEquals(15, s.forecast15.size)
+        assertEquals(6, s.hourly.size)
+        assertEquals("今天", s.forecast15[0].label)
+        assertEquals("明天", s.forecast15[1].label)
+        assertTrue(s.forecast15[2].label.matches(Regex("\\d{2}/\\d{2}")))
+    }
+
+    @Test
+    fun moon_equator_matchesDivinerBenchmark() {
+        val s = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon", latitudeDeg = 0.0),
+            refEpoch,
+        )
+        assertTrue("range ${s.highC - s.lowC}", s.highC - s.lowC > 250)
+        assertTrue("high ${s.highC}", s.highC in 105..120)
+        assertTrue("low ${s.lowC}", s.lowC in -185..-165)
+    }
+
+    @Test
+    fun mercury_hot_pole_matchesNasaBenchmark() {
+        val s = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.MERCURY, bodyId = "mercury", latitudeDeg = 0.0, longitudeEastDeg = 0.0),
+            refEpoch,
+        )
+        assertTrue("range ${s.highC - s.lowC}", s.highC - s.lowC > 500)
+        assertTrue("high ${s.highC}", s.highC in 420..445)
+    }
+
+    @Test
+    fun venus_profile_followsViraAltitude() {
+        val surface = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.VENUS, bodyId = "venus", referenceTempK = 737.0),
+            refEpoch,
+        )
+        val maxwell = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.VENUS, bodyId = "venus", elevationM = 10500.0, referenceTempK = 737.0),
+            refEpoch,
+        )
+        assertEquals(464, surface.temperatureC)
+        assertEquals(464, surface.highC)
+        assertEquals(381.0, maxwell.temperatureC.toDouble(), 2.0)
+    }
+
+    @Test
+    fun giant_planets_matchNasaOneBarValues() {
+        val cases = mapOf(
+            "jupiter" to Triple(165.0, 112.0, 3.0),
+            "saturn" to Triple(134.0, 84.0, 2.0),
+            "uranus" to Triple(76.0, 53.0, 1.5),
+            "neptune" to Triple(72.0, 55.0, 1.5),
+        )
+        cases.forEach { (body, anchors) ->
+            val s = ClimateEngine.compute(
+                ClimateSpec(
+                    model = ClimateModelKind.GIANT, bodyId = body, latitudeDeg = 0.0,
+                    referenceTempK = anchors.first, reference01BarK = anchors.second,
+                    latitudeAmpK = anchors.third, referencePressureBar = 1.0,
+                ),
+                refEpoch,
+            )
+            assertEquals("$body 1 bar", anchors.first - 273.15, s.temperatureC.toDouble(), 2.0)
+            assertEquals("$body steady", s.temperatureC, s.highC)
+        }
+    }
+
+    @Test
+    fun sun_layers_and_deep_sea_are_steady() {
+        val sun = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.SUN, bodyId = "sun", referenceTempK = 5772.0),
+            refEpoch,
+        )
+        assertEquals(5499, sun.temperatureC)
+        assertEquals(5499, sun.highC)
+        assertEquals(5499, sun.lowC)
+
+        val sea = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.DEEP_SEA, bodyId = "earth", referenceTempK = 276.15),
+            refEpoch,
+        )
+        assertEquals(3, sea.temperatureC)
+        assertEquals(4, sea.highC)
+        assertEquals(1, sea.lowC)
+    }
+
+    @Test
+    fun earth_offline_curve_is_bounded() {
+        val s = ClimateEngine.compute(
+            ClimateSpec(
+                model = ClimateModelKind.EARTH, bodyId = "earth", latitudeDeg = 22.5, longitudeEastDeg = 114.0,
+                earthBaseTempC = 18.0, earthBaseHighC = 22.0, earthBaseLowC = 14.0,
+            ),
+            refEpoch,
+        )
+        assertTrue(s.lowC <= s.temperatureC && s.temperatureC <= s.highC)
+        assertEquals(15, s.forecast15.size)
+    }
+}

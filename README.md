@@ -2,7 +2,7 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与正式开发前骨架。产品定位是：**像深色小米天气一样极简、沉浸的日常天气 App；未来星际出行时打开就能看各天体天气；地球与其它天体并列；可着陆天体写地表温度，无法着陆天体写 1 bar 参考层或光球有效温度。**
 
-**当前状态（2026-12-23）**：v1.0 骨架已在 JDK 17 + Android SDK 35 下编译通过（`:core:domain:test` 与 `:app:assembleDebug` 均成功，产出 `app-debug.apk`）；真实背景模糊（Haze 1.0.0）、15 日 Sheet（对齐各天体天气色板）、设置与数据说明、目的地搜索、矢量白线图标、86 处精选目的地正式目录与沉浸感文案清理已落地，静态审计 74 项全部通过。产品口径已拍版：非商业、中英双语、先不建 BFF、全球精选目的地、不做温度图鉴与金星云层参考层，详见 `docs/12` 第 6 节。
+**当前状态（2026-12-23 离线可用版）**：v1.0 已在 JDK 17 + Android SDK 35 下编译通过（`:core:domain:test` 10 项与 `:app:assembleDebug` 均成功，产出可安装 `app-debug.apk`）；真实背景模糊（Haze 1.0.0）、15 日 Sheet（对齐各天体天气色板）、设置与数据说明、目的地搜索、矢量白线图标、86 处精选目的地正式目录、Hero 慢漂光晕、选中项持久化与沉浸感文案清理已落地，静态审计 77 项全部通过。**完全离线、零联网、无 INTERNET 权限，所有数据由本地物理模型与已入库公开基准模拟生成**：纯 Kotlin 天文与气候引擎（Mars24、火星 1D 能量平衡、月球/水星 1D 热传导、金星 VIRA、巨行星 1 bar、太阳分层表）按当前 UTC 生成当前温度、日高低温、逐时与 15 日序列；纯标准库回测 `python scripts\backtest_offline.py` 12 项全部通过。产品口径已拍版：非商业、中英双语、先不建 BFF、全球精选目的地、不做温度图鉴与金星云层参考层，详见 `docs/12` 第 6 节。
 
 ## 当前 UI 硬约束
 
@@ -46,7 +46,7 @@ temperature/
 ├─ app/                    # Activity、NavHost、手动依赖容器、Manifest、资源
 ├─ core/
 │  ├─ model/               # CelestialBody 等领域模型
-│  ├─ domain/              # 仓库接口、用例、TemperatureFormatter 与单测
+│  ├─ domain/              # 仓库接口、用例、TemperatureFormatter、astronomy/climate 引擎与单测
 │  ├─ data/                # 演示目录 DTO、asset 读取、离线仓库
 │  └─ designsystem/        # 深色 token、GlassCard、TempRangeBar、PinnedBlurHeader 等
 ├─ feature/
@@ -58,7 +58,7 @@ temperature/
 └─ scripts/                # 建模、回测、生成演示目录与审计脚本
 ```
 
-版本基线：Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compileSdk / targetSdk 35、minSdk 26、JDK 17。当前环境无 Android Studio、Android SDK 与 Gradle 缓存，骨架尚未编译验证。
+版本基线：Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compileSdk / targetSdk 35、minSdk 26、JDK 17。工作区已预置 JDK 17、Android SDK 35 与 Gradle 8.9（见 `docs/13` 第 3 节），编译与单测均已通过。
 
 精选目的地目录：`core/data/src/main/assets/offline/catalog_v10.json`，由 `scripts/build_catalog_v10.py` 生成；含 11 个主天体共 86 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟挑战者深渊最深处，其它天体 64 处）、每处 15 日序列与独立天气色板、7 条知识，默认火星 耶泽罗撞击坑。旧 v0.8 包仅保留作历史输入，不再接入 UI。
 
@@ -68,6 +68,7 @@ temperature/
 
 ```powershell
 python scripts\audit_v10.py
+python scripts\backtest_offline.py
 python scripts\build_catalog_v10.py
 ```
 

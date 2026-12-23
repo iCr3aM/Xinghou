@@ -1,0 +1,504 @@
+package com.xinghou.core.domain.climate
+
+import com.xinghou.core.domain.astronomy.AstronomyEngine
+import com.xinghou.core.domain.astronomy.AstronomySnapshot
+import com.xinghou.core.model.ClimateModelKind
+import com.xinghou.core.model.ClimateSpec
+import com.xinghou.core.model.ForecastDay
+import com.xinghou.core.model.HourlyPoint
+import com.xinghou.core.model.WeatherGlyphKind
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.log10
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+private const val SIGMA = 5.670374419e-8
+private const val S0 = 1361.0
+private const val DEG = PI / 180.0
+
+/** 火星 v0.6 校准参数（data/processed/mars_model_params.json，16 个有效 MEDA sol）。 */
+private object MarsParams {
+    const val ALBEDO = 0.455
+    const val K_SOIL = 0.0443
+    const val H_SENS = 6.69
+    const val EPS0 = 0.51
+    const val EPS_DUST = 0.0876
+    const val TAU_AIR_H = 0.538
+    const val TDEEP0 = 210.2
+    const val TDEEP_SLOPE = 0.0249
+    const val TAU0 = 0.42
+    const val RHO_C = 1.2e6
+}
+
+private object AirlessParams {
+    const val MOON_ALBEDO = 0.12
+    const val MOON_INERTIA = 55.0
+    const val MOON_RHO_C = 1.1e6
+    const val MOON_EMISSIVITY = 0.95
+    const val MERCURY_ALBEDO = 0.10
+    const val MERCURY_INERTIA = 45.0
+    const val MERCURY_RHO_C = 1.0e6
+    const val MERCURY_EMISSIVITY = 0.95
+}
+
+private val VENUS_ALT_KM = doubleArrayOf(0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0)
+private val VENUS_TEMP_K = doubleArrayOf(737.0, 697.0, 658.0, 621.0, 581.0, 539.0, 497.0, 455.0, 418.0, 385.0, 350.0, 302.0, 263.0, 243.0, 230.0)
+
+data class WeatherSnapshot(
+    val temperatureC: Int,
+    val highC: Int,
+    val lowC: Int,
+    val hourly: List<HourlyPoint>,
+    val forecast: List<ForecastDay>,
+    val forecast15: List<ForecastDay>,
+    val condition: String,
+    val nightCondition: String,
+    val glyph: WeatherGlyphKind,
+    val nightGlyph: WeatherGlyphKind,
+    val astronomy: AstronomySnapshot,
+)
+
+/**
+ * 离线气候引擎：根据点位气候参数与 UTC 时刻，使用同一条物理曲线生成
+ * 当前温度、日高低温、逐时与 15 日序列，保证界面各读数彼此一致。
+ */
+object ClimateEngine {
+
+    private val dateFormatter = DateTimeFormatter.ofPattern("MM/dd").withZone(ZoneOffset.UTC)
+
+    fun compute(spec: ClimateSpec, epochMillis: Long): WeatherSnapshot {
+        val astro = astronomyFor(spec, epochMillis)
+        return when (spec.model) {
+            ClimateModelKind.MARS -> computeMars(spec, epochMillis, astro)
+            ClimateModelKind.MOON -> computeMoon(spec, epochMillis, astro)
+            ClimateModelKind.MERCURY -> computeMercury(spec, epochMillis, astro)
+            ClimateModelKind.VENUS -> computeConstant(spec, epochMillis, astro, "硫酸云", "硫酸云", WeatherGlyphKind.CLOUD)
+            ClimateModelKind.GIANT -> computeGiant(spec, epochMillis, astro)
+            ClimateModelKind.SUN -> computeConstant(spec, epochMillis, astro, "光球 活跃", "光球 活跃", WeatherGlyphKind.SUN)
+            ClimateModelKind.EARTH -> computeEarth(spec, epochMillis, astro)
+            ClimateModelKind.DEEP_SEA -> computeDeepSea(epochMillis, astro)
+            ClimateModelKind.PLUTO -> computeConstant(spec, epochMillis, astro, "极寒 稀薄大气", "极寒 稀薄大气", WeatherGlyphKind.SUN)
+        }
+    }
+
+    private fun astronomyFor(spec: ClimateSpec, epochMillis: Long): AstronomySnapshot = when (spec.model) {
+        ClimateModelKind.MARS -> AstronomyEngine.mars24(epochMillis, spec.latitudeDeg, spec.longitudeEastDeg)
+        ClimateModelKind.MOON -> AstronomyEngine.moonSolar(epochMillis, spec.latitudeDeg, spec.longitudeEastDeg)
+        ClimateModelKind.MERCURY -> AstronomyEngine.mercurySolar(epochMillis, spec.longitudeEastDeg)
+        ClimateModelKind.EARTH -> AstronomyEngine.earthSolar(epochMillis, spec.latitudeDeg, spec.longitudeEastDeg)
+        ClimateModelKind.VENUS -> AstronomyEngine.rotatingBodySolar(epochMillis, 2802.0, retrograde = true)
+        ClimateModelKind.GIANT -> {
+            val rotation = when (spec.bodyId) {
+                "jupiter" -> 9.9259
+                "saturn" -> 10.656
+                "uranus" -> 17.24
+                "neptune" -> 16.11
+                else -> 12.0
+            }
+            AstronomyEngine.rotatingBodySolar(epochMillis, rotation, retrograde = spec.bodyId == "uranus")
+        }
+        ClimateModelKind.SUN -> AstronomyEngine.rotatingBodySolar(epochMillis, 609.12)
+        ClimateModelKind.PLUTO -> AstronomyEngine.rotatingBodySolar(epochMillis, 153.282, retrograde = true)
+        ClimateModelKind.DEEP_SEA -> AstronomyEngine.earthSolar(epochMillis, spec.latitudeDeg, spec.longitudeEastDeg)
+    }
+
+    private fun computeMars(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val nstep = 48
+        val tau = spec.tau.coerceIn(0.05, 4.0)
+        val solarOffsetMs = AstronomyEngine.marsSolDurationMs()
+        val baseCurve = marsCurveK(astro.lsDeg, astro.sunDistanceAu, spec.latitudeDeg, tau, nstep)
+        val currentK = samplePeriodic(baseCurve, astro.ltstHours / 24.0)
+        val highK = baseCurve.maxOrNull() ?: currentK
+        val lowK = baseCurve.minOrNull() ?: currentK
+
+        val hourly = (0 until 6).map { k ->
+            val tHours = astro.ltstHours + k
+            val tempK = samplePeriodic(baseCurve, tHours / 24.0)
+            HourlyPoint(
+                timeLabel = if (k == 0) "现在" else String.format("%02d:00", ((tHours.toInt() % 24) + 24) % 24),
+                temperatureC = kelvinToCelsius(tempK),
+                glyph = marsGlyph(tau, isDay = cos((tHours - 12.0) * 15.0 * DEG) > 0),
+            )
+        }
+
+        val (dayCond, nightCond, dayGlyph, nightGlyph) = marsCondition(tau)
+        val forecast15 = (0 until 15).map { k ->
+            val t = epochMillis + k * solarOffsetMs
+            val futureAstro = AstronomyEngine.mars24(t, spec.latitudeDeg, spec.longitudeEastDeg)
+            val curve = if (k == 0) baseCurve
+            else marsCurveK(futureAstro.lsDeg, futureAstro.sunDistanceAu, spec.latitudeDeg, tau, nstep)
+            val hi = kelvinToCelsius(curve.maxOrNull() ?: currentK)
+            val lo = kelvinToCelsius(curve.minOrNull() ?: currentK)
+            ForecastDay(
+                label = forecastLabel(k, t),
+                condition = dayCond,
+                glyph = dayGlyph,
+                lowC = lo,
+                highC = hi,
+                nightCondition = nightCond,
+                nightGlyph = nightGlyph,
+                aqiText = null,
+                windText = "西风 7.4 m/s",
+            )
+        }
+        return WeatherSnapshot(
+            temperatureC = kelvinToCelsius(currentK),
+            highC = kelvinToCelsius(highK),
+            lowC = kelvinToCelsius(lowK),
+            hourly = hourly,
+            forecast = forecast15.take(3),
+            forecast15 = forecast15,
+            condition = dayCond,
+            nightCondition = nightCond,
+            glyph = dayGlyph,
+            nightGlyph = nightGlyph,
+            astronomy = astro,
+        )
+    }
+
+    /** 移植 backtest_offline.simulate_mars：1D 地表能量平衡 + 32 层土壤热传导 + 2 m 气温松弛。 */
+    fun marsCurveK(lsDeg: Double, rAu: Double, latDeg: Double, tauInput: Double,
+                   nstep: Int = 48, spinup: Int = 7, nlayers: Int = 32, depth: Double = 1.2): DoubleArray {
+        val dt = 86400.0 / nstep
+        val dz = depth / nlayers
+        val decl = (Math.toDegrees(Math.asin(0.42565 * Math.sin(lsDeg * DEG))) + 0.25 * Math.sin(lsDeg * DEG)) * DEG
+        val lat = latDeg * DEG
+        val cosz = DoubleArray(nstep) { i ->
+            val h = (i + 0.5) * (24.0 / nstep)
+            val ha = (h - 12.0) * 15.0 * DEG
+            max(0.0, sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(ha))
+        }
+        val sToa = DoubleArray(nstep) { S0 / (rAu * rAu) * cosz[it] }
+        val fDay = sToa.average()
+        val tau = tauInput.coerceIn(0.05, 4.0)
+        val tDeep = max(130.0, min(280.0, MarsParams.TDEEP0 + MarsParams.TDEEP_SLOPE * (fDay - 120.0)))
+        val epsAtm = max(0.0, min(0.98, MarsParams.EPS0 + MarsParams.EPS_DUST * tau))
+        val k = MarsParams.K_SOIL
+        val cond = k / (dz / 2.0)
+        val alpha = k / MarsParams.RHO_C
+        val nsub = max(1, kotlin.math.ceil(alpha * dt / dz / dz / 0.4).toInt())
+        val dts = dt / nsub
+        val relax = 1.0 - exp(-dt / (MarsParams.TAU_AIR_H * 3600.0))
+        val soil = DoubleArray(nlayers) { tDeep }
+        var ts = tDeep
+        var ta = tDeep
+        val out = DoubleArray(nstep)
+        for (step in 0 until nstep * (spinup + 1)) {
+            val i = step % nstep
+            val trans = 0.25 + 0.75 * exp(-tau / max(cosz[i], 0.05))
+            val fSolar = (1.0 - MarsParams.ALBEDO) * sToa[i] * trans
+            repeat(3) {
+                val f = fSolar - 0.95 * SIGMA * ts * ts * ts * ts +
+                    epsAtm * SIGMA * ta * ta * ta * ta + MarsParams.H_SENS * (ta - ts) - cond * (ts - soil[0])
+                val df = -4.0 * 0.95 * SIGMA * ts * ts * ts - MarsParams.H_SENS - cond
+                ts = max(40.0, min(450.0, ts - f / df))
+            }
+            ta += (ts - ta) * relax
+            repeat(nsub) {
+                val g = cond * (ts - soil[0])
+                val next = soil.copyOf()
+                next[0] = soil[0] + dts * (g + k * (soil[1] - soil[0]) / dz) / (MarsParams.RHO_C * dz)
+                for (j in 1 until nlayers - 1) {
+                    next[j] = soil[j] + dts * alpha * (soil[j + 1] - 2 * soil[j] + soil[j - 1]) / (dz * dz)
+                }
+                next[nlayers - 1] = tDeep
+                System.arraycopy(next, 0, soil, 0, nlayers)
+            }
+            if (step >= nstep * spinup) out[i] = ta
+        }
+        return out
+    }
+
+    private fun marsCondition(tau: Double): Quadruple = when {
+        tau < 0.5 -> Quadruple("晴", "晴 低温", WeatherGlyphKind.SUN, WeatherGlyphKind.MOON)
+        tau < 1.0 -> Quadruple("扬尘", "扬尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+        tau < 3.0 -> Quadruple("高尘", "高尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+        else -> Quadruple("尘暴", "尘暴", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+    }
+
+    private fun marsGlyph(tau: Double, isDay: Boolean): WeatherGlyphKind =
+        if (tau >= 0.5) WeatherGlyphKind.DUST else if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON
+
+    private fun computeMoon(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val curve = airlessCurveK("moon", spec.latitudeDeg, nstep = 120, cycles = 4)
+        return airlessSnapshot(spec, epochMillis, astro, curve, "晴 无大气", "晴 月夜", "日照 无云", "月夜 无云")
+    }
+
+    private fun computeMercury(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val curve = airlessCurveK("mercury", spec.latitudeDeg, nstep = 360, cycles = 4)
+        // 水星曲线按轨道平近点角 M 索引；astro.lsDeg 复用为 M（度）。
+        val phase = (astro.lsDeg + spec.longitudeEastDeg / 1.5) / 360.0
+        return airlessSnapshot(spec, epochMillis, astro, curve, "晴 酷热", "晴 极夜", "日照 无云", "黑夜 无云", phase)
+    }
+
+    private fun airlessSnapshot(
+        spec: ClimateSpec,
+        epochMillis: Long,
+        astro: AstronomySnapshot,
+        curve: DoubleArray,
+        dayCondition: String,
+        nightCondition: String,
+        dayPhrase: String,
+        nightPhrase: String,
+        phaseOverride: Double? = null,
+    ): WeatherSnapshot {
+        val phase = phaseOverride ?: (astro.ltstHours / 24.0)
+        val currentK = samplePeriodic(curve, phase)
+        val highK = curve.maxOrNull() ?: currentK
+        val lowK = curve.minOrNull() ?: currentK
+        val isDay = astro.solarZenithDeg < 90.0
+        val condition = if (isDay) dayCondition else nightCondition
+        val glyph = if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON
+        val hourly = (0 until 6).map { k ->
+            HourlyPoint(
+                timeLabel = if (k == 0) "现在" else String.format("%02d:00", ((astro.ltstHours.toInt() + k) % 24 + 24) % 24),
+                temperatureC = kelvinToCelsius(samplePeriodic(curve, phase + k / 24.0)),
+                glyph = if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON,
+            )
+        }
+        val forecast15 = (0 until 15).map { k ->
+            val t = epochMillis + k * 86_400_000L
+            val stepHours = if (spec.model == ClimateModelKind.MOON) 24.0 / 29.530588 else 24.0 / 175.94
+            val fPhase = phase + k * stepHours / 24.0
+            val tempC = kelvinToCelsius(samplePeriodic(curve, fPhase))
+            ForecastDay(
+                label = forecastLabel(k, t),
+                condition = dayPhrase,
+                glyph = WeatherGlyphKind.SUN,
+                lowC = min(lowK.toInt() - 273, tempC),
+                highC = max(highK.toInt() - 273, tempC),
+                nightCondition = nightPhrase,
+                nightGlyph = WeatherGlyphKind.MOON,
+                windText = "无风",
+            )
+        }
+        return WeatherSnapshot(
+            temperatureC = kelvinToCelsius(currentK),
+            highC = kelvinToCelsius(highK),
+            lowC = kelvinToCelsius(lowK),
+            hourly = hourly,
+            forecast = forecast15.take(3),
+            forecast15 = forecast15,
+            condition = condition,
+            nightCondition = nightPhrase,
+            glyph = glyph,
+            nightGlyph = WeatherGlyphKind.MOON,
+            astronomy = astro,
+        )
+    }
+
+    /** 移植 backtest_offline._airless_solve：无大气 1D 表土热传导。 */
+    fun airlessCurveK(body: String, latDeg: Double, nstep: Int = 120, cycles: Int = 4,
+                      depth: Double = 1.5, nlayers: Int = 50): DoubleArray {
+        val isMoon = body == "moon"
+        val albedo = if (isMoon) AirlessParams.MOON_ALBEDO else AirlessParams.MERCURY_ALBEDO
+        val inertia = if (isMoon) AirlessParams.MOON_INERTIA else AirlessParams.MERCURY_INERTIA
+        val rhoC = if (isMoon) AirlessParams.MOON_RHO_C else AirlessParams.MERCURY_RHO_C
+        val emissivity = if (isMoon) AirlessParams.MOON_EMISSIVITY else AirlessParams.MERCURY_EMISSIVITY
+        val periodS = if (isMoon) 29.530588 * 86400.0 else 87.9691 * 86400.0
+        val e = 0.205630
+        val lat = latDeg * DEG
+        val k = inertia * inertia / rhoC
+        val alpha = k / rhoC
+        val dt = periodS / nstep
+        val dz = depth / nlayers
+        val nsub = max(1, kotlin.math.ceil(alpha * dt / dz / dz / 0.4).toInt())
+        val dts = dt / nsub
+        val cond = k / (dz / 2.0)
+        val soil = DoubleArray(nlayers) { if (isMoon) 210.0 else 320.0 }
+        var ts = soil[0]
+        val out = DoubleArray(nstep)
+        for (step in 0 until nstep * cycles) {
+            val i = step % nstep
+            val t = i / nstep.toDouble() * periodS
+            val fSolar = if (isMoon) {
+                val ha = 2.0 * PI * (i / nstep.toDouble() - 0.5)
+                (1.0 - albedo) * S0 * max(0.0, cos(lat) * cos(ha))
+            } else {
+                val M = 2.0 * PI * (i / nstep.toDouble())
+                var E = M
+                repeat(8) { E -= (E - e * sin(E) - M) / (1.0 - e * cos(E)) }
+                val nu = 2.0 * atan2(sqrt(1 + e) * sin(E / 2), sqrt(1 - e) * cos(E / 2))
+                val r = 0.387098 * (1 - e * e) / (1 + e * cos(nu))
+                val theta = 1.5 * M
+                (1.0 - albedo) * S0 / (r * r) * max(0.0, cos(lat) * cos(theta - nu))
+            }
+            repeat(3) {
+                val f = fSolar - emissivity * SIGMA * ts * ts * ts * ts - cond * (ts - soil[0])
+                val df = -4.0 * emissivity * SIGMA * ts * ts * ts - cond
+                ts = max(20.0, min(900.0, ts - f / df))
+            }
+            repeat(nsub) {
+                val g = cond * (ts - soil[0])
+                val next = soil.copyOf()
+                next[0] = soil[0] + dts * (g + k * (soil[1] - soil[0]) / dz) / (rhoC * dz)
+                for (j in 1 until nlayers - 1) {
+                    next[j] = soil[j] + dts * alpha * (soil[j + 1] - 2 * soil[j] + soil[j - 1]) / (dz * dz)
+                }
+                next[nlayers - 1] = next[nlayers - 2]
+                System.arraycopy(next, 0, soil, 0, nlayers)
+            }
+            if (step >= nstep * (cycles - 1)) out[i] = ts
+        }
+        return out
+    }
+
+    private fun computeGiant(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val t1 = spec.referenceTempK
+        val t01 = spec.reference01BarK
+        val p = spec.referencePressureBar.coerceIn(0.03, 5.0)
+        val alpha = if (t01 > 0) log10(t1 / t01) else 0.0
+        val ref = t1 * Math.pow(p, alpha)
+        val latTerm = spec.latitudeAmpK * (1.0 / 3.0 - sin(spec.latitudeDeg * DEG) * sin(spec.latitudeDeg * DEG))
+        val tempC = kelvinToCelsius(ref + latTerm)
+        val condition = when (spec.bodyId) {
+            "jupiter" -> "氨云"
+            "saturn" -> "六边形急流"
+            "uranus" -> "甲烷云"
+            "neptune" -> "强风"
+            else -> "云带"
+        }
+        return steadySnapshot(epochMillis, astro, tempC, condition, WeatherGlyphKind.CLOUD)
+    }
+
+    private fun computeDeepSea(epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val hourly = (0 until 6).map { k ->
+            HourlyPoint(if (k == 0) "现在" else "+$k 时", 3, WeatherGlyphKind.CLOUD)
+        }
+        val forecast15 = (0 until 15).map { k ->
+            ForecastDay(
+                label = forecastLabel(k, epochMillis + k * 86_400_000L),
+                condition = "深海 无光", glyph = WeatherGlyphKind.CLOUD,
+                lowC = 1, highC = 4, nightCondition = "深海 无光", nightGlyph = WeatherGlyphKind.CLOUD,
+                windText = "洋流 0.2 m/s",
+            )
+        }
+        return WeatherSnapshot(3, 4, 1, hourly, forecast15.take(3), forecast15,
+            "深海 无光", "深海 无光", WeatherGlyphKind.CLOUD, WeatherGlyphKind.CLOUD, astro)
+    }
+
+    private fun computeEarth(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val mean = (spec.earthBaseHighC + spec.earthBaseLowC) / 2.0
+        val amp = max(0.0, (spec.earthBaseHighC - spec.earthBaseLowC) / 2.0)
+        fun tempAt(hours: Double, dayIndex: Int): Int {
+            val wave = cos(2.0 * PI * (hours - 14.5) / 24.0)
+            val dayShift = 2.5 * sin(dayIndex * 0.65 + spec.latitudeDeg * 0.03)
+            return (mean + amp * wave + dayShift).roundToInt()
+        }
+        val currentC = tempAt(astro.ltstHours, 0)
+        val highC = max(spec.earthBaseHighC.roundToInt(), (mean + amp + 2.5).roundToInt())
+        val lowC = min(spec.earthBaseLowC.roundToInt(), (mean - amp - 2.5).roundToInt())
+        val hourly = (0 until 6).map { k ->
+            val tHours = astro.ltstHours + k
+            HourlyPoint(
+                timeLabel = if (k == 0) "现在" else String.format("%02d:00", ((tHours.toInt() % 24) + 24) % 24),
+                temperatureC = tempAt(tHours, 0),
+                glyph = if (astro.isDay) WeatherGlyphKind.CLOUD_SUN else WeatherGlyphKind.MOON,
+            )
+        }
+        val forecast15 = (0 until 15).map { k ->
+            val t = epochMillis + k * 86_400_000L
+            val shift = 2.5 * sin(k * 0.65 + spec.latitudeDeg * 0.03)
+            ForecastDay(
+                label = forecastLabel(k, t),
+                condition = "晴间多云", glyph = WeatherGlyphKind.CLOUD_SUN,
+                lowC = (spec.earthBaseLowC + shift).roundToInt(),
+                highC = (spec.earthBaseHighC + shift).roundToInt(),
+                nightCondition = "晴", nightGlyph = WeatherGlyphKind.MOON,
+                windText = "东南风 3.2 m/s",
+            )
+        }
+        return WeatherSnapshot(currentC, highC, lowC, hourly, forecast15.take(3), forecast15,
+            "晴间多云", "晴", WeatherGlyphKind.CLOUD_SUN, WeatherGlyphKind.MOON, astro)
+    }
+
+    private fun computeConstant(
+        spec: ClimateSpec,
+        epochMillis: Long,
+        astro: AstronomySnapshot,
+        condition: String,
+        nightCondition: String,
+        glyph: WeatherGlyphKind,
+    ): WeatherSnapshot {
+        val tempK = if (spec.model == ClimateModelKind.VENUS) {
+            venusProfileK(spec.elevationM / 1000.0)
+        } else {
+            spec.referenceTempK
+        }
+        val tempC = kelvinToCelsius(tempK)
+        return steadySnapshot(epochMillis, astro, tempC, condition, glyph, nightCondition)
+    }
+
+    /** VIRA 0–70 km 参考大气：温度按高度线性插值（气压剖面按 ln P 在目录生成期计算）。 */
+    fun venusProfileK(altitudeKm: Double): Double =
+        interpolate(altitudeKm.coerceIn(0.0, 70.0), VENUS_ALT_KM, VENUS_TEMP_K)
+
+    private fun interpolate(x: Double, xs: DoubleArray, ys: DoubleArray): Double {
+        if (x <= xs[0]) return ys[0]
+        if (x >= xs[xs.lastIndex]) return ys[ys.lastIndex]
+        for (i in 0 until xs.lastIndex) {
+            if (x <= xs[i + 1]) {
+                val f = (x - xs[i]) / (xs[i + 1] - xs[i])
+                return ys[i] + f * (ys[i + 1] - ys[i])
+            }
+        }
+        return ys[ys.lastIndex]
+    }
+
+    private fun steadySnapshot(
+        epochMillis: Long,
+        astro: AstronomySnapshot,
+        tempC: Int,
+        condition: String,
+        glyph: WeatherGlyphKind,
+        nightCondition: String = condition,
+    ): WeatherSnapshot {
+        val hourly = (0 until 6).map { k ->
+            HourlyPoint(if (k == 0) "现在" else "+$k 时", tempC, glyph)
+        }
+        val forecast15 = (0 until 15).map { k ->
+            ForecastDay(
+                label = forecastLabel(k, epochMillis + k * 86_400_000L),
+                condition = condition, glyph = glyph,
+                lowC = tempC, highC = tempC,
+                nightCondition = nightCondition, nightGlyph = glyph,
+            )
+        }
+        return WeatherSnapshot(tempC, tempC, tempC, hourly, forecast15.take(3), forecast15,
+            condition, nightCondition, glyph, glyph, astro)
+    }
+
+    private fun forecastLabel(index: Int, epochMillis: Long): String = when (index) {
+        0 -> "今天"
+        1 -> "明天"
+        else -> dateFormatter.format(Instant.ofEpochMilli(epochMillis))
+    }
+
+    private fun samplePeriodic(curve: DoubleArray, phase: Double): Double {
+        val wrapped = ((phase % 1.0) + 1.0) % 1.0
+        val pos = wrapped * curve.size
+        val i0 = pos.toInt() % curve.size
+        val i1 = (i0 + 1) % curve.size
+        val f = pos - pos.toInt()
+        return curve[i0] * (1.0 - f) + curve[i1] * f
+    }
+
+    private fun kelvinToCelsius(k: Double): Int = (k - 273.15).roundToInt()
+
+    private fun atan2(y: Double, x: Double): Double = kotlin.math.atan2(y, x)
+
+    private data class Quadruple(
+        val day: String,
+        val night: String,
+        val dayGlyph: WeatherGlyphKind,
+        val nightGlyph: WeatherGlyphKind,
+    )
+}

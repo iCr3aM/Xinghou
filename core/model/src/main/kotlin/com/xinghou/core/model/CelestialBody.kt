@@ -17,6 +17,15 @@ enum class TemperatureKind {
     /** 太阳光球有效温度。 */
     PHOTOSPHERE,
 
+    /** 太阳黑子本影温度。 */
+    SUNSPOT_UMBRA,
+
+    /** 太阳日冕温度。 */
+    CORONA,
+
+    /** 太阳核心温度。 */
+    SOLAR_CORE,
+
     /** 系外行星平衡温度。 */
     EQUILIBRIUM,
 
@@ -141,7 +150,8 @@ data class CelestialBody(
     val details: List<DetailMetric>,
     val advice: List<LifeAdvice>,
     val knowledgeIds: List<String> = emptyList(),
+    val climateSpec: ClimateSpec? = null,
 ) {
     val displayTitle: String
-        get() = if (locationName == nameZh) nameZh else "$nameZh $locationName"
+        get() = if (parentNameZh.isBlank() || parentNameZh == nameZh) nameZh else "$parentNameZh $nameZh"
 }

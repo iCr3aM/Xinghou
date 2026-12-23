@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
-"""生成星候 v1.0 正式精选目的地目录。
+"""生成星候 v1.0 正式精选目的地目录（物理化离线基线）。
 
-地球约 22 个按自然地标与气候带精选的全球目的地（含珠穆朗玛峰与马里亚纳海沟
-挑战者深渊最深处），其它天体 64 个目的地（59 个 IAU 命名点与大气纬度带 +
-5 个太阳参考点），共约 86 个目的地。每个目的地含 15 日序列与独立天气色板。
+地球 22 处按自然地标与气候带精选的全球目的地（含珠穆朗玛峰与马里亚纳海沟
+挑战者深渊最深处），其它天体 64 处目的地（59 个 IAU 命名点与大气纬度带 +
+5 个太阳参考点），共 86 处。每个目的地附带 climateSpec 参数与物理一致的
+离线基线；运行时由纯 Kotlin 天文与气候引擎按当前 UTC 叠加动态天气。
 """
 from __future__ import annotations
 
 import json
+import math
+import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
+sys.path.insert(0, str(ROOT / "scripts"))
+import backtest_offline as climate
+from verify_mars24 import mars24
+
 OUT = ROOT / "core" / "data" / "src" / "main" / "assets" / "offline" / "catalog_v10.json"
+REF_EPOCH = datetime(2026, 12, 23, 0, 0, 0, tzinfo=timezone.utc)
+REF_MS = int(REF_EPOCH.timestamp() * 1000)
+JD_UNIX_EPOCH = 2440587.5
+JD_J2000 = 2451545.0
 
 CONTENT_TOP = "#1A213C"
 CONTENT_BOTTOM = "#0D1226"
@@ -49,8 +61,8 @@ SCENES = {
 
 BODY_PROFILE = {
     "mercury": dict(name_zh="水星", name_en="Mercury", parent="mercury", landable=True,
-                    metric="地表温度", kind="SURFACE", condition="酷热 无大气",
-                    pill=("辐射 极强", "RADIATION"), base=167, span=130,
+                    metric="地表温度", kind="SURFACE", condition="晴 酷热",
+                    pill=("辐射 极强", "RADIATION"),
                     details=[("日照与周期", "太阳日 176 天", "昼夜温差极大", 0.72),
                              ("大气与气压", "0 Pa", "真空 无风", 0.0),
                              ("天气现象", "晴", "无云无降水", 0.10),
@@ -59,7 +71,7 @@ BODY_PROFILE = {
                     wind="无风"),
     "venus": dict(name_zh="金星", name_en="Venus", parent="venus", landable=True,
                   metric="地表温度", kind="SURFACE", condition="硫酸云",
-                  pill=("能见度 2 km", "VISIBILITY"), base=464, span=3,
+                  pill=("能见度 2 km", "VISIBILITY"),
                   details=[("日照与周期", "太阳日 117 天", "云层遮蔽", 0.60),
                            ("大气与气压", "92 bar", "硫酸云 风速 0.4 m/s", 0.98),
                            ("天气现象", "硫酸云", "能见度 2 km", 0.35),
@@ -67,8 +79,8 @@ BODY_PROFILE = {
                   advice=["防高温", "极端高温", "高压环境", "硫酸云", "云层观察", "注意防护"],
                   wind="东风 0.4 m/s"),
     "moon": dict(name_zh="月球", name_en="Moon", parent="moon", landable=True,
-                 metric="月面地表温度", kind="SURFACE", condition="月夜 无大气",
-                 pill=("辐射 中等", "RADIATION"), base=-23, span=100,
+                 metric="月面地表温度", kind="SURFACE", condition="晴 无大气",
+                 pill=("辐射 中等", "RADIATION"),
                  details=[("日照与周期", "昼夜 29.5 天", "无云无降水", 0.70),
                           ("大气与气压", "0 Pa", "真空 风速 0 m/s", 0.0),
                           ("天气现象", "晴", "无云无降水", 0.10),
@@ -77,7 +89,7 @@ BODY_PROFILE = {
                  wind="无风"),
     "mars": dict(name_zh="火星", name_en="Mars", parent="mars", landable=True,
                  metric="地表温度", kind="SURFACE", condition="晴 扬尘",
-                 pill=("扬尘 2 级", "DUST"), base=-63, span=18,
+                 pill=("扬尘 2 级", "DUST"),
                  details=[("日照与周期", "日落 18:42", "火星时", 0.70),
                           ("大气与气压", "7.4 hPa", "二氧化碳 风速 7.4 m/s", 0.18),
                           ("天气现象", "扬尘", "尘光学厚度 0.6", 0.45),
@@ -86,7 +98,7 @@ BODY_PROFILE = {
                  wind="西风 7.4 m/s"),
     "jupiter": dict(name_zh="木星", name_en="Jupiter", parent="jupiter", landable=False,
                     metric="1 bar", kind="REFERENCE_1BAR", condition="氨云",
-                    pill=("风速 120 m/s", "WIND"), base=-108, span=6,
+                    pill=("风速 120 m/s", "WIND"),
                     details=[("日照与周期", "自转 9.9 小时", "1 bar", 0.50),
                              ("大气与气压", "1 bar", "氢氦大气 纬向风 120 m/s", 0.50),
                              ("天气现象", "氨云", "云带活动活跃", 0.75),
@@ -95,7 +107,7 @@ BODY_PROFILE = {
                     wind="纬向风 120 m/s"),
     "saturn": dict(name_zh="土星", name_en="Saturn", parent="saturn", landable=False,
                    metric="1 bar", kind="REFERENCE_1BAR", condition="晴",
-                   pill=("风速 160 m/s", "WIND"), base=-185, span=8,
+                   pill=("风速 160 m/s", "WIND"),
                    details=[("日照与周期", "自转 10.7 小时", "1 bar", 0.50),
                             ("大气与气压", "1 bar", "氢氦大气 极区风 160 m/s", 0.50),
                             ("天气现象", "六边形急流", "极区长期稳定结构", 0.80),
@@ -104,7 +116,7 @@ BODY_PROFILE = {
                    wind="极区风 160 m/s"),
     "uranus": dict(name_zh="天王星", name_en="Uranus", parent="uranus", landable=False,
                    metric="1 bar", kind="REFERENCE_1BAR", condition="甲烷云",
-                   pill=("风速 90 m/s", "WIND"), base=-214, span=7,
+                   pill=("风速 90 m/s", "WIND"),
                    details=[("日照与周期", "自转 17.2 小时", "1 bar", 0.50),
                             ("大气与气压", "1 bar", "氢氦甲烷大气 纬向风 90 m/s", 0.50),
                             ("天气现象", "甲烷云", "大气平静", 0.30),
@@ -113,7 +125,7 @@ BODY_PROFILE = {
                    wind="纬向风 90 m/s"),
     "neptune": dict(name_zh="海王星", name_en="Neptune", parent="neptune", landable=False,
                     metric="1 bar", kind="REFERENCE_1BAR", condition="强风",
-                    pill=("风速 580 m/s", "WIND"), base=-200, span=8,
+                    pill=("风速 580 m/s", "WIND"),
                     details=[("日照与周期", "自转 16.1 小时", "1 bar", 0.50),
                              ("大气与气压", "1 bar", "氢氦甲烷大气 风速 580 m/s", 0.92),
                              ("天气现象", "甲烷云", "超音速风与风暴", 0.85),
@@ -122,7 +134,7 @@ BODY_PROFILE = {
                     wind="超音速风 580 m/s"),
     "pluto": dict(name_zh="冥王星", name_en="Pluto", parent="pluto", landable=True,
                   metric="地表温度", kind="SURFACE", condition="极寒 稀薄大气",
-                  pill=("日照 极弱", "SUNLIGHT"), base=-229, span=12,
+                  pill=("日照 极弱", "SUNLIGHT"),
                   details=[("日照与周期", "光照 暮光", "氮冰地表", 0.20),
                            ("大气与气压", "0.01 bar", "稀薄 风速 1.2 m/s", 0.01),
                            ("天气现象", "晴 极寒", "无降水", 0.10),
@@ -145,6 +157,14 @@ def load_json(name: str) -> dict:
     return json.loads((PROCESSED / name).read_text(encoding="utf-8"))
 
 
+def date_label(index: int) -> str:
+    if index == 0:
+        return "今天"
+    if index == 1:
+        return "明天"
+    return (REF_EPOCH + timedelta(days=index)).strftime("%m/%d")
+
+
 def make_forecast15(
     temp_c: int,
     high_c: int,
@@ -157,12 +177,12 @@ def make_forecast15(
     wind_text: str,
     spread: int = 3,
 ) -> list[dict]:
-    labels = ["昨天", "今天", "明天"] + ["周三", "周四", "周五", "周六", "周日", "周一", "周二"] * 2
+    """离线基线 15 日序列；运行时由 ClimateEngine 按物理曲线覆盖。"""
     result = []
-    for index, label in enumerate(labels[:15]):
+    for index in range(15):
         shift = ((index * 3) % (spread * 2 + 1)) - spread
         result.append({
-            "label": label,
+            "label": date_label(index),
             "condition": condition,
             "glyph": glyph,
             "lowC": low_c + shift,
@@ -176,7 +196,7 @@ def make_forecast15(
 
 
 def make_hourly(temp_c: int, glyph: str, spread: int = 2) -> list[dict]:
-    labels = ["现在", "15:00", "16:00", "17:00", "18:00", "19:00"]
+    labels = ["现在", "+1 时", "+2 时", "+3 时", "+4 时", "+5 时"]
     return [
         {"timeLabel": label, "temperatureC": temp_c + ((i * 3) % (spread * 2 + 1)) - spread, "glyph": glyph}
         for i, label in enumerate(labels)
@@ -201,6 +221,7 @@ def make_destination(
     details: list[tuple[str, str, str, float]],
     advice: list[str],
     wind_text: str,
+    climate_spec: dict,
     aqi_text: str | None = None,
     glyph: str = "SUN",
     night_glyph: str = "MOON",
@@ -250,14 +271,24 @@ def make_destination(
         "advice": [{"label": label, "glyphKey": advice_glyphs[i % len(advice_glyphs)]}
                    for i, label in enumerate(advice)],
         "knowledgeIds": knowledge_ids or [],
+        "climateSpec": climate_spec,
     }
+
+
+def wind_phrase(ms: float) -> str:
+    if ms < 3:
+        return "微风"
+    if ms < 8:
+        return "和风"
+    if ms < 17:
+        return "强风"
+    return "大风"
 
 
 def build_earth() -> list[dict]:
     points = {p["id"]: p for p in load_json("earth_reference_points_v07.json")["points"]}
     samples = load_json("earth_reference_live_sample_v07.json")["points"]
 
-    # (dest_id, name_zh, name_en, seed_id, explicit lat/lon/elev, scene_key, condition_override, pill_override)
     landmarks = [
         ("earth_everest", "珠穆朗玛峰", "Mount Everest", "everest", None, "earth", None, None),
         ("earth_mariana", "马里亚纳海沟 挑战者深渊", "Challenger Deep", "mariana_trench", None, "deep_sea", None, None),
@@ -298,11 +329,15 @@ def build_earth() -> list[dict]:
                 advice=["留意水温", "高压环境", "无光环境", "深海静稳", "密闭通行", "气压适应"],
                 wind_text="洋流 0.2 m/s", glyph="CLOUD", night_glyph="CLOUD",
                 night_condition="深海 无光", aqi_text=None, spread=0,
+                climate_spec={"model": "DEEP_SEA", "bodyId": "earth",
+                              "latitudeDeg": 11.3733, "longitudeEastDeg": 142.5917,
+                              "elevationM": -10935.0, "referenceTempK": 276.15},
             ))
             continue
 
         sample = samples.get(seed_id) if seed_id else None
         lat = explicit[0] if explicit else (points[seed_id]["lat"] if seed_id in points else 0.0)
+        lon = explicit[1] if explicit else (points[seed_id]["lon"] if seed_id in points else 0.0)
         elev = explicit[2] if explicit else (points[seed_id]["elevation_m"] if seed_id in points else 0)
         if sample:
             cur = sample["forecast"]["current"]
@@ -312,13 +347,16 @@ def build_earth() -> list[dict]:
             low_c = round(daily["temperature_2m_min"][0])
             pressure = round(cur["surface_pressure"])
             wind_ms = round(cur["wind_speed_10m"] / 3.6, 1)
+            humidity = round(cur["relative_humidity_2m"])
             glyph, wmo_cond = WMO_GLYPH.get(cur["weather_code"], ("CLOUD_SUN", "多云"))
             condition = cond_override or wmo_cond
-            pill_text = pill_override or f"强风 {wind_ms} m/s" if pressure < 600 else pill_override or "空气优 42"
-            pill_override_final = (pill_text, "WIND" if pressure < 600 else "AIR_QUALITY")
+            pill_text = pill_override or f"风速 {wind_ms} m/s"
+            pill_override_final = (pill_text, "WIND")
             pressure_text = f"{pressure} hPa"
-            wind_text = f"东南风 {wind_ms} m/s"
-            aqi_text = "优 42" if pressure >= 600 else None
+            wind_text = f"风 {wind_ms} m/s"
+            sunrise = daily["sunrise"][0].split("T")[-1][:5]
+            sunset = daily["sunset"][0].split("T")[-1][:5]
+            uv_max = daily.get("uv_index_max", [5.0])[0]
         else:
             temp_c = round(28 - abs(lat) * 0.55 - elev / 180)
             high_c, low_c = temp_c + 4, temp_c - 6
@@ -326,26 +364,69 @@ def build_earth() -> list[dict]:
             glyph, _ = WMO_GLYPH[0]
             pressure = round(1013 * (1 - elev / 44300) ** 5.255)
             pressure_text = f"{pressure} hPa"
-            wind_text = "东南风 3.2 m/s"
-            aqi_text = "优 42"
-            pill_override_final = ("空气优 42", "AIR_QUALITY")
+            wind_ms = 3.2
+            wind_text = f"东南风 {wind_ms} m/s"
+            humidity = 45 if abs(lat) < 55 else 62
+            sunrise, sunset = "06:30", "18:10"
+            uv_max = 7.0 if abs(lat) < 30 or elev > 2500 else 4.0
+            pill_override_final = (f"风速 {wind_ms} m/s", "WIND")
 
+        uv_text = "UV 强" if uv_max >= 6 else ("UV 中等" if uv_max >= 3 else "UV 弱")
         result.append(make_destination(
             dest_id=dest_id, parent_body_id="earth", parent_name_zh="地球",
             name_zh=name_zh, name_en=name_en, metric="地表温度", kind="SURFACE",
             condition=condition, temperature_c=temp_c, high_c=high_c, low_c=low_c,
             pill=pill_override_final, scene_key="earth",
-            details=[("日照与周期", "日落 17:44", f"海拔 {elev} m" if not sample else "当地时", 0.70),
-                     ("大气与气压", pressure_text, f"湿度 48%  {wind_text}", 0.52),
+            details=[("日照与周期", f"日出 {sunrise}  日落 {sunset}", f"海拔 {elev} m", 0.70),
+                     ("大气与气压", pressure_text, f"湿度 {humidity}%  {wind_text}", 0.52),
                      ("天气现象", condition, "未来 24 小时天气变化平缓", 0.45),
-                     ("辐射与紫外线", "UV 强" if abs(lat) < 30 or elev > 2500 else "UV 中等",
-                      "注意防晒" if abs(lat) < 30 or elev > 2500 else "适宜外出", 0.62)],
+                     ("辐射与紫外线", uv_text, "注意防晒" if uv_max >= 6 else "适宜外出", 0.62)],
             advice=["注意防晒", "留意温差", "适宜出行", "注意补水", "关注风力", "舒适度高"],
-            wind_text=wind_text, aqi_text=aqi_text, glyph=glyph,
+            wind_text=wind_text, aqi_text=None, glyph=glyph,
             night_glyph="MOON", night_condition="晴", spread=3,
             knowledge_ids=["earth_night_clouds"] if dest_id == "earth_everest" else [],
+            climate_spec={
+                "model": "EARTH", "bodyId": "earth",
+                "latitudeDeg": lat, "longitudeEastDeg": lon, "elevationM": float(elev),
+                "earthBaseTempC": float(temp_c), "earthBaseHighC": float(high_c),
+                "earthBaseLowC": float(low_c),
+            },
         ))
     return result
+
+
+def venus_elevation_m(name_en: str) -> float:
+    anchors = load_json("terrain_lut/terrain_anchors.json")["bodies"]["venus"]["real_anchor_km"]
+    for key, km in anchors.items():
+        if key.lower().replace("_", " ") in name_en.lower():
+            return km * 1000.0
+    return 0.0
+
+
+def baseline_mars(lat: float, lon: float) -> tuple[int, int, int]:
+    astro = mars24(REF_EPOCH, lat, lon)
+    curve = climate.simulate_mars(astro["Ls_deg"], astro["r_AU"], lat_deg=lat,
+                                  tau_override=0.42, nstep=48, spinup=7)["curve_k"]
+    idx = int(astro["LTST_h"] / 24.0 * 48) % 48
+    cur = round(curve[idx] - 273.15)
+    return cur, round(max(curve) - 273.15), round(min(curve) - 273.15)
+
+
+def baseline_moon(lat: float, lon: float) -> tuple[int, int, int]:
+    curve = climate.simulate_airless("moon", lat, nstep=120, cycles=4)["curve_k"]
+    jd = JD_UNIX_EPOCH + REF_MS / 86_400_000.0
+    phase = ((jd - 2451550.09765) / 29.530588 - lon / 360.0) % 1.0
+    idx = int(phase * 120) % 120
+    return round(curve[idx] - 273.15), round(max(curve) - 273.15), round(min(curve) - 273.15)
+
+
+def baseline_mercury(lat: float, lon: float) -> tuple[int, int, int]:
+    curve = climate.simulate_airless("mercury", lat, lon, nstep=360, cycles=4)["curve_k"]
+    d = JD_UNIX_EPOCH + 69.184 / 86400.0 - JD_J2000
+    m_deg = (174.796 + 360.0 * d / 87.9691) % 360.0
+    phase = ((m_deg + lon / 1.5) / 360.0) % 1.0
+    idx = int(phase * 360) % 360
+    return round(curve[idx] - 273.15), round(max(curve) - 273.15), round(min(curve) - 273.15)
 
 
 def build_non_earth() -> list[dict]:
@@ -360,12 +441,37 @@ def build_non_earth() -> list[dict]:
         body_id = place["body_id"]
         profile = BODY_PROFILE[body_id]
         lat = place.get("center_lat_deg") or 0.0
-        # 按纬度与序号做确定性微差，体现不同目的地的温度环境
-        offset = round((abs(lat) / 90.0 - 0.35) * profile["span"] * 0.25)
-        temp_c = profile["base"] + offset
-        high_c, low_c = temp_c + max(1, profile["span"] // 8), temp_c - max(1, profile["span"] // 8)
+        lon = place.get("center_lon_deg_east") or 0.0
+        elev = venus_elevation_m(place["name_en"]) if body_id == "venus" else 0.0
+
+        spec = {"model": body_id.upper(), "bodyId": body_id,
+                "latitudeDeg": lat, "longitudeEastDeg": lon, "elevationM": elev}
         details = list(profile["details"])
         details[0] = (details[0][0], details[0][1], f"纬度 {abs(lat):.1f}°  {details[0][2]}", details[0][3])
+
+        if body_id == "mars":
+            temp_c, high_c, low_c = baseline_mars(lat, lon)
+            spec["tau"] = 0.42
+        elif body_id == "moon":
+            temp_c, high_c, low_c = baseline_moon(lat, lon)
+        elif body_id == "mercury":
+            temp_c, high_c, low_c = baseline_mercury(lat, lon)
+        elif body_id == "venus":
+            prof = climate.venus_profile(elev / 1000.0)
+            temp_c = high_c = low_c = round(prof["temp_k"] - 273.15)
+            details[1] = ("大气与气压", f"{prof['pressure_bar']:.1f} bar",
+                          f"海拔 {elev / 1000.0:.1f} km  硫酸云 风速 0.4 m/s", 0.98)
+        elif body_id in climate.GIANT_ANCHORS:
+            a = climate.GIANT_ANCHORS[body_id]
+            prof = climate.giant_planet_ref(body_id, lat, 1.0)
+            temp_c = high_c = low_c = round(prof["temp_k"] - 273.15)
+            spec["model"] = "GIANT"
+            spec.update(referenceTempK=a["t_1bar"], reference01BarK=a["t_0p1bar"],
+                        latitudeAmpK=a["lat_amp"], referencePressureBar=1.0)
+        else:  # pluto，离线薄氮大气能量平衡参考值
+            temp_c = high_c = low_c = round(33.0 - 273.15)
+            spec.update(referenceTempK=33.0, referencePressureBar=0.000013)
+
         result.append(make_destination(
             dest_id=place["id"], parent_body_id=body_id, parent_name_zh=profile["name_zh"],
             name_zh=place["name_zh"], name_en=place["name_en"],
@@ -374,25 +480,26 @@ def build_non_earth() -> list[dict]:
             scene_key=body_id, details=details, advice=profile["advice"],
             wind_text=profile["wind"], glyph="CLOUD" if body_id in ("jupiter", "saturn", "uranus", "neptune", "venus") else "SUN",
             night_glyph="MOON" if body_id in ("moon", "mars", "pluto", "mercury") else "CLOUD",
-            night_condition=profile["condition"], spread=max(0, profile["span"] // 10),
+            night_condition=profile["condition"],
+            spread=0 if body_id in ("venus", "jupiter", "saturn", "uranus", "neptune", "pluto") else 2,
             knowledge_ids=[knowledge_map[body_id]] if body_id in knowledge_map else [],
+            climate_spec=spec,
         ))
 
     solar_names = {
-        "sun_photosphere_equator": "光球 赤道",
-        "sun_photosphere_corona_1p5": "日冕 1.5 太阳半径",
-        "sun_umbra_example": "太阳黑子 本影",
-        "sun_corona_active_example": "活动区 日冕",
-        "sun_core_center": "太阳核心",
+        "sun_photosphere_equator": ("光球 赤道", "光球", "PHOTOSPHERE", "光球 活跃"),
+        "sun_photosphere_corona_1p5": ("日冕 1.5 太阳半径", "日冕", "CORONA", "日冕 宁静"),
+        "sun_umbra_example": ("太阳黑子 本影", "黑子本影", "SUNSPOT_UMBRA", "黑子 本影"),
+        "sun_corona_active_example": ("活动区 日冕", "日冕", "CORONA", "活动区 日冕"),
+        "sun_core_center": ("太阳核心", "太阳核心", "SOLAR_CORE", "核心 高能"),
     }
-    for index, point in enumerate(solar[:5]):
-        temp_c = round(point["temp_k"] - 273)
+    for point in solar[:5]:
+        name_zh, metric, kind, condition = solar_names.get(point["id"], (point["name_zh"], "光球", "PHOTOSPHERE", "光球 活跃"))
+        temp_c = round(point["temp_k"] - 273.15)
         result.append(make_destination(
             dest_id=point["id"], parent_body_id="sun", parent_name_zh="太阳",
-            name_zh=solar_names.get(point["id"], point["name_zh"]),
-            name_en=point["id"], metric="光球", kind="PHOTOSPHERE",
-            condition="光球 活跃" if index < 3 else "高能区",
-            temperature_c=temp_c, high_c=temp_c + 50, low_c=temp_c - 50,
+            name_zh=name_zh, name_en=point["id"], metric=metric, kind=kind,
+            condition=condition, temperature_c=temp_c, high_c=temp_c, low_c=temp_c,
             pill=("辐射 极强", "RADIATION"), scene_key="sun",
             details=[("日照与周期", "自转 25.4 天", "太阳赤道", 0.70),
                      ("大气与气压", "无固体表面", "等离子体", 0.0),
@@ -400,7 +507,8 @@ def build_non_earth() -> list[dict]:
                      ("辐射与紫外线", "辐射 极强", "注意屏蔽", 1.0)],
             advice=["留意辐射", "强光防护", "活动区观测", "注意遮蔽", "高温环境", "光照极强"],
             wind_text="太阳风 450 km/s", glyph="SUN", night_glyph="SUN",
-            night_condition="光球 活跃", spread=0,
+            night_condition=condition, spread=0,
+            climate_spec={"model": "SUN", "bodyId": "sun", "referenceTempK": float(point["temp_k"])},
         ))
     return result
 

@@ -1,9 +1,12 @@
 package com.xinghou.core.data
 
 import android.content.Context
+import com.xinghou.core.domain.climate.ClimateEngine
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.BodyType
 import com.xinghou.core.model.CelestialBody
+import com.xinghou.core.model.ClimateModelKind
+import com.xinghou.core.model.ClimateSpec
 import com.xinghou.core.model.DetailMetric
 import com.xinghou.core.model.EnvironmentPill
 import com.xinghou.core.model.ForecastDay
@@ -14,40 +17,97 @@ import com.xinghou.core.model.SceneKind
 import com.xinghou.core.model.SceneSpec
 import com.xinghou.core.model.TemperatureKind
 import com.xinghou.core.model.WeatherGlyphKind
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
+/** 选中目的地持久化抽象，由 app 层用 SharedPreferences 实现。 */
+interface SelectedBodyStorage {
+    fun load(): String?
+    fun save(bodyId: String)
+}
+
 /**
- * 现阶段只读取 APK 内的离线示例目录。
- * 后续接入地球实时源时，在 domain 层组合 LocalWeatherDataSource + RemoteWeatherDataSource，
- * 保留本类作为 non-Earth 与离线回退数据源。
+ * 离线天气仓库：在 IO 调度加载一次精选目的地目录，按当前 UTC 用纯 Kotlin
+ * 天文与气候引擎叠加物理一致的天气读数；无网络权限、无外部数据源。
  */
 class OfflineWeatherRepository(
     context: Context,
     json: Json,
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val storage: SelectedBodyStorage? = null,
 ) : WeatherRepository {
-    private val catalog: CatalogDto = CatalogAssetLoader.load(context, json)
-    private val bodiesFlow: StateFlow<List<CelestialBody>> =
-        MutableStateFlow(catalog.bodies.map { it.toDomain() })
-    private val selectedBodyId = MutableStateFlow(catalog.defaultBodyId)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val catalogState = MutableStateFlow<CatalogDto?>(null)
+    private val bodiesFlow = MutableStateFlow<List<CelestialBody>>(emptyList())
+    private val selectedBodyId = MutableStateFlow("")
+    private val clockTick = MutableStateFlow(clock())
 
-    override fun observeBodies(): Flow<List<CelestialBody>> = bodiesFlow
+    private var cachedKey: Pair<String, Long>? = null
+    private var cachedBody: CelestialBody? = null
+
+    init {
+        scope.launch {
+            val catalog = CatalogAssetLoader.load(context, json)
+            bodiesFlow.value = catalog.bodies.map { it.toDomain() }
+            val persisted = storage?.load()
+            val initial = when {
+                persisted != null && catalog.bodies.any { it.bodyId == persisted } -> persisted
+                else -> catalog.defaultBodyId
+            }
+            selectedBodyId.value = initial
+            catalogState.value = catalog
+        }
+    }
+
+    override fun observeBodies(): Flow<List<CelestialBody>> =
+        combine(bodiesFlow, selectedBodyId, clockTick) { bodies, selectedId, now ->
+            if (selectedId.isBlank()) bodies
+            else bodies.map { body -> if (body.id == selectedId) bodyWithWeather(body, now) else body }
+        }
 
     override fun observeSelectedBody(): Flow<CelestialBody?> =
-        combine(bodiesFlow, selectedBodyId) { bodies, id ->
-            bodies.firstOrNull { it.id == id } ?: bodies.firstOrNull()
+        combine(bodiesFlow, selectedBodyId, clockTick) { bodies, selectedId, now ->
+            val target = bodies.firstOrNull { it.id == selectedId } ?: bodies.firstOrNull() ?: return@combine null
+            bodyWithWeather(target, now)
         }
 
     override suspend fun selectBody(bodyId: String) {
         if (bodiesFlow.value.any { it.id == bodyId }) {
             selectedBodyId.value = bodyId
+            storage?.save(bodyId)
         }
     }
 
-    override suspend fun refreshEarth(): Result<Unit> = Result.success(Unit)
+    override suspend fun refreshEarth(): Result<Unit> {
+        clockTick.value = clock()
+        return Result.success(Unit)
+    }
+
+    @Synchronized
+    private fun bodyWithWeather(base: CelestialBody, now: Long): CelestialBody {
+        val key = base.id to now
+        if (cachedKey == key && cachedBody != null) return cachedBody!!
+        val spec = base.climateSpec ?: return base
+        val snapshot = ClimateEngine.compute(spec, now)
+        val updated = base.copy(
+            temperatureC = snapshot.temperatureC,
+            highC = snapshot.highC,
+            lowC = snapshot.lowC,
+            condition = snapshot.condition,
+            forecast = snapshot.forecast,
+            forecast15 = snapshot.forecast15,
+            hourly = snapshot.hourly,
+        )
+        cachedKey = key
+        cachedBody = updated
+        return updated
+    }
 }
 
 private fun ForecastDayDto.toForecastDay(): ForecastDay = ForecastDay(
@@ -60,6 +120,22 @@ private fun ForecastDayDto.toForecastDay(): ForecastDay = ForecastDay(
     nightGlyph = nightGlyph?.let { WeatherGlyphKind.valueOf(it) } ?: WeatherGlyphKind.valueOf(glyph),
     aqiText = aqiText,
     windText = windText,
+)
+
+private fun ClimateSpecDto.toClimateSpec(): ClimateSpec = ClimateSpec(
+    model = ClimateModelKind.valueOf(model),
+    bodyId = bodyId,
+    latitudeDeg = latitudeDeg,
+    longitudeEastDeg = longitudeEastDeg,
+    elevationM = elevationM,
+    tau = tau,
+    referenceTempK = referenceTempK,
+    referencePressureBar = referencePressureBar,
+    reference01BarK = reference01BarK,
+    latitudeAmpK = latitudeAmpK,
+    earthBaseTempC = earthBaseTempC,
+    earthBaseHighC = earthBaseHighC,
+    earthBaseLowC = earthBaseLowC,
 )
 
 private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
@@ -113,4 +189,5 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
         LifeAdvice(label = it.label, glyphKey = it.glyphKey)
     },
     knowledgeIds = knowledgeIds,
+    climateSpec = climateSpec?.toClimateSpec(),
 )

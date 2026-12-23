@@ -101,14 +101,16 @@ fun SettingsRoute(
             }
             item {
                 InfoCard("数据来源与署名") {
-                    InfoRow("地球天气", "Weather data by Open-Meteo.com  CC BY 4.0")
-                    InfoRow("天体资料", "NASA  USGS  IAU  PDS  NOAA  LMD  CNRS")
+                    InfoRow("天气引擎", "星候离线气候引擎  v1.0")
+                    InfoRow("地球资料", "Weather data by Open-Meteo.com  CC BY 4.0")
+                    InfoRow("天体资料", "NASA  USGS  IAU  PDS  MEDA  Diviner  VIRA")
                     InfoRow("口径说明", "资料版权归原机构所有，不代表官方背书")
                 }
             }
             item {
                 InfoCard("更新信息") {
                     InfoRow("目录整理日期", "2026-12-23")
+                    InfoRow("目录版本", "catalog_v10  schema 1.0")
                     InfoRow("数据来源链接", "open-meteo.com")
                 }
             }
