@@ -35,12 +35,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import android.provider.Settings
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import kotlinx.coroutines.isActive
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -221,11 +220,7 @@ private fun HeroStage(
     var isForeground by remember(lifecycleOwner) { mutableStateOf(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { isForeground = true }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { isForeground = false }
-    val context = LocalContext.current
-    val reduceMotion = remember(context) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-    val motionEnabled = !reduceMotion && isForeground
+    val motionEnabled = LocalMotionEnabled.current && isForeground
     val drift = remember { Animatable(0f) }
     LaunchedEffect(motionEnabled) {
         if (motionEnabled) {
@@ -326,8 +321,12 @@ private fun HeroStage(
             )
             val temperatureText = TemperatureFormatter.formatCelsius(body.temperatureC)
             val temperatureSize = when {
-                temperatureText.length >= 5 -> 112.sp
-                temperatureText.length == 4 -> 132.sp
+                temperatureText.length >= 9 -> 52.sp
+                temperatureText.length >= 8 -> 60.sp
+                temperatureText.length >= 7 -> 72.sp
+                temperatureText.length >= 6 -> 86.sp
+                temperatureText.length >= 5 -> 104.sp
+                temperatureText.length == 4 -> 124.sp
                 else -> 148.sp
             }
             Text(
@@ -338,11 +337,13 @@ private fun HeroStage(
                 lineHeight = (temperatureSize.value * 1.05f).sp,
                 maxLines = 1,
             )
+            val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatCelsius(body.highC)}  最低 ${TemperatureFormatter.formatCelsius(body.lowC)}"
+            val statusSize = if (statusLine.length > 22) 14.sp else if (statusLine.length > 17) 16.sp else 18.sp
             Text(
-                text = "${body.condition}  最高 ${TemperatureFormatter.formatCelsius(body.highC)}  最低 ${TemperatureFormatter.formatCelsius(body.lowC)}",
+                text = statusLine,
                 color = XinghouTokens.TextPrimary,
-                fontSize = 18.sp,
-                lineHeight = 24.sp,
+                fontSize = statusSize,
+                lineHeight = (statusSize.value * 1.3f).sp,
                 fontWeight = FontWeight.Normal,
                 maxLines = 2,
             )
@@ -500,7 +501,7 @@ private fun ThreeDayCard(body: CelestialBody, onOpen15Day: () -> Unit) {
                     .clickable(onClick = onOpen15Day),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("查看近15日天气", color = XinghouTokens.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text("查看 15 日天气", color = XinghouTokens.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -514,12 +515,12 @@ private fun ForecastRow(day: ForecastDay, body: CelestialBody) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(day.label, color = XinghouTokens.TextPrimary, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(48.dp))
-        Text(day.condition, color = XinghouTokens.TextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(50.dp))
+        Text(day.label, color = XinghouTokens.TextPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(42.dp))
+        Text(day.condition, color = XinghouTokens.TextSecondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(62.dp))
         WeatherGlyph(kind = day.glyph, modifier = Modifier.size(22.dp))
-        Text(TemperatureFormatter.formatCelsius(day.lowC), color = XinghouTokens.TextPrimary, fontSize = 16.sp, textAlign = TextAlign.End, modifier = Modifier.width(42.dp))
+        Text(TemperatureFormatter.formatCelsius(day.lowC), color = XinghouTokens.TextPrimary, fontSize = 15.sp, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(38.dp))
         TempRangeBar(
             fraction = lowSpanFraction * visibleWidth,
             modifier = Modifier.weight(1f),
@@ -527,7 +528,7 @@ private fun ForecastRow(day: ForecastDay, body: CelestialBody) {
             accentMid = Color(body.scene.accentMidColor),
             accentEnd = Color(body.scene.accentEndColor),
         )
-        Text(TemperatureFormatter.formatCelsius(day.highC), color = XinghouTokens.TextPrimary, fontSize = 16.sp, textAlign = TextAlign.End, modifier = Modifier.width(42.dp))
+        Text(TemperatureFormatter.formatCelsius(day.highC), color = XinghouTokens.TextPrimary, fontSize = 15.sp, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(38.dp))
     }
 }
 
@@ -604,16 +605,28 @@ private fun DetailCard(
     ) {
         Text(metric.title, color = XinghouTokens.TextSecondary, fontSize = 14.sp)
         Spacer(Modifier.height(10.dp))
+        val valueSize = when {
+            metric.value.length > 13 -> 18.sp
+            metric.value.length > 9 -> 23.sp
+            metric.value.length > 6 -> 28.sp
+            else -> 32.sp
+        }
         Text(
             metric.value,
             color = XinghouTokens.TextPrimary,
-            fontSize = 32.sp,
+            fontSize = valueSize,
             fontWeight = FontWeight.Light,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(4.dp))
-        Text(metric.caption, color = XinghouTokens.TextSecondary, fontSize = 13.sp)
+        Text(
+            metric.caption,
+            color = XinghouTokens.TextSecondary,
+            fontSize = 13.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         metric.meterFraction?.let { fraction ->
             Spacer(Modifier.height(14.dp))
             TempRangeBar(

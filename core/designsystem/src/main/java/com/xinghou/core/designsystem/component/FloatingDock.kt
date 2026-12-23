@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.XinghouTokens
 
-private enum class DockIcon { LIST, LOCATE, PLUS }
+private enum class DockIcon { LIST, PLUS }
 
 @Composable
 fun FloatingDock(
@@ -102,15 +102,6 @@ private fun DockCircle(
                             cap = StrokeCap.Round,
                         )
                     }
-                }
-                DockIcon.LOCATE -> {
-                    val path = Path().apply {
-                        moveTo(size.width * 0.5f, size.height * 0.16f)
-                        lineTo(size.width * 0.5f, size.height * 0.84f)
-                        moveTo(size.width * 0.16f, size.height * 0.5f)
-                        lineTo(size.width * 0.84f, size.height * 0.5f)
-                    }
-                    drawPath(path, XinghouTokens.TextPrimary, style = stroke)
                 }
                 DockIcon.PLUS -> {
                     val path = Path().apply {

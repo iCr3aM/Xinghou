@@ -1,6 +1,7 @@
 package com.xinghou.weather
 
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,8 +12,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as XinghouApplication).container
+        val motionEnabled = Settings.Global.getFloat(
+            contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) > 0f
         setContent {
-            XinghouTheme {
+            XinghouTheme(motionEnabled = motionEnabled) {
                 XinghouNavHost(container = container)
             }
         }

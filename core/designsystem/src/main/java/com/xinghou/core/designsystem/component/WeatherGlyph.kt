@@ -1,7 +1,6 @@
 package com.xinghou.core.designsystem.component
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -22,7 +21,7 @@ fun WeatherGlyph(
     kind: WeatherGlyphKind,
     modifier: Modifier = Modifier,
 ) {
-    Canvas(modifier = modifier.size(24.dp)) {
+    Canvas(modifier = modifier) {
         when (kind) {
             WeatherGlyphKind.SUN -> drawSun(Offset(size.width * 0.5f, size.height * 0.5f), size.minDimension * 0.22f)
             WeatherGlyphKind.MOON -> drawMoon()
