@@ -24,7 +24,7 @@ fun TempRangeBar(
 ) {
     Box(
         modifier = modifier
-            .height(6.dp)
+            .height(XinghouTokens.Space6)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.10f)),
     ) {

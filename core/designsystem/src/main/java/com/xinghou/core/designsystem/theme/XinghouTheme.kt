@@ -38,6 +38,135 @@ object XinghouTokens {
     val AccentOrange = Color(0xFFF0B16E)
     val IconSun = Color(0xFFF6C453)
     val IconCloud = Color(0xFFE8ECF6)
+    val IconCloudShade = Color(0xFFC3CEE3)
+    val IconSunHighlight = Color(0xFFFFE7A8)
+    val IconDust = Color(0xFFD9A86C)
+    val IconRain = Color(0xFFADD8F5)
+
+    val GlassFill = Color.White.copy(alpha = 0.08f)
+    val GlassStroke = Color.White.copy(alpha = 0.12f)
+    val GlassDivider = Color.White.copy(alpha = 0.08f)
+    val PillFill = Color.White.copy(alpha = 0.14f)
+    val ScrimDialog = Color(0x99080C1A)
+
+    val MetricWater = Color(0xFF9AD4F0)
+    val MetricRadiation = Color(0xFFF1D77D)
+    val MetricDust = Color(0xFFE0B17A)
+    val MetricTemperature = Color(0xFFF0B16E)
+    val MetricAir = Color(0xFFCDE3A6)
+
+    val HeaderBlurTop = Color(0xF21B233E)
+    val HeaderBlurMid = Color(0xD91D2541)
+    val HeaderBlurBottom = Color(0x80151B35)
+    val HeaderHazeBackground = Color(0xB31B233E)
+    val HeaderHazeTint = Color(0x991D2541)
+
+    val SearchFill = Color.White.copy(alpha = 0.10f)
+    val SearchFillMuted = Color.White.copy(alpha = 0.09f)
+    val ManageCardBackdrop = Color(0xFF141824)
+    val ManageCardStroke = Color.White.copy(alpha = 0.14f)
+    val RemoveFill = Color(0xCCD9534F)
+    val RemoveDisabled = Color.White.copy(alpha = 0.12f)
+    val PillSavedFill = Color.White.copy(alpha = 0.18f)
+    val PillSavedStroke = Color.White.copy(alpha = 0.55f)
+    val SceneCardScrimEdge = Color.Black.copy(alpha = 0.34f)
+    val SceneCardScrimMid = Color.Black.copy(alpha = 0.20f)
+
+    // 统一间距刻度：业务页面与组件的 padding / spacer / 尺寸一律引用此处。
+    val Space0 = 0.dp
+    val Space1 = 1.dp
+    val Space2 = 2.dp
+    val Space3 = 3.dp
+    val Space4 = 4.dp
+    val Space5 = 5.dp
+    val Space6 = 6.dp
+    val Space7 = 7.dp
+    val Space8 = 8.dp
+    val Space9 = 9.dp
+    val Space10 = 10.dp
+    val Space12 = 12.dp
+    val Space14 = 14.dp
+    val Space15 = 15.dp
+    val Space16 = 16.dp
+    val Space18 = 18.dp
+    val Space20 = 20.dp
+    val Space22 = 22.dp
+    val Space24 = 24.dp
+    val Space25 = 25.dp
+    val Space26 = 26.dp
+    val Space28 = 28.dp
+    val Space30 = 30.dp
+    val Space32 = 32.dp
+    val Space34 = 34.dp
+    val Space36 = 36.dp
+    val Space40 = 40.dp
+    val Space42 = 42.dp
+    val Space44 = 44.dp
+    val Space46 = 46.dp
+    val Space48 = 48.dp
+    val Space52 = 52.dp
+    val Space56 = 56.dp
+    val Space60 = 60.dp
+
+    // 图形描边与点位：Canvas 图标统一引用，避免逐个写魔法数。
+    val GlyphStrokeThin = 1.2.dp
+    val GlyphStroke = 1.4.dp
+    val GlyphStrokeBold = 1.6.dp
+    val GlyphStrokeHeavy = 1.8.dp
+    val GlyphStrokeExtra = 2.2.dp
+    val GlyphDot = 1.4.dp
+    val GlyphDotLarge = 1.7.dp
+    val GlyphDotSmall = 1.2.dp
+    val GlyphDotRadius = 2.4.dp
+    val GlyphHalo = 3.0.dp
+
+    // 首页 Hero 与卡片布局阈值
+    val HeroMinHeight = 380.dp
+    val HeroMaxHeight = 560.dp
+    val HeroCompactThreshold = 420.dp
+    val HeroTempSlot = 148.dp
+    val HeroTempSlotCompact = 116.dp
+    val HeroContentInset = 48.dp
+    val HeroContentMinWidth = 200.dp
+    val HeroBottomFadeHeight = 190.dp
+    val HeroTopPadding = 16.dp
+    val HeroTopPaddingCompact = 10.dp
+    val HeroTitleRowHeight = 30.dp
+    val HeroDescriptorRowHeight = 18.dp
+    val HeroStatusRowHeight = 30.dp
+    val HeroPillRowHeight = 34.dp
+    val HeroSwipeThreshold = 56.dp
+    val ListBottomPadding = 148.dp
+    val PillHorizontalPadding = 12.dp
+    val PillIconSize = 14.dp
+    val ForecastRowHeight = 40.dp
+    val ForecastGlyphSize = 22.dp
+    val ForecastTimeWidth = 42.dp
+    val ForecastConditionWidth = 60.dp
+    val ForecastTempWidth = 46.dp
+    val HourlyGlyphSize = 22.dp
+    val DetailTitleRowHeight = 18.dp
+    val DetailValueRowHeight = 44.dp
+    val DetailMeterRowHeight = 36.dp
+    val DetailValueMinWidth = 48.dp
+    val AdviceTileIconSize = 25.dp
+    val SheetMinHeight = 480.dp
+    val SheetMaxHeightFraction = 0.94f
+    val SheetHeaderHeight = 56.dp
+    val SheetBottomPadding = 20.dp
+    val AdviceSheetBottomPadding = 26.dp
+    val AdviceDetailIconSize = 32.dp
+    val DockButtonSize = 52.dp
+    val DockPillHeight = 44.dp
+    val DockDotHeight = 6.dp
+    val DockDotWidth = 6.dp
+    val DockDotActiveWidth = 18.dp
+    val DockCanvasWidth = 8.dp
+    val DockCanvasHeight = 12.dp
+    val DockMenuGlyphSize = 22.dp
+    val CloseGlyphSize = 15.dp
+    val GlassBorder = 1.dp
+    val TempRangeBarHeight = 6.dp
 
     const val HeroHeightFraction = 0.54f
     val TopBlurBarHeight = 112.dp
@@ -48,10 +177,52 @@ object XinghouTokens {
     val HeroTextInset = 24.dp
     val CardInnerPadding = 18.dp
     val CardSpacing = 12.dp
+    val GridGap = 8.dp
+    val SheetTopCorner = 32.dp
+    val SheetCardCorner = 28.dp
+    val TileCorner = 18.dp
+    val PillCorner = 20.dp
+    val SearchHeight = 46.dp
+    val SearchCorner = 23.dp
+    val TopBarHeight = 54.dp
+    val IconButtonSize = 36.dp
+    val SheetCloseSize = 40.dp
+    val ManageCardHeight = 112.dp
+    val HeroPillGap = 16.dp
+    val AddPillHeight = 52.dp
+    val TileHeight = 78.dp
+    val DetailCardHeight = 148.dp
+    val SheetCardHeight = 430.dp
+    val DayCurveBandHeight = 230.dp
+    val DayCurveBandTop = 104.dp
+    val DaySlotTop = 14.dp
+    val DaySlotLabel = 22.dp
+    val DaySlotDate = 16.dp
+    val DaySlotGap = 6.dp
+    val DaySlotDayGlyph = 28.dp
+    val DaySlotDayCondition = 18.dp
+    val DaySlotNightCondition = 18.dp
+    val DaySlotNightGlyph = 26.dp
+    val DaySlotWind = 24.dp
+    val DaySlotBottom = 12.dp
+    val Hairline = 1.dp
+    val PillHeight = 32.dp
+    val CardButtonHeight = 46.dp
+    val ManageTempWidth = 104.dp
+    val HourlyVisibleColumns = 5
+    val DayVisibleColumns = 5
 }
 
-/** 统一字体层级：同层级元素同字号，避免逐项缩字造成一行内大小不一。 */
+/**
+ * 统一字体层级：同层级元素同字号，避免逐项缩字造成一行内大小不一。
+ * 所有界面文案字号必须引用本 token，不得在业务组件内写裸 sp。
+ */
 object XinghouType {
+    val HeroTitle = 22.sp
+    val HeroDescriptor = 13.sp
+    val HeroStatus = 18.sp
+    val HeroTempMax = 148f
+    val HeroTempCompactMax = 110f
     val PageTitle = 20.sp
     val SheetTitle = 19.sp
     val SectionTitle = 15.sp
@@ -61,7 +232,39 @@ object XinghouType {
     val Secondary = 12.sp
     val Micro = 11.sp
     val DetailValue = 28.sp
-    val HeroStatus = 18.sp
+    val AdviceTitle = 26.sp
+    val HourlyTime = 12.sp
+    val HourlyTemp = 12.sp
+    val HourlyTempCompact = 11.sp
+    val DayTemp = 13.sp
+    val DayTempCompact = 12.sp
+    val DayWind = 10.sp
+    val ForecastLabel = 15.sp
+    val ForecastCondition = 13.sp
+    val ForecastTemp = 12.sp
+    val AddPill = 14.sp
+    val ManageTemp = 26.sp
+    val ManageRange = 12.sp
+    val Footer = 12.sp
+}
+
+/** 统一行高 token，保证固定槽位内文字不越界遮挡相邻图标。 */
+object XinghouLineHeight {
+    val HeroTitle = 28.sp
+    val SheetTitle = 24.sp
+    val PageTitle = 26.sp
+    val SectionTitle = 20.sp
+    val CardTitle = 20.sp
+    val Body = 20.sp
+    val Compact = 18.sp
+    val Secondary = 16.sp
+    val Micro = 14.sp
+    val DetailValue = 32.sp
+    val AdviceTitle = 32.sp
+    val HourlyTime = 15.sp
+    val HourlyTemp = 16.sp
+    val DayTemp = 16.sp
+    val DayWind = 14.sp
 }
 
 /** 统一数字字形：等宽数字，避免温度变化导致宽度跳动。 */

@@ -17,12 +17,12 @@ import com.xinghou.core.model.WeatherGlyphKind
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val SunColor = Color(0xFFF6C453)
-private val MoonColor = Color(0xFFF6C453)
-private val CloudColor = Color(0xFFE8ECF6)
-private val CloudShade = Color(0xFFC3CEE3)
-private val DustColor = Color(0xFFD9A86C)
-private val RainColor = Color(0xFFADD8F5)
+private val SunColor = XinghouTokens.IconSun
+private val MoonColor = XinghouTokens.IconSun
+private val CloudColor = XinghouTokens.IconCloud
+private val CloudShade = XinghouTokens.IconCloudShade
+private val DustColor = XinghouTokens.IconDust
+private val RainColor = XinghouTokens.IconRain
 
 /** 精简天气图标：小尺寸下依然清晰的圆润造型与克制配色。 */
 @Composable
@@ -48,7 +48,7 @@ fun WeatherGlyph(
                         color = RainColor,
                         start = Offset(x + size.width * 0.02f, size.height * 0.70f),
                         end = Offset(x - size.width * 0.03f, size.height * 0.86f),
-                        strokeWidth = 2.0.dp.toPx(),
+                        strokeWidth = XinghouTokens.GlyphStrokeExtra.toPx(),
                         cap = StrokeCap.Round,
                     )
                 }
@@ -58,8 +58,8 @@ fun WeatherGlyph(
                 repeat(3) { index ->
                     val x = size.width * (0.32f + index * 0.18f)
                     val y = size.height * (0.76f + (index % 2) * 0.07f)
-                    drawCircle(Color(0xFFE8ECF6), radius = 1.7.dp.toPx(), center = Offset(x, y))
-                    drawCircle(Color(0x66E8ECF6), radius = 3.0.dp.toPx(), center = Offset(x, y))
+                    drawCircle(XinghouTokens.IconCloud, radius = XinghouTokens.GlyphStrokeBold.toPx(), center = Offset(x, y))
+                    drawCircle(XinghouTokens.IconCloud.copy(alpha = 0.4f), radius = XinghouTokens.GlyphHalo.toPx(), center = Offset(x, y))
                 }
             }
         }
@@ -69,7 +69,7 @@ fun WeatherGlyph(
 private fun DrawScope.drawSun(center: Offset, radius: Float) {
     drawCircle(SunColor.copy(alpha = 0.16f), radius = radius * 1.55f, center = center)
     drawCircle(SunColor, radius = radius, center = center)
-    drawCircle(Color(0xFFFFE7A8), radius = radius * 0.55f, center = Offset(center.x - radius * 0.18f, center.y - radius * 0.18f), alpha = 0.75f)
+    drawCircle(XinghouTokens.IconSunHighlight, radius = radius * 0.55f, center = Offset(center.x - radius * 0.18f, center.y - radius * 0.18f), alpha = 0.75f)
     repeat(8) { index ->
         val angle = Math.toRadians((index * 45).toDouble())
         val start = Offset(
@@ -80,7 +80,7 @@ private fun DrawScope.drawSun(center: Offset, radius: Float) {
             center.x + cos(angle).toFloat() * radius * 1.95f,
             center.y + sin(angle).toFloat() * radius * 1.95f,
         )
-        drawLine(SunColor, start, end, strokeWidth = 1.7.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(SunColor, start, end, strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
     }
 }
 
@@ -145,7 +145,7 @@ private fun DrawScope.drawDust(center: Offset, minDim: Float) {
     drawCircle(DustColor.copy(alpha = 0.20f), radius = minDim * 0.34f, center = Offset(center.x, center.y - minDim * 0.08f))
     drawCircle(DustColor.copy(alpha = 0.85f), radius = minDim * 0.19f, center = Offset(center.x, center.y - minDim * 0.08f))
     // 风沙流线
-    val stroke = 1.8.dp.toPx()
+    val stroke = XinghouTokens.GlyphStrokeHeavy.toPx()
     repeat(3) { index ->
         val y = size.height * (0.58f + index * 0.13f)
         val inset = size.width * (0.16f + index * 0.06f)
@@ -163,8 +163,8 @@ private fun DrawScope.drawDust(center: Offset, minDim: Float) {
             style = Stroke(width = stroke, cap = StrokeCap.Round),
         )
     }
-    drawCircle(DustColor.copy(alpha = 0.75f), radius = 1.3.dp.toPx(), center = Offset(size.width * 0.26f, size.height * 0.36f))
-    drawCircle(DustColor.copy(alpha = 0.55f), radius = 1.0.dp.toPx(), center = Offset(size.width * 0.74f, size.height * 0.42f))
+    drawCircle(DustColor.copy(alpha = 0.75f), radius = XinghouTokens.GlyphStrokeThin.toPx(), center = Offset(size.width * 0.26f, size.height * 0.36f))
+    drawCircle(DustColor.copy(alpha = 0.55f), radius = XinghouTokens.GlyphDotSmall.toPx(), center = Offset(size.width * 0.74f, size.height * 0.42f))
 }
 
 /** 环境胶囊中的状态点颜色。 */

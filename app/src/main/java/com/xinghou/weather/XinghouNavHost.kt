@@ -41,12 +41,16 @@ fun XinghouNavHost(container: XinghouContainer) {
                 fadeOut(tween(duration))
         },
         popEnterTransition = {
-            slideInHorizontally(tween(duration, easing = pageEasing)) { -it / 4 } +
-                fadeIn(tween(duration))
+            androidx.compose.animation.scaleIn(
+                tween(duration, easing = pageEasing),
+                initialScale = 0.90f,
+            ) + fadeIn(tween(duration))
         },
         popExitTransition = {
-            slideOutHorizontally(tween(duration, easing = pageEasing)) { it } +
-                fadeOut(tween(duration))
+            androidx.compose.animation.scaleOut(
+                tween(duration, easing = pageEasing),
+                targetScale = 0.92f,
+            ) + fadeOut(tween(duration))
         },
     ) {
         composable(Routes.HOME) {

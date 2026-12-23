@@ -30,9 +30,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.component.GlassCard
+import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.designsystem.theme.XinghouType
 
 /** 数据说明页：只保留必要的模型与来源署名。 */
 @Composable
@@ -49,20 +50,20 @@ fun SettingsRoute(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = XinghouTokens.PageHorizontalPadding, vertical = 14.dp),
+                .padding(horizontal = XinghouTokens.PageHorizontalPadding, vertical = XinghouTokens.Space14),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(XinghouTokens.IconButtonSize)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.10f))
                     .clickable(onClick = onBack)
                     .semantics { contentDescription = "返回" },
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(modifier = Modifier.size(16.dp)) {
+                Canvas(modifier = Modifier.size(XinghouTokens.Space16)) {
                     drawPath(
                         path = androidx.compose.ui.graphics.Path().apply {
                             moveTo(size.width * 0.72f, size.height * 0.18f)
@@ -70,24 +71,25 @@ fun SettingsRoute(
                             lineTo(size.width * 0.72f, size.height * 0.82f)
                         },
                         color = XinghouTokens.TextPrimary,
-                        style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                        style = Stroke(width = XinghouTokens.GlyphStrokeHeavy.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                     )
                 }
             }
             Text(
                 text = "数据说明",
                 color = XinghouTokens.TextPrimary,
-                fontSize = 20.sp,
+                fontSize = XinghouType.PageTitle,
+                lineHeight = XinghouLineHeight.PageTitle,
                 fontWeight = FontWeight.Medium,
             )
-            Spacer(Modifier.size(36.dp))
+            Spacer(Modifier.size(XinghouTokens.IconButtonSize))
         }
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = XinghouTokens.PageHorizontalPadding, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = XinghouTokens.PageHorizontalPadding, vertical = XinghouTokens.Space8),
+            verticalArrangement = Arrangement.spacedBy(XinghouTokens.Space12),
         ) {
             item {
-                GlassCard(contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp)) {
+                GlassCard(contentPadding = PaddingValues(horizontal = XinghouTokens.Space18, vertical = XinghouTokens.Space16)) {
                     InfoRow("气候数据", "星候离线气候模型  v1.0")
                     InfoRow("地球参考", "Weather data by Open-Meteo.com\nCC BY 4.0")
                     InfoRow("资料归属", "NASA  USGS  IAU  PDS  版权归原机构")
@@ -102,21 +104,22 @@ private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = XinghouTokens.Space6),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
         Text(
             text = label,
             color = XinghouTokens.TextSecondary,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(end = 12.dp),
+            fontSize = XinghouType.Compact,
+            lineHeight = XinghouLineHeight.Compact,
+            modifier = Modifier.padding(end = XinghouTokens.Space12),
         )
         Text(
             text = value,
             color = XinghouTokens.TextPrimary,
-            fontSize = 12.sp,
-            lineHeight = 17.sp,
+            fontSize = XinghouType.Secondary,
+            lineHeight = XinghouLineHeight.Secondary,
             modifier = Modifier.weight(1f),
         )
     }

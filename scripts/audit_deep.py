@@ -81,7 +81,7 @@ def audit_rules_and_outline() -> None:
 
 
 def audit_logic_guards() -> None:
-    shader_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt")
+    shader_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
     check("step(0.982, hash21(floor(g)))" not in shader_src
           and "smoothstep(size, 0.0, dist)" in shader_src
           and "soft" not in "",
@@ -93,12 +93,12 @@ def audit_logic_guards() -> None:
     close_block = sheet.split("private fun CloseIcon", 1)[-1]
     check(".clickable(" in close_block and "onClick = onClick" in close_block,
           "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
-    check("CurveBandTop = 104.dp" in sheet and "CurveBandHeight = 230.dp" in sheet
+    check("XinghouTokens.DayCurveBandTop" in sheet and "XinghouTokens.DayCurveBandHeight" in sheet
           and "drawText(measured" in sheet and "rememberTextMeasurer" in sheet
-          and "tempLabelSp" in sheet,
-          "UI 守卫：15 日曲线槽位固定且全列统一字号贴点绘制高低温", "TextMeasurer + 230dp 曲线区")
-    check("width = columnWidth" in sheet or "columnWidth = maxWidth / 5" in sheet,
-          "UI 守卫：15 日列宽为卡片内容宽 / 5", "5 列可见横向滚动")
+          and "formatCompact" in sheet,
+          "UI 守卫：15 日曲线槽位固定且全列统一字号贴点绘制高低温", "TextMeasurer + token 曲线区")
+    check("XinghouTokens.DayVisibleColumns" in sheet,
+          "UI 守卫：15 日列宽为卡片内容宽 / 统一可见列数", "固定 5 列横向滚动")
     check('"—"' not in sheet, "UI 守卫：非地球不显示 AQI 占位", "")
     glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
     check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
@@ -115,13 +115,13 @@ def audit_logic_guards() -> None:
           "持久化守卫：选中目的地落盘", "")
     check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
           "启动守卫：目录在 IO 调度加载", "")
-    ws = read("feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
-    sh = read("feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt")
+    ws = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/WeatherScene.kt")
+    sh = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
     check("fun LegacyHeroScene" in ws and "fun LegacyWeatherVeil" in ws and "dustLevel" in ws
           and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
           "动效守卫：AGSL 写实场景 + 旧版回退 + 尘幕遮温度", "ShaderScene + WeatherScene")
     check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
-          and "plasma" in sh and "float horizon = 0.66" in sh,
+          and "plasma" in sh and "float horizon = 0.60" in sh,
           "场景守卫：气态天体 1 bar 云海 + 太阳光球层第一人称，旧太空球视角已移除", "")
     check("drawMarsWeather" in ws and "drawEarthWeather" in ws and "drawVenusClouds" in ws
           and "drawGiantObservation" in ws and "drawSunObservation" in ws
@@ -137,12 +137,16 @@ def audit_logic_guards() -> None:
     check("min(0.70" in read("scripts/backtest_offline.py")
           and "min(0.70" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt"),
           "模型守卫：高尘向下长波发射率封顶 0.70（防温室失控）", "τ≈0.42 校准区不受影响")
-    check(("fitSp(" in home or "autoFitSp(" in home) and "height(148.dp)" in home
-          and "fitSp(" in read(
+    check(("fitSp(" in home or "autoFitSp(" in home) and "XinghouTokens.DetailCardHeight" in home
+          and "formatCompact" in read(
               "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt"),
           "布局守卫：卡片固定高度 + 同级统一字号防截断", "DetailCard 148dp / Sheet 统一标签字号")
-    check("height(tempSlotHeight)" in home and "height(30.dp)" in home
-          and "height(148.dp)" in home,
+    check("height(tempSlotHeight)" in home
+          and "XinghouTokens.HeroTitleRowHeight" in home
+          and "XinghouTokens.HeroDescriptorRowHeight" in home
+          and "XinghouTokens.HeroStatusRowHeight" in home
+          and "XinghouTokens.HeroPillRowHeight" in home
+          and "XinghouTokens.DetailCardHeight" in home,
           "布局守卫：Hero 固定槽位防单位切换位移", "温度/状态行固定高度")
     check("HeroScene(" in home and "WeatherVeil(" in home and "onClick = onToggleUnit" in home,
           "交互守卫：Hero 使用新场景且点击温度切换单位", "")
@@ -208,8 +212,8 @@ def audit_catalog_and_physics() -> None:
             problems.append(f"{bid} forecast15 labels/dateText")
         if any(d["glyph"] not in valid_glyphs or d["nightGlyph"] not in valid_glyphs for d in b["forecast15"]):
             problems.append(f"{bid} glyph")
-        if len(b.get("hourly", [])) != 6:
-            problems.append(f"{bid} hourly count")
+        if len(b.get("hourly", [])) != 25 or b["hourly"][1].get("timeLabel") != "现在":
+            problems.append(f"{bid} hourly count/previous hour layout")
         if b["landable"] != (b["temperatureKind"] in {"SURFACE", "DEEP_SEA"}):
             problems.append(f"{bid} landable/kind mismatch")
         if b["parentBodyId"] != "earth" and b.get("aqiText") not in (None, ""):

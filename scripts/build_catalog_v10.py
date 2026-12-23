@@ -210,11 +210,21 @@ def make_forecast15(
 
 
 def make_hourly(temp_c: int, glyph: str, spread: int = 2) -> list[dict]:
-    labels = ["现在", "+1 时", "+2 时", "+3 时", "+4 时", "+5 时"]
-    return [
-        {"timeLabel": label, "temperatureC": temp_c + ((i * 3) % (spread * 2 + 1)) - spread, "glyph": glyph}
-        for i, label in enumerate(labels)
-    ]
+    """离线基线 25 个整点：前一小时 + 现在 + 后续 23 小时；运行时由 ClimateEngine 覆盖。"""
+    base_hour = REF_EPOCH.hour
+    result = []
+    for offset in range(-1, 24):
+        if offset == 0:
+            label = "现在"
+        else:
+            label = f"{(base_hour + offset) % 24:02d}:00"
+        i = offset + 1
+        result.append({
+            "timeLabel": label,
+            "temperatureC": temp_c + ((i * 3) % (spread * 2 + 1)) - spread,
+            "glyph": glyph,
+        })
+    return result
 
 
 def make_destination(

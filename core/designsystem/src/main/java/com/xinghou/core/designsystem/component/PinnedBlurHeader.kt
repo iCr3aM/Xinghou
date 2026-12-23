@@ -22,8 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.designsystem.theme.XinghouType
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -44,12 +45,12 @@ fun PinnedBlurHeader(
     hazeState: HazeState? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    val shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+    val shape = RoundedCornerShape(bottomStart = XinghouTokens.Space24, bottomEnd = XinghouTokens.Space24)
     val scrim = Brush.verticalGradient(
         listOf(
-            Color(0xF21B233E),
-            Color(0xD91D2541),
-            Color(0x80151B35),
+            XinghouTokens.HeaderBlurTop,
+            XinghouTokens.HeaderBlurMid,
+            XinghouTokens.HeaderBlurBottom,
         ),
     )
     val backdrop = if (hazeState != null) {
@@ -57,8 +58,8 @@ fun PinnedBlurHeader(
             state = hazeState,
             shape = shape,
             style = HazeStyle(
-                backgroundColor = Color(0xB31B233E),
-                tints = listOf(HazeTint(Color(0x991D2541))),
+                backgroundColor = XinghouTokens.HeaderHazeBackground,
+                tints = listOf(HazeTint(XinghouTokens.HeaderHazeTint)),
                 blurRadius = XinghouTokens.BlurRadius,
                 noiseFactor = 0.06f,
             ),
@@ -85,14 +86,15 @@ fun PinnedBlurHeader(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 22.dp),
+                .padding(horizontal = XinghouTokens.Space24)
+                .padding(bottom = XinghouTokens.Space22),
             verticalAlignment = Alignment.Bottom,
         ) {
             Text(
                 text = title,
                 color = XinghouTokens.TextPrimary,
-                fontSize = 22.sp,
+                fontSize = XinghouType.HeroTitle,
+                lineHeight = XinghouLineHeight.HeroTitle,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -102,7 +104,7 @@ fun PinnedBlurHeader(
                 Text(
                     text = " ⌄",
                     color = XinghouTokens.TextSecondary,
-                    fontSize = 16.sp,
+                    fontSize = XinghouType.CardTitle,
                 )
             }
         }

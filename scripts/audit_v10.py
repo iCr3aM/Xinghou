@@ -90,9 +90,9 @@ REQUIRED_FILES = [
     "feature/weather/build.gradle.kts",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
-    "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt",
-    "feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt",
-    "feature/weather/src/main/java/com/xinghou/feature/weather/SceneMask.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/WeatherScene.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/SceneMask.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FitText.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PressScale.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
@@ -335,8 +335,9 @@ def main() -> int:
                 for day in b["forecast15"]
             ):
                 physics_problems.append(f"{b['bodyId']} forecast15 labels/dateText invalid")
-            if [h.get("timeLabel") for h in b.get("hourly", [])][:1] != ["现在"]:
-                physics_problems.append(f"{b['bodyId']} hourly first label")
+            hourly = b.get("hourly", [])
+            if len(hourly) != 25 or hourly[1].get("timeLabel") != "现在":
+                physics_problems.append(f"{b['bodyId']} hourly 25-point previous/now layout")
             parent = b["parentBodyId"]
             rng = b["highC"] - b["lowC"]
             lat = abs(float(spec.get("latitudeDeg", 0)))
@@ -411,15 +412,16 @@ def main() -> int:
                    "DetailGrid", "LifeAdviceCard", "FooterNote", "FloatingDock", "HeroScene", "WeatherVeil", "autoFitSp",
                    "heroPalette", "onClick = onToggleUnit"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
-    legacy_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/WeatherScene.kt")
-    shader_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/ShaderScene.kt")
+    legacy_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/WeatherScene.kt")
+    shader_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
     for needle in ["fun LegacyHeroScene", "fun LegacyWeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation"]:
         check(needle in legacy_src, "WeatherScene 回退场景含 " + needle, "")
     for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL", "starfield", "fbm"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")
-    check("float horizon = 0.62" in shader_src and "CloudDeckShaderScene" in shader_src
-          and "float horizon = 0.66" in shader_src and "plasma" in shader_src,
-          "场景口径：气态天体 1 bar 云海与太阳光球层第一人称场景", "DECK_AGSL / SUN_AGSL")
+    check("CloudDeckShaderScene" in shader_src and "DECK_AGSL" in shader_src
+          and "float horizon = 0.56" in shader_src and "float horizon = 0.60" in shader_src
+          and "plasma" in shader_src and "高海拔雪山" in shader_src,
+          "场景口径：气态天体 1 bar 云海、太阳光球层与高海拔雪山第一人称场景", "DECK_AGSL / SUN_AGSL / ALPINE")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
           and settings_src.count('InfoRow("') <= 3,

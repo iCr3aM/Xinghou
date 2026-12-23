@@ -1,4 +1,4 @@
-package com.xinghou.feature.weather
+﻿package com.xinghou.core.designsystem.scene
 
 import android.graphics.RuntimeShader
 import android.os.Build
@@ -35,6 +35,30 @@ fun HeroScene(
     }
 }
 
+private data class VeilLook(val strength: Float, val color: Color)
+
+/** 按天气状态给温度区域叠加对应遮挡：尘暴尘幕、雨雪雨雾、金星硫酸霾、太阳热辉、深海冷雾等。 */
+private fun weatherVeilLook(body: CelestialBody, palette: HeroPalette): VeilLook? {
+    val cond = body.condition
+    if (palette.dustLevel > 0f) {
+        return VeilLook(palette.dustLevel, Color(0xFFC58C52))
+    }
+    val kind = body.scene.kind
+    return when {
+        kind == SceneKind.EARTH_NIGHT_CLOUD && (cond.contains("雨") || cond.contains("雪") || cond.contains("雷")) ->
+            VeilLook(0.38f, if (cond.contains("雪")) Color(0xFFD6E4F2) else Color(0xFFA9C8E6))
+        kind == SceneKind.VENUS_CLOUD -> VeilLook(0.34f, Color(0xFFD49B55))
+        kind == SceneKind.SUN_PHOTOSPHERE -> VeilLook(0.26f, Color(0xFFFFC46A))
+        kind == SceneKind.DEEP_SEA -> VeilLook(0.30f, Color(0xFF7FB7DC))
+        kind == SceneKind.JUPITER_BANDS || kind == SceneKind.SATURN_RINGS ||
+            kind == SceneKind.URANUS_BANDS || kind == SceneKind.NEPTUNE_BANDS ||
+            kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.EXO_SUB_NEPTUNE ->
+            VeilLook(0.22f, Color(0xFFE4D2AE))
+        kind == SceneKind.PLUTO_ICE -> VeilLook(0.22f, Color(0xFFB9D8F0))
+        else -> null
+    }
+}
+
 @Composable
 fun WeatherVeil(
     body: CelestialBody,
@@ -42,7 +66,7 @@ fun WeatherVeil(
     modifier: Modifier = Modifier,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
-    if (palette.dustLevel <= 0f) return
+    val look = weatherVeilLook(body, palette) ?: return
     if (Build.VERSION.SDK_INT < 33) {
         LegacyWeatherVeil(body = body, phase = phase, modifier = modifier)
         return
@@ -53,12 +77,11 @@ fun WeatherVeil(
         return
     }
     val brush = remember(shader) { ShaderBrush(shader) }
-    val dust = palette.dustLevel
-    val veil = Color(0xFFC58C52)
+    val veil = look.color
     Canvas(modifier = modifier.fillMaxSize()) {
         shader.setFloatUniform("iResolution", size.width, size.height)
         shader.setFloatUniform("iPhase", phase)
-        shader.setFloatUniform("uDust", dust)
+        shader.setFloatUniform("uDust", look.strength)
         shader.setFloatUniform("uColor", veil.red, veil.green, veil.blue)
         drawRect(brush = brush)
     }
@@ -83,6 +106,7 @@ private fun SkyShaderScene(
     val brush = remember(shader) { ShaderBrush(shader) }
     val cond = body.condition
     val kind = body.scene.kind
+    val alpine = kind == SceneKind.EARTH_NIGHT_CLOUD && (body.climateSpec?.elevationM ?: 0.0) >= 3500.0
     val mode: Float
     val cloud: Float
     val precip: Float
@@ -95,15 +119,24 @@ private fun SkyShaderScene(
             cloudColor = Color(0xFFD2A066); sunColor = Color(0xFFF4C98E); sunPos = Offset(0.80f, 0.26f)
         }
         SceneKind.EARTH_NIGHT_CLOUD -> {
-            mode = 1f
-            cloud = if (cond == "晴" || cond.startsWith("晴 ")) 0.32f else 0.72f
-            precip = when {
-                cond.contains("雨") || cond.contains("雷") -> 1f
-                cond.contains("雪") -> 2f
-                else -> 0f
+            if (alpine) {
+                mode = 8f
+                cloud = 0f
+                precip = 0f
+                cloudColor = Color(0xFFDCE6F5)
+                sunColor = Color(0xFFF2F6FF)
+                sunPos = Offset(0.22f, 0.18f)
+            } else {
+                mode = 1f
+                cloud = if (cond == "晴" || cond.startsWith("晴 ")) 0.32f else 0.72f
+                precip = when {
+                    cond.contains("雨") || cond.contains("雷") -> 1f
+                    cond.contains("雪") -> 2f
+                    else -> 0f
+                }
+                cloudColor = if (precip > 1.5f) Color(0xFFC4D0E8) else Color(0xFF7C8DB8)
+                sunColor = Color(0xFFB7C6E2); sunPos = Offset(0.78f, 0.16f)
             }
-            cloudColor = if (precip > 1.5f) Color(0xFFC4D0E8) else Color(0xFF7C8DB8)
-            sunColor = Color(0xFFB7C6E2); sunPos = Offset(0.78f, 0.16f)
         }
         SceneKind.VENUS_CLOUD -> {
             mode = 2f; cloud = 0.85f; precip = 0f
@@ -150,6 +183,7 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uCloudColor", cloudColor.red, cloudColor.green, cloudColor.blue)
         shader.setFloatUniform("uSunColor", sunColor.red, sunColor.green, sunColor.blue)
         shader.setFloatUniform("uSunPos", sunPos.x, sunPos.y)
+        shader.setFloatUniform("uNight", if (cond.contains("夜间")) 1f else 0f)
         drawRect(brush = brush)
     }
 }
@@ -321,6 +355,7 @@ uniform float3 uBot;
 uniform float3 uCloudColor;
 uniform float3 uSunColor;
 uniform float2 uSunPos;
+uniform float uNight;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
@@ -385,7 +420,7 @@ half4 main(float2 fragCoord) {
         }
     } else if (uMode < 2.5) {
         // 金星：厚重琥珀色硫酸云盖下压暗的玄武岩平原
-        float hline = 0.70 + 0.02 * sin(uv.x * 3.0 + 0.6);
+        float hline = 0.64 + 0.02 * sin(uv.x * 3.0 + 0.6);
         float skyT = smoothstep(0.0, hline, uv.y);
         col = mix(uTop * 0.55, uMid, pow(skyT, 1.4));
         float flow = t * 0.9;
@@ -443,7 +478,7 @@ half4 main(float2 fragCoord) {
         col = mix(col, uSunColor, smoothstep(0.16 * pulse, 0.09 * pulse, d));
         float hline = 0.75 + 0.02 * sin(uv.x * 4.8 + 2.1);
         col = mix(col, uBot * 0.75, smoothstep(hline, hline + 0.075, uv.y));
-    } else {
+    } else if (uMode < 7.5) {
         // 系外岩石行星：红矮星微光 + 晨昏带薄云
         col += float3(0.85, 0.9, 1.0) * starfield(p * 150.0, t, 0.990) * 0.9 * (1.0 - smoothstep(0.45, 0.82, uv.y));
         float2 sd = float2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
@@ -455,6 +490,43 @@ half4 main(float2 fragCoord) {
         col = mix(col, uCloudColor, smoothstep(0.54, 0.80, n) * 0.22 * (1.0 - smoothstep(0.58, 0.86, uv.y)));
         float hline = 0.72 + 0.026 * sin(uv.x * 4.6 + 0.8);
         col = mix(col, uBot * 0.85, smoothstep(hline, hline + 0.08, uv.y));
+    } else {
+        // 高海拔雪山：夜为深蓝星空与雪山脊线，昼为透亮高寒天空
+        float night = uNight;
+        float horizon = 0.60 + 0.028 * sin(uv.x * 3.4 + 0.6) + 0.016 * sin(uv.x * 8.0);
+        float3 skyHigh = mix(float3(0.10, 0.25, 0.52), float3(0.020, 0.035, 0.090), night);
+        float3 skyLow = mix(float3(0.55, 0.70, 0.86), float3(0.105, 0.155, 0.265), night);
+        col = mix(skyHigh, skyLow, smoothstep(0.0, horizon, uv.y));
+        if (night > 0.5) {
+            col += float3(0.85, 0.90, 1.0) * starfield(p * 140.0, t, 0.984) * 0.95
+                * (1.0 - smoothstep(0.34, 0.70, uv.y));
+            float band = exp(-pow((uv.y - 0.32 - 0.10 * sin(uv.x * 3.0 + 0.8)) * 4.6, 2.0));
+            float dust = fbm(p * float2(3.0, 6.0) + float2(t * 0.02, 0.0));
+            col += float3(0.34, 0.40, 0.62) * band * dust * 0.36;
+            float2 md = float2((uv.x - 0.22) * aspect, uv.y - 0.18);
+            col += float3(0.65, 0.75, 0.95) * exp(-length(md) * 7.0) * 0.18;
+        } else {
+            float2 sd = float2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
+            col += uSunColor * exp(-length(sd) * 4.0) * 0.50;
+            col = mix(col, uSunColor, smoothstep(0.06, 0.02, length(sd)) * 0.55);
+        }
+        // 远、近两层雪岭：锯齿山脊与冰川阴影
+        float ridge1 = horizon - 0.07 - 0.11 * fbm(float2(uv.x * 5.0, 1.3)) - 0.05 * abs(sin(uv.x * 11.0 + 0.4));
+        float ridge2 = horizon - 0.02 - 0.07 * fbm(float2(uv.x * 9.0, 3.7)) - 0.04 * abs(sin(uv.x * 17.0 + 2.0));
+        float3 snowBase = mix(float3(0.94, 0.96, 1.0), float3(0.20, 0.25, 0.35), night);
+        float shade = 0.62 + 0.38 * fbm(float2(uv.x * 14.0, uv.y * 10.0));
+        if (uv.y > ridge1) {
+            float3 ridgeCol = snowBase * shade;
+            ridgeCol = mix(ridgeCol, uSunColor, (1.0 - night) * 0.22 * smoothstep(ridge1, horizon, uv.y));
+            col = mix(col, ridgeCol, smoothstep(ridge1 - 0.01, ridge1 + 0.01, uv.y));
+        }
+        if (uv.y > ridge2) {
+            float3 nearCol = snowBase * (0.42 + 0.42 * shade);
+            col = mix(col, nearCol, smoothstep(ridge2 - 0.008, ridge2 + 0.008, uv.y));
+        }
+        float haze = fbm(float2(uv.x * 3.0 - t * 0.6, uv.y * 18.0));
+        col += snowBase * smoothstep(0.62, 0.90, haze) * 0.12
+            * smoothstep(0.40, 0.62, uv.y) * (1.0 - smoothstep(0.68, 0.84, uv.y));
     }
     col *= mix(0.70, 1.0, smoothstep(0.0, 0.62, uv.x));
     col *= mix(0.80, 1.0, smoothstep(0.0, 0.10, uv.y));
@@ -477,7 +549,7 @@ half4 main(float2 fragCoord) {
     float2 uv = fragCoord / iResolution;
     float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
-    float horizon = 0.62 + 0.012 * sin(uv.x * 2.2 + t * 6.2832);
+    float horizon = 0.56 + 0.010 * sin(uv.x * 2.2 + t * 6.2832);
     // 1 bar 云层高度的天空：高处深色，接近云海转为明亮霾色
     float skyT = smoothstep(0.0, horizon, uv.y);
     float3 col = mix(uSkyHigh, uSkyLow, pow(skyT, 2.2));
@@ -507,7 +579,14 @@ half4 main(float2 fragCoord) {
         float3 cloud = mix(uCloudDark, uCloudLight, clamp(bands * 0.55 + n1 * 0.45, 0.0, 1.0));
         float2 q2 = float2((uv.x - 0.5) * inv * 0.95 - t * 0.30, inv * 0.42 + 3.0);
         float n2 = fbm(q2 * 1.4);
-        cloud = mix(cloud, uCloudLight, smoothstep(0.50, 0.82, n2) * 0.40);
+        cloud = mix(cloud, uCloudLight, smoothstep(0.50, 0.82, n2) * 0.42);
+        // 更细的云顶对流纹理：边缘卷云与暗部沟纹交替
+        float2 q3 = float2((uv.x - 0.17) * inv * 1.55 + t * 0.52, inv * 0.70 + 7.0);
+        float n3 = fbm(q3 * 2.0);
+        cloud = mix(cloud, uCloudLight * 1.08, smoothstep(0.60, 0.86, n3) * 0.34);
+        cloud = mix(cloud, uCloudDark * 0.70, smoothstep(0.40, 0.16, n3) * 0.26);
+        float zonal = 0.5 + 0.5 * sin(inv * 1.7 + n1 * 4.2 + t * 0.35);
+        cloud = mix(cloud * 0.82, cloud * 1.10, zonal);
         cloud *= 0.72 + 0.28 * smoothstep(0.0, 0.25, below);
         cloud = mix(cloud, uSkyLow, smoothstep(0.12, 0.0, below) * 0.65);
         col = mix(col, cloud, smoothstep(horizon - 0.02, horizon + 0.015, uv.y));
@@ -535,7 +614,7 @@ half4 main(float2 fragCoord) {
             float flash = pow(max(0.0, sin(uv.x * 17.0 + t * 6.2832 * 3.0)), 18.0)
                 * smoothstep(0.42, 0.85, fbm(float2(uv.x * 9.0 + t * 2.0, uv.y * 7.0)));
             float flick = smoothstep(0.86, 1.0, sin(t * 6.2832 * 7.0 + uv.x * 12.0));
-            col += float3(0.85, 0.90, 1.0) * flash * flick * 0.55 * smoothstep(horizon, horizon + 0.30, uv.y);
+            col += float3(0.86, 0.92, 1.0) * flash * flick * 0.78 * smoothstep(horizon, horizon + 0.30, uv.y);
         }
     }
     col = mix(col, uSkyLow * 0.45, smoothstep(0.88, 1.0, uv.y) * 0.5);
@@ -554,34 +633,40 @@ half4 main(float2 fragCoord) {
     float2 uv = fragCoord / iResolution;
     float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
-    float horizon = 0.66 + 0.018 * sin(uv.x * 3.0 + t * 3.1416);
-    // 光球层观测平台的天空：深红日冕辉光
+    float horizon = 0.60 + 0.016 * sin(uv.x * 3.0 + t * 3.1416);
+    // 光球层观测平台：上方为暗红日冕，靠近地平线转为炽亮金色辉光
     float skyT = smoothstep(horizon, 0.0, uv.y);
-    float3 col = mix(float3(0.30, 0.08, 0.02), float3(0.030, 0.008, 0.006), skyT);
-    col += float3(1.0, 0.45, 0.12) * exp(-abs(uv.y - horizon) * 10.0) * 0.55;
+    float3 col = mix(float3(0.42, 0.14, 0.035), float3(0.045, 0.014, 0.008), skyT);
+    col += float3(1.0, 0.62, 0.22) * exp(-abs(uv.y - horizon) * 9.0) * 0.70;
     // 日珥弧与日冕流带
-    float arc = exp(-pow((uv.y - (0.36 + 0.12 * sin(uv.x * 4.2 + t * 2.0))) * 16.0, 2.0));
-    col += float3(1.0, 0.36, 0.10) * arc * 0.20 * smoothstep(0.15, 0.9, sin(uv.x * 7.0 + t * 6.2832) * 0.5 + 0.5);
+    float arc = exp(-pow((uv.y - (0.34 + 0.11 * sin(uv.x * 4.2 + t * 2.0))) * 15.0, 2.0));
+    col += float3(1.0, 0.44, 0.12) * arc * 0.26 * smoothstep(0.15, 0.9, sin(uv.x * 7.0 + t * 6.2832) * 0.5 + 0.5);
     float streamer = pow(max(0.0, sin((uv.x * 5.0 - uv.y * 1.5) * 3.1416 + sin(uv.x * 9.0))), 6.0);
-    col += float3(1.0, 0.42, 0.14) * streamer * 0.12 * smoothstep(0.0, 0.55, horizon - uv.y);
-    // 光球米粒组织：沸腾等离子海面
+    col += float3(1.0, 0.48, 0.16) * streamer * 0.14 * smoothstep(0.0, 0.52, horizon - uv.y);
+    // 光球米粒组织：明亮蜂窝状对流颗粒与暗间纹，而不是暗色地面
     if (uv.y > horizon - 0.02) {
-        float below = max(uv.y - horizon + 0.02, 0.0012);
-        float inv = 1.0 / (below + 0.03);
-        float2 q = float2((uv.x - 0.5) * inv * 0.9 + t * 0.35, inv * 0.45);
-        float g1 = fbm(q * 1.1);
-        float g2 = fbm(q * 2.7 + 2.3);
-        float cells = smoothstep(0.34, 0.72, g1 * 0.65 + g2 * 0.35);
-        float3 plasma = mix(float3(0.48, 0.10, 0.02), float3(1.0, 0.76, 0.34), cells);
-        plasma = mix(plasma, float3(1.0, 0.95, 0.78), pow(cells, 3.0) * 0.55);
-        float2 sp = float2((uv.x - 0.62) * aspect, (uv.y - (horizon + 0.14)) * 2.0);
-        plasma *= mix(1.0, 0.22, smoothstep(0.11, 0.03, length(sp)));
-        plasma = mix(plasma, float3(1.0, 0.55, 0.22), smoothstep(0.10, 0.0, below) * 0.55);
+        float below = max(uv.y - horizon + 0.02, 0.0009);
+        float inv = 1.0 / (below + 0.026);
+        float2 q = float2((uv.x - 0.5) * inv * 0.85 + t * 0.22, inv * 0.50);
+        float g1 = fbm(q * 1.5);
+        float g2 = fbm(q * 3.6 + 2.1);
+        float cell = g1 * 0.60 + g2 * 0.40;
+        float kernels = smoothstep(0.46, 0.70, cell);
+        float lanes = smoothstep(0.18, 0.46, cell);
+        float3 plasma = mix(float3(0.62, 0.16, 0.03), float3(1.0, 0.72, 0.26), lanes);
+        plasma = mix(plasma, float3(1.0, 0.95, 0.74), pow(kernels, 2.2) * 0.90);
+        // 黑子：暗本影 + 较亮半影
+        float2 sp = float2((uv.x - 0.64) * aspect, (uv.y - (horizon + 0.15)) * 2.2);
+        float sdist = length(sp);
+        plasma *= mix(1.0, 0.30, smoothstep(0.10, 0.035, sdist));
+        plasma *= mix(0.72, 1.0, smoothstep(0.16, 0.08, sdist));
+        plasma = mix(plasma, float3(1.0, 0.74, 0.34), smoothstep(0.09, 0.0, below) * 0.55);
         col = mix(col, plasma, smoothstep(horizon - 0.015, horizon + 0.02, uv.y));
-        float rain = pow(max(0.0, sin(uv.x * 40.0 + t * 6.2832 * 2.0)), 8.0)
-            * smoothstep(horizon + 0.32, horizon + 0.02, uv.y)
+        // 沿磁力线回落的等离子雨
+        float rain = pow(max(0.0, sin(uv.x * 42.0 + t * 6.2832 * 2.0)), 8.0)
+            * smoothstep(horizon + 0.30, horizon + 0.02, uv.y)
             * smoothstep(0.0, 0.04, uv.y - horizon);
-        col += float3(1.0, 0.72, 0.32) * rain * 0.18;
+        col += float3(1.0, 0.80, 0.46) * rain * 0.22;
     }
     col *= mix(0.66, 1.0, smoothstep(0.0, 0.60, uv.x));
     col *= mix(0.80, 1.0, smoothstep(0.0, 0.12, uv.y));
@@ -611,8 +696,8 @@ half4 main(float2 fragCoord) {
     float cloud = smoothstep(0.30, 0.66, n * 0.8 + n2 * 0.28);
     float lower = smoothstep(0.10, 0.46, uv.y);
     float streak = pow(vnoise(float2(p.x * 3.2 - t * 8.0, p.y * 20.0 + t * 2.0)), 5.0);
-    float alpha = uDust * (0.11 + 0.42 * cloud * lower + 0.22 * streak * smoothstep(0.26, 0.52, uv.y));
-    alpha = clamp(alpha, 0.0, 0.55);
+    float alpha = uDust * (0.18 + 0.64 * cloud * lower + 0.34 * streak * smoothstep(0.24, 0.50, uv.y));
+    alpha = clamp(alpha, 0.0, 0.74);
     return half4(uColor * alpha, alpha);
 }
 """

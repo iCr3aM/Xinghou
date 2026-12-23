@@ -91,9 +91,13 @@ import com.xinghou.core.designsystem.component.metricAccent
 import com.xinghou.core.designsystem.component.metricKindForPill
 import com.xinghou.core.designsystem.component.metricKindForTitle
 import com.xinghou.core.designsystem.component.pressScale
+import com.xinghou.core.designsystem.scene.HeroScene
+import com.xinghou.core.designsystem.scene.WeatherVeil
+import com.xinghou.core.designsystem.scene.fadeOutBottom
 import com.xinghou.core.designsystem.theme.HeroPalette
-import com.xinghou.core.designsystem.theme.TabularNumbers
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
+import com.xinghou.core.designsystem.theme.TabularNumbers
+import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
@@ -160,7 +164,7 @@ fun HomeScreen(
     ) {
         if (body == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("正在准备天气…", color = XinghouTokens.TextSecondary, fontSize = 16.sp)
+                Text("正在准备天气…", color = XinghouTokens.TextSecondary, fontSize = XinghouType.CardTitle)
             }
             return@Box
         }
@@ -261,8 +265,8 @@ private fun HomePageContent(
     }
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
     val heroHeight = (screenHeightDp * XinghouTokens.HeroHeightFraction)
-        .coerceAtLeast(380.dp)
-        .coerceAtMost(560.dp)
+        .coerceAtLeast(XinghouTokens.HeroMinHeight)
+        .coerceAtMost(XinghouTokens.HeroMaxHeight)
     val pageBrush = remember(palette, heroHeight, screenHeightDp) {
         pageGradientBrush(palette, heroHeight.value / screenHeightDp.value.coerceAtLeast(1f))
     }
@@ -279,7 +283,7 @@ private fun HomePageContent(
             modifier = Modifier
                 .fillMaxSize()
                 .haze(hazeState),
-            contentPadding = PaddingValues(bottom = 148.dp),
+            contentPadding = PaddingValues(bottom = XinghouTokens.ListBottomPadding),
             verticalArrangement = Arrangement.spacedBy(XinghouTokens.CardSpacing),
         ) {
             item(key = "hero") {
@@ -292,7 +296,7 @@ private fun HomePageContent(
                     onTitleClick = onOpenManage,
                     onToggleUnit = onToggleUnit,
                     modifier = Modifier.pointerInput(body.id, savedIds) {
-                        val threshold = 56.dp.toPx()
+                        val threshold = XinghouTokens.HeroSwipeThreshold.toPx()
                         detectHorizontalDragGestures(
                             onDragStart = { swipeOffset = 0f },
                             onDragEnd = {
@@ -352,7 +356,7 @@ private fun HomePageContent(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(XinghouTokens.HeroBottomFadeHeight)
                 .background(
                     Brush.verticalGradient(
                         0f to scrimBottom.copy(alpha = 0f),
@@ -406,23 +410,22 @@ private fun HeroStage(
             }
         }
     }
-    val compact = heroHeight < 420.dp
-    val tempSlotHeight = if (compact) 116.dp else 148.dp
-    val maxTempSp = if (compact) 110f else 148f
-    val pillBottomPadding = if (compact) 24.dp else 42.dp
+    val compact = heroHeight < XinghouTokens.HeroCompactThreshold
+    val tempSlotHeight = if (compact) XinghouTokens.HeroTempSlotCompact else XinghouTokens.HeroTempSlot
+    val maxTempSp = if (compact) XinghouType.HeroTempCompactMax else XinghouType.HeroTempMax
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val contentWidth = (screenWidth - 48.dp).coerceAtLeast(200.dp)
+    val contentWidth = (screenWidth - XinghouTokens.HeroContentInset).coerceAtLeast(XinghouTokens.HeroContentMinWidth)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(heroHeight)
-            .clip(RoundedCornerShape(bottomStart = 0.dp, bottomEnd = 0.dp)),
+            .clip(RoundedCornerShape(bottomStart = XinghouTokens.Space0, bottomEnd = XinghouTokens.Space0)),
     ) {
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .fadeOutBottom(startFraction = 0.56f, endFraction = 1f)
+                .fadeOutBottom(startFraction = 0.70f, endFraction = 1f)
                 .graphicsLayer(
                     translationX = drift.value * 10f + swipeOffset * 0.14f,
                     translationY = drift.value * 5f,
@@ -437,12 +440,12 @@ private fun HeroStage(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .padding(horizontal = XinghouTokens.HeroTextInset)
-                .padding(top = if (compact) 10.dp else 16.dp),
+                .padding(top = if (compact) XinghouTokens.Space10 else XinghouTokens.Space16),
         ) {
             val titleInteraction = remember { MutableInteractionSource() }
             Row(
                 modifier = Modifier
-                    .height(30.dp)
+                    .height(XinghouTokens.HeroTitleRowHeight)
                     .pressScale(titleInteraction, pressedScale = 0.97f)
                     .clickable(interactionSource = titleInteraction, indication = null, onClick = onTitleClick),
                 verticalAlignment = Alignment.CenterVertically,
@@ -450,7 +453,8 @@ private fun HeroStage(
                 Text(
                     text = body.displayTitle,
                     color = XinghouTokens.TextPrimary,
-                    fontSize = 22.sp,
+                    fontSize = XinghouType.HeroTitle,
+                    lineHeight = XinghouLineHeight.HeroTitle,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -459,14 +463,15 @@ private fun HeroStage(
                 Text(
                     text = "  ⌄",
                     color = palette.textSecondary,
-                    fontSize = 16.sp,
+                    fontSize = XinghouType.CardTitle,
                 )
             }
-            Box(modifier = Modifier.height(18.dp), contentAlignment = Alignment.CenterStart) {
+            Box(modifier = Modifier.height(XinghouTokens.HeroDescriptorRowHeight), contentAlignment = Alignment.CenterStart) {
                 Text(
                     text = body.primaryMetricLabel,
                     color = palette.textSecondary,
-                    fontSize = XinghouType.Compact,
+                    fontSize = XinghouType.HeroDescriptor,
+                    lineHeight = XinghouLineHeight.Secondary,
                     maxLines = 1,
                 )
             }
@@ -501,8 +506,8 @@ private fun HeroStage(
                 )
             }
             val statusLine = "${body.condition}  最高 ${TemperatureFormatter.format(body.highC, unit)}  最低 ${TemperatureFormatter.format(body.lowC, unit)}"
-            val statusSize = autoFitSp(statusLine, contentWidth, 18f, 12f)
-            Box(modifier = Modifier.height(30.dp), contentAlignment = Alignment.CenterStart) {
+            val statusSize = autoFitSp(statusLine, contentWidth, XinghouType.HeroStatus.value, XinghouType.Secondary.value)
+            Box(modifier = Modifier.height(XinghouTokens.HeroStatusRowHeight), contentAlignment = Alignment.CenterStart) {
                 Text(
                     text = statusLine,
                     color = XinghouTokens.TextPrimary,
@@ -512,11 +517,10 @@ private fun HeroStage(
                     maxLines = 1,
                 )
             }
-            Spacer(Modifier.weight(1f))
-            Box(modifier = Modifier.height(34.dp), contentAlignment = Alignment.CenterStart) {
+            Spacer(Modifier.height(XinghouTokens.HeroPillGap))
+            Box(modifier = Modifier.height(XinghouTokens.HeroPillRowHeight), contentAlignment = Alignment.CenterStart) {
                 EnvironmentPillChip(text = body.environmentPill.text, kind = body.environmentPill.kind)
             }
-            Spacer(Modifier.height(pillBottomPadding))
         }
         // 沙尘暴等天气下，半透明尘幕覆盖在文字之上，并在 Hero 底缘前淡出，避免与内容区形成硬边。
         WeatherVeil(
@@ -524,7 +528,7 @@ private fun HeroStage(
             phase = phase.value,
             modifier = Modifier
                 .matchParentSize()
-                .fadeOutBottom(startFraction = 0.48f, endFraction = 0.88f),
+                .fadeOutBottom(startFraction = 0.58f, endFraction = 0.92f),
         )
     }
 }
@@ -534,20 +538,26 @@ private fun EnvironmentPillChip(text: String, kind: com.xinghou.core.model.PillK
     val metricKind = metricKindForPill(kind)
     Row(
         modifier = Modifier
-            .height(32.dp)
+            .height(XinghouTokens.PillHeight)
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = 0.14f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
-            .padding(horizontal = 12.dp),
+            .border(XinghouTokens.Hairline, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+            .padding(horizontal = XinghouTokens.Space12),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space7),
     ) {
         MetricGlyph(
             kind = metricKind,
-            modifier = Modifier.size(14.dp),
+            modifier = Modifier.size(XinghouTokens.Space14),
             color = metricAccent(metricKind),
         )
-        Text(text = text, color = XinghouTokens.TextPrimary, fontSize = XinghouType.Compact, maxLines = 1)
+        Text(
+            text = text,
+            color = XinghouTokens.TextPrimary,
+            fontSize = XinghouType.Compact,
+            lineHeight = XinghouLineHeight.Compact,
+            maxLines = 1,
+        )
     }
 }
 
@@ -559,13 +569,7 @@ private fun ThreeDayCard(
     onOpen15Day: () -> Unit,
 ) {
     val buttonInteraction = remember { MutableInteractionSource() }
-    val fontScale = LocalDensity.current.fontScale
-    val tempSp = remember(body.forecast, unit, fontScale) {
-        body.forecast.flatMap { listOf(
-            TemperatureFormatter.format(it.lowC, unit),
-            TemperatureFormatter.format(it.highC, unit),
-        ) }.minOfOrNull { fitSp(it, 44f, 15f, 10f, fontScale) } ?: 15f
-    }
+    val forecastTempSp = XinghouType.ForecastTemp.value
     GlassCard(
         modifier = Modifier
             .padding(horizontal = XinghouTokens.PageHorizontalPadding)
@@ -575,29 +579,35 @@ private fun ThreeDayCard(
         stroke = palette.cardStroke,
     ) {
         body.forecast.forEachIndexed { index, day ->
-            ForecastRow(day = day, body = body, unit = unit, textSecondary = palette.textSecondary, tempSp = tempSp)
+            ForecastRow(day = day, body = body, unit = unit, textSecondary = palette.textSecondary, tempSp = forecastTempSp)
             if (index != body.forecast.lastIndex) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 3.dp)
-                        .height(1.dp)
+                        .padding(vertical = XinghouTokens.Space3)
+                        .height(XinghouTokens.Space1)
                         .background(palette.divider),
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(XinghouTokens.Space10))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp)
+                .height(XinghouTokens.CardButtonHeight)
                 .pressScale(buttonInteraction, pressedScale = 0.97f)
                 .clip(RoundedCornerShape(50))
                 .background(Color.White.copy(alpha = 0.10f))
                 .clickable(interactionSource = buttonInteraction, indication = null, onClick = onOpen15Day),
             contentAlignment = Alignment.Center,
         ) {
-            Text("查看 15 日天气", color = XinghouTokens.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(
+                "查看 15 日天气",
+                color = XinghouTokens.TextPrimary,
+                fontSize = XinghouType.SectionTitle,
+                lineHeight = XinghouLineHeight.SectionTitle,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }
@@ -616,24 +626,37 @@ private fun ForecastRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp),
+            .height(XinghouTokens.Space40),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space4),
     ) {
-        Box(modifier = Modifier.width(46.dp), contentAlignment = Alignment.CenterStart) {
-            Text(day.label, color = XinghouTokens.TextPrimary, fontSize = XinghouType.SectionTitle, maxLines = 1)
+        Box(modifier = Modifier.width(XinghouTokens.Space42), contentAlignment = Alignment.CenterStart) {
+            Text(
+                day.label,
+                color = XinghouTokens.TextPrimary,
+                fontSize = XinghouType.ForecastLabel,
+                lineHeight = XinghouLineHeight.SectionTitle,
+                maxLines = 1,
+            )
         }
-        Box(modifier = Modifier.width(64.dp), contentAlignment = Alignment.CenterStart) {
-            Text(day.condition, color = textSecondary, fontSize = XinghouType.Compact, maxLines = 1)
+        Box(modifier = Modifier.width(XinghouTokens.Space60), contentAlignment = Alignment.CenterStart) {
+            Text(
+                day.condition,
+                color = textSecondary,
+                fontSize = XinghouType.ForecastCondition,
+                lineHeight = XinghouLineHeight.Secondary,
+                maxLines = 1,
+            )
         }
-        WeatherGlyph(kind = day.glyph, modifier = Modifier.size(22.dp))
-        val lowText = TemperatureFormatter.format(day.lowC, unit)
-        val highText = TemperatureFormatter.format(day.highC, unit)
-        Box(modifier = Modifier.width(44.dp), contentAlignment = Alignment.CenterEnd) {
+        WeatherGlyph(kind = day.glyph, modifier = Modifier.size(XinghouTokens.Space22))
+        val lowText = TemperatureFormatter.formatCompact(day.lowC, unit)
+        val highText = TemperatureFormatter.formatCompact(day.highC, unit)
+        Box(modifier = Modifier.width(XinghouTokens.Space46), contentAlignment = Alignment.CenterEnd) {
             Text(
                 lowText,
                 color = XinghouTokens.TextPrimary,
                 fontSize = tempSp.sp,
+                lineHeight = XinghouLineHeight.DayTemp,
                 style = TabularNumbers,
                 maxLines = 1,
                 textAlign = TextAlign.End,
@@ -646,11 +669,12 @@ private fun ForecastRow(
             accentMid = Color(body.scene.accentMidColor),
             accentEnd = Color(body.scene.accentEndColor),
         )
-        Box(modifier = Modifier.width(44.dp), contentAlignment = Alignment.CenterEnd) {
+        Box(modifier = Modifier.width(XinghouTokens.Space46), contentAlignment = Alignment.CenterEnd) {
             Text(
                 highText,
                 color = XinghouTokens.TextPrimary,
                 fontSize = tempSp.sp,
+                lineHeight = XinghouLineHeight.DayTemp,
                 style = TabularNumbers,
                 maxLines = 1,
                 textAlign = TextAlign.End,
@@ -661,12 +685,10 @@ private fun ForecastRow(
 
 @Composable
 private fun HourlyCard(body: CelestialBody, unit: TemperatureUnit, palette: HeroPalette) {
-    val fontScale = LocalDensity.current.fontScale
-    val hourlyTempSp = remember(body.hourly, unit, fontScale) {
-        body.hourly.minOfOrNull {
-            fitSp(TemperatureFormatter.format(it.temperatureC, unit), 48f, 16f, 10f, fontScale)
-        } ?: 16f
-    }
+    val visibleColumns = XinghouTokens.HourlyVisibleColumns
+    val compactWidth = LocalConfiguration.current.screenWidthDp < 360
+    val hourlyTempSp = if (compactWidth) XinghouType.HourlyTempCompact else XinghouType.HourlyTemp
+    val spacing = XinghouTokens.GridGap
     GlassCard(
         modifier = Modifier
             .padding(horizontal = XinghouTokens.PageHorizontalPadding)
@@ -675,33 +697,52 @@ private fun HourlyCard(body: CelestialBody, unit: TemperatureUnit, palette: Hero
         tint = palette.cardTint,
         stroke = palette.cardStroke,
     ) {
-        Text("未来 24 小时", color = palette.textSecondary, fontSize = XinghouType.SectionTitle, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(10.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            body.hourly.forEach { point: HourlyPoint ->
-                Column(
-                    modifier = Modifier.width(48.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    val timeSize = autoFitSp(point.timeLabel, 48.dp, 12f, 10f)
-                    Text(point.timeLabel, color = palette.textSecondary, fontSize = timeSize.sp, maxLines = 1)
-                    Spacer(Modifier.height(8.dp))
-                    val hourText = TemperatureFormatter.format(point.temperatureC, unit)
-                    Text(
-                        hourText,
-                        color = XinghouTokens.TextPrimary,
-                        fontSize = hourlyTempSp.sp,
-                        fontWeight = FontWeight.Light,
-                        style = TabularNumbers,
-                        maxLines = 1,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    WeatherGlyph(kind = point.glyph, modifier = Modifier.size(22.dp))
+        Text(
+            "未来 24 小时",
+            color = palette.textSecondary,
+            fontSize = XinghouType.SectionTitle,
+            lineHeight = XinghouLineHeight.SectionTitle,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(XinghouTokens.Space10))
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val columnWidth = (maxWidth - spacing * (visibleColumns - 1)) / visibleColumns
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(spacing),
+            ) {
+                body.hourly.forEach { point: HourlyPoint ->
+                    val isNow = point.timeLabel == "现在"
+                    Column(
+                        modifier = Modifier.width(columnWidth),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = point.timeLabel,
+                            color = if (isNow) XinghouTokens.TextPrimary else palette.textSecondary,
+                            fontSize = XinghouType.HourlyTime,
+                            lineHeight = XinghouLineHeight.HourlyTime,
+                            fontWeight = if (isNow) FontWeight.Medium else FontWeight.Normal,
+                            style = TabularNumbers,
+                            maxLines = 1,
+                        )
+                        Spacer(Modifier.height(XinghouTokens.Space8))
+                        val hourText = TemperatureFormatter.formatCompact(point.temperatureC, unit)
+                        Text(
+                            text = hourText,
+                            color = XinghouTokens.TextPrimary,
+                            fontSize = hourlyTempSp,
+                            lineHeight = XinghouLineHeight.HourlyTemp,
+                            fontWeight = FontWeight.Light,
+                            style = TabularNumbers,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(XinghouTokens.Space6))
+                        WeatherGlyph(kind = point.glyph, modifier = Modifier.size(XinghouTokens.Space22))
+                    }
                 }
             }
         }
@@ -714,18 +755,18 @@ private fun DetailGrid(body: CelestialBody, palette: HeroPalette) {
     BoxWithConstraints(
         modifier = Modifier.padding(horizontal = XinghouTokens.PageHorizontalPadding),
     ) {
-        val cardWidth = (maxWidth - 12.dp) / 2
-        val valueWidth = (cardWidth - XinghouTokens.CardInnerPadding * 2).coerceAtLeast(48.dp)
+        val cardWidth = (maxWidth - XinghouTokens.CardSpacing) / 2
+        val valueWidth = (cardWidth - XinghouTokens.CardInnerPadding * 2).coerceAtLeast(XinghouTokens.DetailValueMinWidth)
         val valueSp = remember(body.details, valueWidth, fontScale) {
             body.details.minOfOrNull {
-                fitSp(it.value, valueWidth.value, 28f, 14f, fontScale)
-            } ?: 28f
+                fitSp(it.value, valueWidth.value, XinghouType.DetailValue.value, 14f, fontScale)
+            } ?: XinghouType.DetailValue.value
         }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(XinghouTokens.CardSpacing)) {
             body.details.chunked(2).forEach { rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(XinghouTokens.CardSpacing),
                 ) {
                     rowItems.forEach { metric ->
                         DetailCard(
@@ -754,60 +795,59 @@ private fun DetailCard(
     modifier: Modifier = Modifier,
 ) {
     GlassCard(
-        modifier = modifier.height(148.dp),
+        modifier = modifier.height(XinghouTokens.DetailCardHeight),
         contentPadding = PaddingValues(XinghouTokens.CardInnerPadding),
         tint = palette.cardTint,
         stroke = palette.cardStroke,
     ) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Row(
-                    modifier = Modifier.height(18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    MetricGlyph(
-                        kind = metricKindForTitle(metric.title),
-                        modifier = Modifier.size(14.dp),
-                        color = palette.textSecondary,
-                    )
-                    Text(
-                        metric.title,
-                        color = palette.textSecondary,
-                        fontSize = XinghouType.Compact,
-                        maxLines = 1,
-                    )
-                }
-                Box(modifier = Modifier.height(44.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(
-                        metric.value,
-                        color = XinghouTokens.TextPrimary,
-                        fontSize = valueSp.sp,
-                        lineHeight = (valueSp * 1.12f).sp,
-                        fontWeight = FontWeight.Light,
-                        style = TabularNumbers,
-                        maxLines = 1,
-                    )
-                }
-                Box(modifier = Modifier.height(36.dp), contentAlignment = Alignment.TopStart) {
-                    Text(
-                        metric.caption,
-                        color = palette.textSecondary,
-                        fontSize = XinghouType.Secondary,
-                        lineHeight = 15.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-                TempRangeBar(
-                    fraction = (metric.meterFraction ?: 0f).coerceIn(0.05f, 1f),
-                    modifier = Modifier.fillMaxWidth(),
-                    accentStart = Color(body.scene.accentStartColor),
-                    accentMid = Color(body.scene.accentMidColor),
-                    accentEnd = Color(body.scene.accentEndColor),
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.height(XinghouTokens.DetailTitleRowHeight),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space6),
+            ) {
+                MetricGlyph(
+                    kind = metricKindForTitle(metric.title),
+                    modifier = Modifier.size(XinghouTokens.Space14),
+                    color = palette.textSecondary,
+                )
+                Text(
+                    metric.title,
+                    color = palette.textSecondary,
+                    fontSize = XinghouType.Compact,
+                    lineHeight = XinghouLineHeight.Compact,
+                    maxLines = 1,
                 )
             }
+            Box(modifier = Modifier.height(XinghouTokens.Space44), contentAlignment = Alignment.CenterStart) {
+                Text(
+                    metric.value,
+                    color = XinghouTokens.TextPrimary,
+                    fontSize = valueSp.sp,
+                    lineHeight = (valueSp * 1.12f).sp,
+                    fontWeight = FontWeight.Light,
+                    style = TabularNumbers,
+                    maxLines = 1,
+                )
+            }
+            Box(modifier = Modifier.height(XinghouTokens.Space36), contentAlignment = Alignment.TopStart) {
+                Text(
+                    metric.caption,
+                    color = palette.textSecondary,
+                    fontSize = XinghouType.Secondary,
+                    lineHeight = XinghouLineHeight.Micro,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            TempRangeBar(
+                fraction = (metric.meterFraction ?: 0f).coerceIn(0.05f, 1f),
+                modifier = Modifier.fillMaxWidth(),
+                accentStart = Color(body.scene.accentStartColor),
+                accentMid = Color(body.scene.accentMidColor),
+                accentEnd = Color(body.scene.accentEndColor),
+            )
         }
     }
 }
@@ -826,13 +866,19 @@ private fun LifeAdviceCard(
         tint = palette.cardTint,
         stroke = palette.cardStroke,
     ) {
-        Text("生活建议", color = palette.textSecondary, fontSize = XinghouType.SectionTitle, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.height(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            "生活建议",
+            color = palette.textSecondary,
+            fontSize = XinghouType.SectionTitle,
+            lineHeight = XinghouLineHeight.SectionTitle,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(XinghouTokens.Space12))
+        Column(verticalArrangement = Arrangement.spacedBy(XinghouTokens.GridGap)) {
             body.advice.chunked(3).forEach { rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(XinghouTokens.GridGap),
                 ) {
                     rowItems.forEach { advice ->
                         AdviceTile(
@@ -857,25 +903,26 @@ private fun AdviceTile(
     val interaction = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
-            .height(78.dp)
+            .height(XinghouTokens.TileHeight)
             .pressScale(interaction, pressedScale = 0.94f)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(XinghouTokens.TileCorner))
             .background(Color.White.copy(alpha = 0.08f))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = "${advice.label}，点击查看建议" }
-            .padding(horizontal = 6.dp, vertical = 8.dp),
+            .padding(horizontal = XinghouTokens.Space6, vertical = XinghouTokens.Space8),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         AdviceGlyph(
             icon = advice.icon,
-            modifier = Modifier.size(25.dp),
+            modifier = Modifier.size(XinghouTokens.AdviceTileIconSize),
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(XinghouTokens.Space6))
         Text(
             text = advice.label,
             color = XinghouTokens.TextPrimary,
             fontSize = XinghouType.Compact,
+            lineHeight = XinghouLineHeight.Compact,
             textAlign = TextAlign.Center,
             maxLines = 1,
         )
@@ -887,11 +934,12 @@ private fun FooterNote(onOpenSettings: () -> Unit) {
     Text(
         text = "数据说明",
         color = XinghouTokens.TextTertiary,
-        fontSize = 12.sp,
+        fontSize = XinghouType.Footer,
+        lineHeight = XinghouLineHeight.Secondary,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpenSettings)
-            .padding(top = 2.dp, bottom = 8.dp),
+            .padding(top = XinghouTokens.Space2, bottom = XinghouTokens.Space8),
         textAlign = TextAlign.Center,
     )
 }

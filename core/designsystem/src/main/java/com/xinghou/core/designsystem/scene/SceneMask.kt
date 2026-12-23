@@ -1,4 +1,4 @@
-package com.xinghou.feature.weather
+﻿package com.xinghou.core.designsystem.scene
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent

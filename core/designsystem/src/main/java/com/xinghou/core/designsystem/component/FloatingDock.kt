@@ -51,7 +51,7 @@ fun FloatingDock(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = XinghouTokens.DockHorizontalPadding, vertical = 14.dp),
+            .padding(horizontal = XinghouTokens.DockHorizontalPadding, vertical = XinghouTokens.Space14),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -79,18 +79,18 @@ private fun PageIndicator(
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
-            .height(44.dp)
+            .height(XinghouTokens.Space44)
             .pressScale(interaction, pressedScale = 0.96f)
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = 0.12f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+            .border(XinghouTokens.Space1, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = "第 ${safeCurrent + 1} 个目的地，共 $safeCount 个，点击切换到下一个" }
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = XinghouTokens.Space14),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space6),
     ) {
-        Canvas(modifier = Modifier.size(width = 8.dp, height = 12.dp)) {
+        Canvas(modifier = Modifier.size(width = XinghouTokens.Space8, height = XinghouTokens.Space12)) {
             val path = Path().apply {
                 moveTo(size.width * 0.18f, size.height * 0.10f)
                 lineTo(size.width * 0.82f, size.height * 0.5f)
@@ -99,20 +99,20 @@ private fun PageIndicator(
             drawPath(
                 path,
                 color = XinghouTokens.TextPrimary.copy(alpha = 0.78f),
-                style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                style = Stroke(width = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space5),
         ) {
             repeat(visibleCount) { offset ->
                 val index = windowStart + offset
                 val active = index == safeCurrent
                 Box(
                     modifier = Modifier
-                        .height(6.dp)
-                        .width(if (active) 18.dp else 6.dp)
+                        .height(XinghouTokens.Space6)
+                        .width(if (active) XinghouTokens.Space18 else XinghouTokens.Space6)
                         .clip(RoundedCornerShape(50))
                         .background(
                             if (active) Color.White.copy(alpha = 0.92f)
@@ -133,17 +133,17 @@ private fun DockCircle(
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .size(52.dp)
+            .size(XinghouTokens.Space52)
             .pressScale(interaction, pressedScale = 0.92f)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.12f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .border(XinghouTokens.Space1, Color.White.copy(alpha = 0.14f), CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(22.dp)) {
-            val stroke = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        Canvas(modifier = Modifier.size(XinghouTokens.Space22)) {
+            val stroke = Stroke(width = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             when (icon) {
                 DockIcon.LIST -> {
                     listOf(0.28f, 0.5f, 0.72f).forEach { y ->
@@ -151,7 +151,7 @@ private fun DockCircle(
                             XinghouTokens.TextPrimary,
                             Offset(size.width * 0.16f, size.height * y),
                             Offset(size.width * 0.84f, size.height * y),
-                            strokeWidth = 1.5.dp.toPx(),
+                            strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(),
                             cap = StrokeCap.Round,
                         )
                     }

@@ -1,4 +1,4 @@
-package com.xinghou.feature.weather
+﻿package com.xinghou.core.designsystem.scene
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,7 +39,11 @@ fun LegacyHeroScene(
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     Canvas(modifier = modifier.fillMaxSize()) {
         when (body.scene.kind) {
-            SceneKind.EARTH_NIGHT_CLOUD -> drawEarthWeather(body.condition, phase, palette)
+            SceneKind.EARTH_NIGHT_CLOUD -> if ((body.climateSpec?.elevationM ?: 0.0) >= 3500.0) {
+                drawEarthAlpine(body.condition.contains("夜间"), phase)
+            } else {
+                drawEarthWeather(body.condition, phase, palette)
+            }
             SceneKind.MARS_TWILIGHT -> drawMarsWeather(palette.dustLevel, phase, palette)
             SceneKind.MOON_NIGHT -> drawMoonSurface(body.condition, phase)
             SceneKind.MERCURY_SOLAR -> drawMercuryWeather(phase)
@@ -116,6 +120,70 @@ fun LegacyWeatherVeil(
 // ---------------------------------------------------------------------------
 // 可登陆天体：天气动画
 // ---------------------------------------------------------------------------
+
+private fun DrawScope.drawEarthAlpine(night: Boolean, phase: Float) {
+    val w = size.width
+    val h = size.height
+    val horizon = h * 0.60f
+    val top = if (night) Color(0xFF050A18) else Color(0xFF1A4B8C)
+    val low = if (night) Color(0xFF1B2A4A) else Color(0xFF8CB4DE)
+    drawRect(Brush.verticalGradient(listOf(top, low), endY = horizon), size = Size(w, horizon))
+    if (night) {
+        drawStars(90, 0.85f, phase, salt = 331)
+        val bandY = h * 0.30f
+        drawRect(
+            Brush.verticalGradient(
+                listOf(Color.Transparent, Color(0x403A4A78), Color.Transparent),
+                startY = bandY - h * 0.16f,
+                endY = bandY + h * 0.16f,
+            ),
+            topLeft = Offset(0f, bandY - h * 0.16f),
+            size = Size(w, h * 0.32f),
+        )
+    } else {
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(Color(0xCCFFF4D6), Color(0x33FFF4D6), Color.Transparent),
+                center = Offset(w * 0.78f, h * 0.22f),
+                radius = w * 0.26f,
+            ),
+            radius = w * 0.26f,
+            center = Offset(w * 0.78f, h * 0.22f),
+        )
+    }
+    val snow = if (night) Color(0xFF7F92B5) else Color(0xFFF2F6FF)
+    val shadow = if (night) Color(0xFF2C3854) else Color(0xFF8FA6C4)
+    val farRidge = Path().apply {
+        moveTo(0f, horizon)
+        var x = 0f
+        var i = 0
+        while (x <= w) {
+            val peak = horizon - h * (0.10f + 0.08f * mod(rnd(i, 341) + phase * 0.02f, 1f))
+            lineTo(x, peak)
+            x += w * 0.06f
+            i++
+        }
+        lineTo(w, horizon + h * 0.06f)
+        lineTo(0f, horizon + h * 0.06f)
+        close()
+    }
+    drawPath(farRidge, snow.copy(alpha = if (night) 0.72f else 0.95f))
+    val nearRidge = Path().apply {
+        moveTo(0f, h)
+        lineTo(0f, horizon + h * 0.05f)
+        var x = 0f
+        var i = 0
+        while (x <= w) {
+            val peak = horizon + h * (0.01f + 0.05f * mod(rnd(i, 353), 1f))
+            lineTo(x, peak)
+            x += w * 0.09f
+            i++
+        }
+        lineTo(w, h)
+        close()
+    }
+    drawPath(nearRidge, shadow)
+}
 
 private fun DrawScope.drawStars(count: Int, alpha: Float, phase: Float, salt: Int = 1) {
     repeat(count) { i ->
@@ -464,7 +532,7 @@ private fun noStreet(phase: Float): Float = sin((phase * 2.0 * PI).toFloat())
 private fun DrawScope.drawSunObservation(phase: Float) {
     val w = size.width
     val h = size.height
-    val horizon = h * (0.66f + 0.018f * sin((phase * 2f * PI.toFloat()) * 3.0f))
+    val horizon = h * (0.60f + 0.016f * sin((phase * 2f * PI.toFloat()) * 3.0f))
     drawRect(
         brush = Brush.verticalGradient(
             listOf(Color(0xFF3A1006), Color(0xFF1A0704)),

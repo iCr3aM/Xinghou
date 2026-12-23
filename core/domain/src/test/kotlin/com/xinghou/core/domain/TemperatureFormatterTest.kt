@@ -29,6 +29,16 @@ class TemperatureFormatterTest {
     }
 
     @Test
+    fun compactFormat_keepsDenseCardsWithinColumnForCelsiusAndFahrenheit() {
+        assertEquals("−107°", TemperatureFormatter.formatCompact(-107, TemperatureUnit.CELSIUS))
+        assertEquals("−161°F", TemperatureFormatter.formatCompact(-107, TemperatureUnit.FAHRENHEIT))
+        assertEquals("9,930°F", TemperatureFormatter.formatCompact(5499, TemperatureUnit.FAHRENHEIT))
+        assertEquals("15M°", TemperatureFormatter.formatCompact(14999727, TemperatureUnit.CELSIUS))
+        assertEquals("27M°F", TemperatureFormatter.formatCompact(14999727, TemperatureUnit.FAHRENHEIT))
+        assertEquals("−15M°", TemperatureFormatter.formatCompact(-14999727, TemperatureUnit.CELSIUS))
+    }
+
+    @Test
     fun unitTogglesBetweenCelsiusAndFahrenheit() {
         assertEquals(TemperatureUnit.FAHRENHEIT, TemperatureUnit.CELSIUS.toggled())
         assertEquals(TemperatureUnit.CELSIUS, TemperatureUnit.FAHRENHEIT.toggled())

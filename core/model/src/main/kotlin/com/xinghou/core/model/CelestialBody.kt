@@ -167,6 +167,10 @@ data class CelestialBody(
     val advice: List<LifeAdvice>,
     val climateSpec: ClimateSpec? = null,
 ) {
+    /** 面向界面的净名称：去掉坐标类括注，避免破坏沉浸感。 */
+    val cleanNameZh: String
+        get() = nameZh.replace(Regex("（约[^）]*）"), "").replace(Regex("\\(约[^)]*\\)"), "").trim()
+
     val displayTitle: String
-        get() = if (parentNameZh.isBlank() || parentNameZh == nameZh) nameZh else "$parentNameZh $nameZh"
+        get() = if (parentNameZh.isBlank() || parentNameZh == nameZh) cleanNameZh else "$parentNameZh $cleanNameZh"
 }

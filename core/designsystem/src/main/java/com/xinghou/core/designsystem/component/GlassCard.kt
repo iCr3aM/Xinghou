@@ -18,7 +18,7 @@ import com.xinghou.core.designsystem.theme.XinghouTokens
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(20.dp),
+    contentPadding: PaddingValues = PaddingValues(XinghouTokens.Space20),
     tint: Color = XinghouTokens.CardTint,
     stroke: Color = XinghouTokens.CardStroke,
     content: @Composable ColumnScope.() -> Unit,
@@ -28,7 +28,7 @@ fun GlassCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(XinghouTokens.CardCorner))
             .background(tint)
-            .border(1.dp, stroke, RoundedCornerShape(XinghouTokens.CardCorner))
+            .border(XinghouTokens.Space1, stroke, RoundedCornerShape(XinghouTokens.CardCorner))
             .padding(contentPadding),
         content = content,
     )

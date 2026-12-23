@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.theme.TabularNumbers
+import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
@@ -59,8 +60,8 @@ fun LifeAdviceSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.Transparent,
-        scrimColor = Color(0x99080C1A),
-        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        scrimColor = XinghouTokens.ScrimDialog,
+        shape = RoundedCornerShape(topStart = XinghouTokens.SheetTopCorner, topEnd = XinghouTokens.SheetTopCorner),
         dragHandle = null,
         modifier = modifier,
     ) {
@@ -73,18 +74,19 @@ fun LifeAdviceSheet(
                         listOf(palette.contentTop, palette.contentMid, palette.contentBottom),
                     ),
                 )
-                .padding(bottom = 26.dp),
+                .padding(bottom = XinghouTokens.Space26),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(XinghouTokens.Space56)
                     .padding(horizontal = XinghouTokens.PageHorizontalPadding),
             ) {
                 Text(
                     text = "生活建议",
                     color = XinghouTokens.TextPrimary,
                     fontSize = XinghouType.SheetTitle,
+                    lineHeight = XinghouLineHeight.SheetTitle,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.align(Alignment.Center),
                 )
@@ -102,46 +104,47 @@ fun LifeAdviceSheet(
                     text = "${body.condition}  ${TemperatureFormatter.format(body.highC, unit)} / ${TemperatureFormatter.format(body.lowC, unit)}",
                     color = palette.textSecondary,
                     fontSize = XinghouType.Compact,
+                    lineHeight = XinghouLineHeight.Compact,
                     maxLines = 1,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(XinghouTokens.Space8))
                 Text(
                     text = advice.label,
                     color = XinghouTokens.TextPrimary,
-                    fontSize = 26.sp,
-                    lineHeight = 32.sp,
+                    fontSize = XinghouType.AdviceTitle,
+                    lineHeight = XinghouLineHeight.AdviceTitle,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                 )
                 if (advice.reason.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(XinghouTokens.Space6))
                     Text(
                         text = advice.reason,
                         color = palette.textSecondary,
                         fontSize = XinghouType.Body,
-                        lineHeight = 20.sp,
+                        lineHeight = XinghouLineHeight.Body,
                         maxLines = 2,
                     )
                 }
                 if (advice.detail.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(XinghouTokens.Space6))
                     Text(
                         text = advice.detail,
                         color = palette.textSecondary,
                         fontSize = XinghouType.Secondary,
-                        lineHeight = 18.sp,
+                        lineHeight = XinghouLineHeight.Compact,
                         maxLines = 3,
                     )
                 }
-                Spacer(Modifier.height(18.dp))
-                val shape = RoundedCornerShape(28.dp)
+                Spacer(Modifier.height(XinghouTokens.Space18))
+                val shape = RoundedCornerShape(XinghouTokens.SheetCardCorner)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(shape)
                         .background(Color.White.copy(alpha = 0.06f))
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
-                        .padding(horizontal = 12.dp, vertical = 16.dp),
+                        .border(XinghouTokens.Space1, Color.White.copy(alpha = 0.10f), shape)
+                        .padding(horizontal = XinghouTokens.Space12, vertical = XinghouTokens.Space16),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -156,40 +159,40 @@ fun LifeAdviceSheet(
                                     text = day.label,
                                     color = XinghouTokens.TextPrimary,
                                     fontSize = XinghouType.Body,
-                                    lineHeight = 18.sp,
+                                    lineHeight = XinghouLineHeight.SectionTitle,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
                                 )
-                                Spacer(Modifier.height(3.dp))
+                                Spacer(Modifier.height(XinghouTokens.Space3))
                                 Text(
                                     text = day.dateText,
                                     color = palette.textSecondary,
                                     fontSize = XinghouType.Micro,
-                                    lineHeight = 14.sp,
+                                    lineHeight = XinghouLineHeight.Micro,
                                     style = TabularNumbers,
                                     maxLines = 1,
                                 )
-                                Spacer(Modifier.height(5.dp))
+                                Spacer(Modifier.height(XinghouTokens.Space5))
                                 Text(
-                                    text = "${TemperatureFormatter.format(day.highC, unit)}/${TemperatureFormatter.format(day.lowC, unit)}",
+                                    text = "${TemperatureFormatter.formatCompact(day.highC, unit)}/${TemperatureFormatter.formatCompact(day.lowC, unit)}",
                                     color = palette.textSecondary,
                                     fontSize = XinghouType.Secondary,
-                                    lineHeight = 16.sp,
+                                    lineHeight = XinghouLineHeight.Secondary,
                                     style = TabularNumbers,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                 )
-                                Spacer(Modifier.height(12.dp))
+                                Spacer(Modifier.height(XinghouTokens.Space12))
                                 AdviceGlyph(
                                     icon = advice.icon,
-                                    modifier = Modifier.size(32.dp),
+                                    modifier = Modifier.size(XinghouTokens.Space32),
                                 )
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(XinghouTokens.Space10))
                                 Text(
                                     text = advice.label,
                                     color = XinghouTokens.TextPrimary,
                                     fontSize = XinghouType.Secondary,
-                                    lineHeight = 16.sp,
+                                    lineHeight = XinghouLineHeight.Secondary,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                 )
@@ -210,26 +213,26 @@ private fun AdviceCloseButton(
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .size(40.dp)
+            .size(XinghouTokens.Space40)
             .pressScale(interaction, pressedScale = 0.88f)
             .clip(RoundedCornerShape(50))
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .semantics { contentDescription = "关闭" },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(15.dp)) {
+        Canvas(modifier = Modifier.size(XinghouTokens.Space15)) {
             drawLine(
                 Color.White,
                 Offset(0f, 0f),
                 Offset(size.width, size.height),
-                strokeWidth = 1.8.dp.toPx(),
+                strokeWidth = XinghouTokens.GlyphStrokeHeavy.toPx(),
                 cap = StrokeCap.Round,
             )
             drawLine(
                 Color.White,
                 Offset(size.width, 0f),
                 Offset(0f, size.height),
-                strokeWidth = 1.8.dp.toPx(),
+                strokeWidth = XinghouTokens.GlyphStrokeHeavy.toPx(),
                 cap = StrokeCap.Round,
             )
         }
