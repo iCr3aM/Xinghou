@@ -64,6 +64,7 @@ data class WeatherSnapshot(
     val glyph: WeatherGlyphKind,
     val nightGlyph: WeatherGlyphKind,
     val astronomy: AstronomySnapshot,
+    val sunriseSunsetText: String? = null,
 )
 
 /**
@@ -119,13 +120,17 @@ object ClimateEngine {
         val highK = baseCurve.maxOrNull() ?: currentK
         val lowK = baseCurve.minOrNull() ?: currentK
 
+        val decl = (Math.toDegrees(Math.asin(0.42565 * Math.sin(astro.lsDeg * DEG))) + 0.25 * Math.sin(astro.lsDeg * DEG)) * DEG
+        val lat = spec.latitudeDeg * DEG
         val hourly = (0 until 6).map { k ->
             val tHours = astro.ltstHours + k
             val tempK = samplePeriodic(baseCurve, tHours / 24.0)
+            val ha = (tHours - 12.0) * 15.0 * DEG
+            val cosz = sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(ha)
             HourlyPoint(
-                timeLabel = if (k == 0) "现在" else String.format("%02d:00", ((tHours.toInt() % 24) + 24) % 24),
+                timeLabel = if (k == 0) "现在" else String.format("%02d:00", ((tHours.roundToInt() % 24) + 24) % 24),
                 temperatureC = kelvinToCelsius(tempK),
-                glyph = marsGlyph(tau, isDay = cos((tHours - 12.0) * 15.0 * DEG) > 0),
+                glyph = marsGlyph(tau, isDay = cosz > 0),
             )
         }
 
@@ -161,6 +166,7 @@ object ClimateEngine {
             glyph = dayGlyph,
             nightGlyph = nightGlyph,
             astronomy = astro,
+            sunriseSunsetText = sunriseSunset(astro.declinationDeg, spec.latitudeDeg),
         )
     }
 
@@ -259,22 +265,26 @@ object ClimateEngine {
         val glyph = if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON
         val hourly = (0 until 6).map { k ->
             HourlyPoint(
-                timeLabel = if (k == 0) "现在" else String.format("%02d:00", ((astro.ltstHours.toInt() + k) % 24 + 24) % 24),
+                timeLabel = if (k == 0) "现在" else "+$k 时",
                 temperatureC = kelvinToCelsius(samplePeriodic(curve, phase + k / 24.0)),
                 glyph = if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON,
             )
         }
+        val halfEarthDayPhase = 0.5 / 29.530588
+        val dayRangeHours = if (spec.model == ClimateModelKind.MOON) 24.0 / 29.530588 else 24.0 / 175.94
         val forecast15 = (0 until 15).map { k ->
             val t = epochMillis + k * 86_400_000L
-            val stepHours = if (spec.model == ClimateModelKind.MOON) 24.0 / 29.530588 else 24.0 / 175.94
-            val fPhase = phase + k * stepHours / 24.0
-            val tempC = kelvinToCelsius(samplePeriodic(curve, fPhase))
+            val fPhase = phase + k * dayRangeHours / 24.0
+            // 每个地球日的高低温取该日前后半日内的极值，不用整月/整年的极端值冒充当日预报。
+            val window = (0..4).map { j -> samplePeriodic(curve, fPhase - halfEarthDayPhase + j * halfEarthDayPhase / 2.0) }
+            val dayLow = kelvinToCelsius(window.minOrNull() ?: lowK)
+            val dayHigh = kelvinToCelsius(window.maxOrNull() ?: highK)
             ForecastDay(
                 label = forecastLabel(k, t),
                 condition = dayPhrase,
                 glyph = WeatherGlyphKind.SUN,
-                lowC = min(lowK.toInt() - 273, tempC),
-                highC = max(highK.toInt() - 273, tempC),
+                lowC = dayLow,
+                highC = dayHigh,
                 nightCondition = nightPhrase,
                 nightGlyph = WeatherGlyphKind.MOON,
                 windText = "无风",
@@ -388,25 +398,36 @@ object ClimateEngine {
     private fun computeEarth(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
         val mean = (spec.earthBaseHighC + spec.earthBaseLowC) / 2.0
         val amp = max(0.0, (spec.earthBaseHighC - spec.earthBaseLowC) / 2.0)
-        fun tempAt(hours: Double, dayIndex: Int): Int {
-            val wave = cos(2.0 * PI * (hours - 14.5) / 24.0)
-            val dayShift = 2.5 * sin(dayIndex * 0.65 + spec.latitudeDeg * 0.03)
-            return (mean + amp * wave + dayShift).roundToInt()
+        // 目录基准取自 2026-12-21（冬至附近）；按太阳赤纬与纬度补年际季节偏移，保证冬夏方向正确。
+        val refSinDecl = -sin(23.44 * DEG)
+        fun seasonalShift(t: Long): Double {
+            val decl = AstronomyEngine.earthSolar(t, spec.latitudeDeg, spec.longitudeEastDeg).declinationDeg
+            val raw = 8.0 * sin(spec.latitudeDeg * DEG) * (sin(decl * DEG) - refSinDecl) / sin(23.44 * DEG)
+            return raw.coerceIn(-14.0, 14.0)
         }
-        val currentC = tempAt(astro.ltstHours, 0)
-        val highC = max(spec.earthBaseHighC.roundToInt(), (mean + amp + 2.5).roundToInt())
-        val lowC = min(spec.earthBaseLowC.roundToInt(), (mean - amp - 2.5).roundToInt())
+        fun tempAt(hours: Double, season: Double, dayIndex: Int): Int {
+            val wave = cos(2.0 * PI * (hours - 14.5) / 24.0)
+            val dayShift = 2.0 * sin(dayIndex * 0.65 + spec.latitudeDeg * 0.03)
+            return (mean + season + amp * wave + dayShift).roundToInt()
+        }
+        val season0 = seasonalShift(epochMillis)
+        val currentC = tempAt(astro.ltstHours, season0, 0)
+        val highC = tempAt(14.5, season0, 0)
+        val lowC = tempAt(2.5, season0, 0)
         val hourly = (0 until 6).map { k ->
-            val tHours = astro.ltstHours + k
+            val t = epochMillis + k * 3_600_000L
+            val hAstro = AstronomyEngine.earthSolar(t, spec.latitudeDeg, spec.longitudeEastDeg)
+            val tHours = hAstro.ltstHours
             HourlyPoint(
-                timeLabel = if (k == 0) "现在" else String.format("%02d:00", ((tHours.toInt() % 24) + 24) % 24),
-                temperatureC = tempAt(tHours, 0),
-                glyph = if (astro.isDay) WeatherGlyphKind.CLOUD_SUN else WeatherGlyphKind.MOON,
+                timeLabel = if (k == 0) "现在" else String.format("%02d:00", tHours.roundToInt() % 24),
+                temperatureC = tempAt(tHours, seasonalShift(t), 0),
+                glyph = if (hAstro.isDay) WeatherGlyphKind.CLOUD_SUN else WeatherGlyphKind.MOON,
             )
         }
         val forecast15 = (0 until 15).map { k ->
             val t = epochMillis + k * 86_400_000L
-            val shift = 2.5 * sin(k * 0.65 + spec.latitudeDeg * 0.03)
+            val season = seasonalShift(t)
+            val shift = season + 2.0 * sin(k * 0.65 + spec.latitudeDeg * 0.03)
             ForecastDay(
                 label = forecastLabel(k, t),
                 condition = "晴间多云", glyph = WeatherGlyphKind.CLOUD_SUN,
@@ -416,8 +437,14 @@ object ClimateEngine {
                 windText = "东南风 3.2 m/s",
             )
         }
-        return WeatherSnapshot(currentC, highC, lowC, hourly, forecast15.take(3), forecast15,
-            "晴间多云", "晴", WeatherGlyphKind.CLOUD_SUN, WeatherGlyphKind.MOON, astro)
+        val isDay = astro.isDay
+        return WeatherSnapshot(
+            currentC, highC, lowC, hourly, forecast15.take(3), forecast15,
+            if (isDay) "晴间多云" else "晴 夜间", if (isDay) "晴" else "晴 夜间",
+            if (isDay) WeatherGlyphKind.CLOUD_SUN else WeatherGlyphKind.MOON,
+            WeatherGlyphKind.MOON, astro,
+            sunriseSunsetText = sunriseSunset(astro.declinationDeg, spec.latitudeDeg),
+        )
     }
 
     private fun computeConstant(
@@ -480,6 +507,15 @@ object ClimateEngine {
         0 -> "今天"
         1 -> "明天"
         else -> dateFormatter.format(Instant.ofEpochMilli(epochMillis))
+    }
+
+    private fun sunriseSunset(declDeg: Double, latDeg: Double): String? {
+        val pair = AstronomyEngine.sunriseSunsetHours(declDeg, latDeg) ?: return null
+        fun fmt(h: Double): String {
+            val total = ((h * 60).roundToInt() % 1440 + 1440) % 1440
+            return String.format("%02d:%02d", total / 60, total % 60)
+        }
+        return "${fmt(pair.first)} / ${fmt(pair.second)}"
     }
 
     private fun samplePeriodic(curve: DoubleArray, phase: Double): Double {

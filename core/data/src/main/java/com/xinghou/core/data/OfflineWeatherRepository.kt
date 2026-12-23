@@ -95,6 +95,11 @@ class OfflineWeatherRepository(
         if (cachedKey == key && cachedBody != null) return cachedBody!!
         val spec = base.climateSpec ?: return base
         val snapshot = ClimateEngine.compute(spec, now)
+        val details = snapshot.sunriseSunsetText?.let { text ->
+            base.details.mapIndexed { index, metric ->
+                if (index == 0 && metric.title == "日照与周期") metric.copy(value = text) else metric
+            }
+        } ?: base.details
         val updated = base.copy(
             temperatureC = snapshot.temperatureC,
             highC = snapshot.highC,
@@ -103,6 +108,7 @@ class OfflineWeatherRepository(
             forecast = snapshot.forecast,
             forecast15 = snapshot.forecast15,
             hourly = snapshot.hourly,
+            details = details,
         )
         cachedKey = key
         cachedBody = updated

@@ -146,4 +146,40 @@ class ClimateEngineTest {
         assertTrue(s.lowC <= s.temperatureC && s.temperatureC <= s.highC)
         assertEquals(15, s.forecast15.size)
     }
+
+    @Test
+    fun earth_seasonal_cycle_follows_solar_declination() {
+        val spec = ClimateSpec(
+            model = ClimateModelKind.EARTH, bodyId = "earth", latitudeDeg = 28.0, longitudeEastDeg = 86.9,
+            earthBaseTempC = -33.0, earthBaseHighC = -29.0, earthBaseLowC = -43.0,
+        )
+        val winter = ClimateEngine.compute(spec, Instant.parse("2026-12-21T06:00:00Z").toEpochMilli())
+        val summer = ClimateEngine.compute(spec, Instant.parse("2026-06-21T06:00:00Z").toEpochMilli())
+        assertTrue("summer ${summer.temperatureC} should exceed winter ${winter.temperatureC}",
+            summer.temperatureC - winter.temperatureC >= 6)
+    }
+
+    @Test
+    fun airless_forecast_uses_daily_range_not_full_lunation() {
+        val s = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon", latitudeDeg = 0.0),
+            refEpoch,
+        )
+        assertTrue("Hero full lunation range ${s.highC - s.lowC}", s.highC - s.lowC > 250)
+        assertTrue("day forecast range ${s.forecast15[0].highC - s.forecast15[0].lowC}",
+            s.forecast15[0].highC - s.forecast15[0].lowC < 40)
+        s.forecast15.forEach { assertTrue(it.lowC <= it.highC) }
+    }
+
+    @Test
+    fun hourly_glyph_follows_local_daylight() {
+        val spec = ClimateSpec(
+            model = ClimateModelKind.EARTH, bodyId = "earth", latitudeDeg = 0.0, longitudeEastDeg = 0.0,
+            earthBaseTempC = 20.0, earthBaseHighC = 24.0, earthBaseLowC = 16.0,
+        )
+        val noon = ClimateEngine.compute(spec, Instant.parse("2026-12-23T12:00:00Z").toEpochMilli())
+        val midnight = ClimateEngine.compute(spec, Instant.parse("2026-12-23T00:00:00Z").toEpochMilli())
+        assertEquals(com.xinghou.core.model.WeatherGlyphKind.CLOUD_SUN, noon.glyph)
+        assertEquals(com.xinghou.core.model.WeatherGlyphKind.MOON, midnight.glyph)
+    }
 }

@@ -173,5 +173,13 @@ object AstronomyEngine {
 
     fun marsSolDurationMs(): Long = (MARS_SOL_S * 1000.0).toLong()
 
+    /** 由太阳赤纬与纬度给出当地太阳时日出/日落小时；极昼极夜返回 null。 */
+    fun sunriseSunsetHours(declinationDeg: Double, latDeg: Double): Pair<Double, Double>? {
+        val cosH = -sin(latDeg * DEG) * sin(declinationDeg * DEG) / (cos(latDeg * DEG) * cos(declinationDeg * DEG))
+        if (cosH < -1.0 || cosH > 1.0) return null
+        val halfDay = acos(cosH) * RAD / 15.0
+        return (12.0 - halfDay) to (12.0 + halfDay)
+    }
+
     private fun tan(x: Double): Double = sin(x) / cos(x)
 }

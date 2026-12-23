@@ -270,8 +270,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:44  日落 17:06",
-          "caption": "海拔 8849 m",
+          "value": "06:44 / 17:06",
+          "caption": "日出日落  海拔 8849 m",
           "meterFraction": 0.7
         },
         {
@@ -340,7 +340,7 @@
       "nameZh": "马里亚纳海沟 挑战者深渊",
       "nameEn": "Challenger Deep",
       "bodyType": "PLANET",
-      "landable": false,
+      "landable": true,
       "primaryMetricLabel": "深海 10,935 m",
       "temperatureKind": "DEEP_SEA",
       "locationName": "马里亚纳海沟 挑战者深渊",
@@ -926,8 +926,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 07:32  日落 17:38",
-          "caption": "海拔 -430 m",
+          "value": "07:32 / 17:38",
+          "caption": "日出日落  海拔 -430 m",
           "meterFraction": 0.7
         },
         {
@@ -1254,8 +1254,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 07:35  日落 18:00",
-          "caption": "海拔 273 m",
+          "value": "07:35 / 18:00",
+          "caption": "日出日落  海拔 273 m",
           "meterFraction": 0.7
         },
         {
@@ -1582,8 +1582,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:56  日落 16:36",
-          "caption": "海拔 -86 m",
+          "value": "06:56 / 16:36",
+          "caption": "日出日落  海拔 -86 m",
           "meterFraction": 0.7
         },
         {
@@ -1910,8 +1910,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:30  日落 18:10",
-          "caption": "海拔 2400 m",
+          "value": "06:30 / 18:10",
+          "caption": "日出日落  海拔 2400 m",
           "meterFraction": 0.7
         },
         {
@@ -2238,8 +2238,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 00:00  日落 00:00",
-          "caption": "海拔 2835 m",
+          "value": "00:00 / 00:00",
+          "caption": "日出日落  海拔 2835 m",
           "meterFraction": 0.7
         },
         {
@@ -2566,8 +2566,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 00:00  日落 00:00",
-          "caption": "海拔 3488 m",
+          "value": "00:00 / 00:00",
+          "caption": "日出日落  海拔 3488 m",
           "meterFraction": 0.7
         },
         {
@@ -2894,8 +2894,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 00:00  日落 00:00",
-          "caption": "海拔 0 m",
+          "value": "00:00 / 00:00",
+          "caption": "日出日落  海拔 0 m",
           "meterFraction": 0.7
         },
         {
@@ -3222,8 +3222,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 00:00  日落 00:00",
-          "caption": "海拔 3216 m",
+          "value": "00:00 / 00:00",
+          "caption": "日出日落  海拔 3216 m",
           "meterFraction": 0.7
         },
         {
@@ -3550,8 +3550,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 00:00  日落 00:00",
-          "caption": "海拔 20 m",
+          "value": "00:00 / 00:00",
+          "caption": "日出日落  海拔 20 m",
           "meterFraction": 0.7
         },
         {
@@ -3878,8 +3878,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:30  日落 18:10",
-          "caption": "海拔 5895 m",
+          "value": "06:30 / 18:10",
+          "caption": "日出日落  海拔 5895 m",
           "meterFraction": 0.7
         },
         {
@@ -4206,8 +4206,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:30  日落 18:10",
-          "caption": "海拔 4800 m",
+          "value": "06:30 / 18:10",
+          "caption": "日出日落  海拔 4800 m",
           "meterFraction": 0.7
         },
         {
@@ -4534,8 +4534,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 05:49  日落 18:07",
-          "caption": "海拔 92 m",
+          "value": "05:49 / 18:07",
+          "caption": "日出日落  海拔 92 m",
           "meterFraction": 0.7
         },
         {
@@ -4862,8 +4862,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 05:45  日落 18:08",
-          "caption": "海拔 240 m",
+          "value": "05:45 / 18:08",
+          "caption": "日出日落  海拔 240 m",
           "meterFraction": 0.7
         },
         {
@@ -5190,8 +5190,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:30  日落 18:10",
-          "caption": "海拔 5 m",
+          "value": "06:30 / 18:10",
+          "caption": "日出日落  海拔 5 m",
           "meterFraction": 0.7
         },
         {
@@ -5518,8 +5518,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:30  日落 18:10",
-          "caption": "海拔 0 m",
+          "value": "06:30 / 18:10",
+          "caption": "日出日落  海拔 0 m",
           "meterFraction": 0.7
         },
         {
@@ -5846,8 +5846,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 09:45  日落 14:53",
-          "caption": "海拔 102 m",
+          "value": "09:45 / 14:53",
+          "caption": "日出日落  海拔 102 m",
           "meterFraction": 0.7
         },
         {
@@ -6174,8 +6174,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 04:51  日落 22:11",
-          "caption": "海拔 23 m",
+          "value": "04:51 / 22:11",
+          "caption": "日出日落  海拔 23 m",
           "meterFraction": 0.7
         },
         {
@@ -6502,8 +6502,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 07:34  日落 16:41",
-          "caption": "海拔 21 m",
+          "value": "07:34 / 16:41",
+          "caption": "日出日落  海拔 21 m",
           "meterFraction": 0.7
         },
         {
@@ -6830,8 +6830,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:30  日落 18:10",
-          "caption": "海拔 0 m",
+          "value": "06:30 / 18:10",
+          "caption": "日出日落  海拔 0 m",
           "meterFraction": 0.7
         },
         {
@@ -7158,8 +7158,8 @@
       "details": [
         {
           "title": "日照与周期",
-          "value": "日出 06:30  日落 18:10",
-          "caption": "海拔 760 m",
+          "value": "06:30 / 18:10",
+          "caption": "日出日落  海拔 760 m",
           "meterFraction": 0.7
         },
         {
