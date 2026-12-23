@@ -111,6 +111,24 @@ def audit_catalog_and_physics() -> None:
     check(len({b["parentNameZh"] for b in bodies}) == 11, "目录：11 个主天体", "")
     check(catalog["defaultBodyId"] == "mars_029", "目录：默认火星耶泽罗", "")
 
+    # 目录字段与 CatalogDto 源码对齐（防 schema 漂移；等效 Kotlin DTO 解析守卫）
+    dto_text = read("core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt")
+    body_dto = dto_text.split("data class BodyDto", 1)[-1].split("@Serializable", 1)[0]
+    dto_fields = set(re.findall(r"val (\w+)", body_dto))
+    optional = set(re.findall(r"val (\w+): [\w<>,\s?]+ = ", body_dto))
+    required_fields = dto_fields - optional
+    missing_fields = [f for f in required_fields if f not in bodies[0]]
+    check(not missing_fields, "目录：BodyDto 必填字段与 JSON 对齐",
+          "缺失: " + ", ".join(missing_fields) if missing_fields else f"{len(required_fields)} 个必填字段齐全")
+    climate_dto = dto_text.split("data class ClimateSpecDto", 1)[-1].split("@Serializable", 1)[0]
+    dto_spec_fields = set(re.findall(r"val (\w+)", climate_dto))
+    json_spec_keys = set()
+    for b in bodies:
+        json_spec_keys |= set(b.get("climateSpec", {}).keys())
+    unknown_keys = json_spec_keys - dto_spec_fields
+    check(not unknown_keys, "目录：climateSpec JSON 键全部被 ClimateSpecDto 识别",
+          "未知: " + ", ".join(sorted(unknown_keys)) if unknown_keys else f"{len(json_spec_keys)} 个键与 DTO 对齐")
+
     problems: list[str] = []
     valid_models = {"MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH", "DEEP_SEA", "PLUTO"}
     valid_glyphs = {"SUN", "MOON", "CLOUD", "DUST", "RAIN", "SNOW", "CLOUD_SUN"}
@@ -158,7 +176,8 @@ def audit_catalog_and_physics() -> None:
         elif model == "DEEP_SEA":
             expected = 3
         elif model == "PLUTO":
-            expected = round(spec["referenceTempK"] - 273.15)
+            expected_prof = climate.pluto_profile(int(ref_date.timestamp() * 1000), lat, lon)
+            expected = round(expected_prof["temp_k"] - 273.15)
         elif model == "MARS":
             a = mars24(ref_date, lat, lon)
             curve = climate.simulate_mars(a["Ls_deg"], a["r_AU"], lat_deg=lat, tau_override=spec.get("tau", 0.42), nstep=48)["curve_k"]
@@ -187,6 +206,9 @@ def audit_catalog_and_physics() -> None:
     recorded = json.loads(read("data/processed/climate_backtest_report.json"))["cases"]["mars"]["calibration"]
     drift = max(abs(recomputed[k] - recorded[k]) for k in ("mean_mae_k", "curve_rmse_mean_k", "mean_bias_k"))
     check(drift <= 0.01, "模拟精度：火星校准指标可复现", f"最大偏差 {drift:.3f} K")
+    report = json.loads(read("data/processed/climate_backtest_report.json"))
+    moon_mean_err = report["cases"]["moon"]["errors_k"]["mean"]
+    check(abs(moon_mean_err) <= 5.0, "模拟精度：月球日均偏差 ≤5 K（Hayne 温度依赖热导率）", f"{moon_mean_err} K")
 
     jezero = next(b for b in bodies if b["bodyId"] == "mars_029")
     rng = jezero["highC"] - jezero["lowC"]
@@ -197,6 +219,10 @@ def audit_catalog_and_physics() -> None:
     check(mercury["highC"] - mercury["lowC"] > 400, "模拟精度：水星低纬日较差 >400 K", f"{mercury['highC'] - mercury['lowC']} K")
     venus = next(b for b in bodies if b["bodyId"] == "venus_010")
     check(venus["temperatureC"] == 464, "模拟精度：金星地表 464°C", f"{venus['temperatureC']}°C")
+    pluto = next(b for b in bodies if b["parentBodyId"] == "pluto")
+    check(-248 <= pluto["temperatureC"] <= -235 and 3 <= pluto["highC"] - pluto["lowC"] <= 15,
+          "模拟精度：冥王星在 NASA fact sheet 24–38 K 区间",
+          f"{pluto['temperatureC']}°C  日较差 {pluto['highC'] - pluto['lowC']} K")
     nasa = {"jupiter": -108, "saturn": -139, "uranus": -197, "neptune": -201}
     for parent, expected in nasa.items():
         b = next(x for x in bodies if x["parentBodyId"] == parent)

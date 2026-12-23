@@ -468,9 +468,12 @@ def build_non_earth() -> list[dict]:
             spec["model"] = "GIANT"
             spec.update(referenceTempK=a["t_1bar"], reference01BarK=a["t_0p1bar"],
                         latitudeAmpK=a["lat_amp"], referencePressureBar=1.0)
-        else:  # pluto，离线薄氮大气能量平衡参考值
-            temp_c = high_c = low_c = round(33.0 - 273.15)
-            spec.update(referenceTempK=33.0, referencePressureBar=0.000013)
+        else:  # pluto：有效反照率能量平衡，定标到 NASA fact sheet 24–38 K
+            prof = climate.pluto_profile(REF_MS, lat, lon)
+            temp_c = round(prof["temp_k"] - 273.15)
+            high_c = round(prof["t_max_k"] - 273.15)
+            low_c = round(prof["t_min_k"] - 273.15)
+            spec["model"] = "PLUTO"
 
         result.append(make_destination(
             dest_id=place["id"], parent_body_id=body_id, parent_name_zh=profile["name_zh"],

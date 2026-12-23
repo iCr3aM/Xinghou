@@ -182,4 +182,26 @@ class ClimateEngineTest {
         assertEquals(com.xinghou.core.model.WeatherGlyphKind.CLOUD_SUN, noon.glyph)
         assertEquals(com.xinghou.core.model.WeatherGlyphKind.MOON, midnight.glyph)
     }
+
+    @Test
+    fun moon_mean_bias_is_reduced_by_hayne_conductivity() {
+        val s = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon", latitudeDeg = 0.0),
+            refEpoch,
+        )
+        assertTrue("low ${s.lowC}", s.lowC in -185..-165)
+        assertTrue("high ${s.highC}", s.highC in 105..120)
+    }
+
+    @Test
+    fun pluto_energy_balance_matches_fact_sheet_range() {
+        val s = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.PLUTO, bodyId = "pluto",
+                latitudeDeg = 7.62, longitudeEastDeg = 183.22),
+            refEpoch,
+        )
+        assertTrue("pluto ${s.temperatureC}", s.temperatureC in -248..-235)
+        assertTrue("pluto range ${s.highC - s.lowC}", s.highC - s.lowC in 3..15)
+        assertTrue(s.lowC <= s.temperatureC && s.temperatureC <= s.highC)
+    }
 }

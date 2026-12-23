@@ -72,10 +72,10 @@
     "moon": {
       "status": "backtested_against_published_benchmark",
       "model_equator": {
-        "t_mean_k": 220.19,
-        "t_max_k": 385.27,
-        "t_min_k": 95.67,
-        "diurnal_range_k": 289.6
+        "t_mean_k": 216.63,
+        "t_max_k": 385.05,
+        "t_min_k": 91.11,
+        "diurnal_range_k": 293.93
       },
       "reference": {
         "t_max_k": 389.0,
@@ -84,9 +84,9 @@
         "basis": "Diviner / revised TWO equatorial benchmark"
       },
       "errors_k": {
-        "max": -3.73,
-        "min": 2.67,
-        "mean": 7.19
+        "max": -3.95,
+        "min": -1.89,
+        "mean": 3.63
       },
       "params": {
         "albedo": 0.12,
@@ -95,7 +95,7 @@
         "emissivity": 0.95,
         "t_init": 210.0
       },
-      "conclusion": "赤道模型 385.27 / 95.67 / 220.19 K 对 Diviner 基准 389.0 / 93.0 / 213.0 K；极值误差 -3.73 / 2.67 K，日均偏高 7.19 K（常热导率近似）。"
+      "conclusion": "赤道模型 385.05 / 91.11 / 216.63 K 对 Diviner 基准 389.0 / 93.0 / 213.0 K；极值误差 -3.95 / -1.89 K，日均偏高 3.63 K（常热导率近似）。"
     },
     "mercury": {
       "status": "backtested_against_published_benchmark",

@@ -36,6 +36,18 @@ AIRLESS_PARAMS = {
     "moon": dict(albedo=0.12, inertia_si=55.0, rho_c=1.1e6, emissivity=0.95, t_init=210.0),
     "mercury": dict(albedo=0.10, inertia_si=45.0, rho_c=1.0e6, emissivity=0.95, t_init=320.0),
 }
+# Hayne et al. 2017 温度依赖月壤参数（docs/04 已收录口径）：k 与 rho 随温度上升。
+MOON_HAYNE = dict(k_c=7.4e-4, chi=2.5, rho0=1100.0, drho=700.0, t_ref=350.0, cp=1170.0)
+
+
+def moon_k_t(t_k: float) -> float:
+    h = MOON_HAYNE
+    return h["k_c"] * (1.0 + h["chi"] * (t_k / h["t_ref"]) ** 3)
+
+
+def moon_rho_t(t_k: float) -> float:
+    h = MOON_HAYNE
+    return h["rho0"] + h["drho"] * min(1.0, (t_k / h["t_ref"]) ** 3)
 MOON_SOLAR_DAY_S = 29.530588 * 86400.0
 MERCURY_ORBIT_S = 87.9691 * 86400.0
 MERCURY_E = 0.205630
@@ -146,7 +158,7 @@ def simulate_mars(ls_deg: float, r_au: float, lat_deg: float = MARS_LAT_JEZERO,
 
 
 def _airless_solve(solar_fn, period_s: float, p: dict, nstep: int, cycles: int,
-                   depth: float = 1.5, nlayers: int = 50) -> list[float]:
+                   depth: float = 1.5, nlayers: int = 50, temp_dependent: bool = False) -> list[float]:
     dt = period_s / nstep
     dz = depth / nlayers
     rho_c = p["rho_c"]
@@ -157,22 +169,38 @@ def _airless_solve(solar_fn, period_s: float, p: dict, nstep: int, cycles: int,
     eps, A = p["emissivity"], p["albedo"]
     T = [p["t_init"]] * nlayers
     Ts = p["t_init"]
-    cond = k / (dz / 2.0)
     out = [0.0] * nstep
     for step in range(nstep * cycles):
         i = step % nstep
         f_solar = (1.0 - A) * solar_fn(i / nstep * period_s)
+        if temp_dependent:
+            ks = moon_k_t(Ts)
+            cond = ks / (dz / 2.0)
+        else:
+            cond = k / (dz / 2.0)
         for _ in range(3):
             F = f_solar - eps * SIGMA * Ts ** 4 - cond * (Ts - T[0])
             dF = -4.0 * eps * SIGMA * Ts ** 3 - cond
             Ts = max(20.0, min(900.0, Ts - F / dF))
         for _ in range(nsub):
-            G = cond * (Ts - T[0])
-            newT = T.copy()
-            newT[0] = T[0] + dts * (G + k * (T[1] - T[0]) / dz) / (rho_c * dz)
-            for j in range(1, nlayers - 1):
-                newT[j] = T[j] + dts * alpha * (T[j + 1] - 2 * T[j] + T[j - 1]) / (dz ** 2)
-            newT[-1] = newT[-2]
+            if temp_dependent:
+                ks_list = [moon_k_t(t) for t in T]
+                rhoc = [moon_rho_t(t) * MOON_HAYNE["cp"] for t in T]
+                newT = T.copy()
+                k_s0 = 0.5 * (moon_k_t(Ts) + ks_list[0])
+                newT[0] = T[0] + dts * (cond * (Ts - T[0]) + k_s0 * (T[1] - T[0]) / dz) / (rhoc[0] * dz)
+                for j in range(1, nlayers - 1):
+                    k_jm = 0.5 * (ks_list[j - 1] + ks_list[j])
+                    k_jp = 0.5 * (ks_list[j] + ks_list[j + 1])
+                    newT[j] = T[j] + dts * (k_jp * (T[j + 1] - T[j]) - k_jm * (T[j] - T[j - 1])) / (dz * dz * rhoc[j])
+                newT[-1] = newT[-2]
+            else:
+                G = cond * (Ts - T[0])
+                newT = T.copy()
+                newT[0] = T[0] + dts * (G + k * (T[1] - T[0]) / dz) / (rho_c * dz)
+                for j in range(1, nlayers - 1):
+                    newT[j] = T[j] + dts * alpha * (T[j + 1] - 2 * T[j] + T[j - 1]) / (dz ** 2)
+                newT[-1] = newT[-2]
             T = newT
         if step >= nstep * (cycles - 1):
             out[i] = Ts
@@ -190,6 +218,7 @@ def simulate_airless(body: str, lat_deg: float, lon_deg_east: float = 0.0,
         period = MOON_SOLAR_DAY_S
         nstep = nstep or 720
         cycles = max(cycles, 3)
+        out = _airless_solve(solar, period, p, nstep, cycles, temp_dependent=True)
     elif body == "mercury":
         lam = math.radians(lon_deg_east)
         def solar(t):
@@ -206,17 +235,63 @@ def simulate_airless(body: str, lat_deg: float, lon_deg_east: float = 0.0,
         period = MERCURY_ORBIT_S
         nstep = nstep or 1440
         cycles = max(cycles, 4)
+        out = _airless_solve(solar, period, p, nstep, cycles)
     else:
         raise ValueError("airless body must be moon or mercury")
-    out = _airless_solve(solar, period, p, nstep, cycles)
     mean = sum(out) / nstep
     return {
         "body": body, "lat_deg": lat_deg, "lon_deg_east": lon_deg_east,
         "albedo": p["albedo"], "thermal_inertia_si": p["inertia_si"],
+        "temp_dependent_k_or_rho": body == "moon",
         "curve_k": [round(x, 2) for x in out],
         "t_mean_k": round(mean, 2), "t_max_k": round(max(out), 2), "t_min_k": round(min(out), 2),
         "diurnal_range_k": round(max(out) - min(out), 2),
         "n_samples": nstep, "cycles": cycles,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Pluto: 有效反照率能量平衡（含氮冰升华冷却等效），定标到 NASA fact sheet 24–38 K
+# ---------------------------------------------------------------------------
+PLUTO_ORBIT = dict(a_au=39.482, e=0.2488, period_d=90560.0, m0_deg=14.86,
+                   albedo_eff=0.92, emissivity=0.85, t_night_k=28.0, rotation_h=153.2829)
+
+
+def pluto_curve(r_au: float, lat_deg: float, nstep: int = 120, cycles: int = 2) -> list[float]:
+    o = PLUTO_ORBIT
+    t_day = ((1.0 - o["albedo_eff"]) * S0 / (r_au * r_au) / (o["emissivity"] * SIGMA)) ** 0.25
+    out = []
+    for i in range(nstep):
+        ha = (i + 0.5) / nstep * 2.0 * math.pi - math.pi
+        cosz = max(0.0, math.cos(math.radians(lat_deg)) * math.cos(ha))
+        out.append(o["t_night_k"] + (t_day - o["t_night_k"]) * math.sqrt(cosz))
+    return out * max(1, cycles)
+
+
+def pluto_profile(epoch_ms: int, lat_deg: float = 0.0, lon_deg_east: float = 0.0,
+                  nstep: int = 120) -> dict:
+    o = PLUTO_ORBIT
+    jd_tt = 2440587.5 + epoch_ms / 86400000.0 + 69.184 / 86400.0
+    d = jd_tt - 2451545.0
+    m = math.radians((o["m0_deg"] + 360.0 * d / o["period_d"]) % 360.0)
+    e = o["e"]
+    E = m
+    for _ in range(8):
+        E -= (E - e * math.sin(E) - m) / (1.0 - e * math.cos(E))
+    nu = 2.0 * math.atan2(math.sqrt(1 + e) * math.sin(E / 2), math.sqrt(1 - e) * math.cos(E / 2))
+    r = o["a_au"] * (1 - e * e) / (1 + e * math.cos(nu))
+    hours = epoch_ms / 3600000.0
+    ltst = (12.0 - hours / o["rotation_h"] * 24.0) % 24.0
+    curve = pluto_curve(r, lat_deg, nstep=nstep)[:nstep]
+    idx = int(ltst / 24.0 * nstep) % nstep
+    temp_k = curve[idx]
+    return {
+        "body": "pluto", "epoch_ms": epoch_ms, "lat_deg": lat_deg,
+        "sun_distance_au": round(r, 4), "ltst_hours": round(ltst, 3),
+        "temp_k": round(temp_k, 2), "temp_c": round(temp_k - 273.15, 2),
+        "t_max_k": round(max(curve), 2), "t_min_k": round(min(curve), 2),
+        "diurnal_range_k": round(max(curve) - min(curve), 2),
+        "basis": "NASA Pluto Fact Sheet: surface 24–38 K；有效反照率含氮冰升华冷却等效",
     }
 
 

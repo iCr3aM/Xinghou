@@ -16,6 +16,7 @@ import kotlin.math.exp
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -48,6 +49,21 @@ private object AirlessParams {
     const val MERCURY_RHO_C = 1.0e6
     const val MERCURY_EMISSIVITY = 0.95
 }
+
+/** Hayne et al. 2017 温度依赖月壤参数（docs/04 已收录口径）。 */
+private object MoonHayne {
+    const val K_C = 7.4e-4
+    const val CHI = 2.5
+    const val RHO0 = 1100.0
+    const val DRHO = 700.0
+    const val T_REF = 350.0
+    const val CP = 1170.0
+}
+
+private fun moonKT(tK: Double): Double = MoonHayne.K_C * (1.0 + MoonHayne.CHI * (tK / MoonHayne.T_REF).pow(3))
+
+private fun moonRhoT(tK: Double): Double =
+    MoonHayne.RHO0 + MoonHayne.DRHO * min(1.0, (tK / MoonHayne.T_REF).pow(3))
 
 private val VENUS_ALT_KM = doubleArrayOf(0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0)
 private val VENUS_TEMP_K = doubleArrayOf(737.0, 697.0, 658.0, 621.0, 581.0, 539.0, 497.0, 455.0, 418.0, 385.0, 350.0, 302.0, 263.0, 243.0, 230.0)
@@ -86,7 +102,7 @@ object ClimateEngine {
             ClimateModelKind.SUN -> computeConstant(spec, epochMillis, astro, "光球 活跃", "光球 活跃", WeatherGlyphKind.SUN)
             ClimateModelKind.EARTH -> computeEarth(spec, epochMillis, astro)
             ClimateModelKind.DEEP_SEA -> computeDeepSea(epochMillis, astro)
-            ClimateModelKind.PLUTO -> computeConstant(spec, epochMillis, astro, "极寒 稀薄大气", "极寒 稀薄大气", WeatherGlyphKind.SUN)
+            ClimateModelKind.PLUTO -> computePluto(spec, epochMillis, astro)
         }
     }
 
@@ -245,6 +261,55 @@ object ClimateEngine {
         return airlessSnapshot(spec, epochMillis, astro, curve, "晴 酷热", "晴 极夜", "日照 无云", "黑夜 无云", phase)
     }
 
+    /** 冥王星有效反照率能量平衡；定标到 NASA fact sheet 24–38 K（含氮冰升华冷却等效）。 */
+    private fun computePluto(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
+        val curve = plutoCurveK(plutoSunDistanceAu(epochMillis), spec.latitudeDeg)
+        val ha = (astro.ltstHours - 12.0) * 15.0 * DEG
+        val cosz = cos(spec.latitudeDeg * DEG) * cos(ha)
+        return airlessSnapshot(
+            spec, epochMillis, astro, curve,
+            "晴 极寒", "夜 极寒", "日照 极弱", "极寒 长夜",
+            phaseOverride = astro.ltstHours / 24.0,
+            isDayOverride = cosz > 0,
+        )
+    }
+
+    /** 冥王星到一个自转周期的表面温度曲线（K）。 */
+    fun plutoCurveK(sunDistanceAu: Double, latDeg: Double, nstep: Int = 120): DoubleArray {
+        val tDay = ((1.0 - PLUTO_ORBIT.albedoEff) * S0 / (sunDistanceAu * sunDistanceAu) /
+            (PLUTO_ORBIT.emissivity * SIGMA)).pow(0.25)
+        return DoubleArray(nstep) { i ->
+            val ha = (i + 0.5) / nstep * 2.0 * PI - PI
+            val cosz = max(0.0, cos(latDeg * DEG) * cos(ha))
+            PLUTO_ORBIT.tNightK + (tDay - PLUTO_ORBIT.tNightK) * sqrt(cosz)
+        }
+    }
+
+    /** 冥王星日距（AU）：a=39.482、e=0.2488、周期 90560 天、J2000 平近点角 14.86 度。 */
+    fun plutoSunDistanceAu(epochMillis: Long): Double {
+        val e = PLUTO_ORBIT.eccentricity
+        val d = jdTt(epochMillis) - 2451545.0
+        val m = (PLUTO_ORBIT.m0Deg + 360.0 * d / PLUTO_ORBIT.periodDays) * DEG
+        var E = m
+        repeat(8) { E -= (E - e * sin(E) - m) / (1.0 - e * cos(E)) }
+        val nu = 2.0 * atan2(sqrt(1 + e) * sin(E / 2), sqrt(1 - e) * cos(E / 2))
+        return PLUTO_ORBIT.semiMajorAu * (1 - e * e) / (1 + e * cos(nu))
+    }
+
+    private fun jdTt(epochMillis: Long): Double = 2440587.5 + epochMillis / 86_400_000.0 + 69.184 / 86_400.0
+
+    private val PLUTO_ORBIT = PlutoOrbit()
+
+    private class PlutoOrbit {
+        val semiMajorAu = 39.482
+        val eccentricity = 0.2488
+        val periodDays = 90560.0
+        val m0Deg = 14.86
+        val albedoEff = 0.92
+        val emissivity = 0.85
+        val tNightK = 28.0
+    }
+
     private fun airlessSnapshot(
         spec: ClimateSpec,
         epochMillis: Long,
@@ -255,12 +320,13 @@ object ClimateEngine {
         dayPhrase: String,
         nightPhrase: String,
         phaseOverride: Double? = null,
+        isDayOverride: Boolean? = null,
     ): WeatherSnapshot {
         val phase = phaseOverride ?: (astro.ltstHours / 24.0)
         val currentK = samplePeriodic(curve, phase)
         val highK = curve.maxOrNull() ?: currentK
         val lowK = curve.minOrNull() ?: currentK
-        val isDay = astro.solarZenithDeg < 90.0
+        val isDay = isDayOverride ?: (astro.solarZenithDeg < 90.0)
         val condition = if (isDay) dayCondition else nightCondition
         val glyph = if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON
         val hourly = (0 until 6).map { k ->
@@ -271,7 +337,11 @@ object ClimateEngine {
             )
         }
         val halfEarthDayPhase = 0.5 / 29.530588
-        val dayRangeHours = if (spec.model == ClimateModelKind.MOON) 24.0 / 29.530588 else 24.0 / 175.94
+        val dayRangeHours = when (spec.model) {
+            ClimateModelKind.MOON -> 24.0 / 29.530588
+            ClimateModelKind.PLUTO -> 24.0 / 153.2829
+            else -> 24.0 / 175.94
+        }
         val forecast15 = (0 until 15).map { k ->
             val t = epochMillis + k * 86_400_000L
             val fPhase = phase + k * dayRangeHours / 24.0
@@ -305,7 +375,7 @@ object ClimateEngine {
         )
     }
 
-    /** 移植 backtest_offline._airless_solve：无大气 1D 表土热传导。 */
+    /** 移植 backtest_offline._airless_solve：无大气 1D 表土热传导；月球用 Hayne 温度依赖热导率。 */
     fun airlessCurveK(body: String, latDeg: Double, nstep: Int = 120, cycles: Int = 4,
                       depth: Double = 1.5, nlayers: Int = 50): DoubleArray {
         val isMoon = body == "moon"
@@ -317,18 +387,17 @@ object ClimateEngine {
         val e = 0.205630
         val lat = latDeg * DEG
         val k = inertia * inertia / rhoC
+        val kMercury = AirlessParams.MERCURY_INERTIA * AirlessParams.MERCURY_INERTIA / AirlessParams.MERCURY_RHO_C
         val alpha = k / rhoC
         val dt = periodS / nstep
         val dz = depth / nlayers
         val nsub = max(1, kotlin.math.ceil(alpha * dt / dz / dz / 0.4).toInt())
         val dts = dt / nsub
-        val cond = k / (dz / 2.0)
         val soil = DoubleArray(nlayers) { if (isMoon) 210.0 else 320.0 }
         var ts = soil[0]
         val out = DoubleArray(nstep)
         for (step in 0 until nstep * cycles) {
             val i = step % nstep
-            val t = i / nstep.toDouble() * periodS
             val fSolar = if (isMoon) {
                 val ha = 2.0 * PI * (i / nstep.toDouble() - 0.5)
                 (1.0 - albedo) * S0 * max(0.0, cos(lat) * cos(ha))
@@ -341,19 +410,33 @@ object ClimateEngine {
                 val theta = 1.5 * M
                 (1.0 - albedo) * S0 / (r * r) * max(0.0, cos(lat) * cos(theta - nu))
             }
+            val cond = if (isMoon) moonKT(ts) / (dz / 2.0) else kMercury / (dz / 2.0)
             repeat(3) {
                 val f = fSolar - emissivity * SIGMA * ts * ts * ts * ts - cond * (ts - soil[0])
                 val df = -4.0 * emissivity * SIGMA * ts * ts * ts - cond
                 ts = max(20.0, min(900.0, ts - f / df))
             }
             repeat(nsub) {
-                val g = cond * (ts - soil[0])
                 val next = soil.copyOf()
-                next[0] = soil[0] + dts * (g + k * (soil[1] - soil[0]) / dz) / (rhoC * dz)
-                for (j in 1 until nlayers - 1) {
-                    next[j] = soil[j] + dts * alpha * (soil[j + 1] - 2 * soil[j] + soil[j - 1]) / (dz * dz)
+                if (isMoon) {
+                    val ksList = DoubleArray(nlayers) { moonKT(soil[it]) }
+                    val rhoCList = DoubleArray(nlayers) { moonRhoT(soil[it]) * MoonHayne.CP }
+                    val kS0 = 0.5 * (moonKT(ts) + ksList[0])
+                    next[0] = soil[0] + dts * (cond * (ts - soil[0]) + kS0 * (soil[1] - soil[0]) / dz) / (rhoCList[0] * dz)
+                    for (j in 1 until nlayers - 1) {
+                        val kJm = 0.5 * (ksList[j - 1] + ksList[j])
+                        val kJp = 0.5 * (ksList[j] + ksList[j + 1])
+                        next[j] = soil[j] + dts * (kJp * (soil[j + 1] - soil[j]) - kJm * (soil[j] - soil[j - 1])) / (dz * dz * rhoCList[j])
+                    }
+                    next[nlayers - 1] = next[nlayers - 2]
+                } else {
+                    val g = cond * (ts - soil[0])
+                    next[0] = soil[0] + dts * (g + k * (soil[1] - soil[0]) / dz) / (rhoC * dz)
+                    for (j in 1 until nlayers - 1) {
+                        next[j] = soil[j] + dts * alpha * (soil[j + 1] - 2 * soil[j] + soil[j - 1]) / (dz * dz)
+                    }
+                    next[nlayers - 1] = next[nlayers - 2]
                 }
-                next[nlayers - 1] = next[nlayers - 2]
                 System.arraycopy(next, 0, soil, 0, nlayers)
             }
             if (step >= nstep * (cycles - 1)) out[i] = ts
