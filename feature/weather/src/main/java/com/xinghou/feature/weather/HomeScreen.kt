@@ -695,7 +695,8 @@ private fun ForecastRow(
                 color = textSecondary,
                 fontSize = conditionSp.sp,
                 lineHeight = (conditionSp * 1.25f).sp,
-                maxLines = 1,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         WeatherGlyph(kind = day.glyph, modifier = Modifier.size(glyphSize))

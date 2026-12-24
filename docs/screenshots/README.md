@@ -13,7 +13,6 @@
   - `08_mars_home_320dp.png` / `09_everest_home_320dp.png`：320dp 窄屏首页，场景与文字无遮挡。
   - `10_everest_home_font200.png`：200% 字体珠峰首页，无裁切重叠。
   - `11_manage_scene_cards.png`：管理页整卡真实底图（Mars/Everest/Moon/Jupiter），不再走程序化卡面。
-  - `_m87check.png`、`_mwcheck.png`、`_wasp_titan.png`、`_waspcheck.png`：诊断用拼图核查图，**不是验收基线**。
 - `verify_20261224_current/`：最新 APK 布局复测（API 35，Pixel 5 1080×2340，440dpi）。
   - `01_home_latest.png` / `02_detail_latest.png`：393dp 默认首页与详情卡最新版。
   - `04_home_font200_latest.png` / `05_detail_font200_latest.png` / `06_detail_font200_fixed.png` / `07_detail_font200_fixed_scrolled.png`：200% 字体详情卡修复前后对照。

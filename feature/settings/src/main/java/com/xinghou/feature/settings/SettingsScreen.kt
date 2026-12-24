@@ -116,7 +116,13 @@ fun SettingsRoute(
 private val sceneCredits = listOf(
     "珠穆朗玛峰（CC BY 4.0，Vyacheslav Argenberg）",
     "银河系中心黑洞 Sgr A*（CC BY 4.0，EHT Collaboration/ESO）",
-    "土卫六泰坦（公有领域，NASA/JPL/SSI）",
+    "室女座 M87*（CC BY 3.0，EHT Collaboration/ESO，eso1907a）",
+    "金星 Venera 13 着陆全景（CC BY 2.0，Lunar and Planetary Institute）",
+    "热木星概念图（CC BY 4.0，ESO/M. Kornmesser，eso2213a）",
+    "超新星前身星 SN 1987A（CC BY 4.0，NASA/ESA/CSA，Webb NIRCam）",
+    "磁星概念图（CC BY 4.0，ESA/Webb，NASA & CSA）",
+    "银河系全景（CC BY 2.0，Steve Jurvetson）",
+    "NASA/JPL/ESA/NOAA/USGS 公有领域影像：火星耶泽罗、Apollo 月面、水星 MESSENGER、木星 Juno、土星 Cassini、天王星/海王星 Voyager、冥王星 New Horizons、太阳 SDO/AIA、深海 NOAA、开普勒-452b、K2-18 b、蟹状星云、土卫六、木卫一 Galileo、土卫二 Cassini、55 Cnc e 概念图。",
 )
 
 @Composable
