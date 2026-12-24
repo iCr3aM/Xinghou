@@ -42,7 +42,7 @@ private const val MaxVisibleDots = 7
 
 /**
  * 底部三件套：左侧目的地管理、右侧添加目的地、中央胶囊指示器
- * （小箭头 + 已添加目的地圆点，当前页圆点加宽高亮；点击切到下一个目的地）。
+ * （已添加目的地圆点，当前页圆点加宽高亮；点击切到下一个目的地）。
  */
 @Composable
 fun FloatingDock(
@@ -95,18 +95,6 @@ private fun PageIndicator(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space6),
     ) {
-        Canvas(modifier = Modifier.size(width = XinghouTokens.Space8, height = XinghouTokens.Space12)) {
-            val path = Path().apply {
-                moveTo(size.width * 0.18f, size.height * 0.10f)
-                lineTo(size.width * 0.82f, size.height * 0.5f)
-                lineTo(size.width * 0.18f, size.height * 0.90f)
-            }
-            drawPath(
-                path,
-                color = XinghouTokens.TextPrimary.copy(alpha = 0.78f),
-                style = Stroke(width = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space5),

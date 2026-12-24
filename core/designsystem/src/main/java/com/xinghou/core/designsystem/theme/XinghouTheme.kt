@@ -61,6 +61,17 @@ object XinghouTokens {
     val HeaderHazeBackground = Color(0xB31B233E)
     val HeaderHazeTint = Color(0x991D2541)
 
+    /** 吸顶栏遮盖强度：haze tint 与叠加强化 scrim 的 alpha，保证下层文字不透出。 */
+    val HeaderHazeTintAlpha = 0.85f
+    val HeaderScrimOverlayTop = 0.45f
+    val HeaderScrimOverlayMid = 0.40f
+    val HeaderScrimOverlayBottom = 0.22f
+
+    /** 管理页天气底图上方的可读性 scrim alpha（顶部透出场景、底部压稳列表）。 */
+    val ManageSceneScrimTopAlpha = 0.72f
+    val ManageSceneScrimMidAlpha = 0.88f
+    val ManageSceneScrimBottomAlpha = 0.97f
+
     val SearchFill = Color.White.copy(alpha = 0.10f)
     val SearchFillMuted = Color.White.copy(alpha = 0.09f)
     val ManageCardBackdrop = Color(0xFF141824)
@@ -142,7 +153,10 @@ object XinghouTokens {
     val HeroStatusRowHeight = 30.dp
     val HeroPillRowHeight = 34.dp
     val HeroSwipeThreshold = 56.dp
-    val ListBottomPadding = 128.dp
+
+    /** 首页列表底部预留 = Dock 高度 × max(fontScale,1) + 余量，保证 200% 字体滚动到底不被 Dock 遮挡。 */
+    val DockReserveHeight = 80.dp
+    val ListBottomPaddingMargin = 48.dp
     val PillHorizontalPadding = 12.dp
     val PillIconSize = 14.dp
     val ForecastRowHeight = 40.dp
@@ -150,7 +164,18 @@ object XinghouTokens {
     val ForecastTimeWidth = 42.dp
     val ForecastConditionWidth = 60.dp
     val ForecastTempWidth = 46.dp
+
+    /** 320dp 紧凑 3 日卡列宽：压缩固定列保证范围条 ≥ 行宽 25%。 */
+    val ForecastCompactLabelWidth = 32.dp
+    val ForecastCompactConditionWidth = 44.dp
+    val ForecastCompactGlyphSize = 18.dp
+    val ForecastCompactTempWidth = 36.dp
+    val ForecastCompactRowGap = 3.dp
     val HourlyGlyphSize = 22.dp
+
+    /** 24 小时卡：时间行与温度行之间的独立曲线带，随 fontScale 放大。 */
+    val HourlyTimeRowHeight = 18.dp
+    val HourlyCurveBandHeight = 36.dp
     val DetailTitleRowHeight = 18.dp
     val DetailValueRowHeight = 44.dp
     val DetailMeterRowHeight = 36.dp
@@ -199,9 +224,13 @@ object XinghouTokens {
     val AddPillHeight = 52.dp
     val TileHeight = 78.dp
     val DetailCardHeight = 148.dp
-    val SheetCardHeight = 324.dp
+
+    /** 15 日 Sheet 卡片：按参考 06_15day.png 约占屏高 46%，槽位随 fontScale 放大后取最大值。 */
+    const val SheetCardHeightFraction = 0.46f
     val DayCurveBandHeight = 120.dp
-    val DayCurveBandTop = 92.dp
+    val DayColumnInnerPadding = 2.dp
+    val DayCurveReserveTop = 28.dp
+    val DayCurveReserveBottom = 26.dp
     val DaySlotTop = 14.dp
     val DaySlotLabel = 22.dp
     val DaySlotDate = 16.dp
@@ -210,6 +239,7 @@ object XinghouTokens {
     val DaySlotDayCondition = 18.dp
     val DaySlotNightCondition = 18.dp
     val DaySlotNightGlyph = 26.dp
+    val DaySlotAqi = 22.dp
     val DaySlotWind = 24.dp
     val DaySlotBottom = 12.dp
     val Hairline = 1.dp

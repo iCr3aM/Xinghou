@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
 import com.xinghou.core.designsystem.theme.TabularNumbers
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
@@ -107,20 +108,31 @@ fun LifeAdviceSheet(
                     .fillMaxWidth()
                     .padding(horizontal = XinghouTokens.PageHorizontalPadding),
             ) {
+                // 200% 字体 / 320dp 宽下按可用宽度自适应字号，避免底部三日卡文字溢出或被裁。
+                val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+                val contentWidth = screenWidth - XinghouTokens.PageHorizontalPadding * 2 - XinghouTokens.Space8
+                val dayColumnWidth = (screenWidth - XinghouTokens.PageHorizontalPadding * 2 - XinghouTokens.Space12 * 2) / 3f
                 Column(modifier = Modifier.padding(start = XinghouTokens.Space8)) {
+                val headerSp = autoFitSp(
+                    "${body.condition}  ${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}",
+                    contentWidth,
+                    XinghouType.Compact.value,
+                    8f,
+                )
                 Text(
                     text = "${body.condition}  ${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}",
                     color = palette.textSecondary,
-                    fontSize = XinghouType.Compact,
-                    lineHeight = XinghouLineHeight.Compact,
+                    fontSize = headerSp.sp,
+                    lineHeight = (headerSp * 1.25f).sp,
                     maxLines = 1,
                 )
                 Spacer(Modifier.height(XinghouTokens.Space8))
+                val titleSp = autoFitSp(advice.label, contentWidth - XinghouTokens.Space8, XinghouType.AdviceTitle.value, 12f)
                 Text(
                     text = advice.label,
                     color = XinghouTokens.TextPrimary,
-                    fontSize = XinghouType.AdviceTitle,
-                    lineHeight = XinghouLineHeight.AdviceTitle,
+                    fontSize = titleSp.sp,
+                    lineHeight = (titleSp * 1.25f).sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                 )
@@ -161,6 +173,12 @@ fun LifeAdviceSheet(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                     ) {
                         days.forEachIndexed { index, day ->
+                            val dayLabelSp = autoFitSp(day.label, dayColumnWidth, XinghouType.Body.value, 9f)
+                            val dateSp = autoFitSp(day.dateText, dayColumnWidth, XinghouType.Micro.value, 7f)
+                            val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)}/${TemperatureFormatter.formatDayLow(day, unit)}"
+                            val tempDaySp = autoFitSp(tempText, dayColumnWidth, XinghouType.Secondary.value, 7f)
+                            val adviceText = dayAdviceLabel(day, advice, index, body.extremeTemperatureK != null)
+                            val adviceSp = autoFitSp(adviceText, dayColumnWidth, XinghouType.Secondary.value, 7f)
                             Column(
                                 modifier = Modifier.weight(1f),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -168,8 +186,8 @@ fun LifeAdviceSheet(
                                 Text(
                                     text = day.label,
                                     color = XinghouTokens.TextPrimary,
-                                    fontSize = XinghouType.Body,
-                                    lineHeight = XinghouLineHeight.SectionTitle,
+                                    fontSize = dayLabelSp.sp,
+                                    lineHeight = (dayLabelSp * 1.25f).sp,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
                                 )
@@ -177,17 +195,17 @@ fun LifeAdviceSheet(
                                 Text(
                                     text = day.dateText,
                                     color = palette.textSecondary,
-                                    fontSize = XinghouType.Micro,
-                                    lineHeight = XinghouLineHeight.Micro,
+                                    fontSize = dateSp.sp,
+                                    lineHeight = (dateSp * 1.25f).sp,
                                     style = TabularNumbers,
                                     maxLines = 1,
                                 )
                                 Spacer(Modifier.height(XinghouTokens.Space5))
                                 Text(
-                                    text = "${TemperatureFormatter.formatDayHigh(day, unit)}/${TemperatureFormatter.formatDayLow(day, unit)}",
+                                    text = tempText,
                                     color = palette.textSecondary,
-                                    fontSize = XinghouType.Secondary,
-                                    lineHeight = XinghouLineHeight.Secondary,
+                                    fontSize = tempDaySp.sp,
+                                    lineHeight = (tempDaySp * 1.25f).sp,
                                     style = TabularNumbers,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
@@ -199,10 +217,10 @@ fun LifeAdviceSheet(
                                 )
                                 Spacer(Modifier.height(XinghouTokens.Space10))
                                 Text(
-                                    text = dayAdviceLabel(day, advice, index, body.extremeTemperatureK != null),
+                                    text = adviceText,
                                     color = XinghouTokens.TextPrimary,
-                                    fontSize = XinghouType.Secondary,
-                                    lineHeight = XinghouLineHeight.Secondary,
+                                    fontSize = adviceSp.sp,
+                                    lineHeight = (adviceSp * 1.25f).sp,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                 )

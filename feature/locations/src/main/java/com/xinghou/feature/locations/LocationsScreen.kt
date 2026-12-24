@@ -76,6 +76,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.fitSp
 import com.xinghou.core.designsystem.component.pressScale
+import com.xinghou.core.designsystem.scene.HeroScene
 import com.xinghou.core.designsystem.scene.LegacyHeroScene
 import com.xinghou.core.designsystem.theme.TabularNumbers
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
@@ -129,13 +130,40 @@ fun LocationsRoute(
         else Brush.verticalGradient(listOf(palette.contentTop, palette.contentMid, palette.contentBottom))
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(background)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
+            .background(background),
     ) {
+        // 参考图 04_city_manage.png：管理页背景是全屏天气场景。
+        // 用当前选中目的地的 HeroScene 作整页底图，上方叠可读性 scrim（顶部透出场景、底部压稳列表）。
+        selected?.let { sel ->
+            val bgPalette = remember(sel.condition, sel.scene) { heroPalette(sel) }
+            Box(modifier = Modifier.fillMaxSize()) {
+                HeroScene(
+                    body = sel,
+                    phase = 0f,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to bgPalette.contentTop.copy(alpha = XinghouTokens.ManageSceneScrimTopAlpha),
+                                0.55f to bgPalette.contentMid.copy(alpha = XinghouTokens.ManageSceneScrimMidAlpha),
+                                1f to bgPalette.contentBottom.copy(alpha = XinghouTokens.ManageSceneScrimBottomAlpha),
+                            ),
+                        ),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+        ) {
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
@@ -272,6 +300,7 @@ fun LocationsRoute(
                     }
                 }
             }
+        }
         }
     }
     if (showResetConfirm) {

@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -51,29 +50,41 @@ fun PinnedBlurHeader(
     val topTint = palette?.contentTop ?: XinghouTokens.HeaderBlurTop
     val midTint = palette?.top ?: XinghouTokens.HeaderBlurMid
     val bottomTint = palette?.mid ?: XinghouTokens.HeaderBlurBottom
+    // 兜底 scrim（API < 31 或未提供 hazeState）：直接铺不透明渐变，不模糊自身内容。
     val scrim = Brush.verticalGradient(
         listOf(
             topTint.copy(alpha = 0.98f),
             midTint.copy(alpha = 0.94f),
-            bottomTint.copy(alpha = 0.78f),
+            bottomTint.copy(alpha = 0.82f),
         ),
     )
-    val hazeBackground = topTint.copy(alpha = 0.86f)
-    val hazeTint = midTint.copy(alpha = 0.72f)
+    // 叠加在 haze 之上的强化 scrim：即使 haze 透出下层文字，也保证吸顶栏不透字。
+    val scrimOverlay = Brush.verticalGradient(
+        listOf(
+            topTint.copy(alpha = XinghouTokens.HeaderScrimOverlayTop),
+            midTint.copy(alpha = XinghouTokens.HeaderScrimOverlayMid),
+            bottomTint.copy(alpha = XinghouTokens.HeaderScrimOverlayBottom),
+        ),
+    )
+    val hazeBackground = topTint.copy(alpha = 0.92f)
+    val hazeTint = midTint.copy(alpha = XinghouTokens.HeaderHazeTintAlpha)
     val backdrop = if (hazeState != null) {
-        Modifier.hazeChild(
-            state = hazeState,
-            shape = shape,
-            style = HazeStyle(
-                backgroundColor = hazeBackground,
-                tints = listOf(HazeTint(hazeTint)),
-                blurRadius = XinghouTokens.BlurRadius,
-                noiseFactor = 0.05f,
-            ),
-        )
-    } else {
         Modifier
-            .blur(XinghouTokens.BlurRadius)
+            .hazeChild(
+                state = hazeState,
+                shape = shape,
+                style = HazeStyle(
+                    backgroundColor = hazeBackground,
+                    tints = listOf(HazeTint(hazeTint)),
+                    blurRadius = XinghouTokens.BlurRadius,
+                    noiseFactor = 0.05f,
+                ),
+            )
+            .clip(shape)
+            .background(scrimOverlay)
+    } else {
+        // 不得用 Modifier.blur：那会模糊吸顶栏自身（标题一起被糊掉），这里只铺 scrim。
+        Modifier
             .clip(shape)
             .background(scrim)
     }

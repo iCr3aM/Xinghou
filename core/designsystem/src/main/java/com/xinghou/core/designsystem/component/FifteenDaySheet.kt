@@ -61,19 +61,26 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.TemperatureUnit
 
-private val CardHeight = XinghouTokens.SheetCardHeight
-private val CurveBandTop = XinghouTokens.DayCurveBandTop
-private val CurveBandHeight = XinghouTokens.DayCurveBandHeight
-private val SlotTop = XinghouTokens.DaySlotTop
-private val SlotDayLabel = XinghouTokens.DaySlotLabel
-private val SlotDate = XinghouTokens.DaySlotDate
-private val SlotDateGap = XinghouTokens.DaySlotGap
-private val SlotDayGlyph = XinghouTokens.DaySlotDayGlyph
-private val SlotDayCondition = XinghouTokens.DaySlotDayCondition
-private val SlotNightCondition = XinghouTokens.DaySlotNightCondition
-private val SlotNightGlyph = XinghouTokens.DaySlotNightGlyph
-private val SlotWind = XinghouTokens.DaySlotWind
-private val SlotBottom = XinghouTokens.DaySlotBottom
+/**
+ * 15 日列槽位几何：全部槽位随 fontScale 放大，卡片高度取「参考屏高比例」与「槽位总和 + 曲线带」的较大值，
+ * 保证 200% 字体下列头不被裁切、内容不越列；曲线带占卡片剩余高度，避免底部空白。
+ */
+private data class DaySlotSpec(
+    val height: Dp,
+    val top: Dp,
+    val label: Dp,
+    val date: Dp,
+    val gap: Dp,
+    val dayGlyph: Dp,
+    val dayCondition: Dp,
+    val bandTop: Dp,
+    val bandHeight: Dp,
+    val nightCondition: Dp,
+    val nightGlyph: Dp,
+    val aqi: Dp?,
+    val wind: Dp,
+    val bottom: Dp,
+)
 
 private val SpeedRegex = Regex("\\d+(?:\\.\\d+)?\\s*(?:m/s|km/s)")
 
@@ -96,6 +103,45 @@ fun FifteenDaySheet(
     val compactWidth = LocalConfiguration.current.screenWidthDp < 360
     val tempToken = if (compactWidth) XinghouType.DayTempCompact else XinghouType.DayTemp
     val cardShape = RoundedCornerShape(XinghouTokens.SheetCardCorner)
+    val showAqi = days.any { !it.aqiText.isNullOrBlank() }
+    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
+
+    // 槽位随 fontScale 放大：200% 字体下列头/天气文字不再被固定 dp 槽位裁切或重叠。
+    val slotTop = XinghouTokens.DaySlotTop * fontScale
+    val slotLabel = XinghouTokens.DaySlotLabel * fontScale
+    val slotDate = XinghouTokens.DaySlotDate * fontScale
+    val slotGap = XinghouTokens.DaySlotGap * fontScale
+    val slotDayGlyph = XinghouTokens.DaySlotDayGlyph * fontScale
+    val slotDayCondition = XinghouTokens.DaySlotDayCondition * fontScale
+    val bandTop = slotTop + slotLabel + slotDate + slotGap + slotDayGlyph + slotDayCondition
+    val slotNightCondition = XinghouTokens.DaySlotNightCondition * fontScale
+    val slotNightGlyph = XinghouTokens.DaySlotNightGlyph * fontScale
+    val slotAqi = if (showAqi) XinghouTokens.DaySlotAqi * fontScale else null
+    val slotWind = XinghouTokens.DaySlotWind * fontScale
+    val slotBottom = XinghouTokens.DaySlotBottom * fontScale
+    val bandMinHeight = XinghouTokens.DayCurveBandHeight * fontScale
+    val fixedSlotSum = bandTop + slotNightCondition + slotNightGlyph +
+        (slotAqi ?: XinghouTokens.Space0) + slotWind + slotBottom
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    // 卡片高度：至少参考比例（约 46% 屏高），且保证槽位 + 曲线带完整放下；超出部分由 Sheet 纵向滚动承接。
+    val cardHeight = (screenHeight * XinghouTokens.SheetCardHeightFraction)
+        .coerceAtLeast(fixedSlotSum + bandMinHeight)
+    val slots = DaySlotSpec(
+        height = cardHeight,
+        top = slotTop,
+        label = slotLabel,
+        date = slotDate,
+        gap = slotGap,
+        dayGlyph = slotDayGlyph,
+        dayCondition = slotDayCondition,
+        bandTop = bandTop,
+        bandHeight = cardHeight - fixedSlotSum,
+        nightCondition = slotNightCondition,
+        nightGlyph = slotNightGlyph,
+        aqi = slotAqi,
+        wind = slotWind,
+        bottom = slotBottom,
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -149,7 +195,7 @@ fun FifteenDaySheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(CardHeight)
+                        .height(cardHeight)
                         .clip(cardShape)
                         .background(Color.White.copy(alpha = 0.06f))
                         .border(XinghouTokens.Hairline, Color.White.copy(alpha = 0.10f), cardShape),
@@ -162,14 +208,14 @@ fun FifteenDaySheet(
                         Box(
                             modifier = Modifier
                                 .width(columnWidth * days.size)
-                                .height(CardHeight),
+                                .height(cardHeight),
                         ) {
                             Row(modifier = Modifier.fillMaxSize()) {
                                 days.forEachIndexed { index, _ ->
                                     Box(
                                         modifier = Modifier
                                             .width(columnWidth)
-                                            .height(CardHeight),
+                                            .height(cardHeight),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         if (index == 0) {
@@ -196,6 +242,7 @@ fun FifteenDaySheet(
                                         isToday = index == 0,
                                         textSecondary = palette.textSecondary,
                                         columnWidth = columnWidth,
+                                        slots = slots,
                                     )
                                 }
                             }
@@ -203,6 +250,8 @@ fun FifteenDaySheet(
                                 days = days,
                                 unit = unit,
                                 columnWidth = columnWidth,
+                                bandTop = slots.bandTop,
+                                bandHeight = slots.bandHeight,
                                 tempLabelSp = tempToken.value,
                                 highColor = palette.accentEnd,
                                 lowColor = palette.accentStart,
@@ -224,19 +273,24 @@ private fun ForecastColumn(
     isToday: Boolean,
     textSecondary: Color,
     columnWidth: Dp,
+    slots: DaySlotSpec,
 ) {
-    val labelSp = autoFitSp(day.label, columnWidth, XinghouType.SectionTitle.value, 8f)
-    val dateSp = autoFitSp(day.dateText, columnWidth, XinghouType.Micro.value, 7f)
-    val condSp = autoFitSp(day.condition, columnWidth, XinghouType.Micro.value, 7f)
-    val nightSp = autoFitSp(day.nightCondition, columnWidth, XinghouType.Micro.value, 7f)
+    // 列间隙：内容左右各收 2dp，相邻列文字/风速之间保持 ≥4dp 视觉间距。
+    val contentWidth = (columnWidth - XinghouTokens.DayColumnInnerPadding * 2)
+        .coerceAtLeast(XinghouTokens.Space18)
+    val labelSp = autoFitSp(day.label, contentWidth, XinghouType.SectionTitle.value, 8f)
+    val dateSp = autoFitSp(day.dateText, contentWidth, XinghouType.Micro.value, 7f)
+    val condSp = autoFitSp(day.condition, contentWidth, XinghouType.Micro.value, 7f)
+    val nightSp = autoFitSp(day.nightCondition, contentWidth, XinghouType.Micro.value, 7f)
     Column(
         modifier = Modifier
             .width(columnWidth)
-            .height(CardHeight),
+            .height(slots.height)
+            .padding(horizontal = XinghouTokens.DayColumnInnerPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(SlotTop))
-        Box(Modifier.height(SlotDayLabel), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.height(slots.top))
+        Box(Modifier.height(slots.label), contentAlignment = Alignment.Center) {
             Text(
                 text = day.label,
                 color = if (isToday) XinghouTokens.TextPrimary else textSecondary,
@@ -246,7 +300,7 @@ private fun ForecastColumn(
                 maxLines = 1,
             )
         }
-        Box(Modifier.height(SlotDate), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(slots.date), contentAlignment = Alignment.Center) {
             Text(
                 text = day.dateText,
                 color = textSecondary,
@@ -256,11 +310,11 @@ private fun ForecastColumn(
                 maxLines = 1,
             )
         }
-        Spacer(Modifier.height(SlotDateGap))
-        Box(Modifier.height(SlotDayGlyph), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.height(slots.gap))
+        Box(Modifier.height(slots.dayGlyph), contentAlignment = Alignment.Center) {
             WeatherGlyph(kind = day.glyph, modifier = Modifier.size(XinghouTokens.Space28))
         }
-        Box(Modifier.height(SlotDayCondition), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(slots.dayCondition), contentAlignment = Alignment.Center) {
             Text(
                 text = day.condition,
                 color = textSecondary,
@@ -269,8 +323,8 @@ private fun ForecastColumn(
                 maxLines = 1,
             )
         }
-        Spacer(Modifier.height(CurveBandHeight))
-        Box(Modifier.height(SlotNightCondition), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.height(slots.bandHeight))
+        Box(Modifier.height(slots.nightCondition), contentAlignment = Alignment.Center) {
             Text(
                 text = day.nightCondition,
                 color = textSecondary,
@@ -279,19 +333,47 @@ private fun ForecastColumn(
                 maxLines = 1,
             )
         }
-        Box(Modifier.height(SlotNightGlyph), contentAlignment = Alignment.Center) {
+        Box(Modifier.height(slots.nightGlyph), contentAlignment = Alignment.Center) {
             WeatherGlyph(kind = day.nightGlyph, modifier = Modifier.size(XinghouTokens.Space26))
         }
-        Box(Modifier.height(SlotWind), contentAlignment = Alignment.Center) {
+        slots.aqi?.let {
+            Box(Modifier.height(it), contentAlignment = Alignment.Center) {
+                val aqi = day.aqiText
+                if (!aqi.isNullOrBlank()) {
+                    AqiPill(text = aqi)
+                }
+            }
+        }
+        Box(Modifier.height(slots.wind), contentAlignment = Alignment.Center) {
             WindInfo(
                 windText = day.windText,
                 textSecondary = textSecondary,
-                columnWidth = columnWidth,
+                columnWidth = contentWidth,
             )
         }
         Spacer(Modifier.weight(1f))
-        Spacer(Modifier.height(SlotBottom))
+        Spacer(Modifier.height(slots.bottom))
     }
+}
+
+/** AQI 等级胶囊：数据提供 aqiText 时显示（参考 06_15day.png 的「优/良」行）。 */
+@Composable
+private fun AqiPill(text: String) {
+    val sp = autoFitSp(text, XinghouTokens.Space42, XinghouType.Micro.value, 7f)
+    Text(
+        text = text,
+        color = XinghouTokens.TextSecondary,
+        fontSize = sp.sp,
+        lineHeight = (sp * 1.1f).sp,
+        fontWeight = FontWeight.Medium,
+        style = TabularNumbers,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(XinghouTokens.Hairline, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+            .padding(horizontal = XinghouTokens.Space8, vertical = XinghouTokens.Space2),
+    )
 }
 
 private fun rawWindSpeed(text: String?): String? {
@@ -363,6 +445,8 @@ private fun TemperatureCurve(
     days: List<ForecastDay>,
     unit: TemperatureUnit,
     columnWidth: Dp,
+    bandTop: Dp,
+    bandHeight: Dp,
     tempLabelSp: Float,
     highColor: Color,
     lowColor: Color,
@@ -380,12 +464,13 @@ private fun TemperatureCurve(
     Canvas(modifier = modifier) {
         if (days.isEmpty()) return@Canvas
         val colPx = columnWidth.toPx()
-        val bandTop = CurveBandTop.toPx()
-        val bandHeight = CurveBandHeight.toPx()
-        val reserveTop = XinghouTokens.Space28.toPx()
-        val reserveBottom = XinghouTokens.Space26.toPx()
-        val usableTop = bandTop + reserveTop
-        val usableBottom = bandTop + bandHeight - reserveBottom
+        val bandTopPx = bandTop.toPx()
+        val bandHeightPx = bandHeight.toPx()
+        // 标签预留带随 fontScale 同步放大，高低温标签始终收在曲线带内，不与天气文字重叠。
+        val reserveTop = XinghouTokens.DayCurveReserveTop.toPx() * fontScale
+        val reserveBottom = XinghouTokens.DayCurveReserveBottom.toPx() * fontScale
+        val usableTop = bandTopPx + reserveTop
+        val usableBottom = bandTopPx + bandHeightPx - reserveBottom
         val highs = days.map { (it.highK ?: it.highC.toDouble()).toFloat() }
         val lows = days.map { (it.lowK ?: it.lowC.toDouble()).toFloat() }
         val maxV = highs.maxOrNull() ?: 0f

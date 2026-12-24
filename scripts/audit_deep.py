@@ -92,7 +92,8 @@ def audit_logic_guards() -> None:
     close_block = sheet.split("private fun CloseIcon", 1)[-1]
     check(".clickable(" in close_block and "onClick = onClick" in close_block,
           "交互守卫：15 日关闭按钮可点击", "已修复无 clickable 旧 bug")
-    check("XinghouTokens.DayCurveBandTop" in sheet and "XinghouTokens.DayCurveBandHeight" in sheet
+    check("XinghouTokens.DayCurveReserveTop" in sheet
+          and "XinghouTokens.DayCurveReserveBottom" in sheet
           and "drawText(measured" in sheet and "rememberTextMeasurer" in sheet
           and "formatDayHigh" in sheet and "formatDayLow" in sheet,
           "UI 守卫：15 日曲线槽位固定且全列统一字号贴点绘制高低温", "TextMeasurer + token 曲线区")
@@ -166,7 +167,8 @@ def audit_logic_guards() -> None:
               or "fitSp(" in read(
               "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")),
           "布局守卫：卡片固定高度 + 同级统一字号防截断", "DetailCard 148dp / Sheet 自适应标签字号")
-    check("height(tempSlotHeight)" in home
+    check("heightIn(min = tempSlotHeight)" in home
+          and "XinghouTokens.HeroTempSlot" in home
           and "XinghouTokens.HeroTitleRowHeight" in home
           and "XinghouTokens.HeroDescriptorRowHeight" in home
           and "XinghouTokens.HeroStatusRowHeight" in home
