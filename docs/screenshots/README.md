@@ -3,15 +3,16 @@
 ## 当前基线（2026-12-24）
 
 - `verify_20261224_scenes/`：B1 场景底图体系（`a99a807`）模拟器实测（API 35，Pixel 5 1080×2340，440dpi；预置 7 个目的地后逐屏截取）。
-  - `01_mars_home_393dp.png`：火星耶泽罗首页，AGSL 程序化尘暴天空 + 能见度约 55 km 胶囊。
+  - `01_mars_home_393dp.png`：火星耶泽罗首页，Curiosity 耶泽罗真实地表全景（PD NASA/JPL-Caltech/ASU/MSSS）+ 光照分级动态层。
   - `02_everest_home_393dp.png`：珠穆朗玛峰首页，ScenePlate 真实底图（CC BY 4.0 照片，夜间变体）+ 光照分级/底缘淡出动态层。
   - `03_sgr_a_home_393dp.png`：人马座 A* 首页，Sgr A* 极化底图 + 8.5e9 K 科学计数温度。
   - `04_m87_home_393dp.png`：室女座 M87* 首页，M87* 专属 EHT 底图（不再复用 Sgr A* 图）。
-  - `05_milkyway_home_393dp.png`：银河系银核观测面首页，AGSL mode16 星系带 + 双星野（修复 API 33+ 无渲染分支）。
-  - `06_wasp76b_home_393dp.png`：飞马座 WASP-76b 首页，style6 高温青铜云海（不再误走木星 style0）。
+  - `05_milkyway_home_393dp.png`：银河系银核观测面首页，真实银河全景底图 + 光照分级动态层。
+  - `06_wasp76b_home_393dp.png`：飞马座 WASP-76b 首页，ESO 高温木星真实概念图底图（不再误走木星 style0）。
   - `07_titan_home_393dp.png`：土星 土卫六首页，第一人称甲烷雾霾地平线（不再使用太空球体照）。
   - `08_mars_home_320dp.png` / `09_everest_home_320dp.png`：320dp 窄屏首页，场景与文字无遮挡。
   - `10_everest_home_font200.png`：200% 字体珠峰首页，无裁切重叠。
+  - `11_manage_scene_cards.png`：管理页整卡真实底图（Mars/Everest/Moon/Jupiter），不再走程序化卡面。
   - `_m87check.png`、`_mwcheck.png`、`_wasp_titan.png`、`_waspcheck.png`：诊断用拼图核查图，**不是验收基线**。
 - `verify_20261224_current/`：最新 APK 布局复测（API 35，Pixel 5 1080×2340，440dpi）。
   - `01_home_latest.png` / `02_detail_latest.png`：393dp 默认首页与详情卡最新版。
