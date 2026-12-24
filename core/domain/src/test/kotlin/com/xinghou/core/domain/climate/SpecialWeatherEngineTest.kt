@@ -59,7 +59,7 @@ class SpecialWeatherEngineTest {
             assertTrue("$id extreme", (out.extremeTemperatureK ?: 0.0) > 0.0)
             assertTrue("$id advice", out.advice.size == 6)
             assertTrue("$id icons", out.advice.map { it.icon }.distinct().size == 6)
-            assertEquals("$id advice title", "安全观景", out.advice.first().label)
+            assertTrue("$id advice labels", out.advice.all { it.label.isNotBlank() && it.label.length <= 6 })
         }
     }
 

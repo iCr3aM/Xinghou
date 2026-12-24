@@ -95,7 +95,44 @@ fun SettingsRoute(
                     InfoRow("资料归属", "NASA、USGS、IAU、PDS，版权归原机构")
                 }
             }
+            item {
+                GlassCard(contentPadding = PaddingValues(horizontal = XinghouTokens.Space18, vertical = XinghouTokens.Space16)) {
+                    Text(
+                        text = "场景素材",
+                        color = XinghouTokens.TextPrimary,
+                        fontSize = XinghouType.Secondary,
+                        lineHeight = XinghouLineHeight.Secondary,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(bottom = XinghouTokens.Space6),
+                    )
+                    sceneCredits.forEach { CreditRow(it) }
+                }
+            }
         }
+    }
+}
+
+/** 场景底图素材署名，与 data/processed/offline_texture_manifest.json 一致。 */
+private val sceneCredits = listOf(
+    "珠穆朗玛峰（CC BY 4.0，Vyacheslav Argenberg）",
+    "银河系中心黑洞 Sgr A*（CC BY 4.0，EHT Collaboration/ESO）",
+    "土卫六泰坦（公有领域，NASA/JPL/SSI）",
+)
+
+@Composable
+private fun CreditRow(text: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = XinghouTokens.Space4),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = text,
+            color = XinghouTokens.TextSecondary,
+            fontSize = XinghouType.Compact,
+            lineHeight = XinghouLineHeight.Compact,
+        )
     }
 }
 

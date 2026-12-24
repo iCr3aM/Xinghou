@@ -8,8 +8,10 @@ import com.xinghou.core.model.ClimateSpec
 import com.xinghou.core.model.LifeAdvice
 
 /**
- * 按目的地、当前温度/风/尘/辐射与昼夜状态生成 6 条生活建议。
- * 文案保持中性、贴近日内操作，不含科普与数据来源说明。
+ * 按目的地、当前温度/风/尘/昼夜状态生成 6 条生活建议。
+ * 文案面向未来普通天气 App 的生活与旅行场景：出行窗口、穿搭、观景、
+ * 防晒、补水、休整、住宿与风雪雨注意；物理依据融入说法，
+ * 不出现探测装备、平台作业或科考表述。
  */
 object AdviceEngine {
 
@@ -51,110 +53,85 @@ object AdviceEngine {
     private fun windOf(snapshot: WeatherSnapshot): String =
         snapshot.forecast15.firstOrNull()?.windText?.trim().orEmpty()
 
+    private fun isNight(s: WeatherSnapshot): Boolean = !s.astronomy.isDay
+
     private fun mars(s: WeatherSnapshot): List<LifeAdvice> {
         val dusty = s.condition.contains("尘暴") || s.condition.contains("高尘") || s.condition.contains("扬尘")
-        return if (dusty) {
-            listOf(
-                LifeAdvice(
-                    "防尘护具", "dust", AdviceIcon.DUST,
-                    reason = "${s.condition}，能见度下降",
-                    detail = "外出佩戴密封护目与呼吸模块，归来后清理衣物体表沉积的细尘。",
-                ),
-                LifeAdvice(
-                    "减少外出", "shield", AdviceIcon.SHIELD,
-                    reason = "悬浮尘浓度高，体感温度 ${temp(s.temperatureC)}",
-                    detail = "尽量留在室内，必须外出时结伴并携带地图或定位设备，缩短暴露时间。",
-                ),
-                LifeAdvice(
-                    "室内通风", "equipment", AdviceIcon.EQUIPMENT,
-                    reason = "细尘易堵塞进气通道",
-                    detail = "关闭外窗并定期清理空气净化设备，避免细尘进入室内。",
-                ),
-                LifeAdvice(
-                    "减少日晒", "sun", AdviceIcon.SUN,
-                    reason = "尘幕遮蔽日照，发电效率下降",
-                    detail = "将户外活动集中到能见度较好的时段，携带充足水和备用电源。",
-                ),
-                LifeAdvice(
-                    "路线留意", "observe", AdviceIcon.OBSERVE,
-                    reason = s.pillText ?: "能见度偏低",
-                    detail = "行进时放慢速度并优先选择熟悉路线，避开低洼积尘区。",
-                ),
-                LifeAdvice(
-                    "室内活动", "pulse", AdviceIcon.PULSE,
-                    reason = "户外暴露风险偏高",
-                    detail = "改在室内休息或轻度活动，等待尘幕减弱后再安排出行。",
-                ),
-            )
-        } else {
-            listOf(
-                LifeAdvice(
-                    "防紫外", "sun", AdviceIcon.SUN,
-                    reason = "大气稀薄，日照辐射偏强",
-                    detail = "外出使用全波段防护面罩与护目，减少皮肤直接暴露。",
-                ),
-                LifeAdvice(
-                    "保暖出行", "thermo", AdviceIcon.THERMO,
-                    reason = "当前 ${temp(s.temperatureC)}，日落后降温快",
-                    detail = "穿着分体温控服，检查手套与靴口密封。",
-                ),
-                LifeAdvice(
-                    "出行窗口", "observe", AdviceIcon.OBSERVE,
-                    reason = s.pillText ?: "能见度良好",
-                    detail = "适合安排徒步、观景或摄影，出发前确认携带的水和保暖物资。",
-                ),
-                LifeAdvice(
-                    "室内清洁", "equipment", AdviceIcon.EQUIPMENT,
-                    reason = "细尘持续沉积",
-                    detail = "定期清理门窗和空气净化设备，减少室内细尘积聚。",
-                ),
-                LifeAdvice(
-                    "补水节律", "health", AdviceIcon.PULSE,
-                    reason = "空气干燥",
-                    detail = "少量多次补水，注意电解质与鼻腔保湿。",
-                ),
-                LifeAdvice(
-                    "风况留意", "wind", AdviceIcon.WIND,
-                    reason = windOf(s),
-                    detail = "阵风加大时暂停户外拍摄或徒步，避免靠近陡坡。",
-                ),
-            )
-        }
+        return if (dusty && isNight(s)) listOf(
+            LifeAdvice("防尘护具", "dust", AdviceIcon.DUST, "${s.condition}，能见度下降",
+                "风沙天佩戴防风镜与头巾，归来后抖净外衣上的细沙。"),
+            LifeAdvice("减少外出", "shield", AdviceIcon.SHIELD, "夜间能见度更低",
+                "天黑后不安排户外行程，确需外出时结伴并携带照明。"),
+            LifeAdvice("关好门窗", "wind", AdviceIcon.WIND, "细沙无孔不入",
+                "睡前检查门窗缝隙，门口铺一块湿布减少落沙。"),
+            LifeAdvice("储备物资", "suit", AdviceIcon.SUIT, "风沙可能连绵数日",
+                "提前备足饮用水与食物，减少风沙天的外出采购。"),
+            LifeAdvice("路线留意", "observe", AdviceIcon.OBSERVE, s.pillText ?: "能见度偏低",
+                "熟悉的路段也放慢脚步，避开低洼积沙与松软地面。"),
+            LifeAdvice("室内活动", "pulse", AdviceIcon.PULSE, "夜间户外体感 ${temp(s.temperatureC)}",
+                "改做室内拉伸或居家锻炼，等风沙减弱再出门。"),
+        ) else if (dusty) listOf(
+            LifeAdvice("防尘护具", "dust", AdviceIcon.DUST, "${s.condition}，能见度下降",
+                "风沙天佩戴防风镜与头巾，归来后抖净外衣上的细沙。"),
+            LifeAdvice("减少外出", "shield", AdviceIcon.SHIELD, "悬浮沙浓度高，体感 ${temp(s.temperatureC)}",
+                "尽量留在室内，必须外出时结伴并告知家人行程。"),
+            LifeAdvice("关好门窗", "wind", AdviceIcon.WIND, "细沙无孔不入",
+                "关闭外窗并随手擦拭窗台，避免细沙积进屋内。"),
+            LifeAdvice("减少日晒", "sun", AdviceIcon.SUN, "沙幕滤光但紫外线仍强",
+                "户外活动集中到能见度较好的时段，出行前涂好防晒。"),
+            LifeAdvice("路线留意", "observe", AdviceIcon.OBSERVE, s.pillText ?: "能见度偏低",
+                "放慢脚步优先走熟悉路线，避开低洼积沙区。"),
+            LifeAdvice("室内活动", "pulse", AdviceIcon.PULSE, "户外暴露不宜过长",
+                "改在室内休息或轻度锻炼，等沙幕减弱再安排出行。"),
+        ) else if (isNight(s)) listOf(
+            LifeAdvice("夜间保暖", "thermo", AdviceIcon.THERMO, "夜间降至 ${temp(s.lowC)} 附近",
+                "厚外套、手套与围巾全套穿好，减少皮肤外露。"),
+            LifeAdvice("观星好夜", "observe", AdviceIcon.OBSERVE, "晴夜大气通透",
+                "光污染极低，适合观星与夜拍，行走时注意脚下安全。"),
+            LifeAdvice("夜行照明", "shield", AdviceIcon.SHIELD, "天黑后地标难辨",
+                "结伴出行并携带手电，沿白天踩过的路线返回住处。"),
+            LifeAdvice("补水节律", "pulse", AdviceIcon.PULSE, "空气非常干燥",
+                "少量多次喝水，睡前备一杯水缓解夜间口干。"),
+            LifeAdvice("风况留意", "wind", AdviceIcon.WIND, windOf(s),
+                "夜间阵风加大时暂停徒步或夜拍，远离陡坡。"),
+            LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "日出前后最冷",
+                "早睡晚起避开最冷时段，睡前热水泡脚有助入睡。"),
+        ) else listOf(
+            LifeAdvice("防晒护体", "sun", AdviceIcon.SUN, "大气稀薄，阳光直射强",
+                "长袖轻薄衣物加宽檐帽，裸露皮肤涂高倍防晒。"),
+            LifeAdvice("保暖出行", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，日落后降温快",
+                "早晚温差极大，随身带一件厚外套和手套围巾。"),
+            LifeAdvice("出行窗口", "observe", AdviceIcon.OBSERVE, s.pillText ?: "能见度良好",
+                "适合徒步、观景与拍照，出发前带足饮水和零食。"),
+            LifeAdvice("补水节律", "pulse", AdviceIcon.PULSE, "空气非常干燥",
+                "少量多次喝水，备一支润唇膏防止口鼻干裂。"),
+            LifeAdvice("风况留意", "wind", AdviceIcon.WIND, windOf(s),
+                "阵风加大时暂停徒步或拍摄，远离陡坡与松软沙地。"),
+            LifeAdvice("着装分层", "suit", AdviceIcon.SUIT, "昼夜温差大",
+                "洋葱式穿搭方便增减，鞋子选高帮防沙款。"),
+        )
     }
 
     private fun earth(spec: ClimateSpec?, s: WeatherSnapshot, landable: Boolean): List<LifeAdvice> {
         val elevation = spec?.elevationM ?: 0.0
         if (elevation >= 3500.0) {
+            val night = isNight(s)
             return listOf(
+                LifeAdvice("高原慢行", "health", AdviceIcon.PULSE, "高海拔空气稀薄，当前 ${temp(s.temperatureC)}",
+                    "控制活动强度，随身携带便携氧气瓶，缩短连续户外停留时间。"),
+                LifeAdvice("防晒护肤", "sun", AdviceIcon.SUN, "高海拔紫外线增强",
+                    "使用高倍防晒、雪镜与遮阳帽，避免长时间裸露皮肤。"),
+                LifeAdvice("防寒穿搭", "thermo", AdviceIcon.THERMO, "最低 ${temp(s.lowC)}",
+                    "分层保暖并护住指尖与面部，避免潮湿衣物贴身。"),
+                LifeAdvice("防风出行", "wind", AdviceIcon.WIND, windOf(s),
+                    "沿背风路线行进，固定好随身物品，避开垭口强风区。"),
+                LifeAdvice("行程留意", "pulse", AdviceIcon.SUIT, "含氧量低",
+                    "放缓步频并安排适应日，出现头痛与恶心时立即下撤。"),
                 LifeAdvice(
-                    "高原慢行", "health", AdviceIcon.PULSE,
-                    reason = "高海拔空气稀薄，当前 ${temp(s.temperatureC)}",
-                    detail = "控制活动强度，携带补氧装备并缩短连续户外停留时间。",
-                ),
-                LifeAdvice(
-                    "防晒护肤", "sun", AdviceIcon.SUN,
-                    reason = "高海拔紫外线增强",
-                    detail = "使用高倍防晒、雪镜与覆盖式面罩，避免长时间裸露皮肤。",
-                ),
-                LifeAdvice(
-                    "防寒穿搭", "thermo", AdviceIcon.THERMO,
-                    reason = "最低 ${temp(s.lowC)}",
-                    detail = "分层保暖并检查指尖与面部防冻，避免潮湿衣物贴身。",
-                ),
-                LifeAdvice(
-                    "防风出行", "wind", AdviceIcon.WIND,
-                    reason = windOf(s),
-                    detail = "沿背风路线行进，固定轻质装备，避开垭口强风区。",
-                ),
-                LifeAdvice(
-                    "行程留意", "pulse", AdviceIcon.SUIT,
-                    reason = "含氧量低",
-                    detail = "放缓步频，安排适应日，出现头痛与恶心时立即下撤。",
-                ),
-                LifeAdvice(
-                    "作息规律", "sleep", AdviceIcon.SLEEP,
-                    reason = "高海拔睡眠质量下降",
-                    detail = "睡前补氧并保持固定作息，避免剧烈活动后立即入睡。",
+                    if (night) "夜间休整" else "作息规律", "sleep", AdviceIcon.SLEEP,
+                    if (night) "高原夜间更冷" else "高海拔睡眠质量下降",
+                    if (night) "睡前用热水泡脚回暖，被褥加厚并关好门窗。"
+                    else "保持固定作息，避免剧烈活动后立即入睡。",
                 ),
             )
         }
@@ -162,152 +139,319 @@ object AdviceEngine {
         val snowy = s.condition.contains("雪")
         val hot = s.highC >= 28
         val cold = s.lowC <= 2
+        val night = isNight(s)
         return when {
             snowy -> listOf(
-                LifeAdvice("防滑保暖", "thermo", AdviceIcon.THERMO, "最低 ${temp(s.lowC)}", "穿着防滑鞋底与保暖外层，注意背阴路面结冰。"),
-                LifeAdvice("减少露天", "shield", AdviceIcon.SHIELD, "降雪持续", "缩短长时间户外停留，驾车保持车距并开启雾灯。"),
-                LifeAdvice("防水装备", "water", AdviceIcon.WATER, "融雪易浸湿", "检查鞋靴与电子设备防水，及时更换潮湿手套。"),
-                LifeAdvice("路面留意", "observe", AdviceIcon.OBSERVE, "能见度下降", "行走避开屋檐与树枝积雪，选择已清雪的主路。"),
-                LifeAdvice("居家通风", "wind", AdviceIcon.WIND, "室内外温差大", "短时开窗换气，取暖设备远离可燃物。"),
-                LifeAdvice("作息保暖", "sleep", AdviceIcon.SLEEP, "夜间体感更低", "睡前补充温水，保持室内温度稳定。"),
+                LifeAdvice("防滑保暖", "thermo", AdviceIcon.THERMO, "最低 ${temp(s.lowC)}",
+                    "穿防滑鞋底与保暖外层，注意背阴路面结冰。"),
+                LifeAdvice("减少露天", "shield", AdviceIcon.SHIELD, "降雪持续",
+                    "缩短长时间户外停留，驾车保持车距并开启雾灯。"),
+                LifeAdvice(
+                    "防水防湿", "water", AdviceIcon.WATER, "融雪易浸湿",
+                    "护好鞋靴与随身物品，及时更换潮湿手套与袜子。"),
+                LifeAdvice("路面留意", "observe", AdviceIcon.OBSERVE, "能见度下降",
+                    "避开屋檐与树枝积雪，选择已清扫的主路行走。"),
+                LifeAdvice("居家通风", "wind", AdviceIcon.WIND, "室内外温差大",
+                    "短时开窗换气，取暖器远离窗帘与被褥。"),
+                LifeAdvice(
+                    if (night) "雪夜居家" else "作息保暖", "sleep", AdviceIcon.SLEEP,
+                    if (night) "夜间降雪路面更滑" else "夜间体感更低",
+                    if (night) "雪夜尽量不安排驾车出行，早些回家热汤热饭。"
+                    else "睡前补充温水，保持室内温度稳定。",
+                ),
             )
             rainy -> listOf(
-                LifeAdvice("携带雨具", "water", AdviceIcon.WATER, "当前 ${s.condition}，${temp(s.temperatureC)}", "外出携带雨具，穿防滑鞋并避开积水路段。"),
-                LifeAdvice("设备防水", "equipment", AdviceIcon.EQUIPMENT, "降水持续", "为随身电子设备加装防水袋，回家后及时干燥。"),
-                LifeAdvice("路面留意", "observe", AdviceIcon.OBSERVE, "路面湿滑", "驾车减速并开启近光灯，步行注意井盖与低洼积水。"),
-                LifeAdvice("减少露天", "shield", AdviceIcon.SHIELD, "短时强降水可能", "雷雨时段远离树下、水边与金属栏杆。"),
-                LifeAdvice("衣物速干", "thermo", AdviceIcon.THERMO, "湿度偏高", "选择速干透气面料，避免长时间穿着湿衣。"),
-                LifeAdvice("通风除湿", "wind", AdviceIcon.WIND, "室内湿度上升", "适时通风或开启除湿，保持地面干燥。"),
+                LifeAdvice("携带雨具", "water", AdviceIcon.WATER, "当前 ${s.condition}，${temp(s.temperatureC)}",
+                    "外出携带雨具，穿防滑鞋并避开积水路段。"),
+                LifeAdvice(
+                    "随身防水", "equipment", AdviceIcon.EQUIPMENT, "降水持续",
+                    "手机证件装进防水袋，回家后及时擦干晾晒。"),
+                LifeAdvice(
+                    "路面留意", "observe", AdviceIcon.OBSERVE, if (night) "夜间视线更差" else "路面湿滑",
+                    if (night) "夜雨中驾车减速开近光，步行多留意井盖与低洼积水。"
+                    else "驾车减速并开启近光灯，步行注意井盖与低洼积水。"),
+                LifeAdvice("减少露天", "shield", AdviceIcon.SHIELD, "短时强降水可能",
+                    "雷雨时段远离大树、水边与金属栏杆。"),
+                LifeAdvice("衣物速干", "thermo", AdviceIcon.THERMO, "湿度偏高",
+                    "选择速干透气面料，避免长时间穿着湿衣。"),
+                LifeAdvice(
+                    if (night) "雷雨早归" else "通风除湿", "wind", AdviceIcon.WIND,
+                    if (night) "夜间雷雨风险更高" else "室内湿度上升",
+                    if (night) "傍晚雷雨频发，行程尽量安排在白天并提早回家。"
+                    else "适时通风或开启除湿，保持地面干燥。",
+                ),
             )
             hot -> listOf(
-                LifeAdvice("防晒补水", "sun", AdviceIcon.SUN, "最高 ${temp(s.highC)}", "避开正午暴晒，及时补充水分与电解质。"),
-                LifeAdvice("轻薄着装", "suit", AdviceIcon.SUIT, "体感偏热", "选择浅色透气衣物与宽檐帽，减少闷热聚集。"),
-                LifeAdvice("温和活动", "pulse", AdviceIcon.PULSE, "高温时段", "把户外运动安排在清晨或傍晚，降低强度。"),
-                LifeAdvice("室内降温", "sleep", AdviceIcon.SLEEP, "夜间降温慢", "睡前先通风再降温，睡眠时避免风口直吹。"),
-                LifeAdvice("设备散热", "equipment", AdviceIcon.EQUIPMENT, "高温环境", "保持设备散热孔畅通，避免长时间阳光直射。"),
-                LifeAdvice("饮食清爽", "health", AdviceIcon.WATER, "高温易食欲下降", "选择清淡易消化食物，注意食材保鲜。"),
+                LifeAdvice("防晒补水", "sun", AdviceIcon.SUN, "最高 ${temp(s.highC)}",
+                    "避开正午暴晒，及时补充水分与电解质。"),
+                LifeAdvice("轻薄着装", "suit", AdviceIcon.SUIT, "体感偏热",
+                    "选浅色透气衣物与宽檐帽，减少闷热感。"),
+                LifeAdvice(
+                    if (night) "夜间散步" else "温和活动", "pulse", AdviceIcon.PULSE,
+                    if (night) "夜间气温回落" else "高温时段",
+                    if (night) "晚饭后凉爽宜人，适合散步纳凉，注意蚊虫叮咬。"
+                    else "把户外运动安排在清晨或傍晚，降低运动强度。"),
+                LifeAdvice(
+                    "室内降温", "sleep", AdviceIcon.SLEEP, if (night) "夜间降温慢" else "夜间入睡偏难",
+                    "睡前先通风再降温，睡眠时避免风口直吹。"),
+                LifeAdvice(
+                    "居家检查", "equipment", AdviceIcon.EQUIPMENT, "持续高温",
+                    "检查空调滤网与电路负荷，雷雨前拔掉闲置插头。"),
+                LifeAdvice("饮食清爽", "health", AdviceIcon.WATER, "高温易食欲下降",
+                    "选清淡易消化的食物，注意食材保鲜。"),
             )
             cold -> listOf(
-                LifeAdvice("防寒保暖", "thermo", AdviceIcon.THERMO, "最低 ${temp(s.lowC)}", "增加防风外层，保护颈部、手部与脚踝。"),
-                LifeAdvice("路面留意", "observe", AdviceIcon.OBSERVE, "清晨可能有霜", "步行与骑行放慢速度，注意桥面与背阴路段。"),
-                LifeAdvice("适度活动", "pulse", AdviceIcon.PULSE, "体感偏冷", "充分热身后再进行户外运动，保持身体产热。"),
-                LifeAdvice("紫外线留意", "sun", AdviceIcon.SUN, "晴天仍需要防护", "冬季晴日紫外线不弱，长时间户外仍需防护。"),
-                LifeAdvice("通风换气", "wind", AdviceIcon.WIND, "门窗关闭时间较长", "每日短时通风，保持室内空气新鲜。"),
-                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "日照时间缩短", "保持固定作息，白天适当接触自然光。"),
+                LifeAdvice("防寒保暖", "thermo", AdviceIcon.THERMO, "最低 ${temp(s.lowC)}",
+                    "增加防风外层，护住颈部、手部与脚踝。"),
+                LifeAdvice(
+                    "路面留意", "observe", AdviceIcon.OBSERVE, if (night) "入夜后霜冻更重" else "清晨可能有霜",
+                    if (night) "夜间桥面最易结冰，驾车绕行或减速慢行。"
+                    else "步行与骑行放慢速度，注意桥面与背阴路段。"),
+                LifeAdvice("适度活动", "pulse", AdviceIcon.PULSE, "体感偏冷",
+                    "充分热身后再进行户外运动，保持身体产热。"),
+                LifeAdvice("紫外线留意", "sun", AdviceIcon.SUN, "晴天仍需防护",
+                    "冬季晴日紫外线不弱，长时间户外记得涂防晒。"),
+                LifeAdvice("通风换气", "wind", AdviceIcon.WIND, "门窗关闭时间较长",
+                    "每日短时通风，保持室内空气新鲜。"),
+                LifeAdvice(
+                    if (night) "睡前回暖" else "作息规律", "sleep", AdviceIcon.SLEEP,
+                    if (night) "深夜气温最低" else "日照时间缩短",
+                    if (night) "睡前泡脚暖身，被褥加厚，暖水袋别整夜贴身。"
+                    else "保持固定作息，白天多晒太阳补充光照。",
+                ),
             )
-            else -> listOf(
-                LifeAdvice("适宜出行", "sun", AdviceIcon.SUN, "当前 ${s.condition}，${temp(s.temperatureC)}", "天气平稳，适合安排通勤与户外活动。"),
-                LifeAdvice("分层着装", "suit", AdviceIcon.SUIT, "最高 ${temp(s.highC)}，最低 ${temp(s.lowC)}", "采用易增减的分层穿法，早晚注意温差。"),
-                LifeAdvice("户外活动", "pulse", AdviceIcon.PULSE, "风况 ${windOf(s)}", "适合慢跑、骑行与散步，运动后及时补水。"),
-                LifeAdvice("开窗通风", "wind", AdviceIcon.WIND, "空气流动良好", "早晚开窗换气，保持室内空气清新。"),
-                LifeAdvice("设备维护", "equipment", AdviceIcon.EQUIPMENT, "天气稳定", "检查过滤网与常用设备，保持清洁运转。"),
-                LifeAdvice("规律作息", "sleep", AdviceIcon.SLEEP, "日间光照充足", "白天多接触自然光，保持稳定作息。"),
+            else -> if (night) listOf(
+                LifeAdvice("夜行安全", "shield", AdviceIcon.SHIELD, "夜间 ${temp(s.temperatureC)}，光线暗",
+                    "走灯光明亮的主路，结伴出行并告知家人行程。"),
+                LifeAdvice("夜间着装", "suit", AdviceIcon.SUIT, "夜间 ${temp(s.temperatureC)}",
+                    "加一件薄外套，傍晚到夜间温差明显。"),
+                LifeAdvice("观星散步", "observe", AdviceIcon.OBSERVE, "夜间天空通透",
+                    "远离车流选开阔处赏月观星，注意脚下安全。"),
+                LifeAdvice("通风换气", "wind", AdviceIcon.WIND, "空气流动良好",
+                    "睡前短时开窗换气，入睡后再关好窗户。"),
+                LifeAdvice("居家检查", "equipment", AdviceIcon.EQUIPMENT, "天气平稳",
+                    "睡前检查门窗与燃气，明火和充电设备睡前断电。"),
+                LifeAdvice("规律作息", "sleep", AdviceIcon.SLEEP, "日间光照充足",
+                    "白天多接触自然光，有助于夜间入睡。"),
+            ) else listOf(
+                LifeAdvice("适宜出行", "sun", AdviceIcon.SUN, "当前 ${s.condition}，${temp(s.temperatureC)}",
+                    "天气平稳，适合安排通勤与户外活动。"),
+                LifeAdvice("分层着装", "suit", AdviceIcon.SUIT, "最高 ${temp(s.highC)}，最低 ${temp(s.lowC)}",
+                    "采用易增减的分层穿法，早晚注意温差。"),
+                LifeAdvice("户外活动", "pulse", AdviceIcon.PULSE, "风况 ${windOf(s)}",
+                    "适合慢跑、骑行与散步，运动后及时补水。"),
+                LifeAdvice("开窗通风", "wind", AdviceIcon.WIND, "空气流动良好",
+                    "早晚开窗换气，保持室内空气清新。"),
+                LifeAdvice("居家检查", "equipment", AdviceIcon.EQUIPMENT, "天气稳定",
+                    "趁好天气检查门窗密封与排水口，雨季前完成清理。"),
+                LifeAdvice("规律作息", "sleep", AdviceIcon.SLEEP, "日间光照充足",
+                    "白天多接触自然光，保持稳定作息。"),
             )
         }
     }
 
     private fun deepSea(s: WeatherSnapshot): List<LifeAdvice> = listOf(
-        LifeAdvice("水压留意", "pressure", AdviceIcon.PRESSURE, "外部水压极高", "深潜活动应由专业团队监督，严禁超出装备与人员承受范围。"),
-        LifeAdvice("室内环境", "water", AdviceIcon.WATER, "深海环境 ${temp(s.temperatureC)}", "在密闭观察室内保持稳定温度与氧气，出现异常立即结束停留。"),
-        LifeAdvice("低温防护", "thermo", AdviceIcon.THERMO, "水温 ${temp(s.temperatureC)}", "穿着保温衣物并减少长时间浸泡，注意体温变化。"),
-        LifeAdvice("低光导航", "observe", AdviceIcon.OBSERVE, "完全无自然光", "使用专业导航灯和声纳辅助，保持低速并避开陡坡与障碍。"),
-        LifeAdvice("夜间观景", "wave", AdviceIcon.SUN, "黑暗环境易见微弱生物光", "关闭多余强光，使用低亮度照明观察生物发光。"),
-        LifeAdvice("作息节律", "sleep", AdviceIcon.SLEEP, "无昼夜信号", "使用固定休息与活动时间，避免长时间连续工作。"),
+        LifeAdvice("水压留意", "pressure", AdviceIcon.PRESSURE, "外部水压极高",
+            "深潜活动跟随专业向导，严格按计划深度与时长执行。"),
+        LifeAdvice("室内环境", "water", AdviceIcon.WATER, "深海环境 ${temp(s.temperatureC)}",
+            "居住区保持恒温恒湿，感到闷胀或耳鸣时立即上报休整。"),
+        LifeAdvice("低温防护", "thermo", AdviceIcon.THERMO, "水温 ${temp(s.temperatureC)}",
+            "下水前充分热身，穿保温泳装并控制单次浸泡时长。"),
+        LifeAdvice("低光导航", "observe", AdviceIcon.OBSERVE, "完全无自然光",
+            "全程跟随照明与引导绳，保持低速并避开陡坡与障碍。"),
+        LifeAdvice("夜间观景", "wave", AdviceIcon.SUN, "黑暗环境易见微弱生物光",
+            "调暗灯光静静等待，微弱的生物发光在黑暗中最清晰。"),
+        LifeAdvice("作息节律", "sleep", AdviceIcon.SLEEP, "无昼夜信号",
+            "按固定钟点休息与轮换，避免长时间连续值守。"),
     )
 
-    private fun moon(s: WeatherSnapshot): List<LifeAdvice> = listOf(
-        LifeAdvice("辐射防护", "shield", AdviceIcon.SHIELD, "无全球磁场与大气屏蔽", "户外活动尽量安排在太阳辐射较弱时段，关注粒子活动预警。"),
-        LifeAdvice("保温穿搭", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}", "穿戴保温防护装备，避免长时间停留在阴影区。"),
-        LifeAdvice("尘土防护", "dust", AdviceIcon.DUST, "月面细尘锐利易附着", "返回室内前清洁外层服装和装备，减少细尘带入。"),
-        LifeAdvice("月面观景", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "光照良好时适合在室外平台观景或短时漫步。"),
-        LifeAdvice("密闭环境", "pressure", AdviceIcon.PRESSURE, "室外接近真空", "室外停留前检查密封和供氧装备，不擅自延长暴露时间。"),
-        LifeAdvice("作息管理", "sleep", AdviceIcon.SLEEP, "月昼月夜周期长", "用固定灯光维持作息，避免连续熬夜。"),
-    )
+    private fun moon(s: WeatherSnapshot): List<LifeAdvice> {
+        return if (isNight(s)) listOf(
+            LifeAdvice("夜间保暖", "thermo", AdviceIcon.THERMO, "夜面骤降至 ${temp(s.lowC)}",
+                "全套防寒衣物穿好，鞋底选保暖厚底款。"),
+            LifeAdvice("赏地观景", "observe", AdviceIcon.OBSERVE, "夜空无散射，地平线上的地球清晰夺目",
+                "背光站立观景，夜拍时关闭多余补光。"),
+            LifeAdvice("夜行照明", "shield", AdviceIcon.SHIELD, "夜面漆黑，地标难辨",
+                "头灯与备用电池都要带齐，沿标记路线行走。"),
+            LifeAdvice("尘土清理", "dust", AdviceIcon.DUST, "地表细尘易附着",
+                "回住处先在门厅清理外衣与鞋底，再进休息区。"),
+            LifeAdvice("结伴短时", "pressure", AdviceIcon.PRESSURE, "地表接近真空",
+                "夜间户外以短时段活动为主，全程结伴并携带应急包。"),
+            LifeAdvice("作息管理", "sleep", AdviceIcon.SLEEP, "月夜同样漫长",
+                "保持固定睡眠节律，睡前避免剧烈活动。"),
+        ) else listOf(
+            LifeAdvice("防晒护体", "sun", AdviceIcon.SUN, "无大气遮拦，阳光直射",
+                "高倍防晒与防风镜一样不少，阴凉处与向阳处温差极大。"),
+            LifeAdvice("保暖穿搭", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}",
+                "内外分层穿，进入阴影区前先加一件外套。"),
+            LifeAdvice("尘土清理", "dust", AdviceIcon.DUST, "地表细尘易附着",
+                "外衣准备替换件，回到住处先清理再休息。"),
+            LifeAdvice("月面观景", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}",
+                "光照稳定，适合漫步与拍摄地球升起，避开陡坎与环形山。"),
+            LifeAdvice("结伴短时", "pressure", AdviceIcon.PRESSURE, "地表接近真空",
+                "户外活动控制在短时段，全程结伴并随身携带应急包。"),
+            LifeAdvice("作息管理", "sleep", AdviceIcon.SLEEP, "月昼长达约两个地球周",
+                "按固定钟点作息，休息时段拉好遮光帘。"),
+        )
+    }
 
-    private fun mercury(s: WeatherSnapshot): List<LifeAdvice> = listOf(
-        LifeAdvice("热控防护", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最高 ${temp(s.highC)}", "穿着高反射外层，缩短向阳面连续停留时间。"),
-        LifeAdvice("晨昏活动", "observe", AdviceIcon.OBSERVE, "昼夜温差极大", "优先在晨昏带安排徒步或观景，避开正午与深夜极端时段。"),
-        LifeAdvice("强光防护", "sun", AdviceIcon.SUN, "日照强烈", "使用高遮光护目，避免直视日面与高反照地表。"),
-        LifeAdvice("散热维护", "equipment", AdviceIcon.EQUIPMENT, "向阳面温度高", "检查散热板与设备温度，必要时切换至背阳侧待机。"),
-        LifeAdvice("静默休眠", "sleep", AdviceIcon.SLEEP, "自转周期长，夜间极寒", "极夜期间减少非必要活动，维持设备保温功耗。"),
-        LifeAdvice("辐射屏蔽", "shield", AdviceIcon.SHIELD, "无大气与磁场保护", "利用地形阴影降低暴露，检查屏蔽层完整性。"),
-    )
+    private fun mercury(s: WeatherSnapshot): List<LifeAdvice> {
+        return if (isNight(s)) listOf(
+            LifeAdvice("御寒保暖", "thermo", AdviceIcon.THERMO, "夜面降至 ${temp(s.lowC)}",
+                "全套厚衣物穿好，手套与围巾不可少。"),
+            LifeAdvice("观星好夜", "observe", AdviceIcon.OBSERVE, "夜空漆黑且稳定",
+                "恒星不闪烁，适合长曝光夜拍，注意间歇回屋取暖。"),
+            LifeAdvice("夜行照明", "shield", AdviceIcon.SHIELD, "背阳面无光",
+                "照明与备用灯都带上，避开阴影区边缘的温差骤变。"),
+            LifeAdvice("防冻伤", "pulse", AdviceIcon.PULSE, "极端低温",
+                "感到手指脚趾发麻立即回到室内缓慢复温。"),
+            LifeAdvice("随身物件", "equipment", AdviceIcon.EQUIPMENT, "低温下物件变脆",
+                "电子物件贴身保暖存放，屏幕低温下反应变慢属正常。"),
+            LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "极夜漫长",
+                "按钟点作息并安排小睡，避免昼夜节律紊乱。"),
+        ) else listOf(
+            LifeAdvice("避开正午", "shield", AdviceIcon.SHIELD, "向阳面可达 ${temp(s.highC)}",
+                "正午前后留在阴凉处，出行安排在清晨或傍晚。"),
+            LifeAdvice("浅色着装", "thermo", AdviceIcon.THERMO, "地表反照强烈",
+                "浅色长袖加宽檐帽，护住后颈与手臂。"),
+            LifeAdvice("强光护目", "sun", AdviceIcon.SUN, "日照远强于地球",
+                "戴高遮光墨镜，避免直视地平线上的太阳。"),
+            LifeAdvice("晨昏活动", "observe", AdviceIcon.OBSERVE, "昼夜温差极大",
+                "晨昏线附近徒步观景最舒适，注意脚下起伏。"),
+            LifeAdvice("补水节律", "pulse", AdviceIcon.PULSE, "高温干燥",
+                "少量多次补水，随身水壶避免暴晒。"),
+            LifeAdvice("行程留白", "sleep", AdviceIcon.SLEEP, "一昼夜极长",
+                "白天时段跨越数周，行程别排太满，按当地晨昏安排休整。"),
+        )
+    }
 
     private fun venus(s: WeatherSnapshot): List<LifeAdvice> = listOf(
-        LifeAdvice("耐酸防腐", "shield", AdviceIcon.SHIELD, "云层含硫酸气溶胶", "为外露结构做防腐涂层检查，避免长时间暴露于酸性云层。"),
-        LifeAdvice("浮空稳定", "wind", AdviceIcon.WIND, "风速 ${windOf(s)}", "确认浮空平台姿态与配平，预留高度调整余量。"),
-        LifeAdvice("高温降温", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}", "检查房间隔热与降温设备，电子设备避免连续高负荷运行。"),
-        LifeAdvice("气压监测", "pressure", AdviceIcon.PRESSURE, "外部气压高", "持续关注居住区气压与密封接口，避免突然的压力变化。"),
-        LifeAdvice("云层查看", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "云层条件稳定，适合记录云带结构与闪电活动。"),
-        LifeAdvice("减少外出", "suit", AdviceIcon.SUIT, "外部环境严苛", "非必要不进行户外活动，必须外出时使用全封闭防护。"),
+        LifeAdvice("减少外出", "shield", AdviceIcon.SHIELD, "地表高温高压",
+            "白天的活动尽量安排在室内，外出全程有人陪同。"),
+        LifeAdvice("高温降温", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}",
+            "室内保持凉爽通风，外出选轻薄浅色衣物并缩短停留。"),
+        LifeAdvice("防酸防腐", "suit", AdviceIcon.SUIT, "云层含硫酸气溶胶",
+            "外衣选耐酸材质并勤冲洗，避免长时间暴露在云雾中。"),
+        LifeAdvice("气压变化", "pressure", AdviceIcon.PRESSURE, "外部气压远高于地球",
+            "避免快速升降与剧烈温差，身体不适立即休息。"),
+        LifeAdvice("云层观景", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}",
+            "在遮蔽处赏云最安全，留意云层翻涌与闪电频次变化。"),
+        LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "一昼夜长达百余天",
+            "按钟点作息，白天遮光、夜间补足照明来维持节律。"),
     )
 
     private fun giant(bodyId: String, s: WeatherSnapshot): List<LifeAdvice> {
         val wind = windOf(s)
         val bodyHint = when (bodyId) {
-            "jupiter" -> "氨云对流活跃"
-            "saturn" -> "极区急流明显"
-            "uranus" -> "甲烷霾层稳定"
-            "neptune" -> "高空急流强劲"
+            "jupiter" -> "氨云对流活跃，大红斑方向最壮观"
+            "saturn" -> "极区急流明显，环影投在云顶"
+            "uranus" -> "甲烷霾层稳定，色调青蓝"
+            "neptune" -> "高空急流强劲，暗斑偶现"
             else -> "云层流动明显"
         }
+        val nightReason = if (isNight(s)) "夜间云顶降温更快" else "云顶昼夜温差明显"
         return listOf(
-            LifeAdvice("浮空稳定", "wind", AdviceIcon.WIND, "风速 $wind", "确认浮空平台姿态与压载，保持与云顶的安全高度差。"),
-            LifeAdvice("闪电避让", "storm", AdviceIcon.STORM, "强对流区伴随闪电", "远离高亮对流云团，设备外壳保持良好接地。"),
-            LifeAdvice("云海观景", "observe", AdviceIcon.OBSERVE, bodyHint, "选择稳定云带时段观景，留意高度与风向变化。"),
-            LifeAdvice("辐射留意", "shield", AdviceIcon.SHIELD, "高能粒子通量变化", "缩短高纬暴露时间，必要时进入室内隔离区域。"),
-            LifeAdvice("气压留意", "pressure", AdviceIcon.PRESSURE, "外部气压 1 bar", "留意居住区压差与排气状况，避免快速升降造成不适。"),
-            LifeAdvice("云海查看", "sun", AdviceIcon.SUN, "当前 ${temp(s.temperatureC)}", "记录云顶纹理与风暴移动，避免直视强反照云层。"),
+            LifeAdvice("云海观景", "observe", AdviceIcon.OBSERVE, bodyHint,
+                "选择稳定的云带时段观景，留意风向与云层抬升。"),
+            LifeAdvice("闪电避让", "storm", AdviceIcon.STORM, "强对流区闪电频繁",
+                "看到远处云内闪光即改变路线，远离对流云团。"),
+            LifeAdvice("固定随身", "wind", AdviceIcon.WIND, "风速 $wind",
+                "大风天收好帽子与轻质物品，观景选背风位置。"),
+            LifeAdvice("温差着装", "thermo", AdviceIcon.THERMO, "云顶 ${temp(s.temperatureC)}，$nightReason",
+                "高空体感偏凉，随身带一件薄外套。"),
+            LifeAdvice("高纬留意", "shield", AdviceIcon.SHIELD, "高纬光带绚烂但天气多变",
+                "极光好看，但高纬风速骤变，观赏保持距离并留意预警。"),
+            LifeAdvice("安静休整", "sleep", AdviceIcon.SLEEP, "高空风声不断",
+                "住宿选避风安静处，睡前确认门窗关好。"),
         )
     }
 
     private fun sun(s: WeatherSnapshot): List<LifeAdvice> = listOf(
-        LifeAdvice("隔离防护", "shield", AdviceIcon.SHIELD, "高能带电粒子密集", "进入室内隔离区域，检查防护层与接地设备。"),
-        LifeAdvice("热控冷却", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}", "维持主动冷却回路，避免任何结构长时间暴露于直射。"),
-        LifeAdvice("耀斑监测", "sun", AdviceIcon.SUN, "日面活动起伏", "关注耀斑与日珥爆发，剧烈活动时推迟外部查看。"),
-        LifeAdvice("查看平台", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "在屏蔽窗口内记录米粒组织与等离子流动。"),
-        LifeAdvice("通信窗口", "signal", AdviceIcon.SIGNAL, "等离子环境扰动强", "在活动低谷期安排数据回传，错开扰动峰值。"),
-        LifeAdvice("设备耐热", "equipment", AdviceIcon.EQUIPMENT, "环境热流高", "检查隔热瓦与传感器温漂，按温度限值降载运行。"),
+        LifeAdvice("强光防护", "sun", AdviceIcon.SUN, "光球层约 ${temp(s.temperatureC)}",
+            "任何时候都不要直视日面，观赏务必使用专业减光镜。"),
+        LifeAdvice("缩短停留", "shield", AdviceIcon.SHIELD, "环境温度 ${temp(s.temperatureC)}",
+            "户外停留以分钟计，感到不适立即回到阴凉处休整。"),
+        LifeAdvice("耀发留意", "storm", AdviceIcon.STORM, "日面活动起伏",
+            "耀发增强时段避免观景与拍摄，等活动回落后再出门。"),
+        LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, "黑子与米粒组织清晰可见",
+            "选择日面活动平静的时段远观，拍完及时收工。"),
+        LifeAdvice("补水降温", "pulse", AdviceIcon.PULSE, "热浪持续",
+            "少量多次补水，随身携带降温湿巾。"),
+        LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "当地无昼夜之分",
+            "按固定钟点休息，保证睡眠环境凉爽安静。"),
     )
 
     private fun pluto(s: WeatherSnapshot): List<LifeAdvice> = listOf(
-        LifeAdvice("极寒防护", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}", "使用多层保温与主动加热，避免皮肤与金属直接接触。"),
-        LifeAdvice("长夜作息", "sleep", AdviceIcon.SLEEP, "自转周期长，光照稀弱", "用固定照明维持作息，休息时段降低室内能耗。"),
-        LifeAdvice("冰面留意", "observe", AdviceIcon.OBSERVE, "氮冰地表起伏", "行走使用牵引装备，避开裂隙与松软冰层。"),
-        LifeAdvice("稀薄大气", "pressure", AdviceIcon.PRESSURE, "外部气压极低", "外出必须使用全封闭供氧装备，检查密封接口。"),
-        LifeAdvice("设备保温", "equipment", AdviceIcon.EQUIPMENT, "低温影响电池效率", "为电池与镜头加装保温层，缩短设备露天停放时间。"),
-        LifeAdvice("通信中继", "signal", AdviceIcon.SIGNAL, "距离远，回传窗口有限", "在预定窗口集中回传数据，保持中继天线对准。"),
+        LifeAdvice("极寒保暖", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}",
+            "多层衣物加防风外层，皮肤不直接接触金属扶手。"),
+        LifeAdvice("冰面防滑", "observe", AdviceIcon.OBSERVE, "氮冰地表起伏",
+            "穿防滑冰爪鞋，避开裂隙与松软冰层。"),
+        LifeAdvice("慢节奏活动", "pulse", AdviceIcon.PULSE, "极寒环境下体力消耗快",
+            "户外以短时段慢活动为主，感到气短立即休息。"),
+        LifeAdvice("日光观景", "sun", AdviceIcon.SUN, "阳光强度只有地球的千分之一",
+            "白天也能看到星点，太阳在夜空中只是最亮的一颗星。"),
+        LifeAdvice("稀薄空气", "shield", AdviceIcon.SHIELD, "大气极稀薄",
+            "外出以缓步行走为主，避免剧烈奔跑与攀爬。"),
+        LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "自转一周约 6 个地球日",
+            "光照变化慢，按钟点作息并保证照明充足。"),
     )
 
     private fun exoplanet(spec: ClimateSpec?, s: WeatherSnapshot): List<LifeAdvice> {
         val locked = spec?.tidallyLocked == true
-        return if (locked) {
-            listOf(
-                LifeAdvice("恒星风暴", "shield", AdviceIcon.SHIELD, "恒星耀斑可能增强", "关注高能辐射变化，在晨昏带活动时携带屏蔽装备。"),
-                LifeAdvice("永昼作息", "sleep", AdviceIcon.SLEEP, "向阳面常年白昼", "用遮光与固定作息维持昼夜节律，避免节律紊乱。"),
-                LifeAdvice("晨昏带活动", "pulse", AdviceIcon.PULSE, "晨昏带温度较温和", "优先在晨昏带安排徒步与观景，减少极端区停留。"),
-                LifeAdvice("未知大气", "suit", AdviceIcon.SUIT, "大气成分尚未明确", "使用专业全封闭防护装具，结束活动后清洁外层。"),
-                LifeAdvice("热控保暖", "thermo", AdviceIcon.THERMO, "背阳面 ${temp(s.lowC)}", "检查温控服与保温层，避免进入永久阴影区过久。"),
-                LifeAdvice("地表观景", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "留意地表反照与风向变化，避开松软或不稳定区域。"),
-            )
-        } else {
-            listOf(
-                LifeAdvice("恒星辐射", "shield", AdviceIcon.SHIELD, "宿主恒星活动变化", "户外活动佩戴日照防护与防护层，关注耀斑峰值。"),
-                LifeAdvice("大气防护", "suit", AdviceIcon.SUIT, "成分待确认", "使用全封闭防护装具，避免直接吸入未知气体。"),
-                LifeAdvice("温差保暖", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}", "采用分层温控服，注意昼夜温差。"),
-                LifeAdvice("地表出行", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "沿低坡路线出行，并避开松软地面与裂隙。"),
-                LifeAdvice("装备清洁", "equipment", AdviceIcon.EQUIPMENT, "外部环境成分可能具有活性", "活动后清洁并密封随身装备，避免带入室内。"),
-                LifeAdvice("作息节律", "sleep", AdviceIcon.SLEEP, "日照周期与地球不同", "用固定照明与休息时间维持作息。"),
-            )
-        }
+        return if (locked) listOf(
+            LifeAdvice("晨昏带活动", "pulse", AdviceIcon.PULSE, "晨昏带温度较温和",
+                "住宿与行程都安排在晨昏带附近，避开昼侧与夜侧极端区。"),
+            LifeAdvice("耀发预警", "shield", AdviceIcon.SHIELD, "恒星耀发可能增强",
+                "收到预警就取消户外安排，等窗口恢复再出行。"),
+            LifeAdvice("遮光作息", "sleep", AdviceIcon.SLEEP, "向阳面常年白昼",
+                "卧室遮光帘拉严，按固定钟点睡觉与起床。"),
+            LifeAdvice("分层着装", "thermo", AdviceIcon.THERMO, "夜侧低至 ${temp(s.lowC)}",
+                "去夜侧观景前穿足分层衣物，护住耳朵与手指。"),
+            LifeAdvice("地表留意", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}",
+                "松软地面与裂隙难辨，沿既定步道行走。"),
+            LifeAdvice("户外着装", "suit", AdviceIcon.SUIT, "大气成分仍在研究中",
+                "外出穿长袖长裤全包裹，回住处及时换洗衣物。"),
+        ) else if (isNight(s)) listOf(
+            LifeAdvice("夜空观景", "observe", AdviceIcon.OBSERVE, "夜空 ${s.condition}",
+                "陌生的星座与行星亮度远超地球，夜拍注意保暖间歇回屋。"),
+            LifeAdvice("夜间保暖", "thermo", AdviceIcon.THERMO, "夜间降至 ${temp(s.lowC)} 附近",
+                "加厚外层与手套围巾全套穿好，减少皮肤外露。"),
+            LifeAdvice("夜行安全", "shield", AdviceIcon.SHIELD, "异星夜晚地标难辨",
+                "沿白天踩过的路线返回，结伴出行并携带照明。"),
+            LifeAdvice("补水节律", "pulse", AdviceIcon.PULSE, "昼间干燥",
+                "白天晒得多，夜里也要持续补水。"),
+            LifeAdvice("户外着装", "suit", AdviceIcon.SUIT, "大气成分仍在研究中",
+                "夜间外出同样全包裹着装，回住处换洗衣物。"),
+            LifeAdvice("作息节律", "sleep", AdviceIcon.SLEEP, "昼长与地球不同",
+                "按当地日出日落重排作息，头几天别排太满。"),
+        ) else listOf(
+            LifeAdvice("昼夜温差", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}",
+                "白天轻薄、夜间加厚，背包里常备一件外套。"),
+            LifeAdvice("恒星活动留意", "shield", AdviceIcon.SHIELD, "宿主恒星耀发波动",
+                "耀发预警时段减少户外停留，出行前先看今日提示。"),
+            LifeAdvice("出行窗口", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}",
+                "沿低坡路线行走，避开松软地面与裂隙。"),
+            LifeAdvice("补水防晒", "pulse", AdviceIcon.PULSE, "昼间干燥",
+                "防晒与补水并重，正午时段安排室内行程。"),
+            LifeAdvice("户外着装", "suit", AdviceIcon.SUIT, "大气成分仍在研究中",
+                "外出穿长袖长裤全包裹，回住处及时换洗衣物。"),
+            LifeAdvice("作息节律", "sleep", AdviceIcon.SLEEP, "昼长与地球不同",
+                "按当地日出日落重排作息，头几天别排太满。"),
+        )
     }
 
     private fun equilibrium(s: WeatherSnapshot): List<LifeAdvice> = listOf(
-        LifeAdvice("高温屏蔽", "shield", AdviceIcon.SHIELD, "当前 ${temp(s.temperatureC)}", "远离高温云层，使用隔热与辐射屏蔽。"),
-        LifeAdvice("云层查看", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "在安全距离记录云顶温度与风暴结构。"),
-        LifeAdvice("高空风留意", "wind", AdviceIcon.WIND, "风速 ${windOf(s)}", "调整平台姿态以减小切变冲击，固定外露设备。"),
-        LifeAdvice("设备耐热", "equipment", AdviceIcon.EQUIPMENT, "高温环境影响电子设备", "启用主动散热并降低非关键负载。"),
-        LifeAdvice("能量管理", "sun", AdviceIcon.SUN, "强辐射可作为能源", "监测能量输入，避免散热不足导致功率受限。"),
-        LifeAdvice("静默待机", "sleep", AdviceIcon.SLEEP, "环境波动时段", "非查看时段进入低功耗待机，保留应急功率。"),
+        LifeAdvice("远观云层", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}",
+            "云顶翻涌剧烈，在远距离安全处观赏风暴与亮带。"),
+        LifeAdvice("高温防暑", "thermo", AdviceIcon.THERMO, "云顶 ${temp(s.temperatureC)}",
+            "高温环境停留宜短，随身补水并避开直晒时段。"),
+        LifeAdvice("强风固定", "wind", AdviceIcon.WIND, "风速 ${windOf(s)}",
+            "大风时段收好随身轻物，观景选背风处。"),
+        LifeAdvice("天气多变", "shield", AdviceIcon.SHIELD, "云层切变强",
+            "行程预留弹性，天气突变时优先返回住处。"),
+        LifeAdvice("劳逸结合", "pulse", AdviceIcon.PULSE, "活动强度变化明显",
+            "观景与休息交替安排，感到疲劳就停下。"),
+        LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "昼夜交替快",
+            "昼夜周期短，按钟点休息避免节律紊乱。"),
     )
 }

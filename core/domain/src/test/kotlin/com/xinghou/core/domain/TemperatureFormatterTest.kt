@@ -23,9 +23,19 @@ class TemperatureFormatterTest {
     @Test
     fun groupsLargeNumbersWithThousandsCommas() {
         assertEquals("5,499°", TemperatureFormatter.formatCelsius(5499))
-        assertEquals("14,999,727°", TemperatureFormatter.formatCelsius(14999727))
-        assertEquals("26,999,541°F", TemperatureFormatter.format(14999727, TemperatureUnit.FAHRENHEIT))
-        assertEquals("−1,234,567°", TemperatureFormatter.formatCelsius(-1234567))
+        assertEquals("26,978°F", TemperatureFormatter.format(14970, TemperatureUnit.FAHRENHEIT))
+        assertEquals("−1,234°", TemperatureFormatter.formatCelsius(-1234))
+    }
+
+    @Test
+    fun extremeValuesSwitchToScientificNotationAutomatically() {
+        // 太阳核心 1.5×10⁷ °C 量级自动科学计数，不再输出超长数字
+        assertEquals("1.5×10⁷°", TemperatureFormatter.formatCelsius(14999727))
+        assertEquals("2.7×10⁷°F", TemperatureFormatter.format(14999727, TemperatureUnit.FAHRENHEIT))
+        assertEquals("1.5×10⁷K", TemperatureFormatter.format(14999727, TemperatureUnit.KELVIN))
+        assertEquals("−1.2×10⁶°", TemperatureFormatter.formatCelsius(-1234567))
+        // 紧凑口径保持 M/k 记法
+        assertEquals("15M°", TemperatureFormatter.formatCompact(14999727, TemperatureUnit.CELSIUS))
     }
 
     @Test
@@ -60,5 +70,40 @@ class TemperatureFormatterTest {
         assertEquals("最低 −73°", TemperatureFormatter.formatAdviceText("最低 {{T:-73}}", TemperatureUnit.CELSIUS))
         assertEquals("最低 −99°F", TemperatureFormatter.formatAdviceText("最低 {{T:-73}}", TemperatureUnit.FAHRENHEIT))
         assertEquals("最低 200K", TemperatureFormatter.formatAdviceText("最低 {{T:-73}}", TemperatureUnit.KELVIN))
+    }
+
+    /** 构造一个携带 K 本征温度的特殊天体，验证换算口径。 */
+    private fun specialBody(tempK: Double) = com.xinghou.core.model.CelestialBody(
+        id = "bh_test",
+        nameZh = "测试黑洞",
+        nameEn = "Test BH",
+        bodyType = com.xinghou.core.model.BodyType.BLACK_HOLE,
+        landable = false,
+        primaryMetricLabel = "吸积流电子温度",
+        temperatureKind = com.xinghou.core.model.TemperatureKind.ACCRETION_PLASMA,
+        locationName = "测试",
+        condition = "监测中",
+        temperatureC = 0,
+        highC = 0,
+        lowC = 0,
+        environmentPill = com.xinghou.core.model.EnvironmentPill("测试", com.xinghou.core.model.PillKind.RADIATION),
+        scene = com.xinghou.core.model.SceneSpec(com.xinghou.core.model.SceneKind.BLACK_HOLE, 0, 0, 0, 0, 0, 0, 0, 0),
+        forecast = emptyList(),
+        hourly = emptyList(),
+        details = emptyList(),
+        advice = emptyList(),
+        extremeTemperatureK = tempK,
+        extremeHighK = tempK,
+        extremeLowK = tempK,
+    )
+
+    @Test
+    fun extremeBodyTemperatureFollowsSelectedUnitWithoutKelvinFallback() {
+        val body = specialBody(1.0e10)
+        assertEquals("1.0×10¹⁰°", TemperatureFormatter.formatBody(body, TemperatureUnit.CELSIUS))
+        assertEquals("1.8×10¹⁰°F", TemperatureFormatter.formatBodyHigh(body, TemperatureUnit.FAHRENHEIT))
+        assertEquals("1.0×10¹⁰K", TemperatureFormatter.formatBodyLow(body, TemperatureUnit.KELVIN))
+        // 华氏换算：1e10 K → (1e10−273.15)×9/5+32 ≈ 1.8×10¹⁰
+        assertEquals("1.0×10¹⁰°", TemperatureFormatter.formatBody(body)) // 默认 °C 不再回退 K
     }
 }

@@ -92,7 +92,7 @@ object SpecialWeatherEngine {
             val tK = profile.baseTempK + profile.swingK * sin(2 * PI * p)
             val pHour = probability(profile, p)
             val (_, g) = conditionFor(profile.pattern, p, tK, pHour)
-            val label = if (k == 0) "现在" else String.format("%02d:00", (((nowLabelHour + k) % 24) + 24) % 24)
+            val label = if (k == 0) "现在" else String.format(java.util.Locale.US, "%02d:00", (((nowLabelHour + k) % 24) + 24) % 24)
             HourlyPoint(
                 timeLabel = label,
                 temperatureC = 0,
@@ -212,20 +212,204 @@ object SpecialWeatherEngine {
                 else -> (0.5 + 0.5 * sin(2 * PI * phase)).toFloat()
             },
         )
-        metrics += DetailMetric("周期与节律", String.format("%.2f h", profile.periodHours), "查看层本地参考周期")
+        metrics += DetailMetric("周期与节律", String.format(java.util.Locale.US, "%.2f h", profile.periodHours), "查看层本地参考周期")
         metrics += DetailMetric("风场与流动", profile.windText, "查看层等离子体或大气流动")
         return metrics
     }
 
+    /**
+     * 特殊天体按类别生成生活建议：同一类别共用一套逻辑，
+     * 文案保留该类天体真实的物理特征，但以观景、穿搭、行程等
+     * 生活/旅行口吻表达，不出现装备、平台或科考作业词汇。
+     */
     private fun specialAdvice(profile: Profile, condition: String): List<LifeAdvice> {
         val isProb = profile.forecastKind == "PROBABILITY"
-        return listOf(
-            LifeAdvice("安全观景", "shield", AdviceIcon.SHIELD, reason = "$condition，辐射与粒子通量偏高", detail = "仅在专业隔离环境或远距离观测时查看，避免不受保护的暴露。"),
-            LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, reason = if (isProb) "活动概率处于波动期" else "周期窗口可预测", detail = "优先选择活动平稳的窗口观景，提前查看天气与能见度变化。"),
-            LifeAdvice("温控穿搭", "thermo", AdviceIcon.THERMO, reason = "本征温度极端，温差变化快", detail = "检查保温与密封装备，缩短户外停留并预留安全撤离时间。"),
-            LifeAdvice("风场留意", "wind", AdviceIcon.WIND, reason = profile.windText, detail = "固定随身物品并避开高速气流或抛射物影响区域。"),
-            LifeAdvice("安全防护", "sun", AdviceIcon.SUN, reason = if (isProb) "耀发或暴发可能瞬时增强" else "激波与高能辐射持续存在", detail = "出现异常提示时立即停止观景并进入安全区域。"),
-            LifeAdvice("休息节律", "pulse", AdviceIcon.PULSE, reason = "活动强度变化明显", detail = "合理安排观景与休息时间，遇活动增强时减少户外停留。"),
-        )
+        val wind = profile.windText
+        return when (profile.pattern) {
+            Pattern.FLARE, Pattern.QUASAR, Pattern.XRAY_BINARY -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    if (isProb) "活动概率低谷期画质最好，出发前先看今日提示。" else "活动平稳期观景最清晰，错开活跃时段。"),
+                LifeAdvice("强光避让", "shield", AdviceIcon.SHIELD, "吸积区光变剧烈",
+                    "远距离观赏，眼睛不直视最亮区域，拍摄加专业减光镜。"),
+                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "观景位与住处温差大",
+                    "分层穿衣随手增减，长时间驻留备热饮。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "高速外流区域务必绕行，按指引路线前往观景点。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT,
+                    if (isProb) "活动概率处于波动期" else "周期窗口可预测",
+                    "活动增强时果断改期，行程预留备用日。"),
+                LifeAdvice("休息节律", "sleep", AdviceIcon.SLEEP, "夜观时间较长",
+                    "观景与休息交替进行，感到疲劳立即收工。"),
+            )
+            Pattern.JET -> listOf(
+                LifeAdvice("避开喷流轴", "shield", AdviceIcon.SHIELD, "喷流方向延伸极远",
+                    "观景点选在喷流轴侧向，绝不沿喷流方向深入。"),
+                LifeAdvice("周期窗口", "observe", AdviceIcon.OBSERVE, "喷流朝向按周期进动",
+                    "朝向变化前后的对比最壮观，提前查好相位再出发。"),
+                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "本征温度极端",
+                    "观景位冷暖差异大，分层穿衣随手增减。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "高速外流时段站稳扶好，随身物品收进背包。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "进动周期较长",
+                    "行程别排太满，留出等待窗口的余量。"),
+                LifeAdvice("休息节律", "sleep", AdviceIcon.SLEEP, "观景耗时较长",
+                    "分段观景勤休息，避免长时间连续熬夜。"),
+            )
+            Pattern.MAGNETAR -> listOf(
+                LifeAdvice("磁场极强", "shield", AdviceIcon.SHIELD, "磁场约为地球的十万亿倍",
+                    "手表、银行卡与磁条卡片放远些，观看保持安全距离。"),
+                LifeAdvice("耀发预警", "storm", AdviceIcon.STORM, condition,
+                    if (isProb) "巨耀发预警时段取消观景，等警戒解除再出门。" else "暴发活跃期减少户外停留。"),
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE,
+                    if (isProb) "今日活动概率波动明显" else "磁层状态按周期变化",
+                    "安静期观赏最安心，出发前核对今日提示。"),
+                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "观景位与住处温差大",
+                    "分层穿衣，感到寒冷及时回到室内。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "磁层扰动强烈时缩短停留，感觉异常立即返回住处。"),
+                LifeAdvice("休息节律", "sleep", AdviceIcon.SLEEP, "警戒期神经紧绷",
+                    "观景与休息交替，保证充足睡眠再出行。"),
+            )
+            Pattern.SHOCK, Pattern.NOVA -> listOf(
+                LifeAdvice("保持距离", "shield", AdviceIcon.SHIELD, condition,
+                    "壳层物质持续外扩，在安全距离外观赏，不追逐前沿位置。"),
+                LifeAdvice("爆发窗口", "observe", AdviceIcon.OBSERVE, "亮度随爆发节律起伏",
+                    "爆发期亮度骤增，白天也可能可见，提前选好观测点。"),
+                LifeAdvice("强光防护", "sun", AdviceIcon.SUN, "亮度瞬时升高",
+                    "观赏备减光镜，避免长时间直视亮区。"),
+                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "观景位温差大",
+                    "夜间观景寒冷，保暖衣物与热饮备齐。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "外流方向气流猛烈，观景选侧向安全点。"),
+                LifeAdvice("休息节律", "sleep", AdviceIcon.SLEEP, "观景常到深夜",
+                    "分段观景勤休息，白天记得补觉。"),
+            )
+            Pattern.PULSAR -> listOf(
+                LifeAdvice("观赏闪烁", "observe", AdviceIcon.OBSERVE, "脉冲周期高度稳定",
+                    "周期性闪烁是最佳看点，找固定机位慢慢看。"),
+                LifeAdvice("强光防护", "sun", AdviceIcon.SUN, "亮区瞬闪",
+                    "不直视闪烁最强的时刻，拍摄用短曝光。"),
+                LifeAdvice("高能区绕行", "shield", AdviceIcon.SHIELD, "脉冲扇区活动强",
+                    "按标示路线观景，高能扇区务必绕行。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "星风区域气流猛烈，观景选侧向并站稳。"),
+                LifeAdvice("保暖着装", "thermo", AdviceIcon.THERMO, "观景位夜间寒冷",
+                    "长曝光耗时久，保暖衣物与热饮备齐。"),
+                LifeAdvice("休息节律", "sleep", AdviceIcon.SLEEP, "守候闪烁耗时",
+                    "定好闹钟分段观赏，避免通宵疲劳。"),
+            )
+            Pattern.STELLAR_WIND -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "尘埃遮蔽转薄时色泽最动人，选窗口期出行。"),
+                LifeAdvice("尘埃防护", "dust", AdviceIcon.DUST, "星周尘埃飘散",
+                    "防尘眼镜与头巾备好，归来及时清理衣物。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "星风强劲时段收好随身物品，远离开阔高地。"),
+                LifeAdvice("亮度变化", "sun", AdviceIcon.SUN, "表面亮度与颜色缓慢变化",
+                    "颜色转亮转红时活动增强，缩短户外停留时间。"),
+                LifeAdvice("保暖着装", "thermo", AdviceIcon.THERMO, "观景位夜间寒冷",
+                    "分层穿衣随手增减，护住耳朵与手指。"),
+                LifeAdvice("休息节律", "sleep", AdviceIcon.SLEEP, "守候窗口耗时",
+                    "分段观景勤休息，避免长时间连续守候。"),
+            )
+            Pattern.TITAN -> listOf(
+                LifeAdvice("甲烷雨防滑", "water", AdviceIcon.WATER, condition,
+                    "甲烷雨来时地面湿滑，备防滑鞋并避开低洼积水。"),
+                LifeAdvice("防寒穿搭", "thermo", AdviceIcon.THERMO, "表面严寒",
+                    "全套防寒衣物穿足，户外停留宜短。"),
+                LifeAdvice("橙霾能见", "dust", AdviceIcon.DUST, "橙色霾层浓重",
+                    "能见度低，步行沿步道行走并携带照明。"),
+                LifeAdvice("仰望土星", "observe", AdviceIcon.OBSERVE, "霾层散开时土星最清晰",
+                    "选霾弱的窗口观景与拍照，色彩层次最丰富。"),
+                LifeAdvice("步幅放稳", "pulse", AdviceIcon.PULSE, "重力小、大气浓",
+                    "步伐放稳放慢，跳跃极易失控，别追跑打闹。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "一昼夜约 16 个地球日",
+                    "按钟点作息，用遮光与照明配合调节节律。"),
+            )
+            Pattern.VOLCANO -> listOf(
+                LifeAdvice("羽流避让", "shield", AdviceIcon.SHIELD, condition,
+                    "羽流喷发方向务必远离，只在划定观景区域内停留。"),
+                LifeAdvice("火山灰防护", "dust", AdviceIcon.DUST, "硫系灰尘弥漫",
+                    "口罩与防尘镜备好，归来及时清理衣物。"),
+                LifeAdvice("气味刺鼻", "pulse", AdviceIcon.PULSE, "二氧化硫气味明显",
+                    "闻到浓烈气味立即转移到上风向休息。"),
+                LifeAdvice("防寒穿搭", "thermo", AdviceIcon.THERMO, "表面严寒",
+                    "远离热点也依旧寒冷，观景时穿足衣物。"),
+                LifeAdvice("夜观火山光", "observe", AdviceIcon.OBSERVE, "夜面火山光如灯串",
+                    "远距离观赏最安全，夜拍备好稳固支架。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "喷发节律按周期起伏",
+                    "观景与休息交替安排，保证睡眠充足。"),
+            )
+            Pattern.GEYSER -> listOf(
+                LifeAdvice("观赏喷泉", "observe", AdviceIcon.OBSERVE, condition,
+                    "喷泉增强期最壮观，选下风向安全距离观赏。"),
+                LifeAdvice("湿滑路面", "water", AdviceIcon.WATER, "水汽凝华结霜",
+                    "步道结霜易滑，穿防滑鞋并扶稳栏杆。"),
+                LifeAdvice("极寒保暖", "thermo", AdviceIcon.THERMO, "表面严寒",
+                    "防寒衣物穿足，随身物件贴身保暖存放。"),
+                LifeAdvice("裂隙避开", "shield", AdviceIcon.SHIELD, "冰壳裂隙遍布",
+                    "只在开放步道活动，绝不跨过警示线。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "喷发气流强劲时段远离喷口，改在室内观景。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "喷泉节律按周期变化",
+                    "选喷发窗口出行，其余时段安心休整。"),
+            )
+            Pattern.IRON_RAIN -> listOf(
+                LifeAdvice("傍晚铁雨", "shield", AdviceIcon.SHIELD, condition,
+                    "铁雨时段留在遮蔽处，结束后再安排户外观景。"),
+                LifeAdvice("高温防暑", "thermo", AdviceIcon.THERMO, "昼侧酷热难当",
+                    "昼侧活动以短时为宜，补水与降温并重。"),
+                LifeAdvice("晨昏出行", "observe", AdviceIcon.OBSERVE, "晨昏线两侧温差最戏剧化",
+                    "观景安排在晨昏带，看金属蒸气在云顶凝成的亮边。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "超速气流时段收好随身物品，观景选背风处。"),
+                LifeAdvice("劳逸结合", "pulse", AdviceIcon.PULSE, "昼夜温差巨大",
+                    "感到不适立即进入阴凉处休息。"),
+                LifeAdvice("行程分日", "suit", AdviceIcon.SUIT, "昼侧与夜侧景观迥异",
+                    "分两天分别造访昼侧与夜侧，别一天赶完。"),
+            )
+            Pattern.LAVA -> listOf(
+                LifeAdvice("远离岩浆海", "shield", AdviceIcon.SHIELD, condition,
+                    "只在划定安全区观景，绝不靠近岩浆湖边缘。"),
+                LifeAdvice("高温防暑", "thermo", AdviceIcon.THERMO, "全天酷热",
+                    "补水降温优先，户外停留尽量安排在云遮时段。"),
+                LifeAdvice("夜观熔岩光", "observe", AdviceIcon.OBSERVE, "熔岩照亮夜空",
+                    "远距离观赏熔岩光与火山云，夜拍备稳固支架。"),
+                LifeAdvice("地面不稳", "suit", AdviceIcon.SUIT, "地表持续变形",
+                    "沿稳固步道行走，远离冒气的裂缝。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "热对流风猛烈时取消观景，改期出行。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "高温环境下易疲劳",
+                    "观景与休息交替，保证睡眠环境凉爽。"),
+            )
+            Pattern.GALAXY -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "银道面活跃期星云与亮星最密集，选晴天窗口出行。"),
+                LifeAdvice("尘埃带留意", "dust", AdviceIcon.DUST, "银道面尘埃带遮挡视线",
+                    "不同方位观景差异大，提前选好观测点。"),
+                LifeAdvice("结伴出行", "shield", AdviceIcon.SHIELD, "深空观景路途较远",
+                    "结伴并告知行程，遵守观景台的安全提示。"),
+                LifeAdvice("夜间保暖", "thermo", AdviceIcon.THERMO, "深空夜晚寒冷",
+                    "长曝光耗时长，保暖衣物与热饮备齐。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "高空气流平稳时段适合架设望远镜，起风即收。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "观星常熬夜",
+                    "白天补觉，避免连续熬夜观星。"),
+            )
+            Pattern.ICE -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "冰面升温期反照柔和，适合徒步与拍照。"),
+                LifeAdvice("融滑留意", "water", AdviceIcon.WATER, "升温期表层霜体松动",
+                    "避开坡脚与融区，行进选坚实冰面。"),
+                LifeAdvice("极寒保暖", "thermo", AdviceIcon.THERMO, "夜间重回严寒",
+                    "分层保暖随身增减，护住耳朵与手指。"),
+                LifeAdvice("裂隙避开", "shield", AdviceIcon.SHIELD, "冰面裂隙难辨",
+                    "沿开放步道行走，不擅自离队探路。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "尘气流起时停下护住口鼻，等其减弱再走。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "自转仅约 9 小时",
+                    "昼夜短而频繁，作息按钟点别跟着天光走。"),
+            )
+        }
     }
 }

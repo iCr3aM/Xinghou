@@ -20,6 +20,10 @@ object TemperatureFormatter {
             TemperatureUnit.FAHRENHEIT -> (valueC * 9.0 / 5.0 + 32.0).roundToLong()
             TemperatureUnit.KELVIN -> (valueC + 273.15).roundToLong()
         }
+        // 百万级以上的极端温度自动转科学计数，避免超长数字撑破版面。
+        if (shown >= 1_000_000L || shown <= -1_000_000L) {
+            return scientific(shown.toDouble(), compact = false) + unitSuffix(unit)
+        }
         return grouped(shown) + unitSuffix(unit)
     }
 
@@ -42,42 +46,43 @@ object TemperatureFormatter {
         return grouped(rounded) + suffix
     }
 
-    private fun unitForExtreme(unit: TemperatureUnit): TemperatureUnit =
-        if (unit == TemperatureUnit.CELSIUS) TemperatureUnit.KELVIN else unit
-
+    /**
+     * 极端本征温度（K 存储）与普通温度共用同一套单位换算：
+     * °C/°F/K 切换后所有界面显示的单位随所选单位变化，不再回退 K。
+     */
     fun formatBody(body: CelestialBody, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = false): String {
         val extreme = body.extremeTemperatureK
-        if (extreme != null) return formatKelvin(extreme, unitForExtreme(unit), compact)
+        if (extreme != null) return formatKelvin(extreme, unit, compact)
         return if (compact) formatCompact(body.temperatureC, unit) else format(body.temperatureC, unit)
     }
 
     fun formatBodyHigh(body: CelestialBody, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = false): String {
         val k = body.extremeHighK
-        if (k != null) return formatKelvin(k, unitForExtreme(unit), compact)
+        if (k != null) return formatKelvin(k, unit, compact)
         return if (compact) formatCompact(body.highC, unit) else format(body.highC, unit)
     }
 
     fun formatBodyLow(body: CelestialBody, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = false): String {
         val k = body.extremeLowK
-        if (k != null) return formatKelvin(k, unitForExtreme(unit), compact)
+        if (k != null) return formatKelvin(k, unit, compact)
         return if (compact) formatCompact(body.lowC, unit) else format(body.lowC, unit)
     }
 
     fun formatHourly(point: HourlyPoint, unit: TemperatureUnit = TemperatureUnit.CELSIUS): String {
         val k = point.temperatureK
-        if (k != null) return formatKelvin(k, unitForExtreme(unit), compact = true)
+        if (k != null) return formatKelvin(k, unit, compact = true)
         return formatCompact(point.temperatureC, unit)
     }
 
     fun formatDayLow(day: ForecastDay, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String {
         val k = day.lowK
-        if (k != null) return formatKelvin(k, unitForExtreme(unit), compact = compact)
+        if (k != null) return formatKelvin(k, unit, compact = compact)
         return if (compact) formatCompact(day.lowC, unit) else format(day.lowC, unit)
     }
 
     fun formatDayHigh(day: ForecastDay, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String {
         val k = day.highK
-        if (k != null) return formatKelvin(k, unitForExtreme(unit), compact = compact)
+        if (k != null) return formatKelvin(k, unit, compact = compact)
         return if (compact) formatCompact(day.highC, unit) else format(day.highC, unit)
     }
 
