@@ -18,6 +18,9 @@ __pycache__/
 
 # 临时分析文件
 docs/ui_reference/xiaomi_weather/_crop_*.png
+.kotlin/
+.screenshots/
+xinghou_state_tmp.xml
 
 # 原始下载资料与历史概念大图（来源与 SHA-256 见 data/sources_manifest.csv）
 data/raw/
