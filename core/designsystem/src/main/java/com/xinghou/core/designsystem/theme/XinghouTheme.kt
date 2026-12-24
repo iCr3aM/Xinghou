@@ -240,6 +240,8 @@ object XinghouTokens {
     val DaySlotNightCondition = 18.dp
     val DaySlotNightGlyph = 26.dp
     val DaySlotAqi = 22.dp
+    val DayHighlightHorizontal = 4.dp
+    val DayHighlightVertical = 6.dp
     val DaySlotWind = 24.dp
     val DaySlotBottom = 12.dp
     val Hairline = 1.dp

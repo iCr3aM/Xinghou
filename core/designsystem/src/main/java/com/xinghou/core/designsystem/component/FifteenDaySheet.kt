@@ -222,7 +222,10 @@ fun FifteenDaySheet(
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxSize()
-                                                    .padding(horizontal = XinghouTokens.Space4, vertical = XinghouTokens.Space6)
+                                                    .padding(
+                                                        horizontal = XinghouTokens.DayHighlightHorizontal,
+                                                        vertical = XinghouTokens.DayHighlightVertical,
+                                                    )
                                                     .clip(RoundedCornerShape(XinghouTokens.PillCorner))
                                                     .background(Color.White.copy(alpha = 0.10f))
                                                     .border(
