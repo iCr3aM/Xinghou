@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "1.0",
+  "catalogId": "xinghou_scene_plates_v1",
+  "generatedOn": "2026-12-24",
+  "webpQuality": 80,
+  "targetSizes": {
+    "landscape": [
+      1080,
+      1120
+    ],
+    "square": [
+      1024,
+      1060
+    ]
+  },
+  "plates": [
+    {
+      "id": "earth_everest",
+      "bodyIds": [
+        "earth_everest"
+      ],
+      "sceneKind": "EARTH_NIGHT_CLOUD",
+      "source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Everest,_Himalayas.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Vyacheslav Argenberg",
+        "attributionRequired": true
+      },
+      "rawFile": "data/raw/scenes/everest_himalayas_cc_by4.jpg",
+      "rawBytes": 8357266,
+      "rawSha256": "9d4089f6ec3f12940f194394101406a5c390b412927f978e70032d8ac8c7b985",
+      "rawSize": [
+        4032,
+        2688
+      ],
+      "modified": "2026-12-24",
+      "cropFocus": {
+        "x": 0.5,
+        "y": 0.3
+      },
+      "variants": [
+        {
+          "variant": "day",
+          "file": "earth_everest_day.webp",
+          "width": 1080,
+          "height": 1120,
+          "bytes": 209838,
+          "sha256": "a66dac93fc297b35c10f928727e84f5cff6abb01436e2b1fda582cd53681d5d3"
+        },
+        {
+          "variant": "dusk",
+          "file": "earth_everest_dusk.webp",
+          "width": 1080,
+          "height": 1120,
+          "bytes": 161532,
+          "sha256": "b98382db4b8e7dc1b81b1804dba68f9c14e52ad9360889d7ca3393f0731c9b88"
+        },
+        {
+          "variant": "night",
+          "file": "earth_everest_night.webp",
+          "width": 1080,
+          "height": 1120,
+          "bytes": 81140,
+          "sha256": "501587f2e1ebb15255ea746d22f7fe30ffc098c511aee49c0a6d26933d9c78c0"
+        }
+      ]
+    },
+    {
+      "id": "bh_sgr_a",
+      "bodyIds": [
+        "bh_sgr_a"
+      ],
+      "sceneKind": "BLACK_HOLE",
+      "source": {
+        "url": "https://commons.wikimedia.org/wiki/File:A_view_of_the_Milky_Way_supermassive_black_hole_Sagittarius_A*_in_polarised_light_(eso2406a).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "EHT Collaboration / ESO",
+        "attributionRequired": true
+      },
+      "rawFile": "data/raw/scenes/sgr_a_polarised_cc_by4.jpg",
+      "rawBytes": 1269153,
+      "rawSha256": "a868c5417bdb903e80e5d446677eb867b09decc010dfb076aae22a02fb202d6a",
+      "rawSize": [
+        3600,
+        3600
+      ],
+      "modified": "2026-12-24",
+      "cropFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "variants": [
+        {
+          "variant": "plate",
+          "file": "bh_sgr_a_base.webp",
+          "width": 1024,
+          "height": 1060,
+          "bytes": 43252,
+          "sha256": "b689152911a6fe870203bd504884e6cd52a2b4d362e8e7cb7ad29001b1dce811"
+        }
+      ]
+    },
+    {
+      "id": "bh_m87",
+      "bodyIds": [
+        "bh_m87"
+      ],
+      "sceneKind": "BLACK_HOLE",
+      "source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "EHT Collaboration / ESO (eso1907a)",
+        "attributionRequired": true
+      },
+      "rawFile": "data/raw/scenes/m87_eht_ccby3.jpg",
+      "rawBytes": 3239049,
+      "rawSha256": "45dcd86d0f9adea19f333ccd05aefb434da07e34c78ca1ff33051c43c6e04cd0",
+      "rawSize": [
+        4320,
+        4320
+      ],
+      "modified": "2026-12-24",
+      "cropFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "variants": [
+        {
+          "variant": "plate",
+          "file": "bh_m87_base.webp",
+          "width": 1024,
+          "height": 1060,
+          "bytes": 9286,
+          "sha256": "219293ea81d3243001dbfe1b3ebdd10556f3bc02070a99e1a082e70250c37799"
+        }
+      ]
+    }
+  ],
+  "archivedOnly": [
+    {
+      "raw": "titan_cassini_pd.jpg",
+      "sceneKind": "TITAN",
+      "reason": "orbiter globe photo, unsuitable for first-person sky dome; retained as archive only",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Titan_globe.jpg",
+      "license": "Public domain",
+      "credit": "NASA/JPL/Space Science Institute"
+    }
+  ]
+}

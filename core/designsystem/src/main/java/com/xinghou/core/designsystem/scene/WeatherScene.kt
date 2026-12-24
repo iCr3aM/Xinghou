@@ -64,7 +64,7 @@ fun LegacyHeroScene(
             SceneKind.TITAN -> drawTitanLegacy(phase, palette)
             SceneKind.IO -> drawIoLegacy(phase, palette)
             SceneKind.ENCELADUS -> drawEnceladusLegacy(phase, palette)
-            SceneKind.HOT_JUPITER -> drawGiantObservation("jupiter", phase, palette)
+            SceneKind.HOT_JUPITER -> drawGiantObservation("hot_jupiter", phase, palette)
             SceneKind.LAVA_PLANET -> drawLavaLegacy(phase, palette)
             SceneKind.GALAXY -> drawGalaxyLegacy(phase, palette)
         }
@@ -455,7 +455,7 @@ private fun DrawScope.drawGiantObservation(body: String, phase: Float, palette: 
         "saturn" -> Color(0xFFA98752)
         "uranus" -> Color(0xFF3C7B84)
         "neptune" -> Color(0xFF295092)
-        "exo_hot_jupiter" -> Color(0xFF7D2A45)
+        "exo_hot_jupiter", "hot_jupiter" -> Color(0xFF8A4A2A)
         "exo_sub_neptune" -> Color(0xFF36617D)
         else -> Color(0xFF7E4C24)
     }

@@ -4,7 +4,7 @@
   "assets": [
     {
       "scene": "everest",
-      "file": "core/data/src/main/assets/offline/textures/everest_himalayas_cc_by4.jpg",
+      "file": "data/raw/scenes/everest_himalayas_cc_by4.jpg",
       "source": "https://commons.wikimedia.org/wiki/File:Everest,_Himalayas.jpg",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
@@ -14,7 +14,7 @@
     },
     {
       "scene": "sgr_a",
-      "file": "core/data/src/main/assets/offline/textures/sgr_a_polarised_cc_by4.jpg",
+      "file": "data/raw/scenes/sgr_a_polarised_cc_by4.jpg",
       "source": "https://commons.wikimedia.org/wiki/File:A_view_of_the_Milky_Way_supermassive_black_hole_Sagittarius_A*_in_polarised_light_(eso2406a).jpg",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
@@ -24,13 +24,23 @@
     },
     {
       "scene": "titan",
-      "file": "core/data/src/main/assets/offline/textures/titan_cassini_pd.jpg",
+      "file": "data/raw/scenes/titan_cassini_pd.jpg",
       "source": "https://commons.wikimedia.org/wiki/File:Titan_globe.jpg",
       "license": "Public domain",
       "licenseUrl": "https://www.jpl.nasa.gov/images/policy/index.cfm",
       "artist": "NASA/JPL/Space Science Institute",
       "attributionRequired": false,
       "sha256": "19E5F0B745AF302D8AEC9C1008D3B0305AB9A0835F5276C4F6160F222313C77B"
+    },
+    {
+      "scene": "m87",
+      "file": "data/raw/scenes/m87_eht_ccby3.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "artist": "EHT Collaboration / ESO",
+      "attributionRequired": true,
+      "sha256": "45DCD86D0F9ADEA19F333CCD05AEFB434DA07E34C78CA1FF33051C43C6E04CD0"
     }
   ]
 }

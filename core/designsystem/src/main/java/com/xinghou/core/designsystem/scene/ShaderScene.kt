@@ -1,10 +1,8 @@
 ﻿package com.xinghou.core.designsystem.scene
 
 import android.graphics.RuntimeShader
-import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -13,18 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneKind
 
 /**
- * 写实风格 Hero 场景：Android 13（API 33）及以上使用 AGSL RuntimeShader 渲染
- * 多层 fBm 噪声云/尘/日面/气态条带与光照；低版本自动回退到 LegacyHeroScene。
+ * 写实风格 Hero 场景：已发布真实底图的目的地走 ScenePlateLayer（底图 + 动态天气层），
+ * 其余场景在 Android 13（API 33）及以上使用 AGSL RuntimeShader 渲染多层 fBm 噪声；
+ * 低版本自动回退到 LegacyHeroScene。两套视角均为第一人称/近场天幕，不再有太空球体小圆。
  */
 @Composable
 fun HeroScene(
@@ -34,46 +29,19 @@ fun HeroScene(
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     Box(modifier = modifier.fillMaxSize()) {
-        when (body.scene.kind) {
-            SceneKind.SUN_PHOTOSPHERE -> SunShaderScene(body, phase, Modifier.fillMaxSize())
-            SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
-            SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
-            SceneKind.HOT_JUPITER ->
-                CloudDeckShaderScene(body, phase, Modifier.fillMaxSize())
-            else -> SkyShaderScene(body, palette, phase, Modifier.fillMaxSize())
+        if (ScenePlates.resolve(body) != null) {
+            ScenePlateLayer(body = body, phase = phase, modifier = Modifier.fillMaxSize())
+        } else {
+            when (body.scene.kind) {
+                SceneKind.SUN_PHOTOSPHERE -> SunShaderScene(body, phase, Modifier.fillMaxSize())
+                SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
+                SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
+                SceneKind.HOT_JUPITER ->
+                    CloudDeckShaderScene(body, phase, Modifier.fillMaxSize())
+                else -> SkyShaderScene(body, palette, phase, Modifier.fillMaxSize())
+            }
         }
-        OfflineTextureOverlay(body)
     }
-}
-
-@Composable
-private fun OfflineTextureOverlay(body: CelestialBody) {
-    val assetPath = when {
-        body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD &&
-            (body.climateSpec?.elevationM ?: 0.0) >= 3500.0 ->
-            "offline/textures/everest_himalayas_cc_by4.jpg"
-        body.scene.kind == SceneKind.BLACK_HOLE &&
-            (body.id == "bh_sgr_a" || body.id == "bh_m87") ->
-            "offline/textures/sgr_a_polarised_cc_by4.jpg"
-        body.scene.kind == SceneKind.TITAN ->
-            "offline/textures/titan_cassini_pd.jpg"
-        else -> null
-    } ?: return
-    val context = LocalContext.current
-    val bitmap = remember(assetPath) {
-        runCatching {
-            context.assets.open(assetPath).use(BitmapFactory::decodeStream)
-        }.getOrNull()
-    } ?: return
-    val alpha = if (body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD) 0.42f else 0.36f
-    Image(
-        bitmap = bitmap.asImageBitmap(),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer(alpha = alpha),
-    )
 }
 
 private data class VeilLook(val strength: Float, val color: Color)
@@ -350,6 +318,14 @@ private fun cloudDeckStyle(kind: SceneKind): CloudDeckLook = when (kind) {
         cloudLight = Color(0xFFCBE3EC),
         cloudDark = Color(0xFF3C6B84),
         glow = Color(0xFFDCEFF8),
+    )
+    SceneKind.HOT_JUPITER -> CloudDeckLook(
+        style = 6f,
+        skyHigh = Color(0xFF160B0B),
+        skyLow = Color(0xFF8A4A2A),
+        cloudLight = Color(0xFFFFC48A),
+        cloudDark = Color(0xFF6B3018),
+        glow = Color(0xFFFFD9A0),
     )
     else -> CloudDeckLook(
         style = 0f,
@@ -699,6 +675,22 @@ half4 main(float2 fragCoord) {
         col = mix(col, lava, smoothstep(hline, hline + 0.03, uv.y));
         float crack = smoothstep(0.62, 0.78, fbm(float2(uv.x * 8.0, uv.y * 16.0 + t * 0.5)));
         col += float3(1.0, 0.78, 0.35) * crack * 0.22 * smoothstep(hline, hline + 0.04, uv.y);
+    } else if (uMode < 16.5) {
+        // 银河系盘内第一人称：发光星系带横贯天幕，尘埃暗纹与双星野层
+        float2 band = float2(uv.x - 0.5, uv.y - (0.42 + 0.20 * (uv.x - 0.5)));
+        float bd = band.y * 3.6;
+        float dust = fbm(float2(band.x * 4.0 + t * 0.04, band.y * 8.0));
+        float lane = exp(-(bd * bd)) * (0.50 + 0.50 * dust);
+        float3 bandCol = mix(float3(0.70, 0.78, 0.98), float3(1.0, 0.90, 0.70), 0.35 + 0.45 * dust);
+        col += bandCol * lane * 0.42;
+        float laneOffset = abs(bd) - 0.30;
+        float darkLane = exp(-laneOffset * laneOffset * 30.0) * (0.5 + 0.5 * dust);
+        col = mix(col, col * 0.55, darkLane * 0.5);
+        col += float3(1.0, 0.95, 0.82) * exp(-bd * bd * 2.2) * 0.10 * smoothstep(0.30, 0.75, dust);
+        float2 bulge = float2((uv.x - 0.60) * aspect, uv.y - 0.44);
+        col += float3(1.0, 0.88, 0.66) * exp(-length(bulge) * 3.4) * 0.18;
+        col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.988) * 0.85 * (1.0 - smoothstep(0.72, 1.0, uv.y));
+        col += float3(1.0, 0.94, 0.84) * starfield(p * 92.0 + 31.7, t, 0.984) * 0.65 * (1.0 - smoothstep(0.70, 1.0, uv.y));
     }
     col *= mix(0.70, 1.0, smoothstep(0.0, 0.62, uv.x));
     col *= mix(0.80, 1.0, smoothstep(0.0, 0.10, uv.y));
@@ -773,8 +765,8 @@ half4 main(float2 fragCoord) {
             float2 vp = float2((uv.x - 0.66) * aspect, (uv.y - (horizon + 0.12)) * 2.2);
             col *= mix(1.0, 0.55, smoothstep(0.14, 0.04, length(vp)));
         }
-        // 冰巨星与亚海王星：快速卷云带
-        if (uStyle > 1.5) {
+        // 冰巨星与亚海王星：快速卷云带（style 6 热木星为高温岩云，不加冰晶卷云）
+        if (uStyle > 1.5 && uStyle < 5.5) {
             float streak = fbm(float2((uv.x * 2.2 - t * 0.9) * 2.0, (uv.y - horizon) * 16.0));
             float cirrus = smoothstep(0.62, 0.86, streak)
                 * smoothstep(horizon + 0.25, horizon + 0.02, uv.y)
