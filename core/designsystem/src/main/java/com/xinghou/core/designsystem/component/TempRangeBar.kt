@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.XinghouTokens
 
@@ -21,10 +22,11 @@ fun TempRangeBar(
     accentStart: Color = XinghouTokens.AccentGreen,
     accentMid: Color = XinghouTokens.AccentYellow,
     accentEnd: Color = XinghouTokens.AccentOrange,
+    height: Dp = XinghouTokens.Space6,
 ) {
     Box(
         modifier = modifier
-            .height(XinghouTokens.Space6)
+            .height(height)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.10f)),
     ) {

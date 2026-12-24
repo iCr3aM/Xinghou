@@ -939,10 +939,11 @@ private fun DetailCard(
             Spacer(Modifier.weight(1f))
             TempRangeBar(
                 fraction = (metric.meterFraction ?: 0f).coerceIn(0.05f, 1f),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.width(XinghouTokens.Space64),
                 accentStart = Color(body.scene.accentStartColor),
                 accentMid = Color(body.scene.accentMidColor),
                 accentEnd = Color(body.scene.accentEndColor),
+                height = XinghouTokens.Space4,
             )
         }
     }
