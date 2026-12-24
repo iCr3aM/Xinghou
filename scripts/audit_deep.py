@@ -151,6 +151,34 @@ def audit_logic_guards() -> None:
           and "drawGiantObservation" in ws and "drawSunObservation" in ws
           and "drawExoRocky" in ws and "drawExoHotJupiter" in ws and "drawExoSubNeptune" in ws,
           "场景守卫：可登陆天气动画 + 不可登陆航天器观测视角", "Mars/Earth/Venus vs Giant/Sun/Exo")
+    # 场景底图守卫：manifest 必须覆盖全部 SceneKind（地球城市保留 AGSL，珠峰走 body.id 覆盖），
+    # 且 APK 内 WebP 单张 ≤250KB、总量 ≤5MB；运行时映射与 manifest 同源由脚本生成。
+    scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
+    try:
+        smanifest = json.loads(read(scenes_dir / "manifest.json"))
+        covered_kinds = {p.get("sceneKind") for p in smanifest.get("plates", [])}
+        required_kinds = {
+            "MARS_TWILIGHT", "MOON_NIGHT", "MERCURY_SOLAR", "VENUS_CLOUD", "JUPITER_BANDS",
+            "SATURN_RINGS", "URANUS_BANDS", "NEPTUNE_BANDS", "PLUTO_ICE", "SUN_PHOTOSPHERE",
+            "DEEP_SEA", "EXO_ROCKY", "EXO_HOT_JUPITER", "EXO_SUB_NEPTUNE", "BLACK_HOLE",
+            "SUPERNOVA_REMNANT", "SUPERNOVA_PROGENITOR", "MAGNETAR", "TITAN", "IO",
+            "ENCELADUS", "HOT_JUPITER", "LAVA_PLANET", "GALAXY",
+        }
+        missing_kinds = sorted(required_kinds - covered_kinds)
+        webp_files = sorted(scenes_dir.glob("*.webp"))
+        oversize = [f.name for f in webp_files if f.stat().st_size > 250 * 1024]
+        total_kb = sum(f.stat().st_size for f in webp_files) // 1024
+        ok_plates = not missing_kinds and not oversize and total_kb <= 5 * 1024
+        detail = (f"缺失 {missing_kinds}; 超限 {oversize}; 总量 {total_kb} KB"
+                  if not ok_plates else f"{len(webp_files)} 张, {total_kb} KB, 全 SceneKind 覆盖")
+    except Exception as exc:  # noqa: BLE001
+        ok_plates = False
+        detail = repr(exc)
+    check(ok_plates, "场景守卫：SceneKind 底图全覆盖且 WebP 体积合规", detail)
+    plate_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ScenePlate.kt")
+    check("byBodyId[body.id] ?: bySceneKind[body.scene.kind]" in plate_src
+          and "SceneKind.MARS_TWILIGHT to " in plate_src and "SceneKind.GALAXY to " in plate_src,
+          "场景守卫：底图解析为 body.id 精确覆盖 + SceneKind 共用底图两级映射", "ScenePlates.resolve")
     all_src = "\n".join(t for _, t in kotlin_sources())
     check("星候知识" not in all_src and "ExploreBar" not in all_src and "KnowledgeRoute" not in all_src,
           "产品守卫：星候知识已彻底移除", "普通天气 App，无科普入口")
@@ -405,9 +433,139 @@ def audit_literature() -> None:
           f"{len(cited_only)} 条（cited/fetched_online，已登记链接，需联网复核时再验）")
 
 
+def _strip_kotlin_comments(text: str) -> str:
+    """剥离 Kotlin 块注释与行注释，只扫源码与字符串字面量，避免否定式说明误报。"""
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"//[^\n]*", " ", text)
+    return text
+
+
+def audit_scene_plate_units_tokens() -> None:
+    """B1/B2/B3 守卫：ScenePlate 真实底图体系、建议引擎禁词与单位口径、15日/24h/吸顶 token。
+
+    B1b 扩展更多真实底图时的接法：同时更新
+    core/data/src/main/assets/offline/scenes/manifest.json 与
+    ScenePlate.kt 的 ScenePlates.resolve 映射（manifest → 映射一致性由本守卫强制），
+    并把新增 plate id 追加进 REQUIRED_SCENE_PLATES。
+    """
+    plate_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ScenePlate.kt")
+    shader_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
+    check("fun ScenePlateLayer" in plate_src and "ContentScale.Crop" in plate_src
+          and "ScenePlateLayer(" in shader_src and "ScenePlates.resolve(body) != null" in shader_src,
+          "B1 场景守卫：已登记底图目的地走 ScenePlateLayer（真实底图 + 动态层）",
+          "ShaderScene.HeroScene 分流")
+
+    # body.id 精确覆盖的最低集；SceneKind 共用底图按 manifest 的 sceneKind 对齐
+    required_body_plates = ["earth_everest", "bh_sgr_a", "bh_m87"]
+    scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
+    webp_files = sorted(scenes_dir.glob("*.webp")) if scenes_dir.is_dir() else []
+    unmapped_required = [p for p in required_body_plates if f'"{p}" to ' not in plate_src]
+    try:
+        manifest = json.loads(read("core/data/src/main/assets/offline/scenes/manifest.json"))
+        plates = manifest.get("plates", [])
+        unmapped_registered = []
+        for p in plates:
+            if p.get("bodyIds"):
+                if not all(f'"{bid}" to ' in plate_src for bid in p["bodyIds"]):
+                    unmapped_registered.append(p["id"])
+            elif f'SceneKind.{p.get("sceneKind")} to ' not in plate_src:
+                unmapped_registered.append(p["id"])
+        check(not unmapped_required and not unmapped_registered and len(plates) >= len(required_body_plates),
+              "B1 场景守卫：ScenePlate 映射覆盖主要场景且与 manifest 登记一致",
+              "; ".join(unmapped_required + unmapped_registered) if unmapped_required or unmapped_registered
+              else f"{len(required_body_plates)} 组必需 + manifest {len(plates)} 组全部接入 resolve")
+        scene_problems: list[str] = []
+        bad_hash = []
+        for p in plates:
+            source = p.get("source", {})
+            for key in ("url", "license", "licenseUrl", "credit"):
+                if not source.get(key):
+                    scene_problems.append(f"{p['id']} 缺 {key}")
+            for variant in p.get("variants", []):
+                f = scenes_dir / variant.get("file", "")
+                if not f.is_file():
+                    scene_problems.append(f"{p['id']} 缺文件 {variant.get('file')}")
+                    continue
+                if variant.get("bytes") != f.stat().st_size:
+                    scene_problems.append(f"{variant['file']} bytes 不符")
+                if not variant.get("sha256"):
+                    scene_problems.append(f"{variant['file']} 缺 sha256")
+                elif hashlib.sha256(f.read_bytes()).hexdigest() != variant["sha256"]:
+                    bad_hash.append(variant["file"])
+        check(not scene_problems and not bad_hash,
+              "B1 场景守卫：manifest license/credit/sha256 齐全且与资产实测一致",
+              "; ".join(scene_problems + [f"{x} sha256 不符" for x in bad_hash][:4])
+              if scene_problems or bad_hash
+              else f"{sum(len(p.get('variants', [])) for p in plates)} 个变体全部通过")
+    except Exception as exc:  # noqa: BLE001
+        check(False, "B1 场景守卫：场景 manifest 解析", repr(exc))
+
+    total_bytes = sum(f.stat().st_size for f in webp_files)
+    check(webp_files and total_bytes <= 5 * 1024 * 1024,
+          "B1 场景守卫：场景资产总量 ≤5MB",
+          f"{len(webp_files)} 张共 {total_bytes} B" if webp_files else "scenes 目录为空")
+    oversized = [f"{f.name} {f.stat().st_size}B" for f in webp_files if f.stat().st_size > 250 * 1024]
+    check(not oversized, "B1 场景守卫：单张场景资产 ≤250KB",
+          "; ".join(oversized[:5]) if oversized else "全部达标")
+
+    advice_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/advice/AdviceEngine.kt")
+    special_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt")
+    banned_advice_words = ["舱内", "气闸", "耐压壳", "屏蔽舱", "滤芯", "太阳能板", "生命维持", "踏勘",
+                           "定位信标", "舱压", "气密门", "散热回路", "科考", "平台作业", "任务简报", "采样"]
+    advice_hits = []
+    for name, text in (("AdviceEngine", advice_src), ("SpecialWeatherEngine", special_src)):
+        code = _strip_kotlin_comments(text)
+        for word in banned_advice_words:
+            if word in code:
+                advice_hits.append(f"{name}:{word}")
+    check(not advice_hits, "B3 建议守卫：AdviceEngine/SpecialWeatherEngine 无任务科考化用语",
+          "; ".join(advice_hits[:8]) if advice_hits else f"{len(banned_advice_words)} 词 x 2 引擎 0 命中")
+
+    all_climate_models = ["MARS", "MOON", "MERCURY", "VENUS", "GIANT", "SUN", "EARTH",
+                          "DEEP_SEA", "PLUTO", "EXOPLANET", "EQUILIBRIUM"]
+    missing_models = [m for m in all_climate_models if f"ClimateModelKind.{m}" not in advice_src]
+    check(not missing_models, "B3 建议守卫：AdviceEngine 分支覆盖全部 11 类气候模型",
+          "缺失: " + ", ".join(missing_models) if missing_models else "11 类模型分支齐全")
+
+    special_bodies = json.loads(read("core/data/src/main/assets/offline/catalog_special_v11.json"))["bodies"]
+    missing_profiles = [b["bodyId"] for b in special_bodies if f'"{b["bodyId"]}" to Profile' not in special_src]
+    check(not missing_profiles, "B3 建议守卫：SpecialWeatherEngine profile 覆盖全部特殊目录对象",
+          "缺失: " + ", ".join(missing_profiles[:8]) if missing_profiles else f"{len(special_bodies)} 个 profile 齐全")
+
+    fmt_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt")
+    unit_src = read("core/model/src/main/kotlin/com/xinghou/core/model/TemperatureUnit.kt")
+    check(all(u in unit_src for u in ("CELSIUS", "FAHRENHEIT", "KELVIN"))
+          and "formatKelvin" in fmt_src and "×10" in fmt_src and "formatCompact" in fmt_src,
+          "B3 单位守卫：°C/°F/K 三态与 K 科学计数格式化", "TemperatureUnit + TemperatureFormatter")
+    unit_residue = []
+    for rel in ("core/data/src/main/assets/offline/catalog_v10.json",
+                "core/data/src/main/assets/offline/catalog_special_v11.json"):
+        raw = read(rel)
+        if "°C" in raw or "°F" in raw:
+            unit_residue.append(rel)
+    check(not unit_residue and "{{T:" in advice_src,
+          "B3 单位守卫：目录静态文案无硬编码单位，建议正文用占位符按当前单位渲染",
+          "; ".join(unit_residue) if unit_residue else "两份目录 0 处 °C/°F 残留")
+
+    theme_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
+    sheet_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")
+    home_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    layout_tokens = ["HeroHeightFraction = 0.48f", "TopBlurBarHeight = 112.dp", "DayVisibleColumns = 5",
+                     "HourlyVisibleColumns = 5", "SheetMaxHeightFraction = 0.94f", "DayCurveBandHeight = 120.dp"]
+    missing_tokens = [t for t in layout_tokens if t not in theme_src]
+    check(not missing_tokens, "B2 布局守卫：15 日/24h/吸顶关键 token 存在",
+          "缺失: " + ", ".join(missing_tokens) if missing_tokens else f"{len(layout_tokens)} 个 token 齐全")
+    check("XinghouTokens.DayCurveBandHeight" in sheet_src and "XinghouTokens.SheetMaxHeightFraction" in sheet_src,
+          "B2 布局守卫：15 日 Sheet 实际使用曲线带与近全屏 token", "")
+    check('"24 小时天气"' in home_src and "XinghouTokens.HourlyCurveBandHeight" in home_src
+          and "drawPath" in home_src,
+          "B2 布局守卫：24 小时卡标题与贯穿列温度曲线", "")
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
+    audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()
     passed = sum(1 for ok, _, _ in checks if ok)

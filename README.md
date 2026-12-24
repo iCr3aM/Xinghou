@@ -2,7 +2,7 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**像深色小米天气一样极简、沉浸的日常天气 App；未来星际出行时打开就能看各天体天气；地球与其它天体并列；可着陆天体写地表温度，无法着陆天体写 1 bar 参考层或光球有效温度。**
 
-**当前状态（2026-12-24 更新）**：v1.x 在 JDK 17 + Android SDK 35 下离线编译通过，产出可安装 `app-debug.apk`。**完全离线、零联网、无任何权限，所有数据由本地引擎生成**：12 主天体 98 处 + 30 处硬科幻特殊天体（首发 18 + 扩展 12），支持全目录中英文/别名/标签搜索；添加目的地统一上限 10；温度单位 °C / °F / K 三态与极端温度科学计数；管理页整卡天气背景、左滑删除、右上仅恢复默认；15 日 Sheet、24 小时卡、3 日卡、Hero 场景、开屏动画与多处 320dp/200% 字体适配已更新。最新审计、待办与未完成项见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md) 第 9、10 节；当前截图基线见 `docs/screenshots/verify_20261224/` 与 `audit_20261223/`，旧截图已归档。
+**当前状态（2026-12-24 更新，HEAD `874e3db`）**：v1.x 在 JDK 17 + Android SDK 35 下离线编译通过，产出可安装 `app-debug.apk`（约 10MB）。**完全离线、零联网、无任何权限，所有数据由本地引擎生成**：12 主天体 98 处 + 30 处硬科幻特殊天体（首发 18 + 扩展 12），支持全目录中英文/别名/标签搜索；添加目的地统一上限 10；温度单位 °C / °F / K 三态与极端温度科学计数。**B1**：Hero 场景采用真实授权底图体系（ScenePlate：珠峰 day/dusk/night、Sgr A*、M87* 底图 + 动态天气层，其余目的地走 AGSL 程序化场景），打包场景资产约 0.5MB，APK 由 26MB 降至约 10MB；**B2**：15 日/24h/吸顶/管理页按参考对齐，200% 字体与 320dp 无遮挡；**B3**：生活建议全量重写为生活/旅行口吻并统一单位口径，设置页含素材署名。最新审计、待办与未完成项见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)；当前截图基线索引见 [docs/screenshots/README.md](docs/screenshots/README.md)（`verify_20261224_current`、`verify_20261224_scenes`）。
 
 ## 当前 UI 硬约束
 
@@ -87,6 +87,8 @@ cd F:\Cr3aM\Desktop\temperatureAPP
 | 文件 | 说明 |
 |---|---|
 | `core/data/src/main/assets/offline/catalog_v10.json` | 正式精选目的地目录，12 主天体 98 处（含 12 颗系外行星）、`climateSpec` 与 15 日序列 |
+| `core/data/src/main/assets/offline/catalog_special_v11.json` | 30 处硬科幻特殊天体目录（首发 18 + 扩展 12），由 `SpecialWeatherEngine` 运行时生成预报 |
+| `core/data/src/main/assets/offline/scenes/` | ScenePlate 真实底图资产（WebP）与 `manifest.json`（来源/许可/credit/SHA-256），由 `scripts/build_scene_assets.py` 生成 |
 | `data/processed/offline_bundle_v08/` | 旧 v0.8 离线包，仅历史输入，不接入 UI |
 | `data/processed/mars_model_params.json` | 火星 v0.6 校准参数、逐 sol 误差与留出结果 |
 | `data/processed/climate_backtest_report.json` | 全天体回测与误差摘要（schema 1.1，由 `backtest_offline.py` 生成） |
@@ -101,6 +103,7 @@ cd F:\Cr3aM\Desktop\temperatureAPP
 - `docs/ui_reference/xiaomi_weather/` 与 `docs/ui_concept/` 为内部参考与历史概念稿，不打包进 APK，不进应用商店素材；公开仓库前请删除参考截图目录。
 - 不复制小米、澎湃 OS、Google Pixel Weather 等专有名称、图标、字体或截图素材；应用图标为本地原创绘制。
 - Open-Meteo 免费层非商业且需署名；当前离线版未接入网络、未声明任何权限，样例数据署名见设置与数据说明页。
+- 场景底图为 CC BY 授权第三方照片（珠峰 CC BY 4.0 Vyacheslav Argenberg；Sgr A* 与 M87* EHT Collaboration/ESO），已按许可要求在设置页署名，来源/许可/SHA-256 登记于 `core/data/src/main/assets/offline/scenes/manifest.json`；修改或新增底图须同步登记许可与体积。
 - NASA、USGS、IAU、PDS、NOAA、中国气象局、LMD/CNRS 等资料版权归原机构，不得暗示官方背书。
 
 ## 历史归档
