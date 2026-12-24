@@ -1,7 +1,10 @@
 package com.xinghou.weather
 
+import android.database.ContentObserver
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -11,6 +14,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,12 +38,18 @@ class MainActivity : ComponentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
         val container = (application as XinghouApplication).container
-        val motionEnabled = Settings.Global.getFloat(
-            contentResolver,
-            Settings.Global.ANIMATOR_DURATION_SCALE,
-            1f,
-        ) > 0f
         setContent {
+            var motionEnabled by remember { mutableStateOf(readAnimatorScale()) }
+            DisposableEffect(Unit) {
+                val uri = Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE)
+                val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        motionEnabled = readAnimatorScale()
+                    }
+                }
+                runCatching { contentResolver.registerContentObserver(uri, false, observer) }
+                onDispose { runCatching { contentResolver.unregisterContentObserver(observer) } }
+            }
             var showSplash by remember { mutableStateOf(true) }
             XinghouTheme(motionEnabled = motionEnabled) {
                 Box {
@@ -57,4 +67,8 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun readAnimatorScale(): Boolean = runCatching {
+        Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    }.getOrDefault(true)
 }

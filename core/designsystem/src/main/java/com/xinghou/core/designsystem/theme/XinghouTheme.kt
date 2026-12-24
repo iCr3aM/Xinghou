@@ -9,6 +9,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
+import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.xinghouColors
 
 /**
  * 深色沉浸主色板，取自 docs/ui_reference/xiaomi_weather/09-12 四张参考截图
@@ -199,15 +202,15 @@ object XinghouTokens {
     val GlassBorder = 1.dp
     val TempRangeBarHeight = 6.dp
 
-    const val HeroHeightFraction = 0.48f
-    val TopBlurBarHeight = 112.dp
+    const val HeroHeightFraction = LayoutTokens.heroHeightFraction
+    val TopBlurBarHeight = LayoutTokens.topBlurBarHeight
     val BlurRadius = 28.dp
-    val CardCorner = 28.dp
-    val PageHorizontalPadding = 16.dp
+    val CardCorner = LayoutTokens.cardCorner
+    val PageHorizontalPadding = LayoutTokens.pageHorizontalPadding
     val DockHorizontalPadding = 16.dp
     val HeroTextInset = 24.dp
-    val CardInnerPadding = 18.dp
-    val CardSpacing = 12.dp
+    val CardInnerPadding = LayoutTokens.cardInnerPadding
+    val CardSpacing = LayoutTokens.cardSpacing
     val GridGap = 8.dp
     val SheetTopCorner = 32.dp
     val SheetCardCorner = 28.dp
@@ -225,8 +228,8 @@ object XinghouTokens {
     val TileHeight = 90.dp
     val DetailCardHeight = 148.dp
 
-    /** 15 日 Sheet 卡片：按参考 06_15day.png 卡片占屏约 54%，槽位随 fontScale 放大后取最大值。 */
-    const val SheetCardHeightFraction = 0.54f
+    /** 15 日 Sheet 卡片：目标占屏约 60–62%（LayoutTokens.fifteenDayCardHeightFraction）。 */
+    const val SheetCardHeightFraction = LayoutTokens.fifteenDayCardHeightFraction
     val DayCurveBandHeight = 120.dp
     val DayColumnInnerPadding = 2.dp
     val DayCurveReserveTop = 28.dp
@@ -323,11 +326,24 @@ private val XinghouDarkColors = darkColorScheme(
 @Composable
 fun XinghouTheme(
     motionEnabled: Boolean = true,
+    sceneAccent: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalMotionEnabled provides motionEnabled) {
+    val colors = xinghouColors(sceneAccent)
+    val scheme = XinghouDarkColors.copy(
+        primary = colors.accentFunctional,
+        onPrimary = colors.onAccent,
+        background = colors.canvas,
+        onBackground = colors.inkPrimary,
+        surface = colors.plate,
+        onSurface = colors.inkPrimary,
+    )
+    CompositionLocalProvider(
+        LocalMotionEnabled provides motionEnabled,
+        LocalXinghouColors provides colors,
+    ) {
         MaterialTheme(
-            colorScheme = XinghouDarkColors,
+            colorScheme = scheme,
             typography = Typography(),
             content = content,
         )

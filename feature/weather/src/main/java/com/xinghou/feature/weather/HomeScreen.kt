@@ -119,7 +119,7 @@ import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.designsystem.theme.pageGradientBrush
-import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository

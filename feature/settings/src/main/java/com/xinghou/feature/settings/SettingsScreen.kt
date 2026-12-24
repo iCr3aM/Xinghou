@@ -34,11 +34,13 @@ import com.xinghou.core.designsystem.component.GlassCard
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
+import com.xinghou.core.domain.repository.SettingsRepository
 
-/** 数据说明页：只保留必要的模型与来源署名。 */
+/** 数据说明页：只保留必要的气候数据说明与来源署名。 */
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
+    settingsRepository: SettingsRepository? = null,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -90,7 +92,7 @@ fun SettingsRoute(
         ) {
             item {
                 GlassCard(contentPadding = PaddingValues(horizontal = XinghouTokens.Space18, vertical = XinghouTokens.Space16)) {
-                    InfoRow("气候数据", "星候离线气候模型 v2.0")
+                    InfoRow("气候数据", "星候离线气候数据 v2.0")
                     InfoRow("地球参考", "内置离线气候引擎与本地观测资料")
                     InfoRow("资料归属", "NASA、USGS、IAU、PDS，版权归原机构")
                 }

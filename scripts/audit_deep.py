@@ -57,17 +57,24 @@ def audit_rules_and_outline() -> None:
     check(not hits, "全局规则：运行时源码零网络 API", "; ".join(hits[:6]) if hits else "0 命中")
 
     theme = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
+    layout_tokens = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/LayoutTokens.kt")
     outline = [
-        ("HeroHeightFraction = 0.48f", "Hero 48%"),
-        ("TopBlurBarHeight = 112.dp", "吸顶 112dp"),
-        ("CardCorner = 28.dp", "卡片圆角 28dp"),
-        ("PageHorizontalPadding = 16.dp", "页边距 16dp"),
-        ("CardSpacing = 12.dp", "卡间距 12dp"),
-        ("LocalMotionEnabled", "减少动效开关"),
-        ("XinghouType", "统一字体层级"),
+        ("heroHeightFraction = 0.40f", "Hero 40%"),
+        ("heroHeightFractionCompact = 0.36f", "Compact Hero 36%"),
+        ("topBlurBarHeight = 72.dp", "吸顶 72dp"),
+        ("cardCorner = 20.dp", "卡片圆角 20dp"),
+        ("pageHorizontalPadding = 20.dp", "页边距 20dp"),
+        ("cardSpacing = 12.dp", "卡间距 12dp"),
+        ("fifteenDaySheetHeightFraction = 0.94f", "15 日 Sheet 94%"),
     ]
     for needle, label in outline:
-        check(needle in theme, "设计大纲：" + label, needle)
+        check(needle in layout_tokens, "设计大纲 v3：" + label, needle)
+    for needle, label in [
+        ("LocalMotionEnabled", "减少动效开关"),
+        ("LocalXinghouColors", "语义色 CompositionLocal"),
+        ("XinghouType", "旧版字体兼容层（R2 后移除）"),
+    ]:
+        check(needle in theme, "设计大纲 v3：" + label, needle)
     home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     check("BottomNavigation" not in home and "NavigationBar" not in home,
           "设计大纲：无底部 Tab", "单页 LazyColumn")
@@ -114,10 +121,33 @@ def audit_logic_guards() -> None:
     check("MaxCount: Int = 10" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SavedDestinations.kt")
           and "DestinationSearch" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/DestinationSearch.kt"),
           "交互守卫：统一可添加上限 10 与独立搜索 domain", "SavedDestinations + DestinationSearch")
+    formatter_path = "core/model/src/main/kotlin/com/xinghou/core/model/TemperatureFormatter.kt"
     check("KELVIN" in read("core/model/src/main/kotlin/com/xinghou/core/model/TemperatureUnit.kt")
-          and "formatKelvin" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt")
-          and "×10" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt"),
-          "单位守卫：°C/°F/K 与极端温度科学计数", "TemperatureFormatter")
+          and "formatKelvin" in read(formatter_path)
+          and "×10" in read(formatter_path),
+          "单位守卫：°C/°F/K 与极端温度科学计数", "core:model TemperatureFormatter")
+    check("TemperatureFormatter" not in read("core/designsystem/build.gradle.kts")
+          and "core:domain" not in read("core/designsystem/build.gradle.kts"),
+          "架构守卫：designsystem 不依赖 domain", "TemperatureFormatter 已下沉 core:model")
+    font_dir = ROOT / "core/designsystem/src/main/res/font"
+    font_files = ["sarasa_ui_sc_light.ttf", "sarasa_ui_sc_regular.ttf", "sarasa_ui_sc_semibold.ttf"]
+    font_total = sum((font_dir / f).stat().st_size for f in font_files if (font_dir / f).is_file())
+    check(all((font_dir / f).is_file() and (font_dir / f).stat().st_size <= 1536 * 1024 for f in font_files)
+          and (ROOT / "app/src/main/assets/licenses/SarasaGothic-OFL.txt").is_file(),
+          "字体守卫：Sarasa UI SC 三字重子集 ≤1.5MB/字重 + OFL 许可",
+          f"合计 {font_total / 1024:.0f} KiB")
+    semantic = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/SemanticTokens.kt")
+    check("plate" in semantic and "xinghouColors(" in semantic and "mix" not in semantic.lower()
+          and "LocalXinghouColors" in semantic,
+          "视觉守卫：不透明观测片语义色与 CompositionLocal 接入", "SemanticTokens")
+    check(Path(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Plate.kt").is_file()
+          and "fun Plate(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Plate.kt")
+          and "fun DataNumber(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/DataNumber.kt")
+          and "fun SectionHeader(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SectionHeader.kt")
+          and "fun EnvironmentChip(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/EnvironmentChip.kt")
+          and "fun ObservatoryGlyph(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/ObservatoryGlyph.kt")
+          and "class Haptics" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Haptics.kt"),
+          "组件守卫：R1 基础组件已落地", "Plate/DataNumber/SectionHeader/EnvironmentChip/ObservatoryGlyph/Haptics")
     check("palette" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
           and "palette = palette" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
           "视觉守卫：顶部模糊随当前主题色派生", "PinnedBlurHeader palette")
@@ -532,7 +562,7 @@ def audit_scene_plate_units_tokens() -> None:
     check(not missing_profiles, "B3 建议守卫：SpecialWeatherEngine profile 覆盖全部特殊目录对象",
           "缺失: " + ", ".join(missing_profiles[:8]) if missing_profiles else f"{len(special_bodies)} 个 profile 齐全")
 
-    fmt_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt")
+    fmt_src = read("core/model/src/main/kotlin/com/xinghou/core/model/TemperatureFormatter.kt")
     unit_src = read("core/model/src/main/kotlin/com/xinghou/core/model/TemperatureUnit.kt")
     check(all(u in unit_src for u in ("CELSIUS", "FAHRENHEIT", "KELVIN"))
           and "formatKelvin" in fmt_src and "×10" in fmt_src and "formatCompact" in fmt_src,
@@ -550,11 +580,20 @@ def audit_scene_plate_units_tokens() -> None:
     theme_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
     sheet_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")
     home_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
-    layout_tokens = ["HeroHeightFraction = 0.48f", "TopBlurBarHeight = 112.dp", "DayVisibleColumns = 5",
-                     "HourlyVisibleColumns = 5", "SheetMaxHeightFraction = 0.94f", "DayCurveBandHeight = 120.dp"]
-    missing_tokens = [t for t in layout_tokens if t not in theme_src]
-    check(not missing_tokens, "B2 布局守卫：15 日/24h/吸顶关键 token 存在",
-          "缺失: " + ", ".join(missing_tokens) if missing_tokens else f"{len(layout_tokens)} 个 token 齐全")
+    layout_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/LayoutTokens.kt")
+    component_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/ComponentTokens.kt")
+    layout_missing = [t for t in [
+        "heroHeightFraction = 0.40f", "fifteenDaySheetHeightFraction = 0.94f",
+        "fifteenDayCardHeightFraction = 0.61f", "topBlurBarHeight = 72.dp",
+    ] if t not in layout_tokens_src]
+    layout_missing += [t for t in [
+        "visibleColumns = 5", "todayColumnIndex = 1", "aqiEnabled = false", "curveBandHeight = 128.dp",
+    ] if t not in component_tokens_src]
+    legacy_ok = "DayVisibleColumns = 5" in theme_src and "HourlyVisibleColumns = 5" in theme_src \
+        and "SheetMaxHeightFraction = 0.94f" in theme_src and "DayCurveBandHeight = 120.dp" in theme_src
+    check(not layout_missing and legacy_ok,
+          "B2 布局守卫：v3 LayoutTokens/ComponentTokens 与旧兼容 token 并存",
+          "缺失: " + ", ".join(layout_missing) if layout_missing else "v3 token 齐全")
     check("XinghouTokens.DayCurveBandHeight" in sheet_src and "XinghouTokens.SheetMaxHeightFraction" in sheet_src,
           "B2 布局守卫：15 日 Sheet 实际使用曲线带与近全屏 token", "")
     check('"24 小时天气"' in home_src and "XinghouTokens.HourlyCurveBandHeight" in home_src

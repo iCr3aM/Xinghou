@@ -1166,3 +1166,12 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 | 18 | 启动性能、文案集中、样式单实现缺少可证伪的量化指标 | 5.8 已补冷启动 / 帧率门禁、`audit_metrics` / `audit_contrast` / `audit_data_depth`、token lint 与文案守卫 | 5.8、6.3、6.4、第 11 节第 3、31 项 |
 
 结论：以上 18 项均已落入设计正文或第 11 节顺序表，无悬空待办；进入落地阶段后按第 11 节 1→31 顺序推进，每批验收后提交（不 push）。
+
+---
+
+## 13. 执行记录（落地阶段）
+
+| 批次 | 状态 | 已完成事项 | 验证 / 证据 |
+|---|---|---|---|
+| R0 | 完成 | 参考图归档；新增 `audit_metrics.py`、`audit_contrast.py`、`audit_data_depth.py` 骨架；建立 `docs/screenshots/v3_work/` 过程截图目录并采集 R1 首页；旧守卫迁移清单落入各批脚本改造（先加新断言再删旧） | 三个新脚本通过（R0 过渡态）；`audit_v10` 105/105、`audit_deep` 99/99（R1 迁移后） |
+| R1 | 完成 | Sarasa UI SC v1.0.44 三字重子集（Light 1078KB / Regular 1070KB / SemiBold 1066KB，共 3.14MiB，`tnum=True`、`lnum=False`、关闭 hinting）；OFL 许可入库并登记 `sources_manifest.csv`；三层 token（Primitive/Semantic/Component/TypeScale/MotionTokens/ShapeTokens/LayoutTokens）；`TemperatureFormatter` 下沉 `core:model`，`designsystem` 去除 domain 依赖；`SceneThemeSpec` + `SceneThemeResolver` + 单测；基础组件 Plate / PlateInset / StateLayer / DataNumber / SectionHeader / EnvironmentChip / ObservatoryGlyph / Haptics；`GlassCard` 过渡为 Plate 委托；`MainActivity` 实时监听动效开关；设置路由注入 `SettingsRepository`；Splash/themes 换新底色；文案去「模型」 | `:core:domain:test` 通过（含 3 个新 resolver 测试）；`:app:assembleDebug` 成功；模拟器实机截图 `docs/screenshots/v3_work/01_home_r1.png` 正常；`audit_v10` 105/105、`audit_deep` 99/99；对比度 14/14、指标 9/9、数据深度 R0 清单 |

@@ -44,7 +44,7 @@ fun SplashScreen(
     Canvas(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF0D1226), Color(0xFF131A36), Color(0xFF0A0E1E))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF080A0F), Color(0xFF0E1117), Color(0xFF080A0F))))
             .graphicsLayer {
                 alpha = (1f - ((p - 0.72f) / 0.28f).coerceIn(0f, 1f))
                 scaleX = 0.86f + 0.14f * ease
@@ -65,12 +65,12 @@ fun SplashScreen(
         // 轨道环（后半）
         val ringRect = androidx.compose.ui.geometry.Rect(center.x - w * 0.34f, center.y - w * 0.115f, center.x + w * 0.34f, center.y + w * 0.115f)
         rotate(degrees = -22f + (1f - ease) * 28f, pivot = center) {
-            drawArc(Color(0x55CDE3A6), 180f, 180f, false, Offset(ringRect.left, ringRect.top), Size(ringRect.width, ringRect.height), style = Stroke(width = w * 0.010f, cap = StrokeCap.Round))
+            drawArc(Color(0x557FE3D2), 180f, 180f, false, Offset(ringRect.left, ringRect.top), Size(ringRect.width, ringRect.height), style = Stroke(width = w * 0.010f, cap = StrokeCap.Round))
         }
         // 行星：暮光球体 + 暗面 + 高光
         drawCircle(
             brush = Brush.radialGradient(
-                listOf(Color(0xFFFFE7A8), Color(0xFFF0B16E), Color(0xFFB5683A), Color(0xFF2A1A22)),
+                listOf(Color(0xFFF5F7FA), Color(0xFF9AD4D4), Color(0xFF3B7C86), Color(0xFF12161F)),
                 center = Offset(center.x - planetR * 0.35f, center.y - planetR * 0.35f),
                 radius = planetR * 1.55f,
             ),
@@ -84,14 +84,14 @@ fun SplashScreen(
             val path = Path().apply {
                 addArc(ringRect, 0f, 180f)
             }
-            drawPath(path, Color(0xCCCDE3A6), style = Stroke(width = w * 0.010f, cap = StrokeCap.Round))
+            drawPath(path, Color(0xCC7FE3D2), style = Stroke(width = w * 0.010f, cap = StrokeCap.Round))
             val a = (-0.15 + 0.35 * p) * 2 * PI
             val rx = ringRect.width / 2f
             val ry = ringRect.height / 2f
-            drawCircle(Color(0xFFFFF2D0), radius = w * 0.014f, center = Offset(center.x + cos(a).toFloat() * rx, center.y + sin(a).toFloat() * ry))
+            drawCircle(Color(0xFFF5F7FA), radius = w * 0.014f, center = Offset(center.x + cos(a).toFloat() * rx, center.y + sin(a).toFloat() * ry))
         }
         // 双星点
-        drawCircle(Color(0xFFCDE3A6), radius = w * 0.012f, center = Offset(w * 0.69f, h * 0.30f), alpha = 0.85f)
-        drawCircle(Color(0xFFF1D77D), radius = w * 0.008f, center = Offset(w * 0.29f, h * 0.64f), alpha = 0.75f)
+        drawCircle(Color(0xFF7FE3D2), radius = w * 0.012f, center = Offset(w * 0.69f, h * 0.30f), alpha = 0.85f)
+        drawCircle(Color(0xFFF2A05C), radius = w * 0.008f, center = Offset(w * 0.29f, h * 0.64f), alpha = 0.75f)
     }
 }

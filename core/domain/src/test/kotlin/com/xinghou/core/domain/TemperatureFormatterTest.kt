@@ -1,5 +1,6 @@
 package com.xinghou.core.domain
 
+import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
 import org.junit.Assert.assertEquals
 import org.junit.Test

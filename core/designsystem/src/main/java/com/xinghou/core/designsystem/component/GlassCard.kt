@@ -1,47 +1,32 @@
 package com.xinghou.core.designsystem.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
+import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 
+/**
+ * 兼容旧调用方的观测片入口：不再使用透明玻璃叠层，统一委托给 [Plate]。
+ * 过渡期后由业务组件直接调用 Plate / PlateInset，该类随 R2 完成后删除。
+ */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(XinghouTokens.Space20),
-    tint: Color = XinghouTokens.CardTint,
-    stroke: Color = XinghouTokens.CardStroke,
+    contentPadding: PaddingValues = PaddingValues(ComponentTokens.Plate.innerPadding),
+    tint: Color = Color.Unspecified,
+    stroke: Color = Color.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(XinghouTokens.CardCorner)
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(10.dp, shape, ambientColor = Color.Black.copy(alpha = 0.22f), spotColor = Color.Black.copy(alpha = 0.28f))
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        tint.copy(alpha = (tint.alpha * 1.35f).coerceAtMost(0.22f)),
-                        tint,
-                        tint.copy(alpha = (tint.alpha * 0.72f)),
-                    ),
-                ),
-            )
-            .border(XinghouTokens.Space1, stroke, shape)
-            .padding(contentPadding),
+    @Suppress("UNUSED_EXPRESSION")
+    tint
+    @Suppress("UNUSED_EXPRESSION")
+    stroke
+    Plate(
+        modifier = modifier,
+        contentPadding = contentPadding,
         content = content,
     )
 }

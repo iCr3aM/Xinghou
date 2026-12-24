@@ -1,6 +1,6 @@
 package com.xinghou.core.domain.advice
 
-import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.domain.climate.WeatherSnapshot
 import com.xinghou.core.model.AdviceIcon
 import com.xinghou.core.model.ClimateModelKind

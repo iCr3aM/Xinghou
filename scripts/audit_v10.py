@@ -66,7 +66,7 @@ REQUIRED_FILES = [
     "core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/SettingsRepository.kt",
     "core/domain/src/test/kotlin/com/xinghou/core/domain/climate/ClimateEngineTest.kt",
-    "core/domain/src/main/kotlin/com/xinghou/core/domain/TemperatureFormatter.kt",
+    "core/model/src/main/kotlin/com/xinghou/core/model/TemperatureFormatter.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/usecase/WeatherUseCases.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SavedDestinations.kt",
@@ -403,10 +403,19 @@ def main() -> int:
 
     # 10. UI 关键实现检查
     theme = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
-    for needle in ["HeroHeightFraction = 0.48f", "TopBlurBarHeight = 112.dp", "CardCorner = 28.dp",
-                   "SceneFallbackTop = Color(0xFF141A2F)", "ContentTop = Color(0xFF1A213C)",
-                   "AccentGreen = Color(0xFFCDE3A6)", "AccentOrange = Color(0xFFF0B16E)"]:
-        check(needle in theme, "主题 token 含 " + needle.split(" = ")[0], needle)
+    layout_tokens = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/LayoutTokens.kt")
+    for needle in ["LocalXinghouColors", "LayoutTokens.heroHeightFraction", "LayoutTokens.cardCorner",
+                   "LayoutTokens.pageHorizontalPadding", "LayoutTokens.cardSpacing", "LocalMotionEnabled"]:
+        check(needle in theme or needle in layout_tokens, "主题接新 token：" + needle, "")
+    for needle in ["heroHeightFraction = 0.40f", "heroHeightFractionCompact = 0.36f",
+                   "fifteenDaySheetHeightFraction = 0.94f", "pageHorizontalPadding = 20.dp", "cardSpacing = 12.dp"]:
+        check(needle in layout_tokens, "LayoutTokens 含 " + needle.split(" = ")[0], needle)
+    font_dir = ROOT / "core/designsystem/src/main/res/font"
+    font_files = ["sarasa_ui_sc_light.ttf", "sarasa_ui_sc_regular.ttf", "sarasa_ui_sc_semibold.ttf"]
+    check(all((font_dir / f).is_file() and (font_dir / f).stat().st_size > 200_000 for f in font_files)
+          and (ROOT / "app/src/main/assets/licenses/SarasaGothic-OFL.txt").is_file(),
+          "Sarasa UI SC 三字重子集与 OFL 许可已入库",
+          ", ".join(f"{f}={(font_dir / f).stat().st_size // 1024 if (font_dir / f).is_file() else 0}KB" for f in font_files))
     home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     for needle in ["XinghouTokens.HeroHeightFraction", "PinnedBlurHeader", "ThreeDayCard", "HourlyCard",
                    "DetailGrid", "LifeAdviceCard", "FooterNote", "FloatingDock", "HeroScene", "WeatherVeil", "autoFitSp",
@@ -430,14 +439,20 @@ def main() -> int:
     check("KNOWLEDGE" not in nav_src and "KnowledgeRoute" not in nav_src and "onOpenKnowledge" not in home
           and "ExploreBar" not in home and "星候知识" not in home,
           "星候知识入口与路由已彻底移除", "首页/导航/模块均无知识")
-    check("#0D1226" in read(ROOT / "app/src/main/res/values/themes.xml")
+    check("#080A0F" in read(ROOT / "app/src/main/res/values/themes.xml")
           and "SystemBarStyle.dark" in read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt"),
-          "窗口底色与系统栏图标适配深色背景", "#0D1226 + light icons")
+          "窗口底色与系统栏图标适配深色背景", "#080A0F + light icons")
     check("AnimatedVisibility" in home and "fadeIn" in home and "fadeOut" in home,
           "吸顶栏带淡入淡出过渡", "AnimatedVisibility")
     check("temperature_unit" in read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "温度单位切换与持久化已接入", "SharedPreferences + HomeViewModel")
+    check("registerContentObserver" in read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt")
+          and "readAnimatorScale" in read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt"),
+          "动效开关实时监听已接入", "ContentObserver + ANIMATOR_DURATION_SCALE")
+    check("settingsRepository = container.settingsRepository" in read(
+        ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt"),
+          "设置路由已注入 SettingsRepository", "")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
     check("hazeChild" in header and "RenderEffect" in header and "HazeState" in header
@@ -507,7 +522,9 @@ def main() -> int:
     py_errors: list[str] = []
     for rel in ["scripts/build_catalog_v10.py",
                 "scripts/backtest_offline.py", "scripts/audit_deep.py",
-                "scripts/generate_app_icon.py", "scripts/audit_v10.py"]:
+                "scripts/generate_app_icon.py", "scripts/audit_v10.py",
+                "scripts/audit_metrics.py", "scripts/audit_contrast.py",
+                "scripts/audit_data_depth.py", "scripts/build_font_subset.py"]:
         try:
             compile(read(ROOT / rel), rel, "exec")
         except Exception as exc:  # noqa: BLE001

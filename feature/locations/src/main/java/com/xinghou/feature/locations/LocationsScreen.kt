@@ -82,7 +82,7 @@ import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
-import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.domain.destinations.DestinationSearch
 import com.xinghou.core.domain.destinations.FeaturedDestinations
 import com.xinghou.core.domain.destinations.SearchScope

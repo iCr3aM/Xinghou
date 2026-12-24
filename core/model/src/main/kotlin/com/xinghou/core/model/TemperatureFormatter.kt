@@ -1,4 +1,4 @@
-package com.xinghou.core.domain
+package com.xinghou.core.model
 
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay

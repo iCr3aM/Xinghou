@@ -45,7 +45,7 @@ import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
 import com.xinghou.core.designsystem.theme.XinghouType
 import com.xinghou.core.designsystem.theme.heroPalette
-import com.xinghou.core.domain.TemperatureFormatter
+import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.TemperatureUnit

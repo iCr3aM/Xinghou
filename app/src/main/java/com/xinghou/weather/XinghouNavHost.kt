@@ -77,7 +77,10 @@ fun XinghouNavHost(container: XinghouContainer) {
             )
         }
         composable(Routes.SETTINGS) {
-            SettingsRoute(onBack = { navController.popBackStack() })
+            SettingsRoute(
+                onBack = { navController.popBackStack() },
+                settingsRepository = container.settingsRepository,
+            )
         }
     }
 }
