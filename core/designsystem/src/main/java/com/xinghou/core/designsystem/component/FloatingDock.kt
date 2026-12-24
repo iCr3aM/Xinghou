@@ -1,5 +1,9 @@
 package com.xinghou.core.designsystem.component
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,15 +114,21 @@ private fun PageIndicator(
             repeat(visibleCount) { offset ->
                 val index = windowStart + offset
                 val active = index == safeCurrent
+                val dotWidth by animateDpAsState(
+                    targetValue = if (active) XinghouTokens.Space18 else XinghouTokens.Space6,
+                    animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+                    label = "dockDotWidth",
+                )
+                val dotColor by animateColorAsState(
+                    targetValue = if (active) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.34f),
+                    label = "dockDotColor",
+                )
                 Box(
                     modifier = Modifier
                         .height(XinghouTokens.Space6)
-                        .width(if (active) XinghouTokens.Space18 else XinghouTokens.Space6)
+                        .width(dotWidth)
                         .clip(RoundedCornerShape(50))
-                        .background(
-                            if (active) Color.White.copy(alpha = 0.92f)
-                            else Color.White.copy(alpha = 0.34f),
-                        ),
+                        .background(dotColor),
                 )
             }
         }

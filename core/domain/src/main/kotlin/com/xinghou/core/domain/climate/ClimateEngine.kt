@@ -105,7 +105,16 @@ object ClimateEngine {
             ClimateModelKind.MERCURY -> computeMercury(spec, epochMillis, astro)
             ClimateModelKind.VENUS -> computeConstant(spec, epochMillis, astro, "硫酸云", "硫酸云", WeatherGlyphKind.CLOUD)
             ClimateModelKind.GIANT -> computeGiant(spec, epochMillis, astro)
-            ClimateModelKind.SUN -> computeConstant(spec, epochMillis, astro, "光球 活跃", "光球 活跃", WeatherGlyphKind.SUN)
+            ClimateModelKind.SUN -> {
+                val (sunCond, sunGlyph) = when (spec.bodyId) {
+                    "sun_photosphere_corona_1p5" -> "日冕 宁静" to WeatherGlyphKind.SUN
+                    "sun_umbra_example" -> "黑子 本影" to WeatherGlyphKind.SUN
+                    "sun_corona_active_example" -> "活动区 日冕" to WeatherGlyphKind.FLARE
+                    "sun_core_center" -> "核心 高能" to WeatherGlyphKind.FLARE
+                    else -> "光球 活跃" to WeatherGlyphKind.SUN
+                }
+                computeConstant(spec, epochMillis, astro, sunCond, sunCond, sunGlyph)
+            }
             ClimateModelKind.EARTH -> computeEarth(spec, epochMillis, astro)
             ClimateModelKind.DEEP_SEA -> computeDeepSea(epochMillis, astro)
             ClimateModelKind.PLUTO -> computePluto(spec, epochMillis, astro)
@@ -476,22 +485,25 @@ object ClimateEngine {
         val isDay = isDayOverride ?: (astro.solarZenithDeg < 90.0)
         val condition = if (isDay) dayCondition else nightCondition
         val glyph = if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON
+        val solarDayDays = when (spec.model) {
+            ClimateModelKind.MOON -> 29.530588
+            ClimateModelKind.PLUTO -> 153.2829
+            ClimateModelKind.MERCURY -> 175.94
+            else -> 1.0
+        }
+        fun isDayPhase(p: Double): Boolean = cos(2.0 * PI * (p - 0.5)) > 0.0
         val hourly = (-1..23).map { k ->
+            val hPhase = positiveFrac(phase + k / (solarDayDays * 24.0))
             HourlyPoint(
                 timeLabel = hourLabel(k, astro.ltstHours),
-                temperatureC = kelvinToCelsius(samplePeriodic(curve, phase + k / 24.0)),
-                glyph = if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON,
+                temperatureC = kelvinToCelsius(samplePeriodic(curve, hPhase)),
+                glyph = if (isDayPhase(hPhase)) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON,
             )
         }
-        val halfEarthDayPhase = 0.5 / 29.530588
-        val dayRangeHours = when (spec.model) {
-            ClimateModelKind.MOON -> 24.0 / 29.530588
-            ClimateModelKind.PLUTO -> 24.0 / 153.2829
-            else -> 24.0 / 175.94
-        }
+        val halfEarthDayPhase = 0.5 / solarDayDays
         val forecast15 = (0 until 15).map { k ->
             val t = epochMillis + k * 86_400_000L
-            val fPhase = phase + k * dayRangeHours / 24.0
+            val fPhase = phase + k / solarDayDays
             // 每个地球日的高低温取该日前后半日内的极值，不用整月/整年的极端值冒充当日预报。
             val window = (0..4).map { j -> samplePeriodic(curve, fPhase - halfEarthDayPhase + j * halfEarthDayPhase / 2.0) }
             val dayLow = kelvinToCelsius(window.minOrNull() ?: lowK)
@@ -602,7 +614,7 @@ object ClimateEngine {
         val tempC = kelvinToCelsius(ref + latTerm)
         val condition = when (spec.bodyId) {
             "jupiter" -> "氨云"
-            "saturn" -> "六边形急流"
+            "saturn" -> if (kotlin.math.abs(spec.latitudeDeg) >= 70.0) "六边形急流" else "纬向云带"
             "uranus" -> "甲烷云"
             "neptune" -> "强风"
             else -> "云带"
@@ -771,6 +783,8 @@ object ClimateEngine {
         }
         return "${fmt(pair.first)} / ${fmt(pair.second)}"
     }
+
+    private fun positiveFrac(x: Double): Double = ((x % 1.0) + 1.0) % 1.0
 
     private fun samplePeriodic(curve: DoubleArray, phase: Double): Double {
         val wrapped = ((phase % 1.0) + 1.0) % 1.0
