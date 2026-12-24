@@ -41,6 +41,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:scene"))
     implementation(project(":core:model"))
     implementation(project(":core:domain"))
     implementation(project(":core:data"))

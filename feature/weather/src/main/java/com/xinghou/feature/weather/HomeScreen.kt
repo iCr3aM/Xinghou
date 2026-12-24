@@ -153,7 +153,12 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
         ) { targetBody ->
             val scene = remember(targetBody) { SceneThemeResolver.resolve(targetBody) }
-            val pageColors = xinghouColors(Color(scene.bodyAccentArgb))
+            val animatedAccent by androidx.compose.animation.animateColorAsState(
+                targetValue = Color(scene.bodyAccentArgb),
+                animationSpec = tween(280),
+                label = "sceneAccent",
+            )
+            val pageColors = xinghouColors(animatedAccent)
             CompositionLocalProvider(LocalXinghouColors provides pageColors) {
                 HomePageContent(
                     body = targetBody,

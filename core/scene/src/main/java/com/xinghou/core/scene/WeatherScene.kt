@@ -1,4 +1,4 @@
-﻿package com.xinghou.core.designsystem.scene
+﻿package com.xinghou.core.scene
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,8 +15,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.theme.HeroPalette
-import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneKind
 import kotlin.math.PI

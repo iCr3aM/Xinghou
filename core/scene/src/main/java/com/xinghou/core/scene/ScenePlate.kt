@@ -1,4 +1,4 @@
-package com.xinghou.core.designsystem.scene
+package com.xinghou.core.scene
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -23,8 +23,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import com.xinghou.core.designsystem.theme.HeroPalette
-import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneKind
 import kotlinx.coroutines.Dispatchers

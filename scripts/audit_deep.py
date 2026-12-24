@@ -90,7 +90,7 @@ def audit_rules_and_outline() -> None:
 
 
 def audit_logic_guards() -> None:
-    shader_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
+    shader_src = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
     check("step(0.982, hash21(floor(g)))" not in shader_src
           and "smoothstep(size, 0.0, dist)" in shader_src,
           "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
@@ -188,8 +188,8 @@ def audit_logic_guards() -> None:
           "持久化守卫：选中目的地落盘", "")
     check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
           "启动守卫：目录在 IO 调度加载", "")
-    ws = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/WeatherScene.kt")
-    sh = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
+    ws = read("core/scene/src/main/java/com/xinghou/core/scene/WeatherScene.kt")
+    sh = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
     check("fun LegacyHeroScene" in ws and "fun LegacyWeatherVeil" in ws and "dustLevel" in ws
           and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
           "动效守卫：AGSL 写实场景 + 旧版回退 + 尘幕遮温度", "ShaderScene + WeatherScene")
@@ -224,7 +224,7 @@ def audit_logic_guards() -> None:
         ok_plates = False
         detail = repr(exc)
     check(ok_plates, "场景守卫：SceneKind 底图全覆盖且 WebP 体积合规", detail)
-    plate_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ScenePlate.kt")
+    plate_src = read("core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt")
     check("byBodyId[body.id] ?: bySceneKind[body.scene.kind]" in plate_src
           and "SceneKind.MARS_TWILIGHT to " in plate_src and "SceneKind.GALAXY to " in plate_src,
           "场景守卫：底图解析为 body.id 精确覆盖 + SceneKind 共用底图两级映射", "ScenePlates.resolve")
@@ -253,8 +253,9 @@ def audit_logic_guards() -> None:
           and "ComponentTokens.Hero.pillHeight" in home_hero_src
           and "ComponentTokens.Details.cardMinHeight" in instr_src,
           "布局守卫 v3：Hero 固定槽位防单位切换位移", "ComponentTokens.Hero / Details")
-    check("HeroScene(" in home_hero_src and "WeatherVeil(" in home_hero_src and "onSelectNext" in home_hero_src,
-          "交互守卫：Hero 使用场景 + 跟手翻页", "HomeHero")
+    check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
+          and "onSelectNext" in home_hero_src and "SceneQualitySelector" in home_hero_src,
+          "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 跟手翻页", "HomeHero")
     check("LazyRow(" in hourly_src and "rememberSnapFlingBehavior" in hourly_src
           and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
           and "point.wind?.shortText()" in hourly_src,
@@ -503,8 +504,8 @@ def audit_scene_plate_units_tokens() -> None:
     ScenePlate.kt 的 ScenePlates.resolve 映射（manifest → 映射一致性由本守卫强制），
     并把新增 plate id 追加进 REQUIRED_SCENE_PLATES。
     """
-    plate_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ScenePlate.kt")
-    shader_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
+    plate_src = read("core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt")
+    shader_src = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
     check("uTilt" in shader_src and "ScenePlateLayer(" not in shader_src
           and "parallax(" in shader_src and "ContentScale.Crop" in plate_src,
           "B1 场景守卫：真实底图仅作参考，运行时统一走程序化 shader + 传感器视差",

@@ -1,4 +1,4 @@
-﻿package com.xinghou.core.designsystem.scene
+﻿package com.xinghou.core.scene
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent

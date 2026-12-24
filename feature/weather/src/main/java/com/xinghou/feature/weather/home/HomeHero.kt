@@ -52,9 +52,11 @@ import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.metricAccent
 import com.xinghou.core.designsystem.component.metricKindForPill
 import com.xinghou.core.designsystem.component.xinghouClickable
-import com.xinghou.core.designsystem.scene.HeroScene
-import com.xinghou.core.designsystem.scene.WeatherVeil
-import com.xinghou.core.designsystem.scene.fadeOutBottom
+import com.xinghou.core.scene.SceneHost
+import com.xinghou.core.scene.SceneQualitySelector
+import com.xinghou.core.scene.SceneState
+import com.xinghou.core.scene.WeatherVeil
+import com.xinghou.core.scene.fadeOutBottom
 import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
@@ -89,6 +91,8 @@ internal fun HomeHero(
     LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { foreground = true }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { foreground = false }
     val motionEnabled = LocalMotionEnabled.current && foreground && !paused
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val sceneQuality = remember(context) { SceneQualitySelector.select(context) }
     val drift = remember { Animatable(0f) }
     val phase = remember { Animatable(0f) }
     LaunchedEffect(motionEnabled) {
@@ -144,7 +148,19 @@ internal fun HomeHero(
                     cameraDistance = 14f
                 },
         ) {
-            HeroScene(body = body, phase = phase.value, modifier = Modifier.matchParentSize(), tilt = tilt.value)
+            val sceneState = SceneState(
+                body = body,
+                sceneKind = body.scene.kind,
+                theme = scene,
+                phase = phase.value,
+                tilt = tilt.value,
+                daylight = scene.daylight,
+            )
+            SceneHost(
+                state = sceneState,
+                quality = sceneQuality,
+                modifier = Modifier.matchParentSize(),
+            )
         }
 
         val widthDp = contentWidthDp

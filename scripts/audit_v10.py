@@ -90,9 +90,9 @@ REQUIRED_FILES = [
     "feature/weather/build.gradle.kts",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/WeatherScene.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/SceneMask.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/WeatherScene.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/SceneMask.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FitText.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PressScale.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
@@ -438,7 +438,7 @@ def main() -> int:
                    "haze(hazeState)", "heroPalette", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
                    "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
-    for needle in ["HeroScene", "WeatherVeil", "autoFitSp", "onToggleUnit", "LifecycleEventEffect",
+    for needle in ["SceneHost", "SceneState", "WeatherVeil", "autoFitSp", "onToggleUnit", "LifecycleEventEffect",
                    "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
     section_files = [
@@ -449,12 +449,32 @@ def main() -> int:
     missing_sections = [s for s in section_files if not (ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather" / s).is_file()]
     check(not missing_sections, "R2 首页组件拆分齐全",
           "缺失: " + ", ".join(missing_sections) if missing_sections else f"{len(section_files)} 个 section 文件齐全")
-    legacy_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/WeatherScene.kt")
-    shader_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
+    legacy_src = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/WeatherScene.kt")
+    shader_src = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
     for needle in ["fun LegacyHeroScene", "fun LegacyWeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation"]:
         check(needle in legacy_src, "WeatherScene 回退场景含 " + needle, "")
     for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL", "starfield", "fbm"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")
+    scene_runtime = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt")
+    scene_palette = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePalette.kt")
+    for needle in ["interface SceneRenderer", "data class SceneState", "enum class SceneQuality",
+                   "object AgslSceneRenderer", "object FilamentSceneRenderer", "class SceneQualitySelector",
+                   "fun SceneHost(", "suspend fun attach", "downgrade", "upgrade"]:
+        if needle == "suspend fun attach":
+            check("fun attach(" in scene_runtime, "场景运行时接口：" + needle, "")
+        else:
+            check(needle in scene_runtime, "场景运行时接口：" + needle, "")
+    check("HeroPalette" in scene_palette and "fun heroPalette" in scene_palette,
+          "场景色板已迁移至 :core:scene", "ScenePalette")
+    check("\":core:scene\"" in read(ROOT / "settings.gradle.kts")
+          and "implementation(project(\":core:scene\"))" in read(ROOT / "feature/weather/build.gradle.kts"),
+          "R5 模块守卫：:core:scene 已纳入构建与首页依赖", "")
+    legacy_scene_pkg = ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene"
+    leftover = list(legacy_scene_pkg.glob("*.kt")) if legacy_scene_pkg.exists() else []
+    check(not leftover,
+          "R5 迁移守卫：designsystem 不再保留场景运行时文件", "已迁至 core:scene")
+    check("AgslSceneRenderer.Render(state, modifier)" in scene_runtime and "available: Boolean = false" in scene_runtime,
+          "场景降级守卫：Filament 原型不可用时自动回退 AGSL", "")
     check("CloudDeckShaderScene" in shader_src and "DECK_AGSL" in shader_src
           and "float horizon = 0.56" in shader_src and "float horizon = 0.60" in shader_src
           and "plasma" in shader_src and "高海拔雪山" in shader_src,

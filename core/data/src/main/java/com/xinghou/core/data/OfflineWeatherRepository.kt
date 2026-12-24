@@ -94,12 +94,9 @@ class OfflineWeatherRepository(
         combine(bodiesFlow, selectedBodyId, savedBodyIds, clockTick) { bodies, selectedId, savedIds, now ->
             if (selectedId.isBlank()) return@combine bodies
             val weatherIds = (savedIds + selectedId).toSet()
+            // 仅按需计算已添加与当前选中的目的地；管理/搜索页使用目录静态值，避免每次 tick 全量推演。
             bodies.map { body ->
-                if (body.id in weatherIds || SpecialWeatherEngine.profileFor(body.id) != null) {
-                    bodyWithWeather(body, now)
-                } else {
-                    body
-                }
+                if (body.id in weatherIds) bodyWithWeather(body, now) else body
             }
         }.flowOn(Dispatchers.Default)
 

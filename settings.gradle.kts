@@ -20,6 +20,7 @@ include(
     ":core:model",
     ":core:domain",
     ":core:data",
+    ":core:scene",
     ":core:designsystem",
     ":feature:weather",
     ":feature:locations",
