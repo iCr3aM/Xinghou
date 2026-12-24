@@ -153,7 +153,7 @@ fun LifeAdviceSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
-                        .xinghouClickable(onClick = onOpenSettings, contentDescription = "数据说明与设置"),
+                        .xinghouClickable(onClick = { dismiss(); onOpenSettings?.invoke() }, contentDescription = "数据说明与设置"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text = "数据说明", color = colors.inkTertiary, style = XinghouTypeScale.Caption)

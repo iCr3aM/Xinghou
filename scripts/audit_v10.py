@@ -83,7 +83,6 @@ REQUIRED_FILES = [
     "core/designsystem/build.gradle.kts",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/GlassCard.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/TempRangeBar.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt",
@@ -512,8 +511,8 @@ def main() -> int:
 
     # 11. 文档关键口径
     d03 = read(DOCS / "03_动态天空与主题规范.md")
-    for needle in ["约 48%", "112 至 120dp", "#141A2F", "#1A1F39", "#171C32", "真实背景模糊", "主界面不出现"]:
-        check(needle in d03, "docs/03 含口径 " + needle, "")
+    for needle in ["40%", "72dp", "#7FE3D2", "Sarasa UI SC", "观测片", "星候预警", "WindowSizeClass"]:
+        check(needle in d03, "docs/03 v3 含口径 " + needle, "")
     d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
     for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:
         check(needle in d08, "docs/08 含口径 " + needle, "")

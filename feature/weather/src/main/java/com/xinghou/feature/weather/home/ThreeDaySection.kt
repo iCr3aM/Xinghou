@@ -49,9 +49,9 @@ internal fun ThreeDaySection(
     val tempWidth = if (compact) ComponentTokens.ThreeDay.tempWidthCompact else ComponentTokens.ThreeDay.tempWidth
     val glyphSize = if (compact) ComponentTokens.ThreeDay.glyphSizeCompact else ComponentTokens.ThreeDay.glyphSize
     val days = body.forecast.take(3)
-    val globalLow = days.minOfOrNull { it.lowC } ?: 0
-    val globalHigh = days.maxOfOrNull { it.highC } ?: 1
-    val span = (globalHigh - globalLow).coerceAtLeast(1)
+    val globalLow = days.minOfOrNull { it.lowK ?: it.lowC.toDouble() } ?: 0.0
+    val globalHigh = days.maxOfOrNull { it.highK ?: it.highC.toDouble() } ?: 1.0
+    val span = (globalHigh - globalLow).coerceAtLeast(0.0001)
 
     Plate(modifier = modifier, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp)) {
         SectionHeader(index = 1, title = "3 日预报")
@@ -64,8 +64,8 @@ internal fun ThreeDaySection(
                 conditionWidth = conditionWidth,
                 tempWidth = tempWidth,
                 glyphSize = glyphSize,
-                rangeStart = ((day.lowC - globalLow).toFloat() / span).coerceIn(0f, 1f),
-                rangeEnd = ((day.highC - globalLow).toFloat() / span).coerceIn(0f, 1f),
+                rangeStart = (((day.lowK ?: day.lowC.toDouble()) - globalLow) / span).toFloat().coerceIn(0f, 1f),
+                rangeEnd = (((day.highK ?: day.highC.toDouble()) - globalLow) / span).toFloat().coerceIn(0f, 1f),
             )
             if (index != days.lastIndex) {
                 Box(

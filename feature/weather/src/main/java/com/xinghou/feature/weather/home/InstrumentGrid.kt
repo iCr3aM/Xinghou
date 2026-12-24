@@ -111,17 +111,18 @@ internal fun InstrumentGrid(body: CelestialBody, modifier: Modifier = Modifier) 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(index = 3, title = "当前观测")
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val half = (maxWidth - 12.dp) / 2
+            val columns = if (maxWidth >= 840.dp) 4 else 2
+            val cellWidth = (maxWidth - 12.dp * (columns - 1)) / columns
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                cards.chunked(2).forEach { rowCards ->
+                cards.chunked(columns).forEach { rowCards ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         rowCards.forEach { card ->
-                            InstrumentCard(card = card, width = half, modifier = Modifier.weight(1f))
+                            InstrumentCard(card = card, width = cellWidth, modifier = Modifier.weight(1f))
                         }
-                        if (rowCards.size == 1) Spacer(Modifier.weight(1f))
+                        repeat(columns - rowCards.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }

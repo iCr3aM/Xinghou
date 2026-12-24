@@ -41,14 +41,14 @@ internal object AtmosphericEnricher {
         val parentId = inferParent(spec)
 
         val baseWind = baseWind(spec, snap)
-        val currentWind = windAt(spec, snap, baseWind, localHour = localHour, hourOffset = 0)
+        val currentWind = windAt(spec, snap, baseWind, localHour = localHour)
 
         val metrics = buildMetrics(spec, snap, currentWind, localHour, parentId)
 
         val hourly = snap.hourly.mapIndexed { index, point ->
             val k = index - 1
             val hour = ((localHour + k) % 24 + 24) % 24
-            val wind = windAt(spec, snap, baseWind, localHour + k, k)
+            val wind = windAt(spec, snap, baseWind, localHour = localHour + k)
             val precip = point.precipitationProbabilityPct ?: metrics.precipProbabilityPct
             val mm = point.precipitationMm ?: 0.0
             point.copy(
@@ -150,7 +150,6 @@ internal object AtmosphericEnricher {
         snap: WeatherSnapshot,
         base: WindInfo,
         localHour: Int,
-        hourOffset: Int,
     ): WindInfo {
         if (base.label != null) return base
         val variation = spec.windVariability.coerceIn(0.0, 0.8)
@@ -161,15 +160,14 @@ internal object AtmosphericEnricher {
         }
         val modulated = base.speed * (1.0 + variation * (diurnal - 0.5) * 1.4)
         val speed = max(0.05, modulated.coerceAtMost(base.speed * (1.0 + variation)))
-        val dirShift = ((variation * 30.0 * sin(2 * PI * (localHour + hourOffset) / 24.0)).roundToInt())
+        val dirShift = ((variation * 30.0 * sin(2 * PI * localHour / 24.0)).roundToInt())
         val dir = base.directionDeg?.let { ((it + dirShift) % 360 + 360) % 360 }
         return WindInfo(speed = com.xinghou.core.model.WindMath.round1(speed), unit = WindUnit.MPS, directionDeg = dir)
     }
 
     private fun dailyWind(spec: ClimateSpec, snap: WeatherSnapshot, base: WindInfo, day: ForecastDay): WindInfo {
         if (base.label != null) return base
-        val localHour = 14
-        return windAt(spec, snap, base, localHour = localHour, hourOffset = 0)
+        return windAt(spec, snap, base, localHour = 14)
     }
 
     private fun cloudCoverFor(spec: ClimateSpec, snap: WeatherSnapshot, hour: Int): Int? {
@@ -316,7 +314,7 @@ internal object AtmosphericEnricher {
     ): DayActual? {
         val ySnap = runCatching { rawAt(nowMillis - 86_400_000L) }.getOrNull() ?: return null
         val yDay = ySnap.forecast15.firstOrNull() ?: ySnap.forecast.firstOrNull()
-        val wind = if (baseWind.label != null) baseWind else windAt(spec, ySnap, baseWind, localHour = 14, hourOffset = 0)
+        val wind = if (baseWind.label != null) baseWind else windAt(spec, ySnap, baseWind, localHour = 14)
         return DayActual(
             dateText = yDay?.dateText ?: "",
             condition = ySnap.condition,

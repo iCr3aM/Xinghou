@@ -92,7 +92,19 @@ internal fun HomeHero(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { foreground = false }
     val motionEnabled = LocalMotionEnabled.current && foreground && !paused
     val context = androidx.compose.ui.platform.LocalContext.current
-    val sceneQuality = remember(context) { SceneQualitySelector.select(context) }
+    val qualitySelector = remember(context) { SceneQualitySelector.forContext(context) }
+    var sceneQuality by remember(context) { mutableStateOf(qualitySelector.initialQuality()) }
+    LaunchedEffect(motionEnabled) {
+        if (!motionEnabled) return@LaunchedEffect
+        var last = androidx.compose.runtime.withFrameNanos { it }
+        while (isActive) {
+            val now = androidx.compose.runtime.withFrameNanos { it }
+            val frameMs = ((now - last) / 1_000_000L).coerceIn(1L, 200L)
+            last = now
+            val next = qualitySelector.onFrame(sceneQuality, frameMs, 60)
+            if (next != sceneQuality) sceneQuality = next
+        }
+    }
     val drift = remember { Animatable(0f) }
     val phase = remember { Animatable(0f) }
     LaunchedEffect(motionEnabled) {

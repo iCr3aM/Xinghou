@@ -109,8 +109,9 @@ private fun buildViews(body: CelestialBody, unit: TemperatureUnit): Pair<List<Da
                 ),
             )
         }
+        val forecastTodayIndex = if (yesterday != null) todayIndex - 1 else 0
         body.forecast15.forEachIndexed { index, day ->
-            add(day.toView(unit, isToday = index == todayIndex, isYesterday = false))
+            add(day.toView(unit, isToday = index == forecastTodayIndex, isYesterday = false))
         }
     }
     return views to todayIndex
@@ -195,7 +196,8 @@ fun FifteenDaySheet(
                     .fillMaxWidth()
                     .padding(horizontal = pagePadding),
             ) {
-                val columnWidth: Dp = maxWidth / ComponentTokens.FifteenDay.visibleColumns
+                val visibleColumns = if (config.screenWidthDp >= 600) 7 else ComponentTokens.FifteenDay.visibleColumns
+                val columnWidth: Dp = maxWidth / visibleColumns
                 val scrollState = rememberScrollState()
                 val totalWidth = columnWidth * views.size
                 Box(

@@ -70,7 +70,8 @@ internal fun HourlySection(
         )
         Spacer(Modifier.height(8.dp))
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val columnWidth = (maxWidth - 8.dp * 4) / 5
+            val visibleColumns = if (maxWidth >= 600.dp) 7 else 5
+            val columnWidth = (maxWidth - 8.dp * (visibleColumns - 1)) / visibleColumns
             val gap = 8.dp
             val density = LocalDensity.current
             val colPx = with(density) { columnWidth.toPx() }

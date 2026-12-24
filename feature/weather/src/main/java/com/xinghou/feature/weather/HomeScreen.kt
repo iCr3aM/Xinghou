@@ -274,7 +274,7 @@ private fun HomePageContent(
     }
     val tilt = rememberTiltParallax(LocalMotionEnabled.current)
     val headerPalette = remember(body) { heroPalette(body) }
-    val nowMillis = remember(body.id) { System.currentTimeMillis() }
+    val nowMillis = remember(body.alerts) { System.currentTimeMillis() }
     val firstAlert = body.alerts.firstOrNull()
     val hasProcess = processSummary(body) != null
 

@@ -14,21 +14,20 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.Plate
+import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.AlertTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
@@ -130,24 +129,17 @@ internal fun WeatherAlertCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AlertDetailSheet(
     alert: WeatherAlert,
     onDismiss: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val maxWidth = minOf(LocalConfiguration.current.screenWidthDp, 560)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = colors.sheet,
-        shape = ShapeTokens.Sheet,
-    ) {
+    XinghouSheet(onDismissRequest = onDismiss, heightFraction = 0.62f) { dismiss ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp)
                 .navigationBarsPadding(),
@@ -162,7 +154,7 @@ internal fun AlertDetailSheet(
                 Box(
                     modifier = Modifier
                         .size(ComponentTokens.Sheet.closeTouch)
-                        .xinghouClickable(onClick = onDismiss, contentDescription = "关闭预警详情"),
+                        .xinghouClickable(onClick = dismiss, contentDescription = "关闭预警详情"),
                     contentAlignment = Alignment.Center,
                 ) {
                     ObservatoryGlyph(ObservatoryIcon.CLOSE, Modifier.size(20.dp), color = colors.inkPrimary)
@@ -182,8 +174,6 @@ internal fun AlertDetailSheet(
             }
             Spacer(Modifier.height(8.dp))
             Text(text = "影响范围：当前目的地", color = colors.inkSecondary, style = XinghouTypeScale.Caption)
-            val width = with(LocalConfiguration.current) { screenWidthDp.dp }
-            if (width < 560.dp) Spacer(Modifier.height(4.dp))
         }
     }
 }

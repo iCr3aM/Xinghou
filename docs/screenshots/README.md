@@ -1,6 +1,17 @@
 # 模拟器验收截图
 
-## 当前基线（2026-12-24）
+## 当前基线（v3 观测台，2026-12-24）
+
+- `v3_work/`：v3 观测台落地过程与最终实机截图（API 35 模拟器，Pixel 5 1080×2340，440dpi；软件渲染）。
+  - `01_home_r1.png`：R1 字体/主题基座后的首页（Sarasa UI SC + 观测片过渡）。
+  - `02_home_r2.png` / `03_scroll_r2.png`：R2 首页 40% Hero、3 日卡、24h LazyRow 风速行、2×2 仪表卡、过程卡、3×2 生活建议、72dp 吸顶。
+  - `04_15day_r3.png`：R3 15 日 Sheet（16 列：昨天 12/24 + 今天 12/25 高亮 + 后续；高温实线 / 低温虚线；无 AQI）。
+  - `05_manage_r4.png`：R4 目的地管理页（标题 / 计数 / 恢复默认 / 搜索 / 预烘焙缩略图卡片 / 选中指示）。
+  - `06_home_r5.png`：R5 场景迁移后启动帧（软件渲染器下 SplashScreen，Activity 启动 TotalTime 1214ms）。
+  - `07_home_final.png` / `08_home_font200.png` / `09_home_320dp.png`：R6 最终首页、200% 系统字号、320dp 宽度（模拟 `wm density 540`）实机截图，无严重遮挡与裁切。
+  - 说明：v3 截图均为本轮实机采集，不含假数据填充；旧 `verify_20261224_scenes/`、`verify_20261224_current/`、`verify_20261224/`、`audit_20261223/` 为 v1.x / 审计历史归档，不再代表当前视觉。
+
+## 历史基线（2026-12-24 v1.x）
 
 - `verify_20261224_scenes/`：B1 场景底图体系（`a99a807`）模拟器实测（API 35，Pixel 5 1080×2340，440dpi；预置 7 个目的地后逐屏截取）。
   - `01_mars_home_393dp.png`：火星耶泽罗首页，Curiosity 耶泽罗真实地表全景（PD NASA/JPL-Caltech/ASU/MSSS）+ 光照分级动态层。

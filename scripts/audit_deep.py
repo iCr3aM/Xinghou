@@ -97,10 +97,10 @@ def audit_logic_guards() -> None:
     check("smoothstep(0.11, 0.02, sdist)" in shader_src,
           "场景守卫：雪片为圆形柔边粒子", "已移除按格方块雪")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
-    check("todayColumnIndex" in sheet and "isToday = index == todayIndex" in sheet
-          and "yesterday" in sheet and "DayActual" in sheet,
-          "逻辑守卫 v3：15 日为 16 列（昨日 + 今天索引 1 + 后续），今日高亮按索引更新",
-          "todayColumnIndex + yesterday DayActual")
+    check("todayColumnIndex" in sheet and "forecastTodayIndex = if (yesterday != null) todayIndex - 1 else 0" in sheet
+          and "isToday = index == forecastTodayIndex" in sheet and "yesterday" in sheet and "DayActual" in sheet,
+          "逻辑守卫 v3：15 日为 16 列（昨日 + 今天索引 1 + 后续），今日高亮与标签按昨日偏移修正",
+          "todayColumnIndex + forecastTodayIndex 偏移")
     check("xinghouClickable(onClick = dismiss" in sheet and "ObservatoryIcon.CLOSE" in sheet,
           "交互守卫 v3：15 日关闭按钮可点击且热区 48dp", "XinghouSheet dismiss + 48dp")
     check("rememberTextMeasurer" not in sheet and "drawText(measured" not in sheet

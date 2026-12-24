@@ -35,7 +35,8 @@ internal fun LifeAdviceSection(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
-    val columns = ComponentTokens.Advice.columns
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 840
+    val columns = if (wide) ComponentTokens.Advice.columnsWide else ComponentTokens.Advice.columns
     Plate(modifier = modifier) {
         SectionHeader(index = 4, title = "生活建议")
         Spacer(Modifier.height(12.dp))

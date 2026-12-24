@@ -365,6 +365,7 @@ internal fun ManagedDestinationCard(
     val revealWidth = ComponentTokens.Manage.swipeRevealWidth
     val revealPx = with(density) { revealWidth.toPx() }
     var reveal by remember(body.id) { mutableFloatStateOf(0f) }
+    var warned by remember(body.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(ComponentTokens.Manage.corner)
     Box(modifier = modifier.height(ComponentTokens.Manage.cardHeight)) {
@@ -390,18 +391,19 @@ internal fun ManagedDestinationCard(
                 .graphicsLayer { translationX = -reveal }
                 .pointerInput(body.id, canRemove) {
                     detectHorizontalDragGestures(
+                        onDragStart = {
+                            reveal = 0f
+                            warned = false
+                        },
                         onDragEnd = {
                             scope.launch {
-                                val target = when {
-                                    reveal > revealPx * 0.55f -> revealPx
-                                    reveal > revealPx * 0.3f -> revealPx
-                                    else -> 0f
-                                }
-                                if (reveal > revealPx * 0.55f) {
+                                if (!canRemove) {
+                                    reveal = 0f
+                                } else if (reveal > revealPx * 0.55f) {
                                     reveal = 0f
                                     onDelete()
                                 } else {
-                                    reveal = target
+                                    reveal = if (reveal > revealPx * 0.3f) revealPx else 0f
                                 }
                             }
                         },
@@ -409,7 +411,10 @@ internal fun ManagedDestinationCard(
                             change.consume()
                             if (!canRemove) {
                                 reveal = 0f
-                                onCannotRemove()
+                                if (!warned) {
+                                    warned = true
+                                    onCannotRemove()
+                                }
                             } else {
                                 reveal = (reveal - amount).coerceIn(0f, revealPx)
                             }

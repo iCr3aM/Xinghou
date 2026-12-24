@@ -131,11 +131,12 @@ class SceneQualitySelector(
     }
 
     companion object {
-        fun select(context: Context): SceneQuality {
+        fun forContext(context: Context): SceneQualitySelector {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-            val lowRam = am?.isLowRamDevice == true
-            return SceneQualitySelector(lowRam, Build.VERSION.SDK_INT).initialQuality()
+            return SceneQualitySelector(am?.isLowRamDevice == true, Build.VERSION.SDK_INT)
         }
+
+        fun select(context: Context): SceneQuality = forContext(context).initialQuality()
     }
 }
 

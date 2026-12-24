@@ -1,32 +1,32 @@
-# 星候 太阳系行星天气 Android App（v1.0 离线版）
+# 星候 太阳系行星天气 Android App（v3 观测台离线版）
 
-本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**像深色小米天气一样极简、沉浸的日常天气 App；未来星际出行时打开就能看各天体天气；地球与其它天体并列；可着陆天体写地表温度，无法着陆天体写 1 bar 参考层或光球有效温度。**
+本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**面向未来人类的日常天气 App（当前天气 / 3 日 / 24h / 详情 / 生活建议 / 地点管理），以自有的「观测台 Observatory」视觉语言呈现行星与特殊天体天气。**
 
-**当前状态（2026-12-24 更新，HEAD `ef3aa2f`）**：v1.x 在 JDK 17 + Android SDK 35 下离线编译通过，产出可安装 `app-debug.apk`（约 12.3MB）。**完全离线、零联网、无任何权限，所有数据由本地引擎生成**：12 主天体 98 处 + 30 处硬科幻特殊天体（首发 18 + 扩展 12），支持全目录中英文/别名/标签搜索；添加目的地统一上限 10；温度单位 °C / °F / K 三态与极端温度科学计数。**场景管线已切换为运行时统一 AGSL 程序化 shader + `uTilt/parallax` 传感器视差**，真实授权底图降级为参考/许可登记（`ScenePlate` + manifest，不再作为运行时贴图）。**下一工作流**：进入「视觉系统 v2 + 天气预警卡 + 方案 C 3D 场景引擎」重构，完整审计、方案 A/B/C、竞品/规范调研与落地方案见 [docs/superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md](docs/superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md) 与 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md) 第 13 节。当前截图基线索引见 [docs/screenshots/README.md](docs/screenshots/README.md)。
+**当前状态（2026-12-24 更新，v3 观测台已落地）**：JDK 17 + Android SDK 35 下离线编译通过，`app-debug.apk` 可安装（较 v1.x 增加 Sarasa UI SC 三字重子集 3.14MiB、128 张场景缩略图与派生数据）。**完全离线、零联网、无任何权限**：12 主天体 98 处 + 30 处硬科幻特殊天体；全目录中英文/别名/标签搜索；上限 10；°C / °F / K 三态与科学计数。**v3 视觉与架构**：不透明观测片、深空基底 + 天体强调色、Sarasa UI SC 字体、2×2 仪表卡、星候预警卡与本地 `AlertEngine`、15 日 16 列双曲线、统一 `XinghouSheet`、预烘焙场景缩略图、三层 token、`TemperatureFormatter` 下沉 `core:model`，并新增 `:core:scene` 场景运行时（AGSL 默认 + Filament 协议占位 + 质量档位滞回 + 自动回退）。完整设计与执行记录见 [docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)，唯一待办见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。当前截图基线索引见 [docs/screenshots/README.md](docs/screenshots/README.md)。
 
-## 当前 UI 硬约束
+## 当前 UI 硬约束（v3 观测台）
 
-> 注：以下为旧版视觉基线；下一工作流将按 `docs/superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md` 重定 Hero 比例、卡片材质、15 日比例与预警卡，实施前以新设计文档为准。
+- **一页屏结构**：首屏 Hero 40%（Compact 36%、宽屏 / 横屏 34%），3 日卡起点约 42–45%；不做底部 Tab。
+- **内容不透明，控制才轻透**：观测片 `surface.plate = mix(Obsidian, sceneAccent, 6%)`，1dp 发丝描边，不使用实时模糊玻璃叠层；仅 Dock / Sheet 控制层允许轻透。
+- **下滑模糊吸顶**：72dp + 状态栏避让，Haze 真实背景模糊（API 26–30 退化 scrim），随当前主题色派生。
+- **字体**：Sarasa UI SC（SIL OFL 1.1，v1.0.44 子集）Light / Regular / SemiBold；数值统一 `tnum`；极端温度仍为科学计数。
+- **仪表与预警**：详情 2×2 仪表（日照弧 / 气压表 / 风罗盘 / 刻度轨）；特殊对象四槽降级；预警卡 + 详情 Sheet，统一「星候预警」口径，首期不做通知与小组件。
+- **数据诚实**：缺失字段隐藏或「—」；AQI 无离线浓度数据，首版不显示；派生风 / 气压 / 湿度 / 能见度 / 降水均标注为参考与气候态派生，不伪装实测。
+- **文案禁用词**：模拟、模型、参考层、情景、估算、预估、系统、机制、规则、电脑、AI、NPC 等；不出现 U+00B7 间隔号；分隔使用 `/` 或空格。
+- **可扩展**：feature 只依赖 domain 接口；`core:scene` 与 `core:designsystem` 单向依赖；数据实现可替换，为后续联网或科普内容留出边界。
 
-- **一页屏结构**：首屏顶部约 48% 是天气场景，约 420 至 490dp；第一张卡从约 50% 高度开始；下方是深蓝黑静态内容区，不做底部 Tab。
-- **下滑模糊吸顶**：滚动后顶部出现约 112 至 120dp（含状态栏）、底部 24dp 圆角的真实背景模糊栏（Haze，API 26–30 退化 scrim），显示地点标题。
-- **深色色调对齐参考截图**：深蓝黑场景、深蓝黑内容背景、深蓝灰半透明卡片、28dp 圆角、白字、小号彩色天气图标、浅绿到暖黄橙温度条。
-- **主界面不显示数据等级与离线估算标签**，不出现任务身份胶囊、出舱窗口、气闸等任务用语；来源、更新时间、许可与模型版本放设置与数据说明页或内部 metadata。
-- **统一 6 张固定天气卡加 1 张生活建议卡**；独立湿度卡、体感卡、风向罗盘删除，湿度与风并入大气与气压卡。
-- **文案禁止间隔号字符，分隔用空格或全角竖线**；负数温度用数学负号；长数字与长文案按规则缩小字号，不截断。
-- **可扩展**：页面只依赖 domain 接口，feature 独立，数据实现可替换，为后续科普 App 与联网留出边界。
-
-详细规范：[docs/03_动态天空与主题规范.md](docs/03_动态天空与主题规范.md)、[docs/08_v10_离线数据包与极简天气UI方案.md](docs/08_v10_离线数据包与极简天气UI方案.md)。
+详细规范：[docs/03_动态天空与主题规范.md](docs/03_动态天空与主题规范.md)、[v3 设计文档](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)。
 
 ## 先读文档
 
 | 文档 | 内容 |
 |---|---|
 | [00 设计大纲](docs/00_Android原生行星天气App详细方案.md) | 产品定位、硬约束、UI 与路由、技术架构、模型精度口径、验收指标 |
-| [14 全量交叉审计与下一步待办](docs/14_v10_全量交叉审计与下一步待办.md) | **唯一待办文档**：本轮审计结论、缺陷修复、精度核验与推进顺序 |
-| [视觉/UI/3D 重构设计](docs/superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md) | 下一工作流设计：视觉系统 v2、天气预警卡、云层包裹、方案 A/B/C、Filament/GLES 调研与实施阶段 |
+| [14 全量交叉审计与下一步待办](docs/14_v10_全量交叉审计与下一步待办.md) | **唯一待办文档**：审计结论、缺陷修复、精度核验与推进顺序 |
+| [v3 视觉语言与架构重构设计](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md) | 当前视觉与架构口径：观测台设计、数据深化、R0–R6 落地计划、执行记录与交叉审计 |
+| [视觉/UI/3D 重构设计（旧）](docs/superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md) | 上一版视觉方向（第 5 节已被 v3 取代）；`:core:scene` 与 Filament 调研保留 |
+| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | v3 观测台：40% Hero、观测片、Sarasa 字体、仪表、Sheet、断点与守卫 |
 | [15 交互重构交接文档（归档）](docs/archive/15_v10_交互重构交接文档.md) | 上一轮工作流切换快照，方案已落地，仅作历史参考 |
-| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 深色首页、48% Hero、模糊吸顶、采样色值、字体图标、验收清单 |
 | [08 离线数据包与极简天气 UI 方案](docs/08_v10_离线数据包与极简天气UI方案.md) | 目录口径、离线包边界、主界面文案规范、6 卡映射 |
 | [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 模块与文件清单、依赖方向、数据流、扩展方式、构建环境 |
 | [01 建模规格](docs/01_行星温度与气候建模规格.md) | 天文几何、模型公式、参数、PHSI 与沙尘暴分级 |
@@ -44,17 +44,18 @@ temperature/
 ├─ gradlew / gradlew.bat / gradle/wrapper/
 ├─ app/                    # Activity、NavHost、手动依赖容器、启动图标、Manifest
 ├─ core/
-│  ├─ model/               # CelestialBody、ClimateSpec 等领域模型
-│  ├─ domain/              # 仓库接口、用例、TemperatureFormatter、astronomy/climate 引擎与单测
-│  ├─ data/                # 目录 DTO（含 climateSpec）、asset 读取、离线仓库
-│  └─ designsystem/        # 深色 token、GlassCard、FifteenDaySheet、PinnedBlurHeader 等
+│  ├─ model/               # CelestialBody、ClimateSpec、AtmosphericModels、TemperatureFormatter
+│  ├─ domain/              # 仓库接口、climate/atmosphere/alert 引擎、SceneThemeResolver 与单测
+│  ├─ data/                # 目录 DTO 与资产、缩略图/场景登记、离线仓库
+│  ├─ scene/               # SceneRenderer/SceneHost/SceneState/质量档位、AGSL 场景与回退
+│  └─ designsystem/        # 三层 token、Sarasa 字体、Plate/Sheet/Dock/仪表/符号
 ├─ feature/
-│  ├─ weather/             # 首页路由、ViewModel、HomeScreen、Hero 动效
-│  ├─ locations/           # 目的地搜索与管理
-│  └─ settings/            # 数据说明
+│  ├─ weather/             # HomeScreen + home/* 拆分、sheet/*、ViewModel
+│  ├─ locations/           # ManageDestinationsScreen、AddDestinationScreen
+│  └─ settings/            # 数据说明、单位、署名资源
 ├─ docs/                   # 现行方案、规范、审计与归档
 ├─ data/                   # 原始资料、处理数据与旧离线包
-└─ scripts/                # 建模、回测、目录与图标生成、审计脚本
+└─ scripts/                # 建模、回测、目录/字体/缩略图/署名生成与审计脚本
 ```
 
 版本基线：Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compileSdk / targetSdk 35、minSdk 26、JDK 17。工作区已预置 JDK 17、Android SDK 35 与本地 Gradle 8.9（见 `docs/10` 第 2 节），编译与单测均已离线通过。
@@ -66,11 +67,17 @@ temperature/
 本机可立即运行（全部离线、纯标准库）：
 
 ```powershell
-python scripts\audit_v10.py        # 静态与物理不变量
-python scripts\audit_deep.py       # 规则/逻辑/精度/交互守卫交叉审计
+python scripts\audit_v10.py        # 静态、物理与本轮 v3 守卫（132 项）
+python scripts\audit_deep.py       # 规则/逻辑/精度/交互交叉审计（106 项）
+python scripts\audit_contrast.py   # 语义色对比度（128 目的地场景混色枚举）
+python scripts\audit_metrics.py    # Hero / 3 日 / 15 日 / Sheet 比例 token 与截图测量
+python scripts\audit_data_depth.py --strict  # 数据深度与 AQI 不伪造门禁
 python scripts\backtest_offline.py # 19 项全天体回测
 python scripts\verify_mars24.py    # Mars24 两组 NASA 算例
 python scripts\build_catalog_v10.py    # 复现正式目录
+python scripts\enrich_climate_catalog.py  # 补充风/气压/湿度/云/降水/UV/种子参数
+python scripts\build_scene_thumbnails.py  # 生成 128 张离线场景缩略图
+python scripts\build_attribution.py       # 生成设置页署名资源
 python scripts\generate_app_icon.py    # 复现应用图标
 ```
 
