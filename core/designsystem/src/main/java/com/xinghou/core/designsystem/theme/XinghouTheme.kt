@@ -199,9 +199,9 @@ object XinghouTokens {
     val AddPillHeight = 52.dp
     val TileHeight = 78.dp
     val DetailCardHeight = 148.dp
-    val SheetCardHeight = 372.dp
-    val DayCurveBandHeight = 170.dp
-    val DayCurveBandTop = 96.dp
+    val SheetCardHeight = 324.dp
+    val DayCurveBandHeight = 120.dp
+    val DayCurveBandTop = 92.dp
     val DaySlotTop = 14.dp
     val DaySlotLabel = 22.dp
     val DaySlotDate = 16.dp
@@ -243,9 +243,9 @@ object XinghouType {
     val HourlyTime = 12.sp
     val HourlyTemp = 12.sp
     val HourlyTempCompact = 11.sp
-    val DayTemp = 13.sp
-    val DayTempCompact = 12.sp
-    val DayWind = 10.sp
+    val DayTemp = 15.sp
+    val DayTempCompact = 13.sp
+    val DayWind = 11.sp
     val ForecastLabel = 15.sp
     val ForecastCondition = 13.sp
     val ForecastTemp = 12.sp
@@ -270,7 +270,7 @@ object XinghouLineHeight {
     val AdviceTitle = 32.sp
     val HourlyTime = 15.sp
     val HourlyTemp = 16.sp
-    val DayTemp = 16.sp
+    val DayTemp = 19.sp
     val DayWind = 14.sp
 }
 

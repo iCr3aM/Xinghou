@@ -382,8 +382,8 @@ private fun TemperatureCurve(
         val colPx = columnWidth.toPx()
         val bandTop = CurveBandTop.toPx()
         val bandHeight = CurveBandHeight.toPx()
-        val reserveTop = XinghouTokens.Space32.toPx()
-        val reserveBottom = XinghouTokens.Space30.toPx()
+        val reserveTop = XinghouTokens.Space28.toPx()
+        val reserveBottom = XinghouTokens.Space26.toPx()
         val usableTop = bandTop + reserveTop
         val usableBottom = bandTop + bandHeight - reserveBottom
         val highs = days.map { (it.highK ?: it.highC.toDouble()).toFloat() }
