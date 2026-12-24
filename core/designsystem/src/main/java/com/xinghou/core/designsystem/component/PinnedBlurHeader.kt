@@ -53,13 +53,13 @@ fun PinnedBlurHeader(
     val bottomTint = palette?.mid ?: XinghouTokens.HeaderBlurBottom
     val scrim = Brush.verticalGradient(
         listOf(
-            topTint.copy(alpha = 0.94f),
-            midTint.copy(alpha = 0.86f),
-            bottomTint.copy(alpha = 0.52f),
+            topTint.copy(alpha = 0.98f),
+            midTint.copy(alpha = 0.94f),
+            bottomTint.copy(alpha = 0.78f),
         ),
     )
-    val hazeBackground = topTint.copy(alpha = 0.62f)
-    val hazeTint = midTint.copy(alpha = 0.52f)
+    val hazeBackground = topTint.copy(alpha = 0.86f)
+    val hazeTint = midTint.copy(alpha = 0.72f)
     val backdrop = if (hazeState != null) {
         Modifier.hazeChild(
             state = hazeState,

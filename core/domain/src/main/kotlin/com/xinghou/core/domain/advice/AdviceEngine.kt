@@ -127,27 +127,27 @@ object AdviceEngine {
         if (elevation >= 3500.0) {
             return listOf(
                 LifeAdvice(
-                    "缺氧防护", "health", AdviceIcon.PULSE,
+                    "高原慢行", "health", AdviceIcon.PULSE,
                     reason = "高海拔空气稀薄，当前 ${temp(s.temperatureC)}",
                     detail = "控制活动强度，携带补氧装备并缩短连续户外停留时间。",
                 ),
                 LifeAdvice(
-                    "强紫外防护", "sun", AdviceIcon.SUN,
+                    "防晒护肤", "sun", AdviceIcon.SUN,
                     reason = "高海拔紫外线增强",
                     detail = "使用高倍防晒、雪镜与覆盖式面罩，避免长时间裸露皮肤。",
                 ),
                 LifeAdvice(
-                    "极寒保暖", "thermo", AdviceIcon.THERMO,
+                    "防寒穿搭", "thermo", AdviceIcon.THERMO,
                     reason = "最低 ${temp(s.lowC)}",
                     detail = "分层保暖并检查指尖与面部防冻，避免潮湿衣物贴身。",
                 ),
                 LifeAdvice(
-                    "防风行进", "wind", AdviceIcon.WIND,
+                    "防风出行", "wind", AdviceIcon.WIND,
                     reason = windOf(s),
                     detail = "沿背风路线行进，固定轻质装备，避开垭口强风区。",
                 ),
                 LifeAdvice(
-                    "稳步适应", "pulse", AdviceIcon.SUIT,
+                    "行程留意", "pulse", AdviceIcon.SUIT,
                     reason = "含氧量低",
                     detail = "放缓步频，安排适应日，出现头痛与恶心时立即下撤。",
                 ),

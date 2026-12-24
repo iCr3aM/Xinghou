@@ -160,7 +160,7 @@ fun LifeAdviceSheet(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                     ) {
-                        days.forEach { day ->
+                        days.forEachIndexed { index, day ->
                             Column(
                                 modifier = Modifier.weight(1f),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -199,7 +199,7 @@ fun LifeAdviceSheet(
                                 )
                                 Spacer(Modifier.height(XinghouTokens.Space10))
                                 Text(
-                                    text = advice.label,
+                                    text = dayAdviceLabel(day, advice, index, body.extremeTemperatureK != null),
                                     color = XinghouTokens.TextPrimary,
                                     fontSize = XinghouType.Secondary,
                                     lineHeight = XinghouLineHeight.Secondary,
@@ -213,6 +213,22 @@ fun LifeAdviceSheet(
             }
         }
     }
+}
+
+private fun dayAdviceLabel(day: com.xinghou.core.model.ForecastDay, advice: LifeAdvice, index: Int, special: Boolean): String {
+    val condition = day.condition
+    val highC = day.highC
+    val range = day.highC - day.lowC
+    val labels = when {
+        special -> listOf("防护出行", "观景窗口", "休整留意")
+        condition.contains("雨") -> listOf("防雨出行", "防滑留意", "防雨出行")
+        condition.contains("雪") -> listOf("防雪防滑", "防寒穿搭", "防雪防滑")
+        highC <= -15 -> listOf("防寒穿搭", "保暖出行", "防寒穿搭")
+        range >= 15 -> listOf("温差留意", "分层穿搭", "温差留意")
+        highC >= 32 -> listOf("防晒补水", "遮阳出行", "补水休整")
+        else -> listOf(advice.label, "轻装出行", "行程留意")
+    }
+    return labels[index % labels.size]
 }
 
 @Composable
