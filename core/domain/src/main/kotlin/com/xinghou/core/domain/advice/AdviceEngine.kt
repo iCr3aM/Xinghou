@@ -99,7 +99,7 @@ object AdviceEngine {
                     detail = "穿着分体温控服，检查手套与靴口密封。",
                 ),
                 LifeAdvice(
-                    "科考窗口", "observe", AdviceIcon.OBSERVE,
+                    "出行窗口", "observe", AdviceIcon.OBSERVE,
                     reason = s.pillText ?: "能见度良好",
                     detail = "适合安排野外踏勘与影像采集，出发前确认补给余量。",
                 ),
@@ -116,7 +116,7 @@ object AdviceEngine {
                 LifeAdvice(
                     "风况留意", "wind", AdviceIcon.WIND,
                     reason = windOf(s),
-                    detail = "阵风加大时固定采样设备与轻质物资，避免靠近陡坡。",
+                    detail = "阵风加大时固定采集设备与轻质物资，避免靠近陡坡。",
                 ),
             )
         }
@@ -211,7 +211,7 @@ object AdviceEngine {
         LifeAdvice("舱压监测", "water", AdviceIcon.WATER, "深海环境 ${temp(s.temperatureC)}", "持续关注舱内气压与氧含量，异常时按程序上浮。"),
         LifeAdvice("低温防护", "thermo", AdviceIcon.THERMO, "水温 ${temp(s.temperatureC)}", "穿着保温内衬，避免潮湿导致失温。"),
         LifeAdvice("无光导航", "observe", AdviceIcon.OBSERVE, "完全无自然光", "开启声呐与近距离照明，保持慢速并避开陡坡与残骸。"),
-        LifeAdvice("发光观测", "wave", AdviceIcon.SUN, "黑暗环境易见微弱生物光", "关闭多余白光，使用低亮度红光记录生物发光现象。"),
+        LifeAdvice("发光查看", "wave", AdviceIcon.SUN, "黑暗环境易见微弱生物光", "关闭多余白光，使用低亮度红光记录生物发光现象。"),
         LifeAdvice("作息节律", "sleep", AdviceIcon.SLEEP, "无昼夜信号", "用固定灯光与任务表维持节律，避免连续值守。"),
     )
 
@@ -219,7 +219,7 @@ object AdviceEngine {
         LifeAdvice("辐射防护", "shield", AdviceIcon.SHIELD, "无全球磁场与大气屏蔽", "户外活动尽量安排在太阳低峰时段，关注高能粒子预警。"),
         LifeAdvice("温控服检查", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}", "检查温控回路与电池余量，避免长时间处于阴影区。"),
         LifeAdvice("月尘防护", "dust", AdviceIcon.DUST, "月尘细锐易附着", "进入生活舱前清理装备表面，避免把月尘带入室内。"),
-        LifeAdvice("月面活动", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "光照条件良好，适合安排月面采样与设备巡检。"),
+        LifeAdvice("月面漫步", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "光照条件良好，适合安排月面采集与设备巡检。"),
         LifeAdvice("气密检查", "pressure", AdviceIcon.PRESSURE, "舱外接近真空", "出发前复核气密门与接口，携带应急供氧。"),
         LifeAdvice("作息管理", "sleep", AdviceIcon.SLEEP, "月昼月夜周期长", "用固定灯光维持作息，避免连续清醒作业。"),
     )
@@ -238,7 +238,7 @@ object AdviceEngine {
         LifeAdvice("浮空稳定", "wind", AdviceIcon.WIND, "风速 ${windOf(s)}", "确认浮空平台姿态与配平，预留高度调整余量。"),
         LifeAdvice("高温散热", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}", "检查散热回路与隔热层，电子设备按温限降载。"),
         LifeAdvice("舱压监测", "pressure", AdviceIcon.PRESSURE, "外部气压高", "持续关注舱体压力与密封接口，避免压差突变。"),
-        LifeAdvice("云层观测", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "云层条件稳定，适合记录云带结构与闪电活动。"),
+        LifeAdvice("云层查看", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "云层条件稳定，适合记录云带结构与闪电活动。"),
         LifeAdvice("减少外出", "suit", AdviceIcon.SUIT, "外部环境严苛", "非必要不进行户外作业，必须执行时使用全封闭防护。"),
     )
 
@@ -254,18 +254,18 @@ object AdviceEngine {
         return listOf(
             LifeAdvice("浮空稳定", "wind", AdviceIcon.WIND, "风速 $wind", "确认浮空平台姿态与压载，保持与云顶的安全高度差。"),
             LifeAdvice("闪电避让", "storm", AdviceIcon.STORM, "强对流区伴随闪电", "远离高亮对流云团，设备外壳保持良好接地。"),
-            LifeAdvice("氦云采样", "observe", AdviceIcon.OBSERVE, bodyHint, "在稳定云带窗口采集样本，记录高度与风向变化。"),
+            LifeAdvice("云海观景", "observe", AdviceIcon.OBSERVE, bodyHint, "在稳定云带窗口采集样本，记录高度与风向变化。"),
             LifeAdvice("辐射留意", "shield", AdviceIcon.SHIELD, "高能粒子通量变化", "缩短高纬暴露时间，必要时进入屏蔽舱段。"),
             LifeAdvice("舱压配平", "pressure", AdviceIcon.PRESSURE, "外部气压 1 bar", "检查舱体压差与排气阀，避免快速升降造成冲击。"),
-            LifeAdvice("云海观测", "sun", AdviceIcon.SUN, "当前 ${temp(s.temperatureC)}", "记录云顶纹理与风暴移动，避免直视强反照云层。"),
+            LifeAdvice("云海查看", "sun", AdviceIcon.SUN, "当前 ${temp(s.temperatureC)}", "记录云顶纹理与风暴移动，避免直视强反照云层。"),
         )
     }
 
     private fun sun(s: WeatherSnapshot): List<LifeAdvice> = listOf(
         LifeAdvice("磁屏蔽", "shield", AdviceIcon.SHIELD, "高能带电粒子密集", "进入磁屏蔽舱段，检查屏蔽层与接地连接。"),
         LifeAdvice("热控冷却", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}", "维持主动冷却回路，避免任何结构长时间暴露于直射。"),
-        LifeAdvice("耀斑监测", "sun", AdviceIcon.SUN, "日面活动起伏", "关注耀斑与日珥爆发，剧烈活动时推迟外部观测。"),
-        LifeAdvice("观测平台", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "在屏蔽窗口内记录米粒组织与等离子流动。"),
+        LifeAdvice("耀斑监测", "sun", AdviceIcon.SUN, "日面活动起伏", "关注耀斑与日珥爆发，剧烈活动时推迟外部查看。"),
+        LifeAdvice("查看平台", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "在屏蔽窗口内记录米粒组织与等离子流动。"),
         LifeAdvice("通信窗口", "signal", AdviceIcon.SIGNAL, "等离子环境扰动强", "在活动低谷期安排数据回传，错开扰动峰值。"),
         LifeAdvice("设备耐热", "equipment", AdviceIcon.EQUIPMENT, "环境热流高", "检查隔热瓦与传感器温漂，按温度限值降载运行。"),
     )
@@ -285,18 +285,18 @@ object AdviceEngine {
             listOf(
                 LifeAdvice("恒星风暴", "shield", AdviceIcon.SHIELD, "恒星耀斑可能增强", "关注高能辐射变化，在晨昏带活动时携带屏蔽装备。"),
                 LifeAdvice("永昼作息", "sleep", AdviceIcon.SLEEP, "向阳面常年白昼", "用遮光与固定作息维持昼夜节律，避免节律紊乱。"),
-                LifeAdvice("晨昏带活动", "pulse", AdviceIcon.PULSE, "晨昏带温度较温和", "优先在晨昏带安排探索与采样，减少极端区停留。"),
-                LifeAdvice("未知大气", "suit", AdviceIcon.SUIT, "大气成分尚未明确", "使用全封闭防护装具，采样后做密封隔离。"),
+                LifeAdvice("晨昏带活动", "pulse", AdviceIcon.PULSE, "晨昏带温度较温和", "优先在晨昏带安排探索与采集，减少极端区停留。"),
+                LifeAdvice("未知大气", "suit", AdviceIcon.SUIT, "大气成分尚未明确", "使用全封闭防护装具，采集后做密封隔离。"),
                 LifeAdvice("热控保暖", "thermo", AdviceIcon.THERMO, "背阳面 ${temp(s.lowC)}", "检查温控服与保温层，避免进入永久阴影区过久。"),
-                LifeAdvice("地表采样", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "记录地表反照与风向变化，避免扰动脆弱沉积层。"),
+                LifeAdvice("地表采集", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "记录地表反照与风向变化，避免扰动脆弱沉积层。"),
             )
         } else {
             listOf(
-                LifeAdvice("恒星辐射", "shield", AdviceIcon.SHIELD, "宿主恒星活动变化", "户外活动佩戴辐射监测与防护层，关注耀斑峰值。"),
+                LifeAdvice("恒星辐射", "shield", AdviceIcon.SHIELD, "宿主恒星活动变化", "户外活动佩戴日照防护与防护层，关注耀斑峰值。"),
                 LifeAdvice("大气防护", "suit", AdviceIcon.SUIT, "成分待确认", "使用全封闭防护装具，避免直接吸入未知气体。"),
                 LifeAdvice("温差保暖", "thermo", AdviceIcon.THERMO, "当前 ${temp(s.temperatureC)}，最低 ${temp(s.lowC)}", "采用分层温控服，注意昼夜温差。"),
-                LifeAdvice("地表探索", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "沿低坡路线采样，标记软质地面与裂隙。"),
-                LifeAdvice("隔离采样", "equipment", AdviceIcon.EQUIPMENT, "样本可能具生物或化学活性", "采样容器双层密封，返回舱体前完成表面消杀。"),
+                LifeAdvice("地表探索", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "沿低坡路线采集，标记软质地面与裂隙。"),
+                LifeAdvice("隔离采集", "equipment", AdviceIcon.EQUIPMENT, "样本可能具生物或化学活性", "采集容器双层密封，返回舱体前完成表面消杀。"),
                 LifeAdvice("作息节律", "sleep", AdviceIcon.SLEEP, "日照周期与地球不同", "用固定照明与任务表维持作息。"),
             )
         }
@@ -304,10 +304,10 @@ object AdviceEngine {
 
     private fun equilibrium(s: WeatherSnapshot): List<LifeAdvice> = listOf(
         LifeAdvice("高温屏蔽", "shield", AdviceIcon.SHIELD, "当前 ${temp(s.temperatureC)}", "远离高温云层，使用隔热与辐射屏蔽。"),
-        LifeAdvice("云层观测", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "在安全距离记录云顶温度与风暴结构。"),
+        LifeAdvice("云层查看", "observe", AdviceIcon.OBSERVE, "当前 ${s.condition}", "在安全距离记录云顶温度与风暴结构。"),
         LifeAdvice("高空风留意", "wind", AdviceIcon.WIND, "风速 ${windOf(s)}", "调整平台姿态以减小切变冲击，固定外露设备。"),
         LifeAdvice("设备耐热", "equipment", AdviceIcon.EQUIPMENT, "高温环境影响电子设备", "启用主动散热并降低非关键负载。"),
         LifeAdvice("能量管理", "sun", AdviceIcon.SUN, "强辐射可作为能源", "监测能量输入，避免散热不足导致功率受限。"),
-        LifeAdvice("静默待机", "sleep", AdviceIcon.SLEEP, "环境波动时段", "非观测时段进入低功耗待机，保留应急功率。"),
+        LifeAdvice("静默待机", "sleep", AdviceIcon.SLEEP, "环境波动时段", "非查看时段进入低功耗待机，保留应急功率。"),
     )
 }

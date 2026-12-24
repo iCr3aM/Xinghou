@@ -17,6 +17,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,6 +66,19 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -276,6 +290,7 @@ private fun HomePageContent(
     var swipeOffset by remember { mutableFloatStateOf(0f) }
     var selectedAdvice by remember { mutableStateOf<LifeAdvice?>(null) }
     val hourlyScrollState = remember(body.id) { ScrollState(0) }
+    val tilt = rememberTiltParallax(LocalMotionEnabled.current)
 
     Box(
         modifier = Modifier
@@ -297,6 +312,7 @@ private fun HomePageContent(
                     unit = unit,
                     palette = palette,
                     swipeOffset = swipeOffset,
+                    tilt = tilt,
                     onTitleClick = onOpenManage,
                     onToggleUnit = onToggleUnit,
                     modifier = Modifier.pointerInput(body.id, savedIds) {
@@ -391,6 +407,7 @@ private fun HeroStage(
     onToggleUnit: () -> Unit,
     modifier: Modifier = Modifier,
     swipeOffset: Float = 0f,
+    tilt: State<Offset> = remember { mutableStateOf(Offset.Zero) },
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var isForeground by remember(lifecycleOwner) { mutableStateOf(true) }
@@ -434,12 +451,12 @@ private fun HeroStage(
             modifier = Modifier
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.72f, endFraction = 1f)
-                .graphicsLayer(
-                    translationX = drift.value * 10f + swipeOffset * 0.14f,
-                    translationY = drift.value * 5f,
-                    scaleX = 1f + drift.value * 0.012f,
-                    scaleY = 1f + drift.value * 0.012f,
-                ),
+                .graphicsLayer {
+                    translationX = drift.value * 10f + swipeOffset * 0.14f + tilt.value.x * 16f
+                    translationY = drift.value * 5f + tilt.value.y * 12f
+                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(tilt.value.x) * 0.012f
+                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(tilt.value.y) * 0.012f
+                },
         ) {
             HeroScene(body = body, phase = phase.value, modifier = Modifier.matchParentSize())
         }
@@ -736,10 +753,40 @@ private fun HourlyCard(
         Spacer(Modifier.height(XinghouTokens.Space10))
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val columnWidth = (maxWidth - spacing * (visibleColumns - 1)) / visibleColumns
-            Row(
+            val totalWidth = columnWidth * body.hourly.size + spacing * (body.hourly.size - 1).coerceAtLeast(0)
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(scrollState),
+            ) {
+            Box(modifier = Modifier.width(totalWidth)) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                if (body.hourly.size >= 2) {
+                    val temps = body.hourly.map { it.temperatureK ?: it.temperatureC.toDouble() }
+                    val maxV = temps.maxOrNull() ?: 0.0
+                    val minV = temps.minOrNull() ?: 0.0
+                    val span = (maxV - minV).coerceAtLeast(0.0001)
+                    val h = size.height
+                    val colPx = columnWidth.toPx()
+                    val gap = spacing.toPx()
+                    fun xAt(i: Int) = i * (colPx + gap) + colPx * 0.5f
+                    fun yAt(v: Double) = (h * 0.36f - ((v - minV) / span).toFloat() * h * 0.16f)
+                    val path = Path().apply {
+                        moveTo(xAt(0), yAt(temps[0]))
+                        for (i in 1 until temps.size) {
+                            val px = xAt(i - 1); val py = yAt(temps[i - 1])
+                            val cx = xAt(i); val cy = yAt(temps[i])
+                            cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
+                        }
+                    }
+                    drawPath(path, color = palette.accentMid.copy(alpha = 0.75f), style = Stroke(width = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round))
+                    temps.forEachIndexed { i, v ->
+                        drawCircle(palette.accentEnd.copy(alpha = 0.85f), radius = XinghouTokens.GlyphDotSmall.toPx(), center = Offset(xAt(i), yAt(v)))
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.width(totalWidth),
                 horizontalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 body.hourly.forEachIndexed { index, point: HourlyPoint ->
@@ -786,6 +833,8 @@ private fun HourlyCard(
                     }
                     }
                 }
+            }
+            }
             }
         }
     }
@@ -990,4 +1039,36 @@ private fun FooterNote(onOpenSettings: () -> Unit) {
             .padding(top = XinghouTokens.Space2, bottom = XinghouTokens.Space8),
         textAlign = TextAlign.Center,
     )
+}
+
+
+@Composable
+private fun rememberTiltParallax(enabled: Boolean): State<Offset> {
+    val context = LocalContext.current
+    val state = remember { mutableStateOf(Offset.Zero) }
+    DisposableEffect(enabled) {
+        if (!enabled) { state.value = Offset.Zero; return@DisposableEffect onDispose { } }
+        val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        val sensor = manager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (manager == null || sensor == null) return@DisposableEffect onDispose { }
+        var fx = 0f; var fy = 0f
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                val rawX: Float; val rawY: Float
+                if (event.sensor.type == Sensor.TYPE_ROTATION_VECTOR) {
+                    val rm = FloatArray(9); SensorManager.getRotationMatrixFromVector(rm, event.values)
+                    val o = FloatArray(3); SensorManager.getOrientation(rm, o)
+                    rawX = o[2].coerceIn(-0.6f, 0.6f); rawY = o[1].coerceIn(-0.6f, 0.6f)
+                } else {
+                    rawX = (event.values[0] / 9.81f).coerceIn(-0.6f, 0.6f); rawY = (event.values[1] / 9.81f).coerceIn(-0.6f, 0.6f)
+                }
+                fx += (rawX - fx) * 0.12f; fy += (rawY - fy) * 0.12f
+                state.value = Offset(fx, fy)
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+        }
+        manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
+        onDispose { manager.unregisterListener(listener) }
+    }
+    return state
 }

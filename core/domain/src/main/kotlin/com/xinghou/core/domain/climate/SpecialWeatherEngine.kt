@@ -187,7 +187,7 @@ object SpecialWeatherEngine {
         phase: Double,
     ): List<DetailMetric> {
         val metrics = mutableListOf<DetailMetric>()
-        metrics += DetailMetric("温度口径", base.primaryMetricLabel, "当前观测层本征温度")
+        metrics += DetailMetric("温度口径", base.primaryMetricLabel, "当前查看层本征温度")
         metrics += DetailMetric(
             title = "活动状态",
             value = condition,
@@ -197,20 +197,20 @@ object SpecialWeatherEngine {
                 else -> (0.5 + 0.5 * sin(2 * PI * phase)).toFloat()
             },
         )
-        metrics += DetailMetric("周期与节律", String.format("%.2f h", profile.periodHours), "观测层本地参考周期")
-        metrics += DetailMetric("风场与流动", profile.windText, "观测层等离子体或大气流动")
+        metrics += DetailMetric("周期与节律", String.format("%.2f h", profile.periodHours), "查看层本地参考周期")
+        metrics += DetailMetric("风场与流动", profile.windText, "查看层等离子体或大气流动")
         return metrics
     }
 
     private fun specialAdvice(profile: Profile, condition: String): List<LifeAdvice> {
         val isProb = profile.forecastKind == "PROBABILITY"
         return listOf(
-            LifeAdvice("屏蔽防护", "shield", AdviceIcon.SHIELD, reason = "$condition，辐射与粒子通量偏高", detail = "按防护等级检查双层屏蔽与冷却回路，避免长时间无遮蔽暴露。"),
-            LifeAdvice("观测窗口", "observe", AdviceIcon.OBSERVE, reason = if (isProb) "活动概率处于波动期" else "周期窗口可预测", detail = "优先选择活动平稳或相位合适的窗口进行观测与采样。"),
-            LifeAdvice("温控装备", "thermo", AdviceIcon.THERMO, reason = "本征温度极端，温差变化快", detail = "检查热控层与密封，缩短连续暴露时间并预留回撤余量。"),
-            LifeAdvice("风场留意", "wind", AdviceIcon.WIND, reason = profile.windText, detail = "固定采样设备与轻质部件，避开高速流与抛射物路径。"),
-            LifeAdvice("辐射监测", "sun", AdviceIcon.SUN, reason = if (isProb) "耀发或暴发可能瞬时增强" else "激波与高能辐射持续存在", detail = "保持环境监测常开，出现异常读数立即进入屏蔽区。"),
-            LifeAdvice("采样窗口", "pulse", AdviceIcon.PULSE, reason = "活动强度变化明显", detail = "记录观测时间与相位，窗口结束前完成回收，不在临界区停留。"),
+            LifeAdvice("防护出行", "shield", AdviceIcon.SHIELD, reason = "$condition，辐射与粒子通量偏高", detail = "按防护等级检查双层屏蔽与冷却回路，避免长时间无遮蔽暴露。"),
+            LifeAdvice("查看窗口", "observe", AdviceIcon.OBSERVE, reason = if (isProb) "活动概率处于波动期" else "周期窗口可预测", detail = "优先选择活动平稳或相位合适的窗口进行查看与采集。"),
+            LifeAdvice("温控穿搭", "thermo", AdviceIcon.THERMO, reason = "本征温度极端，温差变化快", detail = "检查热控层与密封，缩短连续暴露时间并预留回撤余量。"),
+            LifeAdvice("风场留意", "wind", AdviceIcon.WIND, reason = profile.windText, detail = "固定采集设备与轻质部件，避开高速流与抛射物路径。"),
+            LifeAdvice("日照防护", "sun", AdviceIcon.SUN, reason = if (isProb) "耀发或暴发可能瞬时增强" else "激波与高能辐射持续存在", detail = "保持环境监测常开，出现异常读数立即进入屏蔽区。"),
+            LifeAdvice("采集窗口", "pulse", AdviceIcon.PULSE, reason = "活动强度变化明显", detail = "记录查看时间与相位，窗口结束前完成回收，不在临界区停留。"),
         )
     }
 }

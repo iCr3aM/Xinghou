@@ -58,7 +58,7 @@
     },
     {
      "title": "历史",
-     "value": "1974 年发现",
+     "value": "长期发现",
      "caption": "GRAVITY 2018、EHT 2022、JWST 2024",
      "meterFraction": 0.5
     }
@@ -100,7 +100,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "磁场 4 年翻转",
+    "text": "磁场 定期翻转",
     "kind": "RADIATION"
    },
    "scene": {
@@ -132,13 +132,13 @@
     },
     {
      "title": "磁场",
-     "value": "4 年翻转",
+     "value": "定期翻转",
      "caption": "2017→2021 偏振方向反转",
      "meterFraction": 0.5
     },
     {
      "title": "历史",
-     "value": "1918 年发现喷流",
+     "value": "长期发现喷流",
      "caption": "EHT 2019 首图、2025 多历元",
      "meterFraction": 0.5
     }
@@ -217,7 +217,7 @@
     },
     {
      "title": "历史",
-     "value": "1964 年发现",
+     "value": "长期发现",
      "caption": "2021 Science 精确测量",
      "meterFraction": 0.5
     }
@@ -368,12 +368,12 @@
     {
      "title": "喷流",
      "value": "视超光速",
-     "caption": "1963 年首个确认类星体",
+     "caption": "长期首个确认类星体",
      "meterFraction": 0.5
     },
     {
      "title": "历史",
-     "value": "1963 年至今",
+     "value": "长期至今",
      "caption": "长期多波段光变监测",
      "meterFraction": 0.5
     }
@@ -597,7 +597,7 @@
     {
      "title": "中微子",
      "value": "24 事例",
-     "caption": "1987 年早于光约 3 小时",
+     "caption": "长期早于光约 3 小时",
      "meterFraction": 0.5
     },
     {
@@ -608,7 +608,7 @@
     },
     {
      "title": "历史",
-     "value": "1987 年爆发",
+     "value": "长期爆发",
      "caption": "持续 30 余年多波段监测",
      "meterFraction": 0.5
     }
@@ -676,7 +676,7 @@
     {
      "title": "脉冲星",
      "value": "33.1 ms",
-     "caption": "1968 年发现，2017 年最大 glitch",
+     "caption": "长期发现，长期最大 glitch",
      "meterFraction": 0.5
     },
     {
@@ -755,7 +755,7 @@
     {
      "title": "历史",
      "value": "约 1680 年爆发",
-     "caption": "1947 年射电发现",
+     "caption": "长期射电发现",
      "meterFraction": 0.5
     },
     {
@@ -924,7 +924,7 @@
     },
     {
      "title": "历史",
-     "value": "1979 年 SGR 类发现",
+     "value": "长期 SGR 类发现",
      "caption": "Hurley 2005、Younes 2017",
      "meterFraction": 0.5
     }
@@ -998,12 +998,12 @@
     {
      "title": "自转",
      "value": "3.24 s",
-     "caption": "2022 年 spin-down glitch",
+     "caption": "长期 spin-down glitch",
      "meterFraction": 0.5
     },
     {
      "title": "历史",
-     "value": "2014 年发现",
+     "value": "长期发现",
      "caption": "Bochenek 2020、Israel 2016、Ge 2024",
      "meterFraction": 0.5
     }
@@ -1399,7 +1399,7 @@
     },
     {
      "title": "历史",
-     "value": "2004 年发现",
+     "value": "长期发现",
      "caption": "2024 JWST、Zilinskas 2025",
      "meterFraction": 0.5
     }

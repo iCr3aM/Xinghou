@@ -217,6 +217,7 @@ fun LocationsRoute(
             items(filtered, key = { it.id }) { body ->
                 val isSaved = body.id in savedSet
                 val label = destinationLabel(body, duplicateNames)
+                Box(modifier = Modifier.animateItem()) {
                 ManagedDestinationCard(
                     body = body,
                     label = label,
@@ -245,6 +246,7 @@ fun LocationsRoute(
                         scope.launch { weatherRepository.removeSavedBody(body.id) }
                     },
                 )
+                }
             }
             if (filtered.isEmpty()) {
                 item(key = "empty") {
