@@ -7,6 +7,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import com.xinghou.core.designsystem.theme.XinghouTheme
 
@@ -32,8 +40,20 @@ class MainActivity : ComponentActivity() {
             1f,
         ) > 0f
         setContent {
+            var showSplash by remember { mutableStateOf(true) }
             XinghouTheme(motionEnabled = motionEnabled) {
-                XinghouNavHost(container = container)
+                Box {
+                    XinghouNavHost(container = container)
+                    AnimatedVisibility(
+                        visible = showSplash,
+                        exit = fadeOut(tween(if (motionEnabled) 260 else 0)),
+                    ) {
+                        SplashScreen(
+                            motionEnabled = motionEnabled,
+                            onFinished = { showSplash = false },
+                        )
+                    }
+                }
             }
         }
     }

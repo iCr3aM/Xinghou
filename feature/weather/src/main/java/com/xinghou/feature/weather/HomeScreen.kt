@@ -514,7 +514,7 @@ private fun HeroStage(
                 )
             }
             val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatBodyHigh(body, unit)}  最低 ${TemperatureFormatter.formatBodyLow(body, unit)}"
-            val statusSize = autoFitSp(statusLine, contentWidth, XinghouType.HeroStatus.value, XinghouType.Secondary.value)
+            val statusSize = autoFitSp(statusLine, contentWidth, XinghouType.HeroStatus.value, 8f)
             Box(modifier = Modifier.heightIn(min = XinghouTokens.HeroStatusRowHeight * fontScale), contentAlignment = Alignment.CenterStart) {
                 Text(
                     text = statusLine,
@@ -544,9 +544,10 @@ private fun HeroStage(
 @Composable
 private fun EnvironmentPillChip(text: String, kind: com.xinghou.core.model.PillKind) {
     val metricKind = metricKindForPill(kind)
+    val textSp = autoFitSp(text, 220.dp, XinghouType.Compact.value, 8f)
     Row(
         modifier = Modifier
-            .height(XinghouTokens.PillHeight)
+            .heightIn(min = XinghouTokens.PillHeight)
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = 0.14f))
             .border(XinghouTokens.Hairline, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
@@ -562,8 +563,8 @@ private fun EnvironmentPillChip(text: String, kind: com.xinghou.core.model.PillK
         Text(
             text = text,
             color = XinghouTokens.TextPrimary,
-            fontSize = XinghouType.Compact,
-            lineHeight = XinghouLineHeight.Compact,
+            fontSize = textSp.sp,
+            lineHeight = (textSp * 1.25f).sp,
             maxLines = 1,
         )
     }
@@ -800,7 +801,7 @@ private fun DetailGrid(body: CelestialBody, palette: HeroPalette) {
         val valueWidth = (cardWidth - XinghouTokens.CardInnerPadding * 2).coerceAtLeast(XinghouTokens.DetailValueMinWidth)
         val valueSp = remember(body.details, valueWidth, fontScale) {
             body.details.minOfOrNull {
-                fitSp(it.value, valueWidth.value, XinghouType.DetailValue.value, 14f, fontScale)
+                fitSp(it.value, valueWidth.value, XinghouType.DetailValue.value, 8f, fontScale)
             } ?: XinghouType.DetailValue.value
         }
         Column(verticalArrangement = Arrangement.spacedBy(XinghouTokens.CardSpacing)) {
@@ -947,9 +948,10 @@ private fun AdviceTile(
     modifier: Modifier = Modifier,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val labelSp = autoFitSp(advice.label, 66.dp, XinghouType.Compact.value, 7f)
     Column(
         modifier = modifier
-            .height(XinghouTokens.TileHeight)
+            .heightIn(min = XinghouTokens.TileHeight)
             .pressScale(interaction, pressedScale = 0.94f)
             .clip(RoundedCornerShape(XinghouTokens.TileCorner))
             .background(Color.White.copy(alpha = 0.08f))
@@ -967,8 +969,8 @@ private fun AdviceTile(
         Text(
             text = advice.label,
             color = XinghouTokens.TextPrimary,
-            fontSize = XinghouType.Compact,
-            lineHeight = XinghouLineHeight.Compact,
+            fontSize = labelSp.sp,
+            lineHeight = (labelSp * 1.25f).sp,
             textAlign = TextAlign.Center,
             maxLines = 1,
         )

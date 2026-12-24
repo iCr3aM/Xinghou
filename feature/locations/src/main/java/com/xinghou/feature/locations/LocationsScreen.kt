@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -518,6 +519,8 @@ private fun ManagedDestinationCard(
     val scope = rememberCoroutineScope()
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val compact = screenWidthDp < 360
+    val labelSp = autoFitSp(label, if (compact) 96.dp else 132.dp, if (compact) XinghouType.Body.value else XinghouType.CardTitle.value, 8f)
+    val conditionSp = autoFitSp(body.condition, if (compact) 96.dp else 130.dp, XinghouType.Secondary.value, 7f)
 
     Box(
         modifier = Modifier
@@ -631,8 +634,8 @@ private fun ManagedDestinationCard(
                     Text(
                         text = label,
                         color = Color.White,
-                        fontSize = if (compact) XinghouType.Body else XinghouType.CardTitle,
-                        lineHeight = if (compact) XinghouLineHeight.Body else XinghouLineHeight.CardTitle,
+                        fontSize = labelSp.sp,
+                        lineHeight = (labelSp * 1.25f).sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -641,8 +644,8 @@ private fun ManagedDestinationCard(
                     Text(
                         text = body.condition,
                         color = Color.White.copy(alpha = 0.86f),
-                        fontSize = XinghouType.Secondary,
-                        lineHeight = XinghouLineHeight.Secondary,
+                        fontSize = conditionSp.sp,
+                        lineHeight = (conditionSp * 1.25f).sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -667,7 +670,7 @@ private fun ManagedDestinationCard(
                         text = tempText,
                         color = Color.White,
                         fontSize = tempSp.sp,
-                        lineHeight = XinghouLineHeight.DetailValue,
+                        lineHeight = (tempSp * 1.15f).sp,
                         fontWeight = FontWeight.Light,
                         style = TabularNumbers,
                         maxLines = 1,
@@ -679,7 +682,7 @@ private fun ManagedDestinationCard(
                         text = rangeText,
                         color = Color.White.copy(alpha = 0.82f),
                         fontSize = rangeSp.sp,
-                        lineHeight = XinghouLineHeight.Secondary,
+                        lineHeight = (rangeSp * 1.25f).sp,
                         style = TabularNumbers,
                         maxLines = 1,
                     )
@@ -697,11 +700,12 @@ private fun DestinationPill(
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
+    val labelSp = autoFitSp(label, 108.dp, XinghouType.AddPill.value, 7f)
     val shape = RoundedCornerShape(XinghouTokens.PillCorner)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(XinghouTokens.AddPillHeight)
+            .heightIn(min = XinghouTokens.AddPillHeight)
             .pressScale(interaction, pressedScale = if (enabled) 0.95f else 1f)
             .clip(shape)
             .background(if (isSaved) XinghouTokens.PillSavedFill else XinghouTokens.GlassFill)
@@ -719,8 +723,8 @@ private fun DestinationPill(
         Text(
             text = label,
             color = if (enabled) XinghouTokens.TextPrimary else XinghouTokens.TextTertiary,
-            fontSize = XinghouType.AddPill,
-            lineHeight = XinghouLineHeight.Compact,
+            fontSize = labelSp.sp,
+            lineHeight = (labelSp * 1.25f).sp,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
