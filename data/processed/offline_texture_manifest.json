@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0",
+  "usageScope": "Non-commercial project use",
+  "assets": [
+    {
+      "scene": "everest",
+      "file": "core/data/src/main/assets/offline/textures/everest_himalayas_cc_by4.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Everest,_Himalayas.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "artist": "Vyacheslav Argenberg",
+      "attributionRequired": true,
+      "sha256": "9D4089F6EC3F12940F194394101406A5C390B412927F978E70032D8AC8C7B985"
+    },
+    {
+      "scene": "sgr_a",
+      "file": "core/data/src/main/assets/offline/textures/sgr_a_polarised_cc_by4.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:A_view_of_the_Milky_Way_supermassive_black_hole_Sagittarius_A*_in_polarised_light_(eso2406a).jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "artist": "EHT Collaboration",
+      "attributionRequired": true,
+      "sha256": "A868C5417BDB903E80E5D446677EB867B09DECC010DFB076AAE22A02FB202D6A"
+    },
+    {
+      "scene": "titan",
+      "file": "core/data/src/main/assets/offline/textures/titan_cassini_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Titan_globe.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.jpl.nasa.gov/images/policy/index.cfm",
+      "artist": "NASA/JPL/Space Science Institute",
+      "attributionRequired": false,
+      "sha256": "19E5F0B745AF302D8AEC9C1008D3B0305AB9A0835F5276C4F6160F222313C77B"
+    }
+  ]
+}

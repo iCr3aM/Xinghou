@@ -10,6 +10,10 @@
   - `06_manage_320dp.png`：320dp 窄屏管理页完整可读。
   - `07_special_sgr_a.png` / `08_special_titan_K.png`：人马座 A*（K 科学计数、黑洞光环、概率预报）与土卫六（K 单位、甲烷雾霾场景）。
   - `09_manage_swipe_delete.png`：左滑卡片露出红色删除按钮。
+  - `verify_20261224_current/10_sgr_texture.png`：人马座 A* 公开极化图纹理叠加。
+  - `verify_20261224_current/11_titan_texture.png`：土卫六 Cassini 公有领域纹理叠加。
+  - `verify_20261224_current/12_everest_texture.png`：珠峰 3D 地图素材历史截图。
+  - `verify_20261224_current/13_everest_photo.png`：珠峰替换为 CC BY 4.0 照片后的最终基线。
 - `audit_20261223/`：第五轮审计在 HEAD `c0f1405` 上发现问题的现场截图（320dp/200% 问题等），保留作为缺陷反证；对应问题已在后续提交修复。
 
 ## 历史基线（已归档）

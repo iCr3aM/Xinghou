@@ -26,7 +26,7 @@ object SpecialWeatherEngine {
 
     enum class Pattern {
         FLARE, MAGNETAR, SHOCK, STELLAR_WIND, PULSAR, JET, XRAY_BINARY, QUASAR,
-        TITAN, VOLCANO, GEYSER, IRON_RAIN, LAVA,
+        TITAN, VOLCANO, GEYSER, IRON_RAIN, LAVA, NOVA, GALAXY, ICE,
     }
 
     data class Profile(
@@ -61,6 +61,18 @@ object SpecialWeatherEngine {
         "enceladus" to Profile(Pattern.GEYSER, 75.0, 12.0, 32.88, 0.40, "DETERMINISTIC", 0, "喷泉 400 m/s", "虎纹 喷泉", PillKind.WIND),
         "wasp_76b" to Profile(Pattern.IRON_RAIN, 2200.0, 450.0, 43.2, 0.55, "DETERMINISTIC", 0, "铁风 5 km/s", "铁雨 傍晚", PillKind.DUST),
         "cancri_55_e" to Profile(Pattern.LAVA, 2240.0, 430.0, 17.67, 0.25, "DETERMINISTIC", 0, "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE),
+        "bh_grs1915" to Profile(Pattern.XRAY_BINARY, 1.2e7, 3.0e6, 913.0, 0.28, "DETERMINISTIC", 0, "伴星风 1200 km/s", "X射线 双星", PillKind.RADIATION),
+        "bh_v404_cyg" to Profile(Pattern.XRAY_BINARY, 1.1e7, 3.0e6, 648.0, 0.44, "PROBABILITY", 32, "伴星风 1400 km/s", "X射线 暴发", PillKind.RADIATION),
+        "nova_rs_ophiuchi" to Profile(Pattern.NOVA, 8.0e6, 2.0e6, 8760.0, 0.33, "DETERMINISTIC", 0, "新星包层风 4000 km/s", "再发新星 周期约 15 年", PillKind.RADIATION),
+        "nova_t_coronae_borealis" to Profile(Pattern.NOVA, 7.5e6, 2.5e6, 8760.0, 0.67, "DETERMINISTIC", 0, "新星包层风 3000 km/s", "再发新星 周期约 80 年", PillKind.RADIATION),
+        "sn1006" to Profile(Pattern.SHOCK, 5.5e7, 3.0e6, 8760.0, 0.52, "DETERMINISTIC", 0, "激波 2900 km/s", "Ia型遗迹 壳层", PillKind.RADIATION),
+        "kepler_snr" to Profile(Pattern.SHOCK, 5.2e7, 3.0e6, 8760.0, 0.58, "DETERMINISTIC", 0, "激波 4200 km/s", "Ia型遗迹 壳层", PillKind.RADIATION),
+        "crab_pulsar" to Profile(Pattern.PULSAR, 1.0e6, 2.0e5, 24.0, 0.20, "DETERMINISTIC", 0, "脉冲星风 1500 km/s", "脉冲周期 33 ms", PillKind.RADIATION),
+        "triton" to Profile(Pattern.GEYSER, 38.0, 8.0, 141.0, 0.36, "DETERMINISTIC", 0, "氮风 10 m/s", "氮冰 冻融", PillKind.WIND),
+        "europa" to Profile(Pattern.GEYSER, 110.0, 18.0, 85.2, 0.48, "DETERMINISTIC", 0, "水汽羽流 300 m/s", "冰壳喷泉", PillKind.WIND),
+        "ceres" to Profile(Pattern.ICE, 168.0, 25.0, 9.07, 0.31, "DETERMINISTIC", 0, "低密度尘气流", "冰幔 蒸发", PillKind.DUST),
+        "kelt_9b" to Profile(Pattern.IRON_RAIN, 4000.0, 800.0, 37.0, 0.62, "DETERMINISTIC", 0, "超热大气风 10 km/s", "原子铁 大气逃逸", PillKind.DUST),
+        "milky_way" to Profile(Pattern.GALAXY, 1.0e6, 2.0e5, 8760.0, 0.40, "DETERMINISTIC", 0, "银道面粒子流", "银河系 冬夏季观测", PillKind.RADIATION),
     )
 
     fun profileFor(bodyId: String): Profile? = profiles[bodyId]
@@ -176,6 +188,9 @@ object SpecialWeatherEngine {
             Pattern.GEYSER -> if (phase in 0.25..0.65) "冰喷泉 增强" to WeatherGlyphKind.GEYSER else "冰喷泉 减弱" to WeatherGlyphKind.SNOW
             Pattern.IRON_RAIN -> if (phase in 0.42..0.68) "铁雨 傍晚" to WeatherGlyphKind.IRON_RAIN else "铁风" to WeatherGlyphKind.DUST
             Pattern.LAVA -> if (phase in 0.30..0.70) "岩浆海" to WeatherGlyphKind.LAVA else "火山云" to WeatherGlyphKind.CLOUD
+            Pattern.NOVA -> if (phase in 0.40..0.62) "新星爆发" to WeatherGlyphKind.FLARE else "新星宁静" to WeatherGlyphKind.SUN
+            Pattern.GALAXY -> if (phase in 0.25..0.75) "银道面活跃" to WeatherGlyphKind.SUN else "银道面宁静" to WeatherGlyphKind.CLOUD
+            Pattern.ICE -> if (phase in 0.35..0.65) "冰面升温" to WeatherGlyphKind.SUN else "冰面低温" to WeatherGlyphKind.SNOW
         }
 
     private fun specialDetails(
@@ -205,12 +220,12 @@ object SpecialWeatherEngine {
     private fun specialAdvice(profile: Profile, condition: String): List<LifeAdvice> {
         val isProb = profile.forecastKind == "PROBABILITY"
         return listOf(
-            LifeAdvice("防护出行", "shield", AdviceIcon.SHIELD, reason = "$condition，辐射与粒子通量偏高", detail = "按防护等级检查双层屏蔽与冷却回路，避免长时间无遮蔽暴露。"),
-            LifeAdvice("查看窗口", "observe", AdviceIcon.OBSERVE, reason = if (isProb) "活动概率处于波动期" else "周期窗口可预测", detail = "优先选择活动平稳或相位合适的窗口进行查看与采集。"),
-            LifeAdvice("温控穿搭", "thermo", AdviceIcon.THERMO, reason = "本征温度极端，温差变化快", detail = "检查热控层与密封，缩短连续暴露时间并预留回撤余量。"),
-            LifeAdvice("风场留意", "wind", AdviceIcon.WIND, reason = profile.windText, detail = "固定采集设备与轻质部件，避开高速流与抛射物路径。"),
-            LifeAdvice("日照防护", "sun", AdviceIcon.SUN, reason = if (isProb) "耀发或暴发可能瞬时增强" else "激波与高能辐射持续存在", detail = "保持环境监测常开，出现异常读数立即进入屏蔽区。"),
-            LifeAdvice("采集窗口", "pulse", AdviceIcon.PULSE, reason = "活动强度变化明显", detail = "记录查看时间与相位，窗口结束前完成回收，不在临界区停留。"),
+            LifeAdvice("安全观景", "shield", AdviceIcon.SHIELD, reason = "$condition，辐射与粒子通量偏高", detail = "仅在专业隔离环境或远距离观测时查看，避免不受保护的暴露。"),
+            LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, reason = if (isProb) "活动概率处于波动期" else "周期窗口可预测", detail = "优先选择活动平稳的窗口观景，提前查看天气与能见度变化。"),
+            LifeAdvice("温控穿搭", "thermo", AdviceIcon.THERMO, reason = "本征温度极端，温差变化快", detail = "检查保温与密封装备，缩短户外停留并预留安全撤离时间。"),
+            LifeAdvice("风场留意", "wind", AdviceIcon.WIND, reason = profile.windText, detail = "固定随身物品并避开高速气流或抛射物影响区域。"),
+            LifeAdvice("安全防护", "sun", AdviceIcon.SUN, reason = if (isProb) "耀发或暴发可能瞬时增强" else "激波与高能辐射持续存在", detail = "出现异常提示时立即停止观景并进入安全区域。"),
+            LifeAdvice("休息节律", "pulse", AdviceIcon.PULSE, reason = "活动强度变化明显", detail = "合理安排观景与休息时间，遇活动增强时减少户外停留。"),
         )
     }
 }

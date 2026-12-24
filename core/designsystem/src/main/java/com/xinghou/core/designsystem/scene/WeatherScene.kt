@@ -66,6 +66,7 @@ fun LegacyHeroScene(
             SceneKind.ENCELADUS -> drawEnceladusLegacy(phase, palette)
             SceneKind.HOT_JUPITER -> drawGiantObservation("jupiter", phase, palette)
             SceneKind.LAVA_PLANET -> drawLavaLegacy(phase, palette)
+            SceneKind.GALAXY -> drawGalaxyLegacy(phase, palette)
         }
     }
 }
@@ -705,6 +706,29 @@ private fun DrawScope.drawEnceladusLegacy(phase: Float, palette: HeroPalette) {
         val x = w * (0.25f + i * 0.16f)
         drawLine(Color(0x88DCEAF4), Offset(x, h * 0.68f), Offset(x + (i - 1.5f) * w * 0.03f, h * 0.24f), strokeWidth = (w * 0.012f).coerceAtLeast(2f))
     }
+}
+
+private fun DrawScope.drawGalaxyLegacy(phase: Float, palette: HeroPalette) {
+    val w = size.width
+    val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color(0xFF050714), palette.mid, Color(0xFF090B18))))
+    repeat(140) { i ->
+        val x = rnd(i, 501) * w
+        val y = rnd(i, 503) * h
+        val alpha = 0.35f + 0.55f * rnd(i, 507)
+        val radius = (0.55f + rnd(i, 509) * 1.25f).dp.toPx()
+        drawCircle(if (i % 11 == 0) Color(0xFFFFE7A0) else Color(0xFFCDE2FF), radius = radius, center = Offset(x, y), alpha = alpha)
+    }
+    val band = Path().apply {
+        moveTo(-w * 0.12f, h * 0.62f)
+        cubicTo(w * 0.20f, h * 0.42f, w * 0.70f, h * 0.20f, w * 1.12f, h * 0.38f)
+        lineTo(w * 1.12f, h * 0.54f)
+        cubicTo(w * 0.72f, h * 0.38f, w * 0.22f, h * 0.58f, -w * 0.12f, h * 0.78f)
+        close()
+    }
+    drawPath(band, Color(0x66B5C7FF))
+    val p = (phase * 2 * PI).toFloat()
+    drawCircle(Color(0xFFFFF2C8), radius = w * 0.018f, center = Offset(w * (0.72f + 0.03f * cos(p)), h * (0.30f + 0.02f * sin(p))))
 }
 
 private fun DrawScope.drawLavaLegacy(phase: Float, palette: HeroPalette) {

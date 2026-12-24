@@ -104,7 +104,7 @@ def audit_logic_guards() -> None:
     special_path = ROOT / "core/data/src/main/assets/offline/catalog_special_v11.json"
     try:
         special = json.loads(read(special_path))["bodies"]
-        special_ok = (len(special) == 18
+        special_ok = (len(special) >= 18
                       and all(b.get("extremeTemperatureK") and b.get("category") for b in special)
                       and {b["bodyId"] for b in special} >= {"bh_sgr_a", "sn1987a", "sgr_1806_20", "titan"})
     except Exception:

@@ -10,6 +10,7 @@ enum class BodyType {
     SUPERNOVA_PROGENITOR,
     NOVA,
     MAGNETAR,
+    GALAXY,
 }
 
 enum class TemperatureKind {
@@ -75,6 +76,7 @@ enum class SceneKind {
     ENCELADUS,
     HOT_JUPITER,
     LAVA_PLANET,
+    GALAXY,
 }
 
 enum class WeatherGlyphKind {

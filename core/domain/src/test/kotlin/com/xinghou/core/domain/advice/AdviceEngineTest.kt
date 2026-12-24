@@ -57,7 +57,30 @@ class AdviceEngineTest {
     fun deep_sea_advice_includes_pressure_and_low_temperature() {
         val spec = ClimateSpec(model = ClimateModelKind.DEEP_SEA, bodyId = "earth", referenceTempK = 276.15)
         val advice = adviceFor(spec, "earth", "earth_mariana")
-        assertTrue(advice.any { it.label == "耐压壳检查" })
+        assertTrue(advice.any { it.label == "水压留意" })
         assertTrue(advice.any { it.label == "低温防护" })
+    }
+
+    @Test
+    fun advice_text_uses_neutral_living_language() {
+        val forbidden = listOf(
+            "舱内", "任务表", "科考", "踏勘", "定位信标", "滤芯",
+            "太阳能板", "生命维持", "耐压壳", "舱压", "月尘", "生活舱",
+            "气密门", "屏蔽舱段", "散热回路", "采集", "样本",
+        )
+        val cases = listOf(
+            Triple(ClimateSpec(model = ClimateModelKind.MARS, bodyId = "mars"), "mars", "mars_029"),
+            Triple(ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon"), "moon", "moon_017"),
+            Triple(ClimateSpec(model = ClimateModelKind.MERCURY, bodyId = "mercury"), "mercury", "mercury_010"),
+            Triple(ClimateSpec(model = ClimateModelKind.DEEP_SEA, bodyId = "earth", referenceTempK = 276.15), "earth", "earth_mariana"),
+            Triple(ClimateSpec(model = ClimateModelKind.EXOPLANET, bodyId = "exoplanet", tidallyLocked = true), "exoplanet", "exo_trappist_1e"),
+        )
+        cases.forEach { (spec, parent, bodyId) ->
+            val advice = adviceFor(spec, parent, bodyId)
+            val text = advice.joinToString(" ") { "${it.label} ${it.reason} ${it.detail}" }
+            forbidden.forEach { term ->
+                assertTrue("$bodyId should not contain $term", !text.contains(term))
+            }
+        }
     }
 }

@@ -891,14 +891,14 @@ private fun DetailCard(
     val titleSp = fitSp(metric.title, innerWidthDp.value - 20f, XinghouType.Compact.value, 8f, fontScale)
     val captionSp = fitSp(metric.caption, innerWidthDp.value, XinghouType.Secondary.value, 8f, fontScale)
     GlassCard(
-        modifier = modifier.height(XinghouTokens.DetailCardHeight),
+        modifier = modifier.heightIn(min = XinghouTokens.DetailCardHeight),
         contentPadding = PaddingValues(XinghouTokens.CardInnerPadding),
         tint = palette.cardTint,
         stroke = palette.cardStroke,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
-                modifier = Modifier.height(XinghouTokens.DetailTitleRowHeight),
+                modifier = Modifier.heightIn(min = XinghouTokens.DetailTitleRowHeight),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(XinghouTokens.Space6),
             ) {
@@ -912,10 +912,10 @@ private fun DetailCard(
                     color = palette.textSecondary,
                     fontSize = titleSp.sp,
                     lineHeight = (titleSp * 1.25f).sp,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
             }
-            Box(modifier = Modifier.height(XinghouTokens.Space44), contentAlignment = Alignment.CenterStart) {
+            Box(modifier = Modifier.heightIn(min = XinghouTokens.Space44), contentAlignment = Alignment.CenterStart) {
                 Text(
                     metric.value,
                     color = XinghouTokens.TextPrimary,
@@ -926,14 +926,13 @@ private fun DetailCard(
                     maxLines = 1,
                 )
             }
-            Box(modifier = Modifier.height(XinghouTokens.Space36), contentAlignment = Alignment.TopStart) {
+            Box(modifier = Modifier.heightIn(min = XinghouTokens.Space36), contentAlignment = Alignment.TopStart) {
                 Text(
                     metric.caption,
                     color = palette.textSecondary,
                     fontSize = captionSp.sp,
                     lineHeight = (captionSp * 1.25f).sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 4,
                 )
             }
             Spacer(Modifier.weight(1f))

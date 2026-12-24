@@ -46,6 +46,8 @@ class SpecialWeatherEngineTest {
             "bh_sgr_a","bh_m87","bh_cyg_x1","bh_ss433","quasar_3c273","star_betelgeuse","star_eta_carinae",
             "sn1987a","crab_nebula","cas_a","tycho_snr","sgr_1806_20","sgr_j1935_2154","titan","io",
             "enceladus","wasp_76b","cancri_55_e",
+            "bh_grs1915","bh_v404_cyg","nova_rs_ophiuchi","nova_t_coronae_borealis",
+            "sn1006","kepler_snr","crab_pulsar","triton","europa","ceres","kelt_9b","milky_way",
         )
         ids.forEach { id ->
             assertNotNull("profile $id", SpecialWeatherEngine.profileFor(id))
@@ -57,7 +59,7 @@ class SpecialWeatherEngineTest {
             assertTrue("$id extreme", (out.extremeTemperatureK ?: 0.0) > 0.0)
             assertTrue("$id advice", out.advice.size == 6)
             assertTrue("$id icons", out.advice.map { it.icon }.distinct().size == 6)
-            assertEquals("$id advice title", "防护出行", out.advice.first().label)
+            assertEquals("$id advice title", "安全观景", out.advice.first().label)
         }
     }
 

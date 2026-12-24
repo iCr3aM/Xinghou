@@ -88,7 +88,7 @@ UTC Instant（可注入 Clock）
 ```text
 :app                    应用壳、MainActivity、NavHost、手动依赖容器、启动图标
 :core:model             纯 Kotlin 领域模型 + ClimateSpec + TemperatureUnit
-:core:domain            仓库接口、用例、TemperatureFormatter、astronomy/climate 引擎、20 项单测
+:core:domain            仓库接口、用例、TemperatureFormatter、astronomy/climate 引擎与领域单测
 :core:data              目录 DTO（含 climateSpec）、asset 读取、离线仓库与设置仓库、IO 装配
 :core:designsystem      深色 token、主题、GlassCard、TempRangeBar、PinnedBlurHeader、FifteenDaySheet、WeatherGlyph、FloatingDock、FitText
 :feature:weather        首页路由、ViewModel、HomeScreen、ShaderScene(AGSL 写实场景) + WeatherScene(回退)
@@ -129,7 +129,7 @@ Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compil
 
 - 98 处目的地可切换，首屏、下滑、吸顶与卡片无布局跳动；320dp 宽与长数字不截断（主温度与状态行、详情卡均自适应字号）；点击主温度可在 °C/°F 间切换并在重启后保持。
 - 深色场景只在首屏顶部约 48%；下滑吸顶栏表现真实模糊（API 31+）。
-- `python scripts/audit_v10.py`（97 项）、`python scripts/audit_deep.py`（64 项）、`python scripts/backtest_offline.py`（19 项）、`python scripts/verify_mars24.py`（2 组算例）全部 PASS；`:app:assembleDebug :core:domain:test` 通过（20 项单测）；API 35 模拟器逐屏截图验收（主界面、滚动态、15 日 Sheet、目的地、数据说明、火星尘暴、巨行星/太阳/系外观测视角）。
+- `python scripts/audit_v10.py`（98 项）、`python scripts/audit_deep.py`（77 项）、`python scripts/backtest_offline.py`、`python scripts/verify_mars24.py`（2 组算例）全部 PASS；`:app:assembleDebug :core:domain:test` 通过；API 35 模拟器逐屏截图验收（主界面、滚动态、15 日 Sheet、目的地、数据说明、特殊天体、320dp 与 200% 字体）。
 - 主界面、目录与规范无禁用词、无间隔号；Manifest 无任何权限。
 - 数据来源、许可、目录版本可在设置与数据说明页查得。
 

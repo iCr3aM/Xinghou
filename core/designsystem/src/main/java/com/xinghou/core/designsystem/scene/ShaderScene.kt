@@ -1,8 +1,11 @@
 ﻿package com.xinghou.core.designsystem.scene
 
 import android.graphics.RuntimeShader
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -10,6 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.model.CelestialBody
@@ -26,14 +33,47 @@ fun HeroScene(
     modifier: Modifier = Modifier,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
-    when (body.scene.kind) {
-        SceneKind.SUN_PHOTOSPHERE -> SunShaderScene(body, phase, modifier)
-        SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
-        SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
-        SceneKind.HOT_JUPITER ->
-            CloudDeckShaderScene(body, phase, modifier)
-        else -> SkyShaderScene(body, palette, phase, modifier)
+    Box(modifier = modifier.fillMaxSize()) {
+        when (body.scene.kind) {
+            SceneKind.SUN_PHOTOSPHERE -> SunShaderScene(body, phase, Modifier.fillMaxSize())
+            SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
+            SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
+            SceneKind.HOT_JUPITER ->
+                CloudDeckShaderScene(body, phase, Modifier.fillMaxSize())
+            else -> SkyShaderScene(body, palette, phase, Modifier.fillMaxSize())
+        }
+        OfflineTextureOverlay(body)
     }
+}
+
+@Composable
+private fun OfflineTextureOverlay(body: CelestialBody) {
+    val assetPath = when {
+        body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD &&
+            (body.climateSpec?.elevationM ?: 0.0) >= 3500.0 ->
+            "offline/textures/everest_himalayas_cc_by4.jpg"
+        body.scene.kind == SceneKind.BLACK_HOLE &&
+            (body.id == "bh_sgr_a" || body.id == "bh_m87") ->
+            "offline/textures/sgr_a_polarised_cc_by4.jpg"
+        body.scene.kind == SceneKind.TITAN ->
+            "offline/textures/titan_cassini_pd.jpg"
+        else -> null
+    } ?: return
+    val context = LocalContext.current
+    val bitmap = remember(assetPath) {
+        runCatching {
+            context.assets.open(assetPath).use(BitmapFactory::decodeStream)
+        }.getOrNull()
+    } ?: return
+    val alpha = if (body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD) 0.42f else 0.36f
+    Image(
+        bitmap = bitmap.asImageBitmap(),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer(alpha = alpha),
+    )
 }
 
 private data class VeilLook(val strength: Float, val color: Color)
@@ -197,6 +237,10 @@ private fun SkyShaderScene(
         SceneKind.LAVA_PLANET -> {
             mode = 15f; cloud = 0.6f; precip = 0f
             cloudColor = Color(0xFFFF7A2E); sunColor = Color(0xFFFFB15A); sunPos = Offset(0.5f, 0.36f)
+        }
+        SceneKind.GALAXY -> {
+            mode = 16f; cloud = 0.9f; precip = 0f
+            cloudColor = Color(0xFFCDE2FF); sunColor = Color(0xFFFFF2C8); sunPos = Offset(0.72f, 0.30f)
         }
         else -> {
             mode = 3f; cloud = 0f; precip = 0f
