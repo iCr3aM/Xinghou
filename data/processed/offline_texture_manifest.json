@@ -41,6 +41,226 @@
       "artist": "EHT Collaboration / ESO",
       "attributionRequired": true,
       "sha256": "45DCD86D0F9ADEA19F333CCD05AEFB434DA07E34C78CA1FF33051C43C6E04CD0"
+    },
+    {
+      "scene": "mars_jezero",
+      "file": "data/raw/scenes/mars_perseverance_pia23727.jpg",
+      "source": "https://images.nasa.gov/details/PIA23727",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL-Caltech/ASU/MSSS",
+      "attributionRequired": false,
+      "sha256": "FF925561D5B583D6E2C10A80BCD9F6A7458CC9C6FA0955B2D7D789CDFAB80B9B"
+    },
+    {
+      "scene": "moon_apollo",
+      "file": "data/raw/scenes/moon_apollo11_aldrin_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA (Neil Armstrong photo)",
+      "attributionRequired": false,
+      "sha256": "17C8216D846FF88B8E8EC8053418CAE46028EE95D54C39E21C3B40DE125110DE"
+    },
+    {
+      "scene": "mercury_messenger",
+      "file": "data/raw/scenes/mercury_messenger_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JHU APL/Carnegie CIW",
+      "attributionRequired": false,
+      "sha256": "6CFA9244F703E177B605A4A959F7957269416AF95A38E29D54662A4DFDAFD1AA"
+    },
+    {
+      "scene": "venus_venera13",
+      "file": "data/raw/scenes/venus_venera13_lpi_ccby2.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Surface_of_Venus_from_Venera_13.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "artist": "Lunar and Planetary Institute",
+      "attributionRequired": true,
+      "sha256": "C4AD9666D6EFE090C43F4FBC49262253562099E455F626077C523C19070CA790"
+    },
+    {
+      "scene": "jupiter_juno",
+      "file": "data/raw/scenes/jupiter_juno_pia23803_pd.jpg",
+      "source": "https://images.nasa.gov/details/PIA23803",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL-Caltech/SwRI/MSSS",
+      "attributionRequired": false,
+      "sha256": "FCC623FDE1E580D7E84329CA7F43EB74BE041327AC91CF5FCD600CCB1F2CACFB"
+    },
+    {
+      "scene": "saturn_equinox",
+      "file": "data/raw/scenes/saturn_cassini_equinox_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL/Space Science Institute",
+      "attributionRequired": false,
+      "sha256": "94610A6E483D8B6A1206D3A7929E12055537CD085F4247EACCD17FB9920562CF"
+    },
+    {
+      "scene": "uranus_voyager",
+      "file": "data/raw/scenes/uranus_voyager2_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Uranus2.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL",
+      "attributionRequired": false,
+      "sha256": "63709B92276037AFA00E46129A8284AA38FEF60CCBDAA18F4ADE4F7411956709"
+    },
+    {
+      "scene": "neptune_voyager",
+      "file": "data/raw/scenes/neptune_voyager2_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL",
+      "attributionRequired": false,
+      "sha256": "69BEEE1C505C3EEE2E5765249C7B6357CDD4135075095FF682DACA0BDBD785DF"
+    },
+    {
+      "scene": "pluto_newhorizons",
+      "file": "data/raw/scenes/pluto_newhorizons_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JHU APL/SwRI",
+      "attributionRequired": false,
+      "sha256": "62EF4B19C16AD8A2C6397657FF3891CC818D161711369DD97B01EF862202B15A"
+    },
+    {
+      "scene": "sun_sdo_aia",
+      "file": "data/raw/scenes/sun_sdo_aia_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA's_Solar_Dynamics_Observatory_-_20100819.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/SDO",
+      "attributionRequired": false,
+      "sha256": "BBD565553013514FA0AD68249B2FC188C3696065B242F4AAD8E14BCB09580C3F"
+    },
+    {
+      "scene": "deepsea_noaa",
+      "file": "data/raw/scenes/deepsea_noaa_wagner_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Deep_sea_corals,_Wagner_Seamount.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NOAA Office of Ocean Exploration and Research",
+      "attributionRequired": false,
+      "sha256": "B0C49A4DBD836CEB87529907C33375CC9E7B22A63B2202615BF5F33415548166"
+    },
+    {
+      "scene": "exo_rocky_kepler452b",
+      "file": "data/raw/scenes/exo_rocky_kepler452b_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Kepler-452b_artist_concept.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA Ames/JPL-Caltech/T. Pyle",
+      "attributionRequired": false,
+      "sha256": "A4BE66A289A2526049874841FBB02AEBB3F673F191F575649D42F61A9CE3BF3E"
+    },
+    {
+      "scene": "exo_subneptune_k218b",
+      "file": "data/raw/scenes/exo_subneptune_k218b_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Exoplanet_K2-18_b_(Illustration).jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA, ESA, CSA, Joseph Olmsted (STScI)",
+      "attributionRequired": false,
+      "sha256": "E08A26E567367322B3EC04B99E4C18E7B1CF335E5193DD0B8226DD629C38C38D"
+    },
+    {
+      "scene": "hotjupiter_eso2213a",
+      "file": "data/raw/scenes/hotjupiter_eso2213a_ccby4.jpg",
+      "source": "https://www.eso.org/public/images/eso2213a/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "artist": "ESO/M. Kornmesser",
+      "attributionRequired": true,
+      "sha256": "9E30CE36FCD15F973AA4E53BC9FC1D32269EA138011CC907DC29B2834B2EBB13"
+    },
+    {
+      "scene": "sn_remnant_crab",
+      "file": "data/raw/scenes/sn_remnant_crab_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA, ESA, J. Hester, A. Loll (ASU)",
+      "attributionRequired": false,
+      "sha256": "B6B1E9B5993331F430D48F4AD348C61178B6C352633DE69D671FC2897D67F2E7"
+    },
+    {
+      "scene": "sn_progenitor_sn1987a",
+      "file": "data/raw/scenes/sn_progenitor_sn1987a_ccby4.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:SN_1987A_(NIRCam_image)_(SN1987a-1).jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "artist": "NASA, ESA, CSA, M. Matsuura (Cardiff) et al.",
+      "attributionRequired": true,
+      "sha256": "63D36EF2A47C36F4C9C9278EC45D8978FDE459C2A152CE6D90CB768216B56C58"
+    },
+    {
+      "scene": "magnetar_eso",
+      "file": "data/raw/scenes/magnetar_eso_heic2504a_ccby4.jpg",
+      "source": "https://esawebb.org/images/heic2504a/",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "artist": "ESA/Webb, NASA & CSA",
+      "attributionRequired": true,
+      "sha256": "0D981BAF69410C27E3E3C5EB005CABBBA105DC09FFD415D632F10B2952970068"
+    },
+    {
+      "scene": "titan_methane_lake",
+      "file": "data/raw/scenes/titan_huygens_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Titan_surface.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL/ESA/University of Arizona",
+      "attributionRequired": false,
+      "sha256": "DCD5F574214A02D7314FEF7E516998E8FDD227CF768B23A73616AB12DDF417FD"
+    },
+    {
+      "scene": "io_galileo",
+      "file": "data/raw/scenes/io_galileo_pd.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Io_highest_resolution_true_color.jpg",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL/University of Arizona",
+      "attributionRequired": false,
+      "sha256": "DB17141713A876B8898ABB113A2688FDA882F7C203310366BE443999A6E8DA78"
+    },
+    {
+      "scene": "enceladus_cassini",
+      "file": "data/raw/scenes/enceladus_cassini_pia17202_pd.jpg",
+      "source": "https://images.nasa.gov/details/PIA17202",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL-Caltech/Space Science Institute",
+      "attributionRequired": false,
+      "sha256": "24731AAF77F0F2F7FFF4C8B2D563EC29D7B419B775F31F9FFED1D2E5B7E2BC8B"
+    },
+    {
+      "scene": "lava_55cance",
+      "file": "data/raw/scenes/lava_55cance_pia22069.jpg",
+      "source": "https://images.nasa.gov/details/PIA22069",
+      "license": "Public domain",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-style-guidelines/",
+      "artist": "NASA/JPL-Caltech",
+      "attributionRequired": false,
+      "sha256": "36C5B900401E7CA16BE8F936F1113848D6646139D23E5F770DD7B50F45A01D30"
+    },
+    {
+      "scene": "galaxy_milkyway",
+      "file": "data/raw/scenes/galaxy_milkyway_ccby2.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Milky_Way_Night_Sky_Black_Rock_Desert_Nevada.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "artist": "Steve Jurvetson",
+      "attributionRequired": true,
+      "sha256": "13E977E9C8258781DF9BA788E762E3FB7C6B94FDEF7B4D37E949AB698A77EE6F"
     }
   ]
 }

@@ -35,7 +35,9 @@ import kotlin.math.sin
 /**
  * 场景底图（ScenePlate）体系：真实授权图像作为 Hero 底图，
  * 其上叠加纯 Compose 动态天气/光照层。底图由 scripts/build_scene_assets.py
- * 按目标分辨率裁切为 WebP，运行时按 body.id 精确映射，不再做半透明假叠图。
+ * 按目标分辨率裁切为 WebP，运行时先按 body.id 精确映射（如 Everest、Sgr A*、M87*），
+ * 未命中的再按 SceneKind 取同场景共用底图（如所有火星点位共用毅力号耶泽罗全景）；
+ * 两级映射都没有登记的场景才走 AGSL/程序化渲染。
  *
  * 底图清单与 license/credit 记录在
  * core/data/src/main/assets/offline/scenes/manifest.json。
@@ -64,14 +66,141 @@ object ScenePlates {
         id = "bh_m87",
         baseAsset = "offline/scenes/bh_m87_base.webp",
     )
+    private val marsJezero = ScenePlateSpec(
+        id = "mars_jezero",
+        baseAsset = "offline/scenes/mars_jezero_base.webp",
+    )
+    private val moonApolloSurface = ScenePlateSpec(
+        id = "moon_apollo_surface",
+        baseAsset = "offline/scenes/moon_apollo_surface_base.webp",
+    )
+    private val mercuryMessenger = ScenePlateSpec(
+        id = "mercury_messenger",
+        baseAsset = "offline/scenes/mercury_messenger_base.webp",
+    )
+    private val venusVenera13 = ScenePlateSpec(
+        id = "venus_venera13",
+        baseAsset = "offline/scenes/venus_venera13_base.webp",
+    )
+    private val jupiterJuno = ScenePlateSpec(
+        id = "jupiter_juno",
+        baseAsset = "offline/scenes/jupiter_juno_base.webp",
+    )
+    private val saturnEquinox = ScenePlateSpec(
+        id = "saturn_equinox",
+        baseAsset = "offline/scenes/saturn_equinox_base.webp",
+    )
+    private val uranusVoyager = ScenePlateSpec(
+        id = "uranus_voyager",
+        baseAsset = "offline/scenes/uranus_voyager_base.webp",
+    )
+    private val neptuneVoyager = ScenePlateSpec(
+        id = "neptune_voyager",
+        baseAsset = "offline/scenes/neptune_voyager_base.webp",
+    )
+    private val plutoNewHorizons = ScenePlateSpec(
+        id = "pluto_newhorizons",
+        baseAsset = "offline/scenes/pluto_newhorizons_base.webp",
+    )
+    private val sunSdoAia = ScenePlateSpec(
+        id = "sun_sdo_aia",
+        baseAsset = "offline/scenes/sun_sdo_aia_base.webp",
+    )
+    private val deepseaNoaa = ScenePlateSpec(
+        id = "deepsea_noaa",
+        baseAsset = "offline/scenes/deepsea_noaa_base.webp",
+    )
+    private val exoRockyKepler452b = ScenePlateSpec(
+        id = "exo_rocky_kepler452b",
+        baseAsset = "offline/scenes/exo_rocky_kepler452b_base.webp",
+    )
+    private val exoHotJupiterEso = ScenePlateSpec(
+        id = "exo_hot_jupiter_eso",
+        baseAsset = "offline/scenes/exo_hot_jupiter_eso_base.webp",
+    )
+    private val exoSubNeptuneK218b = ScenePlateSpec(
+        id = "exo_subneptune_k218b",
+        baseAsset = "offline/scenes/exo_subneptune_k218b_base.webp",
+    )
+    private val snRemnantCrab = ScenePlateSpec(
+        id = "sn_remnant_crab",
+        baseAsset = "offline/scenes/sn_remnant_crab_base.webp",
+    )
+    private val snProgenitorSn1987a = ScenePlateSpec(
+        id = "sn_progenitor_sn1987a",
+        baseAsset = "offline/scenes/sn_progenitor_sn1987a_base.webp",
+    )
+    private val magnetarEso = ScenePlateSpec(
+        id = "magnetar_eso",
+        baseAsset = "offline/scenes/magnetar_eso_base.webp",
+    )
+    private val titanMethaneLake = ScenePlateSpec(
+        id = "titan_methane_lake",
+        baseAsset = "offline/scenes/titan_methane_lake_base.webp",
+    )
+    private val ioGalileo = ScenePlateSpec(
+        id = "io_galileo",
+        baseAsset = "offline/scenes/io_galileo_base.webp",
+    )
+    private val enceladusCassini = ScenePlateSpec(
+        id = "enceladus_cassini",
+        baseAsset = "offline/scenes/enceladus_cassini_base.webp",
+    )
+    private val hotJupiterEso = ScenePlateSpec(
+        id = "hot_jupiter_eso",
+        baseAsset = "offline/scenes/hot_jupiter_eso_base.webp",
+    )
+    private val lava55Cance = ScenePlateSpec(
+        id = "lava_55cance",
+        baseAsset = "offline/scenes/lava_55cance_base.webp",
+    )
+    private val galaxyMilkyWay = ScenePlateSpec(
+        id = "galaxy_milkyway",
+        baseAsset = "offline/scenes/galaxy_milkyway_base.webp",
+    )
 
-    /** 按目的地 id 精确映射底图；未登记的天体返回 null，走 AGSL/程序化场景。 */
-    fun resolve(body: CelestialBody): ScenePlateSpec? = when (body.id) {
-        "earth_everest" -> earthEverest
-        "bh_sgr_a" -> bhSgrA
-        "bh_m87" -> bhM87
-        else -> null
-    }
+    /** 按目的地 body.id 精确覆盖底图；未登记的天体回退 SceneKind 共用底图。 */
+    private val byBodyId: Map<String, ScenePlateSpec> = mapOf(
+        "earth_everest" to earthEverest,
+        "bh_sgr_a" to bhSgrA,
+        "bh_m87" to bhM87,
+    )
+
+    /**
+     * 按 SceneKind 取共用底图。EARTH_NIGHT_CLOUD 不在此列：地球各城市/山地
+     * 保留 AGSL 写实天空（仅珠峰用真实底图），避免所有地球目的地共用一张雪山照。
+     * BLACK_HOLE 共用 Sgr A* 底图兜底（其余黑洞目的地本就应逐个登记）。
+     */
+    private val bySceneKind: Map<SceneKind, ScenePlateSpec> = mapOf(
+        SceneKind.MARS_TWILIGHT to marsJezero,
+        SceneKind.MOON_NIGHT to moonApolloSurface,
+        SceneKind.MERCURY_SOLAR to mercuryMessenger,
+        SceneKind.VENUS_CLOUD to venusVenera13,
+        SceneKind.JUPITER_BANDS to jupiterJuno,
+        SceneKind.SATURN_RINGS to saturnEquinox,
+        SceneKind.URANUS_BANDS to uranusVoyager,
+        SceneKind.NEPTUNE_BANDS to neptuneVoyager,
+        SceneKind.PLUTO_ICE to plutoNewHorizons,
+        SceneKind.SUN_PHOTOSPHERE to sunSdoAia,
+        SceneKind.DEEP_SEA to deepseaNoaa,
+        SceneKind.EXO_ROCKY to exoRockyKepler452b,
+        SceneKind.EXO_HOT_JUPITER to exoHotJupiterEso,
+        SceneKind.EXO_SUB_NEPTUNE to exoSubNeptuneK218b,
+        SceneKind.BLACK_HOLE to bhSgrA,
+        SceneKind.SUPERNOVA_REMNANT to snRemnantCrab,
+        SceneKind.SUPERNOVA_PROGENITOR to snProgenitorSn1987a,
+        SceneKind.MAGNETAR to magnetarEso,
+        SceneKind.TITAN to titanMethaneLake,
+        SceneKind.IO to ioGalileo,
+        SceneKind.ENCELADUS to enceladusCassini,
+        SceneKind.HOT_JUPITER to hotJupiterEso,
+        SceneKind.LAVA_PLANET to lava55Cance,
+        SceneKind.GALAXY to galaxyMilkyWay,
+    )
+
+    /** body.id 精确覆盖优先，其次 SceneKind 共用底图；都未登记时走 AGSL/程序化场景。 */
+    fun resolve(body: CelestialBody): ScenePlateSpec? =
+        byBodyId[body.id] ?: bySceneKind[body.scene.kind]
 }
 
 /** 按太阳高度角选择 day/dusk/night 变体；无变体时回退底图。 */
@@ -163,9 +292,10 @@ fun ScenePlateLayer(
 }
 
 /**
- * 底图之上的动态层：只做光照分级、飘雪与轻微云霭，
- * 全部用 Compose Canvas 实现，API 33 以下与 AGSL 版观感一致；
- * 不生成假的山脊、圆环或小球，地形结构一律来自真实底图。
+ * 底图之上的动态层：只做光照分级与氛围（顶部光晕、底部暗角、
+ * 珠峰雨雪粒子、黑洞呼吸微光），全部用 Compose Canvas 实现，
+ * API 33 以下与 AGSL 版观感一致；不生成假的山脊、圆环或小球，
+ * 地形与天体结构一律来自真实底图。
  */
 @Composable
 private fun ScenePlateDynamics(
@@ -175,11 +305,18 @@ private fun ScenePlateDynamics(
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
+        // 所有底图共用：随太阳高度角的轻微光照分级，与底图自然衔接
+        val daylight = ((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0).toFloat()
+        drawTopLightGrade(daylight)
         when {
             body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD && body.id == "earth_everest" ->
                 drawEverestDynamics(body, palette, phase)
-            body.scene.kind == SceneKind.BLACK_HOLE -> drawBlackHoleGlow(palette, phase)
+            body.scene.kind == SceneKind.BLACK_HOLE ->
+                drawBlackHoleGlow(palette, phase)
+            else -> drawAmbientDrift(palette, phase)
         }
+        // 底缘向下淡出的暗角，帮助 Hero 融入内容区渐变
+        drawBottomFade()
     }
 }
 
@@ -190,6 +327,53 @@ private fun plateRnd(i: Int, salt: Int): Float {
 
 private fun plateMod(x: Float, m: Float): Float = ((x % m) + m) % m
 
+private fun DrawScope.drawTopLightGrade(daylight: Float) {
+    val h = size.height
+    // 白天轻微暖光压顶，夜间冷蓝压暗；强度低，只作光照氛围
+    val dayScrim = Color(0x1AFFE9C4)
+    val nightScrim = Color(0x33101830)
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(if (daylight > 0.5f) dayScrim else nightScrim, Color.Transparent),
+            startY = 0f,
+            endY = h * 0.55f,
+        ),
+        size = Size(size.width, h * 0.55f),
+    )
+}
+
+private fun DrawScope.drawBottomFade() {
+    val h = size.height
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(Color.Transparent, Color(0x55101426)),
+            startY = h * 0.72f,
+            endY = h,
+        ),
+        topLeft = Offset(0f, h * 0.72f),
+        size = Size(size.width, h * 0.28f),
+    )
+}
+
+/**
+ * 通用氛围层：极低透明度的柔光漂移，给静态真实底图一点"活着"的感觉；
+ * 只有色斑微光，不改变底图的结构。
+ */
+private fun DrawScope.drawAmbientDrift(palette: HeroPalette, phase: Float) {
+    val w = size.width
+    val h = size.height
+    repeat(2) { layer ->
+        val cx = plateMod(phase * w * (0.04f + layer * 0.03f) + plateRnd(layer, 61) * w, w * 1.3f) - w * 0.15f
+        val cy = h * (0.20f + layer * 0.14f)
+        drawOval(
+            color = palette.accentEnd,
+            topLeft = Offset(cx, cy),
+            size = Size(w * (0.50f + plateRnd(layer, 67) * 0.32f), h * (0.08f + plateRnd(layer, 71) * 0.04f)),
+            alpha = (0.06f - layer * 0.02f),
+        )
+    }
+}
+
 private fun DrawScope.drawEverestDynamics(
     body: CelestialBody,
     palette: HeroPalette,
@@ -197,19 +381,6 @@ private fun DrawScope.drawEverestDynamics(
 ) {
     val w = size.width
     val h = size.height
-    val elevation = body.solarElevationDeg
-    val daylight = ((elevation + 6.0) / 12.0).coerceIn(0.0, 1.0).toFloat()
-    // 顶部光照分级：白天轻微暖光压顶，夜间冷蓝压暗，与变体图自然衔接
-    val dayScrim = Color(0x22FFE9C4)
-    val nightScrim = Color(0x66101830)
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(if (daylight > 0.5f) dayScrim else nightScrim, Color.Transparent),
-            startY = 0f,
-            endY = h * 0.55f,
-        ),
-        size = Size(w, h * 0.55f),
-    )
     val condition = body.condition
     if (condition.contains("雪")) {
         repeat(26) { i ->
@@ -237,16 +408,7 @@ private fun DrawScope.drawEverestDynamics(
             alpha = haze * (1f - layer * 0.35f),
         )
     }
-    // 底缘向下淡出的暗角，帮助 Hero 融入内容区渐变
-    drawRect(
-        brush = Brush.verticalGradient(
-            listOf(Color.Transparent, Color(0x55101426)),
-            startY = h * 0.72f,
-            endY = h,
-        ),
-        topLeft = Offset(0f, h * 0.72f),
-        size = Size(w, h * 0.28f),
-    )
+    // 底缘暗角由共用 drawBottomFade 绘制，珠峰动态层不再重复
 }
 
 /** 黑洞底图的光照动态：吸积光环呼吸式微光，不改变底图结构。 */
