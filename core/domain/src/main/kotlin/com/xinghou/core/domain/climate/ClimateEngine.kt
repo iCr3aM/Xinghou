@@ -2,12 +2,17 @@ package com.xinghou.core.domain.climate
 
 import com.xinghou.core.domain.astronomy.AstronomyEngine
 import com.xinghou.core.domain.astronomy.AstronomySnapshot
+import com.xinghou.core.model.AlertInput
+import com.xinghou.core.model.AtmosphericMetrics
 import com.xinghou.core.model.ClimateModelKind
 import com.xinghou.core.model.ClimateSpec
+import com.xinghou.core.model.DayActual
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.PillKind
+import com.xinghou.core.model.WeatherAlert
 import com.xinghou.core.model.WeatherGlyphKind
+import com.xinghou.core.model.WindInfo
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -86,6 +91,11 @@ data class WeatherSnapshot(
     val pillText: String? = null,
     val pillKind: PillKind? = null,
     val dustTau: Double? = null,
+    val yesterday: DayActual? = null,
+    val metrics: AtmosphericMetrics = AtmosphericMetrics(),
+    val wind: WindInfo? = null,
+    val alertInput: AlertInput? = null,
+    val alerts: List<WeatherAlert> = emptyList(),
 )
 
 /**
@@ -98,6 +108,11 @@ object ClimateEngine {
     private val weekdayNames = arrayOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
     fun compute(spec: ClimateSpec, epochMillis: Long): WeatherSnapshot {
+        val raw = computeRaw(spec, epochMillis)
+        return AtmosphericEnricher.enrich(spec, epochMillis, raw) { t -> computeRaw(spec, t) }
+    }
+
+    private fun computeRaw(spec: ClimateSpec, epochMillis: Long): WeatherSnapshot {
         val astro = astronomyFor(spec, epochMillis)
         return when (spec.model) {
             ClimateModelKind.MARS -> computeMars(spec, epochMillis, astro)
@@ -665,38 +680,94 @@ object ClimateEngine {
         val currentC = tempAt(astro.ltstHours, season0, 0)
         val highC = tempAt(14.5, season0, 0)
         val lowC = tempAt(2.5, season0, 0)
+        val states = (0 until 15).map { k -> earthDayState(spec, epochMillis + k * 86_400_000L, k, spec.earthBaseHighC) }
+        val today = states[0]
+        fun hourGlyph(state: EarthDayState, day: Boolean): WeatherGlyphKind = when {
+            state.glyph == WeatherGlyphKind.RAIN || state.glyph == WeatherGlyphKind.SNOW -> state.glyph
+            day -> state.glyph
+            else -> state.nightGlyph
+        }
         val hourly = (-1..23).map { k ->
             val t = epochMillis + k * 3_600_000L
             val hAstro = AstronomyEngine.earthSolar(t, spec.latitudeDeg, spec.longitudeEastDeg)
             val tHours = hAstro.ltstHours
+            val glyph = hourGlyph(today, hAstro.isDay)
+            val precipNow = glyph == WeatherGlyphKind.RAIN || glyph == WeatherGlyphKind.SNOW
             HourlyPoint(
                 timeLabel = hourLabel(k, astro.ltstHours),
                 temperatureC = tempAt(tHours, seasonalShift(t), 0),
-                glyph = if (hAstro.isDay) WeatherGlyphKind.CLOUD_SUN else WeatherGlyphKind.MOON,
+                glyph = glyph,
+                precipitationProbabilityPct = if (precipNow) today.precipProb else max(3, today.precipProb - 25),
+                precipitationMm = if (precipNow) today.precipMm else 0.0,
+                cloudCoverPct = today.cloudPct.coerceIn(0, 100),
             )
         }
         val forecast15 = (0 until 15).map { k ->
             val t = epochMillis + k * 86_400_000L
             val season = seasonalShift(t)
             val shift = season + 2.0 * sin(k * 0.65 + spec.latitudeDeg * 0.03)
+            val st = states[k]
             ForecastDay(
                 label = forecastLabel(k, t),
                 dateText = forecastDate(t),
-                condition = "晴间多云", glyph = WeatherGlyphKind.CLOUD_SUN,
+                condition = st.condition, glyph = st.glyph,
                 lowC = (spec.earthBaseLowC + shift).roundToInt(),
                 highC = (spec.earthBaseHighC + shift).roundToInt(),
-                nightCondition = "晴", nightGlyph = WeatherGlyphKind.MOON,
-                windText = "东南风 3.2 m/s",
+                nightCondition = st.nightCondition, nightGlyph = st.nightGlyph,
+                windText = spec.windBaseMps?.let { "东南风 ${String.format(java.util.Locale.US, "%.1f", it)} m/s" } ?: "东南风 3.2 m/s",
+                probability = st.precipProb,
             )
         }
         val isDay = astro.isDay
+        val curCondition = if (isDay) today.condition else today.nightCondition
+        val curGlyph = if (isDay) today.glyph else today.nightGlyph
         return WeatherSnapshot(
             currentC, highC, lowC, hourly, forecast15.take(3), forecast15,
-            if (isDay) "晴间多云" else "晴 夜间", if (isDay) "晴" else "晴 夜间",
-            if (isDay) WeatherGlyphKind.CLOUD_SUN else WeatherGlyphKind.MOON,
-            WeatherGlyphKind.MOON, astro,
+            curCondition, today.nightCondition,
+            curGlyph, today.nightGlyph, astro,
             sunriseSunsetText = sunriseSunset(astro.declinationDeg, spec.latitudeDeg),
         )
+    }
+
+    private data class EarthDayState(
+        val condition: String,
+        val glyph: WeatherGlyphKind,
+        val nightCondition: String,
+        val nightGlyph: WeatherGlyphKind,
+        val precipProb: Int,
+        val precipMm: Double,
+        val cloudPct: Int,
+    )
+
+    /** 地球确定性天气状态机：无 weatherSeed 的点位保持基准晴间多云，目录点位按种子与日期生成可复现序列。 */
+    private fun earthDayState(spec: ClimateSpec, dayMillis: Long, dayIndex: Int, baseHighC: Double): EarthDayState {
+        val seed = spec.weatherSeed
+        val base = spec.cloudBasePct ?: 45.0
+        if (seed == null) {
+            return EarthDayState("晴间多云", WeatherGlyphKind.CLOUD_SUN, "晴", WeatherGlyphKind.MOON, 8, 0.0, base.toInt())
+        }
+        val dateEpochDay = Instant.ofEpochMilli(dayMillis).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+        val hash = ((seed.toLong() * 1_103_515_245L + dateEpochDay * 7_919L + dayIndex * 31L) ushr 8).toInt().and(0x7FFF)
+        val roll = hash % 100
+        val seasonal = 6.0 * cos(2.0 * PI * ((dateEpochDay % 365).toDouble()) / 365.0 + spec.latitudeDeg * 0.02)
+        val chance = ((spec.precipBaseProbPct ?: 18.0) + seasonal).coerceIn(2.0, 88.0).roundToInt()
+        val snow = baseHighC <= 1.0
+        return when {
+            roll < chance -> {
+                val prob = (chance + 18).coerceIn(20, 95)
+                if (snow) {
+                    EarthDayState("降雪", WeatherGlyphKind.SNOW, "降雪", WeatherGlyphKind.SNOW, prob, 1.8, 92)
+                } else {
+                    EarthDayState("小雨", WeatherGlyphKind.RAIN, "小雨", WeatherGlyphKind.RAIN, prob, 2.6, 90)
+                }
+            }
+            roll < chance + 22 -> EarthDayState("阴", WeatherGlyphKind.CLOUD, "阴", WeatherGlyphKind.CLOUD,
+                (chance + 4).coerceIn(5, 90), 0.0, 92)
+            roll < chance + 55 -> EarthDayState("多云", WeatherGlyphKind.CLOUD_SUN, "多云", WeatherGlyphKind.CLOUD,
+                (chance - 4).coerceIn(3, 80), 0.0, base.coerceIn(35.0, 85.0).toInt())
+            else -> EarthDayState("晴", WeatherGlyphKind.SUN, "晴", WeatherGlyphKind.MOON,
+                max(3, chance - 10), 0.0, max(8.0, base * 0.55).toInt())
+        }
     }
 
     private fun computeConstant(

@@ -138,6 +138,7 @@ data class ForecastDay(
     val lowK: Double? = null,
     val highK: Double? = null,
     val probability: Int? = null,
+    val wind: WindInfo? = null,
 )
 
 data class HourlyPoint(
@@ -146,6 +147,10 @@ data class HourlyPoint(
     val glyph: WeatherGlyphKind,
     val temperatureK: Double? = null,
     val probability: Int? = null,
+    val wind: WindInfo? = null,
+    val precipitationProbabilityPct: Int? = null,
+    val precipitationMm: Double? = null,
+    val cloudCoverPct: Int? = null,
 )
 
 data class DetailMetric(
@@ -218,6 +223,10 @@ data class CelestialBody(
     val forecastKind: String = "NORMAL",
     val specialSpec: SpecialSpec? = null,
     val solarElevationDeg: Double = 35.0,
+    val metrics: AtmosphericMetrics = AtmosphericMetrics(),
+    val wind: WindInfo? = null,
+    val yesterday: DayActual? = null,
+    val alerts: List<WeatherAlert> = emptyList(),
 ) {
     /** 面向界面的净名称：去掉坐标类括注，避免破坏沉浸感。 */
     val cleanNameZh: String

@@ -1,13 +1,18 @@
 package com.xinghou.core.domain.climate
 
+import com.xinghou.core.domain.alerts.AlertEngine
 import com.xinghou.core.model.AdviceIcon
+import com.xinghou.core.model.AlertInput
+import com.xinghou.core.model.AtmosphericMetrics
 import com.xinghou.core.model.CelestialBody
-import com.xinghou.core.model.DetailMetric
+import com.xinghou.core.model.DayActual
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.PillKind
 import com.xinghou.core.model.WeatherGlyphKind
+import com.xinghou.core.model.WindInfo
+import com.xinghou.core.model.WindUnit
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -84,7 +89,9 @@ object SpecialWeatherEngine {
         val tempK = profile.baseTempK + profile.swingK * sin(2 * PI * phase)
         val prob = probability(profile, phase)
         val (condition, glyph) = conditionFor(profile.pattern, phase, tempK, prob)
-        val nowLabelHour = ((hours + 8.0).toInt() % 24 + 24) % 24
+        val localHour = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).hour
+        val wind = WindInfo.parse(profile.windText)
+            ?: WindInfo(speed = 0.0, unit = WindUnit.TEXT, directionDeg = null, label = profile.windText)
 
         val hourly = (-1..23).map { k ->
             val tHours = hours + k
@@ -92,13 +99,14 @@ object SpecialWeatherEngine {
             val tK = profile.baseTempK + profile.swingK * sin(2 * PI * p)
             val pHour = probability(profile, p)
             val (_, g) = conditionFor(profile.pattern, p, tK, pHour)
-            val label = if (k == 0) "现在" else String.format(java.util.Locale.US, "%02d:00", (((nowLabelHour + k) % 24) + 24) % 24)
+            val label = if (k == 0) "现在" else String.format(java.util.Locale.US, "%02d:00", (((localHour + k) % 24) + 24) % 24)
             HourlyPoint(
                 timeLabel = label,
                 temperatureC = 0,
                 glyph = g,
                 temperatureK = tK,
                 probability = if (profile.forecastKind == "PROBABILITY") pHour else null,
+                wind = wind,
             )
         }
 
@@ -123,19 +131,48 @@ object SpecialWeatherEngine {
                 lowK = profile.baseTempK - kotlin.math.abs(profile.swingK) * minOf(1.0, 24.0 / profile.periodHours),
                 highK = profile.baseTempK + kotlin.math.abs(profile.swingK) * minOf(1.0, 24.0 / profile.periodHours),
                 probability = if (profile.forecastKind == "PROBABILITY") pDay else null,
+                wind = wind,
             )
         }
         val highK = forecast15.first().highK ?: tempK
         val lowK = forecast15.first().lowK ?: tempK
         val pill = base.environmentPill.copy(text = profile.pillText, kind = profile.pillKind)
-        val details = if (base.details.isNotEmpty()) {
-            base.details.mapIndexed { index, metric ->
-                if (index == 1) metric.copy(caption = if (profile.forecastKind == "PROBABILITY") "未来 24 小时概率约 $prob%" else metric.caption) else metric
-            }
-        } else {
-            specialDetails(base, profile, condition, tempK, prob, phase)
+        val details = base.details.mapIndexed { index, metric ->
+            if (index == 1) metric.copy(caption = if (profile.forecastKind == "PROBABILITY") "未来 24 小时概率约 $prob%" else metric.caption) else metric
         }
         val advice = specialAdvice(profile, condition)
+        val yesterday = specialDayActual(profile, now - 86_400_000L)
+        val metrics = AtmosphericMetrics(
+            pressureHpa = null,
+            pressureText = null,
+            humidityPct = if (profile.pattern == Pattern.TITAN) 55.0 else null,
+            visibilityKm = null,
+            uvIndex = null,
+            radiationLevel = profile.pillText,
+            dustTau = null,
+            precipProbabilityPct = if (profile.forecastKind == "PROBABILITY") prob else null,
+            precipMm = null,
+            cloudCoverPct = null,
+        )
+        val alertInput = AlertInput(
+            bodyId = base.id,
+            parentBodyId = base.parentBodyId,
+            condition = condition,
+            temperatureC = 0,
+            highC = 0,
+            lowC = 0,
+            dustLevel = null,
+            dustTau = null,
+            wind = wind,
+            visibilityKm = null,
+            precipProbabilityPct = if (profile.pattern == Pattern.TITAN) prob else null,
+            probabilityPct = if (profile.forecastKind == "PROBABILITY") prob else null,
+            solarElevationDeg = null,
+            localHour = localHour,
+            periodPhase = phase.toFloat(),
+            forecastKind = profile.forecastKind,
+        )
+        val alerts = AlertEngine.generate(alertInput, now)
         return base.copy(
             temperatureC = 0,
             highC = 0,
@@ -151,7 +188,35 @@ object SpecialWeatherEngine {
             details = details,
             advice = advice,
             forecastKind = profile.forecastKind,
-            solarElevationDeg = 90.0 * sin(2.0 * PI * phase),
+            solarElevationDeg = 0.0,
+            metrics = metrics,
+            wind = wind,
+            yesterday = yesterday,
+            alerts = alerts,
+        )
+    }
+
+    private fun specialDayActual(profile: Profile, whenMillis: Long): DayActual {
+        val hours = whenMillis / 3_600_000.0
+        val phase = positiveFrac(hours / profile.periodHours + profile.phaseOffset)
+        val tempK = profile.baseTempK + profile.swingK * sin(2 * PI * phase)
+        val prob = probability(profile, phase)
+        val (condition, glyph) = conditionFor(profile.pattern, phase, tempK, prob)
+        val nightPhase = positiveFrac(phase + 12.0 / profile.periodHours)
+        val (nightCond, nightGlyph) = conditionFor(profile.pattern, nightPhase, tempK, prob)
+        val wind = WindInfo.parse(profile.windText)
+            ?: WindInfo(speed = 0.0, unit = WindUnit.TEXT, directionDeg = null, label = profile.windText)
+        return DayActual(
+            dateText = dateFormatter.format(Instant.ofEpochMilli(whenMillis)),
+            condition = condition,
+            glyph = glyph,
+            nightCondition = nightCond,
+            nightGlyph = nightGlyph,
+            lowC = 0,
+            highC = 0,
+            lowK = profile.baseTempK - kotlin.math.abs(profile.swingK) * minOf(1.0, 24.0 / profile.periodHours),
+            highK = profile.baseTempK + kotlin.math.abs(profile.swingK) * minOf(1.0, 24.0 / profile.periodHours),
+            wind = wind,
         )
     }
 
@@ -192,30 +257,6 @@ object SpecialWeatherEngine {
             Pattern.GALAXY -> if (phase in 0.25..0.75) "银道面活跃" to WeatherGlyphKind.SUN else "银道面宁静" to WeatherGlyphKind.CLOUD
             Pattern.ICE -> if (phase in 0.35..0.65) "冰面升温" to WeatherGlyphKind.SUN else "冰面低温" to WeatherGlyphKind.SNOW
         }
-
-    private fun specialDetails(
-        base: CelestialBody,
-        profile: Profile,
-        condition: String,
-        tempK: Double,
-        prob: Int,
-        phase: Double,
-    ): List<DetailMetric> {
-        val metrics = mutableListOf<DetailMetric>()
-        metrics += DetailMetric("温度口径", base.primaryMetricLabel, "当前查看层本征温度")
-        metrics += DetailMetric(
-            title = "活动状态",
-            value = condition,
-            caption = if (profile.forecastKind == "PROBABILITY") "未来 24 小时概率约 $prob%" else "按物理周期与相位推演",
-            meterFraction = when (profile.forecastKind) {
-                "PROBABILITY" -> prob / 100f
-                else -> (0.5 + 0.5 * sin(2 * PI * phase)).toFloat()
-            },
-        )
-        metrics += DetailMetric("周期与节律", String.format(java.util.Locale.US, "%.2f h", profile.periodHours), "查看层本地参考周期")
-        metrics += DetailMetric("风场与流动", profile.windText, "查看层等离子体或大气流动")
-        return metrics
-    }
 
     /**
      * 特殊天体按类别生成生活建议：同一类别共用一套逻辑，

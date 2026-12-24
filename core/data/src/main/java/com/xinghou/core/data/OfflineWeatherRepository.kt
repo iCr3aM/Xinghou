@@ -21,6 +21,7 @@ import com.xinghou.core.model.SceneKind
 import com.xinghou.core.model.SceneSpec
 import com.xinghou.core.model.TemperatureKind
 import com.xinghou.core.model.WeatherGlyphKind
+import com.xinghou.core.model.WindInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -212,6 +213,10 @@ class OfflineWeatherRepository(
             details = details,
             advice = advice,
             solarElevationDeg = 90.0 - snapshot.astronomy.solarZenithDeg,
+            metrics = snapshot.metrics,
+            wind = snapshot.wind ?: WindInfo.parse(snapshot.forecast.firstOrNull()?.windText),
+            yesterday = snapshot.yesterday,
+            alerts = snapshot.alerts,
         )
         weatherCache[key] = updated
         return updated
@@ -260,6 +265,15 @@ private fun ClimateSpecDto.toClimateSpec(): ClimateSpec = ClimateSpec(
     dayNightAmpK = dayNightAmpK,
     tidallyLocked = tidallyLocked,
     orbitalPeriodDays = orbitalPeriodDays,
+    prevailingWindDeg = prevailingWindDeg,
+    windBaseMps = windBaseMps,
+    windVariability = windVariability ?: 0.25,
+    humidityBasePct = humidityBasePct,
+    precipBaseProbPct = precipBaseProbPct,
+    cloudBasePct = cloudBasePct,
+    uvBase = uvBase,
+    pressureBaseHpa = pressureBaseHpa,
+    weatherSeed = weatherSeed,
 )
 
 private fun BodyDto.toDomain(): CelestialBody = CelestialBody(

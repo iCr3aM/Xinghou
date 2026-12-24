@@ -62,6 +62,15 @@ internal data class ClimateSpecDto(
     val dayNightAmpK: Double = 1.5,
     val tidallyLocked: Boolean = false,
     val orbitalPeriodDays: Double = 1.0,
+    val prevailingWindDeg: Int? = null,
+    val windBaseMps: Double? = null,
+    val windVariability: Double? = null,
+    val humidityBasePct: Double? = null,
+    val precipBaseProbPct: Double? = null,
+    val cloudBasePct: Double? = null,
+    val uvBase: Double? = null,
+    val pressureBaseHpa: Double? = null,
+    val weatherSeed: Int? = null,
 )
 
 @Serializable
