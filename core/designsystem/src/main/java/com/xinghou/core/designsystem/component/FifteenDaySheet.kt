@@ -132,7 +132,7 @@ fun FifteenDaySheet(
                     fontSize = XinghouType.SheetTitle,
                     lineHeight = XinghouLineHeight.SheetTitle,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.align(Alignment.CenterStart),
+                    modifier = Modifier.align(Alignment.Center),
                 )
                 CloseIcon(
                     onClick = onDismiss,
