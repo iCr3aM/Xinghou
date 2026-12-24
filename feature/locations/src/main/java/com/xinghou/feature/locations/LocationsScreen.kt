@@ -77,7 +77,6 @@ import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.fitSp
 import com.xinghou.core.designsystem.component.pressScale
 import com.xinghou.core.designsystem.scene.HeroScene
-import com.xinghou.core.designsystem.scene.LegacyHeroScene
 import com.xinghou.core.designsystem.theme.TabularNumbers
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
@@ -641,7 +640,7 @@ private fun ManagedDestinationCard(
                     contentDescription = "$label ${body.condition} ${TemperatureFormatter.formatBody(body, unit)}"
                 },
         ) {
-            LegacyHeroScene(
+            HeroScene(
                 body = body,
                 phase = 0.32f,
                 modifier = Modifier.matchParentSize(),
