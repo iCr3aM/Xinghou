@@ -41,11 +41,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.xinghou.core.designsystem.component.FifteenDaySheet
 import com.xinghou.core.designsystem.component.FloatingDock
-import com.xinghou.core.designsystem.component.LifeAdviceSheet
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
-import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.feature.weather.sheet.FifteenDaySheet
+import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -178,7 +177,13 @@ fun HomeScreen(
             FifteenDaySheet(body = body, unit = unit, onDismiss = { show15DaySheet = false })
         }
         selectedAdvice?.let { advice ->
-            LifeAdviceSheet(body = body, advice = advice, unit = unit, onDismiss = { selectedAdvice = null })
+            LifeAdviceSheet(
+                body = body,
+                advice = advice,
+                unit = unit,
+                onDismiss = { selectedAdvice = null },
+                onOpenSettings = onOpenSettings,
+            )
         }
         selectedAlert?.let { alert ->
             AlertDetailSheet(alert = alert, onDismiss = { selectedAlert = null })
