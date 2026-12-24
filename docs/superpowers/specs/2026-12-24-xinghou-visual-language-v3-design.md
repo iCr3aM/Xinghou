@@ -12,6 +12,20 @@
 
 ---
 
+## 0. 本轮拍板记录（2026-12-24 第二轮，已确认）
+
+| 编号 | 决策 | 落地口径 |
+|---|---|---|
+| D9 | 观测台是**视觉语言**，不是任务控制台 | 产品内核仍是面向未来人类的普通天气 App：打开 → 当前温度 / 天气 / 高低温 → 逐时 / 逐日 → 详情 / 生活建议 → 地点管理，保持今日天气 App 的 5 秒识别路径；「观测台」只负责材质、排版、仪表与场景表达；不出现任务日志、科考作业、设备清单式文案，不把仪表做成需要读说明书的专业面板 |
+| D10 | **只做深色主题** | 不设浅色主题、不做切换入口与浅色扩展位；所有 token 只维护深色一套 |
+| D11 | 字体改用开源的 **Sarasa UI SC（更纱黑体 UI 简体）** | SIL OFL 1.1；按应用字符集子集化打包 Light / Regular / SemiBold 三个字重；保留版权与许可文件并登记 `data/sources_manifest.csv`；子集化属修改，如原字体声明 Reserved Font Name 则内部改名；验证 `tnum` / `lnum`；字体缺失回退系统字体；不打包完整字体包（TTF 全包约 713 MiB） |
+| D12 | **预警同步纳入** | `WeatherAlert` + `AlertEngine` + 首页预警卡 + 预警详情在 R2 同步落地；首期不做系统通知与桌面小组件；预警仅由本地规则生成，统一「星候预警」口径，文案过禁词守卫 |
+| D13 | 数据缺口**先审计再深化** | 新增 R1.5 数据深化批次；可物理推导或确定性生成的字段（逐时风、气压周期、能见度、降水概率、昨日数据、预警输入等）补齐；**AQI 不伪造**（离线无六项污染物浓度），首版不显示；详见 5.10 |
+| D14 | 3D 场景引擎**沿用 Filament 优先** | 先做 R5 最小原型量测体积 / 帧率 / 首帧，再锁定 Filament 版本与 ABI 裁剪；AGSL 默认与回退不变 |
+| D15 | 测试矩阵**加入平板 / 横屏 / 折叠屏** | 覆盖 Compact / Medium / Expanded 窗口尺寸类别、横屏与折叠屏展开 / 折叠状态；布局规则见 4.11，矩阵见 5.8 |
+
+---
+
 ## 1. 输入与现状审计
 
 ### 1.1 本轮 9 张参考截图的分组解读
@@ -21,7 +35,7 @@
 | `01_current_venus_cards.jpg` | 金星 麦克斯韦山脉：棕色渐变背景、3 日卡、24 小时卡、2×2 详情卡、底部三件套 | **当前星候**。信息结构已具备 3 日 / 24h / 详情四格 / Dock 的基本骨架 | 卡片为低对比半透明棕色，层次弱；数字与说明层级不明显；24h 卡底部被 Dock 挡 |
 | `02_reference_shenzhen_home.jpg` | 深圳：深靛蓝渐变、悬浮 3 日卡、逐时卡（时间 / 曲线 / 温度 / 图标 / 风速）、降水预报卡、紫外线与湿度卡 | **参考应用**。逐时卡把风速作为第五行信息；空气胶囊与主屏留白克制；模块按「决策顺序」排列 | 参考应用仍以多层半透明玻璃卡为主，与旧星候同质化；降水雷达小图依赖在线数据，当前离线零权限不适用 |
 | `03_reference_15day_dark.jpg` | 15 日深色：5 列、今日高亮胶囊、温度曲线与点、风速行 | **参考应用**。列高与曲线带占比紧凑，今日列用独立圆角面板强调 | 每列信息密度偏高时 320dp / 200% 字体会挤压；高亮胶囊与卡片同为半透明叠层 |
-| `04_reference_15day_light.jpg` | 15 日浅色：昨天 / 今天 / 明天 / 周六 / 周日，双曲线（高低温）、AQI 胶囊、夜间图标、风速 | **参考应用**。「昨天」弱化列让时间有方向感；高温 / 低温用两条线分开读；AQI 只用小胶囊表达 | 浅色参考只作信息结构参考，星候不默认引入浅色主题（见待确认 Q2） |
+| `04_reference_15day_light.jpg` | 15 日浅色：昨天 / 今天 / 明天 / 周六 / 周日，双曲线（高低温）、AQI 胶囊、夜间图标、风速 | **参考应用**。「昨天」弱化列让时间有方向感；高温 / 低温用两条线分开读；AQI 只用小胶囊表达 | 浅色只作信息结构参考；已拍板 D10 只做深色；AQI 因离线无六项污染物浓度不伪造、首版不显示（见 5.10） |
 | `05_current_venus_hero.jpg` | 金星首屏：标题 + 地表温度副行、超大 377°、条件与高低温、能见度胶囊、3 日卡、24h 卡被 Dock 截断 | **当前星候**。主温度作为版面锚点有效；副行口径必须保留 | Hero 高度 48% 过大，3 日卡与 24h 卡首屏关系失衡；温度、状态、胶囊之间节奏松散；背景像一层模糊色块 |
 | `06_reference_shenzhen_hero.jpg` | 深圳首屏：20°、晴、高低温、空气良 52 胶囊、3 日卡、逐时卡与 Dock 重叠 | **参考应用**。Hero 压缩到约 40–42% 屏高，信息重心上移；空气胶囊只占一行 | 3 日卡与 24h 卡之间缺少呼吸空间；玻璃卡在亮背景下对比不足 |
 | `07_current_venus_detail_advice.jpg` | 金星详情：2×2 详情卡、3×2 生活建议、数据说明、Dock | **当前星候**。详情四格与生活建议 3×2 的信息分组正确 | 详情四格是「标题 + 大数字 + 一条无意义细条」，缺少仪表可视化；生活建议瓦片为同色方块，缺少个性；纵向间距过松 |
@@ -45,7 +59,7 @@
 | `feature/weather/.../HomeScreen.kt` | 1116 | 单文件包含 `HomeRoute`、`HomePageContent`、`HeroStage`、`EnvironmentPillChip`、`ThreeDayCard`、`ForecastRow`、`HourlyCard`、`DetailGrid`、`DetailCard`、`LifeAdviceCard`、`AdviceTile`、`FooterNote`、`rememberTiltParallax`；布局、样式、动效、数据读取混在一个文件 |
 | `feature/locations/.../LocationsScreen.kt` | 900 | 管理页与添加页共用一个文件；含卡片、搜索、推荐胶囊、滑删、图标绘制；样式 token 与业务布局混合 |
 | `core/domain/.../advice/AdviceEngine.kt` | 457 | 生活 / 旅行口吻已全量重写，禁词表覆盖普通与特殊引擎；文案结构化尚不完整（温度为占位符，部分说明仍为整句） |
-| `core/domain/.../climate/ClimateEngine.kt` / `SpecialWeatherEngine.kt` | 808 / 415 | 25 点小时 + 15 日预报、昼夜相位、特殊对象三类预报已具备；尚无 `WeatherAlert`、逐时风速、日均 AQI 等前端新组件所需字段 |
+| `core/domain/.../climate/ClimateEngine.kt` / `SpecialWeatherEngine.kt` | 808 / 415 | 25 点小时 + 15 日预报、昼夜相位、特殊对象三类预报已具备；尚无 `WeatherAlert`、逐时风速、气压 / 湿度 / 能见度结构化字段、AQI；Earth 恒为晴间多云、风速固定 3.2 m/s，雨雪分支不可达；特殊对象 details 为静态 4 条，`specialDetails()` 未被调用，逐时标签硬编码 UTC+8、`solarElevationDeg = 90·sin(2π·phase)` 非真实太阳高度（详见 5.10） |
 
 ### 1.3 现状问题归纳（来自旧审计与本轮对照）
 
@@ -124,7 +138,7 @@
 ### 2.4 字体与设计 token 架构
 
 - 三层层级 token 架构：第 1 层原始值（primitive）、第 2 层语义角色（semantic）、第 3 层组件专用（component）；语义层用用途命名而非外观命名（[Brad Frost](https://bradfrost.com/blog/post/the-many-faces-of-themeable-design-systems/)；[Figma Tokens 指南](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)）。
-- 字体选择：MiSans 已宣布面向全社会免费商用（[MiSans 官方](https://hyperos.mi.com/font/about)）；HarmonyOS Sans 为华为系统字体并强调屏幕可读性（[华为开发者文档](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/font-0000001828772001)）；Noto Sans SC / 思源黑体为免费商用开源字体（[字体授权汇总](https://terryl.in/zh-cn/blog/free-commercial-fonts)）。本设计不在首期打包第三方字体，理由：包体增量、授权登记、跨设备字形一致性风险；改用系统字体 + 字重 / 字距 / 数字特性建立排版体系，若评审认为品牌辨识不足再评估内置 OFL 字体（见待确认 Q3）。
+- 字体选择（已拍板 D11）：采用开源的 **Sarasa UI SC（更纱黑体 UI 简体）**，SIL OFL 1.1；官方仓库与说明见 [be5invis/Sarasa-Gothic](https://github.com/be5invis/Sarasa-Gothic)、[Sarasa Gothic 字体样本](https://picaq.github.io/sarasa/)。该字体由 Inter（拉丁）、Iosevka 与思源黑体（汉字）合并而来，分为 Gothic / UI / Mono / Term / Fixed 子族与 SC / TC / HC / CL / J / K 字形区域；UI 子族为比例无衬线、窄引号，适合界面。上游全量 TTF 包每个子族约 713 MiB（[镜像站目录](https://mirror4.lzu.edu.cn/github-release/be5invis/Sarasa-Gothic/LatestRelease/?C=S&O=D)），必须按应用字符集子集化打包（见 3.5）。此前评估的 MiSans（[官方](https://hyperos.mi.com/font/about)）、HarmonyOS Sans（[华为文档](https://developer.huawei.com/consumer/cn/doc/doccenter-ux-design/font-0000001828772001)）、Noto Sans SC / 思源黑体（[授权汇总](https://terryl.in/zh-cn/blog/free-commercial-fonts)）仅作备选与回退参考。
 
 ### 2.5 技术落地参考
 
@@ -242,7 +256,14 @@
 
 ### 3.5 字体系统：Editorial Almanac（编辑式历书）
 
-**字体选择**：首期使用系统字体（中文回退到设备默认无衬线、拉丁用系统字体），通过字重、字距、行高与 OpenType 数字特性建立层级；不打包第三方字体。后续如评审确认需要品牌字体，再评估 Noto Sans SC / 思源黑体（OFL）按字符子集打包并登记授权。
+**字体选择（D11）**：采用 **Sarasa UI SC**（更纱黑体 UI 简体），SIL OFL 1.1，版本在落地时固定为上游最新 release 并记录（当前上游为 v1.0.44，见 [releases](https://github.com/be5invis/Sarasa-Gothic/releases/latest)）。打包策略：
+
+- 仅打包 `Sarasa UI SC` 的 **Light / Regular / SemiBold** 三个字重（下表中的 Medium 映射到 SemiBold）；ExtraLight 与 Bold 不打包，需要时以字重映射降级。
+- 按字符集子集化：构建期脚本 `scripts/build_font_subset.py` 使用 `fonttools` / `pyftsubset`（仅构建工具，不进入运行时），输入「应用全部静态文案 + 目录 / 建议 / 特殊对象 / 常用汉字集（至少 GB2312 一级字 3,755 字）+ 拉丁、数字、标点、单位与符号」，输出到 `core/designsystem/src/main/res/font/`；单字重目标 ≤1.5MB，三字重合计在构建后量测并回填本文件。字体加载方式见 [Compose 使用字体文档](https://developer.android.com/develop/ui/compose/text/fonts?hl=zh-cn) 与 [Android 14 非线性字体放大](https://developer.android.google.cn/about/versions/14/features?hl=zh-cn)。
+- 许可与登记：在 `assets/licenses/` 打包 OFL 1.1 全文与原版权声明；在 `data/sources_manifest.csv` 登记来源 URL、版本、许可、修改说明（子集化）与 SHA-256；子集化属于修改，若原字体声明 Reserved Font Name 则内部字体族改名（如 `XinghouText`）并注明派生关系，否则保留原名。
+- 数字特性验证：本批次必须用 `fontTools.ttLib` 检查子集字体是否存在 `tnum` / `lnum` OpenType 特性；若缺失，数值改用 `Sarasa Mono SC` 等宽变体或独立等宽数字方案，禁止在特性缺失时宣称等宽数字。
+- 回退：字体资源缺失或解析失败时回退系统字体，`TypeScale` 角色不变、字重映射到系统可用字重；`tnum` 特性缺失时降级为默认数字并保持右对齐。
+- 风险与取舍：全量 TTF 子族包约 713 MiB，因此禁止整包入 APK；子集化后若出现生僻字缺字（户名、天体名、提示语），由覆盖率脚本扫描所有字符串资源与目录 JSON 生成缺字清单并拦截构建。
 
 **统一数字样式**：所有动态数字使用 `fontFeatureSettings = "tnum", "lnum"`（等宽 + 等高）；数字右侧单位以 `0.42×` 字号呈现、与数字基线对齐；温度负号统一 U+2212。
 
@@ -250,17 +271,17 @@
 |---|---|---|---|---|
 | `DisplayTemp` | 104sp / 100sp；320dp 84–96sp；可用宽度内自适应 | Light (300) | -2% | Hero 主温度；唯一超大字，不随 200% 字体无界放大，超出宽度时向下取 84–104sp 拟合，不低于 64sp |
 | `TempUnit` | 0.36–0.40 × DisplayTemp | Light (300) | 0 | 温度单位 ° / °C / °F / K |
-| `PageTitle` | 24sp / 30sp | Medium (500) | -1% | 页面标题、Hero 地名 |
-| `SheetTitle` | 20sp / 26sp | Medium (500) | 0 | Sheet 标题 |
+| `PageTitle` | 24sp / 30sp | SemiBold (600) | -1% | 页面标题、Hero 地名 |
+| `SheetTitle` | 20sp / 26sp | SemiBold (600) | 0 | Sheet 标题 |
 | `Kicker` | 12sp / 16sp | SemiBold (600) | +6% | 编号式小节标，如 `01 当前观测`；中文不使用全大写伪装，靠编号与字距区分 |
-| `CardTitle` | 16sp / 22sp | Medium (500) | 0 | 卡片标题、3 日卡「今天」 |
+| `CardTitle` | 16sp / 22sp | SemiBold (600) | 0 | 卡片标题、3 日卡「今天」 |
 | `Body` | 15sp / 22sp | Regular (400) | 0 | 正文、建议正文 |
 | `Condition` | 14sp / 20sp | Regular (400) | 0 | 天气现象、3 日卡条件列 |
 | `Caption` | 12sp / 16sp | Regular (400) | 0 | 时间、日期、说明、风 |
-| `Micro` | 11sp / 14sp | Medium (500) | +2% | 单位、来源、徽标；全局最小字号 |
+| `Micro` | 11sp / 14sp | SemiBold (600) | +2% | 单位、来源、徽标；全局最小字号 |
 | `Metric` | 30sp / 34sp | Light (300) | 0 | 详情仪表主值；等宽数字 |
 | `NumericS` | 14sp / 18sp | Regular (400) | 0 | 24h、15 日数值；等宽数字 |
-| `Button` | 14sp / 20sp | Medium (500) | 0 | 按钮与胶囊操作 |
+| `Button` | 14sp / 20sp | SemiBold (600) | 0 | 按钮与胶囊操作 |
 
 **中文排版规则**
 
@@ -346,6 +367,7 @@
 
 - 触感不得作为唯一反馈：每个触感事件必须同时有视觉变化。
 - 不在滚动、场景循环、动画播放中触发触感。
+- `HapticFeedbackConstants` 的 `CONFIRM` / `REJECT` 等常量在 `minSdk 26` 设备上按 API 级别分层：封装 `Haptics` 工具，优先使用常量，不可用时降级为同语义可用常量或空操作；禁止在业务组件内直接散落调用。
 
 ---
 
@@ -378,36 +400,60 @@
 
 ### 4.2 Hero 规格
 
-- 布局（自上而下）：地名 + 下拉箭头（24/30，点击进入管理）→ 口径副行（12sp，如「地表温度」「光球」「观测参考层」）→ 主温度（104sp Light，含单位）→ 状态行（条件 + 最高 / 最低，如「晴 最高 25° 最低 15°」；单值恒温对象显示单值）→ 环境胶囊（如「能见度 约 2 km」「空气 良 52」，32dp 高）。
+- 布局（自上而下）：地名 + 下拉箭头（24/30，点击进入管理）→ 口径副行（12sp，如「地表温度」「光球」「云顶」「观测面」）→ 主温度（104sp Light，含单位）→ 状态行（条件 + 最高 / 最低，如「晴 最高 25° 最低 15°」；单值恒温对象显示单值）→ 环境胶囊（如「能见度 约 2 km」「空气 良 52」，32dp 高；无对应数据时胶囊不渲染，文案不得出现「参考层」「模型」「模拟」等词）。
 - 主温度区域使用 `autoFit`：在可用宽度内从 104sp 向下拟合到最低 64sp；`fontScale` 200% 时优先保证完整显示，而不是硬截断。
+- 旧布局中 `HeroMinHeight = 380dp`、紧凑判定 `heroHeight < 420dp` 与 40% 目标冲突（393×840 的 40% 约 336dp）：实施时删除 380dp 下限，紧凑态改用 `WindowSizeClass` 宽度与可用高度比例判定；`HeroStage` 高度 = 可用高度 × 比例，但不得小于内容实测高度，并以 `audit_metrics.py` 截图测量验收。
 - 背景视差：`far` 层 0.10×、`mid` 0.18×、`near` 0.28×；前景云 / 尘透明度 0.10–0.24，只围绕文字区边缘，不覆盖主数字。
 - 横滑切换：跟手拖动；前景位移 = 拖动距离，背景 0.35× 视差；阈值 25% 屏宽或 800dp/s；未过阈值弹簧回弹；页面数为 1 时橡皮筋阻尼。
 - 传感器：`Rotation Vector` 低通滤波（alpha 0.12），映射到 `graphicsLayer` 平移 ±6dp 与缩放 1.02；关闭动效或后台时归零。
 
 ### 4.3 预警卡规格
 
-**数据模型（建议，新增 `:core:model`）**
+**数据模型（D12 纳入 R2，新增 `:core:model`）**
 
 ```kotlin
 enum class AlertSeverity { INFO, NOTICE, WARN, SEVERE } // 对应蓝 / 黄 / 橙 / 红
 
+data class AlertInput(
+    val bodyId: String,
+    val condition: String,
+    val temperatureC: Int,
+    val highC: Int,
+    val lowC: Int,
+    val dustLevel: Float? = null,
+    val dustTau: Double? = null,
+    val wind: WindInfo? = null,
+    val visibilityKm: Double? = null,
+    val precipProbabilityPct: Int? = null,
+    val probabilityPct: Int? = null,
+    val solarElevationDeg: Double? = null,
+    val localHour: Int,
+    val periodPhase: Float? = null,
+)
+
 data class WeatherAlert(
-    val id: String,
+    val id: String,               // 由 bodyId + 规则键 + 时间窗生成的稳定 id
+    val dedupeKey: String,        // 同一天体同一级别同一天去重
     val title: String,            // 如：寒冷黄色预警 / 沙尘暴橙色预警
     val severity: AlertSeverity,
-    val updatedText: String,      // 如：5 小时前更新
+    val updatedAtMillis: Long,    // 用于「5 小时前更新」等相对时间
+    val validFromMillis: Long? = null, // 预计开始生效
+    val expiresAtMillis: Long? = null, // 预计结束
     val onsetText: String?,       // 如：预计 2 小时后影响
-    val probabilityText: String?, // 如：概率 65%
-    val durationText: String?,    // 如：预计持续 6 小时
+    val probabilityPct: Int?,     // 如：65，渲染为「概率 65%」
     val body: String,             // 2–3 行摘要
     val action: String?,          // 如：减少外出，注意防风
     val source: String = "星候预警",
 )
 ```
 
+- 输入由 `WeatherSnapshot.alertInput: AlertInput` 统一提供；`AlertEngine` 为纯函数，按「天体 + 本地日期 + 规则键 + 时间窗」确定性生成，禁止随机闪烁；`AlertInput` 字段为 `null` 时对应规则不触发。
+- 相对时间文案由当前时间与 `updatedAtMillis` / `validFromMillis` / `expiresAtMillis` 计算，使用设备时区的本地时间；同一 `dedupeKey` 在同一时间窗只展示一次。
+- 首期仅展示于首页预警卡与预警详情 Sheet；不做系统通知、桌面小组件与常驻通知（零权限约束下不申请通知权限）。
+
 **视觉与布局**
 
-- 卡高最小 96dp；左侧 3dp 级别色条，级别图标（三角感叹号，24dp）在标题行右侧；标题 16sp Medium，更新 / 提前量 / 概率用 Caption 12sp 排在一行，可换行不可截断；正文 14sp 最多 3 行超出省略；行动建议独立一行 13sp Medium；底部署名「星候预警」Micro 11sp。
+- 卡高最小 96dp；左侧 3dp 级别色条，级别图标（三角感叹号，24dp）在标题行右侧；标题 `CardTitle` 16sp SemiBold，更新 / 提前量 / 概率用 Caption 12sp 排在一行，可换行不可截断；正文 14sp 最多 3 行超出省略；行动建议独立一行 13sp SemiBold；底部署名「星候预警」Micro 11sp。
 - 级别编码：颜色 + 级别文字 + 图标三重编码，色盲可辨；`INFO` 蓝、`NOTICE` 黄、`WARN` 橙、`SEVERE` 红，背景使用对应颜色 12–14% alpha 容器。
 - 交互：整卡可按压（缩放 0.98 + 叠层），点击展开完整预警详情（复用统一 Sheet）；展开后显示影响范围、行动建议与有效期。
 - 文案规则：不使用「模拟」「模型」「离线模型」「系统」「机制」等破坏沉浸感或暴露实现的词；统一「星候预警」「更新于 …」「预计 … 后影响」「概率 …%」；不伪造官方气象台署名。示例：
@@ -420,7 +466,7 @@ data class WeatherAlert(
 
 **3 日卡**
 
-- 3 行，每行 40dp：`今天 / 明天 / 周X`（15sp Medium，左对齐，宽度 44dp）→ 条件（14sp，列宽 64dp 居中，允许两行或缩字，不得裁切）→ 天气图标（24dp）→ 低温（NumericS 右对齐 44dp）→ 区间轨（高 4dp，圆角 2dp，渐变 `Temp-Cold→Temp-Hot`）→ 高温（NumericS 右对齐 44dp）。
+- 3 行，每行 40dp：`今天 / 明天 / 周X`（15sp SemiBold，左对齐，宽度 44dp）→ 条件（14sp，列宽 64dp 居中，允许两行或缩字，不得裁切）→ 天气图标（24dp）→ 低温（NumericS 右对齐 44dp）→ 区间轨（高 4dp，圆角 2dp，渐变 `Temp-Cold→Temp-Hot`）→ 高温（NumericS 右对齐 44dp）。
 - 区间轨按三日全局最低 / 最高归一；当日温度点用 2dp 白点标记。
 - 底部主按钮「查看 15 日天气」44dp 高、圆角 12dp、`plateRaised` 底、`Aurora` 文字或 `inkPrimary`；整行可点击，附按压缩放与触感。
 - 320dp 紧凑布局：隐藏区间轨上的点，条件列自适应 56dp，温度列 36dp，图标 20dp。
@@ -446,8 +492,19 @@ data class WeatherAlert(
 | 辐射与紫外线 | 辐射等级 | `ScaleTrack`：分段刻度 + 当前标记 | 地球用紫外线指数，其他天体用恒星辐射 / 耀发强度；标题与口径分开，不混用同一物理量名称 |
 
 - 移除旧 `DetailCard` 底部 64dp×4dp 指示条与 `TempRangeBar` 的重复；温度范围条只存在于 3 日卡与 15 日 Sheet。
-- 特殊对象（黑洞、超新星、磁星）的仪表采用「概率带 / 活动等级」替代不存在的物理量；不得为了填满四格而编造数据，缺数据时卡片降级为双格或文字卡。
-- 每个仪表 Canvas 必须暴露 `contentDescription`（如「气压 1012 hPa，位于低压侧」），文本标签用组合层 Text 而非 Canvas 绘制，确保可缩放与无障碍。
+- **结构化输入**：旧目录 `details` 为文案字符串（98 基础各 4 条，部分运行时被覆盖；30 特殊对象为静态 4 条「温度口径 / 观测层 / 耀发节奏 / 历史」等，`SpecialWeatherEngine.specialDetails()` 为未被调用的死代码），不能直接驱动仪表。需在 `WeatherSnapshot` 增加结构化 `AtmosphericMetrics`（见 5.6），由引擎产出；旧 `DetailMetric` 仅作展示降级，禁止在 UI 反解析 `details` 文本。
+- **特殊对象（30 个无大气 / 极端对象）仪表映射与降级**：
+
+| 仪表槽 | 内容 | 数据来源 | 缺数据降级 |
+|---|---|---|---|
+| 1 周期与节律 | 周期 / 相位 / 昼面占比 | `periodHours`、`phase`、`ForecastKind` | 文本卡 |
+| 2 活动与概率 | 概率 / 活动等级（替代气压表） | `probability` / `confidence` / pattern | 文字等级 |
+| 3 观测面与温度 | 查看层口径 + 本征温度 | `primaryMetricLabel`、`extremeTemperatureK` | 仅主值 |
+| 4 流动与风场 | 风速幅值与单位（km/s、c、m/s）；无方向不画罗盘 | 结构化 `WindInfo`（`directionDeg = null` 时仅文字） | 文本 |
+
+- 无大气天体（月球 / 水星 / 冥王星 / 无大气卫星）不显示气压、湿度、罗盘、能见度，可显示「无大气」；`solarElevationDeg` 不再使用 `90·sin(2π·phase)` 伪造真实太阳高度，没有可证天球几何的特殊对象只显示周期相位，不生成昼夜图标。
+- **AQI 决定**：离线包没有 PM2.5 / PM10 / SO₂ / NO₂ / O₃ / CO 六项浓度，按 HJ 633—2026 的 IAQI 公式无法得到可信 AQI；首版不显示 AQI，目录与模型保留 `null`，禁止用温度 / 能见度反推伪造。
+- 每个仪表 Canvas 必须暴露 `contentDescription`（如「气压 1012 hPa，位于低压侧」），文本标签用组合层 Text 而非 Canvas 绘制，确保可缩放与无障碍；仪表刻度只做可视化，不显示超出数据精度的假精度。
 
 ### 4.6 生活建议
 
@@ -461,8 +518,9 @@ data class WeatherAlert(
 - Sheet 高度 94% 屏高，顶部 28dp 圆角，`Basalt` 不透明底，状态栏区域同色填充。
 - 标题「15 日天气预报」20sp 居中，右上 48dp 热区关闭按钮；下方可纵向滚动。
 - 预报卡片高度约占屏高 60–62%（393dp 下约 490–510dp；320dp 与 200% 字体时允许增高并内部滚动）；卡片 `plate` 底、圆角 20dp。
-- 列结构（5 列 + 右侧半列提示）：昨天（弱化，透明度约 60%，需数据层补前一日）→ 今天（高亮胶囊：`PlateInset` + 1dp `Aurora` 30% 描边）→ 后续日期。
-- 每列自上而下：星期 / 日期（Caption）→ 天气图标（28dp）→ 条件（Caption，可两行）→ 高温（NumericS）→ 高温曲线（实线）→ 低温曲线（虚线或低透明度）→ 低温（NumericS）→ 夜间图标 / 条件 → AQI 胶囊（仅地球且数据可用）→ 风向 + 风速（Micro，使用带杆箭头图标）。
+- 列结构（**16 列 = 昨天 + 今天 + 后续 14 天**）：昨天由 `WeatherSnapshot.yesterday: DayActual?` 单独提供，**不塞进 `ForecastDay`**（`ForecastDay` 仍保持 15 项）；今天为索引 1。昨天列透明度约 60%，无数据时隐藏整列；今天为高亮胶囊（`PlateInset` + 1dp `Aurora` 30% 描边）。`FifteenDaySheet` 的 `isToday` 判定由 `index == 0` 改为 `index == 1`，相关守卫与单测同批更新。
+- 每列自上而下：星期 / 日期（Caption）→ 天气图标（28dp）→ 条件（Caption，可两行）→ 高温（NumericS）→ 高温曲线（实线）→ 低温曲线（虚线或低透明度）→ 低温（NumericS）→ 夜间图标 / 条件 → 风向 + 风速（Micro；仅当 `WindInfo.directionDeg != null` 时画带杆箭头，无方向时仅文字；特殊对象 km/s 流动不画方向箭头）。
+- **AQI 胶囊首版不显示**（离线无污染物浓度，不伪造）；仅在未来离线数据包提供六项浓度时才显示并纳入守卫。
 - 曲线带 120–140dp；高温线用 `Temp-Hot`、低温线用 `Temp-Cold`；标签直接用组合层 Text 定位到曲线端点，使用 `autoFit` 防止重叠。
 - 200% 字体：列宽不变，文本允许换行 / 最小字号 10sp 仅用于微标；卡片整体增高并支持纵向滚动；曲线与标签不重叠。
 
@@ -485,8 +543,9 @@ data class WeatherAlert(
 ### 4.9 设置页
 
 - 顶栏返回 + 标题「数据说明与设置」；内容分三组：数据说明（离线数据来源、场景素材署名、许可）、单位与偏好（温度单位 °C / °F / K 三态；动效开关跟随系统）、关于。
-- 行高 48dp 以上；左标签 15sp、右值 13sp `inkSecondary`，修正旧版 label 大于 value 的层级倒置；分组标题使用 Kicker。
-- 素材署名逐条来自 `assets/offline/scenes/manifest.json` 与 `data/sources_manifest.csv`，由脚本生成，不手写；与离线事实一致，不出现 Open-Meteo 等不符署名。
+- 行高 48dp 以上；左标签 Body 15sp 主色，右值 15sp `inkSecondary`（等宽数字），二者**同字号**、以颜色与字重区分职责，修正旧版「标签 13sp 大于数值 12sp」的层级倒置；分组标题使用 Kicker。
+- 文案不得出现「模型」「模拟」「离线模型」等暴露实现的词：旧「星候离线气候模型 v2.0」改为「星候离线气候数据」，并纳入禁词守卫（`audit_v10.py` / `audit_deep.py` 同步扫描界面文案与设计示例）。
+- 素材署名逐条由 `scripts/build_attribution.py`（或扩展 `scripts/build_scene_assets.py`）从 `assets/offline/scenes/manifest.json` 与 `data/sources_manifest.csv` 生成到资源/代码文件，不手写；与离线事实一致，不出现 Open-Meteo 等不符署名。字体许可与署名同样从此脚本生成。
 
 ### 4.10 Dock 与全局导航
 
@@ -494,6 +553,31 @@ data class WeatherAlert(
 - 圆点窗口 7 个；当前点宽 18dp + `Aurora`，其余 6dp + `inkTertiary`；切换用弹簧（damping 0.82 / stiffness medium-low）；拖动 Hero 时圆点与页面进度联动。
 - 触控目标 ≥48dp；Dock 与系统导航条保持 12dp 间距；三键导航下额外加 `navigationBarsPadding`。
 - 预测性返回：管理页左滑返回时首页按手势进度缩放 / 位移预览，取消时弹簧恢复。
+- Snackbar（删除撤销等）使用控制层材质，圆角 12dp，距 Dock 上方 12dp，超时 5 秒；不可被 Dock 遮挡。
+
+### 4.11 自适应布局（平板 / 横屏 / 折叠屏，D15）
+
+窗口尺寸类别采用 Compose 自适应规范（[Android 自适应应用](https://developer.android.google.cn/develop/ui/compose/layouts/adaptive/get-started-with-adaptive-apps)）：Compact < 600dp，Medium 600–839dp，Expanded ≥ 840dp；横屏按可用宽度与高度同时判定。
+
+| 区域 | Compact（手机竖屏） | Medium / Expanded（平板、折叠展开、横屏） |
+|---|---|---|
+| 内容容器 | 全宽，左右 20dp（窄屏 16dp） | 居中最大宽度 720dp（首页）/ 840dp（管理页网格）；左右自动留白 |
+| 首页 Hero | 高 40%（Compact 36%） | 高 32–36%，或 280–340dp 取较大值；内容左对齐保持在容器内 |
+| 3 日卡 / 24h 卡 | 上下堆叠 | Medium 仍上下堆叠但 24h 列数增至 7–8 列；Expanded 可并排（左 3 日 0.42 宽，右 24h 0.58 宽） |
+| 详情仪表 | 2×2 | Medium 2 列；Expanded 4 列单行，仪表等高 |
+| 生活建议 | 3×2 | Medium 3 列 × 2 行；Expanded 6 列 × 1 行 |
+| Sheet（15 日 / 生活建议） | 全宽 94% 高 | 居中面板，最大宽度 560dp，高 88%；15 日显示 7–9 列 |
+| 管理 / 添加页 | 单列列表 | Medium+ 两列网格；搜索框与顶栏吸顶 |
+| Dock | 三件套全宽 | 居中容器最大宽 420dp，保持单手可达 |
+| 折叠屏 | — | 使用 `WindowSizeClass` 与 `WindowInsets` 避开铰链 / 挖孔（`displayCutout` 与折叠 posture）；折叠（Compact）与展开（Medium/Expanded）切换时保存选中目的地、滚动位置、Sheet 状态与搜索词 |
+| 横屏 | — | 使用 `WindowInsets.safeDrawing`，内容不被系统手势栏遮挡；Hero 高度降低，24h 与详情可同屏 |
+
+规则：
+
+- 所有栅格由同一套 `LayoutTokens` + 当前 `WindowSizeClass` 推导，不在业务组件内写固定 `width` 魔法数（明确断点 token 除外）。
+- 旋转 / 折叠展开 / 分屏不重建页面状态：`HomeUiState`、`SavedStateHandle`、`rememberSaveable` 保留输入与滚动位置。
+- 平板 / 折叠屏不引入新的导航模式（不加侧边栏或双栏首页），保持一套信息架构与回归面；管理页可用两列网格而不引入双栏详情。
+- Medium / Expanded / 横屏 / 折叠展开 / 折叠 的截图与 Compose 测试进入 R0 基线与 5.8 守卫。
 
 ---
 
@@ -512,9 +596,10 @@ data class WeatherAlert(
  ├─ :core:designsystem
  └─ :core:scene（新增）
 
-:core:model      纯 Kotlin：CelestialBody、ClimateSpec、Forecast*、WeatherAlert、LightingState、SceneThemeSpec、TemperatureUnit
+:core:model      纯 Kotlin：CelestialBody、ClimateSpec、Forecast*、WindInfo、AtmosphericMetrics、DayActual、AlertInput、
+                 WeatherAlert、LightingState、SceneThemeSpec、TemperatureUnit、TemperatureFormatter（格式化下沉至此）
 :core:domain     纯 Kotlin：ClimateEngine、SpecialWeatherEngine、AstronomyEngine、AlertEngine、SceneThemeResolver、
-                 AdviceEngine、DestinationSearch、SavedDestinations、TemperatureFormatter
+                 AdviceEngine、DestinationSearch、SavedDestinations
 :core:data       目录加载、OfflineWeatherRepository、OfflineSettingsRepository、assets
 :core:designsystem
   theme/         tokens（PrimitiveTokens、SemanticTokens、ComponentTokens）、XinghouTheme、TypeScale、MotionTokens、ShapeTokens
@@ -536,7 +621,7 @@ data class WeatherAlert(
 依赖规则：
 
 - `feature:*` 不依赖 `core:data`；通过 `core:domain` 接口与 `core:model` 数据类通信。
-- `core:designsystem` 只依赖 `core:model`（仅颜色规格、枚举）；不依赖 `core:domain` 或 `core:data`。
+- `core:designsystem` 只依赖 `core:model`（颜色规格、枚举与纯格式化）；不依赖 `core:domain` 或 `core:data`。现状 `core/designsystem/build.gradle.kts` 仍依赖 `core:domain`（`TemperatureFormatter` 等），R1 时把 `TemperatureFormatter` 迁入 `core:model`（或把格式化结果由 feature 传入），删除该依赖。
 - `core:scene` 依赖 `core:model` 与 Compose UI；不依赖 `feature` 与 `designsystem`（场景只接收 `SceneState`，颜色由外部传入 ARGB）。
 - `core:domain` 的 `SceneThemeResolver` 输出纯数据 `SceneThemeSpec`（ARGB Long、亮度因子、场景参数）；`designsystem` 在 `XinghouTheme` 中映射为 `Color`，避免把 Compose 类型引入纯 Kotlin 模块。
 
@@ -662,11 +747,16 @@ data class HomeUiState(
     val instruments: List<InstrumentUi>,
     val advice: List<AdviceUi>,
     val unit: TemperatureUnit,
+    val isLoading: Boolean = false,
+    val error: UiError? = null,
+    val scenePlaying: Boolean = true,
 )
 ```
 
 - `HomeScreen` 只负责 Scaffold、滚动、页面切换、Dock、Sheet 状态；各 Section 接收不可变 `UiModel` 与回调，便于预览与测试。
-- `HomeViewModel` 聚合 `ObserveSelectedBodyUseCase`、`ObserveBodiesUseCase`、`ObserveForecastUseCase`、`ObserveAlertsUseCase`、`ObserveAdviceUseCase`；可见性 / 暂停状态通过 `Lifecycle` 事件驱动场景暂停。
+- `HomeViewModel` 聚合 `ObserveSelectedBodyUseCase`、`ObserveBodiesUseCase`，R1.5 / R2 扩展 `WeatherRepository`（或由 `observeSelectedBody` 投影）补充 forecast / alerts / advice / metrics；可见性 / 暂停状态通过 `Lifecycle` 事件驱动场景暂停。
+- 现状仓库接口只有 `observeBodies` / `observeSelectedBody` 等基础流，无 `ObserveForecast` / `ObserveAlerts` / `ObserveAdvice` 用例；`XinghouNavHost` 也未向设置路由注入 `SettingsRepository`。R1 补齐设置路由注入与偏好持久化；R2 定义 `HomeUiState` 的加载 / 错误态（目录解析失败、天气计算异常不得显示空白页）。
+- 现状 `observeBodies()` 会对 30 个特殊对象全部调用 `bodyWithWeather`，每次 `clockTick` / 组合都全量计算并缓存；R1.5 起改为仅对「已添加 + 当前选中 + 管理页可见」的目的地按需计算，直接服务于 5.10 与启动优化。
 - `HeroStage` 拆为 `HeroSceneHost`（`:core:scene`）与 `HeroOverlay`（文字、胶囊、手势），拖动状态下沉到 `HeroOverlay` 内部，避免整页重组。
 
 **Locations**
@@ -683,14 +773,17 @@ data class HomeUiState(
 
 | 模型 | 新增字段 / 类型 | 数据来源与前提 | 消费方 |
 |---|---|---|---|
-| `ForecastDay` | `yesterday: DayActual?`（前一日结果）、`aqi: Int?`、`nightGlyph: WeatherGlyphKind?`、`wind: WindInfo?` | 前一日可由引擎向前推一天生成；AQI 仅地球且需离线数据源口径，暂缺时不渲染胶囊 | 15 日 Sheet |
-| `HourlyPoint` | `windSpeedMps: Float?`、`windDirectionDeg: Int?` | `ClimateEngine` / `SpecialWeatherEngine` 补逐时风场（可复用现有静态风参数 + 周期变化） | 24h 卡风速行、15 日风速行 |
-| `WeatherAlert` | 见 4.3 | 新增 `AlertEngine`：按 `body`、`condition`、`dustLevel`、温度、风速、能见度、`solarElevationDeg` 生成；特殊对象按确定性周期 / 概率 / 预警三类生成 | 首页预警卡、通知式提示（首期不做系统通知） |
-| `LightingState` | 见 5.3 | `AstronomyEngine` + 引擎输出 | 主题、场景、预警 |
+| `WindInfo` | `speedMps: Double`、`speedUnit: WindUnit`（MPS / KM_S / C / TEXT）、`directionDeg: Int?`、`label: String?` | 地球 / 火星 / 土卫六 / 金星 / 巨行星由 R1.5 周期风场模型产出；等离子体与光速流动仅幅值、`directionDeg = null`；`label` 作兜底文案 | 24h 风速行、15 日风向、Hero 胶囊 |
+| `AtmosphericMetrics` | `pressureHpa: Double?`、`pressureText: String?`、`humidityPct: Double?`、`visibilityKm: Double?`、`uvIndex: Double?`、`radiationLevel: String?`、`dustTau: Double?`、`precipProbabilityPct: Int?`、`precipMm: Double?`、`cloudCoverPct: Int?` | 由 `ClimateEngine` / `SpecialWeatherEngine` 在 `WeatherSnapshot` 输出；只填可推导字段，其余 `null`；旧 `details` 字符串不参与仪表 | 详情仪表 2×2、预警、过程卡 |
+| `WeatherSnapshot` | `yesterday: DayActual?`、`metrics: AtmosphericMetrics`、`wind: WindInfo?`、`alertInput: AlertInput?` | 前一日由同一确定性引擎按 `epochMillis - 1 day` 计算；`DayActual` 含条件、图标、高低温与风；特殊对象按相位向前推一日 | 15 日昨天列、预警 |
+| `ForecastDay` | `wind: WindInfo?`（替代/补足 `windText`）、`probability`（已有）、`nightGlyph`（已有） | **不添加 `yesterday`、不渲染 `aqiText`**；`aqiText` 保留 nullable 供未来离线数据包，首版恒为 `null` | 3 日卡、15 日 Sheet |
+| `HourlyPoint` | `wind: WindInfo?`、`precipitationProbabilityPct: Int?`、`precipitationMm: Double?`、`cloudCoverPct: Int?` | 逐时风与降水概率由 R1.5 深化引擎产出；无数据为 `null` | 24h 卡、过程卡 |
+| `WeatherAlert` | 见 4.3（含 `validFromMillis` / `expiresAtMillis` / `probabilityPct` / `dedupeKey`） | 新增 `AlertEngine` 纯函数；输入 `AlertInput`（见 4.3）；字段缺失对应规则不触发 | 首页预警卡、预警详情 |
+| `LightingState` | `solarElevationDeg`、`daylight`、`twilight`、`dustLevel`、`condition` | `AstronomyEngine` + 引擎输出；特殊对象若无可证天球几何仅提供周期相位字段，不伪造太阳高度 | 主题、场景、预警 |
 | `SceneThemeSpec` | 见 5.3 | `SceneThemeResolver` | `XinghouTheme`、场景参数 |
-| `ForecastKind` / `confidence` | `DETERMINISTIC` / `PROBABILITY` / `ALERT` + 置信度文本 | 特殊对象预报已有三类，补齐结构化字段 | 特殊对象卡片与过程卡 |
+| `ForecastKind` / `confidence` | `DETERMINISTIC` / `PROBABILITY` / `ALERT` + 置信度文本 | 特殊对象已有三类，补齐结构化字段 | 特殊对象卡片、过程卡、预警 |
 
-约束：新增字段必须有 `null` 兜底；任何缺失数据不得用编造值填充，UI 降级为不显示该行或显示「—」。
+约束：新增字段必须有 `null` 兜底；任何缺失数据不得用编造值填充，UI 降级为不显示该行或显示「—」。`CatalogDto` 增加 `schemaVersion` 校验；`CatalogAssetLoader` 解析失败时保留上一版目录并上报错误，不静默返回空列表（现状静默失败）。
 
 ### 5.7 `:core:scene` 与 UI 的边界
 
@@ -714,46 +807,106 @@ data class SceneState(
     val skyTopArgb: Long,
     val skyMidArgb: Long,
     val skyBottomArgb: Long,
-    val accentArgb: Long,
+    val accentStartArgb: Long,
+    val accentMidArgb: Long,
+    val accentEndArgb: Long,
     val alertIntensity: Float,
     val daylight: Float,
+    val elevationM: Double = 0.0,
+    val dustTau: Double? = null,
 )
 
 enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 ```
 
-- `AgslSceneRenderer`：把现有 `ShaderScene` / `WeatherScene` 迁入 `:core:scene`，作为 API 33+ 默认与 Filament 回退。
+- 现状 `ShaderScene.kt` 依赖 `uTilt`、`elevationM`、`accentStart/Mid/End`、天气 / 尘量等输入，迁移时 `SceneState` 必须完整映射，避免切到 `:core:scene` 后场景层缺参变平；`ScenePlate` / `scenes/manifest.json` 仅保留许可与参考登记。
+- `AgslSceneRenderer`：把现有 `ShaderScene` / `WeatherScene` 迁入 `:core:scene`，作为 API 33+ 默认与 Filament 回退；API 26–32 走 `LOW` / `STATIC` 纹理回退路径。
 - `FilamentSceneRenderer`：Phase R5 做最小原型（天空穹顶 + 云层片 + 地表网格 + 相机 + tilt）；仅在单独模块引入 `filament-android`，先量测体积与帧率，再决定默认开启或仅高档位启用。
 - `SceneHost`：Compose `AndroidView` 封装；管理 `SurfaceView` / `TextureView` 选择、生命周期、`pause/resume` 与首帧解码。
-- 质量降级：`HIGH`（3D + 多层云）/ `MEDIUM`（AGSL 单 pass + 程序化云）/ `LOW`（预生成静态图 + 轻粒子）/ `STATIC`（静态图，无循环）；依据 `ActivityManager.isLowRamDevice`、`SceneQuality` 预设与帧率监测自动切换。
-- 性能预算：中端 60fps；低端降级后 ≥30–45fps；单场景 GPU pass ≤2；首帧 ≤300ms（缓存命中）；APK 增量在原型阶段锁定并写入文档。
+- 质量降级：`HIGH`（3D + 多层云）/ `MEDIUM`（AGSL 单 pass + 程序化云）/ `LOW`（预生成静态图 + 轻粒子）/ `STATIC`（静态图，无循环）；依据 `ActivityManager.isLowRamDevice`、`SceneQuality` 预设与帧率监测自动切换；切档加滞回窗口（连续低于阈值 1s 才降档，回升需连续 3s），避免抖动。
+- 性能预算：中端 60fps；低端降级后 ≥30–45fps；单场景 GPU pass ≤2；首帧 ≤300ms（缓存命中）；冷启动场景首帧另设预算并在 R0 实测后写入；APK 增量在原型阶段锁定并写入文档。
 
 ### 5.8 测试与守卫
 
 | 守卫 / 测试 | 内容 | 阶段 |
 |---|---|---|
-| 现有脚本 | `audit_v10.py`、`audit_deep.py`、`backtest_offline.py`、`verify_mars24.py`、`:core:domain:test`、`:app:assembleDebug` 全部保持通过 | 每批 |
-| `audit_contrast.py` | 语义色组合 WCAG 对比度（正文 ≥4.5:1、大号 ≥3:1、图形 ≥3:1）；不达标失败 | R0 |
-| token lint | 禁止裸色 / 裸 sp / 旧 `GlassCard` / 旧 `XinghouTokens` 字段；检查 `designsystem` 单样式实现 | R1 |
-| `audit_metrics.py` | 像素测量当前截图与目标比例（Hero 高度、3 日卡起点、24h 可见性、Sheet 高度、卡片间距） | R0 |
-| 截图基线测试 | Roborazzi / Paparazzi 或模拟器脚本，覆盖 393dp / 320dp / 200% 的首页、滚动吸顶、15 日、生活建议、管理页、添加页、设置、特殊对象、预警态 | R2–R4 |
-| Compose UI 测试 | 预警卡显示 / 隐藏、上限 10 禁用、左滑删除、Sheet 进出场卸载、减少动画行为、单位切换无残留 | R2–R4 |
-| 性能测试 | Macrobenchmark 或帧率采样：首屏、滚动、Hero 动画、Sheet 打开时场景暂停；低端质量档位帧率 | R5 |
-| 文案守卫 | 禁词表扩展（模拟 / 模型 / 离线模型 / 系统 / 机制 / 规则 / 电脑 / AI / NPC 等）；星候预警口径；单位 °C/°F/K 无残留 | 每批 |
-| 单元测试 | `AlertEngine`、`SceneThemeResolver`、`ForecastDay` 前一日、小时风速 | R2 / R5 |
+| 现有脚本与守卫迁移 | `audit_v10.py`、`audit_deep.py`、`backtest_offline.py`、`verify_mars24.py`、`:core:domain:test`、`:app:assembleDebug` 每批保持通过；**每批先加新断言再删旧断言**：`HeroHeightFraction = 0.48`、`CardCorner = 28`、`GlassCard.kt` / `WeatherTheme.kt` 存在、目录禁止 `aqiText`、15 日 `isToday = index == 0`、`docs/03` 的 48%、`audit_v10.py:REQUIRED_FILES`、`audit_deep.py` 固定路径均须随新设计同批更新 | 每批（R0 先列迁移清单） |
+| `audit_contrast.py` | 枚举 128 个目的地场景派生色 × 语义表面（含 `surface.plate = mix(Obsidian, sceneAccent, 6%)`、`canvas`、`sheet`、`control`）对关键文本 / 图形 / 状态色计算 WCAG 对比度：正文 ≥4.5:1、大号与图形 ≥3:1；不达标失败 | R0 |
+| token lint | 禁止裸色 / 裸 sp / 旧 `GlassCard` / 旧 `XinghouTokens` 字段；检查 `designsystem` 单样式实现与「designsystem 不依赖 domain」；业务组件内不得有第二套实现 | R1 |
+| `audit_metrics.py` | 像素测量截图与目标比例：Hero 40%（Compact 36%）、3 日卡起步 42–45%、24h 标题 / 时间 / 曲线可见且不被 Dock 遮挡、Sheet 94% 与卡片 60–62%、卡片间距 12dp；含平板 / 横屏 / 折叠屏检查项 | R0 |
+| 字体检查 | OFL 全文与版权声明存在、版本 / SHA-256 与 `sources_manifest.csv` 一致、子集覆盖全部字符串与目录（无缺字 / tofu）、`tnum`/`lnum` 特性检测、三字重总包体预算、缺失回退系统字体测试 | R1 |
+| `audit_data_depth.py` | 98 基础 + 30 特殊字段覆盖率；逐时风 / 气压 / 湿度 / 能见度 / 降水概率 / 昨日可用率；`aqiText` 必须为 `null` 且 UI 不渲染；特殊对象不得伪造太阳高度与硬编码 UTC+8；目录 `schemaVersion` 与加载失败回退测试 | R1.5 |
+| 截图基线测试 | Roborazzi / Paparazzi 或模拟器脚本（先做工具选型验证无 AGSL 截图盲区）；覆盖 393 / 360 / 320dp × 100% / 150% / 200% 字体 + Medium / Expanded / 横屏 / 折叠展开 / 折叠；页面含首页、滚动吸顶、15 日、生活建议、管理、添加、设置、特殊对象、预警态 | R2–R4（R0 建工具与基线） |
+| Compose UI 测试 | 预警卡显示 / 隐藏 / 展开；上限 10 禁用；左滑删除与撤销；Sheet 进出场卸载；减少动画行为；单位切换无残留；搜索空状态；旋转 / 折叠 / 分屏状态恢复；预测性返回 | R2–R4 |
+| 性能与启动 | R0 实测冷启动 Splash → 首页（旧审计约 15s）并按目录解析 / 特殊对象全量计算 / 首帧 shader 编译拆账；Macrobenchmark：冷启动、首屏、滚动、Hero 动画、Sheet 打开暂停、平板 / 横屏帧率、低端质量档位；门禁阈值在 R0 报告后写入 | R0 基线，R5 门禁 |
+| 文案守卫 | 禁词表扩展（模拟 / 模型 / 离线模型 / 系统 / 机制 / 规则 / 电脑 / AI / NPC 等）覆盖 UI 字符串、设计示例与署名；「星候预警」口径；°C/°F/K 无残留；界面文案集中到 Copy / `strings.xml` | 每批 |
+| 无障碍与兼容 | TalkBack 全流程（Hero、预警、仪表、删除撤销、结果播报）；Canvas 语义与组合层文本；48dp 触控断言；API 26–32 场景回退；三键 / 手势导航与 edge-to-edge；折叠屏 `WindowInsets` | R2–R5 |
+| 单元测试 | `AlertEngine`（触发 / 不触发 / 边界 / 去重 / 时区）；`SceneThemeResolver`（128 目的地）；`WindInfo` / 气压 / 能见度 / 降水 / 昨日；`SpecialWeatherEngine` 结构化指标与时间标签；目录 schema 回退；`ForecastDay` 15 项 vs `DayActual` 昨日 | R1.5 / R2 / R5 |
 
 ### 5.9 分阶段迁移（每批可回滚、必须提交）
 
 | 阶段 | 内容 | 验收 | 风险与回退 |
 |---|---|---|---|
-| R0 基准与守卫 | 归档参考图（已完成）；编写 `audit_metrics.py`、`audit_contrast.py`；采集当前 APK 模拟器截图（393dp / 320dp / 200%）；建立截图对比流程 | 输出基线报告；不改业务代码 | 无行为变化 |
-| R1 token 与主题层 | 新建三层 token、`TypeScale`、`MotionTokens`、`ShapeTokens`；`SceneThemeSpec` + `SceneThemeResolver`；`XinghouTheme` 切换；保留旧组件但改为读新 token；新增 `Plate` / `StateLayer` / `DataNumber` 基础组件与 lint | 全量静态守卫通过；对比判断视觉为「同结构新皮肤」；无障碍对比达标 | 新 token 不对可回退到旧对象；删除旧 token 的提交单独拆分 |
-| R2 首页重构 | 拆分 `HomeScreen`；Hero 40%；Plate 替换玻璃；Kicker；仪表 2×2；24h 风速行与吸附；预警卡（若数据模型已就绪）；3 日卡新规格；Dock 规范；场景暂停联动 | 393dp / 320dp / 200% 截图对照无重叠截断；首屏 24h 卡标题 / 时间 / 曲线可见；与目标比例误差 ≤2% | 每 Section 可单独回退；旧组件删除放最后一批 |
-| R3 Sheet 与生活建议 | `XinghouSheet` 统一壳；迁移 15 日与生活建议；15 日高度 60–62%、昨天列、双曲线、AQI 胶囊（有数据时）；关闭动画完整；生活建议三日完整生成 | 200% 字体可滚动不重叠；退出动画可见；打开时 Hero 暂停 | 旧 Sheet 保留到新 Sheet 验收通过后再删 |
-| R4 管理 / 添加 / 设置 / 转场 | 拆分 `LocationsScreen`；观测片卡片 + 预烘焙缩略图；左滑删除 + 撤销；搜索与上限；设置页分组层级；预测性返回与共享容器变形 | 320dp 名称完整；滑删手感阈值正确；恢复默认确认；计数与上限正确 | 转场可先 fade 回退 |
-| R5 场景引擎 | 新建 `:core:scene`；迁移 AGSL；Filament 最小原型与体积 / 帧率 / 首帧量测；质量档位与降级；`LightingState` 连续驱动主题与场景 | 场景无灰蓝色块、无 pow 风险、无周期跳变；低端 ≥30–45fps；APK 增量记录 | Filament 失败自动回退 AGSL；原型独立提交 |
+| R0 基准与守卫 | 归档参考图（已完成）；编写 `audit_metrics.py`、`audit_contrast.py`、`audit_data_depth.py` 骨架；截图矩阵含 393/360/320dp × 200% 与 Medium / Expanded / 横屏 / 折叠；冷启动基线拆账（旧审计约 15s）；列出旧守卫迁移清单 | 输出基线报告；不改业务代码；守卫迁移清单明确 | 无行为变化 |
+| R1 字体 / token / 主题层 | Sarasa UI SC 三字重子集 + 许可登记 + `tnum/lnum` 验证；三层 token、`TypeScale`、`MotionTokens`、`ShapeTokens`；`TemperatureFormatter` 下沉 model；`SceneThemeSpec` + `SceneThemeResolver`；`designsystem` 去 domain 依赖；`Plate` / `StateLayer` / `DataNumber` / `SectionHeader` / `EnvironmentChip` / `ObservatoryGlyph` / `Haptics`；`MainActivity` 实时监听动效开关；设置路由注入 `SettingsRepository`；Splash / themes 换新 token | 字体覆盖率无缺字；对比度通过；lint 通过；全量静态守卫通过；视觉为「同结构新皮肤」 | 新 token 失败回退旧对象；删除旧 token 的提交单独拆分；字体缺失回退系统字体 |
+| R1.5 数据深化与预警引擎 | `WindInfo` / `AtmosphericMetrics` / `DayActual` / `AlertInput` / `WeatherAlert` 等模型；目录参数扩展；`ClimateEngine` / `SpecialWeatherEngine` 深化（逐时风、气压、湿度、能见度、地球天气状态机、降水概率、昨日、特殊对象结构化指标与设备时区、移除伪造太阳高度）；`AlertEngine` 规则与去重；`CatalogDto` schema 与加载回退 | `audit_data_depth.py` 通过；`aqiText` 恒 null 且 UI 不渲染；`backtest_offline` 无显著漂移；预警单测通过；无禁词 | 模型字段全部 nullable；旧 `details` 仅作降级；数据深化可独立回退 |
+| R2 首页重构 | 拆分 `HomeScreen`；Hero 40%；Plate 替换玻璃；Kicker；3 日卡新规格；24h（LazyRow 吸附、持久滚动、默认「现在」、风速行、曲线）；预警卡同步纳入；过程卡；仪表 2×2 + 特殊对象映射；生活建议 3×2；Dock 规范；场景暂停联动；加载 / 错误态 | 全矩阵截图对照无重叠截断；首屏 24h 卡标题 / 时间 / 曲线可见；与目标比例误差 ≤2%；预警可见 / 隐藏 / 展开正常 | 每 Section 可单独回退；旧组件删除放最后一批 |
+| R3 Sheet 与生活建议 | `XinghouSheet` 统一壳；迁移 15 日与生活建议；15 日高度 60–62%、昨日列（`DayActual`、16 列、今天 index=1、无数据隐藏）、双曲线、风向仅在有方向时绘制、无 AQI；关闭动画完整；生活建议三日完整生成 | 200% 字体可滚动不重叠；退出动画可见；打开时 Hero 暂停；`isToday` 守卫更新 | 旧 Sheet 保留到新 Sheet 验收通过后再删 |
+| R4 管理 / 添加 / 设置 / 转场 | 拆分 `LocationsScreen`；观测片卡片 + 预生成场景缩略图（脚本 / 体积上限 / 缺图回退）；左滑删除 + 撤销；搜索与上限；设置页分组层级与署名脚本；预测性返回与共享容器变形；平板 / 折叠两列网格 | 320dp 名称完整；滑删阈值正确；恢复默认确认；计数与上限正确；缩略图体积守卫通过 | 转场可先 fade 回退；缩略图缺失回退场景渐变 |
+| R5 场景引擎 | 新建 `:core:scene`；迁移 AGSL 与 `SceneState` 字段；Filament 最小原型与体积 / 帧率 / 首帧量测；质量档位与滞回；`LightingState` 连续驱动主题与场景；API 26–32 降级；启动优化（按需计算 / 预解析 / 首帧缓存） | 场景无灰蓝色块、无 pow 风险、无周期跳变；低端 ≥30–45fps；APK 增量记录；冷启动显著低于基线 | Filament 失败自动回退 AGSL；原型独立提交；启动优化可独立回退 |
+| R6 验收与文档 | 全设备矩阵截图 + TalkBack 流程 + 性能 / 启动 / 对比度 / 文案 / 单位 / 数据深度守卫 + 文档同步（`docs/14`、`README.md`、`docs/03`、`docs/10`、`docs/screenshots/README.md`） | 全部守卫通过；报告归档；工作区干净，分批提交不 push | — |
 
-每批完成后运行第 5.8 节全部守卫并提交（不 push）；跨批同步更新 `docs/14`、`README.md`、`docs/03`、`docs/10` 与 `docs/screenshots/README.md`。
+每批完成后运行第 5.8 节全部守卫并提交（不 push）；跨批同步更新 `docs/14`、`README.md`、`docs/03`、`docs/10` 与 `docs/screenshots/README.md`。详细顺序见第 11 节。<br>**说明**：第 0 节 D13 的「R1.5」与本表 R1.5 为同一批次，位于 R1 与 R2 之间。
+
+### 5.10 数据缺口审计与深化方案（D13，R1.5 依据）
+
+审计方式：读取 `CelestialBody.kt`、`ClimateSpec.kt`、`ClimateEngine.kt`、`SpecialWeatherEngine.kt`、`OfflineWeatherRepository.kt`、`CatalogDto.kt`、`CatalogAssetLoader.kt` 与两份目录资产（98 基础 + 30 特殊），统计字段覆盖率，并联网核对主流天气数据接口与本项目的行星 / 卫星参考口径。
+
+**现状事实（代码与目录实测）**
+
+| 字段 | 基础 98 处 | 特殊 30 个 | 缺口结论 |
+|---|---|---|---|
+| 逐时风（速度 / 方向） | `hourly` 仅 `timeLabel` / `temperatureC` / `glyph`，无风 | `hourly` 由引擎算，无风 | **缺**；`forecast.windText` 294/294 存在但为静态字符串（地球恒「东南风 3.2 m/s」、火星「西风 7.4 m/s」、金星「东风 0.4 m/s」等） |
+| 日风文本 | 294/294 行，无结构化速度 / 方向 | `profile.windText` 为 km/s、c、m/s 混合文本 | 缺结构化 `WindInfo`，无法绘风向箭头 |
+| 气压 | `details` 的「大气与气压」98/98 为静态文案（运行时仅部分覆盖），无结构化数值 | 特殊对象无气压字段，`details` 静态 | **部分缺**；Mars 有 τ 但无气压周期 |
+| 湿度 | 仅部分 `details` caption 静态出现（如 20%），无逐时 / 逐日 | 无 | **缺** |
+| 能见度 | 火星运行时由 `marsVisibilityKm(tau)` 生成，8 处 `VISIBILITY` 胶囊 + 部分 caption；其他天体静态 | 特殊对象无 | 部分缺；无大气天体不应显示能见度 |
+| 降水概率 / 量 | `forecast` / `hourly` 无；Earth 恒为晴间多云，风速固定 3.2 m/s，雨雪分支不可达 | 特殊对象仅 `probability`（概率型） | **缺**，地球过程卡与地球预警无输入 |
+| AQI | `forecast.aqiText` 键存在，但 **0/294 非空**；目录守卫禁止 `aqiText` | 无 | **无离线数据源，不伪造** |
+| 昨日预报 | 模型无 `yesterday` 字段 | 无 | 可由确定性引擎向前推算，**可补** |
+| 预警输入 | 无 `WeatherAlert` / `AlertInput` / `AlertEngine`；只有 `condition` / `dustTau` / `pill` / 局部 `solarElevationDeg` 可用 | 提供 `forecastKind`、`probability`、`pattern` | **缺**，需补输入与规则 |
+| 特殊对象 details / 时间 | — | 30 个为静态 4 条（温度口径 / 观测层 / 耀发节奏 / 历史等）；`specialDetails()` 为死代码；逐时标签硬编码 UTC+8；`solarElevationDeg = 90·sin(2π·phase)` 非真实太阳高度 | **需重构**，否则仪表与昼夜联动会读错数据 |
+| 日出日落 / 天球几何 | Earth / Mars 有日出日落文本；恒温对象多为固定值 | 无真实天球几何 | 可补 / 明确降级，不伪造 |
+
+**联网口径（可核验来源）**
+
+- 主流小时级字段：Open-Meteo 小时变量包含温度、相对湿度、露点、降水概率、降水、雨、阵雨、降雪、天气代码、海平面 / 地面气压、云量、能见度、10m 风速、10m 风向等（[Open-Meteo Docs](https://open-meteo.com/en/docs)；[Single Runs API](https://open-meteo.com/en/docs/single-runs-api)）；Apple WeatherKit `HourWeather` 提供 condition、isDaylight、visibility、uvIndex、wind（speed / direction / gust）、precipitationChance 等（[HourWeather](https://developer.apple.com/documentation/weatherkit/hourweather)）。→ 星候 v3 的 24h 风速行、详情仪表与预警输入属于行业标准字段，应予补全。
+- 火星：MCD v6.2 计划于 2026 年中发布，含气压、风、尘等环境数据（[EPSC 2026 摘要](https://meetingorganizer.copernicus.org/EPSC2026/EPSC2026-776.html)）；MEDA/TIRS 观测显示 Jezero 气溶胶光学厚度日变化在正午附近最大（[JGR Planets 2023](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2022JE007560)）；Curiosity 记录 τ 季节变化（南半球秋季降至约 0.3，Ls 135–140° 后升至约 0.7，[PMC 综述](https://pmc.ncbi.nlm.nih.gov/articles/PMC8981195/)）。→ 火星日风与气压周期可依 MCD / MEDA 气候态参数深化，沿用现有 `marsTau` 基线并加日变化 τ。
+- 地球风场与天气序列：日变化边界层风可由简单 1D 边界层动量模型解释（[JAS 2015 中国东部 WRF 日变化风分析](https://journals.ametsoc.org/downloadpdf/view/journals/atsc/72/2/jas-d-14-0186.1.pdf)）；随机天气发生器按短波辐射与云量逐时确定 Pasquill 稳定度并计算近地风速（[Peleg et al. 2017](https://agupubs.onlinelibrary.wiley.com/doi/10.1002/2016MS000854)）；高频风矢量的统计生成可参考 [Stochastic weather generators for high-frequency wind vector time series](https://arxiv.org/html/2606.09941v1)。→ 地球逐时风、降水概率与天气状态机可采用「确定性子种子 + 季节 / 纬度气候态 + 日变化」的轻量统计模型，不声称精确时刻。
+- 土卫六：厚氮大气、稳定液体与甲烷循环（[Hörst 2017, Titan's atmosphere and climate](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016JE005240)；[The Climate of Titan, Annual Review](https://www.annualreviews.org/docserver/fulltext/earth/44/1/annurev-earth-060115-012428.pdf)）；Huygens 数据支持近地弱风、甲烷云 / 毛毛雨与表面液态甲烷（[Methane drizzle on Titan, Nature 2006](http://deepblue.lib.umich.edu/bitstream/2027.42/62668/1/nature04948.pdf)；[Rain, winds and haze during the Huygens probe's descent, Nature](https://www.nature.com/articles/nature04126.pdf)）。→ Titan 可补甲烷湿度、降水概率与结构化风速（保持保守量级）。
+- AQI：中国现行标准 HJ 633—2026（及 2012 版）规定 AQI 由 PM2.5、PM10、SO₂、NO₂、O₃、CO 六项污染物浓度经 IAQI 计算取最大值（[HJ 633—2026 官方 PDF](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/jcffbz/202602/W020260225366493492011.pdf)；[HJ 633—2012](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/jcffbz/201203/W020250407406362045613.pdf)）。离线包没有六项浓度数据，无法计算可信 AQI → 首版不显示，不用温度 / 能见度反推伪造。
+
+**深化方案（R1.5，纯数据与引擎，不改视觉）**
+
+1. **目录参数扩展**（由 `scripts/build_catalog_v10.py` / `scripts/build_special_catalog.py` 生成，不手改 JSON）：为每个点位补充 `prevailingWindDeg`、`windBaseMps`、`windVariability`、`pressureBaseHpa`（或由既有 `referencePressureBar` / `elevationM` 推导）、`humidityBasePct`、`precipClimatology`（纬度 / 季节降水概率）、`cloudBaseline`、`uvBaseline`；来源、许可与派生等级（`OBSERVED` / `CLIMATOLOGY` / `DERIVED`）写入 `data/sources_manifest.csv` 与目录 metadata。缺文献依据的字段取保守参考值。
+2. **结构化模型**：落地 `WindInfo`、`AtmosphericMetrics`、`DayActual`、`AlertInput` 与 `WeatherSnapshot` 新输出（见 5.6）；旧 `DetailMetric` 文本只作展示兜底，禁止 UI 解析 `details`。
+3. **`ClimateEngine` 深化**：
+   - 风：地球 = 基准风 + 日变化边界层（白天混合增强、夜间静稳，保守幅度 30–60%）+ 云量 / 降水调制；火星 = 基准风 + 日变化热风 + 沙尘等级调制；土卫六 / 金星 / 巨行星 = 参考层基准风 + 日 / 季节调制；无大气天体 = 无风（`WindInfo` 为空或 `TEXT`「无风」）；特殊对象等离子体 / 光速流 = 幅值单位 `KM_S` / `C`、`directionDeg = null`。
+   - 气压：地球 = 海拔标准大气 + 约 1–2 hPa 半日气压潮；火星 = CO₂ 季节循环 + 参考气压；土卫六 = 季节；其余按 `referencePressureBar` 参考值或 `null`；不在无数据对象上伪造小数精度。
+   - 能见度：地球由降水 / 雾 / 云量映射（雨雪下降）；火星继续 `marsVisibilityKm(τ)` 并叠加日变化 τ；金星按云层光学厚度给参考值；无大气天体为 `null`（不显示能见度，显示「无大气」）。
+   - 湿度：地球由温度与露点参数做昼夜反相日变化；火星 / 土卫六给保守参考湿度（标注近似）；无大气 / 高温等离子体为 `null`。
+   - 降水：地球采用确定性、按 `(lat, lon, date)` 播种的天气状态机（晴 / 多云 / 阴 / 雨 / 雪，概率受季节与纬度控制），输出逐时 `precipitationProbabilityPct`、`precipitationMm`、条件与图标，保证雨雪分支可达且可复现；口径为「概率性趋势」，不声称精确时刻。
+   - 昨日：`WeatherSnapshot.yesterday = compute(spec, epochMillis - 1 day)` 取当日字段，生成精简 `DayActual`；特殊对象按周期相位向前推一日。
+   - 太阳高度：无真实天球几何的特殊对象不再伪造 `solarElevationDeg`；`LightingState` 由 `AstronomyEngine` 或显式周期相位字段提供，不生成虚假昼夜图标。
+4. **`SpecialWeatherEngine` 深化**：30 个 profile 增补结构化 `WindInfo`、`periodHours`、`phase`、`forecastKind`、`probability`、`confidence`；删除或接入死代码 `specialDetails`；逐时标签改为设备时区（不再 `hours + 8` 硬编码）；与 `ForecastDay.windText` 同源。
+5. **`AlertEngine`**：纯函数，输入 `AlertInput`；规则按天体类别分层（地球气象灾害语义、火星沙尘 / 低温、金星硫酸云 / 高压、土卫六甲烷雨、巨行星强风、特殊对象概率 / 预警）；每条含阈值、提前量、持续时间、概率、行动建议模板；输出稳定 `id` / `dedupeKey`，同一时间窗同规则不重复；单测覆盖触发 / 不触发 / 边界 / 去重 / 设备时区。
+6. **守卫与测试**：新增 `scripts/audit_data_depth.py`（98 + 30 字段覆盖率、`yesterday` 可用率、`WindInfo` 非空率、`aqiText` 必须为 `null` 且 UI 不渲染、特殊对象无伪造太阳高度与无硬编码 UTC+8）；新增 `WeatherSnapshot` / `AlertEngine` / 风场 / 降水 / 昨日单测；扩展 `backtest_offline.py` 确认温度核心公式无显著漂移；`audit_deep.py` 的 `aqiText` 禁止断言改为「目录必须 null 且 UI 不渲染」；`audit_v10.py` / `audit_deep.py` 的旧常量与文件断言在新设计批次同批迁移。
+7. **UI 展示契约**：所有新增字段均 `null` 安全；缺失即隐藏该行或显示「—」；24h 风速行在 `WindInfo == null` 时整行隐藏；15 日风向箭头仅在 `directionDeg != null` 时绘制；特殊对象按 4.5 降级表；AQI 永不渲染。
+
+**本轮审计结论（回答「数据会缺失吗」）**
+
+- **若不深化**：会缺逐时风速 / 风向、降水概率与量、动态气压 / 湿度 / 能见度（多数天体）、预警输入、特殊对象结构化指标；AQI 缺离线浓度源；昨日列无法直接点亮。
+- **深化后**：除 AQI 与真实观测类数据外，v3 界面所需的逐时风、气压、能见度、湿度、降水概率、昨日数据、预警输入与特殊对象结构化指标均可由离线物理 / 统计模型确定性生成；AQI 与真实观测值不伪造，首版不显示。深化后的数值均为「参考 / 近似的本地推演」，界面继续遵守 D5 的「约 / 等级」口径，不伪装实测精度。
 
 ---
 
@@ -765,12 +918,13 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 - 内容卡片为不透明观测片；任意场景下正文对比度 ≥4.5:1、大号数字 ≥3:1；无「卡片随背景糊成一片」。
 - 详情四格呈现仪表（弧线 / 刻度 / 罗盘 / 区间），不存在旧的无意义细条。
 - 预警卡按级别（蓝 / 黄 / 橙 / 红）展示标题、更新时间、正文、行动建议与「星候预警」署名，无模拟 / 模型文案。
-- 15 日 Sheet 高 94%、卡片占屏 60–62%、昨天列弱化、今日高亮胶囊、双曲线与标签不重叠。
-- 字体层级仅使用 `TypeScale` 角色；全屏最少 5 级；数字全部等宽；无同类项字号不一致。
+- 15 日 Sheet 高 94%、卡片占屏 60–62%；昨天列在数据可用时弱化显示、无数据隐藏；今日高亮胶囊、双曲线与标签不重叠；首版不显示 AQI。
+- 字体层级仅使用 `TypeScale` 角色；全屏最少 5 级；全量使用 Sarasa UI SC 子集（Light / Regular / SemiBold）与统一等宽数字；无缺字（tofu）、无同类项字号不一致；°C / °F / K 切换后无旧单位残留。
 
 ### 6.2 自适应与无障碍
 
 - 393dp / 360dp / 320dp × 字体 100% / 150% / 200% 全页面无裁切、无重叠、无异常省略；关键内容可滚动到达。
+- Medium / Expanded / 横屏 / 折叠屏展开 / 折叠 五类形态按 4.11 规则布局，无内容被铰链 / 手势栏 / 挖孔遮挡；旋转与折叠切换保留状态。
 - 所有可点击目标 ≥48dp；Canvas 文本有组合层文本或 `contentDescription`；预警不仅靠颜色；`LocalMotionEnabled=false` 时保留静态反馈。
 - 预测性返回、三键导航与手势导航、edge-to-edge 正常；TalkBack 可读出温度、天气、预警、仪表与操作结果。
 
@@ -778,13 +932,15 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 
 - 中端模拟器 / 设备 60fps 目标；低端降级后 ≥30–45fps；打开 Sheet 与后台时场景停帧。
 - 场景单 pass ≤2；不每帧重建 `RuntimeShader`；管理页无逐卡实时 shader。
-- Filament 初始化失败或 GPU 不支持时自动回退 AGSL / 静态图，不黑屏不崩溃。
-- APK 体积增量记录在案；首期不打包第三方字体。
+- Filament 初始化失败或 GPU 不支持时自动回退 AGSL / 静态图，不黑屏不崩溃；API 26–32 走 LOW / STATIC 路径可用。
+- APK 体积增量记录在案；Sarasa UI SC 三字重子集合计体积在预算内并登记；字体许可随包分发。
+- 冷启动 Splash → 首页显著低于 R0 基线（旧审计约 15s），目录解析 / 特殊对象计算 / 首帧 shader 编译按拆账达标；Macrobenchmark 门禁通过。
 
 ### 6.4 架构与工程
 
 - `HomeScreen.kt` / `LocationsScreen.kt` 拆分达标；`GlassCard` 与旧 `XinghouTokens` 删除；不存在一套样式两处实现。
-- `core:domain` 仍为纯 Kotlin，不引入 Compose 类型；`core:scene` 与 UI 通过 `SceneRenderer` 解耦。
+- `core:domain` 仍为纯 Kotlin，不引入 Compose 类型；`core:scene` 与 UI 通过 `SceneRenderer` 解耦；`core:designsystem` 不依赖 `core:domain`；`TemperatureFormatter` 已下沉 `core:model`。
+- `CatalogDto` 有 `schemaVersion` 与加载失败回退；`observeBodies` 仅按需计算可见目的地；界面文案集中于 Copy / `strings.xml`（英文切换留作后续，不散落硬编码）。
 - 现有全部脚本与单测通过；新增对比度、token lint、指标、截图基线守卫通过；每批提交独立、工作区干净、不 push。
 
 ---
@@ -793,26 +949,42 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 
 | 风险 | 缓解 |
 |---|---|
-| 大规模重构引入旧 BUG 回归 | 分 R0–R5 批提交，每批全量守卫 + 截图；组件替换先在测试预览，再删旧实现 |
+| 大规模重构引入旧 BUG 回归 | 分 R0–R6（含 R1.5）批提交，每批全量守卫 + 截图；组件替换先在测试预览，再删旧实现 |
 | 观测片视觉过于「平」，缺少层次 | 用表面明度阶梯（Void → Obsidian → Basalt → Slate）+ 1px 高光 + 发丝线 + 方块节奏制造层次；每轮截图对照再微调 |
 | 去除玻璃后品牌辨识度下降 | 以「观测窗 + 观测片 + 仪表 + 编号 Kicker + 观测角标」建立识别系统；不依靠材质堆叠 |
+| 字体子集缺字、特性缺失或包体超预算 | 覆盖率脚本扫描全部字符串与目录；`tnum` / `lnum` 检测与备选；三字重预算上限；缺失回退系统字体；OFL 与来源登记 |
 | 字体方案在 200% 与 320dp 下仍溢出 | `TypeScale` 每角色带 min/max 与自适应；固定最小高度；整页滚动；截图矩阵验收 |
-| 仪表需要的数据缺失 | 数据允许 `null`，UI 降级为双格或文字；不伪造数值；优先用已具备的日照、气压、能见度、辐射、风速 |
+| 仪表 / 预警所需数据缺失或深化后精度失真 | R1.5 先行并输出覆盖率报告；字段 nullable，UI 隐藏或降级；不伪造 AQI 与实测；沿用「约 / 等级」口径；温度核心公式不动并通过回测 |
+| 冷启动慢（旧审计约 15s）与全量特殊对象计算 | R0 拆账基线；R1.5 起按需计算；R5 预解析 / 首帧缓存 / Macrobenchmark 门禁 |
+| 旧守卫与新设计冲突（常量、文件、`aqiText`、`isToday`） | 每批先加新断言再删旧；R0 输出迁移清单；`docs/03` 等文档同批同步；禁止假绿 |
+| 平板 / 横屏 / 折叠屏布局回归 | 4.11 窗口尺寸类别规则 + R0 基线与 5.8 截图 / UI 测试；折叠与旋转状态恢复测试 |
 | Filament 体积或帧率不达标 | 原型阶段量测；仅高档位启用，默认 AGSL；低端走静态图；保留全部降级路径 |
-| 预警文案触碰禁词或伪造署名 | 统一「星候预警」模板与禁词守卫；文案进入 B3 禁词扫描；所有规则由 `AlertEngine` 生成，不在 UI 硬编码 |
+| 预警文案触碰禁词或伪造署名 | 统一「星候预警」模板与禁词守卫；文案进入 B3 禁词扫描并覆盖设计示例；所有规则由 `AlertEngine` 生成，不在 UI 硬编码 |
 | 分阶段期间双轨 token 维护成本 | R1 内先用适配层，R2 结束前删除旧 token；每批清理遗留代码不跨批累积 |
 
 ---
 
-## 8. 待确认事项
+## 8. 已拍板与剩余待定（2026-12-24 第二轮更新）
 
-1. **视觉语言方向是否采用「观测台 Observatory」**：以中性深空基底 + 天体矿物色微调 + 单一功能强调色 Aurora + 编辑式大写 / 编号排版 + 仪表化详情为核心。若希望对比备选方向（如「历书 Almanac」浅色纸感为主，或「深空信号 Deep-Space Signal」更高对比霓虹），请指出，我可另出一版并排方案。
-2. **是否只做深色主题**：参考图中有浅色 15 日版本，但星候定位为深空观测；建议首版只做深色，不设浅色切换，是否需要保留浅色扩展位？
-3. **字体方案**：首版采用「系统字体 + 排版体系」，不打包第三方字体、不增加 APK 体积；是否接受？若要求品牌字体，建议 Noto Sans SC / 思源黑体（OFL）子集，需额外评估包体与授权登记。
-4. **预警是否本轮纳入**：`WeatherAlert` 模型与 `AlertEngine` 会让首页增加预警卡并丰富信息，但需要新增规则与文案审核；是否按「地球气象灾害语义 + 其他天体地点情境语义」在 R2 同步落地？
-5. **详情仪表依赖数据**：逐时风速、AQI、前一日预报、气压 / 风场等字段部分缺失；是否接受「有数据才展示，缺数据降级」的渐进策略？AQI 是否只对地球提供、其他天体不显示？
-6. **3D 场景引擎路线**：沿用旧设计「Filament 为主、AGSL/GLES 回退」，但先做 R5 原型量测后锁定版本与 ABI 裁剪；是否同意不先写死 Filament 版本？
-7. **测试矩阵**：默认 393dp + 360dp + 320dp + 200% 字体 + 三键 / 手势导航；是否需要增加平板 / 横屏 / 折叠屏？
+**已拍板（详见第 0 节 D9–D15）**
+
+1. 「观测台 Observatory」作为视觉语言通过；D9 明确产品内核仍是面向未来人类的普通天气 App，观测台不是任务控制台。
+2. 只做深色主题，不做浅色扩展位。
+3. 字体改用 **Sarasa UI SC**（OFL 1.1）Light / Regular / SemiBold 三字重子集，附许可登记、缺字检查、`tnum/lnum` 验证、系统字体回退。
+4. `WeatherAlert` / `AlertEngine` / 首页预警卡同步纳入 R2；首期不做系统通知与小组件。
+5. 数据先审后补：R1.5 深化引擎与目录参数；AQI 因无六项浓度不伪造、首版不显示；其余字段缺失时 UI 隐藏或降级（见 5.10）。
+6. 3D 场景引擎沿用 Filament 优先、AGSL 默认与回退，先做 R5 原型再锁定版本与 ABI。
+7. 测试矩阵加入平板 / 横屏 / 折叠屏（见 4.11、5.8）。
+
+**实现期量测后锁定（不阻塞排期）**
+
+1. Sarasa UI SC 子集后三字重总包体、`tnum` / `lnum` 实测结果与是否需要 `Sarasa Mono SC` 数字备选（R1 字体批次记录）。
+2. Filament 实际版本、ABI 裁剪与包体增量（R5 原型量测后锁定，不预先写死版本号）。
+3. `audit_contrast.py` 对 128 个目的地场景色 × `surface.plate` 等组合验算后的最终色值微调（以 R0 / R1 报告为准）。
+4. 特殊对象 30 个的 4 个仪表槽实际字段与降级形态（以 R1.5 数据批次产出为准）。
+5. 冷启动 / 帧率门禁阈值（以 R0 实测基线报告为准写入 5.8）。
+
+**明确不在本期范围**：系统通知与桌面小组件；浅色主题；英文切换（仅做文案集中与可提取，不实现切换）；在线数据、真实气象台预警、降水雷达图；AQI 与真实观测值。
 
 ---
 
@@ -895,8 +1067,102 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 - [Google Filament 官方站](https://google.github.io/filament/)
 - [Filament 包体讨论（Kotlin Slack）](https://slack-chats.kotlinlang.org/t/29881532/i-m-trying-to-create-something-like-animoji-that-apple-has-i)
 
+### 9.6 数据口径、字体与第二轮补充调研
+
+- [Open-Meteo Docs（小时 / 逐日变量）](https://open-meteo.com/en/docs)
+- [Open-Meteo Single Runs API](https://open-meteo.com/en/docs/single-runs-api)
+- [Apple WeatherKit HourWeather](https://developer.apple.com/documentation/weatherkit/hourweather)
+- [Mars Climate Database v6.2 计划（EPSC 2026 摘要）](https://meetingorganizer.copernicus.org/EPSC2026/EPSC2026-776.html)
+- [MEDA/TIRS Diurnal and Seasonal AOD at Jezero — JGR Planets 2023](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2022JE007560)
+- [Mars Science Laboratory Curiosity 八年综述（PMC）](https://pmc.ncbi.nlm.nih.gov/articles/PMC8981195/)
+- [Analysis of WRF-Simulated Diurnal Boundary Layer Winds — JAS 2015](https://journals.ametsoc.org/downloadpdf/view/journals/atsc/72/2/jas-d-14-0186.1.pdf)
+- [An advanced stochastic weather generator — Peleg et al. 2017](https://agupubs.onlinelibrary.wiley.com/doi/10.1002/2016MS000854)
+- [Stochastic weather generators for high-frequency wind vector time series — arXiv](https://arxiv.org/html/2606.09941v1)
+- [Titan's atmosphere and climate — Hörst 2017](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1002/2016JE005240)
+- [The Climate of Titan — Annual Review](https://www.annualreviews.org/docserver/fulltext/earth/44/1/annurev-earth-060115-012428.pdf)
+- [Methane drizzle on Titan — Nature 2006](http://deepblue.lib.umich.edu/bitstream/2027.42/62668/1/nature04948.pdf)
+- [Rain, winds and haze during the Huygens probe's descent — Nature](https://www.nature.com/articles/nature04126.pdf)
+- [环境空气质量指数（AQI）技术规定 HJ 633—2026（官方 PDF）](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/jcffbz/202602/W020260225366493492011.pdf)
+- [环境空气质量指数（AQI）技术规定 HJ 633—2012（官方 PDF）](https://www.mee.gov.cn/ywgz/fgbz/bz/bzwb/jcffbz/201203/W020250407406362045613.pdf)
+- [be5invis/Sarasa-Gothic 官方仓库](https://github.com/be5invis/Sarasa-Gothic)
+- [Sarasa-Gothic Releases（当前 v1.0.44）](https://github.com/be5invis/Sarasa-Gothic/releases/latest)
+- [Sarasa Gothic 字体样本（子族 / 字重说明）](https://picaq.github.io/sarasa/)
+- [兰州大学镜像站 Sarasa-Gothic 发布目录（TF 包体积）](https://mirror4.lzu.edu.cn/github-release/be5invis/Sarasa-Gothic/LatestRelease/?C=S&O=D)
+- [Jetpack Compose 使用字体（res/font 与可变字体）](https://developer.android.com/develop/ui/compose/text/fonts?hl=zh-cn)
+- [localtools-font-subsetter（字体子集化工具说明）](https://pypi.org/project/localtools-font-subsetter/1.0.2/)
+
 ---
 
 ## 10. 变更记录
 
-- 2026-12-24：初稿。基于 9 张参考图、当前代码审计与 20 余次联网检索，提出视觉语言 v3「观测台 Observatory」、三层 token 与组件 / 页面架构拆分、动效与触感规范、场景引擎边界与 R0–R5 迁移计划；本文件只做设计，未改动业务代码。
+- 2026-12-24 初稿：基于 9 张参考图、当前代码审计与 20 余次联网检索，提出视觉语言 v3「观测台 Observatory」、三层 token 与组件 / 页面架构拆分、动效与触感规范、场景引擎边界与 R0–R5 迁移计划；本文件只做设计，未改动业务代码。
+- 2026-12-24 二轮回填（本日）：写入第 0 节 D9–D15 拍板；字体改为 Sarasa UI SC 子集与许可 / 特性 / 回退要求；预警模型、仪表结构化输入、15 日 16 列与昨日 `DayActual`、AQI 不显示、设置页字号与禁词修正、4.11 平板 / 横屏 / 折叠屏规则；新增 5.10 数据缺口审计与 R1.5 深化方案、5.8 守卫迁移 / 冷启动 / 字体 / 数据 / 设备矩阵；新增第 11 节落地计划顺序表与第 12 节独立交叉审计缺口处置；补充 9.6 数据与字体参考资料。
+
+---
+
+## 11. 落地计划顺序表（Plan List，按执行顺序）
+
+> 原则：每项完成即跑全量守卫并提交（不 push）；每批先加新守卫、再改实现、最后删旧实现；任何阶段不得出现旧 BUG 回归或新 BUG；不写时间估算，以依赖与验收为准。
+
+| 顺序 | 批次 | 事项 | 依赖 | 验收 / 产出 |
+|---:|---|---|---|---|
+| 1 | R0 基准 | 参考图归档与基线（已完成文档归档） | — | `docs/ui_reference/round_20261224/` |
+| 2 | R0 | 采集当前 APK 截图矩阵：393/360/320dp × 100%/150%/200%；Medium / Expanded / 横屏 / 折叠展开 / 折叠；首页、滚动吸顶、15 日、生活建议、管理、添加、设置、特殊对象 | — | 基线目录与 `docs/screenshots/README.md` 索引 |
+| 3 | R0 | 脚本：`audit_metrics.py`、`audit_contrast.py`（128 目的地场景色 × 语义表面枚举）、`audit_data_depth.py` 骨架；冷启动拆账（旧审计约 15s：目录解析 / 特殊对象全量计算 / 首帧 shader 编译） | 2 | 基线报告；不改业务代码 |
+| 4 | R0 | 守卫迁移清单：列出待改旧断言（`HeroHeightFraction=0.48`、`CardCorner=28`、`GlassCard` / `WeatherTheme` 文件存在、`aqiText` 禁止、`isToday=index0`、`docs/03` 48%、`audit_v10.py:REQUIRED_FILES`、`audit_deep.py` 固定路径） | 3 | 迁移清单；每批按「先加新断言再删旧」执行 |
+| 5 | R1 字体 | `scripts/build_font_subset.py` 生成 Sarasa UI SC Light / Regular / SemiBold 子集；OFL 全文与版权声明；`sources_manifest.csv` 登记版本 / SHA-256 / 修改说明；缺字覆盖率扫描；`tnum`/`lnum` 检测与数字备选；系统字体回退 | 4 | 字体批次报告（覆盖率 / 特性 / 三字重包体）；无 tofu |
+| 6 | R1 Token | 三层 token（Primitive / Semantic / Component）、`TypeScale`、`MotionTokens`、`ShapeTokens`；删除 Space0..Space92 无梯度刻度；旧 token 适配层 | 5 | lint 与对比度通过；无裸色 / 裸 sp |
+| 7 | R1 主题 | `TemperatureFormatter` 下沉 `core:model`；`SceneThemeSpec` + `SceneThemeResolver`（纯 Kotlin）；`designsystem` 去除 domain 依赖；场景色 → 语义色推导 | 6 | 依赖规则守卫通过；单测覆盖 128 目的地 |
+| 8 | R1 基础组件 | `Plate` / `PlateInset` / `StateLayer` / `PressScale` 改造 / `DataNumber` / `SectionHeader` / `EnvironmentChip` / `ObservatoryGlyph` / `Haptics` 封装；`XinghouTheme` 接入 `LocalXinghouTokens` | 6,7 | 组件预览；按下 / 触感 / 禁用态测试 |
+| 9 | R1 基础设施 | `MainActivity` 实时监听 animator scale；`XinghouNavHost` 向 settings 注入 `SettingsRepository`；`HomeUiState` 加载 / 错误态；Splash / themes 换新 token；界面文案集中 Copy / `strings.xml` | 8 | 动效开关实时生效；设置路由可用；无禁词 |
+| 10 | R1.5 数据模型 | `WindInfo` / `AtmosphericMetrics` / `DayActual` / `AlertInput` / `WeatherAlert` / `ForecastKind+confidence`；`ForecastDay` / `HourlyPoint` 扩字段（nullable）；`CatalogDto` schemaVersion 与 `CatalogAssetLoader` 失败回退 | 4 | 模型单测；目录兼容加载 |
+| 11 | R1.5 目录参数 | 扩展生成脚本：98 基础 + 30 特殊的风向 / 风速 / 气压 / 湿度 / 云 / 降水气候参数；来源、许可与 `DERIVED/CLIMATOLOGY` 等级登记 | 10 | 不手改 JSON；覆盖率报告 |
+| 12 | R1.5 引擎深化 | 逐时风（地球边界层日变化、火星热风、Titan / Venus / 巨行星、无大气无风、特殊对象幅值）、气压周期、能见度、湿度、地球确定性天气状态机（雨雪可达、降水概率）、昨日生成、特殊对象结构化指标与设备时区标签、移除伪造太阳高度 | 11 | 单测 + `audit_data_depth.py` + `backtest_offline.py` 无显著漂移 |
+| 13 | R1.5 预警引擎 | `AlertEngine`：分层规则（地球 / 火星 / 金星 / 土卫六 / 巨行星 / 特殊对象）、阈值 / 提前量 / 概率 / 持续时间 / 行动建议；稳定 id 与去重；禁词扫描；单测覆盖触发 / 不触发 / 边界 / 去重 / 时区 | 12 | 预警单测；`aqiText` 恒 null 且 UI 不渲染；无禁词 |
+| 14 | R2 首页拆分 | `HomeScreen` 拆分为 `HomeScreen` / `HomeHero` / `WeatherAlertCard` / `ThreeDaySection` / `HourlySection` / `ProcessCard` / `InstrumentGrid` / `LifeAdviceSection` / `FooterNote`；`HomeViewModel` + `WeatherRepository` 扩展流 | 8,13 | 文件行数达标；UI 测试通过 |
+| 15 | R2 Hero | 40%（Compact 36%）、删除 `HeroMinHeight=380dp`、`autoFit` 64–104sp、传感器视差、横滑跟手 / 弹簧翻页、场景暂停联动 | 14 | 比例误差 ≤2%；393 / 320 / 200% 无遮挡 |
+| 16 | R2 预警卡 | `WeatherAlertCard` + 预警详情 Sheet（标题 / 级别色条 / 图标 / 更新时间 / 正文 3 行 / 行动建议 / 星候预警署名；200% 不截断） | 14 | UI 测试 + 截图；无禁词；无通知 |
+| 17 | R2 3 日卡 | 新规格：区间轨、条件列居中、320dp 紧凑、按钮 44dp、按压反馈 | 14 | 截图 + UI 测试 |
+| 18 | R2 24h 卡 | `LazyRow` 吸附 + overscroll 橡皮筋 + 按 bodyId 持久化滚动位置 + 默认定位「现在」(index 1) + 风速行 + 温度曲线；标题「24 小时天气」 | 12,14 | 交互测试；Dock 不遮挡；无数据隐藏风速行 |
+| 19 | R2 过程卡 | 地球降水摘要 / 其他天体尘暴·酸云·甲烷雨（不做在线雷达） | 12,14 | 空数据不渲染；无禁词 |
+| 20 | R2 详情仪表 | 2×2 仪表（HorizonArc / ArcGauge / CompassDial / RangeTrack / ScaleTrack）+ 特殊对象仪表映射与缺数据降级 + Canvas 语义与组合层文本 | 12,14 | 无旧细条；TalkBack 可读；200% 不重叠 |
+| 21 | R2 生活建议 / Dock | 生活建议 3×2 新样式与 Sheet 入口；`FloatingDock` 控制层材质、48dp 触控、圆点弹簧；Footer；吸顶适配 | 14 | 截图 + 触控断言 |
+| 22 | R3 Sheet 壳 | `XinghouSheet` 统一壳（弹簧进出、拖拽关闭、动画结束后卸载、暂停 Hero、系统栏、滚动）；业务组合迁回 feature | 8,14 | Sheet UI 测试；退出动画可见；Hero 暂停 |
+| 23 | R3 15 日 | 94% 高、卡片 60–62%、昨日列（`DayActual`、16 列、今天 index=1、无数据隐藏）、今日胶囊、双曲线、风向仅在有方向时绘制、无 AQI、200% 可滚动 | 12,22 | 截图与 UI 测试；守卫迁移完成 |
+| 24 | R3 生活建议 Sheet | 正文 24dp、三日差异化、可滚动、底部数据说明入口 | 22 | 文案与截图 |
+| 25 | R4 管理 / 添加 | 拆分 `LocationsScreen`；观测片卡片 + 场景缩略图脚本 `build_scene_thumbnails.py`（除 128 目的地数量 / 体积上限 / 缺图回退）+ 左滑删除 / 撤销 / 保底 | 8,14 | 320dp / 平板网格正常；滑删阈值正确；缩略图守卫通过 |
+| 26 | R4 搜索与导航 | 搜索（全目录、图标、清除、空状态建议、添加成功反馈、上限 10 禁用）、顶栏仅恢复默认确认、选中态、容器变形回首页（回退 fade） | 25 | 搜索单测保持；UI 测试 |
+| 27 | R4 设置与返回 | 设置页分组层级、单位与偏好、署名脚本生成、去禁词；预测性返回与三键 / 手势导航适配 | 9,25 | 设置截图；署名与 manifest 一致 |
+| 28 | R5 场景模块 | 新建 `:core:scene`：`SceneRenderer` / `SceneHost` / `SceneState` / `SceneQuality`；迁移 AGSL 与 `WeatherScene` / `ShaderScene`；`SceneState` 补齐 elevation / accent 字段；`ScenePlate` 仅保留登记 | 7,15 | 全场景截图回归；API 26–32 降级可用 |
+| 29 | R5 3D 原型 | Filament 最小原型（天空穹顶 / 云片 / 地表 / 相机 / tilt）；量测 APK 增量、首帧、内存、帧率；质量档位与滞回；`LightingState` 连续驱动主题与场景 | 28 | 原型报告；不达标自动回退 AGSL / 静态图 |
+| 30 | R5 性能与启动 | 冷启动拆账落地：按需计算可见目的地、目录异步预解析、首帧 shader 缓存；Macrobenchmark 门禁 | 3,28 | 冷启动显著低于基线（阈值 R0 实测后写入）；中端 60fps / 低端 30–45fps |
+| 31 | R6 验收 | 全矩阵截图（393 / 360 / 320 × 100 / 150 / 200% + 平板 / 横屏 / 折叠展开 / 折叠）+ TalkBack 流程 + 对比度 / 文案 / 单位 / 禁词 / 数据深度 / 性能 / 启动守卫 + 文档同步 | 5–30 | 全部守卫通过；报告归档；工作区干净；分批提交不 push |
+
+---
+
+## 12. 交叉审计：缺失与补齐事项
+
+对设计文档与代码 / 数据做了一次独立只读交叉审计，发现并已在本文档与第 11 节计划中补齐的事项如下（按严重度排序）：
+
+| # | 发现（缺口 / 冲突） | 证据 | 处置位置 |
+|---:|---|---|---|
+| 1 | 旧守卫与新设计直接冲突：`audit_deep.py` 断言 `HeroHeightFraction=0.48`、`CardCorner=28`、`HomeScreen` 含 `DetailGrid` / `heroPalette` / `pageGradientBrush`；`audit_v10.py` 要求 `GlassCard.kt` / `WeatherTheme.kt` 存在、`docs/03` 写 48%、目录禁止 `aqiText` | `scripts/audit_deep.py:59-79,553-562`；`scripts/audit_v10.py:42-130,405-424` | 5.8 守卫迁移规则、5.9 R0 迁移清单、第 11 节第 4 项；每批先加新断言再删旧 |
+| 2 | 仪表数据缺口：压力 / 湿度 / 能见度 / UV 只有静态字符串，`DetailMetric` 无结构化数值；AQI 全 null 且守卫禁止 | `CatalogDto.kt`；`catalog_v10.json`；`OfflineWeatherRepository.kt:172-188` | 4.5 结构化输入与降级表、5.6 `AtmosphericMetrics`、5.10 R1.5、第 11 节第 10–12 项 |
+| 3 | 地球恒为晴间多云、风速固定 3.2 m/s，雨雪分支不可达 → 过程卡 / 地球预警 / 雨雪场景无输入 | `ClimateEngine.kt:649-700` | 5.10 地球确定性天气状态机、5.6 逐时降水字段、第 11 节第 12–13 项 |
+| 4 | `HourlyPoint` 无风；`ForecastDay.windText` 静态；特殊对象为 km/s、0.99c 混合文本，无法绘风向箭头 | `CelestialBody.kt:127-149`；`ClimateEngine.kt:193,689`；`SpecialWeatherEngine.kt:45-75` | 4.4 / 4.7 方向降级规则、5.6 `WindInfo`、5.10 风场深化 |
+| 5 | 预警输入不足：`WeatherSnapshot` 无 `AlertInput`；`WeatherAlert` 无时间戳 / 有效期，难做「更新于 / 预计…后」与去重 | `ClimateEngine.kt:73-89` | 4.3 模型与确定性规则、5.10 `AlertEngine`、第 11 节第 13 项 |
+| 6 | 昨日 / AQI 放在 `ForecastDay` 语义错位，加列会破坏现有 `isToday = index == 0` 与目录守卫 | `FifteenDaySheet.kt:106,221,245`；`audit_deep.py:91,265-279` | 4.7 改用 `WeatherSnapshot.yesterday: DayActual?`、16 列今天 index=1、守卫同批更新；AQI 首版不显示 |
+| 7 | 特殊对象 30 个 `details` 为静态 4 条，`specialDetails()` 从未执行；逐时标签硬编码 UTC+8；`solarElevationDeg = 90·sin(2π·phase)` 非真实昼夜 | `catalog_special_v11.json`；`SpecialWeatherEngine.kt:87,131-137,154,196-218` | 4.5 特殊对象仪表映射、5.10 引擎深化（设备时区、删除 / 接入死代码、不伪造太阳高度）、第 11 节第 12 项 |
+| 8 | 依赖与布局冲突：`designsystem` 实际依赖 `core:domain`；`SceneState` 缺 `elevationM` 与 `accentStart/Mid/End`；`HeroMinHeight=380dp` 与 40% ≈ 336dp 冲突；`compact` 判定 `heroHeight<420dp` | `core/designsystem/build.gradle.kts:30-31`；`ShaderScene.kt:14-15,125,218-233`；`XinghouTheme.kt:141-143`；`HomeScreen.kt:289-291,440` | 5.1 依赖修订、5.7 `SceneState` 补齐、4.2 Hero 最小高度删除与断点修订 |
+| 9 | 冷启动约 15s（Splash ~9s）未纳入计划；`observeBodies` 每次对 30 个特殊对象全量计算；设计只写场景首帧 ≤300ms | `docs/14:713`；`OfflineWeatherRepository.kt:65-102` | 5.5 按需计算、5.10 / 第 11 节第 3、30 项、6.3 验收；R0 先拆账 |
+| 10 | 字体与文案冲突：原设计写「系统字体、不打包第三方」，未提 Sarasa；示例「观测参考层」含禁词「参考层」；设置页旧文案含「模型」；新规格左 15sp > 右 13sp 与「修正倒置」自相矛盾；署名要求脚本生成但无脚本 | 设计 2.4 / 3.5 / 4.2 / 4.9 / 5.8；`SettingsScreen.kt:93-95,116-126`；`audit_v10.py:18-39` | D11 / 3.5 Sarasa 子集与许可、4.2 改「观测面」、4.9 同字号与去禁词、署名脚本、第 11 节第 5、27 项 |
+| 11 | 动效 / 触感 / 设置 / 用例缺口：`MainActivity` 仅 `onCreate` 读一次动画倍率；设置路由未注入 `SettingsRepository`；`PressScale` 只用 `TextHandleMove`，新触感常量需 API 分层；`HomeUiState` 无加载 / 错误态；`ObserveForecast/Alerts/Advice` 接口不存在 | `MainActivity.kt:37-44`；`XinghouNavHost.kt:79-81`；`PressScale.kt:27`；`SettingsScreen.kt:40-113` | 3.10 `Haptics` 分层封装、5.5 仓库扩展与加载 / 错误态、第 11 节第 8、9、14 项 |
+| 12 | 24h / 15 日交互与无障碍：24h 当前为 `horizontalScroll` 非 `LazyRow`；滚动位置 `remember(body.id)` 非持久；默认定位「现在」未实现；15 日曲线标签用 Canvas `TextMeasurer` | `HomeScreen.kt:297,781-881`；`FifteenDaySheet.kt:447-551` | 4.4 / 4.7 明确 `LazyRow` 吸附、按 bodyId 持久、默认 index=1、组合层文本与语义；第 11 节第 18、23 项 |
+| 13 | 管理页缩略图与场景资产：设计要每卡预烘焙 / 首帧缓存，但 128 目的地仅 25 个 SceneKind + 3 个 body 覆盖，未规划生成脚本、数量 / 尺寸 / 包体上限与缺图回退；当前管理页仍整页 `HeroScene` | `LocationsScreen.kt:139-146,643`；`ScenePlate.kt:161-197` | 4.8 预生成缩略图、第 11 节第 25 项（脚本 / 体积守卫 / 回退）、5.5 管理页静态缩略 |
+| 14 | 文件路径与守卫脚本耦合：新增 `:core:scene`、删 `GlassCard` / `WeatherTheme` 后 `audit_v10.py:REQUIRED_FILES` 与 `audit_deep.py` 固定路径失效；`SplashScreen` / `themes.xml` 仍用旧色 `#0D1226`；`CatalogAssetLoader` 失败静默；UI 硬编码中文无 i18n | `audit_v10.py:42-130,433-453`；`SplashScreen.kt:47`；`themes.xml:4`；`CatalogAssetLoader.kt:10-34` | 5.8、5.9 R0 / R1、5.6 schema 与加载回退、4.11 / 第 11 节第 9、28 项、6.4 文案集中 |
+| 15 | API 26–32 场景默认路径与质量切换无滞回；`SceneView` 与 Filament 版本兼容性未量测 | `ShaderScene.kt:84,113,249`；`app/build.gradle.kts` minSdk 26 | 5.7 API 26–32 走 LOW / STATIC、质量滞回、D14 先原型量测 |
+| 16 | AQI 在离线条件下不可得（需六项污染物浓度），原计划把 AQI 胶囊列为 R3 交付项 | HJ 633—2026 公式；`catalog_v10.json` aqiText 全 null | 4.5 / 4.7 / 5.10 明确首版不显示、目录守卫改为「必须 null 且 UI 不渲染」，从 R3 交付项移除 |
+| 17 | 平板 / 横屏 / 折叠屏只有测试矩阵、无布局规则 | 4.11 新补窗口尺寸类别与各区域规则，5.8 / 6.2 纳入验收 | 4.11、5.8、6.2、第 11 节第 2、31 项 |
+| 18 | 启动性能、文案集中、样式单实现缺少可证伪的量化指标 | 5.8 已补冷启动 / 帧率门禁、`audit_metrics` / `audit_contrast` / `audit_data_depth`、token lint 与文案守卫 | 5.8、6.3、6.4、第 11 节第 3、31 项 |
+
+结论：以上 18 项均已落入设计正文或第 11 节顺序表，无悬空待办；进入落地阶段后按第 11 节 1→31 顺序推进，每批验收后提交（不 push）。
