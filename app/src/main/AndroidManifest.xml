@@ -5,6 +5,7 @@
          后续接入地球实时源时，由 data 层通过自有 BFF 代理访问，并在接入变更中补权限与网络安全配置。 -->
 
     <application
+        android:enableOnBackInvokedCallback="true"
         android:name=".XinghouApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

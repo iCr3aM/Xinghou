@@ -103,7 +103,13 @@ REQUIRED_FILES = [
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/DialogSystemBars.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/WeatherTheme.kt",
     "feature/locations/build.gradle.kts",
-    "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
+    "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
+    "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt",
+    "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+    "feature/settings/src/main/res/raw/attribution.txt",
+    "scripts/build_scene_thumbnails.py",
+    "scripts/build_attribution.py",
     "feature/settings/build.gradle.kts",
     "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
     "scripts/build_catalog_v10.py",
@@ -412,6 +418,13 @@ def main() -> int:
     for needle in ["heroHeightFraction = 0.40f", "heroHeightFractionCompact = 0.36f",
                    "fifteenDaySheetHeightFraction = 0.94f", "pageHorizontalPadding = 20.dp", "cardSpacing = 12.dp"]:
         check(needle in layout_tokens, "LayoutTokens 含 " + needle.split(" = ")[0], needle)
+    thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
+    thumbs = list(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
+    thumb_total = sum(f.stat().st_size for f in thumbs)
+    thumb_oversize = [f.name for f in thumbs if f.stat().st_size > 40 * 1024]
+    check(len(thumbs) >= 128 and not thumb_oversize and thumb_total <= 2 * 1024 * 1024,
+          "离线场景缩略图齐全且体积合规",
+          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB" if not thumb_oversize else "超限: " + ", ".join(thumb_oversize[:5]))
     font_dir = ROOT / "core/designsystem/src/main/res/font"
     font_files = ["sarasa_ui_sc_light.ttf", "sarasa_ui_sc_regular.ttf", "sarasa_ui_sc_semibold.ttf"]
     check(all((font_dir / f).is_file() and (font_dir / f).stat().st_size > 200_000 for f in font_files)

@@ -1,8 +1,6 @@
 package com.xinghou.feature.settings
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,161 +9,209 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.component.GlassCard
-import com.xinghou.core.designsystem.theme.XinghouLineHeight
-import com.xinghou.core.designsystem.theme.XinghouTokens
-import com.xinghou.core.designsystem.theme.XinghouType
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xinghou.core.designsystem.component.ObservatoryGlyph
+import com.xinghou.core.designsystem.component.ObservatoryIcon
+import com.xinghou.core.designsystem.component.Plate
+import com.xinghou.core.designsystem.component.SectionHeader
+import com.xinghou.core.designsystem.component.rememberHaptics
+import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
+import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.domain.repository.SettingsRepository
+import com.xinghou.core.model.TemperatureUnit
+import kotlinx.coroutines.launch
 
-/** 数据说明页：只保留必要的气候数据说明与来源署名。 */
+/** 数据说明与设置页：分组层级、单位切换、动效跟随系统说明与素材署名。 */
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
     settingsRepository: SettingsRepository? = null,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalXinghouColors.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    val unit by (settingsRepository?.observeTemperatureUnit()
+        ?: remember { kotlinx.coroutines.flow.flowOf(TemperatureUnit.CELSIUS) })
+        .collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
+    val attribution = remember(context) {
+        runCatching {
+            context.resources.openRawResource(R.raw.attribution).bufferedReader().useLines { it.toList() }
+        }.getOrDefault(emptyList())
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(XinghouTokens.ContentTop, XinghouTokens.ContentBottom)))
-            .statusBarsPadding(),
+            .background(colors.canvas)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = XinghouTokens.PageHorizontalPadding, vertical = XinghouTokens.Space14),
+                .heightIn(min = LayoutTokens.touchTargetMin)
+                .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(
                 modifier = Modifier
-                    .size(XinghouTokens.IconButtonSize)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.10f))
-                    .clickable(onClick = onBack)
-                    .semantics { contentDescription = "返回" },
-                contentAlignment = Alignment.Center,
+                    .size(LayoutTokens.touchTargetMin)
+                    .xinghouClickable(onClick = onBack, contentDescription = "返回"),
+                contentAlignment = Alignment.CenterStart,
             ) {
-                Canvas(modifier = Modifier.size(XinghouTokens.Space16)) {
-                    drawPath(
-                        path = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(size.width * 0.72f, size.height * 0.18f)
-                            lineTo(size.width * 0.28f, size.height * 0.5f)
-                            lineTo(size.width * 0.72f, size.height * 0.82f)
-                        },
-                        color = XinghouTokens.TextPrimary,
-                        style = Stroke(width = XinghouTokens.GlyphStrokeHeavy.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-                    )
-                }
+                ObservatoryGlyph(ObservatoryIcon.BACK, Modifier.size(22.dp), color = colors.inkPrimary)
             }
             Text(
                 text = "数据说明",
-                color = XinghouTokens.TextPrimary,
-                fontSize = XinghouType.PageTitle,
-                lineHeight = XinghouLineHeight.PageTitle,
-                fontWeight = FontWeight.Medium,
+                color = colors.inkPrimary,
+                style = XinghouTypeScale.PageTitle,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
             )
-            Spacer(Modifier.size(XinghouTokens.IconButtonSize))
         }
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = XinghouTokens.PageHorizontalPadding, vertical = XinghouTokens.Space8),
-            verticalArrangement = Arrangement.spacedBy(XinghouTokens.Space12),
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item {
-                GlassCard(contentPadding = PaddingValues(horizontal = XinghouTokens.Space18, vertical = XinghouTokens.Space16)) {
+            item(key = "data") {
+                Plate {
+                    SectionHeader(index = 1, title = "数据说明")
+                    Spacer(Modifier.height(6.dp))
                     InfoRow("气候数据", "星候离线气候数据 v2.0")
                     InfoRow("地球参考", "内置离线气候引擎与本地观测资料")
                     InfoRow("资料归属", "NASA、USGS、IAU、PDS，版权归原机构")
                 }
             }
-            item {
-                GlassCard(contentPadding = PaddingValues(horizontal = XinghouTokens.Space18, vertical = XinghouTokens.Space16)) {
-                    Text(
-                        text = "场景素材",
-                        color = XinghouTokens.TextPrimary,
-                        fontSize = XinghouType.Secondary,
-                        lineHeight = XinghouLineHeight.Secondary,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(bottom = XinghouTokens.Space6),
+            item(key = "prefs") {
+                Plate {
+                    SectionHeader(index = 2, title = "单位与偏好")
+                    Spacer(Modifier.height(6.dp))
+                    SettingRow(
+                        label = "温度单位",
+                        value = unitLabel(unit),
+                        onClick = {
+                            val next = unit.toggled()
+                            haptics.tick()
+                            scope.launch { settingsRepository?.setTemperatureUnit(next) }
+                        },
+                        contentDescription = "温度单位，当前 ${unitLabel(unit)}，点击切换",
                     )
-                    sceneCredits.forEach { CreditRow(it) }
+                    SettingRow(
+                        label = "动效",
+                        value = "跟随系统设置",
+                        onClick = null,
+                        contentDescription = "动效跟随系统设置",
+                    )
+                }
+            }
+            item(key = "credits") {
+                Plate {
+                    SectionHeader(index = 3, title = "场景素材与许可")
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "离线素材署名与许可见下，完整清单与 SHA-256 随数据包登记。",
+                        color = colors.inkSecondary,
+                        style = XinghouTypeScale.Caption,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    attribution.forEach { line ->
+                        CreditRow(line)
+                    }
                 }
             }
         }
     }
 }
 
-/** 场景底图素材署名，与 data/processed/offline_texture_manifest.json 一致。 */
-private val sceneCredits = listOf(
-    "珠穆朗玛峰（CC BY 4.0，Vyacheslav Argenberg）",
-    "银河系中心黑洞 Sgr A*（CC BY 4.0，EHT Collaboration/ESO）",
-    "室女座 M87*（CC BY 3.0，EHT Collaboration/ESO，eso1907a）",
-    "金星 Venera 13 着陆全景（CC BY 2.0，Lunar and Planetary Institute）",
-    "热木星概念图（CC BY 4.0，ESO/M. Kornmesser，eso2213a）",
-    "超新星前身星 SN 1987A（CC BY 4.0，NASA/ESA/CSA，Webb NIRCam）",
-    "磁星概念图（CC BY 4.0，ESA/Webb，NASA & CSA）",
-    "银河系全景（CC BY 2.0，Steve Jurvetson）",
-    "NASA/JPL/ESA/NOAA/USGS 公有领域影像：火星耶泽罗、Apollo 月面、水星 MESSENGER、木星 Juno、土星 Cassini、天王星/海王星 Voyager、冥王星 New Horizons、太阳 SDO/AIA、深海 NOAA、开普勒-452b、K2-18 b、蟹状星云、土卫六、木卫一 Galileo、土卫二 Cassini、55 Cnc e 概念图。",
-)
-
-@Composable
-private fun CreditRow(text: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = XinghouTokens.Space4),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Text(
-            text = text,
-            color = XinghouTokens.TextSecondary,
-            fontSize = XinghouType.Compact,
-            lineHeight = XinghouLineHeight.Compact,
-        )
-    }
-}
-
 @Composable
 private fun InfoRow(label: String, value: String) {
+    val colors = LocalXinghouColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = XinghouTokens.Space6),
+            .padding(vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
         Text(
             text = label,
-            color = XinghouTokens.TextSecondary,
-            fontSize = XinghouType.Compact,
-            lineHeight = XinghouLineHeight.Compact,
-            modifier = Modifier.padding(end = XinghouTokens.Space12),
+            color = colors.inkPrimary,
+            style = XinghouTypeScale.Body,
+            modifier = Modifier.padding(end = 12.dp),
         )
         Text(
             text = value,
-            color = XinghouTokens.TextPrimary,
-            fontSize = XinghouType.Secondary,
-            lineHeight = XinghouLineHeight.Secondary,
+            color = colors.inkSecondary,
+            style = XinghouTypeScale.Body,
             modifier = Modifier.weight(1f),
         )
     }
+}
+
+@Composable
+private fun SettingRow(
+    label: String,
+    value: String,
+    onClick: (() -> Unit)?,
+    contentDescription: String? = null,
+) {
+    val colors = LocalXinghouColors.current
+    val base = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 52.dp)
+        .padding(vertical = 4.dp)
+    Row(
+        modifier = if (onClick != null) {
+            base.xinghouClickable(onClick = onClick, contentDescription = contentDescription)
+        } else {
+            base
+        },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = label, color = colors.inkPrimary, style = XinghouTypeScale.Body)
+        Text(text = value, color = colors.inkSecondary, style = XinghouTypeScale.Body)
+    }
+}
+
+@Composable
+private fun CreditRow(text: String) {
+    val colors = LocalXinghouColors.current
+    Text(
+        text = text,
+        color = colors.inkSecondary,
+        style = XinghouTypeScale.Caption,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+    )
+}
+
+private fun unitLabel(unit: TemperatureUnit): String = when (unit) {
+    TemperatureUnit.CELSIUS -> "°C"
+    TemperatureUnit.FAHRENHEIT -> "°F"
+    TemperatureUnit.KELVIN -> "K"
 }

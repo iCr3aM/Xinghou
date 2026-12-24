@@ -155,16 +155,27 @@ def audit_logic_guards() -> None:
     check("palette" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
           and "palette = headerPalette" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
           "视觉守卫：顶部模糊随当前主题色派生", "PinnedBlurHeader palette")
-    loc_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt")
+    manage_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
+    add_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
+    loc_src = manage_src + "\n" + add_src
     check("DestinationSearch.search" in loc_src and "MaxCount" in loc_src
           and "detectHorizontalDragGestures" in loc_src and "恢复默认" in loc_src
           and "editMode" not in loc_src,
-          "交互守卫：管理页整卡左滑删除、右上仅恢复默认、无编辑态", "LocationsScreen")
+          "交互守卫：管理页整卡左滑删除、右上仅恢复默认、无编辑态", "Manage/AddDestinationScreen")
     for screen in [
-        "feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt",
+        "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
+        "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt",
         "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
     ]:
         check("statusBarsPadding()" in read(screen), "UI 守卫：二级页状态栏留白", screen)
+    thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
+    thumbs = list(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
+    thumb_total = sum(f.stat().st_size for f in thumbs)
+    check(len(thumbs) >= 128 and all(f.stat().st_size <= 40 * 1024 for f in thumbs) and thumb_total <= 2 * 1024 * 1024
+          and "offline/thumbs/body_" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
+          and "SceneThumbnail(" in manage_src,
+          "管理页守卫：预烘焙场景缩略图 128 张、单张 ≤40KB、总量 ≤2MB 且缺图渐变回退",
+          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB")
     life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
     check("XinghouSheet(" in life_src and "start = 24.dp" in life_src and "onOpenSettings" in life_src,
           "UI 守卫 v3：生活建议 Sheet 复用统一壳、正文 24dp 缩进与数据说明入口", "feature LifeAdviceSheet")
@@ -266,11 +277,12 @@ def audit_catalog_and_physics() -> None:
     featured_ids = re.findall(r'"([a-z0-9_]+)"', featured_block)
     check(10 <= len(featured_ids) <= 20 and all(i in catalog_ids for i in featured_ids),
           "推荐目的地：数量精简且全部存在于目录", f"{len(featured_ids)} 处")
-    locations_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt")
+    locations_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt") + "\n" + \
+        read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     check("FeaturedDestinations.order" in locations_src and "推荐目的地" in locations_src
           and "DestinationSearch.search" in locations_src and "SearchScope.ALL" in locations_src
           and "GridCells.Fixed(2)" in locations_src and "SavedDestinations.MaxCount" in locations_src,
-          "交互守卫：添加页默认推荐 16 处、搜索全目录、10 个上限与 2 列网格", "DestinationSearch + MaxCount")
+          "交互守卫：添加页默认推荐 16 处、搜索全目录、10 个上限与 2 列网格", "AddDestinationScreen + ManageDestinationsScreen")
 
     # 目录字段与 CatalogDto 源码对齐（防 schema 漂移；等效 Kotlin DTO 解析守卫）
     dto_text = read("core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt")
