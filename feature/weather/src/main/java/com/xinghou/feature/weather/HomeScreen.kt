@@ -461,9 +461,18 @@ private fun HeroStage(
                     translationY = drift.value * 5f + tilt.value.y * 12f
                     scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(tilt.value.x) * 0.012f
                     scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(tilt.value.y) * 0.012f
+                    // 传感器透视：轻微旋转 + 拉远相机距离，配合 shader 内 parallax 形成层次
+                    rotationX = -tilt.value.y * 2.2f
+                    rotationY = tilt.value.x * 2.2f
+                    cameraDistance = 14f
                 },
         ) {
-            HeroScene(body = body, phase = phase.value, modifier = Modifier.matchParentSize())
+            HeroScene(
+                body = body,
+                phase = phase.value,
+                modifier = Modifier.matchParentSize(),
+                tilt = tilt.value,
+            )
         }
         Column(
             modifier = Modifier
@@ -563,6 +572,7 @@ private fun HeroStage(
             modifier = Modifier
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.76f, endFraction = 0.98f),
+            tilt = tilt.value,
         )
     }
 }

@@ -450,9 +450,9 @@ def audit_scene_plate_units_tokens() -> None:
     """
     plate_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ScenePlate.kt")
     shader_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
-    check("fun ScenePlateLayer" in plate_src and "ContentScale.Crop" in plate_src
-          and "ScenePlateLayer(" in shader_src and "ScenePlates.resolve(body) != null" in shader_src,
-          "B1 场景守卫：已登记底图目的地走 ScenePlateLayer（真实底图 + 动态层）",
+    check("uTilt" in shader_src and "ScenePlateLayer(" not in shader_src
+          and "parallax(" in shader_src and "ContentScale.Crop" in plate_src,
+          "B1 场景守卫：真实底图仅作参考，运行时统一走程序化 shader + 传感器视差",
           "ShaderScene.HeroScene 分流")
 
     # body.id 精确覆盖的最低集；SceneKind 共用底图按 manifest 的 sceneKind 对齐
