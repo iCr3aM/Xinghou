@@ -165,11 +165,11 @@ object XinghouTokens {
     val ForecastConditionWidth = 60.dp
     val ForecastTempWidth = 46.dp
 
-    /** 320dp 紧凑 3 日卡列宽：压缩固定列保证范围条 ≥ 行宽 25%。 */
-    val ForecastCompactLabelWidth = 32.dp
-    val ForecastCompactConditionWidth = 44.dp
-    val ForecastCompactGlyphSize = 18.dp
-    val ForecastCompactTempWidth = 36.dp
+    /** 320dp 紧凑 3 日卡列宽：压缩固定列保证范围条 ≥ 行宽 25%，且 200% 字体下条件一行不截断。 */
+    val ForecastCompactLabelWidth = 30.dp
+    val ForecastCompactConditionWidth = 58.dp
+    val ForecastCompactGlyphSize = 16.dp
+    val ForecastCompactTempWidth = 34.dp
     val ForecastCompactRowGap = 3.dp
     val HourlyGlyphSize = 22.dp
 
@@ -180,7 +180,7 @@ object XinghouTokens {
     val DetailValueRowHeight = 44.dp
     val DetailMeterRowHeight = 36.dp
     val DetailValueMinWidth = 48.dp
-    val AdviceTileIconSize = 25.dp
+    val AdviceTileIconSize = 32.dp
     val SheetMinHeight = 480.dp
     val SheetMaxHeightFraction = 0.94f
     val SheetHeaderHeight = 56.dp
@@ -222,11 +222,11 @@ object XinghouTokens {
     val ManageSceneWidth = 120.dp
     val HeroPillGap = 16.dp
     val AddPillHeight = 52.dp
-    val TileHeight = 78.dp
+    val TileHeight = 90.dp
     val DetailCardHeight = 148.dp
 
-    /** 15 日 Sheet 卡片：按参考 06_15day.png 约占屏高 46%，槽位随 fontScale 放大后取最大值。 */
-    const val SheetCardHeightFraction = 0.46f
+    /** 15 日 Sheet 卡片：按参考 06_15day.png 卡片占屏约 54%，槽位随 fontScale 放大后取最大值。 */
+    const val SheetCardHeightFraction = 0.54f
     val DayCurveBandHeight = 120.dp
     val DayColumnInnerPadding = 2.dp
     val DayCurveReserveTop = 28.dp

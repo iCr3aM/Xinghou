@@ -712,14 +712,15 @@ private fun ManagedDestinationCard(
                     )
                     Spacer(Modifier.height(XinghouTokens.Space3))
                     val rangeText = "${TemperatureFormatter.formatBodyHigh(body, unit, compact = true)} / ${TemperatureFormatter.formatBodyLow(body, unit, compact = true)}"
-                    val rangeSp = autoFitSp(rangeText, if (compact) 84.dp else 92.dp, XinghouType.ManageRange.value, 4f)
+                    val rangeSp = autoFitSp(rangeText, if (compact) 84.dp else 92.dp, XinghouType.ManageRange.value, 8f)
                     Text(
                         text = rangeText,
                         color = Color.White.copy(alpha = 0.82f),
                         fontSize = rangeSp.sp,
                         lineHeight = (rangeSp * 1.25f).sp,
                         style = TabularNumbers,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

@@ -20,7 +20,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.XinghouLineHeight
 import com.xinghou.core.designsystem.theme.XinghouTokens
@@ -108,11 +110,18 @@ fun PinnedBlurHeader(
                 .padding(bottom = XinghouTokens.Space22),
             verticalAlignment = Alignment.Bottom,
         ) {
+            val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+            val titleSp = autoFitSp(
+                title,
+                screenWidth - XinghouTokens.Space24 * 2 - (if (onClick != null) XinghouTokens.Space24 else XinghouTokens.Space0),
+                XinghouType.HeroTitle.value,
+                12f,
+            )
             Text(
                 text = title,
                 color = XinghouTokens.TextPrimary,
-                fontSize = XinghouType.HeroTitle,
-                lineHeight = XinghouLineHeight.HeroTitle,
+                fontSize = titleSp.sp,
+                lineHeight = (titleSp * 1.28f).sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

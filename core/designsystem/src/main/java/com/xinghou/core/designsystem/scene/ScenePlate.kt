@@ -33,13 +33,11 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * 场景底图（ScenePlate）体系：真实授权图像作为 Hero 底图，
- * 其上叠加纯 Compose 动态天气/光照层。底图由 scripts/build_scene_assets.py
- * 按目标分辨率裁切为 WebP，运行时先按 body.id 精确映射（如 Everest、Sgr A*、M87*），
- * 未命中的再按 SceneKind 取同场景共用底图（如所有火星点位共用毅力号耶泽罗全景）；
- * 两级映射都没有登记的场景才走 AGSL/程序化渲染。
+ * 场景参考素材登记（reference-only）：真实授权图像只用于离线参考、许可与溯源，
+ * 不再作为运行时底图；运行时统一由 ShaderScene 的程序化 AGSL 渲染。
+ * 映射仍然保留 body.id / SceneKind 两级，方便后续把参考图转换为程序化参数或调色板。
  *
- * 底图清单与 license/credit 记录在
+ * 参考清单与 license/credit 记录在
  * core/data/src/main/assets/offline/scenes/manifest.json。
  */
 data class ScenePlateSpec(

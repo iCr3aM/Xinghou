@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
@@ -112,7 +113,7 @@ fun LifeAdviceSheet(
                 val screenWidth = LocalConfiguration.current.screenWidthDp.dp
                 val contentWidth = screenWidth - XinghouTokens.PageHorizontalPadding * 2 - XinghouTokens.Space8
                 val dayColumnWidth = (screenWidth - XinghouTokens.PageHorizontalPadding * 2 - XinghouTokens.Space12 * 2) / 3f
-                Column(modifier = Modifier.padding(start = XinghouTokens.Space8)) {
+                Column(modifier = Modifier.padding(start = XinghouTokens.Space0)) {
                 val headerSp = autoFitSp(
                     "${body.condition}  ${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}",
                     contentWidth,
@@ -144,6 +145,7 @@ fun LifeAdviceSheet(
                         fontSize = XinghouType.Body,
                         lineHeight = XinghouLineHeight.Body,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (advice.detail.isNotBlank()) {
@@ -154,6 +156,7 @@ fun LifeAdviceSheet(
                         fontSize = XinghouType.Secondary,
                         lineHeight = XinghouLineHeight.Compact,
                         maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 }
