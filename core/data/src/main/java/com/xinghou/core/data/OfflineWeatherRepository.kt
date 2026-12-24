@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
@@ -80,6 +82,10 @@ class OfflineWeatherRepository(
             selectedBodyId.value = initial
             preferences?.saveSavedBodies(saved)
             catalogState.value = catalog
+            while (isActive) {
+                delay(60_000L)
+                clockTick.value = clock()
+            }
         }
     }
 

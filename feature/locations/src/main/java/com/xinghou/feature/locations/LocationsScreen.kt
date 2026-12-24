@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -73,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.fitSp
 import com.xinghou.core.designsystem.component.pressScale
 import com.xinghou.core.designsystem.scene.LegacyHeroScene
 import com.xinghou.core.designsystem.theme.TabularNumbers
@@ -134,32 +136,35 @@ fun LocationsRoute(
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(XinghouTokens.TopBarHeight)
+                .heightIn(min = XinghouTokens.TopBarHeight)
                 .padding(horizontal = XinghouTokens.PageHorizontalPadding),
         ) {
+            val fontScale = LocalDensity.current.fontScale
+            val titleSp = fitSp("目的地管理", (maxWidth - 180.dp).value.coerceAtLeast(80f), XinghouType.PageTitle.value, 9f, fontScale)
+            val resetSp = fitSp("恢复默认", 68.dp.value, XinghouType.Body.value, 7f, fontScale)
             CircleIconButton(label = "关闭", onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) { CloseGlyph() }
             Text(
                 text = "目的地管理",
                 color = XinghouTokens.TextPrimary,
-                fontSize = XinghouType.PageTitle,
-                lineHeight = XinghouLineHeight.PageTitle,
+                fontSize = titleSp.sp,
+                lineHeight = (titleSp * 1.25f).sp,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
                 modifier = Modifier.align(Alignment.Center),
             )
-            TextButton(
-                onClick = { showResetConfirm = true },
-                modifier = Modifier.align(Alignment.CenterEnd),
-            ) {
-                Text(
-                    text = "恢复默认",
-                    color = XinghouTokens.TextPrimary,
-                    fontSize = XinghouType.Body,
-                    lineHeight = XinghouLineHeight.Body,
-                )
-            }
+            Text(
+                text = "恢复默认",
+                color = XinghouTokens.TextPrimary,
+                fontSize = resetSp.sp,
+                lineHeight = (resetSp * 1.25f).sp,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .clickable { showResetConfirm = true }
+                    .padding(horizontal = XinghouTokens.Space6, vertical = XinghouTokens.Space10),
+            )
         }
         SearchField(
             query = query,
@@ -364,7 +369,7 @@ fun AddLocationsRoute(
                         Box(modifier = Modifier.fillMaxWidth()) {
                             if (query.isEmpty()) {
                                 Text(
-                                    "搜索目的地、黑洞、超新星",
+                                    "搜索目的地",
                                     color = XinghouTokens.TextTertiary,
                                     fontSize = XinghouType.Body,
                                     lineHeight = XinghouLineHeight.Body,
@@ -677,7 +682,7 @@ private fun ManagedDestinationCard(
                     )
                     Spacer(Modifier.height(XinghouTokens.Space3))
                     val rangeText = "${TemperatureFormatter.formatBodyHigh(body, unit, compact = true)} / ${TemperatureFormatter.formatBodyLow(body, unit, compact = true)}"
-                    val rangeSp = autoFitSp(rangeText, if (compact) 84.dp else 92.dp, XinghouType.ManageRange.value, 8f)
+                    val rangeSp = autoFitSp(rangeText, if (compact) 84.dp else 92.dp, XinghouType.ManageRange.value, 4f)
                     Text(
                         text = rangeText,
                         color = Color.White.copy(alpha = 0.82f),
@@ -763,7 +768,7 @@ private fun SearchField(
                 Box(modifier = Modifier.fillMaxWidth()) {
                     if (query.isEmpty()) {
                         Text(
-                            "搜索目的地、黑洞、超新星",
+                            "搜索目的地",
                             color = XinghouTokens.TextTertiary,
                             fontSize = XinghouType.Body,
                             lineHeight = XinghouLineHeight.Body,

@@ -36,7 +36,7 @@ object TemperatureFormatter {
             return scientific(shown, compact) + suffix
         }
         val rounded = shown.roundToLong()
-        if (abs(shown - rounded) >= 0.05) {
+        if (abs(shown - rounded) >= 0.05 && abs(shown) < 1000.0) {
             return String.format(java.util.Locale.US, "%.1f", shown).replace('-', '−') + suffix
         }
         return grouped(rounded) + suffix
@@ -131,7 +131,7 @@ object TemperatureFormatter {
         val suffix = unitSuffix(unit)
         val abs = abs(shown)
         val sign = if (shown < 0) "−" else ""
-        if (abs >= 1_000_000L) {
+        if (abs >= 995_000L) {
             val m = abs / 1_000_000.0
             val body = if (m >= 10.0) {
                 kotlin.math.round(m).toLong().toString()

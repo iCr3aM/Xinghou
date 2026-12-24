@@ -9,7 +9,7 @@ import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.PillKind
 import com.xinghou.core.model.WeatherGlyphKind
 import java.time.Instant
-import java.time.ZoneOffset
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.PI
 import kotlin.math.cos
@@ -94,7 +94,7 @@ data class WeatherSnapshot(
  */
 object ClimateEngine {
 
-    private val dateFormatter = DateTimeFormatter.ofPattern("MM/dd").withZone(ZoneOffset.UTC)
+    private val dateFormatter = DateTimeFormatter.ofPattern("MM/dd").withZone(ZoneId.systemDefault())
     private val weekdayNames = arrayOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
     fun compute(spec: ClimateSpec, epochMillis: Long): WeatherSnapshot {
@@ -769,7 +769,7 @@ object ClimateEngine {
     private fun forecastLabel(index: Int, epochMillis: Long): String = when (index) {
         0 -> "今天"
         1 -> "明天"
-        else -> weekdayNames[Instant.ofEpochMilli(epochMillis).atZone(ZoneOffset.UTC).dayOfWeek.value - 1]
+        else -> weekdayNames[Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).dayOfWeek.value - 1]
     }
 
     private fun forecastDate(epochMillis: Long): String = dateFormatter.format(Instant.ofEpochMilli(epochMillis))
