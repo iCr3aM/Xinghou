@@ -25,9 +25,11 @@ data class HomeUiState(
     val savedBodies: List<CelestialBody> = emptyList(),
     val temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
     val isLoading: Boolean = true,
+    val error: String? = null,
 ) {
     val selectedIndex: Int
         get() = savedBodyIds.indexOf(selectedBody?.id).coerceAtLeast(0)
+    val alerts get() = selectedBody?.alerts.orEmpty()
 }
 
 class HomeViewModel(

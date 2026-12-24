@@ -417,10 +417,23 @@ def main() -> int:
           "Sarasa UI SC 三字重子集与 OFL 许可已入库",
           ", ".join(f"{f}={(font_dir / f).stat().st_size // 1024 if (font_dir / f).is_file() else 0}KB" for f in font_files))
     home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
-    for needle in ["XinghouTokens.HeroHeightFraction", "PinnedBlurHeader", "ThreeDayCard", "HourlyCard",
-                   "DetailGrid", "LifeAdviceCard", "FooterNote", "FloatingDock", "HeroScene", "WeatherVeil", "autoFitSp",
-                   "heroPalette", "onClick = onToggleUnit"]:
+    home_dir = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home"
+    home_hero = read(home_dir / "HomeHero.kt") if (home_dir / "HomeHero.kt").is_file() else ""
+    for needle in ["PinnedBlurHeader", "FooterNote", "FloatingDock", "AnimatedVisibility", "fadeIn", "fadeOut",
+                   "haze(hazeState)", "heroPalette", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
+                   "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
+    for needle in ["HeroScene", "WeatherVeil", "autoFitSp", "onToggleUnit", "LifecycleEventEffect",
+                   "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph"]:
+        check(needle in home_hero, "HomeHero 含 " + needle, "")
+    section_files = [
+        "home/HomeHero.kt", "home/WeatherAlertCard.kt", "home/ThreeDaySection.kt", "home/HourlySection.kt",
+        "home/InstrumentGrid.kt", "home/ProcessCard.kt", "home/LifeAdviceSection.kt", "home/FooterNote.kt",
+        "home/TiltParallax.kt",
+    ]
+    missing_sections = [s for s in section_files if not (ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather" / s).is_file()]
+    check(not missing_sections, "R2 首页组件拆分齐全",
+          "缺失: " + ", ".join(missing_sections) if missing_sections else f"{len(section_files)} 个 section 文件齐全")
     legacy_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/WeatherScene.kt")
     shader_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene/ShaderScene.kt")
     for needle in ["fun LegacyHeroScene", "fun LegacyWeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation"]:

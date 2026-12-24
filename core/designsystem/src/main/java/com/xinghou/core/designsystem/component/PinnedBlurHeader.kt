@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,6 +95,7 @@ fun PinnedBlurHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .statusBarsPadding()
             .height(XinghouTokens.TopBlurBarHeight)
             .pressScale(interaction, pressedScale = 0.99f)
             .clickable(
@@ -107,7 +109,7 @@ fun PinnedBlurHeader(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = XinghouTokens.Space24)
-                .padding(bottom = XinghouTokens.Space22),
+                .padding(bottom = 14.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             val screenWidth = LocalConfiguration.current.screenWidthDp.dp

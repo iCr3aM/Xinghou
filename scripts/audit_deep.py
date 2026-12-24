@@ -76,14 +76,16 @@ def audit_rules_and_outline() -> None:
     ]:
         check(needle in theme, "设计大纲 v3：" + label, needle)
     home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    home_hero = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     check("BottomNavigation" not in home and "NavigationBar" not in home,
           "设计大纲：无底部 Tab", "单页 LazyColumn")
     check("haze(hazeState)" in home and "PinnedBlurHeader" in home,
           "设计大纲：下滑真实背景模糊", "Haze + PinnedBlurHeader")
-    for needle in ["ThreeDayCard", "HourlyCard", "DetailGrid", "LifeAdviceCard", "FooterNote", "FloatingDock"]:
-        check(needle in home, "设计大纲：首页元素 " + needle, "")
-    check("fadeOutBottom" in home and "pageGradientBrush" in home,
-          "设计大纲：全页单一连续渐变 + Hero 场景向下淡出", "无 Hero/内容区硬边界")
+    for needle in ["ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection", "FooterNote",
+                   "FloatingDock", "WeatherAlertCard", "ProcessCard"]:
+        check(needle in home, "设计大纲 v3：首页元素 " + needle, "")
+    check("fadeOutBottom" in home_hero and "SceneThemeResolver" in home and ".background(colors.canvas)" in home,
+          "设计大纲 v3：场景观测窗 + 内容区单色 canvas + 渐进衰减", "SceneThemeResolver + canvas")
     check("96.dp" not in home, "旧 Hero 96dp 硬渐变层已移除", "")
 
 
@@ -149,7 +151,7 @@ def audit_logic_guards() -> None:
           and "class Haptics" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Haptics.kt"),
           "组件守卫：R1 基础组件已落地", "Plate/DataNumber/SectionHeader/EnvironmentChip/ObservatoryGlyph/Haptics")
     check("palette" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
-          and "palette = palette" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
+          and "palette = headerPalette" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
           "视觉守卫：顶部模糊随当前主题色派生", "PinnedBlurHeader palette")
     loc_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/LocationsScreen.kt")
     check("DestinationSearch.search" in loc_src and "MaxCount" in loc_src
@@ -161,10 +163,11 @@ def audit_logic_guards() -> None:
         "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
     ]:
         check("statusBarsPadding()" in read(screen), "UI 守卫：二级页状态栏留白", screen)
-    check("LocalMotionEnabled.current" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
+    home_hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
+    check("LocalMotionEnabled.current" in home_hero_src,
           "动效守卫：Hero 遵循 LocalMotionEnabled", "")
-    check("LifecycleEventEffect" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
-          "动效守卫：Hero 前后台暂停", "")
+    check("LifecycleEventEffect" in home_hero_src and "paused" in home_hero_src,
+          "动效守卫：Hero 前后台与 Sheet 暂停", "HomeHero paused")
     check("SharedPreferences" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt"),
           "持久化守卫：选中目的地落盘", "")
     check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
@@ -219,22 +222,29 @@ def audit_logic_guards() -> None:
     check("min(0.70" in read("scripts/backtest_offline.py")
           and "min(0.70" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt"),
           "模型守卫：高尘向下长波发射率封顶 0.70（防温室失控）", "τ≈0.42 校准区不受影响")
-    check(("fitSp(" in home or "autoFitSp(" in home) and "XinghouTokens.DetailCardHeight" in home
+    component_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/ComponentTokens.kt")
+    three_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/ThreeDaySection.kt")
+    hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
+    instr_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/InstrumentGrid.kt")
+    check(("autoFitSp(" in home_hero_src or "autoFitSp(" in three_src) and "cardMinHeight = 148.dp" in component_tokens_src
           and ("autoFitSp(" in read(
               "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")
               or "fitSp(" in read(
               "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FifteenDaySheet.kt")),
-          "布局守卫：卡片固定高度 + 同级统一字号防截断", "DetailCard 148dp / Sheet 自适应标签字号")
-    check("heightIn(min = tempSlotHeight)" in home
-          and "XinghouTokens.HeroTempSlot" in home
-          and "XinghouTokens.HeroTitleRowHeight" in home
-          and "XinghouTokens.HeroDescriptorRowHeight" in home
-          and "XinghouTokens.HeroStatusRowHeight" in home
-          and "XinghouTokens.HeroPillRowHeight" in home
-          and "XinghouTokens.DetailCardHeight" in home,
-          "布局守卫：Hero 固定槽位防单位切换位移", "温度/状态行固定高度")
-    check("HeroScene(" in home and "WeatherVeil(" in home and "onClick = onToggleUnit" in home,
-          "交互守卫：Hero 使用新场景且点击温度切换单位", "")
+          "布局守卫：卡片最小高度 + 同级统一字号防截断", "Details 148dp / Sheet 自适应字号")
+    check("heightIn(min = 88.dp)" in home_hero_src
+          and "ComponentTokens.Hero.titleRowHeight" in home_hero_src
+          and "ComponentTokens.Hero.descriptorRowHeight" in home_hero_src
+          and "ComponentTokens.Hero.statusRowHeight" in home_hero_src
+          and "ComponentTokens.Hero.pillHeight" in home_hero_src
+          and "ComponentTokens.Details.cardMinHeight" in instr_src,
+          "布局守卫 v3：Hero 固定槽位防单位切换位移", "ComponentTokens.Hero / Details")
+    check("HeroScene(" in home_hero_src and "WeatherVeil(" in home_hero_src and "onSelectNext" in home_hero_src,
+          "交互守卫：Hero 使用场景 + 跟手翻页", "HomeHero")
+    check("LazyRow(" in hourly_src and "rememberSnapFlingBehavior" in hourly_src
+          and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
+          and "point.wind?.shortText()" in hourly_src,
+          "交互守卫 v3：24h LazyRow 吸附、按 bodyId 持久化、默认含前一小时、风速行", "HourlySection")
     check("temperature_unit" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "设置守卫：°C/°F 切换并持久化", "SharedPreferences temperature_unit")
@@ -596,9 +606,15 @@ def audit_scene_plate_units_tokens() -> None:
           "缺失: " + ", ".join(layout_missing) if layout_missing else "v3 token 齐全")
     check("XinghouTokens.DayCurveBandHeight" in sheet_src and "XinghouTokens.SheetMaxHeightFraction" in sheet_src,
           "B2 布局守卫：15 日 Sheet 实际使用曲线带与近全屏 token", "")
-    check('"24 小时天气"' in home_src and "XinghouTokens.HourlyCurveBandHeight" in home_src
-          and "drawPath" in home_src,
-          "B2 布局守卫：24 小时卡标题与贯穿列温度曲线", "")
+    hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
+    alert_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
+    check('"24 小时天气"' in hourly_src and "ComponentTokens.Hourly.curveBandHeight" in hourly_src
+          and "drawPath" in hourly_src,
+          "B2 布局守卫 v3：24 小时卡标题与贯穿列温度曲线", "HourlySection")
+    check("WeatherAlertCard(" in alert_src and "alert.body" in alert_src and "星候预警" in read(
+        "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertEngine.kt")
+        and "WeatherAlertCard(" in home_src and "AlertDetailSheet(" in home_src,
+        "预警守卫：R2 同步纳入预警卡、详情与星候预警口径", "AlertEngine + WeatherAlertCard")
 
 
 def main() -> int:
