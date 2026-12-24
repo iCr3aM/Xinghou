@@ -10,7 +10,7 @@
   - `05_milkyway_home_393dp.png`：银河系银核观测面首页，真实银河全景底图 + 光照分级动态层。
   - `06_wasp76b_home_393dp.png`：飞马座 WASP-76b 首页，ESO 高温木星真实概念图底图（不再误走木星 style0）。
   - `07_titan_home_393dp.png`：土星 土卫六首页，第一人称甲烷雾霾地平线（不再使用太空球体照）。
-  - `08_mars_home_320dp.png` / `09_everest_home_320dp.png`：320dp 窄屏首页，场景与文字无遮挡。
+  - `08_mars_home_320dp.png` / `09_everest_home_320dp.png`：320dp 窄屏首页；滚动到底时 Dock 不遮挡 24h 文本，初始视图下 24h 卡温度行部分位于 Dock 下方（与参考 09/11 一致）。
   - `10_everest_home_font200.png`：200% 字体珠峰首页，无裁切重叠。
   - `11_manage_scene_cards.png`：管理页整卡真实底图（Mars/Everest/Moon/Jupiter），不再走程序化卡面。
 - `verify_20261224_current/`：最新 APK 布局复测（API 35，Pixel 5 1080×2340，440dpi）。
