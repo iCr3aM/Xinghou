@@ -211,6 +211,7 @@ class OfflineWeatherRepository(
             hourly = snapshot.hourly,
             details = details,
             advice = advice,
+            solarElevationDeg = 90.0 - snapshot.astronomy.solarZenithDeg,
         )
         weatherCache[key] = updated
         return updated

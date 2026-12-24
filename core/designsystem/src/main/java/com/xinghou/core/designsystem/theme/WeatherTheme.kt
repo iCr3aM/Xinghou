@@ -87,6 +87,23 @@ fun heroPalette(body: CelestialBody): HeroPalette {
                 accentStart, accentMid, accentEnd, 0f)
         }
     }
+    val elevation = body.solarElevationDeg
+    val daylight = ((elevation + 6.0) / 12.0).coerceIn(0.0, 1.0).toFloat()
+    val twilight = if (elevation in -12.0..8.0) (1.0 - kotlin.math.abs(elevation) / 12.0).coerceIn(0.0, 1.0).toFloat() else 0f
+    if (body.parentBodyId == "earth" && body.condition.contains("晴") && !body.condition.contains("夜间")) {
+        val day = HeroPalette(
+            top = lerp(Color(0xFF131B38), Color(0xFF234C82), daylight),
+            mid = lerp(Color(0xFF283A62), Color(0xFF5E8DB8), daylight),
+            bottom = lerp(Color(0xFF18223E), Color(0xFF3A6289), daylight),
+            accentStart = accentStart, accentMid = accentMid, accentEnd = accentEnd, dustLevel = 0f,
+            contentTop = lerp(Color(0xFF10172C), Color(0xFF1B3354), daylight),
+            contentMid = lerp(Color(0xFF0C1224), Color(0xFF12243D), daylight),
+            contentBottom = Color(0xFF0A0E1C),
+            cardTint = GlassCardTint, cardStroke = GlassCardStroke, divider = GlassDivider,
+            textSecondary = Color(0xCCE6EEF8),
+        )
+        return day.copy(top = lerp(day.top, Color(0xFFB4643A), twilight * 0.55f), mid = lerp(day.mid, Color(0xFFC98252), twilight * 0.45f))
+    }
     if (body.parentBodyId == "earth" && (body.condition.contains("雨") || body.condition.contains("雪"))) {
         val snow = body.condition.contains("雪")
         val top = if (snow) Color(0xFF232B3E) else Color(0xFF141C30)
@@ -108,10 +125,27 @@ fun heroPalette(body: CelestialBody): HeroPalette {
             textSecondary = if (snow) Color(0xCCE4ECFF) else Color(0xCCDCE6FF),
         )
     }
-    return defaultPalette(
+    val base = defaultPalette(
         scene.topColor, scene.midColor, scene.bottomColor,
         accentStart, accentMid, accentEnd, 0f,
     )
+    if (body.parentBodyId == "mars" || body.parentBodyId == "moon" || body.parentBodyId == "mercury" || body.parentBodyId == "pluto") {
+        val dim = 0.55f + 0.45f * daylight
+        val dark = Color(0xFF080A14)
+        val dimmed = base.copy(
+            top = lerp(dark, base.top, dim),
+            mid = lerp(dark, base.mid, dim),
+            bottom = lerp(dark, base.bottom, dim),
+            contentTop = lerp(Color(0xFF070810), base.contentTop, 0.72f + 0.28f * daylight),
+        )
+        return if (twilight > 0f && body.parentBodyId == "mars") {
+            dimmed.copy(
+                top = lerp(dimmed.top, Color(0xFF1E355C), twilight * 0.5f),
+                mid = lerp(dimmed.mid, Color(0xFF6C4A58), twilight * 0.35f),
+            )
+        } else dimmed
+    }
+    return base.copy(top = lerp(base.top, Color(0xFF8A5A34), twilight * 0.25f))
 }
 
 private val GlassCardTint = Color.White.copy(alpha = 0.075f)

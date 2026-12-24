@@ -215,6 +215,7 @@ data class CelestialBody(
     val extremeLowK: Double? = null,
     val forecastKind: String = "NORMAL",
     val specialSpec: SpecialSpec? = null,
+    val solarElevationDeg: Double = 35.0,
 ) {
     /** 面向界面的净名称：去掉坐标类括注，避免破坏沉浸感。 */
     val cleanNameZh: String

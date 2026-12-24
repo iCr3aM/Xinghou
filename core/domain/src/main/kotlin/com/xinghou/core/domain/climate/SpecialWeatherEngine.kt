@@ -139,6 +139,7 @@ object SpecialWeatherEngine {
             details = details,
             advice = advice,
             forecastKind = profile.forecastKind,
+            solarElevationDeg = 90.0 * sin(2.0 * PI * phase),
         )
     }
 

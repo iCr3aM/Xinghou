@@ -219,7 +219,9 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uCloudColor", cloudColor.red, cloudColor.green, cloudColor.blue)
         shader.setFloatUniform("uSunColor", sunColor.red, sunColor.green, sunColor.blue)
         shader.setFloatUniform("uSunPos", sunPos.x, sunPos.y)
-        shader.setFloatUniform("uNight", if (cond.contains("夜间")) 1f else 0f)
+        val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
+        shader.setFloatUniform("uNight", 1f - dayFactor)
+        shader.setFloatUniform("uDaylight", dayFactor)
         drawRect(brush = brush)
     }
 }
@@ -392,6 +394,7 @@ uniform float3 uCloudColor;
 uniform float3 uSunColor;
 uniform float2 uSunPos;
 uniform float uNight;
+uniform float uDaylight;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
@@ -418,15 +421,17 @@ half4 main(float2 fragCoord) {
         col = mix(col, uCloudColor * shade, band * (0.10 + 0.50 * uDust) * billow);
         float streaks = pow(vnoise(float2(p.x * 3.4 - t * 8.0, p.y * 24.0 + t * 1.5)), 6.0);
         col += uCloudColor * streaks * 0.30 * uDust * smoothstep(0.34, 0.66, uv.y);
+        col += float3(0.82, 0.88, 1.0) * starfield(p * 150.0, t, 0.992) * 0.55 * uNight * (1.0 - smoothstep(0.45, 0.78, uv.y));
         float hline = 0.73 + 0.028 * sin(uv.x * 4.2 + 0.6);
         col = mix(col, uBot * 0.55, smoothstep(hline, hline + 0.15, uv.y));
     } else if (uMode < 1.5) {
         // 地球夜间云层 + 月光 + 雨雪
-        col += float3(0.80, 0.88, 1.0) * starfield(p * 150.0, t, 0.988) * 0.9 * (1.0 - smoothstep(0.4, 0.85, uv.y));
+        col += float3(0.80, 0.88, 1.0) * starfield(p * 150.0, t, 0.988) * 0.9 * (1.0 - smoothstep(0.4, 0.85, uv.y)) * uNight;
         float2 md = float2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
         float md2 = length(md);
-        col += uSunColor * exp(-md2 * 4.2) * 0.34;
-        col = mix(col, uSunColor, smoothstep(0.055, 0.02, md2) * 0.30);
+        col += uSunColor * exp(-md2 * 4.2) * mix(0.10, 0.55, uDaylight);
+        col = mix(col, uSunColor, smoothstep(0.075, 0.022, md2) * mix(0.18, 0.52, uDaylight));
+        col += float3(1.0, 0.72, 0.32) * uDaylight * exp(-md2 * 2.2) * 0.22;
         float flow = t * 1.8;
         float2 q = p * float2(1.6, 2.3);
         float c1 = fbm(q + float2(flow, 0.0));
@@ -469,8 +474,11 @@ half4 main(float2 fragCoord) {
         float groundN = fbm(p * float2(5.0, 8.0));
         col = mix(col, uBot * (0.70 + 0.42 * groundN), smoothstep(hline, hline + 0.085, uv.y));
     } else if (uMode < 3.5) {
-        // 月球：星野 + 地平线
-        col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.986) * 0.95 * (1.0 - smoothstep(0.45, 0.82, uv.y));
+        // 月球：星野 + 地平线；无大气白天地面强光压低星点，太阳为刺眼小圆盘
+        col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.986) * 0.95 * (1.0 - smoothstep(0.45, 0.82, uv.y)) * mix(1.0, 0.12, uDaylight);
+        float2 msd = float2((uv.x - 0.78) * aspect, uv.y - 0.20);
+        col += float3(1.0, 0.96, 0.86) * exp(-length(msd) * mix(4.0, 16.0, uDaylight)) * mix(0.15, 0.65, uDaylight);
+        col = mix(col, float3(1.0, 0.98, 0.92), smoothstep(0.035, 0.015, length(msd)) * mix(0.45, 0.95, uDaylight));
         float hline = 0.73 + 0.024 * sin(uv.x * 5.0 + 1.3);
         float groundNoise = fbm(p * float2(4.5, 7.0));
         float3 ground = uBot * (0.82 + 0.30 * groundNoise);
@@ -506,7 +514,7 @@ half4 main(float2 fragCoord) {
         col *= mix(0.65, 1.0, smoothstep(1.0, 0.52, uv.y));
     } else if (uMode < 6.5) {
         // 水星：强日 + 星野 + 暗地平线
-        col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.993) * 0.8 * (1.0 - smoothstep(0.45, 0.82, uv.y));
+        col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.993) * 0.8 * (1.0 - smoothstep(0.45, 0.82, uv.y)) * mix(1.0, 0.15, uDaylight);
         float2 sd = float2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
         float d = length(sd);
         float pulse = 0.92 + 0.08 * sin(t * 6.2832);
