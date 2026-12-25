@@ -19,10 +19,12 @@ import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextRole
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.FitPolicy
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.model.fitSingleLineSp
 
 /**
  * 角色化文本：系统字号自然生效（sp 不做反向缩放）。
  * WrapFirst 先保留基准字号换行；SingleLineFit 用真实文本测量在 [minSp, base] 内找可放下的最大字号。
+ * [maxSp] 可覆盖基准字号上限（如 Hero 按屏宽或横屏选择 64–104sp）。
  */
 @Composable
 fun XinghouText(
@@ -34,30 +36,30 @@ fun XinghouText(
     fontWeight: FontWeight? = null,
     maxWidth: Dp? = null,
     maxLines: Int = role.maxLines,
+    maxSp: Float? = null,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val resolvedSp: TextUnit = remember(text, role, maxLines, maxWidth, density) {
-        val baseSp = role.base.fontSize.value
+    val resolvedSp: TextUnit = remember(text, role, maxLines, maxWidth, maxSp, fontWeight, density) {
+        val baseSp = maxSp ?: role.base.fontSize.value
         if (role.policy != FitPolicy.SingleLineFit || maxWidth == null) {
             baseSp.sp
         } else {
             val maxPx = with(density) { maxWidth.toPx() }.toInt().coerceAtLeast(1)
-            var sp = baseSp
-            while (sp > role.minSp) {
-                val lineHeight = role.base.lineHeight.value / baseSp * sp
+            val lineHeightRatio = role.base.lineHeight.value / role.base.fontSize.value
+            val measureStyle = role.base.copy(fontWeight = fontWeight ?: role.base.fontWeight)
+            fitSingleLineSp(baseSp, role.minSp) { sp ->
                 val layout = measurer.measure(
                     text = AnnotatedString(text),
-                    style = role.base.copy(fontSize = sp.sp, lineHeight = lineHeight.sp),
+                    style = measureStyle.copy(fontSize = sp.sp, lineHeight = (sp * lineHeightRatio).sp),
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
                     softWrap = false,
                     constraints = Constraints(maxWidth = maxPx),
                 )
-                if (!layout.hasVisualOverflow && layout.size.width <= maxPx) break
-                sp -= 0.5f
-            }
-            sp.coerceAtLeast(role.minSp).sp
+                !layout.hasVisualOverflow && layout.size.width <= maxPx
+            }.sp
         }
     }
     val base = role.base
@@ -74,10 +76,13 @@ fun XinghouText(
         modifier = modifier,
         style = style,
         maxLines = maxLines,
+        overflow = overflow,
     )
 }
 
-/** 兼容旧调用：Caption 角色的默认便捷入口。 */
+/**
+ * 兼容旧调用：Caption 角色的默认便捷入口。
+ */
 @Composable
 fun XinghouCaption(text: String, modifier: Modifier = Modifier, color: Color = LocalXinghouColors.current.inkSecondary) {
     XinghouText(text = text, role = AdaptiveTextTokens.Caption, modifier = modifier, color = color)

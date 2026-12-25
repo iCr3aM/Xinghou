@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,10 +28,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
-import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -89,22 +87,16 @@ fun PinnedBlurHeader(
         ) {
             val titleWidth = minOf(LocalConfiguration.current.screenWidthDp, LayoutTokens.contentMaxWidth.value.toInt()).dp -
                 LayoutTokens.pageHorizontalPadding * 2 - 18.dp
-            val titleSp = autoFitSp(
-                title,
-                titleWidth.coerceAtLeast(120.dp),
-                XinghouTypeScale.CardTitle.fontSize.value + 1f,
-                8f,
-            )
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                XinghouText(
                     text = title,
+                    role = AdaptiveTextTokens.PinnedTitle,
                     color = colors.inkPrimary,
-                    fontSize = titleSp.sp,
-                    lineHeight = (titleSp * 1.25f).sp,
                     fontWeight = FontWeight.SemiBold,
+                    maxWidth = titleWidth.coerceAtLeast(120.dp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),

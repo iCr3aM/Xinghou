@@ -29,19 +29,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
-import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.domain.destinations.DestinationSearch
 import com.xinghou.core.domain.destinations.FeaturedDestinations
@@ -100,19 +99,12 @@ fun AddLocationsRoute(
                 ObservatoryGlyph(ObservatoryIcon.BACK, Modifier.size(22.dp), color = colors.inkPrimary)
             }
             Column(modifier = Modifier.weight(1f)) {
-                val titleSp = autoFitSp(
-                    "添加目的地",
-                    (LocalConfiguration.current.screenWidthDp.dp - LayoutTokens.pageHorizontalPadding * 2 - LayoutTokens.touchTargetMin),
-                    24f,
-                    12f,
-                )
-                Text(
+                XinghouText(
                     text = "添加目的地",
+                    role = AdaptiveTextTokens.PageTitle,
                     color = colors.inkPrimary,
-                    fontSize = titleSp.sp,
-                    lineHeight = (titleSp * 1.2f).sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
                 Text(
                     "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",

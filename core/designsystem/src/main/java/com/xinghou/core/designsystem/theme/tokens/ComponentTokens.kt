@@ -15,7 +15,7 @@ object ComponentTokens {
         val titleRowHeight = 32.dp
         val descriptorRowHeight = 18.dp
         val statusRowHeight = 24.dp
-        val minTemp = 64
+        val minTemp = 24
         val maxTemp = 104
     }
 

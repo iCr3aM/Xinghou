@@ -34,16 +34,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
-import com.xinghou.core.designsystem.component.fitSp
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
@@ -178,13 +177,10 @@ private fun DayRowItem(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
-    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
     val alpha = if (row.isYesterday) 0.60f else 1f
     val labelColor = if (isToday) colors.inkPrimary else colors.inkSecondary.copy(alpha = alpha)
     val textColor = colors.inkPrimary.copy(alpha = alpha)
     val subColor = colors.inkSecondary.copy(alpha = alpha)
-    val lowSp = fitSp(row.lowText, 44f, 14f, 7f, fontScale)
-    val highSp = fitSp(row.highText, 44f, 14f, 7f, fontScale)
 
     Box(
         modifier = modifier
@@ -233,12 +229,12 @@ private fun DayRowItem(
                     maxLines = 2,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
+                XinghouText(
                     text = row.lowText,
+                    role = AdaptiveTextTokens.RowValue,
                     color = subColor,
-                    fontSize = lowSp.sp,
-                    lineHeight = (lowSp * 1.2f).sp,
                     textAlign = TextAlign.End,
+                    maxWidth = 44.dp,
                     maxLines = 1,
                     modifier = Modifier.width(44.dp),
                 )
@@ -249,13 +245,13 @@ private fun DayRowItem(
                     highAll = highAll,
                     modifier = Modifier.width(52.dp).height(10.dp),
                 )
-                Text(
+                XinghouText(
                     text = row.highText,
+                    role = AdaptiveTextTokens.RowValue,
                     color = textColor,
-                    fontSize = highSp.sp,
-                    lineHeight = (highSp * 1.2f).sp,
-                    fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.End,
+                    fontWeight = FontWeight.SemiBold,
+                    maxWidth = 44.dp,
                     maxLines = 1,
                     modifier = Modifier.width(44.dp),
                 )

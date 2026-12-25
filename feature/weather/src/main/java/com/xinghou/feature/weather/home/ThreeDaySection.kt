@@ -16,16 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.TempRangeBar
 import com.xinghou.core.designsystem.component.WeatherGlyph
-import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
@@ -45,7 +44,6 @@ internal fun ThreeDaySection(
 ) {
     val colors = LocalXinghouColors.current
     val compact = LocalConfiguration.current.screenWidthDp < 360
-    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
     val labelWidth = if (compact) ComponentTokens.ThreeDay.labelWidthCompact else ComponentTokens.ThreeDay.labelWidth
     val tempWidth = if (compact) ComponentTokens.ThreeDay.tempWidthCompact else ComponentTokens.ThreeDay.tempWidth
     val glyphSize = if (compact) ComponentTokens.ThreeDay.glyphSizeCompact else ComponentTokens.ThreeDay.glyphSize
@@ -62,7 +60,7 @@ internal fun ThreeDaySection(
                 labelWidth = labelWidth,
                 tempWidth = tempWidth,
                 glyphSize = glyphSize,
-                rowMinHeight = (if (compact) ComponentTokens.ThreeDay.rowHeightCompact else ComponentTokens.ThreeDay.rowHeight) * fontScale.coerceAtMost(1.5f),
+                rowMinHeight = if (compact) ComponentTokens.ThreeDay.rowHeightCompact else ComponentTokens.ThreeDay.rowHeight,
                 rangeStart = (((day.lowK ?: (day.lowC + 273.15)) - globalLow) / span).toFloat().coerceIn(0f, 1f),
                 rangeEnd = (((day.highK ?: (day.highC + 273.15)) - globalLow) / span).toFloat().coerceIn(0f, 1f),
             )
@@ -102,11 +100,6 @@ private fun ThreeDayRow(
     val colors = LocalXinghouColors.current
     val lowText = TemperatureFormatter.formatDayLow(day, unit)
     val highText = TemperatureFormatter.formatDayHigh(day, unit)
-    val labelSp = autoFitSp(day.label, labelWidth, XinghouTypeScale.CardTitle.fontSize.value, 8f)
-    val tempSp = minOf(
-        autoFitSp(lowText, tempWidth, XinghouTypeScale.NumericS.fontSize.value, 5.5f),
-        autoFitSp(highText, tempWidth, XinghouTypeScale.NumericS.fontSize.value, 5.5f),
-    )
     Column(
         modifier = Modifier.fillMaxWidth().heightIn(min = rowMinHeight),
         verticalArrangement = Arrangement.Center,
@@ -117,13 +110,12 @@ private fun ThreeDayRow(
             horizontalArrangement = Arrangement.spacedBy(LayoutTokens.rowGap),
         ) {
             Box(modifier = Modifier.width(labelWidth), contentAlignment = Alignment.CenterStart) {
-                Text(
+                XinghouText(
                     text = day.label,
+                    role = AdaptiveTextTokens.ItemTitle,
                     color = colors.inkPrimary,
-                    fontSize = labelSp.sp,
-                    lineHeight = (labelSp * 1.25f).sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
             }
             WeatherGlyph(kind = day.glyph, modifier = Modifier.size(glyphSize))
@@ -134,23 +126,23 @@ private fun ThreeDayRow(
                 maxLines = 2,
                 modifier = Modifier.weight(1f),
             )
-            Text(
+            XinghouText(
                 text = lowText,
+                role = AdaptiveTextTokens.RowValue,
                 color = colors.inkSecondary,
-                fontSize = tempSp.sp,
-                lineHeight = (tempSp * 1.25f).sp,
-                maxLines = 1,
                 textAlign = TextAlign.End,
+                maxWidth = tempWidth,
+                maxLines = 1,
                 modifier = Modifier.width(tempWidth),
             )
-            Text(
+            XinghouText(
                 text = highText,
+                role = AdaptiveTextTokens.RowValue,
                 color = colors.inkPrimary,
-                fontSize = tempSp.sp,
-                lineHeight = (tempSp * 1.25f).sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
                 textAlign = TextAlign.End,
+                fontWeight = FontWeight.SemiBold,
+                maxWidth = tempWidth,
+                maxLines = 1,
                 modifier = Modifier.width(tempWidth),
             )
         }

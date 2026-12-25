@@ -1,6 +1,7 @@
 package com.xinghou.core.designsystem.theme.tokens
 
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 
 /** 文本适配策略：先换行后缩放 / 单行数值缩放 / 禁止压缩。 */
 enum class FitPolicy { WrapFirst, SingleLineFit, NoShrink }
@@ -25,4 +26,24 @@ object AdaptiveTextTokens {
     val Metric = AdaptiveTextRole(XinghouTypeScale.Metric, 12f, 1, FitPolicy.SingleLineFit)
     val HeroTemp = AdaptiveTextRole(XinghouTypeScale.DisplayTemp, ComponentTokens.Hero.minTemp.toFloat(), 1, FitPolicy.SingleLineFit)
     val Kicker = AdaptiveTextRole(XinghouTypeScale.Kicker, 10f, 1, FitPolicy.SingleLineFit)
+
+    // C1：单行实测适配角色（不做反向字号缩放，系统字号放大时由真实测量在 [minSp, base] 内收口）
+    val HeroTitle = AdaptiveTextRole(XinghouTypeScale.PageTitle, 12f, 1, FitPolicy.SingleLineFit)
+    val HeroCaption = AdaptiveTextRole(XinghouTypeScale.Caption, 10f, 1, FitPolicy.SingleLineFit)
+    val HeroStatus = AdaptiveTextRole(XinghouTypeScale.Condition, 10f, 1, FitPolicy.SingleLineFit)
+    val PinnedTitle = AdaptiveTextRole(
+        XinghouTypeScale.CardTitle.copy(fontSize = 17.sp, lineHeight = 22.sp),
+        11f,
+        1,
+        FitPolicy.SingleLineFit,
+    )
+    val RowLabel = AdaptiveTextRole(XinghouTypeScale.Caption, 10f, 1, FitPolicy.SingleLineFit)
+    val RowValue = AdaptiveTextRole(XinghouTypeScale.NumericS, 10f, 1, FitPolicy.SingleLineFit)
+    val RowMeta = AdaptiveTextRole(XinghouTypeScale.Micro, 10f, 1, FitPolicy.SingleLineFit)
+    val CardTemp = AdaptiveTextRole(
+        XinghouTypeScale.Metric.copy(fontSize = 26.sp, lineHeight = 28.sp),
+        10f,
+        1,
+        FitPolicy.SingleLineFit,
+    )
 }

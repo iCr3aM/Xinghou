@@ -50,21 +50,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.SceneThumbnail
-import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
@@ -146,14 +145,12 @@ fun LocationsRoute(
                     ObservatoryGlyph(ObservatoryIcon.BACK, Modifier.size(22.dp), color = colors.inkPrimary)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    val titleSp = autoFitSp("目的地", 120.dp, 24f, 12f)
-                    Text(
+                    XinghouText(
                         text = "目的地",
+                        role = AdaptiveTextTokens.PageTitle,
                         color = colors.inkPrimary,
-                        fontSize = titleSp.sp,
-                        lineHeight = (titleSp * 1.2f).sp,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
+                        maxLines = 2,
                     )
                     Text(
                         text = "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",
@@ -379,28 +376,31 @@ internal fun ManagedDestinationCard(
     var warned by remember(body.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(ComponentTokens.Manage.corner)
-    val fontScale = LocalDensity.current.fontScale
-    val cardHeight = ComponentTokens.Manage.cardHeight * fontScale.coerceIn(1f, 1.65f)
-    Box(modifier = modifier.height(cardHeight)) {
-        // 右侧删除区
+    val cardHeight = ComponentTokens.Manage.cardHeight
+    Box(modifier = modifier.heightIn(min = cardHeight)) {
+        // 右侧删除区（matchParentSize 跟随内容自适应高度）
         Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight()
-                .width(revealWidth)
-                .clip(shape)
-                .background(Color(0xCCD9534F))
-                .xinghouClickable(onClick = {
-                    scope.launch { reveal = 0f }
-                    onDelete()
-                }, contentDescription = "删除 ${body.displayTitle}"),
-            contentAlignment = Alignment.Center,
+            modifier = Modifier.matchParentSize(),
+            contentAlignment = Alignment.CenterEnd,
         ) {
-            Text("删除", color = Color.White, style = XinghouTypeScale.Button)
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(revealWidth)
+                    .clip(shape)
+                    .background(Color(0xCCD9534F))
+                    .xinghouClickable(onClick = {
+                        scope.launch { reveal = 0f }
+                        onDelete()
+                    }, contentDescription = "删除 ${body.displayTitle}"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("删除", color = Color.White, style = XinghouTypeScale.Button)
+            }
         }
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .graphicsLayer { translationX = -reveal }
                 .pointerInput(body.id, canRemove) {
                     detectHorizontalDragGestures(
@@ -481,21 +481,18 @@ internal fun ManagedDestinationCard(
             }
             Row(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .heightIn(min = cardHeight)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val titleWidth = (LocalConfiguration.current.screenWidthDp.dp -
-                        LayoutTokens.pageHorizontalPadding * 2 - 32.dp - 120.dp).coerceAtLeast(72.dp)
-                    val titleSp = autoFitSp(label, titleWidth * 2f, 16f, 8f)
-                    Text(
+                    XinghouText(
                         text = label,
+                        role = AdaptiveTextTokens.ItemTitle,
                         color = Color.White,
-                        fontSize = titleSp.sp,
-                        lineHeight = (titleSp * 1.3f).sp,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
+                        maxLines = 3,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
@@ -503,30 +500,28 @@ internal fun ManagedDestinationCard(
                             .filterNotNull().joinToString(" / "),
                         color = Color.White.copy(alpha = 0.86f),
                         style = XinghouTypeScale.Caption,
-                        maxLines = 2,
+                        maxLines = 3,
                     )
                 }
                 val tempText = TemperatureFormatter.formatBody(body, unit)
-                val tempSp = autoFitSp(tempText, 88.dp, 26f, 10f)
                 Column(
                     modifier = Modifier.widthIn(max = 120.dp),
                     horizontalAlignment = Alignment.End,
                 ) {
-                    Text(
+                    XinghouText(
                         text = tempText,
+                        role = AdaptiveTextTokens.CardTemp,
                         color = Color.White,
-                        fontSize = tempSp.sp,
-                        lineHeight = (tempSp * 1.05f).sp,
                         fontWeight = FontWeight.Light,
+                        maxWidth = 88.dp,
                         maxLines = 1,
                     )
                     val range = "${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}"
-                    val rangeSp = autoFitSp(range, 112.dp, 12f, 7f)
-                    Text(
+                    XinghouText(
                         text = range,
+                        role = AdaptiveTextTokens.RowLabel,
                         color = Color.White.copy(alpha = 0.82f),
-                        fontSize = rangeSp.sp,
-                        lineHeight = (rangeSp * 1.3f).sp,
+                        maxWidth = 112.dp,
                         maxLines = 1,
                     )
                 }

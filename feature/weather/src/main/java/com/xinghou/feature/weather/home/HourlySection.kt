@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -32,12 +31,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.component.WeatherGlyph
-import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.XinghouText
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
-import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.TemperatureFormatter
@@ -55,7 +53,6 @@ internal fun HourlySection(
     val listState = rememberSaveable(body.id, saver = LazyListState.Saver) { LazyListState() }
     val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
     val hasWind = body.hourly.any { it.wind != null }
-    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val gap = 8.dp
@@ -65,18 +62,23 @@ internal fun HourlySection(
         val density = LocalDensity.current
         val colPx = with(density) { columnWidth.toPx() }
         val gapPx = with(density) { gap.toPx() }
-        val timeRowHeight = 18.dp * fontScale
-        val tempRowHeight = 24.dp * fontScale
-        val spacerHeight = 8.dp * fontScale
-        val glyphSize = 24.dp * fontScale.coerceAtMost(1.5f)
-        val windRowHeight = if (hasWind) 18.dp * fontScale else 0.dp
+        // 行高由角色文本行高换算（toDp 已包含系统字号缩放），不做 dp 与系统字号的布局乘法
+        val timeRowHeight = with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() } + 2.dp
+        val tempRowHeight = with(density) { AdaptiveTextTokens.RowValue.base.lineHeight.toDp() } + 6.dp
+        val spacerHeight = 8.dp
+        val glyphSize = 24.dp
+        val windRowHeight = if (hasWind) {
+            with(density) { AdaptiveTextTokens.RowMeta.base.lineHeight.toDp() } + 4.dp
+        } else {
+            0.dp
+        }
         val rowHeight = timeRowHeight + ComponentTokens.Hourly.curveBandHeight + tempRowHeight +
             spacerHeight + glyphSize + windRowHeight + 8.dp
         val temps = body.hourly.map { it.temperatureK ?: (it.temperatureC + 273.15) }
         val minV = temps.minOrNull() ?: 0.0
         val maxV = temps.maxOrNull() ?: 1.0
         val span = (maxV - minV).coerceAtLeast(0.0001)
-        val bandTop = with(density) { timeRowHeight.toPx() }
+        val bandTop = with(density) { (timeRowHeight + 2.dp).toPx() }
         val bandHeight = with(density) { ComponentTokens.Hourly.curveBandHeight.toPx() }
 
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -125,7 +127,6 @@ internal fun HourlySection(
                         unit = unit,
                         columnWidth = columnWidth,
                         rowHeight = rowHeight,
-                        fontScale = fontScale,
                         timeRowHeight = timeRowHeight,
                         tempRowHeight = tempRowHeight,
                         spacerHeight = spacerHeight,
@@ -145,7 +146,6 @@ private fun HourlyColumn(
     unit: TemperatureUnit,
     columnWidth: Dp,
     rowHeight: Dp,
-    fontScale: Float,
     timeRowHeight: Dp,
     tempRowHeight: Dp,
     spacerHeight: Dp,
@@ -156,47 +156,45 @@ private fun HourlyColumn(
     val colors = LocalXinghouColors.current
     val isNow = point.timeLabel == "现在"
     val hourText = TemperatureFormatter.formatHourly(point, unit)
-    val timeSp = autoFitSp(point.timeLabel, columnWidth * 0.94f, XinghouTypeScale.Caption.fontSize.value, 7f)
-    val hourSp = autoFitSp(hourText, columnWidth * 0.94f, XinghouTypeScale.NumericS.fontSize.value, 7f)
-    val windSp = autoFitSp(point.wind?.shortText().orEmpty(), columnWidth * 0.80f, XinghouTypeScale.Micro.fontSize.value, 6f)
     Column(
         modifier = Modifier.width(columnWidth).height(rowHeight).padding(top = 2.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(modifier = Modifier.height(timeRowHeight), contentAlignment = Alignment.Center) {
-            Text(
+            XinghouText(
                 text = point.timeLabel,
+                role = AdaptiveTextTokens.RowLabel,
                 color = if (isNow) colors.accentFunctional else colors.inkSecondary,
-                fontSize = timeSp.sp,
-                lineHeight = (timeSp * 1.2f).sp,
                 fontWeight = if (isNow) FontWeight.SemiBold else FontWeight.Normal,
+                textAlign = TextAlign.Center,
+                maxWidth = columnWidth * 0.94f,
                 maxLines = 1,
             )
         }
         Spacer(Modifier.height(ComponentTokens.Hourly.curveBandHeight))
         Box(modifier = Modifier.height(tempRowHeight), contentAlignment = Alignment.Center) {
-            Text(
+            XinghouText(
                 text = hourText,
+                role = AdaptiveTextTokens.RowValue,
                 color = colors.inkPrimary,
-                fontSize = hourSp.sp,
-                lineHeight = (hourSp * 1.2f).sp,
                 fontWeight = FontWeight.Light,
-                maxLines = 1,
                 textAlign = TextAlign.Center,
+                maxWidth = columnWidth * 0.94f,
+                maxLines = 1,
             )
         }
         Spacer(Modifier.height(spacerHeight))
         WeatherGlyph(kind = point.glyph, modifier = Modifier.size(glyphSize))
         if (showWind) {
-            Spacer(Modifier.height(2.dp * fontScale))
-            Box(modifier = Modifier.height((windRowHeight - 2.dp * fontScale).coerceAtLeast(12.dp)), contentAlignment = Alignment.Center) {
-                Text(
+            Spacer(Modifier.height(2.dp))
+            Box(modifier = Modifier.height((windRowHeight - 2.dp).coerceAtLeast(12.dp)), contentAlignment = Alignment.Center) {
+                XinghouText(
                     text = point.wind?.shortText().orEmpty(),
+                    role = AdaptiveTextTokens.RowMeta,
                     color = colors.inkSecondary,
-                    fontSize = windSp.sp,
-                    lineHeight = (windSp * 1.2f).sp,
-                    maxLines = 1,
                     textAlign = TextAlign.Center,
+                    maxWidth = columnWidth * 0.80f,
+                    maxLines = 1,
                 )
             }
         }

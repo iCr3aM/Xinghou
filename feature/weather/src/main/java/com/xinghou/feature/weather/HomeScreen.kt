@@ -267,8 +267,7 @@ private fun HomePageContent(
     val colors = LocalXinghouColors.current
     val listState = rememberLazyListState()
     val hazeState = remember { HazeState() }
-    val fontScale = LocalDensity.current.fontScale
-    val listBottomPadding = 80.dp * maxOf(fontScale, 1f) + 48.dp
+    val listBottomPadding = 128.dp
     val headerThresholdPx = with(LocalDensity.current) { LayoutTokens.topBlurBarHeight.toPx() }.toInt()
     val showHeader by remember(headerThresholdPx) {
         derivedStateOf {
@@ -290,8 +289,7 @@ private fun HomePageContent(
     val heroMinHeight = if (landscape) 176.dp + statusBarInset else 220.dp
     val heroHeight: Dp = (screenHeightDp * heroFraction)
         .coerceAtLeast(heroMinHeight)
-        .coerceAtMost(560.dp) +
-        120.dp * (fontScale - 1f).coerceIn(0f, 1f)
+        .coerceAtMost(560.dp)
     val pagePadding = when {
         wide -> LayoutTokens.pageHorizontalPaddingWide
         compact -> LayoutTokens.pageHorizontalPaddingCompact
@@ -334,7 +332,7 @@ private fun HomePageContent(
                     heroHeight = heroHeight,
                     contentWidthDp = contentWidthDp,
                     contentInset = pagePadding,
-                    maxTempOverride = if (landscape || fontScale >= 1.5f) 64f else null,
+                    maxTempOverride = if (landscape) 64f else null,
                     unit = unit,
                     tilt = tilt,
                     paused = paused,

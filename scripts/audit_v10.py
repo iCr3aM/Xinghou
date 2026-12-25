@@ -92,7 +92,9 @@ REQUIRED_FILES = [
     "core/scene/src/main/java/com/xinghou/core/scene/WeatherScene.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneMask.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FitText.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt",
+    "core/model/src/main/kotlin/com/xinghou/core/model/TextFitPolicy.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PressScale.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdviceGlyph.kt",
@@ -444,7 +446,7 @@ def main() -> int:
         check(needle in home, "HomeScreen 含 " + needle, "")
     check("SectionHeader(" not in home and "01 " not in home and "02 " not in home and "03 " not in home,
           "简约排版 v3.1：首页移除编号抬头与卡片容器", "无 SectionHeader 与编号标题")
-    for needle in ["SceneHost", "SceneState", "WeatherVeil", "autoFitSp", "onToggleUnit", "LifecycleEventEffect",
+    for needle in ["SceneHost", "SceneState", "WeatherVeil", "XinghouText", "onToggleUnit", "LifecycleEventEffect",
                    "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
     section_files = [
@@ -578,6 +580,40 @@ def main() -> int:
           "本地原创启动图标已接入", "adaptive icon + 多密度 PNG")
     archive_files = [p.name for p in (DOCS / "archive").glob("*.md") if p.name != "README.md"]
     check(len(archive_files) >= 12, "归档文件数量", f"{len(archive_files)} 份: " + ", ".join(sorted(archive_files)))
+
+    # 11b. C1 字体收口守卫（先证伪迁移前实现：旧接口/裸 sp/fontScale 布局乘法）
+    sp_whitelist = {
+        "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/TypeScale.kt",
+        "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt",
+        "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt",
+    }
+    old_fit_hits: list[str] = []
+    sp_literal_hits: list[str] = []
+    font_scale_hits: list[str] = []
+    for base in (ROOT / "feature", ROOT / "app", ROOT / "core"):
+        for kt in base.rglob("*.kt"):
+            rel = kt.relative_to(ROOT).as_posix()
+            if "/build/" in rel or "/src/test/" in rel:
+                continue
+            text = kt.read_text(encoding="utf-8", errors="replace")
+            for token in ("autoFitSp", "fitSp", "textWidthEm"):
+                if re.search(r"\b" + token + r"\b", text):
+                    old_fit_hits.append(f"{rel}:{token}")
+            if rel not in sp_whitelist:
+                for lineno, line in enumerate(text.splitlines(), 1):
+                    if line.lstrip().startswith("import "):
+                        continue
+                    m = re.search(r"\.sp\b", line)
+                    if m:
+                        sp_literal_hits.append(f"{rel}:{lineno}:{m.group(0)}")
+            if "fontScale" in text:
+                font_scale_hits.append(rel)
+    check(not old_fit_hits, "C1 字体守卫：旧 autoFitSp/fitSp/textWidthEm 接口已移除",
+          "; ".join(old_fit_hits[:6]) if old_fit_hits else "0 命中")
+    check(not sp_literal_hits, "C1 字体守卫：.sp 仅限 tokens、AdaptiveText 与测试白名单",
+          "; ".join(sp_literal_hits[:6]) if sp_literal_hits else "白名单外 0 命中")
+    check(not font_scale_hits, "C1 布局守卫：fontScale 不再参与布局乘法",
+          "; ".join(font_scale_hits[:6]) if font_scale_hits else "0 命中")
 
     # 12. Python 脚本语法可编译（不生成 pyc）
     py_errors: list[str] = []

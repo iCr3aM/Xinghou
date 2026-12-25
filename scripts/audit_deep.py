@@ -262,10 +262,13 @@ def audit_logic_guards() -> None:
     three_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/ThreeDaySection.kt")
     hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
     instr_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/InstrumentGrid.kt")
-    check(("autoFitSp(" in home_hero_src or "autoFitSp(" in three_src) and "cardMinHeight = 148.dp" in component_tokens_src
-          and "fitSp(" in read(
-              "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt"),
-          "布局守卫 v3：卡片最小高度 + 同级统一字号防截断", "Details 148dp / Sheet 自适应字号")
+    fifteen_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
+    check("XinghouText(" in home_hero_src and "AdaptiveTextTokens.HeroTemp" in home_hero_src
+          and "XinghouText(" in three_src and "AdaptiveTextTokens.RowValue" in three_src
+          and "XinghouText(" in fifteen_src and "AdaptiveTextTokens.RowValue" in fifteen_src
+          and "autoFitSp(" not in home_hero_src and "autoFitSp(" not in three_src and "fitSp(" not in fifteen_src
+          and "cardMinHeight = 148.dp" in component_tokens_src and "cellHeight = 164.dp" in component_tokens_src,
+          "布局守卫 v3.2：角色化文本收口 + 卡片最小高度防截断", "AdaptiveTextTokens / Details 164dp")
     check("heightIn(min = 84.dp)" in home_hero_src
           and "ComponentTokens.Hero.titleRowHeight" in home_hero_src
           and "ComponentTokens.Hero.descriptorRowHeight" in home_hero_src

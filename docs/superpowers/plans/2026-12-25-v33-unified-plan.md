@@ -27,7 +27,7 @@
 $env:JAVA_HOME='C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2'
 $env:ANDROID_HOME='F:\Cr3aM\Desktop\temperatureAPP\.android-sdk'
 $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
-.\gradlew.bat :app:assembleDebug :core:domain:test --offline --no-daemon --console=plain
+.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test --offline --no-daemon --console=plain
 & $PY scripts\audit_v10.py
 & $PY scripts\audit_deep.py
 & $PY scripts\audit_metrics.py
@@ -43,7 +43,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 顺序 | 批次 | 主题 | 依赖 | 对应旧/新 | 状态 |
 |---|---|---|---|---|---|
 | 1 | C0 | 文档、计划、归档与交接 | — | 本轮新增 | 文档与审计完成，待提交 |
-| 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 待开工 |
+| 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 已完成（未 push） |
 | 3 | C2 | 场景渲染诊断与低多边形回退止血 | C0 | 新 U05 第一阶段 | 待开工 |
 | 4 | C3 | 设计语言统一（层级/间距/留白/对齐） | C1 | 新 U01/U04 | 待开工 |
 | 5 | C4 | 删除二次确认与全应用误触防线 | C3 | 新 U02 | 待开工 |
@@ -67,7 +67,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | `core/designsystem/.../tokens/MotionTokens.kt` | C7 | 语义化 spring/时长：Feedback/Transition/Content/Follow/Number；统一 motionEnabled |
 | `core/designsystem/.../component/SectionHeader.kt`（改造已有未引用文件） | C3 | 首页/Sheet 统一区块标题（左对齐、可选动作/说明、48dp 热区） |
 | `core/designsystem/.../component/AdaptiveText.kt`、`AdaptiveTextTokens.kt` | C1 | 完成所有角色迁移；若加纯函数适配测试可抽出 `TextFitPolicy` |
-| `core/designsystem/.../component/FitText.kt` | C1 | 标记废弃/删除，保留兼容包装仅给未迁移代码过渡 |
+| `core/designsystem/.../component/FitText.kt` | C1 | 已删除（旧启发式接口，由 `AdaptiveText` 角色替代） |
 | `core/scene/.../SceneRuntime.kt`、`ShaderScene.kt`、`WeatherScene.kt`、新增 GLES/底图渲染 | C2 | 诊断路径；移除 Legacy 折线回退；质量档真实分档；GLES/参考底图写实回退 |
 | `core/scene/...`（新增 `SceneTier`、`GlesSceneView`/着色器、写实管线） | C2/C8 | 质量档位映射、GLES2/3 片元/顶点着色器、体积云/大气/地形/后处理；Filament 原型接入 |
 | `feature/weather/.../HomeScreen.kt`、`HomeHero.kt` | C3/C6 | 首页 pager/跟手、Hero 三段基线、底部留白、手势仲裁 |
@@ -111,7 +111,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 **Interfaces:**
 ```kotlin
 // AdaptiveTextTokens 角色补充示例（以实际实现为准）
-val HeroTemp: AdaptiveRole      // SingleLineFit 64..104sp（200% 上限按现有约定保留）
+val HeroTemp: AdaptiveRole      // SingleLineFit 24..104sp（C1 实测：200% 下允许降至 24sp 防溢出）
 val RowValue: AdaptiveRole      // 3日/24h/15日 行内数值，单行缩放下限 10sp，tnum
 val ListTitle: AdaptiveRole     // 管理/添加/15 日标题，WrapFirst，min 11sp
 val Note: AdaptiveRole          // 说明/正文，WrapFirst，min 10sp
@@ -120,13 +120,13 @@ val Note: AdaptiveRole          // 说明/正文，WrapFirst，min 10sp
 高度一律 `heightIn(min = ...)` 或由内容决定；禁止 `dp * fontScale` 布局乘法。
 
 **Tasks:**
-- [ ] **T1.1** 迁移 9 个文件的 `autoFitSp/fitSp` 到 `AdaptiveTextTokens`/`XinghouText`；`LifeAdviceSheet` 裸字号收口；`PinnedBlurHeader` 长标题 200% 换行/单行策略明确。
-- [ ] **T1.2** 去除 `fontScale` 布局乘法：`HomeScreen.listBottomPadding`/`heroHeight`/`maxTempOverride`、`HourlySection` 行高与图标、`ThreeDaySection.rowMinHeight`、`FifteenDaySheet`、`ManageDestinationsScreen.cardHeight`；改用实测/实际行数/`AdaptiveTextTokens`；保留纯文本测量内的 density 行为，不显式乘 fontScale。
-- [ ] **T1.3** `FitText.kt` 收口：删除或标 `@Deprecated` 并禁止新调用；`audit_v10` 旧 `HomeHero 含 autoFitSp` 等断言同步改写，新断言能证伪迁移前实现。
-- [ ] **T1.4** 仪表 200% 复核：`InstrumentGrid`/`InstrumentGauges` 同行等高、说明 2 行/长文案时仪表底对齐不挤压；`cellHeight/captionMinHeight` 若需改同步 token/docs/守卫。
-- [ ] **T1.5** 新增静态守卫：扫描 `feature/`、`app/`、`core/designsystem` 数字字面量 `.sp`（白名单 `tokens/`、`AdaptiveText.kt`、`TypeScale`）；扫描 `autoFitSp(`/`fitSp(` 仅允许 `FitText.kt`；扫描 `fontScale` 不得参与 `dp` 乘法（白名单文本测量）。
-- [ ] **T1.6** 验证：单测 200% 下关键文本角色实际字号增长；`:core:domain:test`、`:app:assembleDebug`；全部守卫；393/320/200% 首页/15 日/生活建议/管理/添加/设置截图（与 C3 一起重拍基线）；
-- [ ] **T1.7** 两轮独立只读交叉审计 + 本地提交：`refactor(ui): 完成字体自适应迁移并移除fontScale布局乘法`。
+- [x] **T1.1** 迁移 9 个文件的 `autoFitSp/fitSp` 到 `AdaptiveTextTokens`/`XinghouText`；`LifeAdviceSheet` 裸字号收口；`PinnedBlurHeader` 长标题 200% 换行/单行策略明确。**已完成**：新增 `HeroTitle/HeroCaption/HeroStatus/PinnedTitle/RowLabel/RowValue/RowMeta/CardTemp` 角色，全部 22 处迁移，`PinnedBlurHeader` 用 `PinnedTitle` 单行实测（min 11sp），管理/添加标题与卡片标题用 `PageTitle`/`ItemTitle` 换行。
+- [x] **T1.2** 去除 `fontScale` 布局乘法：`HomeScreen.listBottomPadding`/`heroHeight`/`maxTempOverride`、`HourlySection` 行高与图标、`ThreeDaySection.rowMinHeight`、`FifteenDaySheet`、`ManageDestinationsScreen.cardHeight`；改用实测/实际行数/`AdaptiveTextTokens`；保留纯文本测量内的 density 行为，不显式乘 fontScale。**已完成**：`HomeScreen` 底部固定 128dp（C3 再改 token 公式）、去掉 Hero 随字号增高与 `fontScale>=1.5` 分支；`HourlySection` 行高由角色行高 `toDp()` 换算、图标 24dp；`Manage` 卡片最小高 112dp 随内容增高；`HeroTemp` 最小 24sp。
+- [x] **T1.3** `FitText.kt` 收口：删除或标 `@Deprecated` 并禁止新调用；`audit_v10` 旧 `HomeHero 含 autoFitSp` 等断言同步改写，新断言能证伪迁移前实现。**已完成**：删除 `FitText.kt`，`audit_v10` 改为 `XinghouText` 断言并新增 3 项 C1 守卫；`audit_deep` 同步。
+- [x] **T1.4** 仪表 200% 复核：`InstrumentGrid`/`InstrumentGauges` 同行等高、说明 2 行/长文案时仪表底对齐不挤压；`cellHeight/captionMinHeight` 若需改同步 token/docs/守卫。**已完成**：仪表已走 `XinghouText`（Caption/Metric），`cellHeight=164dp`/`captionMinHeight=32dp` 保持，`heightIn`/`IntrinsicSize.Min` 支持长说明增高并底对齐。
+- [x] **T1.5** 新增静态守卫：扫描 `feature/`、`app/`、`core/` 的 `.sp` 使用（白名单 `tokens/`、`AdaptiveText.kt`）；扫描 `autoFitSp(`/`fitSp(`/`textWidthEm` 全仓 0 命中；扫描 `fontScale` 0 命中。**已完成**：守卫覆盖 `feature/`、`app/`、`core/`（排除 build 与测试），旧接口 0 命中、白名单外 `.sp` 0 命中、`fontScale` 0 命中；`REQUIRED_FILES` 删 FitText、加 AdaptiveText/AdaptiveTextTokens/TextFitPolicy。
+- [x] **T1.6** 验证：单测 200% 下关键文本角色实际字号增长；`:core:domain:test`、`:app:assembleDebug`；全部守卫；393/320/200% 首页/15 日/生活建议/管理/添加/设置截图（与 C3 一起重拍基线）；**已完成代码级验证**：`TextFitPolicyTest` 5/5（含 200% 实际字号增长且不溢出、base<min 不放大）、`:core:domain:test` 77/77、`:app:assembleDebug` 成功、全部守卫 136/110/10/14/9；截图留待 C3 统一重拍（本机 AVD 启动后崩溃/掉线，未采集）。
+- [x] **T1.7** 两轮独立只读交叉审计 + 本地提交：`refactor(ui): 完成字体自适应迁移并移除fontScale布局乘法`。**已完成**：见 `docs/14` 0A.6 C1 记录，提交见 git log（未 push）。
 
 **验收：** 外部 `autoFitSp/fitSp` 调用 0；裸 `.sp` 0（白名单外）；`fontScale` 布局乘法 0；200% 下文本真实放大且容器随内容增高不截断；旧守卫更新且新守卫能证伪旧实现。
 
@@ -421,5 +421,5 @@ fun sceneLayerConfig(kind: SceneKind, condition: String, palette: HeroPalette, q
 
 - 需求覆盖：用户 7 组反馈 + 切换要求映射到 U01–U08 → C1–C8/C0；旧 v3.2 待办 B3 剩余/B4/B5/B6/B7/B8/B9 映射到 C1/C5/C9/C10/C11/C12/C13，无遗漏。
 - 顺序依赖：C1（字体/无 fontScale）→ C3（设计语言依赖字体收尾）；C2 独立且不依赖 D1–D6，可立即开工；C4/C5/C6 依赖 C3 统一样式；C7 最后统一动效；C8 依赖 C2 止血；C10/C11 依赖 C3 视觉规范；C12 为 C5 概率口径提供校准。
-- 默认项：D1–D6 已在 `docs/14` 0A.4 记录，不阻塞 C1/C2；C3 蓝图、C5 轮播、C8 路线开工前如用户有不同意见按对应默认调整。
+- 默认项：D1–D6 已在 `docs/14` 0A.4 记录，不阻塞 C2 按默认开工；C3 蓝图、C5 轮播、C8 路线开工前如用户有不同意见按对应默认调整。
 - 已知风险与缓冲：Compose 1.7.x 无 M3 Expressive `MotionScheme`，以自建 spring token 等价；Filament 体积/性能与 GLES 自研评估以 C8.1 量测为准；API<33 模拟器可能不可用，C2 须以 GLSL 正确性检查 + 用户真机安装复测兜底；手势/动画截图需录屏抽帧，模拟器不稳定时记录遗漏并重试，不得假称完整。

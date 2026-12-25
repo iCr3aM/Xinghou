@@ -3,7 +3,6 @@ package com.xinghou.feature.weather.sheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -24,13 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.component.AdviceGlyph
 import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
-import com.xinghou.core.designsystem.component.autoFitSp
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
@@ -96,8 +95,7 @@ fun LifeAdviceSheet(
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = LayoutTokens.pageHorizontalPadding)) {
                 Hairline(color = colors.hairlineStrong)
                 Spacer(Modifier.height(12.dp))
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val cellWidth = ((maxWidth - LayoutTokens.itemGap * 4 - 2.dp) / 3).coerceAtLeast(48.dp)
+                Box(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
@@ -117,7 +115,6 @@ fun LifeAdviceSheet(
                                 unit = unit,
                                 special = body.extremeTemperatureK != null,
                                 index = index,
-                                widthDp = cellWidth,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -150,31 +147,48 @@ private fun DayAdviceCard(
     unit: TemperatureUnit,
     special: Boolean,
     index: Int,
-    widthDp: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
     val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)} / ${TemperatureFormatter.formatDayLow(day, unit)}"
     val adviceText = dayAdviceLabel(day, advice, index, special)
-    val labelSp = autoFitSp(day.label, widthDp, 15f, 8f)
-    val tempSp = minOf(
-        autoFitSp(tempText, widthDp * 2f, 12f, 7f),
-        XinghouTypeScale.Caption.fontSize.value,
-    )
-    val adviceSp = autoFitSp(adviceText, widthDp, 13f, 7f)
     Column(
         modifier = modifier.padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(day.label, color = colors.inkPrimary, fontSize = labelSp.sp, lineHeight = (labelSp * 1.2f).sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        XinghouText(
+            text = day.label,
+            role = AdaptiveTextTokens.ItemTitle,
+            color = colors.inkPrimary,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+        )
         Spacer(Modifier.height(2.dp))
-        Text(day.dateText, color = colors.inkSecondary, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1)
+        XinghouText(
+            text = day.dateText,
+            role = AdaptiveTextTokens.Micro,
+            color = colors.inkSecondary,
+            fontWeight = FontWeight.Normal,
+            maxLines = 1,
+        )
         Spacer(Modifier.height(4.dp))
-        Text(tempText, color = colors.inkSecondary, fontSize = tempSp.sp, lineHeight = (tempSp * 1.25f).sp, textAlign = TextAlign.Center, maxLines = 2)
+        XinghouText(
+            text = tempText,
+            role = AdaptiveTextTokens.Caption,
+            color = colors.inkSecondary,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
         Spacer(Modifier.height(10.dp))
         AdviceGlyph(icon = advice.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
         Spacer(Modifier.height(8.dp))
-        Text(adviceText, color = colors.inkPrimary, fontSize = adviceSp.sp, lineHeight = (adviceSp * 1.25f).sp, textAlign = TextAlign.Center, maxLines = 1)
+        XinghouText(
+            text = adviceText,
+            role = AdaptiveTextTokens.Condition,
+            color = colors.inkPrimary,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
     }
 }
 
