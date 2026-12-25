@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -37,6 +38,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -49,8 +51,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +78,7 @@ import com.xinghou.core.domain.destinations.DestinationSearch
 import com.xinghou.core.domain.destinations.FeaturedDestinations
 import com.xinghou.core.domain.destinations.SearchScope
 import com.xinghou.core.domain.destinations.SavedDestinations
+import com.xinghou.core.domain.destinations.settleReveal
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -100,6 +105,8 @@ fun LocationsRoute(
     var showResetConfirm by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
     var undoBody by remember { mutableStateOf<CelestialBody?>(null) }
+    var openId by remember { mutableStateOf<String?>(null) }
+    val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
     val baseColors = LocalXinghouColors.current
@@ -120,6 +127,12 @@ fun LocationsRoute(
     val pageBg = remember(colors, selectedScene) {
         val top = selectedScene?.let { Color(it.skyTopArgb) } ?: baseColors.canvas
         Brush.verticalGradient(listOf(top.copy(alpha = 0.72f), colors.canvas, colors.canvas))
+    }
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) openId = null
+    }
+    LaunchedEffect(selected?.id) {
+        openId = null
     }
 
     Box(modifier = modifier.fillMaxSize().background(pageBg)) {
@@ -169,7 +182,7 @@ fun LocationsRoute(
             }
             DestinationSearchField(
                 query = query,
-                onQueryChange = { query = it; notice = "" },
+                onQueryChange = { query = it; notice = ""; openId = null },
                 modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding),
             )
             if (query.isNotBlank()) {
@@ -198,6 +211,7 @@ fun LocationsRoute(
                 val columns = if (maxWidth >= 540.dp) 2 else 1
                 val rows = remember(filtered, columns) { filtered.chunked(columns) }
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = LayoutTokens.pageHorizontalPadding,
@@ -227,6 +241,13 @@ fun LocationsRoute(
                                         isSelected = body.id == selected?.id,
                                         isSaved = isSaved,
                                         canRemove = isSaved && savedIds.size > 1,
+                                        revealed = openId == body.id,
+                                        onRevealRequest = { reveal ->
+                                            if (reveal) openId = body.id else if (openId == body.id) openId = null
+                                        },
+                                        onDragStarted = {
+                                            if (openId != null && openId != body.id) openId = null
+                                        },
                                         onClick = {
                                             if (!isSaved) {
                                                 if (savedIds.size >= SavedDestinations.MaxCount) {
@@ -251,6 +272,7 @@ fun LocationsRoute(
                                                 notice = "至少保留 1 个目的地"
                                                 haptics.reject()
                                             } else {
+                                                if (openId == body.id) openId = null
                                                 haptics.confirm()
                                                 undoBody = body
                                                 scope.launch {
@@ -340,11 +362,12 @@ fun LocationsRoute(
             onDismissRequest = { showResetConfirm = false },
             containerColor = colors.sheet,
             title = { Text("恢复默认列表", color = colors.inkPrimary, style = XinghouTypeScale.CardTitle) },
-            text = { Text("将清空自定义列表并恢复 4 个默认目的地，是否继续？", color = colors.inkSecondary, style = XinghouTypeScale.Body) },
+            text = { Text("将清空当前 ${savedIds.size} 个目的地并恢复 ${SavedDestinations.DefaultIds.size} 个默认目的地，是否继续？", color = colors.inkSecondary, style = XinghouTypeScale.Body) },
             confirmButton = {
                 TextButton(onClick = {
                     showResetConfirm = false
                     query = ""
+                    openId = null
                     scope.launch { weatherRepository.resetSavedBodies() }
                 }) { Text("恢复默认", color = colors.accentFunctional) }
             },
@@ -365,6 +388,9 @@ internal fun ManagedDestinationCard(
     isSelected: Boolean,
     isSaved: Boolean,
     canRemove: Boolean,
+    revealed: Boolean,
+    onRevealRequest: (Boolean) -> Unit,
+    onDragStarted: () -> Unit = {},
     onClick: () -> Unit,
     onDelete: () -> Unit,
     onCannotRemove: () -> Unit,
@@ -374,11 +400,23 @@ internal fun ManagedDestinationCard(
     val density = LocalDensity.current
     val revealWidth = ComponentTokens.Manage.swipeRevealWidth
     val revealPx = with(density) { revealWidth.toPx() }
-    var reveal by remember(body.id) { mutableFloatStateOf(0f) }
+    val revealAnim = remember(body.id) { Animatable(0f) }
+    val springSpec = remember {
+        spring<Float>(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
+    }
+    var dragging by remember(body.id) { mutableStateOf(false) }
+    var dragOffset by remember(body.id) { mutableFloatStateOf(0f) }
     var warned by remember(body.id) { mutableStateOf(false) }
+    var deleting by remember(body.id) { mutableStateOf(false) }
+    val velocityTracker = remember(body.id) { VelocityTracker() }
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(ComponentTokens.Manage.corner)
     val cardHeight = ComponentTokens.Manage.cardHeight
+
+    LaunchedEffect(revealed, revealPx) {
+        revealAnim.animateTo(if (revealed) revealPx else 0f, springSpec)
+    }
+
     Box(modifier = modifier.heightIn(min = cardHeight)) {
         // 右侧删除区（matchParentSize 跟随内容自适应高度）
         Box(
@@ -392,8 +430,15 @@ internal fun ManagedDestinationCard(
                     .clip(shape)
                     .background(Color(0xCCD9534F))
                     .xinghouClickable(onClick = {
-                        scope.launch { reveal = 0f }
-                        onDelete()
+                        if (!deleting) {
+                            deleting = true
+                            scope.launch {
+                                revealAnim.animateTo(0f, springSpec)
+                                onRevealRequest(false)
+                                onDelete()
+                                deleting = false
+                            }
+                        }
                     }, contentDescription = "删除 ${body.displayTitle}"),
                 contentAlignment = Alignment.Center,
             ) {
@@ -403,35 +448,49 @@ internal fun ManagedDestinationCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .graphicsLayer { translationX = -reveal }
-                .pointerInput(body.id, canRemove) {
+                .graphicsLayer { translationX = -if (dragging) dragOffset else revealAnim.value }
+                .pointerInput(body.id, canRemove, revealPx) {
                     detectHorizontalDragGestures(
                         onDragStart = {
-                            reveal = 0f
                             warned = false
+                            onDragStarted()
+                            velocityTracker.resetTracking()
+                            dragOffset = revealAnim.value
+                            dragging = true
+                            scope.launch { revealAnim.stop() }
                         },
                         onDragEnd = {
+                            val start = dragOffset
+                            val velocity = velocityTracker.calculateVelocity().x
+                            val keep = canRemove && settleReveal(start, revealPx, velocity)
                             scope.launch {
-                                if (!canRemove) {
-                                    reveal = 0f
-                                } else if (reveal > revealPx * 0.55f) {
-                                    reveal = 0f
-                                    onDelete()
-                                } else {
-                                    reveal = if (reveal > revealPx * 0.3f) revealPx else 0f
-                                }
+                                revealAnim.snapTo(start)
+                                dragging = false
+                                revealAnim.animateTo(if (keep) revealPx else 0f, springSpec)
+                                onRevealRequest(keep)
+                            }
+                        },
+                        onDragCancel = {
+                            val start = dragOffset
+                            val keep = canRemove && settleReveal(start, revealPx, 0f)
+                            scope.launch {
+                                revealAnim.snapTo(start)
+                                dragging = false
+                                revealAnim.animateTo(if (keep) revealPx else 0f, springSpec)
+                                onRevealRequest(keep)
                             }
                         },
                         onHorizontalDrag = { change, amount ->
                             change.consume()
                             if (!canRemove) {
-                                reveal = 0f
                                 if (isSaved && !warned) {
                                     warned = true
                                     onCannotRemove()
                                 }
                             } else {
-                                reveal = (reveal - amount).coerceIn(0f, revealPx)
+                                val next = (dragOffset - amount).coerceIn(0f, revealPx)
+                                dragOffset = next
+                                velocityTracker.addPosition(change.uptimeMillis, Offset(next, 0f))
                             }
                         },
                     )
@@ -444,7 +503,12 @@ internal fun ManagedDestinationCard(
                 )
                 .xinghouClickable(
                     onClick = {
-                        if (reveal > 1f) reveal = 0f else onClick()
+                        if (revealed || dragging || revealAnim.value > 1f) {
+                            onRevealRequest(false)
+                            scope.launch { revealAnim.animateTo(0f, springSpec) }
+                        } else {
+                            onClick()
+                        }
                     },
                     pressedScale = 0.98f,
                     contentDescription = "${body.displayTitle}，${body.condition}",

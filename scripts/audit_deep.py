@@ -416,6 +416,21 @@ def audit_logic_guards() -> None:
     check("todayForecast.highC" in ce_src and "todayForecast.lowC" in ce_src
           and "hourLabel(k, epochMillis)" in ce_src and ".atZone(ZoneId.systemDefault())" in ce_src,
           "批次 D 守卫：无大气天体状态行高低温与当日预报同源，逐时标签跟随设备时钟", "ClimateEngine")
+    manage_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
+    card_block = manage_src.split("internal fun ManagedDestinationCard(", 1)[-1] if "internal fun ManagedDestinationCard(" in manage_src else ""
+    drag_end_block = card_block.split("onDragEnd = {", 1)[-1].split("onDragCancel", 1)[0] if "onDragEnd = {" in card_block else ""
+    route_block = manage_src.split("internal fun ManagedDestinationCard(", 1)[0]
+    check("settleReveal(" in card_block and "onDelete(" in card_block
+          and "onDelete(" not in drag_end_block
+          and "revealed: Boolean" in card_block and "onRevealRequest" in card_block
+          and "openId" in route_block and "settleReveal(" in manage_src,
+          "批次 C4 守卫：左滑仅吸附露出、拖动/松手永不直接删除、单卡展开状态提升", "ManageDestinationsScreen")
+    swipe_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SwipeReveal.kt")
+    swipe_test = ROOT / "core/domain/src/test/kotlin/com/xinghou/core/domain/destinations/SwipeRevealTest.kt"
+    check("fun settleReveal(" in swipe_src
+          and swipe_test.is_file() and "settleReveal(" in swipe_test.read_text(encoding="utf-8", errors="replace")
+          and "settleReveal(" in manage_src,
+          "批次 C4 测试：左滑吸附阈值与速度纯函数单测", "SwipeReveal + SwipeRevealTest")
 
 
 def audit_catalog_and_physics() -> None:
