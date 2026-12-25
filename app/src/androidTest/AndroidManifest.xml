@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- perfetto tracing 依赖合并进测试 APK 的 InitializationProvider 缺少类实现，会导致测试进程启动崩溃；测试 APK 不使用该追踪能力。 -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="com.xinghou.weather.test.androidx-startup"
+            tools:node="remove" />
+        <!-- 仅测试 APK 内的输入法：供 C13 实机验收通过 adb 广播注入中文搜索词，不进正式 APK。 -->
+        <service
+            android:name="com.xinghou.weather.UnicodeInputIme"
+            android:exported="true"
+            android:label="Xinghou Test IME"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/ime_method" />
+        </service>
+        <receiver
+            android:name="com.xinghou.weather.UnicodeInputImeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.xinghou.weather.test.IME_SET_TEXT" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
