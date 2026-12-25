@@ -19,7 +19,7 @@
 
 - 代码基线：C0–C4、C6、C8 与批次 D 已完成（本地提交，未 push）。
 - 实机截图：2026-12-25 最新矩阵 23 张，见 [docs/screenshots/README.md](docs/screenshots/README.md)；旧截图已归档至 [docs/archive/README.md](docs/archive/README.md)。
-- 待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（0B 节为 v3.4 第三轮反馈审计，U09–U19 先不落地；参考图在 `docs/ui_reference/`，仅内部参考）。
+- 待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（0B 节为 v3.4 第三轮反馈审计，U09–U19 先不落地；参考截图仅本地内部评审，不随仓库分发）。
 - 交接文档：[docs/18_v34_工作流切换交接文档.md](docs/18_v34_工作流切换交接文档.md)。
 
 ## 技术栈
@@ -86,5 +86,5 @@ scripts/              # 数据/资产生成、回测与审计脚本
 
 - 本仓库不申请网络权限；离线气候数据、场景素材、字体与公开资料署名见设置页「素材与许可」及 [attribution.txt](feature/settings/src/main/res/raw/attribution.txt)。
 - 场景参考底图来自 NASA/JPL/USGS/ESO 等公开许可资料，许可与 SHA-256 登记在 `core/data/src/main/assets/offline/scenes/manifest.json` 与 `data/sources_manifest.csv`。
-- `docs/ui_reference/` 与 `docs/ui_concept/` 为内部参考与历史概念稿，不打包进 APK；公开仓库前请移除参考截图素材。
+- `docs/ui_reference/` 仅保留说明，参考截图不随公开仓库分发；`docs/ui_concept/` 历史概念大图不打包进 APK。
 - 界面字体为 Sarasa UI SC 子集（SIL OFL 1.1）；应用图标为本地原创绘制。

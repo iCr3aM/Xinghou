@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (or subagent-driven-development) to execute the batches in order. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 在已完成 v3.2 B0–B2 与 B3 第一阶段（`HEAD 8eafab8`）基础上，按用户 2026-12-25 第二轮反馈完成：场景低多边形止血与写实升级、设计语言统一（层级/留白/对齐）、删除二次确认与误触防线、多预警横向轮播与多条详情、地点跟手分页、全局动效补齐，并收口旧 B3 剩余、B5–B9 待办。
+**Goal:** 在已完成 v3.2 B0–B2 与 B3 第一阶段（`HEAD 43c9156`）基础上，按用户 2026-12-25 第二轮反馈完成：场景低多边形止血与写实升级、设计语言统一（层级/留白/对齐）、删除二次确认与误触防线、多预警横向轮播与多条详情、地点跟手分页、全局动效补齐，并收口旧 B3 剩余、B5–B9 待办。
 
 **Architecture:** 先收口字体/间距基础（C1）与场景回退止血（C2），再统一设计语言（C3，先蓝图后代码），随后按交互优先级逐批改 UI（C4 删除安全 → C5 多预警轮播 → C6 跟手分页 → C7 动效），最后做场景写实升级原型与落地（C8）并接续旧 B5–B9（C9–C12），C13 全量收口。
 
@@ -49,7 +49,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 顺序 | 批次 | 主题 | 依赖 | 对应旧/新 | 状态 |
 |---|---|---|---|---|---|
 | 1 | C0 | 文档、计划、归档与交接 | — | 本轮新增 | 已完成（已提交，未 push） |
-| 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 已完成（已提交 `fc99d83`，未 push） |
+| 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 已完成（已提交 `60dc9c9`，未 push） |
 | 3 | C2 | 场景渲染诊断与低多边形回退止血 | C0 | 新 U05 第一阶段 | 已完成（守卫 145/110、scene 10/10、assembleDebug 成功，未 push；截图受限见 T2.5） |
 | 4 | C3 | 设计语言统一（层级/间距/留白/对齐） | C1 | 新 U01/U04 | 已完成（守卫 145/117/15、构建通过，未 push；2026-12-25 已补拍实机截图） |
 | 4.5 | D | 本轮实机反馈修复批次 | C3 | 新 U02 前奏 + 用户实机反馈 | 已完成（守卫 145/124/15、domain 79、构建通过，未 push；已补拍实机截图） |
@@ -207,7 +207,7 @@ object LayoutTokens {
 规则：页面/区块标题/正文/列表项左对齐 `pagePadding`；仅纯图标、仪表图形、24h 列、空态、首页 Footer「数据说明」入口（L2）允许居中；间距仅 4/8/12/16/24/32dp；底部 `listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset`（不乘 fontScale）；Sheet 底距由壳单点提供。
 
 **Tasks:**
-- [x] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1 与 L1–L3）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。**已完成**：蓝图 `docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md`；用户确认 L1 按默认 5 类标签、L2 数据说明保持居中、L3 动作文案「15 日预报」（提交 `b621594`）。
+- [x] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1 与 L1–L3）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。**已完成**：蓝图 `docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md`；用户确认 L1 按默认 5 类标签、L2 数据说明保持居中、L3 动作文案「15 日预报」（提交 `9e43e8b`）。
 - [x] **T3.2** Token 收口：新增 `dockOverlayHeight/listBottomInset/sheetContentBottomPadding/sectionLabelHeight`；`HomeScreen.listBottomPadding` 改公式并删除 `fontScale` 乘法；`FooterNote` 与底部间距合并；Sheet 内容底距统一，去掉各页重复 24dp。**已完成**：`listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset`（无 inset 时 92dp）；`XinghouSheet` 统一 `navigationBarsPadding + 20dp` 底距，15 日/生活建议/预警详情移除重复底部 padding。
 - [x] **T3.3** 首页层级：改造并启用 `SectionHeader`，用于 3 日/24h/过程/观测/生活建议/预警区；`ProcessCard` 复用；3 日「查看 15 日天气预报」移到区块标题动作；Hero 三段固定基线；预警区留出轮播位置（C5 接入）。**已完成**：`SectionHeader(title, modifier, action, caption)` 无编号；首页 6 类区块使用「预报/逐时/观测/建议/提示」与过程 `summary.title`；3 日标题行动作「15 日预报」并移除旧底部入口（`ThreeDaySection` 去掉 `onOpen15Day`）；Hero 三段基线 + 6/4/4/86% 余量分配（先保留 minSp 行高与最小行盒）高度预算；`ProcessCard` 改为仅 SheetTitle + Caption。
 - [x] **T3.4** 全页对齐/间距/精致度：管理/添加/设置标题栏统一左对齐 + 48dp 返回热区；全页/卡片内边距/行距收口；发丝线两级、数值 `tnum`、图标尺寸、空态与错误提示居中对齐规则；管理/添加卡片、设置行、Sheet 头/内容边距统一。**已完成**：生活建议网格/生活建议 Sheet 三日列左对齐；管理搜索框与添加入口统一 48dp/12dp/16-48 间距；管理卡 16/16 内边距、撤销条 2 行（`heightIn` 最小 56dp）与 12dp 间隔、撤销可见时列表底距 128dp；添加卡 16/12；设置行 label weight + 值右对齐 2 行（clickable 在 padding 外 52dp 热区）、信息 12dp、署名 8dp、底 32dp；吸顶宽屏 24dp 页边距、箭头 18dp；Dock 胶囊内边距 16/点距 4；15 日统一两行布局（标签 72/温度 80，不按字号宽度分支）+ `RowTitle`；`audit_deep` 间距扫描 6/10/14/18dp 清零（剥离行/块注释）。
