@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -105,13 +107,14 @@ fun XinghouSheet(
     val density = LocalDensity.current
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
     val sheetMaxHeight = (screenHeightDp * heightFraction.coerceIn(0.45f, 0.96f)).coerceAtLeast(280.dp)
-    val sheetHeightPx = with(density) { sheetMaxHeight.toPx() }
+    val fallbackSlidePx = with(density) { sheetMaxHeight.toPx() }
+    var measuredHeightPx by remember { mutableIntStateOf(0) }
 
     fun dismiss() {
         if (!closing) closing = true
     }
 
-    BackHandler(enabled = !closing) { dismiss() }
+    BackHandler { dismiss() }
 
     LaunchedEffect(closing, motionEnabled) {
         if (!closing) {
@@ -154,10 +157,12 @@ fun XinghouSheet(
                 .fillMaxWidth()
                 .heightIn(max = sheetMaxHeight)
                 .then(if (fillHeight) Modifier.height(sheetMaxHeight) else Modifier)
+                .onSizeChanged { measuredHeightPx = it.height }
                 .graphicsLayer {
                     val p = progress.value.coerceIn(0f, 1f)
                     alpha = p
-                    translationY = (1f - progress.value) * sheetHeightPx + dragAnim.value
+                    val slidePx = if (measuredHeightPx > 0) measuredHeightPx.toFloat() else fallbackSlidePx
+                    translationY = (1f - progress.value) * slidePx + dragAnim.value
                 }
                 .clip(ShapeTokens.Sheet)
                 .background(colors.sheet)
@@ -182,7 +187,6 @@ fun XinghouSheet(
                             },
                             onDragEnd = {
                                 if (shouldDismissSheetOnDrag(dragAnim.value, 90.dp.toPx())) {
-                                    scope.launch { dragAnim.snapTo(0f) }
                                     dismiss()
                                 } else {
                                     scope.launch {

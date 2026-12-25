@@ -963,17 +963,19 @@ def check_sheet_and_probability_guards(files: dict[str, str]) -> list[tuple[str,
 
     dismiss_body = _extract_dismiss_body(sheet)
     sheet_checks = {
-        "内置 BackHandler(enabled = !closing)": "BackHandler(enabled = !closing)" in sheet,
+        "内置 BackHandler 吞掉退场期返回键": "BackHandler { dismiss() }" in sheet and "enabled = !closing" not in sheet,
         "dismiss 置 closing = true": bool(dismiss_body) and "closing = true" in dismiss_body,
         "dismiss 体内不直接回调": bool(dismiss_body) and "onDismissRequest" not in dismiss_body and "latestOnDismiss" not in dismiss_body,
         "LaunchedEffect(closing, motionEnabled) 驱动退场": "LaunchedEffect(closing, motionEnabled)" in sheet,
         "统一出口 latestOnDismiss()": "latestOnDismiss()" in sheet and "rememberUpdatedState" in sheet,
         "拖拽阈值纯函数 shouldDismissSheetOnDrag(": "shouldDismissSheetOnDrag(" in sheet,
+        "拖拽超阈值退场不重置位移": "scope.launch { dragAnim.snapTo(0f) }" not in sheet,
+        "退场位移按实测高度": "onSizeChanged" in sheet,
     }
     results.append((
         "Task 2 守卫：XinghouSheet 内置返回拦截与统一退场状态机",
         all(sheet_checks.values()),
-        "缺项: " + ", ".join(k for k, v in sheet_checks.items() if not v) if not all(sheet_checks.values()) else "6 项结构条件满足",
+        "缺项: " + ", ".join(k for k, v in sheet_checks.items() if not v) if not all(sheet_checks.values()) else f"{len(sheet_checks)} 项结构条件满足",
     ))
 
     process_combined = process_card + "\n" + process_policy

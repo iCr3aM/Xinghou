@@ -656,7 +656,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
         self.assertIn("已完成", rows[0][2])
         self.assertIn("hash 见 git log", rows[0][2])
-        self.assertIn("已实现待审查", rows[1][2])
+        self.assertIn("已完成", rows[1][2])
         self.assertIn("hash 见 git log", rows[1][2])
         for row in rows[2:]:
             self.assertEqual(row[2], "待开工", row)
@@ -825,10 +825,11 @@ def _good_task2_guard_files() -> dict[str, str]:
             "fun dismiss() {\n"
             "    if (!closing) closing = true\n"
             "}\n"
-            "BackHandler(enabled = !closing) { dismiss() }\n"
+            "BackHandler { dismiss() }\n"
             "LaunchedEffect(closing, motionEnabled) {\n"
             "    if (closing) latestOnDismiss()\n"
             "}\n"
+            ".onSizeChanged { measuredHeightPx = it.height }\n"
             "if (shouldDismissSheetOnDrag(dragAnim.value, 90.dp.toPx())) dismiss()\n"
         ),
         "process_card": (
@@ -966,7 +967,9 @@ class Task2StaticGuardTest(unittest.TestCase):
             self.assertFalse(self.find_ok(fn(mutated), "XinghouSheet"), variant)
 
         other_mutations = [
-            ("sheet", good["sheet"].replace("BackHandler(enabled = !closing)", "BackHandler(enabled = closing)"), "XinghouSheet"),
+            ("sheet", good["sheet"].replace("BackHandler { dismiss() }", "BackHandler(enabled = !closing) { dismiss() }"), "XinghouSheet"),
+            ("sheet", good["sheet"] + "scope.launch { dragAnim.snapTo(0f) }\n", "XinghouSheet"),
+            ("sheet", good["sheet"].replace(".onSizeChanged { measuredHeightPx = it.height }\n", ""), "XinghouSheet"),
             ("home", good["home"] + "// BackHandler\n", "HomeScreen"),
             ("settings", good["settings"] + "BackHandler(enabled = true) {}\n", "HomeScreen"),
             ("process_policy", good["process_policy"] + 'val s = "降水概率 $prob%"\n', "过程摘要"),

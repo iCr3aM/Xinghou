@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":core:scene"))
     implementation(project(":core:model"))
     implementation(libs.androidx.activity.compose)
+    // 仅用于把 lifecycle 族对齐到与 feature:weather 相同的 2.8.6（本地离线缓存版本），不调用其 API
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
