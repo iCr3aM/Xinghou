@@ -21,7 +21,7 @@
 - 实机截图：2026-12-25 最新矩阵 23 张，见 [docs/screenshots/README.md](docs/screenshots/README.md)；旧截图已归档至 [docs/archive/README.md](docs/archive/README.md)。
 - 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（现行 Task 1–16 Plan List、已拍板覆盖与延期登记；0A/0B 历史底稿已迁入 [归档底稿](docs/archive/14_v10_历史审计与旧待办底稿.md)；参考截图仅本地内部评审，不随仓库分发）。
 - 批准规格与执行计划：[v3.4 至 C13 批准规格](docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)、[v3.4 至 C13 执行计划](docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
-- 交接快照：[docs/18_v34_工作流切换交接文档.md](docs/18_v34_工作流切换交接文档.md)（历史交接，将在 C13 被 docs/19 取代并归档）。
+- 交接文档：[docs/18_v34_工作流切换交接文档.md](docs/18_v34_工作流切换交接文档.md)（当前工作流切换交接：Task 1 已复审完成、Task 2 已实现待审查、Task 3–16 待开工及接手步骤）。
 
 ## 技术栈
 
@@ -77,7 +77,7 @@ scripts/              # 数据/资产生成、回测与审计脚本
 | 文档 | 用途 |
 |---|---|
 | [14 下一步待办与批次台账](docs/14_v10_全量交叉审计与下一步待办.md) | 唯一待办入口：Task 1–16 现行 Plan List、已拍板覆盖、延期登记与验证基线 |
-| [18 Xinghou v3.4 工作流切换交接文档](docs/18_v34_工作流切换交接文档.md) | 当前交接快照：基线、命名、架构、待办顺序、构建与 AVD 要点 |
+| [18 Xinghou v3.4 工作流切换交接文档](docs/18_v34_工作流切换交接文档.md) | 当前工作流切换交接：分支提交基线、Task 1/2 完成度与 Task 2 待审风险点、Task 3–16 接手顺序、构建与 AVD 要点 |
 | [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 现行视觉、排版、场景、断点与文案规范 |
 | [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 模块职责、依赖方向与数据流 |
 | [截图索引](docs/screenshots/README.md) | 当前实机截图矩阵与归档说明 |

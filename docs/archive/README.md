@@ -33,7 +33,7 @@
 | `2026-12-25-v33-unified-plan.md` | v3.3 统一计划 | C0–C4、C6、C8 与批次 D 已落地，剩余项与第三轮反馈统一重排 | `docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md` |
 | `2026-12-25-v33-editorial-layout-2-design.md` | v3.3 排版 2.0 蓝图 | 排版 2.0 已落地，15 日 U10-A 等后续视觉裁决由新规格覆盖 | `docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md` 与新执行计划 |
 
-> 交接文档归档预告：现行交接 `docs/18_v34_工作流切换交接文档.md` 将在 C13 全部验收后被新建的 `docs/19_v35_工作流切换交接文档.md` 取代，并 `git mv` 迁入本目录归档。
+> 交接文档归档预告：现行交接 `docs/18_v34_工作流切换交接文档.md` 当前为 C13 进行中的工作流切换交接文档；C13 全部验收后如另写最终交接 `docs/19_v35_工作流切换交接文档.md` 再取代，并 `git mv` 迁入本目录归档。
 
 ## 归档截图
 

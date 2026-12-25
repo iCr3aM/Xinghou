@@ -654,9 +654,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for row in rows[:2]:
-            self.assertIn("已完成", row[2])
-            self.assertIn("hash 见 git log", row[2])
+        self.assertIn("已完成", rows[0][2])
+        self.assertIn("hash 见 git log", rows[0][2])
+        self.assertIn("已实现待审查", rows[1][2])
+        self.assertIn("hash 见 git log", rows[1][2])
         for row in rows[2:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
