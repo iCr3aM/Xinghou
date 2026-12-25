@@ -251,6 +251,15 @@ data class CelestialBody(
         }
 }
 
+/** 特殊天体活动概率配置：只有已校准且有明确来源的 Poisson 速率才给出百分比。 */
+data class EventRateSpec(
+    val mode: String,
+    val ratePerDayMin: Double? = null,
+    val ratePerDayMax: Double? = null,
+    val referenceUrl: String,
+    val calibrated: Boolean = false,
+)
+
 /** 特殊天体运行期天气配置：温度用 K 表示，避免普通 Int 摄氏度溢出。 */
 data class SpecialSpec(
     val pattern: String,
@@ -261,9 +270,12 @@ data class SpecialSpec(
     val extremeHighK: Double = baseTempK,
     val extremeLowK: Double = baseTempK,
     val forecastKind: String = "DETERMINISTIC",
-    val probabilityBase: Int = 0,
     val windText: String = "",
     val pillText: String = "",
     val pillKind: PillKind = PillKind.RADIATION,
     val alertWord: String = "",
+    val periodKind: String = "NONE",
+    val orbitPeriodHours: Double? = null,
+    val precessionPeriodHours: Double? = null,
+    val eventRate: EventRateSpec? = null,
 )

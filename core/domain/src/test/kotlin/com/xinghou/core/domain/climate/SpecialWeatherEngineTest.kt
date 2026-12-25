@@ -9,9 +9,12 @@ import com.xinghou.core.model.SceneKind
 import com.xinghou.core.model.SceneSpec
 import com.xinghou.core.model.TemperatureKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.Instant
 
 class SpecialWeatherEngineTest {
@@ -64,12 +67,32 @@ class SpecialWeatherEngineTest {
     }
 
     @Test
-    fun probability_objects_are_marked_and_uncalibrated_probability_is_null() {
-        val out = SpecialWeatherEngine.compute(base("bh_sgr_a"), Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
-        assertEquals("PROBABILITY", out.forecastKind)
-        assertTrue(out.hourly.all { it.probability == null })
-        assertTrue(out.forecast15.all { it.probability == null })
-        assertTrue(out.alerts.any { it.kind == com.xinghou.core.model.HazardKind.WATCH && it.probabilityPct == null })
+    fun sgr_a_uses_calibrated_poisson_probability_and_other_activity_objects_stay_null() {
+        val sgrA = SpecialWeatherEngine.compute(base("bh_sgr_a"), Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
+        assertEquals("PROBABILITY", sgrA.forecastKind)
+        val spec = SpecialWeatherEngine.profileFor("bh_sgr_a")!!.eventRate!!
+        assertTrue(spec.calibrated)
+        assertEquals("POISSON", spec.mode)
+        assertEquals(78, probabilityWindow(spec, 24.0))
+        assertEquals(6, probabilityWindow(spec, 1.0))
+        assertTrue(sgrA.forecast15.all { it.probability == 78 && it.probabilityCalibrated })
+        assertTrue(sgrA.hourly.all { it.probability == 6 && it.probabilityCalibrated })
+        val withDetails = base("bh_sgr_a").copy(
+            details = listOf(
+                com.xinghou.core.model.DetailMetric("温度基准", "x", "x"),
+                com.xinghou.core.model.DetailMetric("观测层", "x", "x"),
+            ),
+        )
+        val sgrWithDetails = SpecialWeatherEngine.compute(withDetails, Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
+        assertTrue(sgrWithDetails.details[1].caption.contains("24 小时活动概率约 78%"))
+        assertTrue(sgrA.alerts.any { it.kind == com.xinghou.core.model.HazardKind.WATCH && it.probabilityPct == null })
+
+        listOf("bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154").forEach { id ->
+            val out = SpecialWeatherEngine.compute(base(id), Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
+            assertEquals("$id forecastKind", "PROBABILITY", out.forecastKind)
+            assertTrue("$id hourly", out.hourly.all { it.probability == null && !it.probabilityCalibrated })
+            assertTrue("$id forecast", out.forecast15.all { it.probability == null && !it.probabilityCalibrated })
+        }
     }
 
     @Test
@@ -96,7 +119,7 @@ class SpecialWeatherEngineTest {
 
     @Test
     fun probability_objects_never_leak_uncalibrated_probability_text() {
-        listOf("bh_sgr_a", "bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154").forEach { id ->
+        listOf("bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154").forEach { id ->
             val out = SpecialWeatherEngine.compute(base(id), Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
             assertTrue("$id hourly", out.hourly.all { it.probability == null })
             assertTrue("$id forecast", out.forecast15.all { it.probability == null })
@@ -119,12 +142,136 @@ class SpecialWeatherEngineTest {
 
     @Test
     fun profile_periods_and_event_kinds_match_documented_values() {
-        assertEquals(3897.6, SpecialWeatherEngine.profileFor("bh_ss433")!!.periodHours, 0.01)
-        assertEquals(156.0, SpecialWeatherEngine.profileFor("bh_v404_cyg")!!.periodHours, 0.01)
-        assertEquals(382.68, SpecialWeatherEngine.profileFor("titan")!!.periodHours, 0.01)
-        assertEquals(35.544, SpecialWeatherEngine.profileFor("kelt_9b")!!.periodHours, 0.01)
+        val ss433 = SpecialWeatherEngine.profileFor("bh_ss433")!!
+        assertEquals(3897.6, ss433.periodHours, 0.01)
+        assertEquals("PRECESSION", ss433.periodKind)
+        assertEquals(313.92, ss433.orbitPeriodHours!!, 0.01)
+        assertEquals(3897.6, ss433.precessionPeriodHours!!, 0.01)
+        assertEquals(155.35, SpecialWeatherEngine.profileFor("bh_v404_cyg")!!.periodHours, 0.01)
+        assertEquals(134.40, SpecialWeatherEngine.profileFor("bh_cyg_x1")!!.periodHours, 0.05)
+        assertEquals(812.4, SpecialWeatherEngine.profileFor("bh_grs1915")!!.periodHours, 0.1)
+        assertEquals(382.69, SpecialWeatherEngine.profileFor("titan")!!.periodHours, 0.01)
+        assertEquals("SOLAR_DAY", SpecialWeatherEngine.profileFor("titan")!!.periodKind)
+        assertEquals(42.46, SpecialWeatherEngine.profileFor("io")!!.periodHours, 0.01)
+        assertEquals(35.547, SpecialWeatherEngine.profileFor("kelt_9b")!!.periodHours, 0.01)
+        assertEquals(43.44, SpecialWeatherEngine.profileFor("wasp_76b")!!.periodHours, 0.01)
+        assertEquals(17.68, SpecialWeatherEngine.profileFor("cancri_55_e")!!.periodHours, 0.01)
         assertEquals("EVENT", SpecialWeatherEngine.profileFor("nova_t_coronae_borealis")!!.forecastKind)
         assertEquals("EVENT", SpecialWeatherEngine.profileFor("nova_rs_ophiuchi")!!.forecastKind)
         assertEquals("DETERMINISTIC", SpecialWeatherEngine.profileFor("bh_v404_cyg")!!.forecastKind)
+        assertEquals("NONE", SpecialWeatherEngine.profileFor("bh_m87")!!.periodKind)
+        assertEquals("WATCH", SpecialWeatherEngine.profileFor("bh_m87")!!.eventRate!!.mode)
+        assertNull(SpecialWeatherEngine.profileFor("bh_cyg_x1")!!.eventRate)
     }
+
+    @Test
+    fun all_profiles_probability_flags_stay_consistent() {
+        val ids = allProfileIds()
+        val now = Instant.parse("2026-12-24T00:00:00Z").toEpochMilli()
+        ids.forEach { id ->
+            val profile = SpecialWeatherEngine.profileFor(id)!!
+            val calibrated = profile.eventRate?.calibrated == true
+            val out = SpecialWeatherEngine.compute(base(id), now)
+            out.forecast15.forEach { day ->
+                if (day.probability != null) {
+                    assertTrue("$id day calibrated flag", day.probabilityCalibrated)
+                }
+                if (!calibrated) assertNull("$id day probability", day.probability)
+            }
+            out.hourly.forEach { hour ->
+                if (hour.probability != null) {
+                    assertTrue("$id hour calibrated flag", hour.probabilityCalibrated)
+                }
+                if (!calibrated) assertNull("$id hour probability", hour.probability)
+            }
+            if (calibrated) {
+                val expectedDay = probabilityWindow(profile.eventRate, 24.0)
+                assertNotNull("$id expected day probability", expectedDay)
+                assertTrue("$id day probability matches window", out.forecast15.all { it.probability == expectedDay })
+            }
+        }
+    }
+
+    @Test
+    fun watch_objects_never_emit_alert_words_or_fake_periods() {
+        val watchIds = listOf(
+            "bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154", "nova_rs_ophiuchi",
+            "nova_t_coronae_borealis", "sn1987a", "crab_nebula", "cas_a", "tycho_snr",
+            "sn1006", "kepler_snr", "crab_pulsar", "milky_way",
+        )
+        val alertWords = listOf("强耀发", "巨耀发警戒", "新星爆发")
+        val baseTime = Instant.parse("2026-12-24T00:00:00Z").toEpochMilli()
+        watchIds.forEach { id ->
+            val profile = SpecialWeatherEngine.profileFor(id)!!
+            assertEquals("$id mode", "WATCH", profile.eventRate?.mode)
+            assertFalse("$id calibrated", profile.eventRate?.calibrated == true)
+            assertEquals("$id periodKind", "NONE", profile.periodKind)
+            assertEquals("$id swingK", 0.0, profile.swingK, 1e-9)
+            val out = SpecialWeatherEngine.compute(base(id), baseTime)
+            val conditions = listOf(out.condition) + out.forecast15.map { it.condition }
+            alertWords.forEach { word ->
+                assertTrue("$id must not contain $word", conditions.none { it.contains(word) })
+            }
+            assertTrue("$id hourly probability", out.hourly.all { it.probability == null })
+            assertTrue("$id daily probability", out.forecast15.all { it.probability == null })
+        }
+    }
+
+    @Test
+    fun novae_never_fabricate_outburst_at_any_phase() {
+        val start = Instant.parse("2026-01-01T00:00:00Z").toEpochMilli()
+        listOf("nova_rs_ophiuchi", "nova_t_coronae_borealis").forEach { id ->
+            for (step in 0 until 100) {
+                val at = start + step * 3_600_000L * 37L
+                val out = SpecialWeatherEngine.compute(base(id), at)
+                val conditions = listOf(out.condition) + out.forecast15.map { it.condition }
+                assertTrue("$id step $step", conditions.none { it.contains("新星爆发") })
+                assertTrue("$id step $step low", conditions.all { it.contains("低态") || it.contains("宁静") })
+            }
+        }
+    }
+
+    @Test
+    fun catalog_special_spec_matches_engine_profiles() {
+        val file = findRepoFile("core/data/src/main/assets/offline/catalog_special_v11.json")
+        val text = file.readText(Charsets.UTF_8)
+        val bodyPattern = Regex("\\{\\s*\"bodyId\": \"([a-z0-9_]+)\"")
+        val ids = bodyPattern.findAll(text).map { it.groupValues[1] }.toList()
+        assertEquals(30, ids.size)
+        ids.forEach { id ->
+            val profile = SpecialWeatherEngine.profileFor(id) ?: error("缺少 profile $id")
+            val block = text.substringAfter("\"bodyId\": \"$id\"")
+            val periodKind = Regex("\"periodKind\": \"([A-Z_]+)\"").find(block)?.groupValues?.get(1)
+            val periodHours = Regex("\"periodHours\": ([0-9.]+)").find(block)?.groupValues?.get(1)?.toDouble()
+            val swingK = Regex("\"swingK\": ([0-9.eE+\\-]+)").find(block)?.groupValues?.get(1)?.toDouble()
+            val baseK = Regex("\"baseTempK\": ([0-9.eE+\\-]+)").find(block)?.groupValues?.get(1)?.toDouble()
+            assertEquals("$id periodKind", profile.periodKind, periodKind)
+            assertEquals("$id periodHours", profile.periodHours, periodHours ?: Double.NaN, 1e-6)
+            assertEquals("$id swingK", profile.swingK, swingK ?: Double.NaN, 1e-6)
+            assertEquals("$id baseTempK", profile.baseTempK, baseK ?: Double.NaN, 1e-6)
+            val hasPoisson = block.substringBefore("\"bodyId\"").contains("\"mode\": \"POISSON\"")
+            assertEquals("$id calibrated mode", profile.eventRate?.mode == "POISSON", hasPoisson)
+            if (profile.eventRate?.calibrated == true) {
+                assertTrue("$id referenceUrl", profile.eventRate!!.referenceUrl.startsWith("https://"))
+            }
+        }
+    }
+
+    private fun findRepoFile(relative: String): File {
+        var dir: File? = File("").absoluteFile
+        while (dir != null) {
+            val candidate = File(dir, relative)
+            if (candidate.isFile) return candidate
+            dir = dir.parentFile
+        }
+        error("找不到仓库文件 $relative")
+    }
+
+    private fun allProfileIds(): List<String> = listOf(
+        "bh_sgr_a", "bh_m87", "bh_cyg_x1", "bh_ss433", "quasar_3c273", "star_betelgeuse", "star_eta_carinae",
+        "sn1987a", "crab_nebula", "cas_a", "tycho_snr", "sgr_1806_20", "sgr_j1935_2154", "titan", "io",
+        "enceladus", "wasp_76b", "cancri_55_e", "bh_grs1915", "bh_v404_cyg", "nova_rs_ophiuchi",
+        "nova_t_coronae_borealis", "sn1006", "kepler_snr", "crab_pulsar", "triton", "europa", "ceres",
+        "kelt_9b", "milky_way",
+    )
 }

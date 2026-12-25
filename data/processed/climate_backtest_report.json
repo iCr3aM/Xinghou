@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1",
-  "generated_at": "2026-12-23",
+  "schema_version": "1.2",
+  "generated_at": "2026-12-26",
   "runner": "scripts/backtest_offline.py (stdlib only, offline)",
   "cases": {
     "mars": {
@@ -607,6 +607,175 @@
       ]
     }
   },
+  "special_cases": [
+    {
+      "id": "bh_ss433:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "3897.6±0.1 PRECESSION",
+      "actual": 3897.6,
+      "sourceUrl": "https://arxiv.org/abs/astro-ph/0512190"
+    },
+    {
+      "id": "bh_ss433:orbitPeriodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "313.92±0.1 PRECESSION",
+      "actual": 313.92,
+      "sourceUrl": "https://arxiv.org/abs/astro-ph/0512190"
+    },
+    {
+      "id": "bh_v404_cyg:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "155.35±0.2 ORBIT",
+      "actual": 155.35,
+      "sourceUrl": "https://doi.org/10.1038/355614a0"
+    },
+    {
+      "id": "bh_cyg_x1:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "134.4±0.05 ORBIT",
+      "actual": 134.4,
+      "sourceUrl": "https://arxiv.org/abs/astro-ph/9812077"
+    },
+    {
+      "id": "bh_grs1915:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "812.4±2.0 ORBIT",
+      "actual": 812.4,
+      "sourceUrl": "https://arxiv.org/abs/1304.1808"
+    },
+    {
+      "id": "titan:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "382.69±0.1 SOLAR_DAY",
+      "actual": 382.69,
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html"
+    },
+    {
+      "id": "io:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "42.46±0.05 ORBIT",
+      "actual": 42.46,
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"
+    },
+    {
+      "id": "enceladus:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "32.89±0.05 ORBIT",
+      "actual": 32.89,
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html"
+    },
+    {
+      "id": "europa:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "85.23±0.05 ORBIT",
+      "actual": 85.23,
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"
+    },
+    {
+      "id": "triton:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "141.04±0.05 ORBIT",
+      "actual": 141.04,
+      "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html"
+    },
+    {
+      "id": "kelt_9b:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "35.547±0.05 ORBIT",
+      "actual": 35.547,
+      "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+    },
+    {
+      "id": "wasp_76b:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "43.44±0.05 ORBIT",
+      "actual": 43.44,
+      "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+    },
+    {
+      "id": "cancri_55_e:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "17.68±0.05 ORBIT",
+      "actual": 17.68,
+      "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+    },
+    {
+      "id": "ceres:periodHours",
+      "kind": "period",
+      "passed": true,
+      "expected": "9.07±0.05 SOLAR_DAY",
+      "actual": 9.07,
+      "sourceUrl": "https://doi.org/10.1126/science.aaf4219"
+    },
+    {
+      "id": "bh_ss433:precession_orbit_separation",
+      "kind": "period",
+      "passed": true,
+      "expected": "precession ≈ 12× orbit",
+      "actual": 12.416,
+      "sourceUrl": "https://arxiv.org/abs/astro-ph/0512190"
+    },
+    {
+      "id": "bh_sgr_a:poisson_24h",
+      "kind": "probability",
+      "passed": true,
+      "expected": 78,
+      "actual": 78,
+      "sourceUrl": "https://arxiv.org/abs/2307.11821"
+    },
+    {
+      "id": "bh_sgr_a:poisson_monotonic",
+      "kind": "probability_monotonic",
+      "passed": true,
+      "expected": "0 <= P(1h) <= P(24h) <= P(168h) <= 100",
+      "actual": [
+        6,
+        78,
+        100
+      ],
+      "sourceUrl": "https://arxiv.org/abs/2307.11821"
+    },
+    {
+      "id": "special_watch_objects",
+      "kind": "watch_null",
+      "passed": true,
+      "expected": "14 个 WATCH 对象所有窗口概率为 null",
+      "actual": 14,
+      "sourceUrl": ""
+    },
+    {
+      "id": "special_calibrated_count",
+      "kind": "watch_null",
+      "passed": true,
+      "expected": 1,
+      "actual": 1,
+      "sourceUrl": ""
+    },
+    {
+      "id": "mars_global_dust_frequency",
+      "kind": "mars_dust",
+      "passed": true,
+      "expected": "3–4 Mars years ≈ 5.5–8.0 Earth years",
+      "actual": {
+        "3_mars_years": 5.64,
+        "4_mars_years": 7.52
+      },
+      "sourceUrl": "https://www.nasa.gov/solar-system/the-fact-and-fiction-of-martian-dust-storms/"
+    }
+  ],
   "error_reduction_actions": [
     {
       "target": "Mars",

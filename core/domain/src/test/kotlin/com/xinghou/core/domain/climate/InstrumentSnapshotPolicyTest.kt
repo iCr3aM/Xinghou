@@ -162,8 +162,7 @@ class InstrumentSnapshotPolicyTest {
         val cal = uncal.copy(probabilityCalibrated = true)
         val b = body(forecastKind = "PROBABILITY", condition = "耀发", forecast = listOf(cal))
         val slot = instrumentCardsFor(b, TemperatureUnit.CELSIUS)[1]
-        assertEquals(probabilityDisplayText(72), slot.caption)
-        assertEquals("概率 72%", slot.caption)
+        assertEquals("24 小时活动概率 72%", slot.caption)
         assertEquals(0.72f, slot.fraction, 0.0001f)
 
         val withAlerts = b.copy(
@@ -174,7 +173,7 @@ class InstrumentSnapshotPolicyTest {
             ),
         )
         val slot2 = instrumentCardsFor(withAlerts, TemperatureUnit.CELSIUS)[1]
-        assertEquals("概率 45%", slot2.caption)
+        assertEquals("24 小时活动概率 45%", slot2.caption)
         assertEquals(0.45f, slot2.fraction, 0.0001f)
     }
 

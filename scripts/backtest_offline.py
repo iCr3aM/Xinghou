@@ -17,6 +17,118 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED = ROOT / "data" / "processed"
+SPECIAL_CATALOG = ROOT / "core" / "data" / "src" / "main" / "assets" / "offline" / "catalog_special_v11.json"
+
+
+def poisson_at_least_once(rate_per_day: float, window_hours: float) -> float | None:
+    """与 Kotlin HazardProbability 一致的泊松至少一次概率。"""
+    if not math.isfinite(rate_per_day) or not math.isfinite(window_hours):
+        return None
+    if rate_per_day < 0.0 or window_hours < 0.0:
+        return None
+    return 1.0 - math.exp(-rate_per_day * window_hours / 24.0)
+
+
+def probability_window(spec: dict | None, hours: float) -> int | None:
+    """与 Kotlin probabilityWindow 一致：仅已校准 POISSON + https 来源给出 0..100。"""
+    if not spec or not spec.get("calibrated") or spec.get("mode") != "POISSON":
+        return None
+    url = spec.get("referenceUrl") or ""
+    if not url.startswith("https://"):
+        return None
+    if not math.isfinite(hours) or hours < 0.0:
+        return None
+    low, high = spec.get("ratePerDayMin"), spec.get("ratePerDayMax")
+    if low is None or high is None or low < 0.0 or high < low:
+        return None
+    prob = poisson_at_least_once((low + high) / 2.0, hours)
+    if prob is None:
+        return None
+    return max(0, min(100, int(round(prob * 100.0))))
+
+
+def build_special_cases() -> list[dict]:
+    """从 catalog_special_v11.json 的 specialSpec 读取实际值核对周期与概率（不与硬编码自比）。"""
+    bodies = json.loads(SPECIAL_CATALOG.read_text(encoding="utf-8"))["bodies"]
+    specs = {b["bodyId"]: b.get("specialSpec") or {} for b in bodies}
+    cases: list[dict] = []
+    period_expectations = [
+        ("bh_ss433", "periodHours", 3897.6, 0.1, "PRECESSION", "https://arxiv.org/abs/astro-ph/0512190"),
+        ("bh_ss433", "orbitPeriodHours", 313.92, 0.1, "PRECESSION", "https://arxiv.org/abs/astro-ph/0512190"),
+        ("bh_v404_cyg", "periodHours", 155.35, 0.2, "ORBIT", "https://doi.org/10.1038/355614a0"),
+        ("bh_cyg_x1", "periodHours", 134.40, 0.05, "ORBIT", "https://arxiv.org/abs/astro-ph/9812077"),
+        ("bh_grs1915", "periodHours", 812.4, 2.0, "ORBIT", "https://arxiv.org/abs/1304.1808"),
+        ("titan", "periodHours", 382.69, 0.1, "SOLAR_DAY", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html"),
+        ("io", "periodHours", 42.46, 0.05, "ORBIT", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"),
+        ("enceladus", "periodHours", 32.89, 0.05, "ORBIT", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html"),
+        ("europa", "periodHours", 85.23, 0.05, "ORBIT", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html"),
+        ("triton", "periodHours", 141.04, 0.05, "ORBIT", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptuniansatfact.html"),
+        ("kelt_9b", "periodHours", 35.547, 0.05, "ORBIT", "https://exoplanetarchive.ipac.caltech.edu/"),
+        ("wasp_76b", "periodHours", 43.44, 0.05, "ORBIT", "https://exoplanetarchive.ipac.caltech.edu/"),
+        ("cancri_55_e", "periodHours", 17.68, 0.05, "ORBIT", "https://exoplanetarchive.ipac.caltech.edu/"),
+        ("ceres", "periodHours", 9.07, 0.05, "SOLAR_DAY", "https://doi.org/10.1126/science.aaf4219"),
+    ]
+    for bid, field, expected, tol, kind, url in period_expectations:
+        spec = specs.get(bid, {})
+        actual = spec.get(field)
+        passed = actual is not None and abs(float(actual) - expected) <= tol and spec.get("periodKind") == kind
+        cases.append({
+            "id": f"{bid}:{field}", "kind": "period", "passed": bool(passed),
+            "expected": f"{expected}±{tol} {kind}", "actual": actual, "sourceUrl": url,
+        })
+    ss = specs.get("bh_ss433", {})
+    orbit, precession = ss.get("orbitPeriodHours"), ss.get("periodHours")
+    ratio = (precession / orbit) if orbit and precession else None
+    cases.append({
+        "id": "bh_ss433:precession_orbit_separation", "kind": "period",
+        "passed": bool(ratio is not None and 11.5 <= ratio <= 13.5),
+        "expected": "precession ≈ 12× orbit", "actual": round(ratio, 3) if ratio else None,
+        "sourceUrl": "https://arxiv.org/abs/astro-ph/0512190",
+    })
+    sgr_spec = specs.get("bh_sgr_a", {}).get("eventRate")
+    sgr_24h = probability_window(sgr_spec, 24.0)
+    cases.append({
+        "id": "bh_sgr_a:poisson_24h", "kind": "probability", "passed": sgr_24h == 78,
+        "expected": 78, "actual": sgr_24h, "sourceUrl": "https://arxiv.org/abs/2307.11821",
+    })
+    p1, p24, p168 = (probability_window(sgr_spec, h) for h in (1.0, 24.0, 168.0))
+    monotonic = (p1 is not None and p24 is not None and p168 is not None
+                 and 0 <= p1 <= p24 <= p168 <= 100)
+    cases.append({
+        "id": "bh_sgr_a:poisson_monotonic", "kind": "probability_monotonic", "passed": bool(monotonic),
+        "expected": "0 <= P(1h) <= P(24h) <= P(168h) <= 100", "actual": [p1, p24, p168],
+        "sourceUrl": "https://arxiv.org/abs/2307.11821",
+    })
+    watch_ids = []
+    violations = []
+    for bid, spec in specs.items():
+        rate = spec.get("eventRate")
+        if rate and (rate.get("mode") == "WATCH" or not rate.get("calibrated")):
+            watch_ids.append(bid)
+            for hours in (1.0, 24.0, 168.0):
+                if probability_window(rate, hours) is not None:
+                    violations.append(f"{bid}@{hours}h")
+    cases.append({
+        "id": "special_watch_objects", "kind": "watch_null",
+        "passed": len(watch_ids) == 14 and not violations,
+        "expected": "14 个 WATCH 对象所有窗口概率为 null", "actual": len(watch_ids), "sourceUrl": "",
+    })
+    calibrated = sum(1 for spec in specs.values() if (spec.get("eventRate") or {}).get("calibrated"))
+    cases.append({
+        "id": "special_calibrated_count", "kind": "watch_null", "passed": calibrated == 1,
+        "expected": 1, "actual": calibrated, "sourceUrl": "",
+    })
+    earth_years_per_mars_year = 686.98 / 365.25
+    three = 3.0 * earth_years_per_mars_year
+    four = 4.0 * earth_years_per_mars_year
+    cases.append({
+        "id": "mars_global_dust_frequency", "kind": "mars_dust",
+        "passed": 5.5 <= three <= 6.0 and 5.5 <= four <= 8.0,
+        "expected": "3–4 Mars years ≈ 5.5–8.0 Earth years",
+        "actual": {"3_mars_years": round(three, 2), "4_mars_years": round(four, 2)},
+        "sourceUrl": "https://www.nasa.gov/solar-system/the-fact-and-fiction-of-martian-dust-storms/",
+    })
+    return cases
 
 SIGMA = 5.670374419e-8
 S0 = 1361.0
@@ -498,8 +610,8 @@ def main() -> int:
                     "error_k": err(calc, c["teq_literature_k"]), "status": "scenario_only"})
 
     report = {
-        "schema_version": "1.1",
-        "generated_at": "2026-12-23",
+        "schema_version": "1.2",
+        "generated_at": "2026-12-26",
         "runner": "scripts/backtest_offline.py (stdlib only, offline)",
         "cases": {
             "mars": {
@@ -633,6 +745,8 @@ def main() -> int:
         "4 颗文献 Teq 案例误差 ≤8.1 K；无原位气象数据，地表温度为离线温室假设下的简化结果。"
     )
 
+    special_cases = build_special_cases()
+    report["special_cases"] = special_cases
     old = load_json("climate_backtest_report.json")
     report["error_reduction_actions"] = old.get("error_reduction_actions", [])
     (PROCESSED / "climate_backtest_report.json").write_text(
@@ -661,6 +775,7 @@ def main() -> int:
         ("火星全球风暴日较差缩小 20–45 K（MSL 约 30 K）", 20.0 <= dust_reduction_k <= 45.0),
         ("沙尘 τ=8.5 能见度约 2.7 km", abs(visibility_storm_km - 2.71) <= 0.1),
     ]
+    checks.extend((f"特殊天体回测 {case['id']}", bool(case["passed"])) for case in special_cases)
     for name, ok in checks:
         print(f"[{'PASS' if ok else 'FAIL'}] {name}")
     print("Mars full:", full_metrics)
@@ -673,6 +788,8 @@ def main() -> int:
     print("Exo:", exo)
     print("Exo archive:", [(x["pl_name"], x["model_temp_k"], x["landable"]) for x in exo_archive])
     print("Mars dust:", {k: report["cases"]["mars"]["dust_scenarios"][k] for k in ("tau_now_ls39p5", "tau_quiet_ls220", "tau_global_storm_ls220_my39", "diurnal_range_reduction_k", "visibility_at_tau8p5_km")})
+    special_passed = sum(1 for case in special_cases if case["passed"])
+    print(f"Special cases: {special_passed}/{len(special_cases)} passed")
     print("Wrote", PROCESSED / "climate_backtest_report.json")
     return 0 if all(ok for _, ok in checks) else 1
 

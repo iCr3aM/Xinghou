@@ -6,6 +6,7 @@ import com.xinghou.core.model.AlertInput
 import com.xinghou.core.model.AtmosphericMetrics
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.DayActual
+import com.xinghou.core.model.EventRateSpec
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.LifeAdvice
@@ -41,44 +42,64 @@ object SpecialWeatherEngine {
         val periodHours: Double,
         val phaseOffset: Double,
         val forecastKind: String,
-        val probabilityBase: Int,
         val windText: String,
         val pillText: String,
         val pillKind: PillKind,
-        val calibrated: Boolean = false,
+        val periodKind: String = "NONE",
+        val orbitPeriodHours: Double? = null,
+        val precessionPeriodHours: Double? = null,
+        val eventRate: EventRateSpec? = null,
     )
 
+    private const val SGR_A_FLARES_URL = "https://arxiv.org/abs/2307.11821"
+    private const val M87_POLARIZATION_URL = "https://doi.org/10.1051/0004-6361/202555855"
+    private const val SGR_1806_URL = "https://swift.gsfc.nasa.gov/results/publist/Palmer_Nature_434_1107_2005.pdf"
+    private const val SGR_J1935_URL = "https://arxiv.org/abs/2005.11178"
+    private const val RS_OPH_URL = "https://arxiv.org/abs/2205.03232"
+    private const val T_CRB_URL = "https://arxiv.org/abs/2607.15245"
+
+    /** 仅 Sgr A* 有文献日发生率（1–2 次/天），其余活动对象一律 WATCH 不给概率。 */
+    private val SGR_A_EVENT_RATE = EventRateSpec(
+        mode = "POISSON",
+        ratePerDayMin = 1.0,
+        ratePerDayMax = 2.0,
+        referenceUrl = SGR_A_FLARES_URL,
+        calibrated = true,
+    )
+
+    private fun watchRate(url: String) = EventRateSpec(mode = "WATCH", referenceUrl = url, calibrated = false)
+
     private val profiles: Map<String, Profile> = mapOf(
-        "bh_sgr_a" to Profile(Pattern.FLARE, 1.0e10, 2.0e9, 24.0, 0.12, "PROBABILITY", 55, "相对论风 1000 km/s", "耀发概率 监测中", PillKind.RADIATION),
-        "bh_m87" to Profile(Pattern.FLARE, 2.0e10, 5.0e9, 168.0, 0.35, "PROBABILITY", 34, "喷流 0.99c", "磁场 4 年翻转", PillKind.RADIATION),
-        "bh_cyg_x1" to Profile(Pattern.XRAY_BINARY, 1.0e7, 2.0e6, 134.4, 0.20, "DETERMINISTIC", 40, "伴星风 1500 km/s", "X 射线 双星", PillKind.RADIATION),
-        "bh_ss433" to Profile(Pattern.JET, 2.0e7, 5.0e6, 3897.6, 0.42, "DETERMINISTIC", 0, "喷流 0.26c", "进动 162.4 天", PillKind.WIND),
-        "quasar_3c273" to Profile(Pattern.QUASAR, 1.0e5, 2.0e4, 2160.0, 0.15, "PROBABILITY", 30, "宽线区风 7000 km/s", "类星体 光变", PillKind.RADIATION),
-        "star_betelgeuse" to Profile(Pattern.STELLAR_WIND, 3600.0, 150.0, 9600.0, 0.22, "DETERMINISTIC", 0, "星风 30 km/s", "尘埃 透明度 0.8", PillKind.DUST),
-        "star_eta_carinae" to Profile(Pattern.STELLAR_WIND, 25000.0, 3000.0, 48550.0, 0.75, "DETERMINISTIC", 0, "星风碰撞 1000 km/s", "双星 5.54 年", PillKind.WIND),
-        "sn1987a" to Profile(Pattern.SHOCK, 3.3e7, 2.0e6, 8760.0, 0.10, "DETERMINISTIC", 0, "激波 1500 km/s", "激波 前沿", PillKind.RADIATION),
-        "crab_nebula" to Profile(Pattern.PULSAR, 14500.0, 1000.0, 24.0, 0.30, "DETERMINISTIC", 0, "脉冲星风 1500 km/s", "同步辐射 活跃", PillKind.RADIATION),
-        "cas_a" to Profile(Pattern.SHOCK, 5.0e7, 3.0e6, 8760.0, 0.48, "DETERMINISTIC", 0, "激波 7500 km/s", "激波 前沿", PillKind.RADIATION),
-        "tycho_snr" to Profile(Pattern.SHOCK, 5.0e7, 2.0e6, 8760.0, 0.62, "DETERMINISTIC", 0, "激波 1800 km/s", "激波 壳层", PillKind.RADIATION),
-        "sgr_1806_20" to Profile(Pattern.MAGNETAR, 7.2e6, 1.0e6, 720.0, 0.18, "PROBABILITY", 25, "磁层粒子流", "磁场 10^15 G", PillKind.RADIATION),
-        "sgr_j1935_2154" to Profile(Pattern.MAGNETAR, 6.0e6, 1.0e6, 720.0, 0.56, "PROBABILITY", 20, "射电暴 候选", "FRB 200428", PillKind.RADIATION),
-        "titan" to Profile(Pattern.TITAN, 93.7, 3.0, 382.68, 0.35, "DETERMINISTIC", 0, "甲烷风 5 m/s", "甲烷 循环", PillKind.WIND),
-        "io" to Profile(Pattern.VOLCANO, 130.0, 15.0, 42.46, 0.12, "DETERMINISTIC", 0, "火山羽流 1 km/s", "SO₂ 活跃", PillKind.DUST),
-        "enceladus" to Profile(Pattern.GEYSER, 75.0, 12.0, 32.88, 0.40, "DETERMINISTIC", 0, "喷泉 400 m/s", "虎纹 喷泉", PillKind.WIND),
-        "wasp_76b" to Profile(Pattern.IRON_RAIN, 2200.0, 450.0, 43.2, 0.55, "DETERMINISTIC", 0, "铁风 5 km/s", "铁雨 傍晚", PillKind.DUST),
-        "cancri_55_e" to Profile(Pattern.LAVA, 2240.0, 430.0, 17.67, 0.25, "DETERMINISTIC", 0, "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE),
-        "bh_grs1915" to Profile(Pattern.XRAY_BINARY, 1.2e7, 3.0e6, 913.0, 0.28, "DETERMINISTIC", 0, "伴星风 1200 km/s", "X射线 双星", PillKind.RADIATION),
-        "bh_v404_cyg" to Profile(Pattern.XRAY_BINARY, 1.1e7, 3.0e6, 156.0, 0.44, "DETERMINISTIC", 0, "伴星风 1400 km/s", "X射线 暴发", PillKind.RADIATION),
-        "nova_rs_ophiuchi" to Profile(Pattern.NOVA, 8.0e6, 2.0e6, 131490.0, 0.33, "EVENT", 0, "新星包层风 4000 km/s", "再发新星 周期约 15 年", PillKind.RADIATION),
-        "nova_t_coronae_borealis" to Profile(Pattern.NOVA, 7.5e6, 2.5e6, 700800.0, 0.67, "EVENT", 0, "新星包层风 3000 km/s", "再发新星 周期约 80 年", PillKind.RADIATION),
-        "sn1006" to Profile(Pattern.SHOCK, 5.5e7, 3.0e6, 8760.0, 0.52, "DETERMINISTIC", 0, "激波 2900 km/s", "Ia型遗迹 壳层", PillKind.RADIATION),
-        "kepler_snr" to Profile(Pattern.SHOCK, 5.2e7, 3.0e6, 8760.0, 0.58, "DETERMINISTIC", 0, "激波 4200 km/s", "Ia型遗迹 壳层", PillKind.RADIATION),
-        "crab_pulsar" to Profile(Pattern.PULSAR, 1.0e6, 2.0e5, 24.0, 0.20, "DETERMINISTIC", 0, "脉冲星风 1500 km/s", "脉冲周期 33 ms", PillKind.RADIATION),
-        "triton" to Profile(Pattern.GEYSER, 38.0, 8.0, 141.0, 0.36, "DETERMINISTIC", 0, "氮风 10 m/s", "氮冰 冻融", PillKind.WIND),
-        "europa" to Profile(Pattern.GEYSER, 110.0, 18.0, 85.2, 0.48, "DETERMINISTIC", 0, "水汽羽流 300 m/s", "冰壳喷泉", PillKind.WIND),
-        "ceres" to Profile(Pattern.ICE, 168.0, 25.0, 9.07, 0.31, "DETERMINISTIC", 0, "低密度尘气流", "冰幔 蒸发", PillKind.DUST),
-        "kelt_9b" to Profile(Pattern.IRON_RAIN, 4000.0, 800.0, 35.544, 0.62, "DETERMINISTIC", 0, "超热大气风 10 km/s", "原子铁 大气逃逸", PillKind.DUST),
-        "milky_way" to Profile(Pattern.GALAXY, 1.0e6, 2.0e5, 8760.0, 0.40, "DETERMINISTIC", 0, "银道面粒子流", "银河系 冬夏季观测", PillKind.RADIATION),
+        "bh_sgr_a" to Profile(Pattern.FLARE, 1.0e10, 0.0, 24.0, 0.12, "PROBABILITY", "相对论风 1000 km/s", "耀发 1–2 次/天", PillKind.RADIATION, "NONE", null, null, SGR_A_EVENT_RATE),
+        "bh_m87" to Profile(Pattern.FLARE, 2.0e10, 0.0, 24.0, 0.35, "PROBABILITY", "喷流 0.99c", "磁场 偏振反转", PillKind.RADIATION, "NONE", null, null, watchRate(M87_POLARIZATION_URL)),
+        "bh_cyg_x1" to Profile(Pattern.XRAY_BINARY, 1.0e7, 2.0e6, 134.40, 0.20, "DETERMINISTIC", "伴星风 1500 km/s", "X 射线 双星", PillKind.RADIATION, "ORBIT"),
+        "bh_ss433" to Profile(Pattern.JET, 2.0e7, 5.0e6, 3897.6, 0.42, "DETERMINISTIC", "喷流 0.26c", "进动 162.4 天", PillKind.WIND, "PRECESSION", 313.92, 3897.6),
+        "quasar_3c273" to Profile(Pattern.QUASAR, 1.0e5, 0.0, 24.0, 0.15, "PROBABILITY", "宽线区风 7000 km/s", "类星体 光变", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "star_betelgeuse" to Profile(Pattern.STELLAR_WIND, 3600.0, 150.0, 9600.0, 0.22, "DETERMINISTIC", "星风 30 km/s", "尘埃 透明度 0.8", PillKind.DUST, "NONE"),
+        "star_eta_carinae" to Profile(Pattern.STELLAR_WIND, 25000.0, 3000.0, 48550.0, 0.75, "DETERMINISTIC", "星风碰撞 1000 km/s", "双星 5.54 年", PillKind.WIND, "ORBIT"),
+        "sn1987a" to Profile(Pattern.SHOCK, 3.3e7, 0.0, 24.0, 0.10, "DETERMINISTIC", "激波 1500 km/s", "激波 前沿", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "crab_nebula" to Profile(Pattern.PULSAR, 14500.0, 0.0, 24.0, 0.30, "DETERMINISTIC", "脉冲星风 1500 km/s", "同步辐射 活跃", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "cas_a" to Profile(Pattern.SHOCK, 5.0e7, 0.0, 24.0, 0.48, "DETERMINISTIC", "激波 7500 km/s", "激波 前沿", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "tycho_snr" to Profile(Pattern.SHOCK, 5.0e7, 0.0, 24.0, 0.62, "DETERMINISTIC", "激波 1800 km/s", "激波 壳层", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "sgr_1806_20" to Profile(Pattern.MAGNETAR, 7.2e6, 0.0, 24.0, 0.18, "PROBABILITY", "磁层粒子流", "磁场 10^15 G", PillKind.RADIATION, "NONE", null, null, watchRate(SGR_1806_URL)),
+        "sgr_j1935_2154" to Profile(Pattern.MAGNETAR, 6.0e6, 0.0, 24.0, 0.56, "PROBABILITY", "射电暴 候选", "FRB 200428", PillKind.RADIATION, "NONE", null, null, watchRate(SGR_J1935_URL)),
+        "titan" to Profile(Pattern.TITAN, 93.7, 3.0, 382.69, 0.35, "DETERMINISTIC", "甲烷风 5 m/s", "甲烷 循环", PillKind.WIND, "SOLAR_DAY"),
+        "io" to Profile(Pattern.VOLCANO, 130.0, 15.0, 42.46, 0.12, "DETERMINISTIC", "火山羽流 1 km/s", "SO₂ 活跃", PillKind.DUST, "ORBIT"),
+        "enceladus" to Profile(Pattern.GEYSER, 75.0, 12.0, 32.89, 0.40, "DETERMINISTIC", "喷泉 400 m/s", "虎纹 喷泉", PillKind.WIND, "ORBIT"),
+        "wasp_76b" to Profile(Pattern.IRON_RAIN, 2200.0, 450.0, 43.44, 0.55, "DETERMINISTIC", "铁风 5 km/s", "铁雨 傍晚", PillKind.DUST, "ORBIT"),
+        "cancri_55_e" to Profile(Pattern.LAVA, 2240.0, 430.0, 17.68, 0.25, "DETERMINISTIC", "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE, "ORBIT"),
+        "bh_grs1915" to Profile(Pattern.XRAY_BINARY, 1.2e7, 3.0e6, 812.4, 0.28, "DETERMINISTIC", "伴星风 1200 km/s", "X射线 微类星体", PillKind.RADIATION, "ORBIT"),
+        "bh_v404_cyg" to Profile(Pattern.XRAY_BINARY, 1.1e7, 3.0e6, 155.35, 0.44, "DETERMINISTIC", "伴星风 1400 km/s", "X射线 暴发", PillKind.RADIATION, "ORBIT"),
+        "nova_rs_ophiuchi" to Profile(Pattern.NOVA, 8.0e6, 0.0, 24.0, 0.33, "EVENT", "新星包层风 4000 km/s", "再发新星 再发间隔约 15 年", PillKind.RADIATION, "NONE", null, null, watchRate(RS_OPH_URL)),
+        "nova_t_coronae_borealis" to Profile(Pattern.NOVA, 7.5e6, 0.0, 24.0, 0.67, "EVENT", "新星包层风 3000 km/s", "再发新星 再发间隔约 80 年", PillKind.RADIATION, "NONE", null, null, watchRate(T_CRB_URL)),
+        "sn1006" to Profile(Pattern.SHOCK, 5.5e7, 0.0, 24.0, 0.52, "DETERMINISTIC", "激波 2900 km/s", "Ia型遗迹 壳层", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "kepler_snr" to Profile(Pattern.SHOCK, 5.2e7, 0.0, 24.0, 0.58, "DETERMINISTIC", "激波 4200 km/s", "Ia型遗迹 壳层", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "crab_pulsar" to Profile(Pattern.PULSAR, 1.0e6, 0.0, 24.0, 0.20, "DETERMINISTIC", "脉冲星风 1500 km/s", "脉冲周期 33 ms", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "triton" to Profile(Pattern.GEYSER, 38.0, 8.0, 141.04, 0.36, "DETERMINISTIC", "氮风 10 m/s", "氮冰 冻融", PillKind.WIND, "ORBIT"),
+        "europa" to Profile(Pattern.GEYSER, 110.0, 18.0, 85.23, 0.48, "DETERMINISTIC", "水汽羽流 300 m/s", "冰壳喷泉", PillKind.WIND, "ORBIT"),
+        "ceres" to Profile(Pattern.ICE, 168.0, 25.0, 9.07, 0.31, "DETERMINISTIC", "低密度尘气流", "冰幔 蒸发", PillKind.DUST, "SOLAR_DAY"),
+        "kelt_9b" to Profile(Pattern.IRON_RAIN, 4000.0, 800.0, 35.547, 0.62, "DETERMINISTIC", "超热大气风 10 km/s", "原子铁 大气逃逸", PillKind.DUST, "ORBIT"),
+        "milky_way" to Profile(Pattern.GALAXY, 1.0e6, 0.0, 24.0, 0.40, "DETERMINISTIC", "银道面粒子流", "银河系 冬夏季观测", PillKind.RADIATION, "NONE", null, null, watchRate("")),
     )
 
     fun profileFor(bodyId: String): Profile? = profiles[bodyId]
@@ -88,8 +109,9 @@ object SpecialWeatherEngine {
         val hours = now / 3_600_000.0
         val phase = positiveFrac(hours / profile.periodHours + profile.phaseOffset)
         val tempK = profile.baseTempK + profile.swingK * sin(2 * PI * phase)
-        val prob = probability(profile, phase)
-        val (condition, glyph) = conditionFor(profile.pattern, phase, tempK, prob, profile.forecastKind)
+        val prob = probability(profile, 24.0)
+        val probHour = probability(profile, 1.0)
+        val (condition, glyph) = conditionFor(profile.pattern, phase, tempK, probHour, profile.forecastKind)
         val localHour = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).hour
         val wind = WindInfo.parse(profile.windText)
             ?: WindInfo(speed = 0.0, unit = WindUnit.TEXT, directionDeg = null, label = profile.windText)
@@ -98,7 +120,7 @@ object SpecialWeatherEngine {
             val tHours = hours + k
             val p = positiveFrac(tHours / profile.periodHours + profile.phaseOffset)
             val tK = profile.baseTempK + profile.swingK * sin(2 * PI * p)
-            val pHour = probability(profile, p)
+            val pHour = probability(profile, 1.0)
             val (_, g) = conditionFor(profile.pattern, p, tK, pHour, profile.forecastKind)
             val label = if (k == 0) "现在" else String.format(java.util.Locale.US, "%02d:00", (((localHour + k) % 24) + 24) % 24)
             HourlyPoint(
@@ -108,16 +130,18 @@ object SpecialWeatherEngine {
                 temperatureK = tK,
                 probability = pHour,
                 wind = wind,
+                probabilityCalibrated = pHour != null,
             )
         }
 
         val forecast15 = (0 until 15).map { k ->
             val p = positiveFrac(phase + k * 24.0 / profile.periodHours)
             val tK = profile.baseTempK + profile.swingK * sin(2 * PI * p)
-            val pDay = probability(profile, p)
-            val (cond, g) = conditionFor(profile.pattern, p, tK, pDay, profile.forecastKind)
+            val pDay = probability(profile, 24.0)
+            val pCond = probHour ?: pDay
+            val (cond, g) = conditionFor(profile.pattern, p, tK, pCond, profile.forecastKind)
             val nightPhase = positiveFrac(p + 12.0 / profile.periodHours)
-            val (nightCond, nightGlyph) = conditionFor(profile.pattern, nightPhase, tK, pDay, profile.forecastKind)
+            val (nightCond, nightGlyph) = conditionFor(profile.pattern, nightPhase, tK, pCond, profile.forecastKind)
             val dayMillis = now + k * 86_400_000L
             ForecastDay(
                 label = when (k) { 0 -> "今天"; 1 -> "明天"; else -> weekdayNames[Instant.ofEpochMilli(dayMillis).atZone(ZoneId.systemDefault()).dayOfWeek.value - 1] },
@@ -133,6 +157,7 @@ object SpecialWeatherEngine {
                 highK = profile.baseTempK + kotlin.math.abs(profile.swingK) * minOf(1.0, 24.0 / profile.periodHours),
                 probability = pDay,
                 wind = wind,
+                probabilityCalibrated = pDay != null,
             )
         }
         val temps = hourly.mapNotNull { it.temperatureK } + tempK
@@ -142,7 +167,7 @@ object SpecialWeatherEngine {
         val details = base.details.mapIndexed { index, metric ->
             if (index == 1) {
                 val caption = when {
-                    profile.forecastKind == "PROBABILITY" && prob != null -> "未来 24 小时概率约 $prob%"
+                    profile.forecastKind == "PROBABILITY" && prob != null -> "24 小时活动概率约 $prob%"
                     profile.forecastKind == "PROBABILITY" -> "未来 24 小时概率 监测中"
                     else -> metric.caption
                 }
@@ -212,10 +237,11 @@ object SpecialWeatherEngine {
         val hours = whenMillis / 3_600_000.0
         val phase = positiveFrac(hours / profile.periodHours + profile.phaseOffset)
         val tempK = profile.baseTempK + profile.swingK * sin(2 * PI * phase)
-        val prob = probability(profile, phase)
-        val (condition, glyph) = conditionFor(profile.pattern, phase, tempK, prob, profile.forecastKind)
+        val prob = probability(profile, 24.0)
+        val probHour = probability(profile, 1.0)
+        val (condition, glyph) = conditionFor(profile.pattern, phase, tempK, probHour, profile.forecastKind)
         val nightPhase = positiveFrac(phase + 12.0 / profile.periodHours)
-        val (nightCond, nightGlyph) = conditionFor(profile.pattern, nightPhase, tempK, prob, profile.forecastKind)
+        val (nightCond, nightGlyph) = conditionFor(profile.pattern, nightPhase, tempK, probHour, profile.forecastKind)
         val wind = WindInfo.parse(profile.windText)
             ?: WindInfo(speed = 0.0, unit = WindUnit.TEXT, directionDeg = null, label = profile.windText)
         return DayActual(
@@ -234,10 +260,9 @@ object SpecialWeatherEngine {
 
     private fun positiveFrac(x: Double): Double = ((x % 1.0) + 1.0) % 1.0
 
-    private fun probability(profile: Profile, phase: Double): Int? {
-        if (profile.forecastKind != "PROBABILITY" || !profile.calibrated) return null
-        val wave = 0.5 + 0.5 * sin(2 * PI * (phase + 0.15))
-        return (profile.probabilityBase + wave * 40).roundToInt().coerceIn(3, 98)
+    private fun probability(profile: Profile, windowHours: Double): Int? {
+        if (profile.forecastKind != "PROBABILITY") return null
+        return probabilityWindow(profile.eventRate, windowHours)
     }
 
     private fun conditionFor(
@@ -277,8 +302,7 @@ object SpecialWeatherEngine {
             Pattern.GEYSER -> if (phase in 0.25..0.65) "冰喷泉 增强" to WeatherGlyphKind.GEYSER else "冰喷泉 减弱" to WeatherGlyphKind.SNOW
             Pattern.IRON_RAIN -> if (phase in 0.42..0.68) "铁雨 傍晚" to WeatherGlyphKind.IRON_RAIN else "铁风" to WeatherGlyphKind.DUST
             Pattern.LAVA -> if (phase in 0.30..0.70) "岩浆海" to WeatherGlyphKind.LAVA else "火山云" to WeatherGlyphKind.CLOUD
-            Pattern.NOVA -> if (forecastKind == "EVENT") "低态观测中" to WeatherGlyphKind.SUN
-            else if (phase in 0.40..0.62) "新星爆发" to WeatherGlyphKind.FLARE else "新星宁静" to WeatherGlyphKind.SUN
+            Pattern.NOVA -> "低态观测中" to WeatherGlyphKind.SUN
             Pattern.GALAXY -> if (phase in 0.25..0.75) "银道面活跃" to WeatherGlyphKind.SUN else "银道面宁静" to WeatherGlyphKind.CLOUD
             Pattern.ICE -> if (phase in 0.35..0.65) "冰面升温" to WeatherGlyphKind.SUN else "冰面低温" to WeatherGlyphKind.SNOW
         }

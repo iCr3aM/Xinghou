@@ -48,7 +48,7 @@ fun instrumentCardsFor(body: CelestialBody, unit: TemperatureUnit): List<Instrum
         val period = details.firstOrNull { it.title.contains("周期") || it.title.contains("节律") }?.value
             ?: details.getOrNull(2)?.value ?: "—"
         val prob = instrumentProbability(body.alerts, body.forecast)
-        val probCaption = probabilityDisplayText(prob)
+        val probCaption = prob?.let { "24 小时活动概率 $it%" }
             ?: if (body.forecastKind == "PROBABILITY") "监测中" else "周期节律平稳"
         val probFraction = if (prob != null) (prob / 100f).coerceIn(0f, 1f) else 0.5f
         val rawTempLabel = details.firstOrNull { it.title.contains("温度基准") }?.value

@@ -490,9 +490,20 @@ def main() -> int:
             stale_conclusions.append("mercury conclusion stale")
         if cases.get("venus", {}).get("max_anchor_temp_error_k", 9) > 2:
             stale_conclusions.append("venus anchor error > 2 K")
-        check(report.get("schema_version") == "1.1" and len(cases) == 7 and not stale_conclusions,
+        base_case_ids = {"mars", "moon", "mercury", "venus", "giant_planets", "sun", "exoplanets"}
+        special_cases = report.get("special_cases", [])
+        special_failed = [c.get("id") for c in special_cases if not c.get("passed")]
+        special_urls_bad = [
+            c.get("id") for c in special_cases
+            if c.get("kind") in ("period", "probability")
+            and not str(c.get("sourceUrl", "")).startswith("https://")
+        ]
+        report_problems = stale_conclusions + special_failed + special_urls_bad
+        check(report.get("schema_version") == "1.2" and base_case_ids.issubset(cases.keys())
+              and len(special_cases) >= 15 and not report_problems,
               "离线回测报告结论与计算值一致",
-              "; ".join(stale_conclusions) if stale_conclusions else "7 类天体回测，无过时结论")
+              "; ".join(report_problems[:6]) if report_problems
+              else f"基础 7 类 + 特殊天体 {len(special_cases)} 项全 PASS")
     except Exception as exc:  # noqa: BLE001
         check(False, "目录物理不变量与回测报告校验", repr(exc))
 

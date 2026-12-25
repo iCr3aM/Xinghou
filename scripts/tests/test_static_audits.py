@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[12:]:
+        for row in rows[13:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -749,8 +749,9 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
 
         d10 = (ROOT / "docs/10_v10_工程架构与骨架说明.md").read_text(encoding="utf-8-sig")
         self.assertIn("9 个 Gradle 模块", d10)
-        self.assertIn("82 项", d10)
+        self.assertIn("151 项", d10)
         self.assertIn("11 项", d10)
+        self.assertIn("共 184 项", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
         tail_problems: list[str] = []
         if v3_dup_count != 1:
@@ -1993,6 +1994,125 @@ class Task12StaticGuardTest(unittest.TestCase):
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 12 静态守卫未全过:\n" + "\n".join(failures))
         proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_environment_fields.py"), "--check"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
+
+
+def _good_task13_guard_files() -> dict[str, str]:
+    return {
+        "model": 'data class EventRateSpec(\n    val mode: String,\n)\n',
+        "engine": (
+            "data class Profile(\n"
+            "    val periodKind: String = \"NONE\",\n"
+            "    val eventRate: EventRateSpec? = null,\n"
+            ")\n"
+            "private fun probability(profile: Profile, windowHours: Double): Int? {\n"
+            "    return probabilityWindow(profile.eventRate, windowHours)\n"
+            "}\n"
+            "private fun watchRate(url: String) = EventRateSpec(mode = \"WATCH\", referenceUrl = url)\n"
+            "Pattern.NOVA -> \"低态观测中\" to WeatherGlyphKind.SUN\n"
+        ),
+        "hazard": (
+            "fun poissonAtLeastOnce(ratePerDay: Double, windowHours: Double): Double? = null\n"
+            "fun probabilityWindow(spec: EventRateSpec?, hours: Double): Int? = null\n"
+        ),
+        "engine_test": (
+            "class SpecialWeatherEngineTest {\n"
+            "    fun t() {\n"
+            "        val p = probabilityWindow(spec, 24.0)\n"
+            "        val c = probabilityCalibrated\n"
+            "        val w = \"WATCH\"\n"
+            "    }\n"
+            "}\n"
+        ),
+        "hazard_test": "class HazardProbabilityTest {}\n",
+        "catalog": (
+            '{"mode": "POISSON", "calibrated": true, "referenceUrl": "https://arxiv.org/abs/2307.11821",\n'
+            ' "periodKind": "PRECESSION", "mode": "WATCH", "ratePerDayMin": null,\n'
+            ' "periodKind": "SOLAR_DAY", "periodKind": "ORBIT", "orbitPeriodHours": 313.92}\n'
+        ),
+        "builder": (
+            "def event_rate_for(bid):\n    pass\n"
+            'SPECIAL = "specialSpec"\nFLAG = "--check"\n'
+        ),
+        "manifest_builder": 'SOURCE = "gravity2023_sgr_a_flares"\n',
+        "backtest": "def build_special_cases():\n    return []\n",
+        "report": (
+            '{"schema_version": "1.2", "passed": true, "special_cases": [\n'
+            '  "bh_ss433:precession_orbit_separation", "bh_sgr_a:poisson_24h", "mars_global_dust_frequency"]}\n'
+        ),
+        "py_test": (
+            "class C12SpecialCalibrationTest:\n"
+            "    def test_periods_match_verified_evidence(self):\n"
+            "        pass\n"
+        ),
+        "dto": "val specialSpec: SpecialSpecDto? = null\n",
+        "repo": (
+            "fun SpecialSpecDto.toSpecialSpec(): SpecialSpec = SpecialSpec()\n"
+            "val specialSpec = specialSpec?.toSpecialSpec()\n"
+        ),
+    }
+
+
+class Task13StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task13_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task13_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task13_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 2)
+
+        old = {key: "" for key in good}
+        old["engine"] = "private fun probability(profile: Profile, phase: Double): Int? { return profile.probabilityBase + wave }\n"
+        old["catalog"] = "{}\n"
+        old["report"] = '{"schema_version": "1.1"}\n'
+        old_results = fn(old)
+        for keyword in ("校准概率", "概率输出"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("hazard", good["hazard"].replace("fun probabilityWindow(", "fun window("), "校准概率"),
+            ("engine_test", good["engine_test"].replace("probabilityWindow(spec, 24.0)", "x"), "校准概率"),
+            ("engine", good["engine"].replace("probabilityWindow(profile.eventRate", "probabilityWindow(null"), "校准概率"),
+            ("catalog", good["catalog"].replace('"calibrated": true', '"calibrated": false'), "校准概率"),
+            ("builder", good["builder"].replace("--check", "--verify"), "校准概率"),
+            ("report", good["report"].replace("1.2", "1.1"), "校准概率"),
+            ("dto", good["dto"].replace("specialSpec: SpecialSpecDto?", "specialSpec: String?"), "校准概率"),
+            ("py_test", good["py_test"].replace("test_periods_match_verified_evidence", "test_x"), "校准概率"),
+            ("engine", good["engine"] + "val stale = 8760.0\n", "概率输出"),
+            ("engine", good["engine"].replace('Pattern.NOVA -> "低态观测中"', 'Pattern.NOVA -> "新星爆发"'), "概率输出"),
+            ("catalog", good["catalog"].replace('"periodKind": "SOLAR_DAY"', '"periodKind": "NONE"'), "概率输出"),
+            ("report", good["report"].replace('"bh_sgr_a:poisson_24h", ', ""), "概率输出"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task13_guards_and_check_is_idempotent(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK13_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 13 静态守卫未全过:\n" + "\n".join(failures))
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_special_catalog.py"), "--check"],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
 

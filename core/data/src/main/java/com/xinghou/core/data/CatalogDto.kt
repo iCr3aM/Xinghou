@@ -44,6 +44,7 @@ internal data class BodyDto(
     val extremeHighK: Double? = null,
     val extremeLowK: Double? = null,
     val forecastKind: String = "NORMAL",
+    val specialSpec: SpecialSpecDto? = null,
     val surfaceGravityMps2: Double? = null,
     val solarDayHours: Double? = null,
     val siderealRotationHours: Double? = null,
@@ -79,6 +80,35 @@ internal data class ClimateSpecDto(
     val uvBase: Double? = null,
     val pressureBaseHpa: Double? = null,
     val weatherSeed: Int? = null,
+)
+
+@Serializable
+internal data class SpecialSpecDto(
+    val pattern: String = "",
+    val baseTempK: Double = 0.0,
+    val swingK: Double = 0.0,
+    val periodHours: Double = 24.0,
+    val phaseOffset: Double = 0.0,
+    val extremeHighK: Double? = null,
+    val extremeLowK: Double? = null,
+    val forecastKind: String = "DETERMINISTIC",
+    val windText: String = "",
+    val pillText: String = "",
+    val pillKind: String = "RADIATION",
+    val alertWord: String = "",
+    val periodKind: String = "NONE",
+    val orbitPeriodHours: Double? = null,
+    val precessionPeriodHours: Double? = null,
+    val eventRate: EventRateDto? = null,
+)
+
+@Serializable
+internal data class EventRateDto(
+    val mode: String,
+    val ratePerDayMin: Double? = null,
+    val ratePerDayMax: Double? = null,
+    val referenceUrl: String = "",
+    val calibrated: Boolean = false,
 )
 
 @Serializable

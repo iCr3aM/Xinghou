@@ -14,12 +14,14 @@ import com.xinghou.core.model.ClimateModelKind
 import com.xinghou.core.model.ClimateSpec
 import com.xinghou.core.model.DetailMetric
 import com.xinghou.core.model.EnvironmentPill
+import com.xinghou.core.model.EventRateSpec
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.PillKind
 import com.xinghou.core.model.SceneKind
 import com.xinghou.core.model.SceneSpec
+import com.xinghou.core.model.SpecialSpec
 import com.xinghou.core.model.TemperatureKind
 import com.xinghou.core.model.WeatherGlyphKind
 import com.xinghou.core.model.WindInfo
@@ -293,6 +295,33 @@ private fun ClimateSpecDto.toClimateSpec(): ClimateSpec = ClimateSpec(
     weatherSeed = weatherSeed,
 )
 
+private fun SpecialSpecDto.toSpecialSpec(): SpecialSpec = SpecialSpec(
+    pattern = pattern,
+    baseTempK = baseTempK,
+    swingK = swingK,
+    periodHours = periodHours,
+    phaseOffset = phaseOffset,
+    extremeHighK = extremeHighK ?: baseTempK,
+    extremeLowK = extremeLowK ?: baseTempK,
+    forecastKind = forecastKind,
+    windText = windText,
+    pillText = pillText,
+    pillKind = runCatching { PillKind.valueOf(pillKind) }.getOrDefault(PillKind.RADIATION),
+    alertWord = alertWord,
+    periodKind = periodKind,
+    orbitPeriodHours = orbitPeriodHours,
+    precessionPeriodHours = precessionPeriodHours,
+    eventRate = eventRate?.let {
+        EventRateSpec(
+            mode = it.mode,
+            ratePerDayMin = it.ratePerDayMin,
+            ratePerDayMax = it.ratePerDayMax,
+            referenceUrl = it.referenceUrl,
+            calibrated = it.calibrated,
+        )
+    },
+)
+
 private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
     id = bodyId,
     parentBodyId = parentBodyId ?: bodyId,
@@ -354,6 +383,7 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
         )
     },
     climateSpec = climateSpec?.toClimateSpec(),
+    specialSpec = specialSpec?.toSpecialSpec(),
     category = category,
     aliases = aliases,
     tags = tags,

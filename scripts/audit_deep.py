@@ -1783,6 +1783,92 @@ def audit_task12_guards() -> None:
         check(ok, name, detail)
 
 
+TASK13_GUARD_PATHS = {
+    "model": "core/model/src/main/kotlin/com/xinghou/core/model/CelestialBody.kt",
+    "engine": "core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt",
+    "hazard": "core/domain/src/main/kotlin/com/xinghou/core/domain/climate/HazardProbability.kt",
+    "engine_test": "core/domain/src/test/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngineTest.kt",
+    "hazard_test": "core/domain/src/test/kotlin/com/xinghou/core/domain/climate/HazardProbabilityTest.kt",
+    "catalog": "core/data/src/main/assets/offline/catalog_special_v11.json",
+    "builder": "scripts/build_special_catalog.py",
+    "manifest_builder": "scripts/build_sources_manifest.py",
+    "backtest": "scripts/backtest_offline.py",
+    "report": "data/processed/climate_backtest_report.json",
+    "py_test": "scripts/tests/test_c12_special_calibration.py",
+    "dto": "core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt",
+    "repo": "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt",
+}
+
+
+def check_task13_guards(files: dict[str, str], run_check: bool = False) -> list[tuple[str, bool, str]]:
+    """Task 13 纯静态守卫：C12 校准概率、WATCH 去伪与周期一致性。"""
+    src = {key: _guard_source(files, key, TASK13_GUARD_PATHS) for key in TASK13_GUARD_PATHS}
+    model, engine, hazard = src["model"], src["engine"], src["hazard"]
+    engine_test, hazard_test = src["engine_test"], src["hazard_test"]
+    catalog, builder = src["catalog"], src["builder"]
+    manifest_builder = src["manifest_builder"]
+    backtest, report, py_test = src["backtest"], src["report"], src["py_test"]
+    dto, repo = src["dto"], src["repo"]
+    results: list[tuple[str, bool, str]] = []
+
+    data_checks = {
+        "纯函数与测试": "fun poissonAtLeastOnce(" in hazard and "fun probabilityWindow(" in hazard
+            and "class HazardProbabilityTest" in hazard_test and "probabilityWindow(" in engine_test,
+        "Profile 支持 eventRate 与周期语义": "val eventRate: EventRateSpec?" in engine
+            and "val periodKind: String" in engine and "probabilityWindow(profile.eventRate" in engine
+            and "probabilityBase" not in engine,
+        "模型与 DTO 字段": "data class EventRateSpec(" in model and "specialSpec: SpecialSpecDto?" in dto
+            and "fun SpecialSpecDto.toSpecialSpec" in repo,
+        "校准配置": '"mode": "POISSON"' in catalog and '"calibrated": true' in catalog
+            and '"https://arxiv.org/abs/2307.11821"' in catalog and '"periodKind": "PRECESSION"' in catalog,
+        "WATCH 无概率": '"mode": "WATCH"' in catalog and '"ratePerDayMin": null' in catalog
+            and 'mode = "WATCH"' in engine,
+        "生成脚本与目录一致": "def event_rate_for(" in builder and '"specialSpec"' in builder
+            and "--check" in builder,
+        "回测 schema 1.2": '"schema_version": "1.2"' in report and '"special_cases"' in report
+            and '"passed": false' not in report and "def build_special_cases(" in backtest,
+        "来源登记与数据测试": "gravity2023_sgr_a_flares" in manifest_builder
+            and "class C12SpecialCalibrationTest" in py_test and "test_periods_match_verified_evidence" in py_test,
+    }
+    if run_check and builder:
+        import subprocess
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_special_catalog.py"), "--check"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        data_checks["生成器 --check 通过"] = proc.returncode == 0
+    results.append((
+        "Task 13 守卫：C12 校准概率与周期去伪",
+        all(data_checks.values()),
+        "缺项: " + ", ".join(k for k, v in data_checks.items() if not v) if not all(data_checks.values()) else "纯函数与事实配置满足",
+    ))
+
+    stale_cycles = ("8760.0", "2160.0", "720.0", "131490.0", "700800.0", "probabilityBase", "probabilityBase + wave")
+    ui_checks = {
+        "WATCH 全 null 测试": "probabilityCalibrated" in engine_test and "WATCH" in engine_test
+            and "probabilityWindow(spec, 24.0)" in engine_test,
+        "假周期撤销": all(token not in engine for token in stale_cycles),
+        "NOVA 无伪爆发": 'Pattern.NOVA -> "低态观测中"' in engine and "新星爆发" not in engine,
+        "目录周期语义完整": '"periodKind": "SOLAR_DAY"' in catalog and '"periodKind": "ORBIT"' in catalog
+            and '"orbitPeriodHours": 313.92' in catalog,
+        "回测特殊项": '"bh_ss433:precession_orbit_separation"' in report
+            and '"bh_sgr_a:poisson_24h"' in report and '"mars_global_dust_frequency"' in report,
+    }
+    results.append((
+        "Task 13 守卫：C12 概率输出与周期一致性",
+        all(ui_checks.values()),
+        "缺项: " + ", ".join(k for k, v in ui_checks.items() if not v) if not all(ui_checks.values()) else "概率与周期一致性满足",
+    ))
+    return results
+
+
+def audit_task13_guards() -> None:
+    files = {}
+    for key, rel in TASK13_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task13_guards(files, run_check=True):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -1795,6 +1881,7 @@ def main() -> int:
     audit_task10_guards()
     audit_task11_guards()
     audit_task12_guards()
+    audit_task13_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()
