@@ -103,7 +103,11 @@ fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float): FifteenDayColum
         maxWidthDp < 480f -> 4.2f
         else -> 5.2f
     }
-    val minColumn = if (textScale >= 1.5f) 104f else 72f
+    val minColumn = when {
+        textScale >= 1.8f -> 120f
+        textScale >= 1.5f -> 104f
+        else -> 72f
+    }
     val gap = 8f
     val columnWidth = max(minColumn, maxWidthDp / targetVisible - gap)
     val curveStage = when {
@@ -128,8 +132,9 @@ data class CurveColumnPoints(
 )
 
 /**
- * 曲线与标签布局：曲线点按全局高低温映射到舞台 [14%, 86%]；
- * 标签初始贴合曲线点，再按 labelGapPx 对称推开并夹紧在舞台内，迭代至多 16 轮消除叠字。
+ * 曲线与标签布局：曲线点按全局高低温映射到舞台内，上下留白随 labelGapPx 自适应；
+ * 高温标签落在自身曲线上方、低温标签落在自身曲线下方，与线保持至少半字高间隔，
+ * 极端情况下再对称推开并夹紧，保证标签互不重叠且完整落在舞台内。
  */
 fun layoutCurveLabels(
     highValuesK: List<Double>,
@@ -143,8 +148,12 @@ fun layoutCurveLabels(
     val minV = all.minOrNull() ?: 0.0
     val maxV = all.maxOrNull() ?: 1.0
     val span = maxV - minV
-    val topPad = stageHeightPx * 0.14f
-    val bottomPad = stageHeightPx * 0.14f
+    val gap = labelGapPx.coerceAtLeast(0f)
+    val labelHalf = gap / 2f
+    val labelOffset = gap * 0.75f
+    val adaptivePad = (labelOffset + labelHalf).coerceAtMost(stageHeightPx / 2f)
+    val topPad = max(stageHeightPx * 0.14f, adaptivePad)
+    val bottomPad = max(stageHeightPx * 0.14f, adaptivePad)
     val usable = (stageHeightPx - topPad - bottomPad).coerceAtLeast(0f)
     fun lineY(value: Double): Float =
         if (span < 1e-9) topPad + usable * 0.5f
@@ -152,33 +161,36 @@ fun layoutCurveLabels(
 
     val lineHigh = highValuesK.take(count).map { lineY(it) }
     val lineLow = lowValuesK.take(count).map { lineY(it) }
-    val highLabel = lineHigh.toMutableList()
-    val lowLabel = lineLow.toMutableList()
-    val margin = (labelGapPx / 2f).coerceAtMost(stageHeightPx / 2f)
-    val minY = margin
-    val maxY = stageHeightPx - margin
+    val minY = labelHalf.coerceAtMost(stageHeightPx / 2f)
+    val maxY = (stageHeightPx - labelHalf).coerceAtLeast(minY)
+    val highLabel = FloatArray(count) { i ->
+        (lineHigh[i] - labelOffset).coerceIn(minY, maxY)
+    }
+    val lowLabel = FloatArray(count) { i ->
+        (lineLow[i] + labelOffset).coerceIn(minY, maxY)
+    }
     if (maxY > minY) {
         for (round in 0 until 16) {
             var changed = false
             for (i in 0 until count) {
-                var hi = highLabel[i].coerceIn(minY, maxY)
-                var lo = lowLabel[i].coerceIn(minY, maxY)
-                if (lo - hi < labelGapPx) {
-                    val need = (labelGapPx - (lo - hi)) / 2f
+                var hi = highLabel[i]
+                var lo = lowLabel[i]
+                if (lo - hi < gap) {
+                    val need = (gap - (lo - hi)) / 2f
                     hi -= need
                     lo += need
                     if (hi < minY) {
                         hi = minY
-                        lo = (hi + labelGapPx).coerceAtMost(maxY)
+                        lo = (hi + gap).coerceAtMost(maxY)
                     }
                     if (lo > maxY) {
                         lo = maxY
-                        hi = (lo - labelGapPx).coerceAtLeast(minY)
+                        hi = (lo - gap).coerceAtLeast(minY)
                     }
+                    highLabel[i] = hi
+                    lowLabel[i] = lo
                     changed = true
                 }
-                highLabel[i] = hi
-                lowLabel[i] = lo
             }
             if (!changed) break
         }

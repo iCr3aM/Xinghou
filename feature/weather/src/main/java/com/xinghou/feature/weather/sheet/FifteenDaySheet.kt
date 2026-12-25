@@ -179,6 +179,7 @@ private fun FifteenDayColumnStrip(
     val topBlockHeight = labelLine + dateLine + 28.dp + condLine * 2f + 12.dp
     val bottomBlockHeight = 18.dp + 2.dp + metaLine * 2f + 4.dp + metaLine * 2f + 12.dp
     val labelGapPx = with(density) { (valueLine + 4.dp).toPx() }
+    val labelHalfPx = with(density) { (AdaptiveTextTokens.RowValue.base.lineHeight.toDp() / 2f).toPx() }
     val stageTopPx = with(density) { (12.dp + topBlockHeight).toPx() }
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = LayoutTokens.pageHorizontalPadding)) {
@@ -246,18 +247,20 @@ private fun FifteenDayColumnStrip(
                         val p = curvePoints[i]
                         val x = xAt(i)
                         if (abs(p.highLabelY - p.lineHighY) > connectorThreshold) {
+                            val edgeY = p.highLabelY + if (p.highLabelY < p.lineHighY) labelHalfPx else -labelHalfPx
                             drawLine(
                                 color = highLineColor.copy(alpha = 0.5f),
                                 start = Offset(x, stageTopPx + p.lineHighY),
-                                end = Offset(x, stageTopPx + p.highLabelY),
+                                end = Offset(x, stageTopPx + edgeY),
                                 strokeWidth = connectorWidth,
                             )
                         }
                         if (abs(p.lowLabelY - p.lineLowY) > connectorThreshold) {
+                            val edgeY = p.lowLabelY + if (p.lowLabelY > p.lineLowY) -labelHalfPx else labelHalfPx
                             drawLine(
                                 color = lowLineColor.copy(alpha = 0.5f),
                                 start = Offset(x, stageTopPx + p.lineLowY),
-                                end = Offset(x, stageTopPx + p.lowLabelY),
+                                end = Offset(x, stageTopPx + edgeY),
                                 strokeWidth = connectorWidth,
                             )
                         }
@@ -277,6 +280,7 @@ private fun FifteenDayColumnStrip(
                     topBlockHeight = topBlockHeight,
                     bottomBlockHeight = bottomBlockHeight,
                     columnHeight = columnHeight,
+                    labelHalfPx = labelHalfPx,
                     phase = phase,
                     onClick = { onSelect(index) },
                 )
@@ -297,11 +301,11 @@ private fun FifteenDayColumn(
     topBlockHeight: androidx.compose.ui.unit.Dp,
     bottomBlockHeight: androidx.compose.ui.unit.Dp,
     columnHeight: androidx.compose.ui.unit.Dp,
+    labelHalfPx: Float,
     phase: () -> Float = { 0f },
     onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
-    val density = LocalDensity.current
     val alpha = if (row.isYesterday) 0.60f else 1f
     val innerWidth = (policy.columnWidthDp.dp - 24.dp).coerceAtLeast(48.dp)
     val highText = TemperatureFormatter.formatDayHigh(row.highK, row.highC, unit)
@@ -309,7 +313,6 @@ private fun FifteenDayColumn(
     val nightText = stripNightPrefix(row.condition, row.nightCondition)
     val hasNight = nightText.isNotBlank() || row.nightGlyph != row.glyph
     val windText = row.wind?.shortText().orEmpty()
-    val labelHalfPx = with(density) { (AdaptiveTextTokens.RowValue.base.lineHeight.toDp() / 2f).toPx() }
 
     Box(
         modifier = Modifier

@@ -81,6 +81,7 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.designsystem.theme.tokens.manageCardTextPolicy
 import com.xinghou.core.designsystem.theme.xinghouAnimateItem
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
 import com.xinghou.core.domain.destinations.RecommendationSession
@@ -491,6 +492,9 @@ internal fun ManagedDestinationCard(
 ) {
     val colors = LocalXinghouColors.current
     val density = LocalDensity.current
+    val textScale = with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() }.value /
+        AdaptiveTextTokens.RowLabel.base.lineHeight.value
+    val textPolicy = manageCardTextPolicy(textScale)
     val revealWidth = ComponentTokens.Manage.swipeRevealWidth
     val revealPx = with(density) { revealWidth.toPx() }
     val revealAnim = remember(body.id) { Animatable(0f) }
@@ -672,7 +676,7 @@ internal fun ManagedDestinationCard(
                 }
                 val tempText = TemperatureFormatter.formatBody(body, unit)
                 Column(
-                    modifier = Modifier.widthIn(max = 120.dp),
+                    modifier = Modifier.widthIn(max = textPolicy.rightColumnMaxWidth),
                     horizontalAlignment = Alignment.End,
                 ) {
                     XinghouText(
@@ -689,8 +693,8 @@ internal fun ManagedDestinationCard(
                         text = range,
                         role = AdaptiveTextTokens.RowLabel,
                         color = Color.White.copy(alpha = 0.82f),
-                        maxWidth = 112.dp,
-                        maxLines = 1,
+                        maxWidth = textPolicy.rangeMaxWidth,
+                        maxLines = textPolicy.rangeMaxLines,
                     )
                 }
             }

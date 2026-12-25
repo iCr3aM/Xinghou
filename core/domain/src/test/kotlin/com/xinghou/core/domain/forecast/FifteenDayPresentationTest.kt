@@ -167,6 +167,56 @@ class FifteenDayPresentationTest {
     }
 
     @Test
+    fun curveLabelsStayClearOfOwnLinesAndInsideStage() {
+        val highs = listOf(1200.0, 80.0, 900.0, 300.0, 300.0)
+        val lows = listOf(50.0, 60.0, 40.0, 299.0, 290.0)
+        val stage = 400f
+        val gap = 40f
+        val half = gap / 2f
+        val points = layoutCurveLabels(highs, lows, stage, gap)
+        assertEquals(highs.size, points.size)
+        for (p in points) {
+            assertTrue("高温标签中心应在曲线上方至少半字高", p.lineHighY - p.highLabelY >= half - 0.01f)
+            assertTrue("低温标签中心应在曲线下方至少半字高", p.lowLabelY - p.lineLowY >= half - 0.01f)
+            assertTrue("高低温标签不重叠", p.lowLabelY - p.highLabelY >= gap - 0.01f)
+            assertTrue("高温标签完整落在舞台内", p.highLabelY - half >= -0.01f && p.highLabelY + half <= stage + 0.01f)
+            assertTrue("低温标签完整落在舞台内", p.lowLabelY - half >= -0.01f && p.lowLabelY + half <= stage + 0.01f)
+        }
+    }
+
+    @Test
+    fun curveLabelsAdaptVerticalPaddingForLargeLabelHeight() {
+        val stage = 168f
+        val gap = 40f
+        val half = gap / 2f
+        val points = layoutCurveLabels(
+            highValuesK = listOf(310.0, 300.0, 295.0),
+            lowValuesK = listOf(280.0, 270.0, 265.0),
+            stageHeightPx = stage,
+            labelGapPx = gap,
+        )
+        assertEquals(3, points.size)
+        for (p in points) {
+            assertTrue("高温标签应在自身曲线上方", p.highLabelY <= p.lineHighY - half + 0.01f)
+            assertTrue("低温标签应在自身曲线下方", p.lowLabelY >= p.lineLowY + half - 0.01f)
+            assertTrue("高温标签完整落在舞台内", p.highLabelY - half >= -0.01f && p.highLabelY + half <= stage + 0.01f)
+            assertTrue("低温标签完整落在舞台内", p.lowLabelY - half >= -0.01f && p.lowLabelY + half <= stage + 0.01f)
+            assertTrue("高低温标签不重叠", p.lowLabelY - p.highLabelY >= gap - 0.01f)
+        }
+    }
+
+    @Test
+    fun columnPolicyWidensForLargeTextToKeepWindOnOneLine() {
+        val largeNarrow = fifteenDayColumnPolicy(280f, 2f)
+        assertTrue(largeNarrow.columnWidthDp >= 120f)
+        assertEquals(8f, largeNarrow.gapDp, 0.001f)
+        assertEquals(12f, largeNarrow.innerPaddingDp, 0.001f)
+        val mediumNarrow = fifteenDayColumnPolicy(280f, 1.5f)
+        assertTrue(mediumNarrow.columnWidthDp >= 104f)
+        assertTrue(mediumNarrow.columnWidthDp < largeNarrow.columnWidthDp)
+    }
+
+    @Test
     fun curveLabelsHandleTinyDeltaAndExtremeSpan() {
         val tiny = layoutCurveLabels(
             highValuesK = listOf(300.0, 300.01, 300.0),

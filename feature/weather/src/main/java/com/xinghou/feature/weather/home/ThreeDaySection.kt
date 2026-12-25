@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.designsystem.theme.tokens.threeDayColumnWidths
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.TemperatureFormatter
@@ -44,10 +46,14 @@ internal fun ThreeDaySection(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
+    val density = LocalDensity.current
     val compact = LocalConfiguration.current.screenWidthDp < 360
-    val labelWidth = if (compact) ComponentTokens.ThreeDay.labelWidthCompact else ComponentTokens.ThreeDay.labelWidth
-    val tempWidth = if (compact) ComponentTokens.ThreeDay.tempWidthCompact else ComponentTokens.ThreeDay.tempWidth
-    val glyphSize = if (compact) ComponentTokens.ThreeDay.glyphSizeCompact else ComponentTokens.ThreeDay.glyphSize
+    val textScale = with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() }.value /
+        AdaptiveTextTokens.RowLabel.base.lineHeight.value
+    val widths = threeDayColumnWidths(compact, textScale)
+    val labelWidth = widths.labelWidth
+    val tempWidth = widths.tempWidth
+    val glyphSize = widths.glyphSize
     val days = body.forecast.take(3)
     val globalLow = days.minOfOrNull { it.lowK ?: (it.lowC + 273.15) } ?: 0.0
     val globalHigh = days.maxOfOrNull { it.highK ?: (it.highC + 273.15) } ?: 1.0
@@ -65,7 +71,7 @@ internal fun ThreeDaySection(
                 labelWidth = labelWidth,
                 tempWidth = tempWidth,
                 glyphSize = glyphSize,
-                rowMinHeight = if (compact) ComponentTokens.ThreeDay.rowHeightCompact else ComponentTokens.ThreeDay.rowHeight,
+                rowMinHeight = widths.rowMinHeight,
                 rangeStart = (((day.lowK ?: (day.lowC + 273.15)) - globalLow) / span).toFloat().coerceIn(0f, 1f),
                 rangeEnd = (((day.highK ?: (day.highC + 273.15)) - globalLow) / span).toFloat().coerceIn(0f, 1f),
                 phase = weatherPhase,

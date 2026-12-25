@@ -1,5 +1,6 @@
 package com.xinghou.core.designsystem.theme.tokens
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** 第 3 层组件令牌：只允许对应组件引用。 */
@@ -22,8 +23,12 @@ object ComponentTokens {
         val rowHeightCompact = 36.dp
         val labelWidth = 44.dp
         val labelWidthCompact = 38.dp
+        val labelWidthLarge = 56.dp
+        val labelWidthCompactLarge = 52.dp
         val tempWidth = 44.dp
         val tempWidthCompact = 40.dp
+        val tempWidthLarge = 64.dp
+        val tempWidthCompactLarge = 60.dp
         val glyphSize = 24.dp
         val glyphSizeCompact = 20.dp
         val rangeBarHeight = 4.dp
@@ -65,9 +70,80 @@ object ComponentTokens {
         val cardHeight = 112.dp
         val corner = 20.dp
         val swipeRevealWidth = 80.dp
+        val rightColumnMaxWidth = 120.dp
+        val rightColumnMaxWidthLarge = 136.dp
+        val rangeMaxWidth = 112.dp
+        val rangeMaxWidthLarge = 128.dp
+    }
+
+    object Add {
+        val horizontalPadding = 16.dp
+        val horizontalPaddingLarge = 12.dp
+        val gridGapLarge = 8.dp
     }
 
     object Alert {
         val severityBarWidth = 3.dp
     }
+}
+
+data class ThreeDayColumnWidths(
+    val labelWidth: Dp,
+    val tempWidth: Dp,
+    val glyphSize: Dp,
+    val rowMinHeight: Dp,
+)
+
+/** 3 日预报按字号断点放宽标签与温度列宽，避免大字号下裁字。 */
+fun threeDayColumnWidths(compact: Boolean, textScale: Float): ThreeDayColumnWidths {
+    val large = textScale >= 1.8f
+    return ThreeDayColumnWidths(
+        labelWidth = when {
+            large && compact -> ComponentTokens.ThreeDay.labelWidthCompactLarge
+            large -> ComponentTokens.ThreeDay.labelWidthLarge
+            compact -> ComponentTokens.ThreeDay.labelWidthCompact
+            else -> ComponentTokens.ThreeDay.labelWidth
+        },
+        tempWidth = when {
+            large && compact -> ComponentTokens.ThreeDay.tempWidthCompactLarge
+            large -> ComponentTokens.ThreeDay.tempWidthLarge
+            compact -> ComponentTokens.ThreeDay.tempWidthCompact
+            else -> ComponentTokens.ThreeDay.tempWidth
+        },
+        glyphSize = if (compact) ComponentTokens.ThreeDay.glyphSizeCompact else ComponentTokens.ThreeDay.glyphSize,
+        rowMinHeight = if (compact) ComponentTokens.ThreeDay.rowHeightCompact else ComponentTokens.ThreeDay.rowHeight,
+    )
+}
+
+data class ManageCardTextPolicy(
+    val rightColumnMaxWidth: Dp,
+    val rangeMaxWidth: Dp,
+    val rangeMaxLines: Int,
+)
+
+/** 管理页卡片右侧温度列：大字号下放宽列宽并允许区间换行，避免裁切。 */
+fun manageCardTextPolicy(textScale: Float): ManageCardTextPolicy {
+    val large = textScale >= 1.8f
+    return ManageCardTextPolicy(
+        rightColumnMaxWidth = if (large) ComponentTokens.Manage.rightColumnMaxWidthLarge else ComponentTokens.Manage.rightColumnMaxWidth,
+        rangeMaxWidth = if (large) ComponentTokens.Manage.rangeMaxWidthLarge else ComponentTokens.Manage.rangeMaxWidth,
+        rangeMaxLines = if (large) 2 else 1,
+    )
+}
+
+data class AddDestinationCardPolicy(
+    val titleMaxLines: Int,
+    val horizontalPadding: Dp,
+    val gridHorizontalGap: Dp,
+)
+
+/** 添加页胶囊卡片：大字号下标题允许两行并按需收紧内边距与列间距，避免长标题裁切。 */
+fun addDestinationCardPolicy(textScale: Float): AddDestinationCardPolicy {
+    val wrapTitle = textScale >= 1.5f
+    val denseLarge = textScale >= 1.8f
+    return AddDestinationCardPolicy(
+        titleMaxLines = if (wrapTitle) 2 else 1,
+        horizontalPadding = if (denseLarge) ComponentTokens.Add.horizontalPaddingLarge else ComponentTokens.Add.horizontalPadding,
+        gridHorizontalGap = if (denseLarge) ComponentTokens.Add.gridGapLarge else LayoutTokens.itemGap,
+    )
 }

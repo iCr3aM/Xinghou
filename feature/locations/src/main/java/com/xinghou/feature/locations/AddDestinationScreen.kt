@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +47,8 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.designsystem.theme.tokens.addDestinationCardPolicy
+import com.xinghou.core.designsystem.theme.tokens.AddDestinationCardPolicy
 import com.xinghou.core.designsystem.theme.xinghouAnimateColorAsState
 import com.xinghou.core.domain.destinations.RecommendationSession
 import com.xinghou.core.domain.destinations.SearchScope
@@ -70,6 +73,10 @@ fun AddLocationsRoute(
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val colors = LocalXinghouColors.current
+    val density = LocalDensity.current
+    val textScale = with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() }.value /
+        AdaptiveTextTokens.RowLabel.base.lineHeight.value
+    val cardPolicy = addDestinationCardPolicy(textScale)
     val savedSet = remember(savedIds) { savedIds.toSet() }
     val capReached = savedIds.size >= SavedDestinations.MaxCount
 
@@ -172,7 +179,7 @@ fun AddLocationsRoute(
                     end = LayoutTokens.pageHorizontalPadding,
                     bottom = 24.dp,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
+                horizontalArrangement = Arrangement.spacedBy(cardPolicy.gridHorizontalGap),
                 verticalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
             ) {
                 items(filtered, key = { it.id }, contentType = { "destination" }) { body ->
@@ -182,6 +189,7 @@ fun AddLocationsRoute(
                         location = destinationLocationFor(body),
                         saved = saved,
                         enabled = !saved && !capReached,
+                        policy = cardPolicy,
                         onClick = {
                             when {
                                 saved -> Unit
@@ -211,6 +219,7 @@ private fun AddDestinationCard(
     location: String,
     saved: Boolean,
     enabled: Boolean,
+    policy: AddDestinationCardPolicy,
     onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
@@ -244,7 +253,7 @@ private fun AddDestinationCard(
                     else -> "$title，已达添加上限"
                 },
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = policy.horizontalPadding, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -260,7 +269,7 @@ private fun AddDestinationCard(
                     color = titleColor,
                     fontWeight = if (saved) FontWeight.SemiBold else FontWeight.Normal,
                     maxWidth = textWidth,
-                    maxLines = 1,
+                    maxLines = policy.titleMaxLines,
                 )
                 Spacer(Modifier.height(2.dp))
                 XinghouText(
