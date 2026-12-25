@@ -137,6 +137,21 @@ class SceneRuntimeTest {
     }
 
     @Test
+    fun layerConfigDescribesToxicDeckAndAirlessSurfaceByQuality() {
+        val highDeck = sceneLayerConfig(com.xinghou.core.model.SceneKind.HOT_JUPITER, "强风 云层", SceneQuality.HIGH)
+        assertTrue(highDeck.cloudModel == "layered_cloud_deck")
+        assertEquals(5, highDeck.cloudSteps)
+        assertTrue(highDeck.cloudCover > 0.8f && highDeck.storm > 0.7f)
+        assertEquals("dust_storm", highDeck.veilModel)
+
+        val lowMoon = sceneLayerConfig(com.xinghou.core.model.SceneKind.MOON_NIGHT, "晴", SceneQuality.LOW)
+        assertEquals("airless_space", lowMoon.skyModel)
+        assertEquals("perspective_relief_craters", lowMoon.terrainModel)
+        assertEquals("none", lowMoon.cloudModel)
+        assertEquals(2, lowMoon.cloudSteps)
+    }
+
+    @Test
     fun midBudgetFrameBreaksContinuousWindow() {
         val selector = SceneQualitySelector(isLowRam = false, sdkInt = 35)
         var quality = SceneQuality.HIGH

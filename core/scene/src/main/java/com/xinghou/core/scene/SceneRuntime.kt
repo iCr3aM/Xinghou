@@ -48,6 +48,78 @@ fun SceneQuality.tier(): SceneTier = when (this) {
     SceneQuality.STATIC -> SceneTier(animate = false, resolutionScale = 0f, cloudSteps = 0, layerCount = 0)
 }
 
+/** 分层场景配置：按天体类型与当前天气选择天空/云/地形/遮蔽模型，质量档只降压步进不改风格。 */
+data class SceneLayerConfig(
+    val skyModel: String,
+    val cloudModel: String,
+    val terrainModel: String,
+    val veilModel: String,
+    val cloudSteps: Int,
+    val cloudCover: Float,
+    val storm: Float,
+)
+
+fun sceneLayerConfig(kind: SceneKind, condition: String, quality: SceneQuality): SceneLayerConfig {
+    val steps = quality.tier().cloudSteps
+    val storm = when {
+        condition.contains("强风") || condition.contains("雷") || condition.contains("铁雨") ||
+            condition.contains("熔岩") || condition.contains("尘暴") -> 0.82f
+        condition.contains("云") || condition.contains("霾") -> 0.38f
+        else -> 0.22f
+    }
+    val cover = when {
+        condition.contains("尘暴") -> 1f
+        condition.contains("晴") -> 0.45f
+        condition.contains("云") || condition.contains("霾") || condition.contains("风") -> 0.86f
+        else -> 0.68f
+    }
+    val skyModel = when (kind) {
+        SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
+        SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
+        SceneKind.HOT_JUPITER -> "one_bar_scattering"
+        SceneKind.EARTH_NIGHT_CLOUD -> "rayleigh_night"
+        SceneKind.VENUS_CLOUD -> "sulfuric_haze"
+        SceneKind.SUN_PHOTOSPHERE -> "photosphere"
+        SceneKind.DEEP_SEA -> "abyssal_scatter"
+        SceneKind.BLACK_HOLE -> "accretion_disk"
+        else -> "airless_space"
+    }
+    val cloudModel = when (kind) {
+        SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
+        SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
+        SceneKind.HOT_JUPITER -> "layered_cloud_deck"
+        SceneKind.EARTH_NIGHT_CLOUD -> "fbm_cloud_layers"
+        SceneKind.VENUS_CLOUD -> "sulfuric_haze"
+        SceneKind.TITAN -> "methane_haze"
+        else -> "none"
+    }
+    val terrainModel = when (kind) {
+        SceneKind.MARS_TWILIGHT, SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR, SceneKind.PLUTO_ICE,
+        SceneKind.TITAN, SceneKind.IO, SceneKind.ENCELADUS, SceneKind.LAVA_PLANET,
+        SceneKind.EXO_ROCKY -> "perspective_relief_craters"
+        SceneKind.EARTH_NIGHT_CLOUD -> "alpine_ridges"
+        SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR,
+        SceneKind.BLACK_HOLE, SceneKind.MAGNETAR, SceneKind.GALAXY -> "non_surface"
+        else -> "cloud_deck"
+    }
+    val veilModel = when {
+        storm >= 0.7f -> "dust_storm"
+        condition.contains("雨") -> "rain_scrim"
+        condition.contains("雪") -> "snow_scrim"
+        condition.contains("霾") || kind == SceneKind.VENUS_CLOUD || kind == SceneKind.TITAN -> "haze_scrim"
+        else -> "none"
+    }
+    return SceneLayerConfig(
+        skyModel = skyModel,
+        cloudModel = cloudModel,
+        terrainModel = terrainModel,
+        veilModel = veilModel,
+        cloudSteps = steps,
+        cloudCover = cover,
+        storm = storm,
+    )
+}
+
 /**
  * 渲染路径：AGSL（API 33+ 且着色器可用）、API<33/着色器失败的写实回退（随包参考底图或柔光程序化），
  * STATIC 走参考底图/单帧合成。低多边形折线回退已彻底移除。

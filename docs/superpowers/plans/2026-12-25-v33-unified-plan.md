@@ -25,6 +25,7 @@
 - 批次 D 完成后当前基线：`audit_v10` 145/145、`audit_deep` 124/124、`audit_metrics` 15/15、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 79/79、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
 - C4 完成后当前基线：`audit_v10` 145/145、`audit_deep` 126/126、`audit_metrics` 15/15、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 82/82、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
 - C6 完成后当前基线：`audit_v10` 145/145、`audit_deep` 127/127、`audit_metrics` 15/15、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 82/82、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
+- C8 完成后当前基线：`audit_v10` 145/145、`audit_deep` 128/128、`audit_metrics` 15/15、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 82/82、`:core:scene:testDebugUnitTest` 11/11、`:app:assembleDebug` 成功。
 
 ## 构建与验证命令
 
@@ -56,14 +57,14 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 6 | C5 | 多预警轮播与多条详情 | C3/C4 | 新 U06 + 旧 B4 | 暂缓（用户确认先做 C6 → C8） |
 | 7 | C6 | 首页地点跟手分页与 Dock 联动 | C5 | 新 U03 | 已完成（守卫 145/127、domain 82、构建通过，未 push；录屏受限） |
 | 8 | C7 | 动效系统全应用补齐 | C3–C6 | 新 U07 | 待开工 |
-| 9 | C8 | 场景写实升级 | C2 | 新 U05 第二阶段 | 下一步开工 |
+| 9 | C8 | 场景写实升级 | C2 | 新 U05 第二阶段 | 已完成（守卫 145/128、scene 11、构建通过，未 push；真机截图受限） |
 | 10 | C9 | 推荐随机与搜索性能 | C0 | 旧 B5（T08/T09） | 待开工 |
 | 11 | C10 | 数据说明精简与署名资源 | C3 | 旧 B6（T11） | 待开工 |
 | 12 | C11 | 环境折算模块 | C3 | 旧 B7（T10） | 待开工 |
 | 13 | C12 | 特殊天体概率校准与回测 | C5 | 旧 B8（T12） | 待开工 |
 | 14 | C13 | 全量收口与验收 | C1–C12 | 旧 B9 | 待开工 |
 
-> D1–D6 默认项见 `docs/14` 0A.4；C0–C4、C6 与批次 D 已完成，下一步 C8（场景写实升级）；C3 复核项 L1–L3 已确认（L1 5 类标签、L2 数据说明保持居中、L3 文案「15 日预报」）。
+> D1–D6 默认项见 `docs/14` 0A.4；用户确认顺序 D → C4 → C6 → C8 已全部完成，剩余 C5/C7/C9–C13 待继续；C3 复核项 L1–L3 已确认（L1 5 类标签、L2 数据说明保持居中、L3 文案「15 日预报」）。
 
 ## 文件结构与职责（新增/大改）
 

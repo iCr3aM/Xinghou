@@ -384,6 +384,16 @@ def audit_logic_guards() -> None:
           and "fun selectPage(" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "批次 C6 守卫：首页整页 HorizontalPager 跟手分页、settledPage 写回仓库、Dock 进度连续联动",
           "HomeScreen + HomeHero + FloatingDock + HomeViewModel")
+    runtime_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt")
+    scene_test_src = read("core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt")
+    check("float ridged(" in shader_src and "float craterFloor" in shader_src
+          and "float3 detailSum" in shader_src and "uStorm" in shader_src
+          and "sceneLayerConfig(" in shader_src
+          and "data class SceneLayerConfig(" in runtime_src
+          and "layered_cloud_deck" in runtime_src and "perspective_relief_craters" in runtime_src
+          and "layerConfigDescribesToxicDeckAndAirlessSurfaceByQuality" in scene_test_src,
+          "批次 C8 守卫：AGSL 写实分层（月面透视地形/陨石坑、云海多层自阴影与天气扰动、SceneLayerConfig 质量档）",
+          "ShaderScene + SceneRuntime + SceneRuntimeTest")
     check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
           and "SnapLayoutInfoProvider(" in hourly_src and "spring<Float>" in hourly_src
           and "rememberSnapFlingBehavior" not in hourly_src
