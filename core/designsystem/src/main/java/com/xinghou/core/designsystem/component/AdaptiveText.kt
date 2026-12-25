@@ -1,0 +1,84 @@
+package com.xinghou.core.designsystem.component
+
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextRole
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
+import com.xinghou.core.designsystem.theme.tokens.FitPolicy
+import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+
+/**
+ * 角色化文本：系统字号自然生效（sp 不做反向缩放）。
+ * WrapFirst 先保留基准字号换行；SingleLineFit 用真实文本测量在 [minSp, base] 内找可放下的最大字号。
+ */
+@Composable
+fun XinghouText(
+    text: String,
+    role: AdaptiveTextRole,
+    modifier: Modifier = Modifier,
+    color: Color = LocalXinghouColors.current.inkPrimary,
+    textAlign: TextAlign? = null,
+    fontWeight: FontWeight? = null,
+    maxWidth: Dp? = null,
+    maxLines: Int = role.maxLines,
+) {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val resolvedSp: TextUnit = remember(text, role, maxLines, maxWidth, density) {
+        val baseSp = role.base.fontSize.value
+        if (role.policy != FitPolicy.SingleLineFit || maxWidth == null) {
+            baseSp.sp
+        } else {
+            val maxPx = with(density) { maxWidth.toPx() }.toInt().coerceAtLeast(1)
+            var sp = baseSp
+            while (sp > role.minSp) {
+                val lineHeight = role.base.lineHeight.value / baseSp * sp
+                val layout = measurer.measure(
+                    text = AnnotatedString(text),
+                    style = role.base.copy(fontSize = sp.sp, lineHeight = lineHeight.sp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    softWrap = false,
+                    constraints = Constraints(maxWidth = maxPx),
+                )
+                if (!layout.hasVisualOverflow && layout.size.width <= maxPx) break
+                sp -= 0.5f
+            }
+            sp.coerceAtLeast(role.minSp).sp
+        }
+    }
+    val base = role.base
+    val lineHeight = (base.lineHeight.value / base.fontSize.value * resolvedSp.value).sp
+    val style = base.copy(
+        color = color,
+        fontSize = resolvedSp,
+        lineHeight = lineHeight,
+        fontWeight = fontWeight ?: base.fontWeight,
+        textAlign = textAlign ?: base.textAlign,
+    )
+    Text(
+        text = text,
+        modifier = modifier,
+        style = style,
+        maxLines = maxLines,
+    )
+}
+
+/** 兼容旧调用：Caption 角色的默认便捷入口。 */
+@Composable
+fun XinghouCaption(text: String, modifier: Modifier = Modifier, color: Color = LocalXinghouColors.current.inkSecondary) {
+    XinghouText(text = text, role = AdaptiveTextTokens.Caption, modifier = modifier, color = color)
+}

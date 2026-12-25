@@ -47,7 +47,9 @@ object ComponentTokens {
 
     object Details {
         val cardMinHeight = 148.dp
-        val instrumentHeight = 48.dp
+        val cellHeight = 164.dp
+        val instrumentHeight = 44.dp
+        val captionMinHeight = 32.dp
         val valueSize = 30
     }
 

@@ -4,33 +4,33 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.MetricGlyph
-import com.xinghou.core.designsystem.component.autoFitSp
-import com.xinghou.core.designsystem.component.fitSp
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.instrument.ArcGauge
 import com.xinghou.core.designsystem.component.instrument.CompassDial
 import com.xinghou.core.designsystem.component.instrument.HorizonArc
 import com.xinghou.core.designsystem.component.instrument.ScaleTrack
 import com.xinghou.core.designsystem.component.metricKindForTitle
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
-import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.model.CelestialBody
 import kotlin.math.roundToInt
 
@@ -57,10 +57,15 @@ private fun instrumentCards(body: CelestialBody): List<InstrumentCardData> {
             ?: body.forecast.firstOrNull()?.probability
         val tempSpec = details.firstOrNull { it.title.contains("温度") }?.value ?: body.primaryMetricLabel
         val wind = body.wind
+        val probCaption = when {
+            prob != null -> "概率约 $prob%"
+            body.forecastKind == "PROBABILITY" -> "活动概率监测中"
+            else -> "按周期相位推演"
+        }
         return listOf(
             InstrumentCardData("周期与节律", period, "按天体周期相位推演", InstrumentKind.HORIZON, 0.5f),
-            InstrumentCardData("活动与概率", body.condition, prob?.let { "概率约 $it%" } ?: "按周期相位推演",
-                InstrumentKind.SCALE, ((prob ?: 50) / 100f).coerceIn(0.05f, 1f)),
+            InstrumentCardData("活动与概率", body.condition, probCaption,
+                InstrumentKind.SCALE, ((prob ?: 0) / 100f).coerceIn(0.05f, 1f)),
             InstrumentCardData("观测面与温度", body.primaryMetricLabel,
                 details.firstOrNull { it.title == "温度口径" }?.caption ?: tempSpec,
                 InstrumentKind.ARC, 0.55f),
@@ -70,7 +75,6 @@ private fun instrumentCards(body: CelestialBody): List<InstrumentCardData> {
         )
     }
     val first = details.getOrNull(0)
-    val second = details.getOrNull(1)
     val third = details.getOrNull(2)
     val fourth = details.getOrNull(3)
     val pressure = metrics.pressureHpa
@@ -104,7 +108,7 @@ private fun instrumentCards(body: CelestialBody): List<InstrumentCardData> {
     )
 }
 
-/** 观测仪表：编辑式 2×2（宽屏 4 列），发丝线 + 留白分隔，无卡片容器。 */
+/** 观测仪表：编辑式 2×2（宽屏 4 列），同行等高、仪表区占满整格宽度并底对齐。 */
 @Composable
 internal fun InstrumentGrid(body: CelestialBody, modifier: Modifier = Modifier) {
     val cards = instrumentCards(body)
@@ -115,11 +119,15 @@ internal fun InstrumentGrid(body: CelestialBody, modifier: Modifier = Modifier) 
         Column(verticalArrangement = Arrangement.spacedBy(LayoutTokens.cardSpacing)) {
             cards.chunked(columns).forEach { rowCards ->
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(gap),
                 ) {
                     rowCards.forEach { card ->
-                        InstrumentCard(card = card, width = cellWidth, modifier = Modifier.weight(1f))
+                        InstrumentCard(
+                            card = card,
+                            width = cellWidth,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
                     }
                     repeat(columns - rowCards.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -131,67 +139,75 @@ internal fun InstrumentGrid(body: CelestialBody, modifier: Modifier = Modifier) 
 @Composable
 private fun InstrumentCard(
     card: InstrumentCardData,
-    width: androidx.compose.ui.unit.Dp,
+    width: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
     val innerWidth = width.coerceAtLeast(72.dp)
-    val fontScale = LocalDensity.current.fontScale
-    val valueSp = fitSp(card.value, innerWidth.value, 26f, 9f, fontScale)
-    val titleSp = autoFitSp(card.title, (innerWidth - 20.dp).coerceAtLeast(36.dp), 12f, 8f)
-    Column(modifier = modifier.heightIn(min = ComponentTokens.Details.cardMinHeight).fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .heightIn(min = ComponentTokens.Details.cellHeight)
+            .fillMaxWidth(),
+    ) {
         Hairline(color = colors.hairlineStrong)
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             MetricGlyph(
                 kind = metricKindForTitle(card.title),
                 modifier = Modifier.size(14.dp),
                 color = colors.inkSecondary,
             )
-            Text(
+            XinghouText(
                 text = card.title,
+                role = AdaptiveTextTokens.Caption,
                 color = colors.inkSecondary,
-                fontSize = titleSp.sp,
-                lineHeight = (titleSp * 1.25f).sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxWidth = (innerWidth - 20.dp).coerceAtLeast(36.dp),
+                maxLines = 2,
             )
         }
         Spacer(Modifier.height(8.dp))
         Box(modifier = Modifier.heightIn(min = 36.dp), contentAlignment = Alignment.CenterStart) {
-            Text(
+            XinghouText(
                 text = card.value,
-                color = colors.inkPrimary,
-                fontSize = valueSp.sp,
-                lineHeight = (valueSp * 1.1f).sp,
-                fontWeight = FontWeight.Light,
+                role = AdaptiveTextTokens.Metric,
+                maxWidth = innerWidth,
                 maxLines = 1,
+                fontWeight = FontWeight.Light,
             )
         }
-        card.caption.split('\n').forEach { line ->
-            val captionSp = fitSp(
-                line,
-                (innerWidth * 0.90f).value,
-                XinghouTypeScale.Caption.fontSize.value,
-                7f,
-                fontScale,
-            )
-            Text(
-                text = line,
-                color = colors.inkSecondary,
-                fontSize = captionSp.sp,
-                lineHeight = (captionSp * 1.3f).sp,
-                maxLines = 2,
-            )
+        Box(modifier = Modifier.heightIn(min = ComponentTokens.Details.captionMinHeight)) {
+            Column {
+                card.caption.split('\n').forEach { line ->
+                    XinghouText(
+                        text = line,
+                        role = AdaptiveTextTokens.Caption,
+                        color = colors.inkSecondary,
+                        maxWidth = innerWidth,
+                        maxLines = 2,
+                    )
+                }
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(8.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(ComponentTokens.Details.instrumentHeight),
+            contentAlignment = Alignment.Center,
+        ) {
             val description = "${card.title} ${card.value}，${card.caption}"
+            val gaugeModifier = Modifier.fillMaxSize()
             when (card.kind) {
-                InstrumentKind.HORIZON -> HorizonArc(card.fraction, description = description)
-                InstrumentKind.ARC -> ArcGauge(card.fraction, description = description)
-                InstrumentKind.COMPASS -> CompassDial(card.directionDeg, description = description)
-                InstrumentKind.SCALE -> ScaleTrack(card.fraction, description = description, segments = card.segments)
+                InstrumentKind.HORIZON -> HorizonArc(card.fraction, gaugeModifier, description)
+                InstrumentKind.ARC -> ArcGauge(card.fraction, gaugeModifier, description)
+                InstrumentKind.COMPASS -> CompassDial(card.directionDeg, gaugeModifier, description)
+                InstrumentKind.SCALE -> ScaleTrack(card.fraction, gaugeModifier, description, segments = card.segments)
             }
         }
     }

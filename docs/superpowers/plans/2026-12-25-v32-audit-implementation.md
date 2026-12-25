@@ -254,6 +254,12 @@ fun XinghouText(
   - 全页 393/320/200% 截图检查（Home 首屏/滚动/仪表/15 日/建议/管理/添加/设置）；单元/守卫全绿。
   - Commit：`feat(ui): 收口字体自适应token并重构仪表网格对齐与利用率`。
 
+### B3 执行记录（2026-12-25 第一阶段完成，后续任务继续）
+
+- 已完成：新增 `AdaptiveTextTokens`（角色表/最小字号 10–11sp/FitPolicy）与 `XinghouText`/`XinghouCaption`（`rememberTextMeasurer` 真实测量、不反向缩放）；`ComponentTokens.Details` 新增 `cellHeight=164dp`、`instrumentHeight=44dp`、`captionMinHeight=32dp`；`InstrumentGauges` 移除固定 48dp/112×24dp，全部按调用方尺寸铺满整格；`InstrumentGrid` 改为同行等高 `IntrinsicSize.Min` + 底对齐全宽仪表 + `XinghouText` 角色文本；docs/03 同步字体与仪表口径；`audit_deep` 110 项（新增字体/仪表守卫）。
+- 验证：`:core:domain:test` 77/77；`:app:assembleDebug` 成功；`audit_v10` 132/132、`audit_deep` 110/110、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9。
+- 待继续：其余页面（HomeHero/3 日/24h/15 日/建议/管理/添加/设置/预警）迁移到 `XinghouText`、裸数字 `.sp` 静态守卫、删除/降级 `FitText` 启发式；截图 393/320/200% 核验。
+
 ---
 
 ## Batch B4：预警详情多卡片 + 风险/概率展示（T02/T12 UI）

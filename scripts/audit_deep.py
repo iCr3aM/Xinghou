@@ -270,8 +270,22 @@ def audit_logic_guards() -> None:
           and "ComponentTokens.Hero.titleRowHeight" in home_hero_src
           and "ComponentTokens.Hero.descriptorRowHeight" in home_hero_src
           and "ComponentTokens.Hero.statusRowHeight" in home_hero_src
-          and "ComponentTokens.Details.cardMinHeight" in instr_src,
-          "布局守卫 v3：Hero 固定槽位 + 仪表最小高度", "ComponentTokens.Hero / Details")
+          and "cardMinHeight = 148.dp" in component_tokens_src and "cellHeight = 164.dp" in component_tokens_src
+          and "ComponentTokens.Details.cellHeight" in instr_src
+          and "ComponentTokens.Details.instrumentHeight" in instr_src
+          and "IntrinsicSize.Min" in instr_src and "fillMaxHeight()" in instr_src
+          and "XinghouText(" in instr_src and "AdaptiveTextTokens.Metric" in instr_src,
+          "布局守卫 v3.2：Hero 固定槽位 + 仪表同行等高/全宽仪表/角色化文本", "ComponentTokens.Hero / Details")
+    adaptive_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt")
+    adaptive_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt")
+    gauges_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/instrument/InstrumentGauges.kt")
+    check("rememberTextMeasurer" in adaptive_src and "fontScale" not in adaptive_src
+          and "FitPolicy.SingleLineFit" in adaptive_tokens_src
+          and "AdaptiveTextRole" in adaptive_tokens_src
+          and ".size(48.dp)" not in gauges_src and ".size(width = 112.dp" not in gauges_src
+          and "gaugeModifier" in instr_src,
+          "字体守卫 v3.2：AdaptiveText 实测文本、不按 fontScale 反向缩放；仪表移除固定 48dp",
+          "AdaptiveText + InstrumentGauges")
     check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
           and "onSelectNext" in home_hero_src and "SceneQualitySelector" in home_hero_src,
           "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 跟手翻页", "HomeHero")
