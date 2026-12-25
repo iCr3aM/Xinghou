@@ -201,7 +201,7 @@ object LayoutTokens {
 规则：页面/区块标题/正文/列表项左对齐 `pagePadding`；仅纯图标、仪表图形、24h 列、空态允许居中；间距仅 4/8/12/16/24/32dp；底部 `listBottomPadding = dockOverlayHeight + listBottomInset`（不乘 fontScale）；Sheet 底距由壳单点提供。
 
 **Tasks:**
-- [ ] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。
+- [ ] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。**蓝图已产出**：`docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md`（待用户复核 D1–D3 后勾选并开始改码）。
 - [ ] **T3.2** Token 收口：新增 `dockOverlayHeight/listBottomInset/sheetContentBottomPadding/sectionLabelHeight`；`HomeScreen.listBottomPadding` 改公式并删除 `fontScale` 乘法；`FooterNote` 与底部间距合并；Sheet 内容底距统一，去掉各页重复 24dp。
 - [ ] **T3.3** 首页层级：改造并启用 `SectionHeader`，用于 3 日/24h/过程/观测/生活建议/预警区；`ProcessCard` 复用；3 日「查看 15 日天气预报」移到区块标题动作；Hero 三段固定基线；预警区留出轮播位置（C5 接入）。
 - [ ] **T3.4** 全页对齐/间距/精致度：管理/添加/设置标题栏统一左对齐 + 48dp 返回热区；全页/卡片内边距/行距收口；发丝线两级、数值 `tnum`、图标尺寸、空态与错误提示居中对齐规则；管理/添加卡片、设置行、Sheet 头/内容边距统一。
