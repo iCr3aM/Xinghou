@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[8:]:
+        for row in rows[9:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1503,6 +1503,136 @@ class Task8StaticGuardTest(unittest.TestCase):
         results = fn(files)
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 8 静态守卫未全过:\n" + "\n".join(failures))
+
+
+def _good_task9_guard_files() -> dict[str, str]:
+    return {
+        "presentation": (
+            "enum class AlertLabelKind { WARNING, RISK, WATCH, ENVIRONMENT }\n"
+            "fun alertLabelKind(alert: WeatherAlert): AlertLabelKind\n"
+            "fun alertLabelText(kind: AlertLabelKind): String\n"
+            "fun alertMetaParts(alert: WeatherAlert, nowMillis: Long): List<String> { alertProbability(alert) }\n"
+            "fun resolveAlertInitialIndex(allAlerts: List<WeatherAlert>, initialId: String?): Int?\n"
+            "fun orderedAlertIdsForDetail(alerts: List<WeatherAlert>): List<String>\n"
+        ),
+        "overlay": (
+            "sealed interface HomeOverlay {\n"
+            "    data object None : HomeOverlay\n"
+            "    data object FifteenDay : HomeOverlay\n"
+            "    data class LifeAdvice(val advice: LifeAdvice) : HomeOverlay\n"
+            "    data class Alerts(val initialAlertId: String?, val bodyId: String) : HomeOverlay\n"
+            "}\n"
+            "val HomeOverlay.isVisible: Boolean get() = this != HomeOverlay.None\n"
+            "fun bodyForOverlay(pages: List<CelestialBody>, overlay: HomeOverlay, fallback: CelestialBody): CelestialBody = fallback\n"
+        ),
+        "home": (
+            "var overlay by remember { mutableStateOf<HomeOverlay>(HomeOverlay.None) }\n"
+            "val paused = overlay.isVisible\n"
+            "val activeAlerts = remember(body.alerts) { body.alerts.filterNot { it.persistent } }\n"
+            "val persistentAlerts = remember(body.alerts) { body.alerts.filter { it.persistent } }\n"
+            "AlertCarousel(alerts = activeAlerts, onAlertClick = { onOpenAlerts(activeAlerts[it].id) })\n"
+            "overlay = HomeOverlay.Alerts(initialId, pageBody.id)\n"
+            "AlertDetailSheet(alerts = allAlerts, initialIndex = initialIndex, nowMillis = sheetNowMillis, onDismiss = { overlay = HomeOverlay.None })\n"
+            "WeatherAlertCard(alert = persistentAlerts.first(), onClick = { onOpenAlerts(null) })\n"
+        ),
+        "alert": (
+            "internal fun WeatherAlertCard(alert: WeatherAlert, nowMillis: Long, onClick: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false)\n"
+            "internal fun AlertCarousel(alerts: List<WeatherAlert>, nowMillis: Long, onAlertClick: (Int) -> Unit, modifier: Modifier = Modifier) {\n"
+            "    HorizontalPager(state = pagerState, pageSize = PageSize.Fixed(cardWidth), pageSpacing = 12.dp) { page ->\n"
+            "        val position = pagerState.currentPage + pagerState.currentPageOffsetFraction\n"
+            "        WeatherAlertCard(alert = alerts[page], modifier = Modifier.semantics { stateDescription = \"第 ${page + 1} 条，共 ${alerts.size} 条\" })\n"
+            "    }\n"
+            "}\n"
+            "internal fun AlertDetailSheet(alerts: List<WeatherAlert>, initialIndex: Int?, nowMillis: Long, onDismiss: () -> Unit) {\n"
+            "    val targetId = initialIndex?.let { alerts.getOrNull(it)?.id }\n"
+            "    val requester = remember { BringIntoViewRequester() }\n"
+            "    LaunchedEffect(targetId) { requester.bringIntoView() }\n"
+            "    XinghouSheet(onDismissRequest = onDismiss, heightFraction = 0.90f, fillHeight = false) {\n"
+            "        Text(\"预警与风险\"); Text(\"环境提示\")\n"
+            "    }\n"
+            "}\n"
+            "private fun AlertContent(alert: WeatherAlert, nowMillis: Long) {\n"
+            "    AlertGlyph(kind = alert.kind, category = alert.category, severity = alert.severity, persistent = alert.persistent)\n"
+            "    val labelKind = alertLabelKind(alert); alertLabelText(labelKind)\n"
+            "    val meta = alertMetaParts(alert, nowMillis).joinToString(\" / \")\n"
+            "    XinghouText(text = alert.title)\n"
+            "    XinghouText(text = alert.body, maxLines = 6)\n"
+            "    XinghouText(text = action, maxLines = 4)\n"
+            "}\n"
+        ),
+    }
+
+
+class Task9StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task9_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task9_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task9_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 4)
+
+        old = {
+            "presentation": "",
+            "overlay": "",
+            "home": (
+                "var show15DaySheet by remember { mutableStateOf(false) }\n"
+                "var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }\n"
+                "val firstAlert = body.alerts.firstOrNull { !it.persistent }\n"
+                "WeatherAlertCard(alert = firstAlert, onClick = { selectedAlert = firstAlert })\n"
+                "AlertDetailSheet(alert = alert, onDismiss = { selectedAlert = null })\n"
+            ),
+            "alert": (
+                "internal fun WeatherAlertCard(alert: WeatherAlert, nowMillis: Long, onClick: () -> Unit, modifier: Modifier = Modifier)\n"
+                "internal fun AlertDetailSheet(alert: WeatherAlert, onDismiss: () -> Unit) {\n"
+                "    XinghouSheet(onDismissRequest = onDismiss, heightFraction = 0.62f) { XinghouSheetHeader(title = \"预警提示\", onClose = dismiss) }\n"
+                "}\n"
+                "private fun kindLabel(alert: WeatherAlert) = \"预警\"\n"
+            ),
+        }
+        old_results = fn(old)
+        for keyword in ("AlertPresentation", "HomeOverlay", "首页活跃预警", "预警卡"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("presentation", good["presentation"].replace("alertProbability(alert)", "alert.probabilityPct"), "AlertPresentation"),
+            ("presentation", good["presentation"].replace("fun orderedAlertIdsForDetail(", "fun orderedIds("), "AlertPresentation"),
+            ("overlay", good["overlay"].replace("val HomeOverlay.isVisible", "val isOpen"), "HomeOverlay"),
+            ("home", good["home"] + "val old = body.alerts.firstOrNull { !it.persistent }\n", "首页活跃预警"),
+            ("home", good["home"].replace("filter { it.persistent }", "filter { false }"), "首页活跃预警"),
+            ("home", good["home"] + "val legacy = \"查看全部 N 条\"\n", "首页活跃预警"),
+            ("alert", good["alert"].replace("PageSize.Fixed(cardWidth)", "PageSize.Fill"), "预警卡"),
+            ("alert", good["alert"].replace("heightFraction = 0.90f", "heightFraction = 0.62f"), "预警卡"),
+            ("alert", good["alert"].replace("requester.bringIntoView()", "Unit"), "预警卡"),
+            ("alert", good["alert"].replace("maxLines = 4", "maxLines = 1"), "预警卡"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task9_guards(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK9_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 9 静态守卫未全过:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":

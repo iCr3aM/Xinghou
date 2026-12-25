@@ -911,7 +911,8 @@ def audit_scene_plate_units_tokens() -> None:
           and all(old not in (alert_engine_src + rule_text) for old in
                   ["沙尘暴橙色预警", "强降水黄色预警", "雨雪黄色预警", "寒冷黄色预警", "概率约 $prob%",
                    "硫酸云黄色预警"])
-          and "firstOrNull { !it.persistent }" in home_src and "produceState" in home_src
+          and "AlertCarousel(" in home_src and "filterNot { it.persistent }" in home_src
+          and "produceState" in home_src
           and catalog_synced,
           "预警守卫 v3.2：风险提示规则引擎、无星候预警署名、稳定时间戳/有效期与目录同步",
           f"{len(rule_files)} 个规则文件 + 特殊目录")
@@ -1430,6 +1431,88 @@ def audit_task8_guards() -> None:
         check(ok, name, detail)
 
 
+TASK9_GUARD_PATHS = {
+    "presentation": "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertPresentation.kt",
+    "overlay": "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HomeOverlay.kt",
+    "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "alert": "feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt",
+}
+
+
+def check_task9_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """Task 9 纯静态守卫：C5 多预警轮播、分组详情与 HomeOverlay 统一状态机。"""
+    src = {key: _guard_source(files, key, TASK9_GUARD_PATHS) for key in TASK9_GUARD_PATHS}
+    presentation, overlay, home, alert = src["presentation"], src["overlay"], src["home"], src["alert"]
+    results: list[tuple[str, bool, str]] = []
+
+    pres_checks = {
+        "标签枚举与映射": "enum class AlertLabelKind" in presentation and "fun alertLabelKind(" in presentation
+            and "fun alertLabelText(" in presentation,
+        "元信息与概率过滤": "fun alertMetaParts(" in presentation and "alertProbability(alert)" in presentation,
+        "定位与重排纯函数": "fun resolveAlertInitialIndex(" in presentation and "fun orderedAlertIdsForDetail(" in presentation,
+    }
+    results.append((
+        "Task 9 守卫：AlertPresentation 标签/元信息/定位纯函数",
+        all(pres_checks.values()),
+        "缺项: " + ", ".join(k for k, v in pres_checks.items() if not v) if not all(pres_checks.values()) else "纯函数满足",
+    ))
+
+    overlay_checks = {
+        "HomeOverlay sealed 分支": "sealed interface HomeOverlay" in overlay and "data object None" in overlay
+            and "data object FifteenDay" in overlay and "data class LifeAdvice" in overlay
+            and "data class Alerts(" in overlay,
+        "可见性与 body 定位": "val HomeOverlay.isVisible" in overlay and "fun bodyForOverlay(" in overlay,
+        "首页单一 overlay 状态": "HomeOverlay" in home and "overlay.isVisible" in home
+            and "show15DaySheet" not in home and "selectedAlert" not in home and "selectedAdvice" not in home,
+    }
+    results.append((
+        "Task 9 守卫：HomeOverlay 统一 Sheet 状态机且首页无散乱布尔",
+        all(overlay_checks.values()),
+        "缺项: " + ", ".join(k for k, v in overlay_checks.items() if not v) if not all(overlay_checks.values()) else "overlay 状态满足",
+    ))
+
+    home_checks = {
+        "不再只取首条": "firstOrNull { !it.persistent }" not in home and "AlertCarousel(" in home,
+        "活跃与环境提示过滤": "filterNot { it.persistent }" in home and "filter { it.persistent }" in home,
+        "详情入口传入 bodyId": "HomeOverlay.Alerts(" in home and "AlertDetailSheet(" in home,
+        "禁用旧入口文案": "查看全部" not in home and "查看全部" not in alert
+            and "星候预警" not in home and "星候预警" not in alert,
+    }
+    results.append((
+        "Task 9 守卫：首页活跃预警轮播与环境提示入口",
+        all(home_checks.values()),
+        "缺项: " + ", ".join(k for k, v in home_checks.items() if not v) if not all(home_checks.values()) else "首页预警链路满足",
+    ))
+
+    card_checks = {
+        "AlertCarousel 轮播": "internal fun AlertCarousel(" in alert and "HorizontalPager(" in alert
+            and "currentPageOffsetFraction" in alert and "PageSize.Fixed(" in alert,
+        "跟手指示与语义": "stateDescription" in alert and "条，共" in alert,
+        "详情 Sheet 分组与定位": "internal fun AlertDetailSheet(" in alert
+            and "alerts: List<WeatherAlert>" in alert and "initialIndex: Int?" in alert
+            and "heightFraction = 0.90f" in alert and '"预警与风险"' in alert and '"环境提示"' in alert
+            and "BringIntoViewRequester" in alert and "bringIntoView()" in alert,
+        "卡片使用 AlertGlyph 与元信息纯函数": "AlertGlyph(" in alert and "alertMetaParts(" in alert
+            and "alertLabelText(" in alert,
+        "正文与行动建议不截断": "alert.body" in alert and "maxLines = 1" not in alert.split("alert.body")[-1],
+    }
+    results.append((
+        "Task 9 守卫：预警卡、peek 轮播与分组详情 Sheet",
+        all(card_checks.values()),
+        "缺项: " + ", ".join(k for k, v in card_checks.items() if not v) if not all(card_checks.values()) else "预警卡与详情满足",
+    ))
+    return results
+
+
+def audit_task9_guards() -> None:
+    files = {}
+    for key, rel in TASK9_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task9_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -1438,6 +1521,7 @@ def main() -> int:
     audit_task5_guards()
     audit_task7_guards()
     audit_task8_guards()
+    audit_task9_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

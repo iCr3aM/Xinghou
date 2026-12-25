@@ -65,6 +65,10 @@ import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
+import com.xinghou.core.domain.alerts.HomeOverlay
+import com.xinghou.core.domain.alerts.bodyForOverlay
+import com.xinghou.core.domain.alerts.isVisible
+import com.xinghou.core.domain.alerts.resolveAlertInitialIndex
 import com.xinghou.core.domain.climate.processSummary
 import com.xinghou.core.domain.destinations.resolvePagerTarget
 import com.xinghou.core.domain.repository.SettingsRepository
@@ -75,7 +79,7 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.SceneThemeSpec
 import com.xinghou.core.model.TemperatureUnit
-import com.xinghou.core.model.WeatherAlert
+import com.xinghou.feature.weather.home.AlertCarousel
 import com.xinghou.feature.weather.home.AlertDetailSheet
 import com.xinghou.feature.weather.home.FooterNote
 import com.xinghou.feature.weather.home.HomeHero
@@ -188,10 +192,8 @@ fun HomeScreen(
                 }
         }
 
-        var show15DaySheet by remember { mutableStateOf(false) }
-        var selectedAdvice by remember { mutableStateOf<LifeAdvice?>(null) }
-        var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
-        val paused = show15DaySheet || selectedAdvice != null || selectedAlert != null
+        var overlay by remember { mutableStateOf<HomeOverlay>(HomeOverlay.None) }
+        val paused = overlay.isVisible
 
         CompositionLocalProvider(LocalXinghouColors provides sharedColors) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -227,10 +229,10 @@ fun HomeScreen(
                             tiltEnabled = motionEnabled && foreground && !pagePaused,
                             onOpenManage = onOpenManage,
                             onToggleUnit = onToggleUnit,
-                            onOpen15Day = { show15DaySheet = true },
+                            onOpen15Day = { overlay = HomeOverlay.FifteenDay },
                             onOpenSettings = onOpenSettings,
-                            onAdviceClick = { selectedAdvice = it },
-                            onAlertClick = { selectedAlert = it },
+                            onAdviceClick = { overlay = HomeOverlay.LifeAdvice(it) },
+                            onOpenAlerts = { initialId -> overlay = HomeOverlay.Alerts(initialId, pageBody.id) },
                         )
                     }
                 }
@@ -258,19 +260,31 @@ fun HomeScreen(
                         .navigationBarsPadding(),
                 )
 
-                if (show15DaySheet) {
-                    FifteenDaySheet(body = body, unit = unit, onDismiss = { show15DaySheet = false })
-                }
-                selectedAdvice?.let { advice ->
-                    LifeAdviceSheet(
+                when (val current = overlay) {
+                    HomeOverlay.None -> Unit
+                    HomeOverlay.FifteenDay -> FifteenDaySheet(
                         body = body,
-                        advice = advice,
                         unit = unit,
-                        onDismiss = { selectedAdvice = null },
+                        onDismiss = { overlay = HomeOverlay.None },
                     )
-                }
-                selectedAlert?.let { alert ->
-                    AlertDetailSheet(alert = alert, onDismiss = { selectedAlert = null })
+                    is HomeOverlay.LifeAdvice -> LifeAdviceSheet(
+                        body = body,
+                        advice = current.advice,
+                        unit = unit,
+                        onDismiss = { overlay = HomeOverlay.None },
+                    )
+                    is HomeOverlay.Alerts -> {
+                        val alertsBody = bodyForOverlay(pages, current, body)
+                        val allAlerts = alertsBody.alerts
+                        val initialIndex = resolveAlertInitialIndex(allAlerts, current.initialAlertId)
+                        val sheetNowMillis = remember(current) { System.currentTimeMillis() }
+                        AlertDetailSheet(
+                            alerts = allAlerts,
+                            initialIndex = initialIndex,
+                            nowMillis = sheetNowMillis,
+                            onDismiss = { overlay = HomeOverlay.None },
+                        )
+                    }
                 }
             }
         }
@@ -289,7 +303,7 @@ private fun HomePageContent(
     onOpen15Day: () -> Unit,
     onOpenSettings: () -> Unit,
     onAdviceClick: (LifeAdvice) -> Unit,
-    onAlertClick: (WeatherAlert) -> Unit,
+    onOpenAlerts: (String?) -> Unit,
 ) {
     val colors = LocalXinghouColors.current
     val listState = rememberSaveable(body.id, saver = LazyListState.Saver) { LazyListState() }
@@ -339,7 +353,8 @@ private fun HomePageContent(
             value = System.currentTimeMillis()
         }
     }
-    val firstAlert = body.alerts.firstOrNull { !it.persistent }
+    val activeAlerts = remember(body.alerts) { body.alerts.filterNot { it.persistent } }
+    val persistentAlerts = remember(body.alerts) { body.alerts.filter { it.persistent } }
     val process = processSummary(body)
 
     Box(
@@ -370,15 +385,24 @@ private fun HomePageContent(
                     onToggleUnit = onToggleUnit,
                 )
             }
-            firstAlert?.let { alert ->
+            if (activeAlerts.isNotEmpty() || persistentAlerts.isNotEmpty()) {
                 item(key = "alert") {
                     HomeSection(title = "预警提示", modifier = sectionModifier) {
-                        WeatherAlertCard(
-                            alert = alert,
-                            nowMillis = nowMillis,
-                            onClick = { onAlertClick(alert) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        if (activeAlerts.isNotEmpty()) {
+                            AlertCarousel(
+                                alerts = activeAlerts,
+                                nowMillis = nowMillis,
+                                onAlertClick = { index -> onOpenAlerts(activeAlerts.getOrNull(index)?.id) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else {
+                            WeatherAlertCard(
+                                alert = persistentAlerts.first(),
+                                nowMillis = nowMillis,
+                                onClick = { onOpenAlerts(null) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
