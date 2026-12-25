@@ -8,7 +8,7 @@
 
 **Tech Stack:** Kotlin 2.0.21、Compose BOM 2024.09.00（Compose 1.7.x / Foundation `HorizontalPager` 可用；Material3 1.3.x 无完整 M3 Expressive `MotionScheme`）、Gradle Wrapper 8.9 / AGP 8.7.3、JDK 17、minSdk 26 / compileSdk 35、Python 3.12（守卫/生成脚本）、完全离线零权限。
 
-**Spec:** `docs/14` [0A 节](../../14_v10_全量交叉审计与下一步待办.md)（U01–U08、0A.3 红线、0A.4 默认项、0A.5 调研链接、0A.7 统一批次表）；现行规范 `docs/03`、`docs/01`、`docs/04`、`docs/08`、`docs/10`；交接见 [docs/18](../../18_v34_工作流切换交接文档.md)。旧 v3.2 计划 [2026-12-25-v32-audit-implementation.md](2026-12-25-v32-audit-implementation.md) 仅保留 B0–B2 完成记录，B3 剩余与 B4–B9 映射到本计划 C1/C5/C9–C13。
+**Spec（历史）：** [历史底稿 0A 节](14_v10_历史审计与旧待办底稿.md)（U01–U08、0A.3 红线、0A.4 默认项、0A.5 调研链接、0A.7 统一批次表）；规范见 `docs/03`、`docs/01`、`docs/04`、`docs/08`、`docs/10`；交接见 [docs/18](../18_v34_工作流切换交接文档.md)。旧 v3.2 计划 [2026-12-25-v32-audit-implementation.md](2026-12-25-v32-audit-implementation.md) 仅保留 B0–B2 完成记录，B3 剩余与 B4–B9 映射到本计划 C1/C5/C9–C13。现行执行顺序以 `docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md` 为准。
 
 ## Global Constraints
 
@@ -94,7 +94,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 - Modify: `docs/14_v10_全量交叉审计与下一步待办.md`（新增 0A 节，横幅更新，旧链接改归档路径）
 - Create: `docs/superpowers/plans/2026-12-25-v33-unified-plan.md`、`docs/17_v33_工作流切换交接文档.md`（已归档；现行交接见 `docs/18_v34_工作流切换交接文档.md`）
 - Move: `docs/16_v31_工作流切换交接文档.md` → `docs/archive/16_v31_工作流切换交接文档.md`；`docs/superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md` → `docs/archive/2026-12-24-visual-ui-3d-refactor-design.md`
-- Modify: `scripts/audit_v10.py`（`live_docs` 加 docs/17；归档断言加 docs/16 与旧 3D 设计；`REQUIRED_FILES` 加 docs/17）；`docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md`（旧设计链接改归档路径）；`README.md`；`docs/archive/README.md`；`docs/superpowers/plans/2026-12-25-v32-audit-implementation.md`（顶部加接续说明）
+- Modify: `scripts/audit_v10.py`（`live_docs` 加 docs/17；归档断言加 docs/16 与旧 3D 设计；`REQUIRED_FILES` 加 docs/17）；`docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md`（旧设计链接改归档路径）；`README.md`；`docs/archive/README.md`；`2026-12-25-v32-audit-implementation.md`（顶部加接续说明）
 
 **Tasks:**
 - [x] **T0.1** 写入 `docs/14` 0A 节（U01–U08 现状证据/方案/验收、红线、默认项、调研链接、统一批次表、交叉审计记录）。
@@ -183,7 +183,7 @@ fun resolveScenePath(quality: SceneQuality, sdkInt: Int, agslReady: Boolean, has
 **Goal:** 建立统一排版 2.0 规则与全页蓝图，收口层级、对齐、间距、底部留白；所有页面与 Sheet 视觉语言一致、精致、清晰。
 
 **Files:**
-- Spec/Blueprint: `docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md`（新建，逐元素位置/尺寸/对齐/间距/最大行数表；393/320/200%）
+- Spec/Blueprint: `2026-12-25-v33-editorial-layout-2-design.md`（新建，逐元素位置/尺寸/对齐/间距/最大行数表；393/320/200%）
 - Modify: `LayoutTokens.kt`、`ComponentTokens.kt`、`XinghouTypeScale.kt`（如需）
 - Modify: `core/designsystem/.../component/SectionHeader.kt`（已有未引用组件，改造并启用）
 - Modify: `HomeScreen.kt`、`HomeHero.kt`、`ThreeDaySection.kt`、`HourlySection.kt`、`ProcessCard.kt`、`InstrumentGrid.kt`、`LifeAdviceSection.kt`、`WeatherAlertCard.kt`、`FifteenDaySheet.kt`、`LifeAdviceSheet.kt`、`XinghouSheet.kt`、`ManageDestinationsScreen.kt`、`AddDestinationScreen.kt`、`SettingsScreen.kt`
@@ -207,7 +207,7 @@ object LayoutTokens {
 规则：页面/区块标题/正文/列表项左对齐 `pagePadding`；仅纯图标、仪表图形、24h 列、空态、首页 Footer「数据说明」入口（L2）允许居中；间距仅 4/8/12/16/24/32dp；底部 `listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset`（不乘 fontScale）；Sheet 底距由壳单点提供。
 
 **Tasks:**
-- [x] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1 与 L1–L3）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。**已完成**：蓝图 `docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md`；用户确认 L1 按默认 5 类标签、L2 数据说明保持居中、L3 动作文案「15 日预报」（提交 `9e43e8b`）。
+- [x] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1 与 L1–L3）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。**已完成**：蓝图 `2026-12-25-v33-editorial-layout-2-design.md`；用户确认 L1 按默认 5 类标签、L2 数据说明保持居中、L3 动作文案「15 日预报」（提交 `9e43e8b`）。
 - [x] **T3.2** Token 收口：新增 `dockOverlayHeight/listBottomInset/sheetContentBottomPadding/sectionLabelHeight`；`HomeScreen.listBottomPadding` 改公式并删除 `fontScale` 乘法；`FooterNote` 与底部间距合并；Sheet 内容底距统一，去掉各页重复 24dp。**已完成**：`listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset`（无 inset 时 92dp）；`XinghouSheet` 统一 `navigationBarsPadding + 20dp` 底距，15 日/生活建议/预警详情移除重复底部 padding。
 - [x] **T3.3** 首页层级：改造并启用 `SectionHeader`，用于 3 日/24h/过程/观测/生活建议/预警区；`ProcessCard` 复用；3 日「查看 15 日天气预报」移到区块标题动作；Hero 三段固定基线；预警区留出轮播位置（C5 接入）。**已完成**：`SectionHeader(title, modifier, action, caption)` 无编号；首页 6 类区块使用「预报/逐时/观测/建议/提示」与过程 `summary.title`；3 日标题行动作「15 日预报」并移除旧底部入口（`ThreeDaySection` 去掉 `onOpen15Day`）；Hero 三段基线 + 6/4/4/86% 余量分配（先保留 minSp 行高与最小行盒）高度预算；`ProcessCard` 改为仅 SheetTitle + Caption。
 - [x] **T3.4** 全页对齐/间距/精致度：管理/添加/设置标题栏统一左对齐 + 48dp 返回热区；全页/卡片内边距/行距收口；发丝线两级、数值 `tnum`、图标尺寸、空态与错误提示居中对齐规则；管理/添加卡片、设置行、Sheet 头/内容边距统一。**已完成**：生活建议网格/生活建议 Sheet 三日列左对齐；管理搜索框与添加入口统一 48dp/12dp/16-48 间距；管理卡 16/16 内边距、撤销条 2 行（`heightIn` 最小 56dp）与 12dp 间隔、撤销可见时列表底距 128dp；添加卡 16/12；设置行 label weight + 值右对齐 2 行（clickable 在 padding 外 52dp 热区）、信息 12dp、署名 8dp、底 32dp；吸顶宽屏 24dp 页边距、箭头 18dp；Dock 胶囊内边距 16/点距 4；15 日统一两行布局（标签 72/温度 80，不按字号宽度分支）+ `RowTitle`；`audit_deep` 间距扫描 6/10/14/18dp 清零（剥离行/块注释）。
@@ -226,7 +226,7 @@ object LayoutTokens {
 **Files:**
 - Modify: `feature/locations/.../ManageDestinationsScreen.kt`（`ManagedDestinationCard` 左滑/删除/撤销/单展开/防连点）
 - Guard: `scripts/audit_deep.py`（新断言：拖动/`onDragEnd` 不调用 `onDelete`；按钮仍调用；单展开状态；撤销条非 Ellipsis 关键名称）；新建纯函数测试（吸附阈值/方向判定可抽出 `SwipeRevealState`）
-- Docs: `docs/14` 或 `docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md` 附「误触点审计清单」勾选结果
+- Docs: `docs/14` 或 `2026-12-25-v33-editorial-layout-2-design.md` 附「误触点审计清单」勾选结果
 
 **Interfaces:**
 ```kotlin

@@ -18,16 +18,22 @@
 | `07_v07_全球点位与统一模块方案.md` | v0.7 | 旧 72 点方案，已被 86 处精选目的地目录取代 | `scripts/build_catalog_v10.py` 与 `docs/00` |
 | `08_v08_离线随包与极简天气UI方案.md` | v0.8 修订版 | 旧版 UI 文案含数据等级与离线估算标签 | `docs/08_v10_离线数据包与极简天气UI方案.md` |
 | `08_v08_离线随包与宇航员任务风格方案.md` | v0.8 任务风格 | 宇航员任务风格已取消 | `docs/08_v10_离线数据包与极简天气UI方案.md` |
-| `09_v09_地球联网API与全量缺口审计.md` | v0.9 | 联网方案按拍版暂缓，本轮为完全离线版 | `docs/14` 待办第 8 项 |
+| `09_v09_地球联网API与全量缺口审计.md` | v0.9 | 联网方案按拍版暂缓，本轮为完全离线版 | `docs/14` 延期登记 |
 | `11_v10_交叉审计与缺口清单.md` | v1.0 | 审计与缺口已合并到唯一待办文档 | `docs/14_v10_全量交叉审计与下一步待办.md` |
 | `12_v10_开发交接文档.md` | v1.0 | 交接已完成，拍版结论并入 docs/00 | `docs/00_Android原生行星天气App详细方案.md` |
 | `13_v10_落地阶段交接文档.md` | v1.0 | 落地阶段交接已完成 | `docs/14_v10_全量交叉审计与下一步待办.md` |
 | `15_v10_交互重构交接文档.md` | v1.0 交接快照 | 交互重构、15 日页、整页主题、图标与场景升级已完成落地 | `docs/14_v10_全量交叉审计与下一步待办.md` |
 | `2026-12-23-offline-climate-engine-design.md` | 设计规格 | 离线气候引擎设计规格，结论已实现并并入 docs/00 与 docs/10 | `docs/00` 第 3.3 与 4.4 节 |
-| `16_v31_工作流切换交接文档.md` | v3.1 交接快照 | 交接基线 `f21bcb4` 已被 v3.2 实施与 v3.3 审计接续 | `docs/18_v34_工作流切换交接文档.md` 与 `docs/14` 0A/0B |
+| `16_v31_工作流切换交接文档.md` | v3.1 交接快照 | 交接基线 `f21bcb4` 已被 v3.2 实施与 v3.3 审计接续 | `docs/18_v34_工作流切换交接文档.md` 与 `14_v10_历史审计与旧待办底稿.md` 0A/0B |
 | `17_v33_工作流切换交接文档.md` | v3.3 交接快照 | C0–C4、C6、C8 已落地并补拍截图，现行交接升级为 v3.4 | `docs/18_v34_工作流切换交接文档.md` |
-| `2026-12-24-visual-ui-3d-refactor-design.md` | 旧视觉/3D 设计 | 第 5 节视觉方向已被 v3 设计取代；`:core:scene`、Filament 与调研仅作历史参考 | `docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md`、`docs/14` 0A.5 |
+| `2026-12-24-visual-ui-3d-refactor-design.md` | 旧视觉/3D 设计 | 第 5 节视觉方向已被 v3 设计取代；`:core:scene`、Filament 与调研仅作历史参考 | `docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md`、`14_v10_历史审计与旧待办底稿.md` 0A.5 |
 | `14_v10_前五轮审计与待办归档.md` | v1.1 交接与审计 | 前五轮审计明细已归档，现行口径与新一轮审计以重写后的 docs/14 为准 | `docs/14_v10_全量交叉审计与下一步待办.md`（v2.0） |
+| `14_v10_历史审计与旧待办底稿.md` | v3.2 至 v3.4 历史审计 | 旧 docs/14 自 0A 节起的 0A/0B/0/1 至 13 节历史底稿，已非现行待办 | `docs/14_v10_全量交叉审计与下一步待办.md`（唯一待办台账） |
+| `2026-12-25-v32-audit-implementation.md` | v3.2 实施计划 | B0–B2 已完成，B3 至 B9 剩余项已并入后续批次计划 | `docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md` |
+| `2026-12-25-v33-unified-plan.md` | v3.3 统一计划 | C0–C4、C6、C8 与批次 D 已落地，剩余项与第三轮反馈统一重排 | `docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md` |
+| `2026-12-25-v33-editorial-layout-2-design.md` | v3.3 排版 2.0 蓝图 | 排版 2.0 已落地，15 日 U10-A 等后续视觉裁决由新规格覆盖 | `docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md` 与新执行计划 |
+
+> 交接文档归档预告：现行交接 `docs/18_v34_工作流切换交接文档.md` 将在 C13 全部验收后被新建的 `docs/19_v35_工作流切换交接文档.md` 取代，并 `git mv` 迁入本目录归档。
 
 ## 归档截图
 
@@ -45,7 +51,15 @@
 - [10_v10_工程架构与骨架说明.md](../10_v10_工程架构与骨架说明.md)
 - [14_v10_全量交叉审计与下一步待办.md](../14_v10_全量交叉审计与下一步待办.md)
 - [18_v34_工作流切换交接文档.md](../18_v34_工作流切换交接文档.md)
-- [2026-12-25-v33-unified-plan.md](../superpowers/plans/2026-12-25-v33-unified-plan.md)
+- [2026-12-25-v34-to-c13-approved-design.md](../superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)
+- [2026-12-25-v34-to-c13-execution-plan.md](../superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)
+
+## 本次新增归档（仅历史参考）
+
+- [14_v10_历史审计与旧待办底稿.md](14_v10_历史审计与旧待办底稿.md)
+- [2026-12-25-v32-audit-implementation.md](2026-12-25-v32-audit-implementation.md)
+- [2026-12-25-v33-unified-plan.md](2026-12-25-v33-unified-plan.md)
+- [2026-12-25-v33-editorial-layout-2-design.md](2026-12-25-v33-editorial-layout-2-design.md)
 
 ## 历史文档中的旧链接
 

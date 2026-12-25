@@ -17,15 +17,16 @@
 
 ## 当前状态
 
-- 代码基线：C0–C4、C6、C8 与批次 D 已完成（本地提交，未 push）。
+- 代码基线：公开仓库历史重写后远端已同步至 `39302ac`；当前在 `feat/v34-to-c13` 分支推进 Task 1–16（本地分批提交，不主动 push；C13 完成后统一合并）。
 - 实机截图：2026-12-25 最新矩阵 23 张，见 [docs/screenshots/README.md](docs/screenshots/README.md)；旧截图已归档至 [docs/archive/README.md](docs/archive/README.md)。
-- 待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（0B 节为 v3.4 第三轮反馈审计，U09–U19 先不落地；参考截图仅本地内部评审，不随仓库分发）。
-- 交接文档：[docs/18_v34_工作流切换交接文档.md](docs/18_v34_工作流切换交接文档.md)。
+- 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（现行 Task 1–16 Plan List、已拍板覆盖与延期登记；0A/0B 历史底稿已迁入 [归档底稿](docs/archive/14_v10_历史审计与旧待办底稿.md)；参考截图仅本地内部评审，不随仓库分发）。
+- 批准规格与执行计划：[v3.4 至 C13 批准规格](docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)、[v3.4 至 C13 执行计划](docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
+- 交接快照：[docs/18_v34_工作流切换交接文档.md](docs/18_v34_工作流切换交接文档.md)（历史交接，将在 C13 被 docs/19 取代并归档）。
 
 ## 技术栈
 
 - Kotlin 2.0.21、Jetpack Compose（BOM 2024.09.00）、Material 3
-- 多模块 Gradle：`app` / `core:model` / `core:domain` / `core:data` / `core:designsystem` / `core:scene` / `feature:weather` / `feature:locations` / `feature:settings`
+- 多模块 Gradle（9 个模块）：`app` / `core:model` / `core:domain` / `core:data` / `core:scene` / `core:designsystem` / `feature:weather` / `feature:locations` / `feature:settings`
 - minSdk 26、targetSdk / compileSdk 35、JDK 17、Gradle Wrapper 8.9、AGP 8.7.3
 - 离线气候与天文引擎、AGSL RuntimeShader、Compose Canvas 仪表与排版 token
 
@@ -44,7 +45,7 @@ $env:ANDROID_HOME='F:\Cr3aM\Desktop\temperatureAPP\.android-sdk'
 ```powershell
 python scripts\audit_v10.py          # 静态、物理与版本守卫（145 项）
 python scripts\audit_deep.py         # 规则/逻辑/精度/交互交叉审计（128 项）
-python scripts\audit_metrics.py      # 比例/排版 token（15 项）
+python scripts\audit_metrics.py      # 比例/排版 token 真实断言（默认 14 项）
 python scripts\audit_contrast.py     # 语义色对比度（14 项）
 python scripts\audit_data_depth.py --strict
 python scripts\verify_mars24.py
@@ -75,7 +76,7 @@ scripts/              # 数据/资产生成、回测与审计脚本
 
 | 文档 | 用途 |
 |---|---|
-| [14 全量交叉审计与下一步待办](docs/14_v10_全量交叉审计与下一步待办.md) | 唯一待办入口：0B 最新反馈审计，0A 上一轮审计与落地记录 |
+| [14 下一步待办与批次台账](docs/14_v10_全量交叉审计与下一步待办.md) | 唯一待办入口：Task 1–16 现行 Plan List、已拍板覆盖、延期登记与验证基线 |
 | [18 Xinghou v3.4 工作流切换交接文档](docs/18_v34_工作流切换交接文档.md) | 当前交接快照：基线、命名、架构、待办顺序、构建与 AVD 要点 |
 | [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 现行视觉、排版、场景、断点与文案规范 |
 | [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 模块职责、依赖方向与数据流 |

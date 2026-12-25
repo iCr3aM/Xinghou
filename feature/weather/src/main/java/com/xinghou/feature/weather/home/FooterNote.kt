@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -18,7 +19,7 @@ import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 internal fun FooterNote(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     val colors = LocalXinghouColors.current
     Box(
-        modifier = modifier
+        modifier = modifier.testTag("footer_data_note")
             .fillMaxWidth()
             .heightIn(min = LayoutTokens.touchTargetMin)
             .xinghouClickable(

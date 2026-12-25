@@ -38,6 +38,26 @@ BANNED_UI_TERMS = [
     "仅探测器",
 ]
 MIDDLE_DOT = "\u00b7"
+EXPECTED_MODULES = [
+    ":app",
+    ":core:model",
+    ":core:domain",
+    ":core:data",
+    ":core:scene",
+    ":core:designsystem",
+    ":feature:weather",
+    ":feature:locations",
+    ":feature:settings",
+]
+
+
+def parse_included_modules(settings_text: str) -> list[str]:
+    """提取所有 include(...) 调用中的模块字符串（忽略行注释与 includeBuild）。"""
+    cleaned = re.sub(r"//[^\n]*", "", settings_text)
+    modules: list[str] = []
+    for block in re.findall(r"\binclude\s*\((.*?)\)", cleaned, flags=re.S):
+        modules.extend(re.findall(r'"(:\S+)"', block))
+    return modules
 
 REQUIRED_FILES = [
     "settings.gradle.kts",
@@ -127,8 +147,9 @@ REQUIRED_FILES = [
     "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
     "docs/14_v10_全量交叉审计与下一步待办.md",
     "docs/18_v34_工作流切换交接文档.md",
-    "docs/superpowers/plans/2026-12-25-v33-unified-plan.md",
-    "docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md",
+    "docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
+    "docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
+    "docs/archive/14_v10_历史审计与旧待办底稿.md",
     "docs/screenshots/README.md",
     "docs/icon_preview.png",
     "README.md",
@@ -186,11 +207,12 @@ def main() -> int:
     check((ROOT / "gradle/wrapper/gradle-wrapper.jar").stat().st_size > 40000, "wrapper jar 大小合理",
           f"{(ROOT / 'gradle/wrapper/gradle-wrapper.jar').stat().st_size} B")
     settings = read(ROOT / "settings.gradle.kts")
-    modules = [":app", ":core:model", ":core:domain", ":core:data", ":core:designsystem",
-               ":feature:weather", ":feature:locations", ":feature:settings"]
-    missing_mod = [m for m in modules if f'"{m}"' not in settings]
-    check(not missing_mod and ":feature:knowledge" not in settings,
-          "settings 包含 8 个模块（已移除知识模块）", "缺失: " + ", ".join(missing_mod) if missing_mod else "全部 include，无 knowledge")
+    included = parse_included_modules(settings)
+    expected_sorted = sorted(EXPECTED_MODULES)
+    check(sorted(included) == expected_sorted and len(included) == len(EXPECTED_MODULES),
+          "settings 精确包含 9 个模块（含 core:scene，无 knowledge）",
+          "模块集合精确匹配" if sorted(included) == expected_sorted and len(included) == len(EXPECTED_MODULES)
+          else f"实测 {len(included)} 项: {', '.join(sorted(included))}")
     toml = read(ROOT / "gradle/libs.versions.toml")
     for key in ["agp = \"8.7.3\"", "kotlin = \"2.0.21\"", "composeBom = \"2024.09.00\"",
                 "androidx-lifecycle-viewmodel-ktx", "kotlinx-serialization-json"]:
@@ -258,8 +280,9 @@ def main() -> int:
         DOCS / "10_v10_工程架构与骨架说明.md",
         DOCS / "14_v10_全量交叉审计与下一步待办.md",
         DOCS / "18_v34_工作流切换交接文档.md",
-        DOCS / "superpowers/plans/2026-12-25-v33-unified-plan.md",
-        DOCS / "superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md",
+        DOCS / "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
+        DOCS / "superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
+        DOCS / "superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md",
         DOCS / "screenshots/README.md",
         DOCS / "ui_reference/README.md",
         DOCS / "ui_concept/README.md",
@@ -268,15 +291,21 @@ def main() -> int:
     doc_dot = [p.relative_to(ROOT).as_posix() for p in live_docs if p.exists() and MIDDLE_DOT in read(p)]
     check(not doc_dot, "现行文档无间隔号字符", ", ".join(doc_dot) if doc_dot else "0 命中")
 
-    # 8. 文档链接检查（仅现行文档）
+    # 8. 文档链接检查（现行文档 + 本次新迁入归档文件）
+    archive_link_docs = [
+        DOCS / "archive/14_v10_历史审计与旧待办底稿.md",
+        DOCS / "archive/2026-12-25-v32-audit-implementation.md",
+        DOCS / "archive/2026-12-25-v33-unified-plan.md",
+        DOCS / "archive/2026-12-25-v33-editorial-layout-2-design.md",
+    ]
     broken_links: list[str] = []
-    for p in live_docs:
+    for p in live_docs + archive_link_docs:
         if not p.exists():
             continue
         text = read(p)
         for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", text):
             raw = m.group(1).strip()
-            if re.match(r"^(https?://|mailto:|#)", raw):
+            if re.match(r"^(https?://|file://|mailto:|#)", raw):
                 continue
             target = raw.split("#", 1)[0].strip()
             if not target:
@@ -286,7 +315,8 @@ def main() -> int:
             resolved = (p.parent / target).resolve()
             if not resolved.exists():
                 broken_links.append(f"{p.relative_to(ROOT).as_posix()} -> {raw}")
-    check(not broken_links, "现行文档本地链接有效", "; ".join(broken_links[:12]) if broken_links else "全部通过")
+    check(not broken_links, "现行文档本地链接有效",
+          "; ".join(broken_links[:12]) if broken_links else f"{len(live_docs)} 份现行 + {len(archive_link_docs)} 份本次归档链接全部通过")
 
     # 9. 正式精选目的地目录校验
     catalog_path = ROOT / "core/data/src/main/assets/offline/catalog_v10.json"
@@ -564,27 +594,43 @@ def main() -> int:
     for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:
         check(needle in d08, "docs/08 含口径 " + needle, "")
     d14_path = DOCS / "14_v10_全量交叉审计与下一步待办.md"
+    d14_text = read(d14_path) if d14_path.is_file() else ""
     check(d14_path.is_file() and d14_path.stat().st_size > 2000, "docs/14 已写入",
           f"{d14_path.stat().st_size if d14_path.exists() else 0} B")
     archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md",
                       "15_工作流切换交接文档.md", "16_v31_工作流切换交接文档.md",
                       "17_v33_工作流切换交接文档.md"]
     still_live = [p for p in archived_paths if (DOCS / p).exists()]
+    moved_archive_names = [
+        "2026-12-25-v32-audit-implementation.md",
+        "2026-12-25-v33-unified-plan.md",
+        "2026-12-25-v33-editorial-layout-2-design.md",
+    ]
+    moved_old_paths = [
+        DOCS / "superpowers/plans/2026-12-25-v32-audit-implementation.md",
+        DOCS / "superpowers/plans/2026-12-25-v33-unified-plan.md",
+        DOCS / "superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md",
+    ]
     archived_docs_ok = all((DOCS / "archive" / name).is_file() for name in [
         "15_v10_交互重构交接文档.md",
         "16_v31_工作流切换交接文档.md",
         "17_v33_工作流切换交接文档.md",
         "2026-12-24-visual-ui-3d-refactor-design.md",
-    ]) and not (DOCS / "superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md").exists()
+    ]) and not (DOCS / "superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md").exists() \
+        and all((DOCS / "archive" / name).is_file() for name in moved_archive_names) \
+        and not any(p.exists() for p in moved_old_paths)
     check(not still_live and archived_docs_ok and (DOCS / "18_v34_工作流切换交接文档.md").is_file(),
-          "旧交接与审计/旧设计文档已归档", "仍存在: " + ", ".join(still_live) if still_live else "11/12/13/15/16/17 与旧 3D 设计已迁入 archive，docs/18 现行")
-    check("0A." in d14_path.read_text(encoding="utf-8") and "v3.3" in d14_path.read_text(encoding="utf-8")
-          and (ROOT / "docs/superpowers/plans/2026-12-25-v33-unified-plan.md").is_file(),
-          "docs/14 0A 与 v3.3 统一计划已写入", "v3.3 审计与 C0–C13 计划")
+          "旧交接与审计/旧设计文档已归档",
+          "归档路径或原路径清理不完整" if (still_live or not archived_docs_ok)
+          else "历史交接/旧设计/3 份旧计划蓝图已迁入 archive，docs/18 仍现行")
+    check(d14_path.is_file() and d14_text.startswith("# 14 星候下一步待办与批次台账")
+          and "唯一" in d14_text and "下一步待办" in d14_text
+          and "Plan List" in d14_text
+          and "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md" in d14_text,
+          "docs/14 唯一待办台账与新执行计划链接已写入", "Task 1–16 Plan List 与权威入口")
     iconic_ids = ["everest", "mariana_trench"]
     iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
     earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
-    d14_text = read(d14_path)
     d00_text = read(ROOT / "docs/00_Android原生行星天气App详细方案.md")
     d08_text = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
     check(all(i in earth_points_text for i in iconic_ids) and all(n in d00_text for n in iconic_names),
@@ -633,7 +679,7 @@ def main() -> int:
     for base in (ROOT / "feature", ROOT / "app", ROOT / "core"):
         for kt in base.rglob("*.kt"):
             rel = kt.relative_to(ROOT).as_posix()
-            if "/build/" in rel or "/src/test/" in rel:
+            if "/build/" in rel or "/src/test/" in rel or "/src/androidTest/" in rel:
                 continue
             text = kt.read_text(encoding="utf-8", errors="replace")
             for token in ("autoFitSp", "fitSp", "textWidthEm"):

@@ -1,5 +1,7 @@
 # 星候视觉语言 v3「观测台 Observatory」与 UI / 代码 / 架构重构设计
 
+> **现行视觉裁决以 [v3.4 至 C13 批准规格](2026-12-25-v34-to-c13-approved-design.md) 为准，本文仅保留未被覆盖的设计史**：现行视觉裁决以 v3.4 至 C13 批准规格为准，本文仅保留未被覆盖的设计史；下文中旧 Filament 优先、旧 15 日竖向方案、旧模块/测试数与指向 docs/14 历史章节的描述均已被覆盖或迁入归档底稿。
+>
 - 日期：2026-12-24
 - 基线：`HEAD 22a3c93`（`docs: 回填视觉/UI/3D 重构设计、方案 A/B/C 调研与下一工作流交接`；工作区干净，未 push）
 - 状态：待评审 / 待实施（本轮只产出设计文档，不改动业务代码）
@@ -7,7 +9,7 @@
 - 与旧文档的关系：
   - 本文件**取代** [`2026-12-24-visual-ui-3d-refactor-design.md`（已归档，仅历史参考）](../../archive/2026-12-24-visual-ui-3d-refactor-design.md) 第 5 节中以「深色沉浸 + 半透明玻璃卡片」为主体的视觉方向与页面规格；
   - **保留**该文档第 6 节之后的 `:core:scene` 抽象、Filament 主渲染 + AGSL/GLES 回退、性能预算与 3D 场景分期方向，并在第 5.7 节重新对齐边界与验收；
-  - 保留 [docs/14](../14_v10_全量交叉审计与下一步待办.md) 第 2 节、第 9 节已拍板的口径：完全离线、零权限、不做站体、主温度即参考层本征温度、°C/°F/K 三态与科学计数、特殊对象与普通地点统一上限 10、界面文案不出现模拟/模型等破坏沉浸感词汇。
+  - 原 [docs/14 历史底稿第 2、9 节](../../archive/14_v10_历史审计与旧待办底稿.md) 已拍板的历史口径（仅作设计史追溯）：完全离线、零权限、不做站体、主温度即参考层本征温度、°C/°F/K 三态与科学计数、特殊对象与普通地点统一上限 10、界面文案不出现模拟/模型等破坏沉浸感词汇。
 - 参考图归档：`docs/ui_reference/round_20261224/`（本轮 9 张 497×1080 截图，见第 1.1 节）。
 
 ---
@@ -59,7 +61,7 @@
 | `feature/weather/.../HomeScreen.kt` | 1116 | 单文件包含 `HomeRoute`、`HomePageContent`、`HeroStage`、`EnvironmentPillChip`、`ThreeDayCard`、`ForecastRow`、`HourlyCard`、`DetailGrid`、`DetailCard`、`LifeAdviceCard`、`AdviceTile`、`FooterNote`、`rememberTiltParallax`；布局、样式、动效、数据读取混在一个文件 |
 | `feature/locations/.../LocationsScreen.kt` | 900 | 管理页与添加页共用一个文件；含卡片、搜索、推荐胶囊、滑删、图标绘制；样式 token 与业务布局混合 |
 | `core/domain/.../advice/AdviceEngine.kt` | 457 | 生活 / 旅行口吻已全量重写，禁词表覆盖普通与特殊引擎；文案结构化尚不完整（温度为占位符，部分说明仍为整句） |
-| `core/domain/.../climate/ClimateEngine.kt` / `SpecialWeatherEngine.kt` | 808 / 415 | 25 点小时 + 15 日预报、昼夜相位、特殊对象三类预报已具备；尚无 `WeatherAlert`、逐时风速、气压 / 湿度 / 能见度结构化字段、AQI；Earth 恒为晴间多云、风速固定 3.2 m/s，雨雪分支不可达；特殊对象 details 为静态 4 条，`specialDetails()` 未被调用，逐时标签硬编码 UTC+8、`solarElevationDeg = 90·sin(2π·phase)` 非真实太阳高度（详见 5.10） |
+| `core/domain/.../climate/ClimateEngine.kt` / `SpecialWeatherEngine.kt` | 808 / 415 | 25 点小时 + 15 日预报、昼夜相位、特殊对象三类预报已具备；尚无 `WeatherAlert`、逐时风速、气压 / 湿度 / 能见度结构化字段、AQI；Earth 恒为晴间多云、风速固定 3.2 m/s，雨雪分支不可达；特殊对象 details 为静态 4 条，`specialDetails()` 未被调用，逐时标签硬编码 UTC+8、`solarElevationDeg = 90*sin(2π*phase)` 非真实太阳高度（详见 5.10） |
 
 ### 1.3 现状问题归纳（来自旧审计与本轮对照）
 
@@ -505,7 +507,7 @@ data class WeatherAlert(
 | 3 观测面与温度 | 查看层口径 + 本征温度 | `primaryMetricLabel`、`extremeTemperatureK` | 仅主值 |
 | 4 流动与风场 | 风速幅值与单位（km/s、c、m/s）；无方向不画罗盘 | 结构化 `WindInfo`（`directionDeg = null` 时仅文字） | 文本 |
 
-- 无大气天体（月球 / 水星 / 冥王星 / 无大气卫星）不显示气压、湿度、罗盘、能见度，可显示「无大气」；`solarElevationDeg` 不再使用 `90·sin(2π·phase)` 伪造真实太阳高度，没有可证天球几何的特殊对象只显示周期相位，不生成昼夜图标。
+- 无大气天体（月球 / 水星 / 冥王星 / 无大气卫星）不显示气压、湿度、罗盘、能见度，可显示「无大气」；`solarElevationDeg` 不再使用 `90*sin(2π*phase)` 伪造真实太阳高度，没有可证天球几何的特殊对象只显示周期相位，不生成昼夜图标。
 - **AQI 决定**：离线包没有 PM2.5 / PM10 / SO₂ / NO₂ / O₃ / CO 六项浓度，按 HJ 633—2026 的 IAQI 公式无法得到可信 AQI；首版不显示 AQI，目录与模型保留 `null`，禁止用温度 / 能见度反推伪造。
 - 每个仪表 Canvas 必须暴露 `contentDescription`（如「气压 1012 hPa，位于低压侧」），文本标签用组合层 Text 而非 Canvas 绘制，确保可缩放与无障碍；仪表刻度只做可视化，不显示超出数据精度的假精度。
 
@@ -878,7 +880,7 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 | AQI | `forecast.aqiText` 键存在，但 **0/294 非空**；目录守卫禁止 `aqiText` | 无 | **无离线数据源，不伪造** |
 | 昨日预报 | 模型无 `yesterday` 字段 | 无 | 可由确定性引擎向前推算，**可补** |
 | 预警输入 | 无 `WeatherAlert` / `AlertInput` / `AlertEngine`；只有 `condition` / `dustTau` / `pill` / 局部 `solarElevationDeg` 可用 | 提供 `forecastKind`、`probability`、`pattern` | **缺**，需补输入与规则 |
-| 特殊对象 details / 时间 | — | 30 个为静态 4 条（温度口径 / 观测层 / 耀发节奏 / 历史等）；`specialDetails()` 为死代码；逐时标签硬编码 UTC+8；`solarElevationDeg = 90·sin(2π·phase)` 非真实太阳高度 | **需重构**，否则仪表与昼夜联动会读错数据 |
+| 特殊对象 details / 时间 | — | 30 个为静态 4 条（温度口径 / 观测层 / 耀发节奏 / 历史等）；`specialDetails()` 为死代码；逐时标签硬编码 UTC+8；`solarElevationDeg = 90*sin(2π*phase)` 非真实太阳高度 | **需重构**，否则仪表与昼夜联动会读错数据 |
 | 日出日落 / 天球几何 | Earth / Mars 有日出日落文本；恒温对象多为固定值 | 无真实天球几何 | 可补 / 明确降级，不伪造 |
 
 **联网口径（可核验来源）**
@@ -1127,7 +1129,7 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 | 16 | R2 预警卡 | `WeatherAlertCard` + 预警详情 Sheet（标题 / 级别色条 / 图标 / 更新时间 / 正文 3 行 / 行动建议 / 风险提示署名；200% 不截断） | 14 | UI 测试 + 截图；无禁词；无通知 |
 | 17 | R2 3 日卡 | 新规格：区间轨、条件列居中、320dp 紧凑、按钮 44dp、按压反馈 | 14 | 截图 + UI 测试 |
 | 18 | R2 24h 卡 | `LazyRow` 吸附 + overscroll 橡皮筋 + 按 bodyId 持久化滚动位置 + 默认定位「现在」(index 1) + 风速行 + 温度曲线；标题「24 小时天气」 | 12,14 | 交互测试；Dock 不遮挡；无数据隐藏风速行 |
-| 19 | R2 过程卡 | 地球降水摘要 / 其他天体尘暴·酸云·甲烷雨（不做在线雷达） | 12,14 | 空数据不渲染；无禁词 |
+| 19 | R2 过程卡 | 地球降水摘要 / 其他天体尘暴、酸云、甲烷雨（不做在线雷达） | 12,14 | 空数据不渲染；无禁词 |
 | 20 | R2 详情仪表 | 2×2 仪表（HorizonArc / ArcGauge / CompassDial / RangeTrack / ScaleTrack）+ 特殊对象仪表映射与缺数据降级 + Canvas 语义与组合层文本 | 12,14 | 无旧细条；TalkBack 可读；200% 不重叠 |
 | 21 | R2 生活建议 / Dock | 生活建议 3×2 新样式与 Sheet 入口；`FloatingDock` 控制层材质、48dp 触控、圆点弹簧；Footer；吸顶适配 | 14 | 截图 + 触控断言 |
 | 22 | R3 Sheet 壳 | `XinghouSheet` 统一壳（弹簧进出、拖拽关闭、动画结束后卸载、暂停 Hero、系统栏、滚动）；业务组合迁回 feature | 8,14 | Sheet UI 测试；退出动画可见；Hero 暂停 |
@@ -1155,7 +1157,7 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 | 4 | `HourlyPoint` 无风；`ForecastDay.windText` 静态；特殊对象为 km/s、0.99c 混合文本，无法绘风向箭头 | `CelestialBody.kt:127-149`；`ClimateEngine.kt:193,689`；`SpecialWeatherEngine.kt:45-75` | 4.4 / 4.7 方向降级规则、5.6 `WindInfo`、5.10 风场深化 |
 | 5 | 预警输入不足：`WeatherSnapshot` 无 `AlertInput`；`WeatherAlert` 无时间戳 / 有效期，难做「更新于 / 预计…后」与去重 | `ClimateEngine.kt:73-89` | 4.3 模型与确定性规则、5.10 `AlertEngine`、第 11 节第 13 项 |
 | 6 | 昨日 / AQI 放在 `ForecastDay` 语义错位，加列会破坏现有 `isToday = index == 0` 与目录守卫 | `FifteenDaySheet.kt:106,221,245`；`audit_deep.py:91,265-279` | 4.7 改用 `WeatherSnapshot.yesterday: DayActual?`、16 列今天 index=1、守卫同批更新；AQI 首版不显示 |
-| 7 | 特殊对象 30 个 `details` 为静态 4 条，`specialDetails()` 从未执行；逐时标签硬编码 UTC+8；`solarElevationDeg = 90·sin(2π·phase)` 非真实昼夜 | `catalog_special_v11.json`；`SpecialWeatherEngine.kt:87,131-137,154,196-218` | 4.5 特殊对象仪表映射、5.10 引擎深化（设备时区、删除 / 接入死代码、不伪造太阳高度）、第 11 节第 12 项 |
+| 7 | 特殊对象 30 个 `details` 为静态 4 条，`specialDetails()` 从未执行；逐时标签硬编码 UTC+8；`solarElevationDeg = 90*sin(2π*phase)` 非真实昼夜 | `catalog_special_v11.json`；`SpecialWeatherEngine.kt:87,131-137,154,196-218` | 4.5 特殊对象仪表映射、5.10 引擎深化（设备时区、删除 / 接入死代码、不伪造太阳高度）、第 11 节第 12 项 |
 | 8 | 依赖与布局冲突：`designsystem` 实际依赖 `core:domain`；`SceneState` 缺 `elevationM` 与 `accentStart/Mid/End`；`HeroMinHeight=380dp` 与 40% ≈ 336dp 冲突；`compact` 判定 `heroHeight<420dp` | `core/designsystem/build.gradle.kts:30-31`；`ShaderScene.kt:14-15,125,218-233`；`XinghouTheme.kt:141-143`；`HomeScreen.kt:289-291,440` | 5.1 依赖修订、5.7 `SceneState` 补齐、4.2 Hero 最小高度删除与断点修订 |
 | 9 | 冷启动约 15s（Splash ~9s）未纳入计划；`observeBodies` 每次对 30 个特殊对象全量计算；设计只写场景首帧 ≤300ms | `docs/14:713`；`OfflineWeatherRepository.kt:65-102` | 5.5 按需计算、5.10 / 第 11 节第 3、30 项、6.3 验收；R0 先拆账 |
 | 10 | 字体与文案冲突：原设计写「系统字体、不打包第三方」，未提 Sarasa；示例「观测参考层」含禁词「参考层」；设置页旧文案含「模型」；新规格左 15sp > 右 13sp 与「修正倒置」自相矛盾；署名要求脚本生成但无脚本 | 设计 2.4 / 3.5 / 4.2 / 4.9 / 5.8；`SettingsScreen.kt:93-95,116-126`；`audit_v10.py:18-39` | D11 / 3.5 Sarasa 子集与许可、4.2 改「观测面」、4.9 同字号与去禁词、署名脚本、第 11 节第 5、27 项 |

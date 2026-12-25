@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -244,7 +245,8 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .background(colors.canvas)
                 .navigationBarsPadding()
-                .height(LayoutTokens.dockOverlayHeight),
+                .height(LayoutTokens.dockOverlayHeight)
+                .testTag("dock_bounds_anchor"),
         )
         FloatingDock(
             pageCount = pageCount,
