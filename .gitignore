@@ -34,6 +34,8 @@ docs/ui_concept/legacy_v05_dot/
 
 # 用户提供的工作流交接记录（不属于工程产物）
 trae/
+.trae/
+.superpowers/
 
 # 本地内部参考截图（不随公开仓库分发）
 docs/ui_reference/xiaomi_weather/
