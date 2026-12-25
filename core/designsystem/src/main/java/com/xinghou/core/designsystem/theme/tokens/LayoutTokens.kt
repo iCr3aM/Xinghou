@@ -26,6 +26,10 @@ object LayoutTokens {
     val touchTargetMin = 48.dp
 
     val topBlurBarHeight = 56.dp
+    val dockOverlayHeight = 76.dp
+    val listBottomInset = 16.dp
+    val sheetContentBottomPadding = 20.dp
+    val sectionLabelHeight = 20.dp
     val sheetTopCorner = 28.dp
     val cardCorner = 20.dp
     val innerCorner = 12.dp

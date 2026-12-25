@@ -18,11 +18,15 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -52,6 +56,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xinghou.core.designsystem.component.FloatingDock
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
+import com.xinghou.core.designsystem.component.SectionHeader
+import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.feature.weather.sheet.FifteenDaySheet
 import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
@@ -206,7 +212,7 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .background(colors.canvas)
                 .navigationBarsPadding()
-                .height(76.dp),
+                .height(LayoutTokens.dockOverlayHeight),
         )
         FloatingDock(
             pageCount = pageCount,
@@ -276,7 +282,10 @@ private fun HomePageContent(
     val colors = LocalXinghouColors.current
     val listState = rememberLazyListState()
     val hazeState = remember { HazeState() }
-    val listBottomPadding = 128.dp
+    val navigationBottomInset = with(LocalDensity.current) {
+        WindowInsets.navigationBars.getBottom(this).toDp()
+    }
+    val listBottomPadding = LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset + navigationBottomInset
     val headerThresholdPx = with(LocalDensity.current) { LayoutTokens.topBlurBarHeight.toPx() }.toInt()
     val showHeader by remember(headerThresholdPx) {
         derivedStateOf {
@@ -319,7 +328,7 @@ private fun HomePageContent(
         }
     }
     val firstAlert = body.alerts.firstOrNull { !it.persistent }
-    val hasProcess = processSummary(body) != null
+    val process = processSummary(body)
 
     Box(
         modifier = Modifier
@@ -353,49 +362,64 @@ private fun HomePageContent(
             }
             firstAlert?.let { alert ->
                 item(key = "alert") {
-                    WeatherAlertCard(
-                        alert = alert,
-                        nowMillis = nowMillis,
-                        onClick = { onAlertClick(alert) },
-                        modifier = sectionModifier,
-                    )
+                    HomeSection(title = "提示", modifier = sectionModifier) {
+                        WeatherAlertCard(
+                            alert = alert,
+                            nowMillis = nowMillis,
+                            onClick = { onAlertClick(alert) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
             item(key = "forecast") {
-                ThreeDaySection(
-                    body = body,
-                    unit = unit,
-                    onOpen15Day = onOpen15Day,
+                HomeSection(
+                    title = "预报",
                     modifier = sectionModifier,
-                )
-            }
-            item(key = "hourly") {
-                HourlySection(
-                    body = body,
-                    unit = unit,
-                    modifier = sectionModifier,
-                )
-            }
-            if (hasProcess) {
-                item(key = "process") {
-                    ProcessCard(
+                    action = { SectionAction(text = "15 日预报", onClick = onOpen15Day) },
+                ) {
+                    ThreeDaySection(
                         body = body,
-                        modifier = sectionModifier,
+                        unit = unit,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
+            item(key = "hourly") {
+                HomeSection(title = "逐时", modifier = sectionModifier) {
+                    HourlySection(
+                        body = body,
+                        unit = unit,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            process?.let { summary ->
+                item(key = "process") {
+                    HomeSection(title = summary.title, modifier = sectionModifier) {
+                        ProcessCard(
+                            summary = summary,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
             item(key = "details") {
-                InstrumentGrid(
-                    body = body,
-                    modifier = sectionModifier,
-                )
+                HomeSection(title = "观测", modifier = sectionModifier) {
+                    InstrumentGrid(
+                        body = body,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
             item(key = "advice") {
-                LifeAdviceSection(
-                    body = body,
-                    onAdviceClick = onAdviceClick,
-                    modifier = sectionModifier,
-                )
+                HomeSection(title = "建议", modifier = sectionModifier) {
+                    LifeAdviceSection(
+                        body = body,
+                        onAdviceClick = onAdviceClick,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
             item(key = "footer") {
                 FooterNote(
@@ -421,5 +445,37 @@ private fun HomePageContent(
                 onClick = onOpenManage,
             )
         }
+    }
+}
+
+@Composable
+private fun HomeSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionHeader(title = title, action = action)
+        Spacer(Modifier.height(LayoutTokens.itemGap))
+        content()
+    }
+}
+
+@Composable
+private fun SectionAction(text: String, onClick: () -> Unit) {
+    val colors = LocalXinghouColors.current
+    Box(
+        modifier = Modifier
+            .heightIn(min = LayoutTokens.touchTargetMin)
+            .xinghouClickable(onClick = onClick, contentDescription = text),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Text(
+            text = text,
+            color = colors.accentFunctional,
+            style = XinghouTypeScale.Button,
+            maxLines = 1,
+        )
     }
 }

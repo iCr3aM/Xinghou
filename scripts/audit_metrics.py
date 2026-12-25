@@ -35,6 +35,10 @@ TARGETS = {
     "cardSpacing": (24, 24, "区块间距 24dp"),
     "cardInnerPadding": (16, 16, "卡内边距 16dp"),
     "topBlurBarHeight": (56, 56, "吸顶栏 56dp"),
+    "dockOverlayHeight": (76, 76, "底部 Dock 遮罩 76dp"),
+    "listBottomInset": (16, 16, "列表底部留白 16dp"),
+    "sheetContentBottomPadding": (20, 20, "Sheet 内容底距 20dp"),
+    "sectionLabelHeight": (20, 20, "Section 标签最小高 20dp"),
 }
 
 
@@ -43,6 +47,9 @@ def read_text(path: pathlib.Path) -> str:
 
 
 def parse_kotlin_numbers(text: str) -> dict[str, float]:
+    import re
+
+    stripped = "\n".join(line.split("//")[0] for line in text.splitlines())
     out: dict[str, float] = {}
     for name in TARGETS:
         # 匹配 val name = 0.40f 或 val name = 20.dp 或 const val name = 0.94f
@@ -51,9 +58,7 @@ def parse_kotlin_numbers(text: str) -> dict[str, float]:
             rf"\b{name}\s*=\s*([0-9]+(?:\.[0-9]+)?)\.dp",
             rf"\b{name}\s*=\s*([0-9]+(?:\.[0-9]+)?)",
         ):
-            import re
-
-            m = re.search(pat, text)
+            m = re.search(pat, stripped)
             if m:
                 out[name] = float(m.group(1))
                 break
@@ -154,6 +159,21 @@ def check_layout_tokens() -> list[tuple[bool, str, str]]:
             continue
         v = values[name]
         results.append((lo <= v <= hi, f"比例 token：{name}（{label}）", f"{v} 期望 [{lo}, {hi}]"))
+    home_screen = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"
+    if home_screen.is_file():
+        home_src = read_text(home_screen)
+        formula_ok = (
+            "LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset + navigationBottomInset" in home_src
+            and "WindowInsets.navigationBars" in home_src
+            and "fontScale" not in home_src
+        )
+        results.append((
+            formula_ok,
+            "底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale）",
+            "HomeScreen.kt",
+        ))
+    else:
+        results.append((False, "底部留白公式：HomeScreen 存在", "缺失"))
     return results
 
 

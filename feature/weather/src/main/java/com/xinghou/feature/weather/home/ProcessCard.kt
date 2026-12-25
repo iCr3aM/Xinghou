@@ -8,7 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.component.Hairline
+import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.model.CelestialBody
@@ -40,18 +40,18 @@ internal fun processSummary(body: CelestialBody): ProcessSummary? {
     }
 }
 
-/** 过程摘要：无卡片容器，发丝线 + 文字层级。 */
+/** 过程摘要：区块标题由首页 SectionHeader 统一提供，内容仅保留主信息与说明。 */
 @Composable
-internal fun ProcessCard(body: CelestialBody, modifier: Modifier = Modifier) {
-    val summary = processSummary(body) ?: return
+internal fun ProcessCard(summary: ProcessSummary, modifier: Modifier = Modifier) {
     val colors = LocalXinghouColors.current
     Column(modifier = modifier.fillMaxWidth()) {
-        Hairline(color = colors.hairlineStrong)
-        Spacer(Modifier.height(12.dp))
-        Text(text = summary.title, color = colors.inkSecondary, style = XinghouTypeScale.Kicker)
-        Spacer(Modifier.height(6.dp))
         Text(text = summary.headline, color = colors.inkPrimary, style = XinghouTypeScale.SheetTitle)
-        Spacer(Modifier.height(4.dp))
-        Text(text = summary.caption, color = colors.inkSecondary, style = XinghouTypeScale.Caption, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(LayoutTokens.rowGap))
+        Text(
+            text = summary.caption,
+            color = colors.inkSecondary,
+            style = XinghouTypeScale.Caption,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

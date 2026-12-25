@@ -45,6 +45,12 @@ fun PinnedBlurHeader(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = LocalXinghouColors.current
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp.dp
+    val pagePadding = if (screenWidthDp >= 600.dp) {
+        LayoutTokens.pageHorizontalPaddingWide
+    } else {
+        LayoutTokens.pageHorizontalPadding
+    }
     val interaction = remember { MutableInteractionSource() }
     val backdrop = if (hazeState != null) {
         Modifier.hazeChild(
@@ -81,12 +87,11 @@ fun PinnedBlurHeader(
                 .widthIn(max = LayoutTokens.contentMaxWidth)
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .padding(horizontal = LayoutTokens.pageHorizontalPadding),
+                .padding(horizontal = pagePadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
         ) {
-            val titleWidth = minOf(LocalConfiguration.current.screenWidthDp, LayoutTokens.contentMaxWidth.value.toInt()).dp -
-                LayoutTokens.pageHorizontalPadding * 2 - 18.dp
+            val titleWidth = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2 - 22.dp
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
@@ -103,7 +108,7 @@ fun PinnedBlurHeader(
                 )
                 if (onClick != null) {
                     Spacer(Modifier.size(4.dp))
-                    ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN, Modifier.size(15.dp), color = colors.inkSecondary)
+                    ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN, Modifier.size(18.dp), color = colors.inkSecondary)
                 }
             }
         }

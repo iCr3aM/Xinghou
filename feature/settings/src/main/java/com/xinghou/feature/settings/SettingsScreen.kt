@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.Hairline
@@ -93,8 +94,8 @@ fun SettingsRoute(
             contentPadding = PaddingValues(
                 start = LayoutTokens.pageHorizontalPadding,
                 end = LayoutTokens.pageHorizontalPadding,
-                top = 8.dp,
-                bottom = LayoutTokens.cardSpacing,
+                top = 16.dp,
+                bottom = 32.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(LayoutTokens.cardSpacing),
         ) {
@@ -131,7 +132,7 @@ fun SettingsRoute(
                         text = "离线素材署名与许可见下，完整清单与 SHA-256 随数据包登记。",
                         color = colors.inkSecondary,
                         style = XinghouTypeScale.Caption,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(vertical = LayoutTokens.rowGap),
                     )
                     attribution.forEach { line ->
                         CreditRow(line)
@@ -166,7 +167,7 @@ private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
@@ -196,22 +197,29 @@ private fun SettingRow(
     val base = Modifier
         .fillMaxWidth()
         .heightIn(min = 52.dp)
-        .padding(vertical = 8.dp)
+    val rowModifier = (if (onClick != null) {
+        base.xinghouClickable(onClick = onClick, contentDescription = contentDescription)
+    } else {
+        base
+    }).padding(vertical = LayoutTokens.rowGap)
     Row(
-        modifier = if (onClick != null) {
-            base.xinghouClickable(onClick = onClick, contentDescription = contentDescription)
-        } else {
-            base
-        },
+        modifier = rowModifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.Start,
     ) {
-        Text(text = label, color = colors.inkPrimary, style = XinghouTypeScale.Body)
+        Text(
+            text = label,
+            color = colors.inkPrimary,
+            style = XinghouTypeScale.Body,
+            modifier = Modifier.weight(1f),
+        )
         Spacer(Modifier.size(LayoutTokens.rowGap))
         Text(
             text = value,
             color = if (onClick != null) colors.accentFunctional else colors.inkSecondary,
             style = XinghouTypeScale.Body,
+            textAlign = TextAlign.End,
+            maxLines = 2,
         )
     }
 }
@@ -225,7 +233,7 @@ private fun CreditRow(text: String) {
         style = XinghouTypeScale.Caption,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = LayoutTokens.rowGap),
     )
 }
 

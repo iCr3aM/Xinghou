@@ -104,9 +104,9 @@ private fun PageIndicator(pageCount: Int, currentPage: Int, onClick: () -> Unit)
             .semantics {
                 contentDescription = "第 ${safeCurrent + 1} 个目的地，共 $safeCount 个，点击切换到下一个"
             }
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         repeat(visibleCount) { offset ->
             val index = windowStart + offset

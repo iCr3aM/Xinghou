@@ -128,6 +128,8 @@ REQUIRED_FILES = [
     "docs/14_v10_全量交叉审计与下一步待办.md",
     "docs/17_v33_工作流切换交接文档.md",
     "docs/superpowers/plans/2026-12-25-v33-unified-plan.md",
+    "docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md",
+    "docs/screenshots/README.md",
     "docs/icon_preview.png",
     "README.md",
     "docs/00_Android原生行星天气App详细方案.md",
@@ -257,6 +259,8 @@ def main() -> int:
         DOCS / "14_v10_全量交叉审计与下一步待办.md",
         DOCS / "17_v33_工作流切换交接文档.md",
         DOCS / "superpowers/plans/2026-12-25-v33-unified-plan.md",
+        DOCS / "superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md",
+        DOCS / "screenshots/README.md",
         DOCS / "ui_reference/README.md",
         DOCS / "ui_concept/README.md",
         DOCS / "archive/README.md",
@@ -446,9 +450,11 @@ def main() -> int:
                    "haze(hazeState)", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
                    "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
-    check("SectionHeader(" not in home and "01 " not in home and "02 " not in home and "03 " not in home
+    check("SectionHeader(" in home and "HomeSection(" in home
+          and "01 " not in home and "02 " not in home and "03 " not in home
           and "tiltEnabled = motionEnabled && foreground && !paused" in home,
-          "简约排版 v3.1：首页移除编号抬头与卡片容器；传感器视差受前台/暂停门控", "无 SectionHeader 与编号标题")
+          "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器视差受前台/暂停门控",
+          "SectionHeader + 无编号")
     for needle in ["SceneHost", "SceneState", "WeatherVeil", "XinghouText", "onToggleUnit", "LifecycleEventEffect",
                    "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph",
                    "paused = !motionEnabled", "quality = sceneQuality"]:

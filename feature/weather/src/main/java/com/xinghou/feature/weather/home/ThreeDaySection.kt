@@ -23,7 +23,6 @@ import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.TempRangeBar
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouText
-import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -39,7 +38,6 @@ import com.xinghou.core.model.TemperatureUnit
 internal fun ThreeDaySection(
     body: CelestialBody,
     unit: TemperatureUnit,
-    onOpen15Day: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -65,23 +63,8 @@ internal fun ThreeDaySection(
                 rangeEnd = (((day.highK ?: (day.highC + 273.15)) - globalLow) / span).toFloat().coerceIn(0f, 1f),
             )
             if (index != days.lastIndex) {
-                Hairline(modifier = Modifier.padding(vertical = 2.dp), color = colors.divider)
+                Hairline(color = colors.divider)
             }
-        }
-        Hairline(color = colors.divider)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = LayoutTokens.touchTargetMin)
-                .xinghouClickable(onClick = onOpen15Day, contentDescription = "查看 15 日天气预报"),
-            contentAlignment = Alignment.CenterEnd,
-        ) {
-            Text(
-                text = "查看 15 日天气预报",
-                color = colors.accentFunctional,
-                style = XinghouTypeScale.Button,
-                maxLines = 1,
-            )
         }
     }
 }
@@ -105,7 +88,7 @@ private fun ThreeDayRow(
         verticalArrangement = Arrangement.Center,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LayoutTokens.rowGap),
         ) {
@@ -157,6 +140,6 @@ private fun ThreeDayRow(
             accentEnd = colors.dataRangeHot,
             height = ComponentTokens.ThreeDay.rangeBarHeight,
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
     }
 }

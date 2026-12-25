@@ -276,16 +276,82 @@ def audit_logic_guards() -> None:
           and "autoFitSp(" not in home_hero_src and "autoFitSp(" not in three_src and "fitSp(" not in fifteen_src
           and "cardMinHeight = 148.dp" in component_tokens_src and "cellHeight = 164.dp" in component_tokens_src,
           "布局守卫 v3.2：角色化文本收口 + 卡片最小高度防截断", "AdaptiveTextTokens / Details 164dp")
-    check("heightIn(min = 84.dp)" in home_hero_src
-          and "ComponentTokens.Hero.titleRowHeight" in home_hero_src
+    check("ComponentTokens.Hero.titleRowHeight" in home_hero_src
           and "ComponentTokens.Hero.descriptorRowHeight" in home_hero_src
           and "ComponentTokens.Hero.statusRowHeight" in home_hero_src
+          and "ComponentTokens.Hero.titleBudgetShare" in home_hero_src
+          and "ComponentTokens.Hero.captionBudgetShare" in home_hero_src
+          and "ComponentTokens.Hero.statusBudgetShare" in home_hero_src
+          and "ComponentTokens.Hero.tempBudgetShare" in home_hero_src
+          and "availableForText" in home_hero_src and "fixedVertical" in home_hero_src
+          and "titleBudgetShare = 0.06f" in component_tokens_src
+          and "captionBudgetShare = 0.04f" in component_tokens_src
+          and "statusBudgetShare = 0.04f" in component_tokens_src
+          and "tempBudgetShare = 0.86f" in component_tokens_src
+          and abs(sum(float(x) for x in re.findall(
+              r"(?:title|caption|status|temp)BudgetShare = ([0-9.]+)f", component_tokens_src)) - 1.0) < 1e-4
+          and "adaptiveMinLineHeightDp" in home_hero_src and "reservedMin" in home_hero_src
           and "cardMinHeight = 148.dp" in component_tokens_src and "cellHeight = 164.dp" in component_tokens_src
           and "ComponentTokens.Details.cellHeight" in instr_src
           and "ComponentTokens.Details.instrumentHeight" in instr_src
           and "IntrinsicSize.Min" in instr_src and "fillMaxHeight()" in instr_src
           and "XinghouText(" in instr_src and "AdaptiveTextTokens.Metric" in instr_src,
-          "布局守卫 v3.2：Hero 固定槽位 + 仪表同行等高/全宽仪表/角色化文本", "ComponentTokens.Hero / Details")
+          "布局守卫 v3.3：Hero 三段基线高度预算 + 仪表同行等高/全宽仪表/角色化文本", "ComponentTokens.Hero / Details")
+    adaptive_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt")
+    section_header_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SectionHeader.kt")
+    life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/LifeAdviceSection.kt")
+    footer_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/FooterNote.kt")
+    sheet_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
+    life_sheet_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
+    alert_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
+    check("action: (@Composable () -> Unit)?" in section_header_src and "caption: String?" in section_header_src
+          and "AdaptiveTextTokens.Kicker" in section_header_src
+          and "LayoutTokens.sectionLabelHeight" in section_header_src
+          and "padStart" not in section_header_src and "index: Int" not in section_header_src,
+          "排版 2.0 守卫：SectionHeader 无编号、支持动作与说明、使用 Kicker/标签高 token", "SectionHeader.kt")
+    check('title = "提示"' in home and 'title = "预报"' in home and 'title = "逐时"' in home
+          and 'title = "观测"' in home and 'title = "建议"' in home and 'title = summary.title' in home
+          and 'SectionAction(text = "15 日预报"' in home and "查看 15 日天气预报" not in three_src
+          and "Alignment.CenterEnd" not in three_src and "onOpen15Day" not in three_src,
+          "排版 2.0 守卫：首页 6 类 SectionHeader 启用、过程复用 summary.title、15 日入口移至标题行且旧底部入口移除",
+          "HomeScreen + ThreeDaySection")
+    check("heightIn(min = LayoutTokens.touchTargetMin)" in footer_src and "Alignment.Center" in footer_src
+          and "LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset + navigationBottomInset" in home
+          and "WindowInsets.navigationBars" in home and "fontScale" not in home,
+          "排版 2.0 守卫：数据说明居中保留（L2）、首页底部留白使用 token+导航 inset 公式且不乘 fontScale",
+          "FooterNote + HomeScreen")
+    check("horizontalAlignment = Alignment.Start" in life_src and "CenterHorizontally" not in life_src
+          and "textAlign = TextAlign.Start" in life_src
+          and "padding(vertical = LayoutTokens.rowGap)" in life_src,
+          "排版 2.0 守卫：生活建议网格取消整格居中，改为左对齐", "LifeAdviceSection")
+    check("sheetContentBottomPadding" in sheet_src and "navigationBarsPadding" in sheet_src
+          and "navigationBarsPadding" not in life_sheet_src
+          and "padding(bottom = LayoutTokens.cardSpacing)" not in life_sheet_src
+          and "navigationBarsPadding" not in alert_src
+          and "padding(bottom = LayoutTokens.cardInnerPadding)" not in fifteen_src,
+          "排版 2.0 守卫：Sheet 底部间距由壳单点提供，内容区无重复叠加", "XinghouSheet + 各 Sheet")
+    check("compactRow" not in fifteen_src and "longRowContent" not in fifteen_src
+          and "width = 72.dp" in fifteen_src and "width(80.dp)" in fifteen_src
+          and "AdaptiveTextTokens.RowTitle" in fifteen_src and "RowTitle" in adaptive_tokens_src,
+          "排版 2.0 守卫：15 日统一两行布局（标签 72 / 温度列 80）与 RowTitle 角色", "FifteenDaySheet")
+    spacing_hits = []
+    spacing_pattern = re.compile(
+        r"(?:padding\([^)]*?|spacedBy\([^)]*?|Spacer\(Modifier\.(?:height|width|size)\([^)]*?)"
+        r"(?<![\d.])(6|10|14|18)\.dp\b",
+        re.S,
+    )
+    for base in [ROOT / "feature", ROOT / "app", ROOT / "core/designsystem"]:
+        for f in sorted(base.rglob("*.kt")):
+            rel = f.relative_to(ROOT).as_posix()
+            if "/src/test/" in rel or "/build/" in rel:
+                continue
+            txt = read(rel)
+            stripped = re.sub(r"/\*.*?\*/", "", txt, flags=re.S)
+            stripped = "\n".join(line.split("//")[0] for line in stripped.splitlines())
+            for m in spacing_pattern.finditer(stripped):
+                line_no = stripped[:m.start()].count("\n") + 1
+                spacing_hits.append(f"{rel}:{line_no} {m.group(1)}dp")
+    check(not spacing_hits, "排版 2.0 守卫：非白名单 6/10/14/18dp 间距清零", "; ".join(spacing_hits[:6]) or "0 命中")
     adaptive_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt")
     adaptive_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt")
     gauges_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/instrument/InstrumentGauges.kt")

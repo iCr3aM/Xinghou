@@ -1,47 +1,65 @@
 package com.xinghou.core.designsystem.component
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
+import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
-import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 
-/** 编号式小节标题（01 / 02 / …），统一卡片头部节奏。 */
+/**
+ * 观测台编辑式区块头：2–4 字 Kicker 左对齐，可选右侧单行动作（48dp 热区）与说明。
+ * 不使用编号、装饰图标或卡片容器。
+ */
 @Composable
 fun SectionHeader(
-    index: Int,
     title: String,
     modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
+    action: (@Composable () -> Unit)? = null,
+    caption: String? = null,
 ) {
     val colors = LocalXinghouColors.current
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        Text(
-            text = index.toString().padStart(2, '0'),
-            style = XinghouTypeScale.Kicker,
-            color = colors.accentFunctional,
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = title,
-            style = XinghouTypeScale.Kicker,
-            color = colors.inkSecondary,
-            modifier = Modifier.weight(1f),
-        )
-        if (trailing != null) trailing()
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = LayoutTokens.sectionLabelHeight),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            XinghouText(
+                text = title,
+                role = AdaptiveTextTokens.Kicker,
+                color = colors.inkSecondary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            if (action != null) {
+                Spacer(Modifier.width(LayoutTokens.rowGap))
+                Box(
+                    modifier = Modifier.heightIn(min = LayoutTokens.touchTargetMin),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    action()
+                }
+            }
+        }
+        if (!caption.isNullOrBlank()) {
+            Spacer(Modifier.height(4.dp))
+            XinghouText(
+                text = caption,
+                role = AdaptiveTextTokens.Caption,
+                color = colors.inkSecondary,
+                maxLines = 2,
+            )
+        }
     }
 }

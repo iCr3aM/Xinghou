@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,9 +54,7 @@ fun LifeAdviceSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(bottom = LayoutTokens.cardSpacing),
+                .verticalScroll(rememberScrollState()),
         ) {
             XinghouSheetHeader(
                 title = "生活建议",
@@ -75,7 +72,7 @@ fun LifeAdviceSheet(
                     style = XinghouTypeScale.PageTitle,
                 )
                 if (advice.reason.isNotBlank()) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(LayoutTokens.rowGap))
                     Text(
                         text = TemperatureFormatter.formatAdviceText(advice.reason, unit),
                         color = colors.inkSecondary,
@@ -83,7 +80,7 @@ fun LifeAdviceSheet(
                     )
                 }
                 if (advice.detail.isNotBlank()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(LayoutTokens.rowGap))
                     Text(
                         text = TemperatureFormatter.formatAdviceText(advice.detail, unit),
                         color = colors.inkSecondary,
@@ -91,10 +88,10 @@ fun LifeAdviceSheet(
                     )
                 }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(LayoutTokens.cardInnerPadding))
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = LayoutTokens.pageHorizontalPadding)) {
                 Hairline(color = colors.hairlineStrong)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(LayoutTokens.itemGap))
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
@@ -120,11 +117,11 @@ fun LifeAdviceSheet(
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(LayoutTokens.itemGap))
                 Hairline(color = colors.divider)
             }
             if (onOpenSettings != null) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(LayoutTokens.rowGap))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -153,8 +150,8 @@ private fun DayAdviceCard(
     val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)} / ${TemperatureFormatter.formatDayLow(day, unit)}"
     val adviceText = dayAdviceLabel(day, advice, index, special)
     Column(
-        modifier = modifier.padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier.padding(vertical = LayoutTokens.rowGap),
+        horizontalAlignment = Alignment.Start,
     ) {
         XinghouText(
             text = day.label,
@@ -163,7 +160,7 @@ private fun DayAdviceCard(
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
         )
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
             text = day.dateText,
             role = AdaptiveTextTokens.Micro,
@@ -171,22 +168,22 @@ private fun DayAdviceCard(
             fontWeight = FontWeight.Normal,
             maxLines = 1,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
             text = tempText,
             role = AdaptiveTextTokens.Caption,
             color = colors.inkSecondary,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Start,
             maxLines = 2,
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(LayoutTokens.rowGap))
         AdviceGlyph(icon = advice.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
             text = adviceText,
             role = AdaptiveTextTokens.Condition,
             color = colors.inkPrimary,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Start,
             maxLines = 2,
         )
     }

@@ -21,6 +21,7 @@
 - 每批流程：先写能证伪旧实现/旧 UI 的测试或守卫（失败）→ 实现 → 全量相关守卫/测试 → 涉及 UI 先蓝图后改码并采集截图/录屏（含中间态）→ 两轮独立只读交叉审计 → 本地 `git commit`（不 push），提交信息含任务数/失败数/耗时证据。
 - 守卫基线（C0 前）：`audit_v10` 132/132、`audit_deep` 110/110、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:domain:test` 77/77、`:app:assembleDebug` 成功。
 - C2 完成后当前基线：`audit_v10` 145/145、`audit_deep` 110/110、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 77/77、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
+- C3 完成后当前基线：`audit_v10` 145/145、`audit_deep` 117/117、`audit_metrics` 15/15、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 77/77、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
 
 ## 构建与验证命令
 
@@ -46,7 +47,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 1 | C0 | 文档、计划、归档与交接 | — | 本轮新增 | 已完成（已提交，未 push） |
 | 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 已完成（已提交 `fc99d83`，未 push） |
 | 3 | C2 | 场景渲染诊断与低多边形回退止血 | C0 | 新 U05 第一阶段 | 已完成（守卫 145/110、scene 10/10、assembleDebug 成功，未 push；截图受限见 T2.5） |
-| 4 | C3 | 设计语言统一（层级/间距/留白/对齐） | C1 | 新 U01/U04 | 待开工 |
+| 4 | C3 | 设计语言统一（层级/间距/留白/对齐） | C1 | 新 U01/U04 | 已完成（守卫 145/117/15、构建通过，未 push；截图受限见 T3.6） |
 | 5 | C4 | 删除二次确认与全应用误触防线 | C3 | 新 U02 | 待开工 |
 | 6 | C5 | 多预警轮播与多条详情 | C3/C4 | 新 U06 + 旧 B4 | 待开工 |
 | 7 | C6 | 首页地点跟手分页与 Dock 联动 | C5 | 新 U03 | 待开工 |
@@ -58,7 +59,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 13 | C12 | 特殊天体概率校准与回测 | C5 | 旧 B8（T12） | 待开工 |
 | 14 | C13 | 全量收口与验收 | C1–C12 | 旧 B9 | 待开工 |
 
-> D1–D6 默认项见 `docs/14` 0A.4；C0–C2 已完成，C3 按 D1 默认项先出移动端逐元素蓝图并经复核/确认，其余界面改动前同理。
+> D1–D6 默认项见 `docs/14` 0A.4；C0–C3 已完成，下一步 C4（左滑只吸附露出、点击按钮才删、单展开与撤销）；C3 复核项 L1–L3 已确认（L1 5 类标签、L2 数据说明保持居中、L3 文案「15 日预报」）。
 
 ## 文件结构与职责（新增/大改）
 
@@ -198,18 +199,18 @@ object LayoutTokens {
     caption: String? = null,
 )
 ```
-规则：页面/区块标题/正文/列表项左对齐 `pagePadding`；仅纯图标、仪表图形、24h 列、空态允许居中；间距仅 4/8/12/16/24/32dp；底部 `listBottomPadding = dockOverlayHeight + listBottomInset`（不乘 fontScale）；Sheet 底距由壳单点提供。
+规则：页面/区块标题/正文/列表项左对齐 `pagePadding`；仅纯图标、仪表图形、24h 列、空态、首页 Footer「数据说明」入口（L2）允许居中；间距仅 4/8/12/16/24/32dp；底部 `listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset`（不乘 fontScale）；Sheet 底距由壳单点提供。
 
 **Tasks:**
-- [ ] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。**蓝图已产出**：`docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md`（待用户复核 D1–D3 后勾选并开始改码）。
-- [ ] **T3.2** Token 收口：新增 `dockOverlayHeight/listBottomInset/sheetContentBottomPadding/sectionLabelHeight`；`HomeScreen.listBottomPadding` 改公式并删除 `fontScale` 乘法；`FooterNote` 与底部间距合并；Sheet 内容底距统一，去掉各页重复 24dp。
-- [ ] **T3.3** 首页层级：改造并启用 `SectionHeader`，用于 3 日/24h/过程/观测/生活建议/预警区；`ProcessCard` 复用；3 日「查看 15 日天气预报」移到区块标题动作；Hero 三段固定基线；预警区留出轮播位置（C5 接入）。
-- [ ] **T3.4** 全页对齐/间距/精致度：管理/添加/设置标题栏统一左对齐 + 48dp 返回热区；全页/卡片内边距/行距收口；发丝线两级、数值 `tnum`、图标尺寸、空态与错误提示居中对齐规则；管理/添加卡片、设置行、Sheet 头/内容边距统一。
-- [ ] **T3.5** 守卫：`audit_metrics` 断言新 token 与 `listBottomPadding` 公式；`audit_deep` 断言 `SectionHeader` 在首页各区块复用、无旧 `Alignment.CenterEnd` 3 日入口、无 `fontScale` 布局乘法；扫描非白名单 6/10/14/18dp（白名单旧 token/圆角/头部等）；旧守卫同步更新且能证伪旧实现。
-- [ ] **T3.6** 截图：393/320/200%/平板/横屏全页（首屏 + 滚动到底部），像素测量底部最后内容到 Dock 上沿 16dp±4；更新 `docs/screenshots/README.md`。
-- [ ] **T3.7** 两轮独立只读交叉审计；同步 `docs/03`/`docs/10`/README；本地提交：`feat(ui): 统一观测台排版层级、间距与底部留白`。
+- [x] **T3.1** 产出排版 2.0 规范 + 全页蓝图（先给用户/评审确认 D1 与 L1–L3）；蓝图含首页各区块、15 日、生活建议、管理、添加、设置、预警/环境折算 Sheet，标注 x/y/w/h/对齐/基线/底部 Dock 区。**已完成**：蓝图 `docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md`；用户确认 L1 按默认 5 类标签、L2 数据说明保持居中、L3 动作文案「15 日预报」（提交 `b621594`）。
+- [x] **T3.2** Token 收口：新增 `dockOverlayHeight/listBottomInset/sheetContentBottomPadding/sectionLabelHeight`；`HomeScreen.listBottomPadding` 改公式并删除 `fontScale` 乘法；`FooterNote` 与底部间距合并；Sheet 内容底距统一，去掉各页重复 24dp。**已完成**：`listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset`（无 inset 时 92dp）；`XinghouSheet` 统一 `navigationBarsPadding + 20dp` 底距，15 日/生活建议/预警详情移除重复底部 padding。
+- [x] **T3.3** 首页层级：改造并启用 `SectionHeader`，用于 3 日/24h/过程/观测/生活建议/预警区；`ProcessCard` 复用；3 日「查看 15 日天气预报」移到区块标题动作；Hero 三段固定基线；预警区留出轮播位置（C5 接入）。**已完成**：`SectionHeader(title, modifier, action, caption)` 无编号；首页 6 类区块使用「预报/逐时/观测/建议/提示」与过程 `summary.title`；3 日标题行动作「15 日预报」并移除旧底部入口（`ThreeDaySection` 去掉 `onOpen15Day`）；Hero 三段基线 + 6/4/4/86% 余量分配（先保留 minSp 行高与最小行盒）高度预算；`ProcessCard` 改为仅 SheetTitle + Caption。
+- [x] **T3.4** 全页对齐/间距/精致度：管理/添加/设置标题栏统一左对齐 + 48dp 返回热区；全页/卡片内边距/行距收口；发丝线两级、数值 `tnum`、图标尺寸、空态与错误提示居中对齐规则；管理/添加卡片、设置行、Sheet 头/内容边距统一。**已完成**：生活建议网格/生活建议 Sheet 三日列左对齐；管理搜索框与添加入口统一 48dp/12dp/16-48 间距；管理卡 16/16 内边距、撤销条 2 行（`heightIn` 最小 56dp）与 12dp 间隔、撤销可见时列表底距 128dp；添加卡 16/12；设置行 label weight + 值右对齐 2 行（clickable 在 padding 外 52dp 热区）、信息 12dp、署名 8dp、底 32dp；吸顶宽屏 24dp 页边距、箭头 18dp；Dock 胶囊内边距 16/点距 4；15 日统一两行布局（标签 72/温度 80，不按字号宽度分支）+ `RowTitle`；`audit_deep` 间距扫描 6/10/14/18dp 清零（剥离行/块注释）。
+- [x] **T3.5** 守卫：`audit_metrics` 断言新 token 与 `listBottomPadding` 公式；`audit_deep` 断言 `SectionHeader` 在首页各区块复用、无旧 `Alignment.CenterEnd` 3 日入口、无 `fontScale` 布局乘法；扫描非白名单 6/10/14/18dp（白名单旧 token/圆角/头部等）；旧守卫同步更新且能证伪旧实现。**已完成**：`audit_v10` 145/145、`audit_deep` 117/117（新增 SectionHeader/6 类区块/15 日移动作/Footer L2 与含导航 inset 的底部公式/生活建议左对齐/Sheet 单点底距/15 日统一两行布局与 RowTitle/间距扫描 7 项）、`audit_metrics` 15/15（新增 4 token + 底部公式含导航 inset）。
+- [ ] **T3.6** 截图：393/320/200%/平板/横屏全页（首屏 + 滚动到底部），像素测量底部最后内容到 Dock 上沿 16dp±4；更新 `docs/screenshots/README.md`。**受限**：本机 `xinghou_test` AVD 启动后 qemu 崩溃（0xC0000005），未采集新截图；已在截图索引如实记录，留待 C13/可用环境或真机补拍，不伪造。
+- [x] **T3.7** 两轮独立只读交叉审计；同步 `docs/03`/`docs/10`/README；本地提交：`feat(ui): 统一观测台排版层级、间距与底部留白`（本地提交未 push，见 git log）。
 
-**验收：** 首页各区块均有层级起点且左对齐一致；底部额外空白 ≤ 24dp 且不随 fontScale 膨胀；200% 无挤压/截断；全页间距在对齐的 8pt 阶梯（允许 4dp 例外）；守卫可证伪旧实现。
+**验收：** 首页各区块均有层级起点且左对齐一致；底部额外空白 ≤ 24dp 且不随 fontScale 膨胀；200% 无挤压/截断；全页间距在对齐的 8pt 阶梯（允许 4dp 例外）；守卫可证伪旧实现。**代码/静态/单测层面已达成；截图与像素实测因 AVD 崩溃留待补拍。**
 
 ---
 

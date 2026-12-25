@@ -42,6 +42,9 @@ import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
 
 /** 24 小时逐时：无卡片容器、无竖分隔线，只保留时间、温度曲线、天气图标与风场。 */
+private val HourlyColumnTopPadding = 2.dp
+private val HourlyColumnBottomPadding = 8.dp
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun HourlySection(
@@ -64,7 +67,7 @@ internal fun HourlySection(
         val gapPx = with(density) { gap.toPx() }
         // 行高由角色文本行高换算（toDp 已包含系统字号缩放），不做 dp 与系统字号的布局乘法
         val timeRowHeight = with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() } + 2.dp
-        val tempRowHeight = with(density) { AdaptiveTextTokens.RowValue.base.lineHeight.toDp() } + 6.dp
+        val tempRowHeight = with(density) { AdaptiveTextTokens.RowValue.base.lineHeight.toDp() } + 8.dp
         val spacerHeight = 8.dp
         val glyphSize = 24.dp
         val windRowHeight = if (hasWind) {
@@ -73,7 +76,7 @@ internal fun HourlySection(
             0.dp
         }
         val rowHeight = timeRowHeight + ComponentTokens.Hourly.curveBandHeight + tempRowHeight +
-            spacerHeight + glyphSize + windRowHeight + 8.dp
+            spacerHeight + glyphSize + windRowHeight + HourlyColumnTopPadding + HourlyColumnBottomPadding
         val temps = body.hourly.map { it.temperatureK ?: (it.temperatureC + 273.15) }
         val minV = temps.minOrNull() ?: 0.0
         val maxV = temps.maxOrNull() ?: 1.0
@@ -157,7 +160,7 @@ private fun HourlyColumn(
     val isNow = point.timeLabel == "现在"
     val hourText = TemperatureFormatter.formatHourly(point, unit)
     Column(
-        modifier = Modifier.width(columnWidth).height(rowHeight).padding(top = 2.dp, bottom = 6.dp),
+        modifier = Modifier.width(columnWidth).height(rowHeight).padding(top = HourlyColumnTopPadding, bottom = HourlyColumnBottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(modifier = Modifier.height(timeRowHeight), contentAlignment = Alignment.Center) {

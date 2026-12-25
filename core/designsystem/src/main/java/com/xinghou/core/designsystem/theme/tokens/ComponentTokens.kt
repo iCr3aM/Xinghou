@@ -17,6 +17,11 @@ object ComponentTokens {
         val statusRowHeight = 24.dp
         val minTemp = 24
         val maxTemp = 104
+        // 三段基线高度预算：先保留各角色最小行高与最小行盒，再按份额分配余量，四者和为 1.0
+        const val titleBudgetShare = 0.06f
+        const val captionBudgetShare = 0.04f
+        const val statusBudgetShare = 0.04f
+        const val tempBudgetShare = 0.86f
     }
 
     object ThreeDay {

@@ -124,7 +124,7 @@ fun AddLocationsRoute(
                 text = notice,
                 color = colors.statusWarn,
                 style = XinghouTypeScale.Condition,
-                modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
             )
         }
         Text(
@@ -218,7 +218,7 @@ private fun AddDestinationCard(
                     else -> "$label，已达添加上限"
                 },
             )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(

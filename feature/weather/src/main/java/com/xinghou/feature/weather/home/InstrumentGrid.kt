@@ -154,7 +154,7 @@ private fun InstrumentCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             MetricGlyph(
                 kind = metricKindForTitle(card.title),
@@ -166,7 +166,7 @@ private fun InstrumentCard(
                 role = AdaptiveTextTokens.Caption,
                 color = colors.inkSecondary,
                 fontWeight = FontWeight.SemiBold,
-                maxWidth = (innerWidth - 20.dp).coerceAtLeast(36.dp),
+                maxWidth = (innerWidth - 24.dp).coerceAtLeast(36.dp),
                 maxLines = 2,
             )
         }

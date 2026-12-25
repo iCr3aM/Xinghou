@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
+import com.xinghou.core.designsystem.component.adaptiveMinLineHeightDp
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.scene.SceneHost
@@ -56,6 +57,7 @@ import com.xinghou.core.scene.WeatherVeil
 import com.xinghou.core.scene.tier
 import com.xinghou.core.scene.fadeOutBottom
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextRole
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -190,116 +192,149 @@ internal fun HomeHero(
         }
 
         val widthDp = contentWidthDp
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = LayoutTokens.contentMaxWidth)
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(horizontal = contentInset)
-                .padding(top = 8.dp, bottom = 10.dp)
-                .graphicsLayer {
-                    translationX = drag * 0.18f + activeTilt.x * 8f
-                    translationY = activeTilt.y * 4f
-                },
-        ) {
-            Row(
-                modifier = Modifier
-                    .heightIn(min = ComponentTokens.Hero.titleRowHeight)
-                    .xinghouClickable(onClick = onTitleClick, pressedScale = 0.97f, contentDescription = "目的地管理"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                XinghouText(
-                    text = body.displayTitle,
-                    role = AdaptiveTextTokens.HeroTitle,
-                    color = colors.inkPrimary,
-                    maxWidth = (widthDp - 24.dp).coerceAtLeast(80.dp),
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Spacer(Modifier.size(6.dp))
-                ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN, Modifier.size(18.dp), color = colors.inkSecondary)
+            // 固定三段基线：标题贴顶、温度贴底（状态带上方 8dp）、状态带贴底；
+            // 先保留各角色 minSp 行高与最小行盒，再把剩余高度按份额分配，
+            // 保证 200% 字号、320dp 与横屏最小高都不会挤压重叠。
+            val fixedVertical = 8.dp + 4.dp + 8.dp + 8.dp + 12.dp
+            val availableForText = (maxHeight - fixedVertical).coerceAtLeast(0.dp)
+            fun lineRatio(role: AdaptiveTextRole): Float =
+                role.base.lineHeight.value / role.base.fontSize.value
+            val titleMinLine = adaptiveMinLineHeightDp(AdaptiveTextTokens.HeroTitle, density)
+            val captionMinLine = adaptiveMinLineHeightDp(AdaptiveTextTokens.HeroCaption, density)
+            val statusMinLine = adaptiveMinLineHeightDp(AdaptiveTextTokens.HeroStatus, density)
+            val tempMinLine = adaptiveMinLineHeightDp(AdaptiveTextTokens.HeroTemp, density)
+            val titleMinBox = maxOf(ComponentTokens.Hero.titleRowHeight, titleMinLine)
+            val captionMinBox = maxOf(ComponentTokens.Hero.descriptorRowHeight, captionMinLine)
+            val statusMinBox = maxOf(ComponentTokens.Hero.statusRowHeight, statusMinLine)
+            val reservedMin = titleMinBox + captionMinBox + statusMinBox + tempMinLine
+            val freeDp = (availableForText - reservedMin).coerceAtLeast(0.dp)
+            fun capSp(role: AdaptiveTextRole, minLine: Dp, share: Float): Float {
+                val lineDp = minLine + freeDp * share
+                return with(density) { lineDp.toSp().value } / lineRatio(role)
             }
-            Box(
-                modifier = Modifier.heightIn(min = ComponentTokens.Hero.descriptorRowHeight),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                XinghouText(
-                    text = body.primaryMetricLabel,
-                    role = AdaptiveTextTokens.HeroCaption,
-                    color = colors.inkSecondary,
-                    maxWidth = widthDp,
-                    maxLines = 1,
-                )
-            }
-            val temperatureText = TemperatureFormatter.formatBody(body, unit)
-            val maxTemp = maxTempOverride ?: with(density) { widthDp.value }.let { w ->
-                when {
-                    w < 320f -> 78f
-                    w < 360f -> 86f
-                    w < 400f -> 94f
-                    else -> ComponentTokens.Hero.maxTemp.toFloat()
-                }
-            }
-            var tempPressed by remember { mutableStateOf(false) }
-            val tempScale by animateFloatAsState(
-                targetValue = if (tempPressed && motionEnabled) 0.97f else 1f,
-                label = "heroTempTap",
+            val titleMaxSp = minOf(
+                AdaptiveTextTokens.HeroTitle.base.fontSize.value,
+                capSp(AdaptiveTextTokens.HeroTitle, titleMinBox, ComponentTokens.Hero.titleBudgetShare),
+            ).coerceAtLeast(AdaptiveTextTokens.HeroTitle.minSp)
+            val captionMaxSp = minOf(
+                AdaptiveTextTokens.HeroCaption.base.fontSize.value,
+                capSp(AdaptiveTextTokens.HeroCaption, captionMinBox, ComponentTokens.Hero.captionBudgetShare),
+            ).coerceAtLeast(AdaptiveTextTokens.HeroCaption.minSp)
+            val statusMaxSp = minOf(
+                AdaptiveTextTokens.HeroStatus.base.fontSize.value,
+                capSp(AdaptiveTextTokens.HeroStatus, statusMinBox, ComponentTokens.Hero.statusBudgetShare),
+            ).coerceAtLeast(AdaptiveTextTokens.HeroStatus.minSp)
+            val tempHeightCapSp = capSp(
+                AdaptiveTextTokens.HeroTemp,
+                tempMinLine,
+                ComponentTokens.Hero.tempBudgetShare,
             )
-            Box(
+            Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 84.dp)
-                    .padding(vertical = 2.dp),
-                contentAlignment = Alignment.CenterStart,
+                    .widthIn(max = LayoutTokens.contentMaxWidth)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .padding(horizontal = contentInset)
+                    .padding(top = 8.dp, bottom = 12.dp)
+                    .graphicsLayer {
+                        translationX = drag * 0.18f + activeTilt.x * 8f
+                        translationY = activeTilt.y * 4f
+                    },
             ) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val tempRole = AdaptiveTextTokens.HeroTemp
-                    val ratio = tempRole.base.lineHeight.value / tempRole.base.fontSize.value
-                    val heightCapSp = with(density) { maxHeight.toSp().value } / ratio
-                    val resolvedMaxSp = minOf(maxTemp, heightCapSp).coerceAtLeast(tempRole.minSp)
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = ComponentTokens.Hero.titleRowHeight)
+                        .xinghouClickable(onClick = onTitleClick, pressedScale = 0.97f, contentDescription = "目的地管理"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     XinghouText(
-                        text = temperatureText,
-                        role = tempRole,
+                        text = body.displayTitle,
+                        role = AdaptiveTextTokens.HeroTitle,
                         color = colors.inkPrimary,
-                        fontWeight = FontWeight.Light,
+                        maxWidth = (widthDp - 26.dp).coerceAtLeast(80.dp),
+                        maxLines = 1,
+                        maxSp = titleMaxSp,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN, Modifier.size(18.dp), color = colors.inkSecondary)
+                }
+                Spacer(Modifier.height(4.dp))
+                Box(
+                    modifier = Modifier.heightIn(min = ComponentTokens.Hero.descriptorRowHeight),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    XinghouText(
+                        text = body.primaryMetricLabel,
+                        role = AdaptiveTextTokens.HeroCaption,
+                        color = colors.inkSecondary,
                         maxWidth = widthDp,
                         maxLines = 1,
-                        maxSp = resolvedMaxSp,
-                        modifier = Modifier
-                            .graphicsLayer {
-                                scaleX = tempScale
-                                scaleY = tempScale
-                                transformOrigin = TransformOrigin(0f, 0.5f)
-                            }
-                            .xinghouClickable(
-                                onClick = onToggleUnit,
-                                pressedScale = 1f,
-                                contentDescription = "当前温度，点击切换温度单位",
-                            )
-                            .semantics { },
+                        maxSp = captionMaxSp,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                // 仅吸收负空间：多余高度留在描述与温度之间，温度底基线不漂移
+                Spacer(Modifier.weight(1f))
+                val temperatureText = TemperatureFormatter.formatBody(body, unit)
+                val maxTemp = maxTempOverride ?: with(density) { widthDp.value }.let { w ->
+                    when {
+                        w < 320f -> 78f
+                        w < 360f -> 86f
+                        w < 400f -> 94f
+                        else -> ComponentTokens.Hero.maxTemp.toFloat()
+                    }
+                }
+                var tempPressed by remember { mutableStateOf(false) }
+                val tempScale by animateFloatAsState(
+                    targetValue = if (tempPressed && motionEnabled) 0.97f else 1f,
+                    label = "heroTempTap",
+                )
+                val tempRole = AdaptiveTextTokens.HeroTemp
+                val resolvedTempMaxSp = minOf(maxTemp, tempHeightCapSp).coerceAtLeast(tempRole.minSp)
+                XinghouText(
+                    text = temperatureText,
+                    role = tempRole,
+                    color = colors.inkPrimary,
+                    fontWeight = FontWeight.Light,
+                    maxWidth = widthDp,
+                    maxLines = 1,
+                    maxSp = resolvedTempMaxSp,
+                    modifier = Modifier
+                        .graphicsLayer {
+                            scaleX = tempScale
+                            scaleY = tempScale
+                            transformOrigin = TransformOrigin(0f, 0.5f)
+                        }
+                        .xinghouClickable(
+                            onClick = onToggleUnit,
+                            pressedScale = 1f,
+                            contentDescription = "当前温度，点击切换温度单位",
+                        )
+                        .semantics { },
+                )
+                Spacer(Modifier.height(8.dp))
+                val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatBodyHigh(body, unit)}  最低 ${TemperatureFormatter.formatBodyLow(body, unit)}"
+                Box(
+                    modifier = Modifier.heightIn(min = ComponentTokens.Hero.statusRowHeight),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    XinghouText(
+                        text = statusLine,
+                        role = AdaptiveTextTokens.HeroStatus,
+                        color = colors.inkPrimary,
+                        maxWidth = widthDp,
+                        maxLines = 1,
+                        maxSp = statusMaxSp,
                     )
                 }
             }
-            val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatBodyHigh(body, unit)}  最低 ${TemperatureFormatter.formatBodyLow(body, unit)}"
-            Box(
-                modifier = Modifier.heightIn(min = ComponentTokens.Hero.statusRowHeight),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                XinghouText(
-                    text = statusLine,
-                    role = AdaptiveTextTokens.HeroStatus,
-                    color = colors.inkPrimary,
-                    maxWidth = widthDp,
-                    maxLines = 1,
-                )
-            }
-        }
         }
 
         WeatherVeil(

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -120,8 +119,7 @@ internal fun AlertDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding(),
+                .verticalScroll(rememberScrollState()),
         ) {
             XinghouSheetHeader(
                 title = alert.title,
@@ -154,7 +152,6 @@ internal fun AlertDetailSheet(
                 Spacer(Modifier.height(12.dp))
                 Text(text = "影响范围：当前目的地", color = colors.inkSecondary, style = XinghouTypeScale.Caption)
             }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }

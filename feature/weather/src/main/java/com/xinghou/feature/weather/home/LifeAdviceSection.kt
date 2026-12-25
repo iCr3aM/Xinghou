@@ -20,6 +20,7 @@ import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
+import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LifeAdvice
@@ -69,17 +70,17 @@ private fun AdviceTile(
                 pressedScale = 0.95f,
                 contentDescription = "${advice.label}，点击查看建议",
             )
-            .padding(horizontal = 4.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(vertical = LayoutTokens.rowGap),
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Center,
     ) {
         AdviceGlyph(icon = advice.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
             text = advice.label,
             role = AdaptiveTextTokens.Condition,
             color = colors.inkPrimary,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Start,
             maxLines = 3,
         )
     }

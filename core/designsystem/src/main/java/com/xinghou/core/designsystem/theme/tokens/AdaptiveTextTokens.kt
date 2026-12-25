@@ -30,13 +30,14 @@ object AdaptiveTextTokens {
     // C1：单行实测适配角色（不做反向字号缩放，系统字号放大时由真实测量在 [minSp, base] 内收口）
     val HeroTitle = AdaptiveTextRole(XinghouTypeScale.PageTitle, 12f, 1, FitPolicy.SingleLineFit)
     val HeroCaption = AdaptiveTextRole(XinghouTypeScale.Caption, 10f, 1, FitPolicy.SingleLineFit)
-    val HeroStatus = AdaptiveTextRole(XinghouTypeScale.Condition, 10f, 1, FitPolicy.SingleLineFit)
+    val HeroStatus = AdaptiveTextRole(XinghouTypeScale.Condition, 8f, 1, FitPolicy.SingleLineFit)
     val PinnedTitle = AdaptiveTextRole(
         XinghouTypeScale.CardTitle.copy(fontSize = 17.sp, lineHeight = 22.sp),
         11f,
         1,
         FitPolicy.SingleLineFit,
     )
+    val RowTitle = AdaptiveTextRole(XinghouTypeScale.CardTitle, 11f, 1, FitPolicy.SingleLineFit)
     val RowLabel = AdaptiveTextRole(XinghouTypeScale.Caption, 10f, 1, FitPolicy.SingleLineFit)
     val RowValue = AdaptiveTextRole(XinghouTypeScale.NumericS, 10f, 1, FitPolicy.SingleLineFit)
     val RowMeta = AdaptiveTextRole(XinghouTypeScale.Micro, 10f, 1, FitPolicy.SingleLineFit)

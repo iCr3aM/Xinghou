@@ -133,7 +133,7 @@ fun LocationsRoute(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = LayoutTokens.touchTargetMin)
-                    .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 10.dp),
+                    .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -176,18 +176,14 @@ fun LocationsRoute(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 10.dp),
+                        .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         text = "搜索结果：${filtered.size} 处",
                         color = colors.inkSecondary,
                         style = XinghouTypeScale.Caption,
                     )
-                    if (filtered.isEmpty()) {
-                        Text(text = "未找到“${query.trim()}”", color = colors.statusWarn, style = XinghouTypeScale.Caption)
-                    }
                 }
             }
             if (notice.isNotBlank()) {
@@ -195,7 +191,7 @@ fun LocationsRoute(
                     text = notice,
                     color = colors.statusWarn,
                     style = XinghouTypeScale.Condition,
-                    modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
                 )
             }
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
@@ -207,7 +203,12 @@ fun LocationsRoute(
                         start = LayoutTokens.pageHorizontalPadding,
                         end = LayoutTokens.pageHorizontalPadding,
                         top = 16.dp,
-                        bottom = if (undoBody != null) 90.dp else LayoutTokens.cardSpacing,
+                        bottom = if (undoBody != null) {
+                            LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset +
+                                LayoutTokens.cardInnerPadding + LayoutTokens.itemGap + LayoutTokens.rowGap
+                        } else {
+                            LayoutTokens.cardSpacing
+                        },
                     ),
                     verticalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                 ) {
@@ -298,9 +299,9 @@ fun LocationsRoute(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 16.dp)
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .heightIn(min = 56.dp)
                     .clip(ShapeTokens.PlateInset)
                     .background(colors.control.copy(alpha = 0.94f))
                     .border(1.dp, colors.hairlineStrong, ShapeTokens.PlateInset)
@@ -312,12 +313,13 @@ fun LocationsRoute(
                     color = colors.inkPrimary,
                     style = XinghouTypeScale.Body,
                     modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                 )
+                Spacer(Modifier.width(LayoutTokens.itemGap))
                 Box(
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
+                        .widthIn(min = LayoutTokens.touchTargetMin)
+                        .heightIn(min = LayoutTokens.touchTargetMin)
                         .xinghouClickable(
                             onClick = {
                                 val target = removed
@@ -483,10 +485,10 @@ internal fun ManagedDestinationCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = cardHeight)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LayoutTokens.rowGap)) {
                     XinghouText(
                         text = label,
                         role = AdaptiveTextTokens.ItemTitle,
@@ -516,6 +518,7 @@ internal fun ManagedDestinationCard(
                         maxWidth = 88.dp,
                         maxLines = 1,
                     )
+                    Spacer(Modifier.height(4.dp))
                     val range = "${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}"
                     XinghouText(
                         text = range,
@@ -551,7 +554,7 @@ internal fun DestinationSearchField(
         ObservatoryGlyph(
             ObservatoryIcon.SEARCH,
             Modifier
-                .padding(start = 14.dp)
+                .padding(start = 16.dp)
                 .size(20.dp),
             color = colors.inkSecondary,
         )
@@ -566,7 +569,7 @@ internal fun DestinationSearchField(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                .padding(start = 44.dp, end = if (query.isEmpty()) 14.dp else 44.dp),
+                .padding(start = 48.dp, end = if (query.isEmpty()) 16.dp else 48.dp),
             decorationBox = { inner ->
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                     if (query.isEmpty()) {

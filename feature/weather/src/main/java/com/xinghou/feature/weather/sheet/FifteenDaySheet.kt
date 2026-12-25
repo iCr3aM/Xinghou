@@ -6,11 +6,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
@@ -88,8 +92,7 @@ fun FifteenDaySheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = LayoutTokens.cardInnerPadding),
+                    .verticalScroll(rememberScrollState()),
             ) {
                 TrendBand(
                     rows = rows,
@@ -97,8 +100,8 @@ fun FifteenDaySheet(
                     highAll = highAll,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = LayoutTokens.pageHorizontalPadding)
-                        .height(ComponentTokens.FifteenDay.trendHeight),
+                        .height(ComponentTokens.FifteenDay.trendHeight)
+                        .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
                 )
                 Spacer(Modifier.height(8.dp))
                 rows.forEachIndexed { index, row ->
@@ -112,8 +115,14 @@ fun FifteenDaySheet(
                         onToggle = { expandedKey = if (expandedKey == key) null else key },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 2.dp),
+                            .padding(horizontal = LayoutTokens.pageHorizontalPadding),
                     )
+                    if (index != rows.lastIndex) {
+                        Hairline(
+                            color = colors.divider,
+                            modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding),
+                        )
+                    }
                 }
             }
         }
@@ -128,7 +137,7 @@ private fun TrendBand(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
-    Canvas(modifier = modifier.padding(vertical = 6.dp)) {
+    Canvas(modifier = modifier) {
         if (rows.size < 2) return@Canvas
         val span = (highAll - lowAll).coerceAtLeast(1.0)
         val pad = size.width * 0.04f
@@ -166,6 +175,7 @@ private fun TrendBand(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayRowItem(
     row: FifteenDayRow,
@@ -184,6 +194,7 @@ private fun DayRowItem(
 
     Box(
         modifier = modifier
+            .heightIn(min = ComponentTokens.FifteenDay.rowMinHeight)
             .clip(ShapeTokens.PlateInset)
             .background(if (isToday) colors.accent.copy(alpha = 0.08f) else androidx.compose.ui.graphics.Color.Transparent)
             .then(
@@ -198,52 +209,47 @@ private fun DayRowItem(
                 pressedScale = 0.99f,
                 contentDescription = "${row.label} ${row.condition} ${row.lowText} 到 ${row.highText}，点击${if (expanded) "收起" else "展开"}详情",
             )
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(vertical = 8.dp),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            // 统一两行布局：第一行标签/图标/条件，第二行低温/区间轨/高温；
+            // 320dp 与 200% 下条件、日期与极端温度均可完整收口，不依赖字号分支。
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(modifier = Modifier.width(48.dp)) {
-                    Text(
-                        text = row.label,
-                        color = if (isToday) colors.inkPrimary else labelColor,
-                        style = XinghouTypeScale.CardTitle,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = row.dateText,
-                        color = subColor,
-                        style = XinghouTypeScale.Caption,
-                        maxLines = 1,
-                    )
-                }
-                WeatherGlyph(kind = row.glyph, modifier = Modifier.size(26.dp))
-                Text(
+                DayLabelColumn(row = row, isToday = isToday, labelColor = labelColor, subColor = subColor, width = 72.dp)
+                WeatherGlyph(kind = row.glyph, modifier = Modifier.size(24.dp))
+                XinghouText(
                     text = row.condition,
+                    role = AdaptiveTextTokens.Condition,
                     color = subColor,
-                    style = XinghouTypeScale.Condition,
                     maxLines = 2,
                     modifier = Modifier.weight(1f),
                 )
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 XinghouText(
                     text = row.lowText,
                     role = AdaptiveTextTokens.RowValue,
                     color = subColor,
-                    textAlign = TextAlign.End,
-                    maxWidth = 44.dp,
+                    textAlign = TextAlign.Start,
+                    maxWidth = 80.dp,
                     maxLines = 1,
-                    modifier = Modifier.width(44.dp),
+                    modifier = Modifier.width(80.dp),
                 )
                 RangeBar(
                     lowK = row.lowK,
                     highK = row.highK,
                     lowAll = lowAll,
                     highAll = highAll,
-                    modifier = Modifier.width(52.dp).height(10.dp),
+                    modifier = Modifier.weight(1f).height(10.dp),
                 )
                 XinghouText(
                     text = row.highText,
@@ -251,36 +257,42 @@ private fun DayRowItem(
                     color = textColor,
                     textAlign = TextAlign.End,
                     fontWeight = FontWeight.SemiBold,
-                    maxWidth = 44.dp,
+                    maxWidth = 80.dp,
                     maxLines = 1,
-                    modifier = Modifier.width(44.dp),
+                    modifier = Modifier.width(80.dp),
                 )
             }
             if (expanded) {
                 Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 56.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(start = 80.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (row.hasNightDifference) {
-                        WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(18.dp))
-                        Text(
-                            text = "夜间 ${row.nightCondition}",
-                            color = subColor,
-                            style = XinghouTypeScale.Caption,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "夜间 ${row.nightCondition}",
+                                color = subColor,
+                                style = XinghouTypeScale.Caption,
+                            )
+                        }
                     }
                     val windArrowDeg = row.windDirectionDeg
                     if (row.windLabel.isNotBlank()) {
-                        if (windArrowDeg != null) {
-                            WindArrow(degrees = windArrowDeg, color = subColor)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (windArrowDeg != null) {
+                                WindArrow(degrees = windArrowDeg, color = subColor)
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Text(
+                                text = row.windLabel,
+                                color = subColor,
+                                style = XinghouTypeScale.Caption,
+                            )
                         }
-                        Text(
-                            text = row.windLabel,
-                            color = subColor,
-                            style = XinghouTypeScale.Caption,
-                        )
                     }
                     row.probability?.let { prob ->
                         Text(
@@ -292,6 +304,34 @@ private fun DayRowItem(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DayLabelColumn(
+    row: FifteenDayRow,
+    isToday: Boolean,
+    labelColor: androidx.compose.ui.graphics.Color,
+    subColor: androidx.compose.ui.graphics.Color,
+    width: androidx.compose.ui.unit.Dp,
+) {
+    val colors = LocalXinghouColors.current
+    Column(modifier = Modifier.width(width)) {
+        XinghouText(
+            text = row.label,
+            role = AdaptiveTextTokens.RowTitle,
+            color = if (isToday) colors.inkPrimary else labelColor,
+            fontWeight = FontWeight.SemiBold,
+            maxWidth = width,
+            maxLines = 1,
+        )
+        XinghouText(
+            text = row.dateText,
+            role = AdaptiveTextTokens.RowLabel,
+            color = subColor,
+            maxWidth = width,
+            maxLines = 1,
+        )
     }
 }
 

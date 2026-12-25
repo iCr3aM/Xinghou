@@ -12,6 +12,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
@@ -20,6 +21,15 @@ import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.FitPolicy
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.model.fitSingleLineSp
+
+/**
+ * 角色最小可读字号对应的实际行高（dp），按当前系统字号换算；
+ * 供 Hero 高度预算等布局收口使用，避免在 feature 内散落裸 sp。
+ */
+fun adaptiveMinLineHeightDp(role: AdaptiveTextRole, density: Density): Dp {
+    val ratio = role.base.lineHeight.value / role.base.fontSize.value
+    return with(density) { (role.minSp * ratio).sp.toDp() }
+}
 
 /**
  * 角色化文本：系统字号自然生效（sp 不做反向缩放）。
