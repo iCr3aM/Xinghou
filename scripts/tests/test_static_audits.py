@@ -14,6 +14,7 @@ import zlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import audit_contrast  # noqa: E402
 import audit_deep  # noqa: E402
 import audit_metrics  # noqa: E402
 import audit_v10  # noqa: E402
@@ -654,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5):
+        for idx in (0, 1, 2, 3, 4, 5, 6):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[6:]:
+        for row in rows[7:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1238,6 +1239,130 @@ class WebpDimensionsTest(unittest.TestCase):
         total = sum(f.stat().st_size for f in webps)
         self.assertLessEqual(total, 4 * 1024 * 1024)
         self.assertLessEqual(max(f.stat().st_size for f in webps), 40 * 1024)
+
+
+def _good_task7_guard_files() -> dict[str, str]:
+    return {
+        "semantic": (
+            "val fa = AccentColorPolicy.resolve(sceneAccent?.toArgb())\n"
+            "val accentFunctional = Color(fa.accentArgb)\n"
+            "accentFunctional = accentFunctional,\n"
+            "onAccent = Color(fa.onAccentArgb),\n"
+            "focusRing = accentFunctional.copy(alpha = 0.80f),\n"
+        ),
+        "accent": (
+            "object AccentColorPolicy {\n"
+            "    fun resolve(sceneAccentArgb: Long?): FunctionalAccentColors\n"
+            "    fun relativeLuminance(argb: Long): Double\n"
+            "    fun contrastRatio(foregroundArgb: Long, backgroundArgb: Long): Double\n"
+            "    fun mixArgb(first: Long, second: Long, fraction: Float): Long\n"
+            "    fun interpolatePagerAccent(accents: List<Long>, position: Float): Long\n"
+            "}\n"
+        ),
+        "home": (
+            "val sharedAccentArgb = AccentColorPolicy.interpolatePagerAccent(accents = pageAccents, position = pagerState.currentPage + pagerState.currentPageOffsetFraction)\n"
+            "val sharedColors = remember(sharedAccentArgb) { xinghouColors(Color(sharedAccentArgb)) }\n"
+            "CompositionLocalProvider(LocalXinghouColors provides sharedColors) {\n"
+            "    HorizontalPager(state = pagerState) { pageIndex -> HomePageContent(body = pageBody) }\n"
+            "    FloatingDock(pageCount = pageCount)\n"
+            "    FifteenDaySheet(body = body)\n"
+            "}\n"
+        ),
+        "hero": "fun HomeHero(body: CelestialBody) {}\n",
+        "hourly": "LazyRow(state = listState) { }\n",
+        "manage": (
+            "val selectionGate = remember { SelectionGate() }\n"
+            "var pendingSelectId by remember { mutableStateOf<String?>(null) }\n"
+            "isSelected = (pendingSelectId ?: selected?.id) == body.id,\n"
+            "delay(selectionFeedbackDelayMillis(motionEnabled))\n"
+        ),
+        "selection": (
+            "fun selectionFeedbackDelayMillis(motionEnabled: Boolean): Long = if (motionEnabled) 180L else 0L\n"
+            "class SelectionGate {\n"
+            "    private var active = false\n"
+            "    fun tryStart(): Boolean = synchronized(this) { if (active) false else { active = true; true } }\n"
+            "    fun reset() { synchronized(this) { active = false } }\n"
+            "}\n"
+        ),
+    }
+
+
+class Task7StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task7_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task7_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task7_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 4)
+
+        old = dict(good)
+        old["semantic"] = "accentFunctional = PrimitiveTokens.Aurora,\nonAccent = PrimitiveTokens.OnAurora,\n"
+        old["accent"] = ""
+        old["home"] = (
+            "val animatedAccent by animateColorAsState(targetValue = Color(scene.bodyAccentArgb))\n"
+            "val pageColors = xinghouColors(animatedAccent)\n"
+            "HorizontalPager(state = pagerState) { pageIndex -> CompositionLocalProvider(LocalXinghouColors provides pageColors) { HomePageContent() } }\n"
+        )
+        old["manage"] = "scope.launch { weatherRepository.selectBody(body.id); onSelected() }\n"
+        old["selection"] = ""
+        old["hero"] = "fun HomeHero() { detectHorizontalDragGestures { } }\n"
+        old_results = fn(old)
+        for keyword in ("U14 accentFunctional", "分页插值", "选中 180ms", "U16"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("semantic", good["semantic"].replace("accentFunctional = accentFunctional", "accentFunctional = PrimitiveTokens.Aurora"), "U14 accentFunctional"),
+            ("accent", good["accent"].replace("fun interpolatePagerAccent(", "fun interpolateAccent("), "U14 accentFunctional"),
+            ("home", good["home"] + "val old = animateColorAsState(x)\n", "分页插值"),
+            ("home", good["home"].replace("pagerState.currentPage + pagerState.currentPageOffsetFraction", "0f"), "分页插值"),
+            ("manage", good["manage"].replace("(pendingSelectId ?: selected?.id) == body.id", "selected?.id == body.id"), "选中 180ms"),
+            ("selection", good["selection"].replace("180L", "200L"), "选中 180ms"),
+            ("hourly", "fun HourlySection() {}\n", "U16"),
+            ("home", good["home"].replace("HomePageContent(body = pageBody)", "HomePageContent(body = pageBody) // LazyRow(\n"), "U16"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task7_guards(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK7_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 7 静态守卫未全过:\n" + "\n".join(failures))
+
+
+class AccentContrastMirrorTest(unittest.TestCase):
+    def test_python_mirror_matches_kotlin_fixed_vectors_and_enumerates_catalog(self):
+        for scene, expected_accent, expected_on in audit_contrast.ACCENT_FIXED_VECTORS:
+            self.assertEqual((expected_accent, expected_on), audit_contrast.resolve_accent(scene), hex(scene))
+        colors = audit_contrast.load_scene_accent_colors()
+        self.assertEqual(384, len(colors))
+        for bid, key, color in colors:
+            accent, on_accent = audit_contrast.resolve_accent(color)
+            plate = audit_contrast.mix_double(audit_contrast.OBSIDIAN, color, audit_contrast.f32(0.06))
+            self.assertGreaterEqual(audit_contrast.contrast_argb(accent, plate), 4.5, f"{bid}/{key}")
+            self.assertGreaterEqual(audit_contrast.contrast_argb(accent, audit_contrast.BASALT), 4.5, f"{bid}/{key}")
+            self.assertGreaterEqual(audit_contrast.contrast_argb(accent, audit_contrast.VOID), 4.5, f"{bid}/{key}")
+            self.assertGreaterEqual(audit_contrast.contrast_argb(accent, on_accent), 4.5, f"{bid}/{key}")
 
 
 if __name__ == "__main__":

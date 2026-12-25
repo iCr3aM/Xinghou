@@ -3,6 +3,8 @@ package com.xinghou.core.designsystem.theme.tokens
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
+import com.xinghou.core.model.AccentColorPolicy
 
 /** 第 2 层语义色：按用途命名，深色唯一主题。 */
 data class XinghouColors(
@@ -44,6 +46,8 @@ fun xinghouColors(sceneAccent: Color? = null): XinghouColors = defaultXinghouCol
 
 fun defaultXinghouColors(sceneAccent: Color? = null): XinghouColors {
     val accent = sceneAccent ?: PrimitiveTokens.Aurora
+    val fa = AccentColorPolicy.resolve(sceneAccent?.toArgb()?.toLong())
+    val accentFunctional = Color(fa.accentArgb)
     val plate = if (sceneAccent == null) {
         PrimitiveTokens.Obsidian
     } else {
@@ -67,8 +71,8 @@ fun defaultXinghouColors(sceneAccent: Color? = null): XinghouColors {
         inkSecondary = PrimitiveTokens.Ink2,
         inkTertiary = PrimitiveTokens.Ink3,
         accent = accent,
-        accentFunctional = PrimitiveTokens.Aurora,
-        onAccent = PrimitiveTokens.OnAurora,
+        accentFunctional = accentFunctional,
+        onAccent = Color(fa.onAccentArgb),
         scrimStrong = PrimitiveTokens.Black.copy(alpha = 0.55f),
         scrimSoft = PrimitiveTokens.Black.copy(alpha = 0.30f),
         statusInfo = PrimitiveTokens.SignalInfo,
@@ -79,7 +83,7 @@ fun defaultXinghouColors(sceneAccent: Color? = null): XinghouColors {
         statusContainerNotice = PrimitiveTokens.SignalNotice.copy(alpha = 0.14f),
         statusContainerWarn = PrimitiveTokens.SignalWarn.copy(alpha = 0.14f),
         statusContainerSevere = PrimitiveTokens.SignalSevere.copy(alpha = 0.14f),
-        focusRing = PrimitiveTokens.Aurora.copy(alpha = 0.80f),
+        focusRing = accentFunctional.copy(alpha = 0.80f),
         dataRangeTrack = PrimitiveTokens.Slate,
         dataRangeCold = PrimitiveTokens.TempCold,
         dataRangeHot = PrimitiveTokens.TempHot,

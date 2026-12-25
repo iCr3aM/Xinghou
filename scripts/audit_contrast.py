@@ -9,8 +9,10 @@
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 import re
+import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -62,6 +64,99 @@ def contrast(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
     la, lb = rel_lum(a), rel_lum(b)
     hi, lo = max(la, lb), min(la, lb)
     return (hi + 0.05) / (lo + 0.05)
+
+
+# ---- AccentColorPolicy 镜像（与 core/model/AccentColorPolicy.kt 逐位一致）----
+AURORA = 0xFF7FE3D2
+ON_AURORA = 0xFF06231F
+OBSIDIAN = 0xFF0E1117
+BASALT = 0xFF141821
+VOID = 0xFF080A0F
+INK1 = 0xFFF5F7FA
+WHITE = 0xFFFFFFFF
+
+
+def f32(x: float) -> float:
+    return struct.unpack("f", struct.pack("f", x))[0]
+
+
+def rel_lum_argb(argb: int) -> float:
+    return rel_lum(((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF))
+
+
+def contrast_argb(a: int, b: int) -> float:
+    la, lb = rel_lum_argb(a), rel_lum_argb(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def mix_double(first: int, second: int, fraction: float) -> int:
+    f = max(0.0, min(1.0, fraction))
+    out = 0xFF000000
+    for shift in (16, 8, 0):
+        a = (first >> shift) & 0xFF
+        b = (second >> shift) & 0xFF
+        v = math.floor(a * (1 - f) + b * f + 0.5)
+        out |= max(0, min(255, v)) << shift
+    return out
+
+
+def mix_argb(first: int, second: int, fraction: float) -> int:
+    return mix_double(first, second, f32(fraction))
+
+
+def resolve_accent(scene_argb: int | None) -> tuple[int, int]:
+    if scene_argb is None:
+        return AURORA, ON_AURORA
+    scene = scene_argb | 0xFF000000
+    base = mix_double(AURORA, scene, f32(0.65))
+    plate = mix_double(OBSIDIAN, scene, f32(0.06))
+    backgrounds = (plate, BASALT, VOID)
+
+    def min_contrast(candidate: int) -> float:
+        return min(contrast_argb(candidate, bg) for bg in backgrounds)
+
+    accent = base
+    if min_contrast(base) < 4.6:
+        lo, hi = 0.0, 0.85
+        for _ in range(64):
+            mid = (lo + hi) / 2.0
+            if min_contrast(mix_double(base, WHITE, mid)) >= 4.6:
+                hi = mid
+            else:
+                lo = mid
+        accent = mix_double(base, WHITE, hi)
+        if min_contrast(accent) < 4.6:
+            accent = mix_double(base, WHITE, 0.95)
+    on_accent = OBSIDIAN if contrast_argb(accent, OBSIDIAN) >= contrast_argb(accent, INK1) else INK1
+    return accent, on_accent
+
+
+ACCENT_FIXED_VECTORS = [
+    (0xFF000000, 0xFF6F8783, 0xFF0E1117),
+    (0xFFFFFFFF, 0xFFD2F5EF, 0xFF0E1117),
+    (0xFFFF0000, 0xFFD55B56, 0xFF0E1117),
+    (0xFF145A32, 0xFF429071, 0xFF0E1117),
+    (0xFF8A6D00, 0xFF86964A, 0xFF0E1117),
+    (0xFF7D3C98, 0xFF837CAF, 0xFF0E1117),
+    (0xFF808080, 0xFF80A39D, 0xFF0E1117),
+    (0xFF7FE3D2, 0xFF7FE3D2, 0xFF0E1117),
+]
+
+
+def load_scene_accent_colors() -> list[tuple[str, str, int]]:
+    """枚举目录全部场景的 start/mid/end 三个强调色（128 处 × 3 = 384 色）。"""
+    out: list[tuple[str, str, int]] = []
+    for path in (CATALOG_BASE, CATALOG_SPECIAL):
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        for b in data.get("bodies", []):
+            scene = b.get("scene") or {}
+            for key in ("accentStartColor", "accentMidColor", "accentEndColor"):
+                raw = scene.get(key)
+                if isinstance(raw, str) and re.match(r"^#[0-9A-Fa-f]{6}$", raw):
+                    r, g, bl = hex_to_rgb(raw)
+                    out.append((b.get("bodyId", "?"), key, 0xFF000000 | (r << 16) | (g << 8) | bl))
+    return out
 
 
 def parse_tokens(text: str) -> dict[str, tuple[int, int, int]]:
@@ -144,6 +239,40 @@ def main() -> int:
                     worst = (ratio, bid, plate)
             checks.append((worst[0] >= minimum, f"场景混色对比度：{label}",
                            f"最差 {worst[1]} {worst[0]:.2f}:1（plate={worst[2]}）≥ {minimum}"))
+
+    # 3. AccentColorPolicy 镜像自检与全目录功能色对比度
+    vector_mismatch = []
+    for scene, expected_accent, expected_on in ACCENT_FIXED_VECTORS:
+        accent, on_accent = resolve_accent(scene)
+        if accent != expected_accent or on_accent != expected_on:
+            vector_mismatch.append(f"{scene:#010X} -> {accent:#010X}/{on_accent:#010X}")
+    checks.append((not vector_mismatch, "功能色固定向量自检（8 组）",
+                   ", ".join(vector_mismatch[:3]) if vector_mismatch else "与 Kotlin 向量逐位一致"))
+    checks.append((resolve_accent(None) == (AURORA, ON_AURORA), "功能色空输入回退 Aurora / OnAurora",
+                   f"{resolve_accent(None)[0]:#010X}/{resolve_accent(None)[1]:#010X}"))
+
+    scene_colors = load_scene_accent_colors()
+    if not scene_colors:
+        checks.append((False, "功能色对比度枚举（目录 384 色）", "目录未读到场景强调色"))
+    else:
+        worst_accent = (999.0, "", "")
+        worst_on = (999.0, "", "")
+        bad_count = 0
+        for bid, key, color in scene_colors:
+            accent, on_accent = resolve_accent(color)
+            plate = mix_double(OBSIDIAN, color, f32(0.06))
+            min_bg = min(contrast_argb(accent, plate), contrast_argb(accent, BASALT), contrast_argb(accent, VOID))
+            on_ratio = contrast_argb(accent, on_accent)
+            if min_bg < 4.5 or on_ratio < 4.5:
+                bad_count += 1
+            if min_bg < worst_accent[0]:
+                worst_accent = (min_bg, bid, key)
+            if on_ratio < worst_on[0]:
+                worst_on = (on_ratio, bid, key)
+        checks.append((bad_count == 0 and len(scene_colors) == 384,
+                       "功能色对比度枚举：accentFunctional 对 plate/Basalt/Void 与 onAccent 对 accentFunctional ≥4.5",
+                       f"{len(scene_colors)} 色，失败 {bad_count}，最差背景 {worst_accent[1]} {worst_accent[0]:.2f}:1，"
+                       f"最差前景 {worst_on[1]} {worst_on[0]:.2f}:1"))
 
     passed = sum(1 for ok, _, _ in checks if ok)
     failed = len(checks) - passed

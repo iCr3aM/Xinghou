@@ -67,6 +67,7 @@ import com.xinghou.core.designsystem.component.SceneThumbnail
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -82,6 +83,8 @@ import com.xinghou.core.domain.destinations.destinationTitleFor
 import com.xinghou.core.domain.destinations.settleReveal
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
+import com.xinghou.core.domain.selection.SelectionGate
+import com.xinghou.core.domain.selection.selectionFeedbackDelayMillis
 import com.xinghou.core.domain.theme.SceneThemeResolver
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureFormatter
@@ -107,6 +110,9 @@ fun LocationsRoute(
     var notice by remember { mutableStateOf("") }
     var undoBody by remember { mutableStateOf<CelestialBody?>(null) }
     var openId by remember { mutableStateOf<String?>(null) }
+    var pendingSelectId by remember { mutableStateOf<String?>(null) }
+    val selectionGate = remember { SelectionGate() }
+    val motionEnabled = LocalMotionEnabled.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
@@ -239,7 +245,7 @@ fun LocationsRoute(
                                         body = body,
                                         label = destinationLabel(body, duplicateNames),
                                         unit = unit,
-                                        isSelected = body.id == selected?.id,
+                                        isSelected = (pendingSelectId ?: selected?.id) == body.id,
                                         isSaved = isSaved,
                                         canRemove = isSaved && savedIds.size > 1,
                                         revealed = openId == body.id,
@@ -261,8 +267,11 @@ fun LocationsRoute(
                                                         onSelected()
                                                     }
                                                 }
-                                            } else {
+                                            } else if (selectionGate.tryStart()) {
+                                                pendingSelectId = body.id
+                                                haptics.tick()
                                                 scope.launch {
+                                                    delay(selectionFeedbackDelayMillis(motionEnabled))
                                                     weatherRepository.selectBody(body.id)
                                                     onSelected()
                                                 }

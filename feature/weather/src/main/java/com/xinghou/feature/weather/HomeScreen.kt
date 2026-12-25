@@ -1,7 +1,6 @@
 package com.xinghou.feature.weather
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -71,6 +70,7 @@ import com.xinghou.core.domain.destinations.resolvePagerTarget
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
+import com.xinghou.core.model.AccentColorPolicy
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.SceneThemeSpec
@@ -157,6 +157,12 @@ fun HomeScreen(
         }
         val initialPage = remember(pages) { pages.indexOfFirst { it.id == body.id }.coerceAtLeast(0) }
         val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pages.size })
+        val pageAccents = remember(pages) { pages.map { SceneThemeResolver.resolve(it).bodyAccentArgb } }
+        val sharedAccentArgb = AccentColorPolicy.interpolatePagerAccent(
+            accents = pageAccents,
+            position = pagerState.currentPage + pagerState.currentPageOffsetFraction,
+        )
+        val sharedColors = remember(sharedAccentArgb) { xinghouColors(Color(sharedAccentArgb)) }
         val selectedId by rememberUpdatedState(body.id)
 
         // 分页停稳后写回当前目的地；drop(1) 避免页数变化重启收集时误写非选中页。
@@ -187,90 +193,86 @@ fun HomeScreen(
         var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
         val paused = show15DaySheet || selectedAdvice != null || selectedAlert != null
 
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 1,
-            pageSpacing = 0.dp,
-            userScrollEnabled = pages.size > 1,
-            key = { pages[it].id },
-        ) { pageIndex ->
-            val pageBody = pages[pageIndex]
-            val scene = remember(pageBody) { SceneThemeResolver.resolve(pageBody) }
-            val animatedAccent by animateColorAsState(
-                targetValue = Color(scene.bodyAccentArgb),
-                animationSpec = tween(280),
-                label = "sceneAccent",
-            )
-            val pageColors = xinghouColors(animatedAccent)
-            val pagePaused = paused || pagerState.currentPage != pageIndex
-            CompositionLocalProvider(LocalXinghouColors provides pageColors) {
+        CompositionLocalProvider(LocalXinghouColors provides sharedColors) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    beyondViewportPageCount = 1,
+                    pageSpacing = 0.dp,
+                    userScrollEnabled = pages.size > 1,
+                    key = { pages[it].id },
+                ) { pageIndex ->
+                    val pageBody = pages[pageIndex]
+                    val scene = remember(pageBody) { SceneThemeResolver.resolve(pageBody) }
+                    val pagePaused = paused || pagerState.currentPage != pageIndex
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                val offset = ((pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction)
+                                    .coerceIn(-1f, 1f)
+                                val distance = kotlin.math.abs(offset)
+                                val scale = 1f - 0.04f * distance
+                                scaleX = scale
+                                scaleY = scale
+                                alpha = 1f - 0.45f * distance
+                            },
+                    ) {
+                        HomePageContent(
+                            body = pageBody,
+                            scene = scene,
+                            unit = unit,
+                            paused = pagePaused,
+                            tiltEnabled = motionEnabled && foreground && !pagePaused,
+                            onOpenManage = onOpenManage,
+                            onToggleUnit = onToggleUnit,
+                            onOpen15Day = { show15DaySheet = true },
+                            onOpenSettings = onOpenSettings,
+                            onAdviceClick = { selectedAdvice = it },
+                            onAlertClick = { selectedAlert = it },
+                        )
+                    }
+                }
+
+                val pageCount = pages.size
+                val currentPage = pagerState.currentPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            val offset = ((pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction)
-                                .coerceIn(-1f, 1f)
-                            val distance = kotlin.math.abs(offset)
-                            val scale = 1f - 0.04f * distance
-                            scaleX = scale
-                            scaleY = scale
-                            alpha = 1f - 0.45f * distance
-                        },
-                ) {
-                    HomePageContent(
-                        body = pageBody,
-                        scene = scene,
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(colors.canvas)
+                        .navigationBarsPadding()
+                        .height(LayoutTokens.dockOverlayHeight)
+                        .testTag("dock_bounds_anchor"),
+                )
+                FloatingDock(
+                    pageCount = pageCount,
+                    currentPage = currentPage,
+                    onManageClick = onOpenManage,
+                    onAddClick = onOpenAdd,
+                    onNextClick = onSelectNext,
+                    pageOffsetFraction = { if (pageCount > 1) pagerState.currentPageOffsetFraction else 0f },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding(),
+                )
+
+                if (show15DaySheet) {
+                    FifteenDaySheet(body = body, unit = unit, onDismiss = { show15DaySheet = false })
+                }
+                selectedAdvice?.let { advice ->
+                    LifeAdviceSheet(
+                        body = body,
+                        advice = advice,
                         unit = unit,
-                        paused = pagePaused,
-                        tiltEnabled = motionEnabled && foreground && !pagePaused,
-                        onOpenManage = onOpenManage,
-                        onToggleUnit = onToggleUnit,
-                        onOpen15Day = { show15DaySheet = true },
-                        onOpenSettings = onOpenSettings,
-                        onAdviceClick = { selectedAdvice = it },
-                        onAlertClick = { selectedAlert = it },
+                        onDismiss = { selectedAdvice = null },
                     )
                 }
+                selectedAlert?.let { alert ->
+                    AlertDetailSheet(alert = alert, onDismiss = { selectedAlert = null })
+                }
             }
-        }
-
-        val pageCount = pages.size
-        val currentPage = pagerState.currentPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .background(colors.canvas)
-                .navigationBarsPadding()
-                .height(LayoutTokens.dockOverlayHeight)
-                .testTag("dock_bounds_anchor"),
-        )
-        FloatingDock(
-            pageCount = pageCount,
-            currentPage = currentPage,
-            onManageClick = onOpenManage,
-            onAddClick = onOpenAdd,
-            onNextClick = onSelectNext,
-            pageOffsetFraction = { if (pageCount > 1) pagerState.currentPageOffsetFraction else 0f },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding(),
-        )
-
-        if (show15DaySheet) {
-            FifteenDaySheet(body = body, unit = unit, onDismiss = { show15DaySheet = false })
-        }
-        selectedAdvice?.let { advice ->
-            LifeAdviceSheet(
-                body = body,
-                advice = advice,
-                unit = unit,
-                onDismiss = { selectedAdvice = null },
-            )
-        }
-        selectedAlert?.let { alert ->
-            AlertDetailSheet(alert = alert, onDismiss = { selectedAlert = null })
         }
     }
 }

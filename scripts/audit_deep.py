@@ -1228,12 +1228,95 @@ def audit_task5_guards() -> None:
         check(ok, name, detail)
 
 
+TASK7_GUARD_PATHS = {
+    "semantic": "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/SemanticTokens.kt",
+    "accent": "core/model/src/main/kotlin/com/xinghou/core/model/AccentColorPolicy.kt",
+    "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
+    "hourly": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt",
+    "manage": "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
+    "selection": "core/domain/src/main/kotlin/com/xinghou/core/domain/selection/SelectionFeedbackPolicy.kt",
+}
+
+
+def check_task7_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """Task 7 纯静态守卫：U14 主题色规范化/分页插值/选中反馈与 U16 手势归属。"""
+    src = {key: _guard_source(files, key, TASK7_GUARD_PATHS) for key in TASK7_GUARD_PATHS}
+    semantic, accent, home, hero = src["semantic"], src["accent"], src["home"], src["hero"]
+    hourly, manage, selection = src["hourly"], src["manage"], src["selection"]
+    results: list[tuple[str, bool, str]] = []
+
+    accent_checks = {
+        "AccentColorPolicy 纯函数": "object AccentColorPolicy" in accent and "fun resolve(" in accent
+            and "fun relativeLuminance(" in accent and "fun contrastRatio(" in accent
+            and "fun mixArgb(" in accent and "fun interpolatePagerAccent(" in accent,
+        "语义层接入功能色规范化": "AccentColorPolicy.resolve(" in semantic
+            and "accentFunctional = accentFunctional" in semantic
+            and "onAccent = Color(fa.onAccentArgb)" in semantic
+            and "focusRing = accentFunctional.copy(alpha = 0.80f)" in semantic,
+        "功能色不再固定 Aurora": "accentFunctional = PrimitiveTokens.Aurora" not in semantic,
+    }
+    results.append((
+        "Task 7 守卫：U14 accentFunctional 随场景强调色并经对比度规范化",
+        all(accent_checks.values()),
+        "缺项: " + ", ".join(k for k, v in accent_checks.items() if not v) if not all(accent_checks.values()) else "功能色规范化满足",
+    ))
+
+    theme_checks = {
+        "首页按分页连续插值": "interpolatePagerAccent(" in home
+            and "pagerState.currentPage + pagerState.currentPageOffsetFraction" in home
+            and "CompositionLocalProvider(LocalXinghouColors provides sharedColors)" in home,
+        "移除每页孤立颜色动画": "animateColorAsState" not in home and "pageColors" not in home,
+        "Dock 与 Sheet 共享主题": "sharedColors" in home and "FloatingDock(" in home and "FifteenDaySheet(" in home,
+    }
+    results.append((
+        "Task 7 守卫：U14 首页共享主题随分页插值且无每页孤立动画",
+        all(theme_checks.values()),
+        "缺项: " + ", ".join(k for k, v in theme_checks.items() if not v) if not all(theme_checks.values()) else "分页主题插值满足",
+    ))
+
+    feedback_checks = {
+        "选中延迟纯函数 180/0": "fun selectionFeedbackDelayMillis(" in selection and "180L" in selection and "0L" in selection,
+        "SelectionGate 防连点": "class SelectionGate" in selection and "synchronized" in selection,
+        "管理页接入 pending 高亮与门控": "SelectionGate()" in manage and "pendingSelectId" in manage
+            and "selectionFeedbackDelayMillis(" in manage and "pendingSelectId ?: selected?.id" in manage,
+    }
+    results.append((
+        "Task 7 守卫：U14 管理页选中 180ms 高亮过渡与防连点",
+        all(feedback_checks.values()),
+        "缺项: " + ", ".join(k for k, v in feedback_checks.items() if not v) if not all(feedback_checks.values()) else "选中反馈满足",
+    ))
+
+    u16_checks = {
+        "外层整页 Pager 包 HomePageContent": "HorizontalPager(" in home and "HomePageContent(" in home,
+        "内层 LazyRow 仅限 24h": "LazyRow(" in hourly and "LazyRow(" not in home,
+        "Hero 无阈值翻页": "HorizontalPager" not in hero and "detectHorizontalDragGestures" not in hero
+            and "onSelectNext" not in hero,
+    }
+    results.append((
+        "Task 7 守卫：U16 手势归属保持（外层整页切目的地、24h 内横滑浏览小时）",
+        all(u16_checks.values()),
+        "缺项: " + ", ".join(k for k, v in u16_checks.items() if not v) if not all(u16_checks.values()) else "手势归属满足",
+    ))
+    return results
+
+
+def audit_task7_guards() -> None:
+    files = {}
+    for key, rel in TASK7_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task7_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
     audit_task2_guards()
     audit_task3_guards()
     audit_task5_guards()
+    audit_task7_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()
