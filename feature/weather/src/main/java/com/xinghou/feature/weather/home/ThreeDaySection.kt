@@ -95,10 +95,11 @@ private fun ThreeDayRow(
             Box(modifier = Modifier.width(labelWidth), contentAlignment = Alignment.CenterStart) {
                 XinghouText(
                     text = day.label,
-                    role = AdaptiveTextTokens.ItemTitle,
+                    role = AdaptiveTextTokens.RowTitle,
                     color = colors.inkPrimary,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
+                    maxWidth = labelWidth,
+                    maxLines = 1,
                 )
             }
             WeatherGlyph(kind = day.glyph, modifier = Modifier.size(glyphSize))

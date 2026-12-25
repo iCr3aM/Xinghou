@@ -137,14 +137,24 @@ private fun TrendBand(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
-    Box(modifier = modifier) {
-        Canvas(modifier = Modifier.matchParentSize()) {
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TrendLegend(color = colors.dataRangeHot, dashed = false, label = "最高")
+            Spacer(Modifier.width(8.dp))
+            TrendLegend(color = colors.dataRangeCold, dashed = true, label = "最低")
+        }
+        Spacer(Modifier.height(2.dp))
+        Canvas(modifier = Modifier.fillMaxWidth().weight(1f)) {
             if (rows.size < 2) return@Canvas
             val span = (highAll - lowAll).coerceAtLeast(1.0)
             val pad = size.width * 0.04f
             val usable = size.width - pad * 2f
-            val cy = size.height * 0.58f
-            val amp = size.height * 0.28f
+            val cy = size.height * 0.5f
+            val amp = size.height * 0.36f
             fun xAt(i: Int) = pad + usable * i / (rows.size - 1).toFloat()
             fun yAt(v: Double) = cy - (((v - lowAll) / span).toFloat() - 0.5f) * 2f * amp
             fun drawSeries(values: List<Double>, color: androidx.compose.ui.graphics.Color, dashed: Boolean) {
@@ -173,14 +183,6 @@ private fun TrendBand(
             }
             drawSeries(rows.map { it.highK }, colors.dataRangeHot, dashed = false)
             drawSeries(rows.map { it.lowK }, colors.dataRangeCold, dashed = true)
-        }
-        Row(
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            TrendLegend(color = colors.dataRangeHot, dashed = false, label = "最高")
-            TrendLegend(color = colors.dataRangeCold, dashed = true, label = "最低")
         }
     }
 }

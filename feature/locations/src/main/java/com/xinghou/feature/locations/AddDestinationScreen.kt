@@ -161,7 +161,7 @@ fun AddLocationsRoute(
                 items(filtered, key = { it.id }) { body ->
                     val saved = body.id in savedSet
                     AddDestinationCard(
-                        title = body.displayTitle,
+                        title = destinationTitle(body),
                         location = destinationLocation(body),
                         saved = saved,
                         enabled = !saved && !capReached,
@@ -253,6 +253,9 @@ private fun AddDestinationCard(
         }
     }
 }
+
+private fun destinationTitle(body: CelestialBody): String =
+    body.shortNameZh.trim().ifBlank { body.cleanNameZh }
 
 private fun destinationLocation(body: CelestialBody): String {
     val parent = body.parentNameZh.trim()

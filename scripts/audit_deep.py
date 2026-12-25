@@ -333,8 +333,12 @@ def audit_logic_guards() -> None:
           "排版 2.0 守卫：Sheet 底部间距由壳单点提供，内容区无重复叠加", "XinghouSheet + 各 Sheet")
     check("compactRow" not in fifteen_src and "longRowContent" not in fifteen_src
           and "width = 72.dp" in fifteen_src and "width(80.dp)" in fifteen_src
-          and "AdaptiveTextTokens.RowTitle" in fifteen_src and "RowTitle" in adaptive_tokens_src,
-          "排版 2.0 守卫：15 日统一两行布局（标签 72 / 温度列 80）与 RowTitle 角色", "FifteenDaySheet")
+          and "AdaptiveTextTokens.RowTitle" in fifteen_src and "RowTitle" in adaptive_tokens_src
+          and "AdaptiveTextTokens.RowTitle" in three_src and "maxWidth = labelWidth" in three_src
+          and "align(Alignment.TopEnd)" not in fifteen_src
+          and "horizontalArrangement = Arrangement.End" in fifteen_src,
+          "排版 2.0 守卫：15 日统一两行布局（标签 72 / 温度列 80）与 RowTitle 角色；3 日标签单行收口、趋势图例不叠线",
+          "FifteenDaySheet + ThreeDaySection")
     spacing_hits = []
     spacing_pattern = re.compile(
         r"(?:padding\([^)]*?|spacedBy\([^)]*?|Spacer\(Modifier\.(?:height|width|size)\([^)]*?)"
@@ -423,8 +427,11 @@ def audit_logic_guards() -> None:
     add_d_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     check("BoxWithConstraints" in add_d_src and "AddCardMinHeightDp = 72" in add_d_src
           and "AdaptiveTextTokens.RowTitle" in add_d_src and "AdaptiveTextTokens.RowLabel" in add_d_src
-          and "destinationLocation(body)" in add_d_src and "maxLines = 6" not in add_d_src,
-          "批次 D 守卫：添加胶囊统一 72dp 高度，第一行名称/第二行所属位置双行收口", "AddDestinationScreen")
+          and "destinationTitle(body)" in add_d_src and "destinationLocation(body)" in add_d_src
+          and "body.shortNameZh.trim().ifBlank { body.cleanNameZh }" in add_d_src
+          and "maxLines = 6" not in add_d_src,
+          "批次 D 守卫：添加胶囊统一 72dp 高度，第一行地点名/第二行所属位置且不重复父天体",
+          "AddDestinationScreen")
     check("TrendLegend(" in fifteen_src and '"最高"' in fifteen_src and '"最低"' in fifteen_src,
           "批次 D 守卫：15 日趋势带补齐最高/最低图例", "FifteenDaySheet")
     catalog_blob = read("core/data/src/main/assets/offline/catalog_v10.json") + read("core/data/src/main/assets/offline/catalog_special_v11.json")
