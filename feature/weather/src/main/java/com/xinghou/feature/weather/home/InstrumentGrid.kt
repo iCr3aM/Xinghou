@@ -28,10 +28,13 @@ import com.xinghou.core.designsystem.component.instrument.HorizonArc
 import com.xinghou.core.designsystem.component.instrument.PressureTrack
 import com.xinghou.core.designsystem.component.instrument.ScaleTrack
 import com.xinghou.core.designsystem.component.metricKindForTitle
+import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.domain.climate.InstrumentCardSnapshot
 import com.xinghou.core.domain.climate.InstrumentVisual
 import com.xinghou.core.domain.climate.instrumentCardsFor
@@ -46,6 +49,10 @@ internal fun InstrumentGrid(
     modifier: Modifier = Modifier,
 ) {
     val cards = instrumentCardsFor(body, unit)
+    val metricPhase = rememberGlyphPhaseSource(
+        MotionTokens.IconLoop.metricPeriodMs,
+        enabled = LocalMotionEnabled.current,
+    )
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= 540.dp) 4 else 2
         val gap = LayoutTokens.cardSpacing
@@ -60,6 +67,7 @@ internal fun InstrumentGrid(
                         InstrumentCard(
                             card = card,
                             width = cellWidth,
+                            phase = metricPhase,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -74,6 +82,7 @@ internal fun InstrumentGrid(
 private fun InstrumentCard(
     card: InstrumentCardSnapshot,
     width: Dp,
+    phase: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -94,6 +103,7 @@ private fun InstrumentCard(
                 kind = metricKindForTitle(card.title),
                 modifier = Modifier.size(14.dp),
                 color = colors.inkSecondary,
+                phase = phase,
             )
             XinghouText(
                 text = card.title,

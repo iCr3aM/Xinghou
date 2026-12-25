@@ -27,10 +27,13 @@ import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
+import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.domain.advice.dailyAdviceFor
 import com.xinghou.core.model.CelestialBody
@@ -49,6 +52,10 @@ fun LifeAdviceSheet(
 ) {
     val colors = LocalXinghouColors.current
     val days = body.forecast.take(3)
+    val advicePhase = rememberGlyphPhaseSource(
+        MotionTokens.IconLoop.advicePeriodMs,
+        enabled = LocalMotionEnabled.current,
+    )
     XinghouSheet(onDismissRequest = onDismiss, modifier = modifier, heightFraction = 0.70f) { dismiss ->
         Column(
             modifier = Modifier
@@ -110,6 +117,7 @@ fun LifeAdviceSheet(
                                 advice = advice,
                                 unit = unit,
                                 special = body.extremeTemperatureK != null,
+                                phase = advicePhase,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -128,6 +136,7 @@ private fun DayAdviceCard(
     advice: LifeAdvice,
     unit: TemperatureUnit,
     special: Boolean,
+    phase: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -166,7 +175,12 @@ private fun DayAdviceCard(
             maxLines = 4,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
-        AdviceGlyph(icon = daily.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
+        AdviceGlyph(
+            icon = daily.icon,
+            modifier = Modifier.size(ComponentTokens.Advice.iconSize),
+            color = colors.inkSecondary,
+            phase = phase,
+        )
         Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
             text = daily.label,

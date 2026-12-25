@@ -40,12 +40,14 @@ import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
-import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.MotionAnimatedContent
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.designsystem.theme.xinghouAnimateFloatAsState
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.model.TemperatureUnit
 import kotlinx.coroutines.launch
@@ -60,7 +62,6 @@ fun SettingsRoute(
     val colors = LocalXinghouColors.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val haptics = rememberHaptics()
     var showCredits by remember { mutableStateOf(false) }
     var publicExpanded by remember { mutableStateOf(false) }
     val unit by (settingsRepository?.observeTemperatureUnit()
@@ -124,7 +125,6 @@ fun SettingsRoute(
                             value = unitLabel(unit),
                             onClick = {
                                 val next = unit.toggled()
-                                haptics.tick()
                                 scope.launch { settingsRepository?.setTemperatureUnit(next) }
                             },
                             contentDescription = "温度单位，当前 ${unitLabel(unit)}，点击切换",
@@ -191,6 +191,11 @@ fun SettingsRoute(
                             }
                         }
                         if (attributionGroups.publicItems.isNotEmpty()) {
+                            val arrowDegrees by xinghouAnimateFloatAsState(
+                                targetValue = if (publicExpanded) 180f else 0f,
+                                animationSpec = MotionTokens.StateChange,
+                                label = "publicCreditsArrow",
+                            )
                             Spacer(Modifier.height(12.dp))
                             Hairline(color = colors.hairlineStrong)
                             Row(
@@ -218,7 +223,7 @@ fun SettingsRoute(
                                     icon = ObservatoryIcon.CHEVRON_DOWN,
                                     modifier = Modifier
                                         .size(20.dp)
-                                        .rotate(if (publicExpanded) 180f else 0f),
+                                        .rotate(arrowDegrees),
                                     color = colors.inkSecondary,
                                 )
                             }
@@ -314,13 +319,18 @@ private fun SettingRow(
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.size(LayoutTokens.rowGap))
-        Text(
-            text = value,
-            color = if (onClick != null) colors.accentFunctional else colors.inkSecondary,
-            style = XinghouTypeScale.Body,
-            textAlign = TextAlign.End,
-            maxLines = 2,
-        )
+        MotionAnimatedContent(
+            targetState = value,
+            label = "settingValue",
+        ) { shown ->
+            Text(
+                text = shown,
+                color = if (onClick != null) colors.accentFunctional else colors.inkSecondary,
+                style = XinghouTypeScale.Body,
+                textAlign = TextAlign.End,
+                maxLines = 2,
+            )
+        }
     }
 }
 

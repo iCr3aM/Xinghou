@@ -39,9 +39,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouText
+import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.HourlyPoint
 import com.xinghou.core.model.TemperatureFormatter
@@ -71,6 +74,10 @@ internal fun HourlySection(
         )
     }
     val hasWind = body.hourly.any { it.wind != null }
+    val weatherPhase = rememberGlyphPhaseSource(
+        MotionTokens.IconLoop.weatherPeriodMs,
+        enabled = LocalMotionEnabled.current,
+    )
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val gap = 8.dp
@@ -146,6 +153,7 @@ internal fun HourlySection(
                     glyphSize = glyphSize,
                     windRowHeight = windRowHeight,
                     showWind = hasWind,
+                    phase = weatherPhase,
                 )
             }
         }
@@ -164,6 +172,7 @@ private fun HourlyColumn(
     glyphSize: Dp,
     windRowHeight: Dp,
     showWind: Boolean,
+    phase: () -> Float = { 0f },
 ) {
     val colors = LocalXinghouColors.current
     val isNow = point.timeLabel == "现在"
@@ -196,7 +205,7 @@ private fun HourlyColumn(
             )
         }
         Spacer(Modifier.height(spacerHeight))
-        WeatherGlyph(kind = point.glyph, modifier = Modifier.size(glyphSize))
+        WeatherGlyph(kind = point.glyph, modifier = Modifier.size(glyphSize), phase = phase)
         if (showWind) {
             Spacer(Modifier.height(2.dp))
             Box(modifier = Modifier.height((windRowHeight - 2.dp).coerceAtLeast(12.dp)), contentAlignment = Alignment.Center) {

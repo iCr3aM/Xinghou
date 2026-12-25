@@ -4,14 +4,7 @@ import androidx.compose.ui.unit.dp
 
 /** 第 3 层组件令牌：只允许对应组件引用。 */
 object ComponentTokens {
-    object Plate {
-        val innerPadding = 16.dp
-        val corner = 20.dp
-        val hairline = 1.dp
-    }
-
     object Hero {
-        val contentInset = 20.dp
         val titleRowHeight = 32.dp
         val descriptorRowHeight = 18.dp
         val statusRowHeight = 24.dp
@@ -38,24 +31,13 @@ object ComponentTokens {
 
     object Hourly {
         val curveBandHeight = 44.dp
-        val titleRowHeight = 24.dp
-        val timeRowHeight = 18.dp
-        val tempRowHeight = 22.dp
-        val glyphSize = 24.dp
-        val windRowHeight = 18.dp
-        val columnWidth = 68.dp
-        val visibleColumns = 5
-        val visibleColumnsWide = 7
-        val maxShowcases = 25
         val minColumnWidth = 62.dp
     }
 
     object Details {
-        val cardMinHeight = 148.dp
         val cellHeight = 164.dp
         val instrumentHeight = 44.dp
         val captionMinHeight = 32.dp
-        val valueSize = 30
     }
 
     object Advice {
@@ -68,7 +50,6 @@ object ComponentTokens {
 
     object Sheet {
         val headerHeight = 52.dp
-        val bottomPadding = 20.dp
         val closeTouch = 48.dp
     }
 
@@ -86,14 +67,7 @@ object ComponentTokens {
         val swipeRevealWidth = 80.dp
     }
 
-    object FifteenDay {
-        val trendHeight = 112.dp
-        val rowMinHeight = 64.dp
-        val aqiEnabled = false
-    }
-
     object Alert {
         val severityBarWidth = 3.dp
-        val bodyMaxLines = 3
     }
 }

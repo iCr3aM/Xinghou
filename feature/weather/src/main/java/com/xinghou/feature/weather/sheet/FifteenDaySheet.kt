@@ -52,10 +52,13 @@ import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
+import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.domain.climate.calibratedProbability
 import com.xinghou.core.domain.forecast.CurveColumnPoints
@@ -88,6 +91,10 @@ fun FifteenDaySheet(
     var selectedIndex by rememberSaveable(body.id) { mutableIntStateOf(todayIndex) }
     val safeSelected = selectedIndex.coerceIn(0, (rows.lastIndex).coerceAtLeast(0))
     val special = body.forecastKind != "NORMAL"
+    val weatherPhase = rememberGlyphPhaseSource(
+        MotionTokens.IconLoop.weatherPeriodMs,
+        enabled = LocalMotionEnabled.current,
+    )
 
     XinghouSheet(
         onDismissRequest = onDismiss,
@@ -125,6 +132,7 @@ fun FifteenDaySheet(
                 selectedIndex = safeSelected,
                 unit = unit,
                 stateKey = body.id,
+                phase = weatherPhase,
                 onSelect = { selectedIndex = it },
             )
             Spacer(Modifier.height(16.dp))
@@ -155,6 +163,7 @@ private fun FifteenDayColumnStrip(
     selectedIndex: Int,
     unit: TemperatureUnit,
     stateKey: String,
+    phase: () -> Float = { 0f },
     onSelect: (Int) -> Unit,
 ) {
     val colors = LocalXinghouColors.current
@@ -266,6 +275,7 @@ private fun FifteenDayColumnStrip(
                     topBlockHeight = topBlockHeight,
                     bottomBlockHeight = bottomBlockHeight,
                     columnHeight = columnHeight,
+                    phase = phase,
                     onClick = { onSelect(index) },
                 )
             }
@@ -284,6 +294,7 @@ private fun FifteenDayColumn(
     topBlockHeight: androidx.compose.ui.unit.Dp,
     bottomBlockHeight: androidx.compose.ui.unit.Dp,
     columnHeight: androidx.compose.ui.unit.Dp,
+    phase: () -> Float = { 0f },
     onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
@@ -351,7 +362,7 @@ private fun FifteenDayColumn(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(4.dp))
-                    WeatherGlyph(kind = row.glyph, modifier = Modifier.size(28.dp))
+                    WeatherGlyph(kind = row.glyph, modifier = Modifier.size(28.dp), phase = phase)
                     Spacer(Modifier.height(4.dp))
                     XinghouText(
                         text = row.condition,
@@ -401,7 +412,7 @@ private fun FifteenDayColumn(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     if (hasNight) {
-                        WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(18.dp))
+                        WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(18.dp), phase = phase)
                         if (nightText.isNotBlank()) {
                             Spacer(Modifier.height(2.dp))
                             XinghouText(

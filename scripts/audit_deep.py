@@ -63,7 +63,6 @@ def audit_rules_and_outline() -> None:
         ("heroHeightFractionCompact = 0.36f", "Compact Hero 36%"),
         ("heroHeightFractionLandscape = 0.32f", "横屏 Hero 32%"),
         ("topBlurBarHeight = 56.dp", "吸顶 56dp"),
-        ("cardCorner = 20.dp", "卡片圆角 20dp"),
         ("pageHorizontalPadding = 20.dp", "页边距 20dp"),
         ("cardSpacing = 24.dp", "区块间距 24dp"),
         ("fifteenDaySheetHeightFraction = 0.94f", "15 日 Sheet 上限 94%"),
@@ -84,7 +83,7 @@ def audit_rules_and_outline() -> None:
               ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt",
               ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/TempRangeBar.kt",
           ]),
-          "架构守卫 v3：旧 XinghouTokens/XinghouType 容器已删除，组件改用 GlyphTokens/HeaderTokens/TypeScale",
+          "架构守卫 v3：旧 XinghouTokens/XinghouType 容器已删除，组件改用 GlyphTokens/TypeScale",
           "legacy token removed")
     home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     home_hero = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
@@ -169,14 +168,12 @@ def audit_logic_guards() -> None:
     check("plate" in semantic and "xinghouColors(" in semantic and "mix" not in semantic.lower()
           and "LocalXinghouColors" in semantic,
           "视觉守卫：不透明观测片语义色与 CompositionLocal 接入", "SemanticTokens")
-    check(Path(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Plate.kt").is_file()
-          and "fun Plate(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Plate.kt")
-          and "fun DataNumber(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/DataNumber.kt")
-          and "fun SectionHeader(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SectionHeader.kt")
-          and "fun EnvironmentChip(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/EnvironmentChip.kt")
+    check("fun SectionHeader(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SectionHeader.kt")
+          and "fun Hairline(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Hairline.kt")
+          and "fun XinghouText(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt")
           and "fun ObservatoryGlyph(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/ObservatoryGlyph.kt")
           and "class Haptics" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Haptics.kt"),
-          "组件守卫：R1 基础组件已落地", "Plate/DataNumber/SectionHeader/EnvironmentChip/ObservatoryGlyph/Haptics")
+          "组件守卫：R1 基础组件已落地", "SectionHeader/Hairline/XinghouText/ObservatoryGlyph/Haptics")
     check("hazeChild" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
           and "hazeState = hazeState" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
           "视觉守卫：顶部模糊使用统一画布底色与 Haze", "PinnedBlurHeader haze + canvas")
@@ -283,7 +280,7 @@ def audit_logic_guards() -> None:
           and "XinghouText(" in three_src and "AdaptiveTextTokens.RowValue" in three_src
           and "XinghouText(" in fifteen_src and "AdaptiveTextTokens.RowValue" in fifteen_src
           and "autoFitSp(" not in home_hero_src and "autoFitSp(" not in three_src and "fitSp(" not in fifteen_src
-          and "cardMinHeight = 148.dp" in component_tokens_src and "cellHeight = 164.dp" in component_tokens_src,
+          and "cellHeight = 164.dp" in component_tokens_src,
           "布局守卫 v3.2：角色化文本收口 + 卡片最小高度防截断", "AdaptiveTextTokens / Details 164dp")
     check("ComponentTokens.Hero.titleRowHeight" in home_hero_src
           and "ComponentTokens.Hero.descriptorRowHeight" in home_hero_src
@@ -300,7 +297,7 @@ def audit_logic_guards() -> None:
           and abs(sum(float(x) for x in re.findall(
               r"(?:title|caption|status|temp)BudgetShare = ([0-9.]+)f", component_tokens_src)) - 1.0) < 1e-4
           and "adaptiveMinLineHeightDp" in home_hero_src and "reservedMin" in home_hero_src
-          and "cardMinHeight = 148.dp" in component_tokens_src and "cellHeight = 164.dp" in component_tokens_src
+          and "cellHeight = 164.dp" in component_tokens_src
           and "ComponentTokens.Details.cellHeight" in instr_src
           and "ComponentTokens.Details.instrumentHeight" in instr_src
           and "IntrinsicSize.Min" in instr_src and "fillMaxHeight()" in instr_src
@@ -389,7 +386,8 @@ def audit_logic_guards() -> None:
     check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
           and "SceneQualitySelector" in home_hero_src
           and "paused = !motionEnabled" in home_hero_src and "quality = sceneQuality" in home_hero_src
-          and "resetHysteresis()" in home_hero_src and "activeTilt" in home_hero_src
+          and "resetHysteresis()" in home_hero_src
+          and "sceneTiltProvider" in home_hero_src and "scenePhaseProvider" in home_hero_src
           and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3
           and "detectHorizontalDragGestures" not in home_hero_src
           and "onSelectNext" not in home_hero_src and "drag *" not in home_hero_src,
@@ -873,8 +871,7 @@ def audit_scene_plate_units_tokens() -> None:
         "pageHorizontalPadding = 20.dp", "cardSpacing = 24.dp", "topBlurBarHeight = 56.dp",
     ] if t not in layout_tokens_src]
     layout_missing += [t for t in [
-        "trendHeight = 112.dp", "rowMinHeight = 64.dp", "aqiEnabled = false", "curveBandHeight = 44.dp",
-        "minColumnWidth = 62.dp",
+        "curveBandHeight = 44.dp", "minColumnWidth = 62.dp",
     ] if t not in component_tokens_src]
     legacy_gone = "XinghouTokens" not in theme_src
     check(not layout_missing and legacy_gone,
@@ -883,7 +880,7 @@ def audit_scene_plate_units_tokens() -> None:
     check("XinghouSheet(" in sheet_src and "heightFraction = 0.94f" in sheet_src
           and "fifteenDayRowsFor(" in sheet_src and "LazyRow(" in sheet_src
           and "verticalScroll(" in sheet_src and "horizontalScroll" not in sheet_src
-          and "MotionTokens.SheetIn" in sheet_shell_src and "MotionTokens.SheetOut" in sheet_shell_src,
+          and "MotionTokens.Transition.sheetIn" in sheet_shell_src and "MotionTokens.Transition.sheetOut" in sheet_shell_src,
           "B2 布局守卫 U10-A：15 日横向日列 Sheet + 统一弹簧壳", "")
     hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
     check("ComponentTokens.Hourly.minColumnWidth" in hourly_src and "fontScale > 1.35f" not in hourly_src,
@@ -958,7 +955,22 @@ def _extract_fun_body(source: str, name: str) -> str:
     m = re.search(r"\bfun\s+" + re.escape(name) + r"\s*\(", source)
     if not m:
         return ""
-    start = source.find("{", m.end())
+    # 跳过参数列表（含默认值 lambda 的花括号），再从签名后的第一个 { 起算函数体。
+    paren = m.end() - 1
+    depth_paren = 0
+    close_paren = -1
+    for i in range(paren, len(source)):
+        ch = source[i]
+        if ch == "(":
+            depth_paren += 1
+        elif ch == ")":
+            depth_paren -= 1
+            if depth_paren == 0:
+                close_paren = i
+                break
+    if close_paren < 0:
+        return ""
+    start = source.find("{", close_paren + 1)
     if start < 0:
         return ""
     depth = 0
@@ -1677,7 +1689,8 @@ def check_task11_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "attributionGroups.required.forEach" in settings,
         "可复制 SelectionContainer": "SelectionContainer" in settings,
         "公有领域折叠与旋转箭头": '"展开完整素材署名（' in settings and '"收起完整素材署名"' in settings
-            and "publicExpanded" in settings and ".rotate(if (publicExpanded) 180f else 0f)" in settings
+            and "publicExpanded" in settings and "xinghouAnimateFloatAsState(" in settings
+            and "if (publicExpanded) 180f else 0f" in settings and ".rotate(arrowDegrees)" in settings
             and "LayoutTokens.touchTargetMin" in settings,
         "设置模块测试依赖": "testImplementation(libs.junit)" in gradle,
     }
@@ -1869,6 +1882,269 @@ def audit_task13_guards() -> None:
         check(ok, name, detail)
 
 
+TASK14_GUARD_PATHS = {
+    "motion": "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/Motion.kt",
+    "glyph_motion": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/GlyphMotion.kt",
+    "motion_tokens": "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/MotionTokens.kt",
+    "theme": "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt",
+    "sheet": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt",
+    "state_layer": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/StateLayer.kt",
+    "press_scale": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PressScale.kt",
+    "weather_glyph": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt",
+    "advice_glyph": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdviceGlyph.kt",
+    "metric_glyph": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
+    "observatory_glyph": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/ObservatoryGlyph.kt",
+    "gauges": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/instrument/InstrumentGauges.kt",
+    "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
+    "home_screen": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "manage": "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
+    "add": "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt",
+    "settings": "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+    "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
+    "navhost": "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt",
+    "hourly": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt",
+    "three_day": "feature/weather/src/main/java/com/xinghou/feature/weather/home/ThreeDaySection.kt",
+    "instrument_grid": "feature/weather/src/main/java/com/xinghou/feature/weather/home/InstrumentGrid.kt",
+    "life_advice": "feature/weather/src/main/java/com/xinghou/feature/weather/home/LifeAdviceSection.kt",
+    "fifteen_sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt",
+    "life_sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt",
+    "scene_runtime": "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
+    "shader_scene": "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
+    "scene_fallback": "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
+    "scene_plate": "core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt",
+    "motion_policy_test": "core/designsystem/src/test/kotlin/com/xinghou/core/designsystem/theme/MotionPolicyTest.kt",
+}
+
+TASK14_DEAD_FILES = (
+    "core/domain/src/main/kotlin/com/xinghou/core/domain/usecase/WeatherUseCases.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Plate.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/DataNumber.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/EnvironmentChip.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/DialogSystemBars.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/WeatherTheme.kt",
+)
+
+TASK14_ANIMATION_WHITELIST = frozenset({
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/Motion.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/MotionTokens.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/GlyphMotion.kt",
+})
+
+TASK14_BARE_ANIMATION_APIS = (
+    "animateColorAsState(",
+    "animateFloatAsState(",
+    "animateDpAsState(",
+    "AnimatedVisibility(",
+    "AnimatedContent(",
+    "rememberInfiniteTransition(",
+    "animateItem(",
+)
+
+
+def _task14_resolve_path(key: str) -> str:
+    norm = key.replace("\\", "/")
+    if key in TASK14_GUARD_PATHS:
+        return TASK14_GUARD_PATHS[key]
+    for rel in TASK14_GUARD_PATHS.values():
+        if norm == rel or norm.endswith("/" + rel):
+            return rel
+    return norm
+
+
+def _task14_bare_animation_hits(files: dict[str, str]) -> list[str]:
+    """剥离注释后扫描白名单外的裸动画 API，能证伪未走 Motion 封装的实现。"""
+    hits: list[str] = []
+    for key, text in files.items():
+        rel = _task14_resolve_path(key)
+        if not rel.endswith(".kt"):
+            continue
+        if rel in TASK14_ANIMATION_WHITELIST:
+            continue
+        if "/src/test/" in rel or "/src/androidTest/" in rel or "/build/" in rel:
+            continue
+        stripped = _strip_kotlin_comments(text)
+        for api in TASK14_BARE_ANIMATION_APIS:
+            pattern = r"(?<![A-Za-z0-9_])" + re.escape(api)
+            for m in re.finditer(pattern, stripped):
+                line_no = stripped[:m.start()].count("\n") + 1
+                hits.append(f"{rel}:{line_no} {api}")
+    return hits
+
+
+def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[tuple[str, bool, str]]:
+    """Task 14 纯静态守卫：语义化动效封装、HomeHero 相位下沉、U19 图标循环、确认面板与死代码清理。"""
+    src = {key: _guard_source(files, key, TASK14_GUARD_PATHS) for key in TASK14_GUARD_PATHS}
+    motion, glyph_motion, motion_tokens, theme = src["motion"], src["glyph_motion"], src["motion_tokens"], src["theme"]
+    sheet, state_layer, press_scale = src["sheet"], src["state_layer"], src["press_scale"]
+    weather_glyph, advice_glyph, metric_glyph = src["weather_glyph"], src["advice_glyph"], src["metric_glyph"]
+    observatory_glyph, gauges = src["observatory_glyph"], src["gauges"]
+    home_hero, home_screen, manage, add, settings = src["home_hero"], src["home_screen"], src["manage"], src["add"], src["settings"]
+    main_activity, navhost = src["main"], src["navhost"]
+    hourly, three_day, instrument_grid, life_advice = src["hourly"], src["three_day"], src["instrument_grid"], src["life_advice"]
+    fifteen_sheet, life_sheet = src["fifteen_sheet"], src["life_sheet"]
+    scene_runtime, shader_scene, scene_fallback, scene_plate = src["scene_runtime"], src["shader_scene"], src["scene_fallback"], src["scene_plate"]
+    motion_test = src["motion_policy_test"]
+    results: list[tuple[str, bool, str]] = []
+
+    bare_hits = _task14_bare_animation_hits(files)
+    motion_checks = {
+        "Motion.kt 封装齐全": all(token in motion for token in (
+            "fun rememberMotionEnabled(",
+            "fun <T> motionSpec(",
+            "fun xinghouAnimateFloatAsState(",
+            "fun xinghouAnimateColorAsState(",
+            "fun xinghouAnimateDpAsState(",
+            "fun MotionAnimatedVisibility(",
+            "fun <T> MotionAnimatedContent(",
+            "fun LazyItemScope.xinghouAnimateItem(",
+        )),
+        "MotionTokens 2.0 分组与图标周期": all(token in motion_tokens for token in (
+            "object Feedback", "object Transition", "object Content", "object Follow",
+            "object Number", "object IconLoop", "weatherPeriodMs", "advicePeriodMs", "metricPeriodMs",
+        )),
+        "主题减少动效开关": "const val DefaultMotionEnabled: Boolean = true" in theme
+            and "val LocalMotionEnabled" in theme,
+        "裸动画 API 白名单清零": not bare_hits,
+        "按压统一实现": "rememberPressScaleAnimatable(" in state_layer
+            and "Animatable(1f)" in state_layer
+            and "MotionTokens.Feedback.press" in state_layer
+            and "LocalMotionEnabled.current" in state_layer
+            and "rememberPressScaleAnimatable(" in press_scale
+            and "Animatable(1f)" not in press_scale,
+        "动效策略测试": "class MotionPolicyTest" in motion_test
+            and "motionSpec(false, active)" in motion_test
+            and "iconLoopPeriodsStayWithinFourToTwentySeconds" in motion_test,
+    }
+    results.append((
+        "Task 14 守卫：语义化动效封装与裸动画 API 清零",
+        all(motion_checks.values()),
+        "缺项: " + ", ".join(k for k, v in motion_checks.items() if not v) + (f" :: {'; '.join(bare_hits[:6])}" if bare_hits else "")
+        if not all(motion_checks.values()) else "Motion 封装 / 白名单 / 按压统一 / 策略测试满足",
+    ))
+
+    hero_checks = {
+        "组合期不再解包 tilt 与 phase": "val activeTilt = if (sceneMotion) tilt.value else Offset.Zero" not in home_hero
+            and "val scenePhase = " not in home_hero
+            and "sceneTiltProvider" in home_hero and "scenePhaseProvider" in home_hero
+            and "SceneState(" in home_hero and "phase = 0f" in home_hero and "tilt = Offset.Zero" in home_hero,
+        "SceneHost 与 WeatherVeil 传 provider": home_hero.count("phaseProvider = scenePhaseProvider") >= 2
+            and home_hero.count("tiltProvider = sceneTiltProvider") >= 2,
+        "场景绘制末端读取 provider": "phaseProvider: (() -> Float)? = null" in scene_runtime
+            and "tiltProvider: (() -> Offset)? = null" in scene_runtime
+            and "phaseProvider: (() -> Float)? = null" in shader_scene
+            and "tiltProvider: (() -> Offset)? = null" in shader_scene
+            and "phaseProvider?.invoke()" in shader_scene
+            and "tiltProvider?.invoke()" in shader_scene
+            and "phaseProvider?.invoke()" in scene_fallback
+            and "phaseProvider?.invoke()" in scene_plate,
+        "温度切换走 Motion 封装": "MotionAnimatedContent(" in home_hero
+            and "animateFloatAsState" not in home_hero
+            and "maxLines = 1" in home_hero,
+    }
+    results.append((
+        "Task 14 守卫：HomeHero 相位与 tilt 下沉到绘制阶段",
+        all(hero_checks.values()),
+        "缺项: " + ", ".join(k for k, v in hero_checks.items() if not v) if not all(hero_checks.values()) else "provider 下沉与温度过渡满足",
+    ))
+
+    glyph_checks = {
+        "GlyphMotion 单协程相位源": "val LocalGlyphMotionPaused" in glyph_motion
+            and "fun rememberGlyphPhaseSource(" in glyph_motion
+            and "withFrameMillis" in glyph_motion
+            and "glyphPhaseOffset(" in glyph_motion
+            and "if (activeState.value) phaseState.floatValue else 0f" in glyph_motion,
+        "WeatherGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), kind.ordinal)" in weather_glyph
+            and "sin(" in weather_glyph and "rotate(" in weather_glyph
+            and "translate(" in weather_glyph and "scale(" in weather_glyph,
+        "AdviceGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), icon.ordinal)" in advice_glyph
+            and "sin(" in advice_glyph and "translate(" in advice_glyph and "scale(" in advice_glyph,
+        "MetricGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), kind.ordinal)" in metric_glyph
+            and "sin(" in metric_glyph and "translate(" in metric_glyph and "scale(" in metric_glyph,
+        "ObservatoryGlyph 与仪表不循环": "rememberInfiniteTransition" not in observatory_glyph
+            and "withFrameMillis" not in observatory_glyph
+            and "animateFloat" not in observatory_glyph
+            and "rememberInfiniteTransition" not in gauges
+            and "withFrameMillis" not in gauges,
+        "区块共享相位源": all(
+            "rememberGlyphPhaseSource(" in text and "phase =" in text
+            for text in (hourly, three_day, fifteen_sheet, life_advice, life_sheet, instrument_grid)
+        ),
+        "页面暂停传播": "LocalGlyphMotionPaused provides (paused || listState.isScrollInProgress)" in home_screen,
+    }
+    results.append((
+        "Task 14 守卫：U19 图标循环与暂停规则",
+        all(glyph_checks.values()),
+        "缺项: " + ", ".join(k for k, v in glyph_checks.items() if not v) if not all(glyph_checks.values()) else "图标循环 / 区块相位源 / 暂停传播满足",
+    ))
+
+    transition_checks = {
+        "恢复默认确认迁到 XinghouSheet": "AlertDialog" not in manage
+            and "XinghouSheet(" in manage
+            and '"恢复默认列表"' in manage
+            and "SavedDestinations.DefaultIds.size" in manage
+            and "将清空当前" in manage,
+        "撤销条为底部浮层": ".align(Alignment.BottomCenter)" in manage
+            and "MotionAnimatedVisibility(" in manage
+            and "bottom = 88.dp" in manage
+            and "xinghouAnimateItem()" in manage
+            and "listBottomInset" in manage,
+        "Sheet 返回键与单次通知": "BackHandler { dismiss() }" in sheet
+            and "if (!closeNotified)" in sheet
+            and sheet.count("latestOnDismiss()") == 1
+            and "var closeNotified by remember { mutableStateOf(false) }" in sheet,
+        "Home 吸顶走 Motion 封装": "MotionAnimatedVisibility(" in home_screen,
+        "设置页箭头与折叠走 Motion": "xinghouAnimateFloatAsState(" in settings
+            and ".rotate(arrowDegrees)" in settings
+            and "MotionAnimatedContent(" in settings
+            and "rememberHaptics" not in settings,
+        "开屏与导航转场走 Motion": "MotionAnimatedVisibility(" in main_activity
+            and "motionSpec(motionEnabled, MotionTokens.Transition.pageIn)" in navhost
+            and "initialScale = 0.96f" in navhost and "targetScale = 0.98f" in navhost,
+        "重复手动触觉清零": "rememberHaptics" not in manage and "rememberHaptics" not in add
+            and "rememberHaptics" not in settings and "performHapticFeedback" not in manage,
+    }
+    results.append((
+        "Task 14 守卫：交互过渡、确认面板与触觉收口",
+        all(transition_checks.values()),
+        "缺项: " + ", ".join(k for k, v in transition_checks.items() if not v) if not all(transition_checks.values()) else "确认面板 / 撤销浮层 / 过渡与触觉满足",
+    ))
+
+    dead_present: list[str] = []
+    for rel in TASK14_DEAD_FILES:
+        base = rel.rsplit("/", 1)[-1]
+        found = False
+        for key in files:
+            norm = _task14_resolve_path(key)
+            if norm == rel or norm.endswith("/" + rel) or key == base:
+                found = True
+                break
+        if run_check and (ROOT / rel).exists():
+            found = True
+        if found:
+            dead_present.append(rel)
+    dead_checks = {
+        "死代码文件已删除": not dead_present,
+        "XinghouSheet 单次关闭通知": "closeNotified" in sheet and "latestOnDismiss()" in sheet,
+    }
+    results.append((
+        "Task 14 守卫：死代码清理与反向断言",
+        all(dead_checks.values()),
+        "仍存在: " + ", ".join(dead_present) if dead_present else ("缺项: " + ", ".join(k for k, v in dead_checks.items() if not v) if not all(dead_checks.values()) else "死文件清零"),
+    ))
+    return results
+
+
+def audit_task14_guards() -> None:
+    files = {rel: text for rel, text in kotlin_sources()}
+    for key, rel in TASK14_GUARD_PATHS.items():
+        if rel not in files:
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task14_guards(files, run_check=True):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -1882,6 +2158,7 @@ def main() -> int:
     audit_task11_guards()
     audit_task12_guards()
     audit_task13_guards()
+    audit_task14_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

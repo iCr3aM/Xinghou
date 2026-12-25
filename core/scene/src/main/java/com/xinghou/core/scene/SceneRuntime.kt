@@ -174,7 +174,14 @@ interface SceneRenderer {
     val available: Boolean
 
     @Composable
-    fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier)
+    fun Render(
+        state: SceneState,
+        quality: SceneQuality,
+        paused: Boolean,
+        modifier: Modifier,
+        phaseProvider: (() -> Float)? = null,
+        tiltProvider: (() -> Offset)? = null,
+    )
 
     fun attach(host: SceneHostHandle) = Unit
     fun pause() = Unit
@@ -192,7 +199,14 @@ object AgslSceneRenderer : SceneRenderer {
     override val available: Boolean = true
 
     @Composable
-    override fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier) {
+    override fun Render(
+        state: SceneState,
+        quality: SceneQuality,
+        paused: Boolean,
+        modifier: Modifier,
+        phaseProvider: (() -> Float)?,
+        tiltProvider: (() -> Offset)?,
+    ) {
         HeroScene(
             body = state.body,
             phase = state.phase,
@@ -200,6 +214,8 @@ object AgslSceneRenderer : SceneRenderer {
             tilt = state.tilt,
             quality = quality,
             paused = paused,
+            phaseProvider = phaseProvider,
+            tiltProvider = tiltProvider,
         )
     }
 }
@@ -213,9 +229,16 @@ object FilamentSceneRenderer : SceneRenderer {
     override val available: Boolean = false
 
     @Composable
-    override fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier) {
+    override fun Render(
+        state: SceneState,
+        quality: SceneQuality,
+        paused: Boolean,
+        modifier: Modifier,
+        phaseProvider: (() -> Float)?,
+        tiltProvider: (() -> Offset)?,
+    ) {
         // 回退到 AGSL / 写实路径，保证任何设备都不出现黑屏。
-        AgslSceneRenderer.Render(state, quality, paused, modifier)
+        AgslSceneRenderer.Render(state, quality, paused, modifier, phaseProvider, tiltProvider)
     }
 }
 
@@ -305,6 +328,8 @@ fun SceneHost(
     paused: Boolean,
     modifier: Modifier = Modifier,
     preferFilament: Boolean = false,
+    phaseProvider: (() -> Float)? = null,
+    tiltProvider: (() -> Offset)? = null,
 ) {
     val renderer = remember(quality, preferFilament) {
         if (preferFilament && quality == SceneQuality.HIGH && FilamentSceneRenderer.available) {
@@ -313,5 +338,5 @@ fun SceneHost(
             AgslSceneRenderer
         }
     }
-    renderer.Render(state, quality, paused, modifier)
+    renderer.Render(state, quality, paused, modifier, phaseProvider, tiltProvider)
 }

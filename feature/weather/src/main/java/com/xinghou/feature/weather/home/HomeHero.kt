@@ -2,7 +2,6 @@ package com.xinghou.feature.weather.home
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -54,6 +52,7 @@ import com.xinghou.core.scene.WeatherVeil
 import com.xinghou.core.scene.tier
 import com.xinghou.core.scene.fadeOutBottom
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
+import com.xinghou.core.designsystem.theme.MotionAnimatedContent
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextRole
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
@@ -90,7 +89,6 @@ internal fun HomeHero(
     val qualitySelector = remember(context) { SceneQualitySelector.forContext(context) }
     var sceneQuality by remember(context) { mutableStateOf(qualitySelector.initialQuality()) }
     val sceneMotion = motionEnabled && sceneQuality.tier().animate
-    val activeTilt = if (sceneMotion) tilt.value else Offset.Zero
     LaunchedEffect(sceneMotion) {
         qualitySelector.resetHysteresis()
         if (!sceneMotion) return@LaunchedEffect
@@ -105,6 +103,9 @@ internal fun HomeHero(
     }
     val drift = remember { Animatable(0f) }
     val phase = remember { Animatable(0f) }
+    // 相位与 tilt 仅在绘制阶段经 provider 读取，避免每帧组合期解包触发 Hero 重组。
+    val sceneTiltProvider: () -> Offset = { if (sceneMotion) tilt.value else Offset.Zero }
+    val scenePhaseProvider: () -> Float = { if (sceneQuality == SceneQuality.STATIC) 0f else phase.value }
     LaunchedEffect(sceneMotion) {
         if (sceneMotion) {
             while (isActive) {
@@ -144,22 +145,22 @@ internal fun HomeHero(
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.72f, endFraction = 1f)
                 .graphicsLayer {
-                    translationX = drift.value * 10f + activeTilt.x * 16f
-                    translationY = drift.value * 5f + activeTilt.y * 12f
-                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(activeTilt.x) * 0.012f
-                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(activeTilt.y) * 0.012f
-                    rotationX = -activeTilt.y * 2.2f
-                    rotationY = activeTilt.x * 2.2f
+                    val t = sceneTiltProvider()
+                    translationX = drift.value * 10f + t.x * 16f
+                    translationY = drift.value * 5f + t.y * 12f
+                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(t.x) * 0.012f
+                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(t.y) * 0.012f
+                    rotationX = -t.y * 2.2f
+                    rotationY = t.x * 2.2f
                     cameraDistance = 14f
                 },
         ) {
-            val scenePhase = if (sceneQuality == SceneQuality.STATIC) 0f else phase.value
             val sceneState = SceneState(
                 body = body,
                 sceneKind = body.scene.kind,
                 theme = scene,
-                phase = scenePhase,
-                tilt = activeTilt,
+                phase = 0f,
+                tilt = Offset.Zero,
                 daylight = scene.daylight,
             )
             SceneHost(
@@ -167,6 +168,8 @@ internal fun HomeHero(
                 quality = sceneQuality,
                 paused = !motionEnabled,
                 modifier = Modifier.matchParentSize(),
+                phaseProvider = scenePhaseProvider,
+                tiltProvider = sceneTiltProvider,
             )
         }
 
@@ -222,8 +225,9 @@ internal fun HomeHero(
                     .padding(horizontal = contentInset)
                     .padding(top = 8.dp, bottom = 12.dp)
                     .graphicsLayer {
-                        translationX = activeTilt.x * 8f
-                        translationY = activeTilt.y * 4f
+                        val t = sceneTiltProvider()
+                        translationX = t.x * 8f
+                        translationY = t.y * 4f
                     },
             ) {
                 Row(
@@ -270,34 +274,29 @@ internal fun HomeHero(
                         else -> ComponentTokens.Hero.maxTemp.toFloat()
                     }
                 }
-                var tempPressed by remember { mutableStateOf(false) }
-                val tempScale by animateFloatAsState(
-                    targetValue = if (tempPressed && motionEnabled) 0.97f else 1f,
-                    label = "heroTempTap",
-                )
                 val tempRole = AdaptiveTextTokens.HeroTemp
                 val resolvedTempMaxSp = minOf(maxTemp, tempHeightCapSp).coerceAtLeast(tempRole.minSp)
-                XinghouText(
-                    text = temperatureText,
-                    role = tempRole,
-                    color = colors.inkPrimary,
-                    fontWeight = FontWeight.Light,
-                    maxWidth = widthDp,
-                    maxLines = 1,
-                    maxSp = resolvedTempMaxSp,
-                    modifier = Modifier
-                        .graphicsLayer {
-                            scaleX = tempScale
-                            scaleY = tempScale
-                            transformOrigin = TransformOrigin(0f, 0.5f)
-                        }
-                        .xinghouClickable(
-                            onClick = onToggleUnit,
-                            pressedScale = 1f,
-                            contentDescription = "当前温度，点击切换温度单位",
-                        )
-                        .semantics { },
-                )
+                MotionAnimatedContent(
+                    targetState = temperatureText,
+                    label = "heroTemperature",
+                ) { text ->
+                    XinghouText(
+                        text = text,
+                        role = tempRole,
+                        color = colors.inkPrimary,
+                        fontWeight = FontWeight.Light,
+                        maxWidth = widthDp,
+                        maxLines = 1,
+                        maxSp = resolvedTempMaxSp,
+                        modifier = Modifier
+                            .xinghouClickable(
+                                onClick = onToggleUnit,
+                                pressedScale = 0.98f,
+                                contentDescription = "当前温度，点击切换温度单位",
+                            )
+                            .semantics { },
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatBodyHigh(body, unit)}  最低 ${TemperatureFormatter.formatBodyLow(body, unit)}"
                 Box(
@@ -318,13 +317,15 @@ internal fun HomeHero(
 
         WeatherVeil(
             body = body,
-            phase = if (sceneQuality == SceneQuality.STATIC) 0f else phase.value,
+            phase = 0f,
             modifier = Modifier
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.76f, endFraction = 0.98f),
-            tilt = activeTilt,
+            tilt = Offset.Zero,
             quality = sceneQuality,
             paused = !motionEnabled,
+            phaseProvider = scenePhaseProvider,
+            tiltProvider = sceneTiltProvider,
         )
     }
 }

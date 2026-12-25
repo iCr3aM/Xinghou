@@ -1,5 +1,7 @@
 package com.xinghou.feature.locations
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -36,13 +38,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.XinghouText
-import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
-import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.designsystem.theme.xinghouAnimateColorAsState
 import com.xinghou.core.domain.destinations.RecommendationSession
 import com.xinghou.core.domain.destinations.SearchScope
 import com.xinghou.core.domain.destinations.SavedDestinations
@@ -65,7 +69,6 @@ fun AddLocationsRoute(
     var query by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val haptics = rememberHaptics()
     val colors = LocalXinghouColors.current
     val savedSet = remember(savedIds) { savedIds.toSet() }
     val capReached = savedIds.size >= SavedDestinations.MaxCount
@@ -129,7 +132,11 @@ fun AddLocationsRoute(
             onQueryChange = { query = it; notice = "" },
             modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding),
         )
-        if (notice.isNotBlank()) {
+        MotionAnimatedVisibility(
+            visible = notice.isNotBlank(),
+            enter = fadeIn(MotionTokens.Content.enter),
+            exit = fadeOut(MotionTokens.Content.exit),
+        ) {
             Text(
                 text = notice,
                 color = colors.statusWarn,
@@ -180,10 +187,8 @@ fun AddLocationsRoute(
                                 saved -> Unit
                                 capReached -> {
                                     notice = "最多添加 ${SavedDestinations.MaxCount} 个目的地，请先删除一个"
-                                    haptics.reject()
                                 }
                                 else -> {
-                                    haptics.tick()
                                     notice = "已添加 ${body.displayTitle}"
                                     scope.launch {
                                         weatherRepository.addSavedBody(body.id)
@@ -209,12 +214,18 @@ private fun AddDestinationCard(
     onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
-    val fill = when {
-        saved -> colors.accentFunctional.copy(alpha = 0.16f)
-        enabled -> colors.plateRaised
-        else -> colors.plateRaised.copy(alpha = 0.55f)
-    }
-    val stroke = if (saved) colors.accentFunctional.copy(alpha = 0.85f) else colors.hairline
+    val fill by xinghouAnimateColorAsState(
+        targetValue = when {
+            saved -> colors.accentFunctional.copy(alpha = 0.16f)
+            enabled -> colors.plateRaised
+            else -> colors.plateRaised.copy(alpha = 0.55f)
+        },
+        label = "addCardFill",
+    )
+    val stroke by xinghouAnimateColorAsState(
+        targetValue = if (saved) colors.accentFunctional.copy(alpha = 0.85f) else colors.hairline,
+        label = "addCardStroke",
+    )
     val titleColor = if (enabled || saved) colors.inkPrimary else colors.inkTertiary
     val locationColor = if (enabled || saved) colors.inkSecondary else colors.inkTertiary.copy(alpha = 0.72f)
     Box(

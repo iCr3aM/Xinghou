@@ -3,6 +3,11 @@ package com.xinghou.feature.locations
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -34,9 +39,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,16 +67,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.SceneThumbnail
+import com.xinghou.core.designsystem.component.XinghouSheet
+import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
-import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
+import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.designsystem.theme.xinghouAnimateItem
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
 import com.xinghou.core.domain.destinations.RecommendationSession
 import com.xinghou.core.domain.destinations.SearchScope
@@ -111,13 +118,13 @@ fun LocationsRoute(
     var showResetConfirm by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
     var undoBody by remember { mutableStateOf<CelestialBody?>(null) }
+    var lastUndo by remember { mutableStateOf<CelestialBody?>(null) }
     var openId by remember { mutableStateOf<String?>(null) }
     var pendingSelectId by remember { mutableStateOf<String?>(null) }
     val selectionGate = remember { SelectionGate() }
     val motionEnabled = LocalMotionEnabled.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val haptics = rememberHaptics()
     val baseColors = LocalXinghouColors.current
     val selectedScene = remember(selected) { selected?.let { SceneThemeResolver.resolve(it) } }
     val colors = remember(selectedScene) { xinghouColors(selectedScene?.let { Color(it.bodyAccentArgb) }) }
@@ -154,6 +161,9 @@ fun LocationsRoute(
     }
     LaunchedEffect(selected?.id) {
         openId = null
+    }
+    LaunchedEffect(undoBody) {
+        if (undoBody != null) lastUndo = undoBody
     }
 
     Box(modifier = modifier.fillMaxSize().background(pageBg)) {
@@ -220,7 +230,11 @@ fun LocationsRoute(
                     )
                 }
             }
-            if (notice.isNotBlank()) {
+            MotionAnimatedVisibility(
+                visible = notice.isNotBlank(),
+                enter = fadeIn(MotionTokens.Content.enter),
+                exit = fadeOut(MotionTokens.Content.exit),
+            ) {
                 Text(
                     text = notice,
                     color = colors.statusWarn,
@@ -238,12 +252,7 @@ fun LocationsRoute(
                         start = LayoutTokens.pageHorizontalPadding,
                         end = LayoutTokens.pageHorizontalPadding,
                         top = 16.dp,
-                        bottom = if (undoBody != null) {
-                            LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset +
-                                LayoutTokens.cardInnerPadding + LayoutTokens.itemGap + LayoutTokens.rowGap
-                        } else {
-                            LayoutTokens.cardSpacing
-                        },
+                        bottom = LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset,
                     ),
                     verticalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                 ) {
@@ -253,7 +262,7 @@ fun LocationsRoute(
                         contentType = { _, _ -> "destinationRow" },
                     ) { _, rowBodies ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().animateItem(),
+                            modifier = Modifier.fillMaxWidth().then(xinghouAnimateItem()),
                             horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                         ) {
                             rowBodies.forEach { body ->
@@ -284,7 +293,6 @@ fun LocationsRoute(
                                             if (!isSaved) {
                                                 if (savedIds.size >= SavedDestinations.MaxCount) {
                                                     notice = "最多添加 ${SavedDestinations.MaxCount} 个目的地，请先删除一个"
-                                                    haptics.reject()
                                                 } else {
                                                     scope.launch {
                                                         weatherRepository.addSavedBody(body.id)
@@ -294,7 +302,6 @@ fun LocationsRoute(
                                                 }
                                             } else if (selectionGate.tryStart()) {
                                                 pendingSelectId = body.id
-                                                haptics.tick()
                                                 scope.launch {
                                                     delay(selectionFeedbackDelayMillis(motionEnabled))
                                                     weatherRepository.selectBody(body.id)
@@ -305,10 +312,8 @@ fun LocationsRoute(
                                         onDelete = {
                                             if (!canRemoveCheck(savedIds.size)) {
                                                 notice = "至少保留 1 个目的地"
-                                                haptics.reject()
                                             } else {
                                                 if (openId == body.id) openId = null
-                                                haptics.confirm()
                                                 undoBody = body
                                                 scope.launch {
                                                     weatherRepository.removeSavedBody(body.id)
@@ -319,7 +324,6 @@ fun LocationsRoute(
                                         },
                                         onCannotRemove = {
                                             notice = "至少保留 1 个目的地"
-                                            haptics.reject()
                                         },
                                         modifier = Modifier.weight(1f),
                                     )
@@ -351,65 +355,118 @@ fun LocationsRoute(
                 }
             }
         }
-        undoBody?.let { removed ->
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 16.dp)
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .clip(ShapeTokens.PlateInset)
-                    .background(colors.control.copy(alpha = 0.94f))
-                    .border(1.dp, colors.hairlineStrong, ShapeTokens.PlateInset)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "已移除 ${removed.displayTitle}",
-                    color = colors.inkPrimary,
-                    style = XinghouTypeScale.Body,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 2,
-                )
-                Spacer(Modifier.width(LayoutTokens.itemGap))
-                Box(
+        MotionAnimatedVisibility(
+            visible = undoBody != null,
+            enter = fadeIn(MotionTokens.Content.enter) + slideInVertically(tween(260, easing = MotionTokens.EasingEmphasized)) { it / 3 },
+            exit = fadeOut(MotionTokens.Content.exit) + slideOutVertically(tween(180, easing = MotionTokens.EasingEmphasized)) { it / 3 },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(start = LayoutTokens.pageHorizontalPadding, end = LayoutTokens.pageHorizontalPadding, bottom = 88.dp)
+                .fillMaxWidth()
+                .widthIn(max = 520.dp),
+        ) {
+            val removed = undoBody ?: lastUndo
+            if (removed != null) {
+                Row(
                     modifier = Modifier
-                        .widthIn(min = LayoutTokens.touchTargetMin)
-                        .heightIn(min = LayoutTokens.touchTargetMin)
-                        .xinghouClickable(
-                            onClick = {
-                                val target = removed
-                                undoBody = null
-                                scope.launch { weatherRepository.addSavedBody(target.id) }
-                            },
-                            contentDescription = "撤销移除",
-                        ),
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clip(ShapeTokens.PlateInset)
+                        .background(colors.plateRaised)
+                        .border(1.dp, colors.hairlineStrong, ShapeTokens.PlateInset)
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "撤销", color = colors.accentFunctional, style = XinghouTypeScale.Button)
+                    Text(
+                        text = "已移除 ${removed.displayTitle}",
+                        color = colors.inkPrimary,
+                        style = XinghouTypeScale.Body,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                    )
+                    Spacer(Modifier.width(LayoutTokens.itemGap))
+                    Box(
+                        modifier = Modifier
+                            .widthIn(min = LayoutTokens.touchTargetMin)
+                            .heightIn(min = LayoutTokens.touchTargetMin)
+                            .xinghouClickable(
+                                onClick = {
+                                    val target = removed
+                                    undoBody = null
+                                    scope.launch { weatherRepository.addSavedBody(target.id) }
+                                },
+                                contentDescription = "撤销移除",
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(text = "撤销", color = colors.accentFunctional, style = XinghouTypeScale.Button)
+                    }
                 }
             }
         }
     }
     if (showResetConfirm) {
-        AlertDialog(
+        XinghouSheet(
             onDismissRequest = { showResetConfirm = false },
-            containerColor = colors.sheet,
-            title = { Text("恢复默认列表", color = colors.inkPrimary, style = XinghouTypeScale.CardTitle) },
-            text = { Text("将清空当前 ${savedIds.size} 个目的地并恢复 ${SavedDestinations.DefaultIds.size} 个默认目的地，是否继续？", color = colors.inkSecondary, style = XinghouTypeScale.Body) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showResetConfirm = false
-                    query = ""
-                    openId = null
-                    scope.launch { weatherRepository.resetSavedBodies() }
-                }) { Text("恢复默认", color = colors.accentFunctional) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetConfirm = false }) { Text("取消", color = colors.inkSecondary) }
-            },
-        )
+            heightFraction = 0.50f,
+        ) { dismiss ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = LayoutTokens.pageHorizontalPadding),
+            ) {
+                XinghouSheetHeader(
+                    title = "恢复默认列表",
+                    onClose = dismiss,
+                    closeDescription = "关闭恢复默认确认",
+                )
+                Spacer(Modifier.height(LayoutTokens.rowGap))
+                Text(
+                    text = "将清空当前 ${savedIds.size} 个目的地并恢复 ${SavedDestinations.DefaultIds.size} 个默认目的地，是否继续？",
+                    color = colors.inkSecondary,
+                    style = XinghouTypeScale.Body,
+                )
+                Spacer(Modifier.height(20.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = LayoutTokens.touchTargetMin)
+                            .clip(ShapeTokens.PlateInset)
+                            .border(1.dp, colors.hairlineStrong, ShapeTokens.PlateInset)
+                            .xinghouClickable(onClick = dismiss, contentDescription = "取消恢复默认"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(text = "取消", color = colors.inkSecondary, style = XinghouTypeScale.Button)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = LayoutTokens.touchTargetMin)
+                            .clip(ShapeTokens.PlateInset)
+                            .background(colors.statusWarn.copy(alpha = 0.16f))
+                            .border(1.dp, colors.statusWarn.copy(alpha = 0.55f), ShapeTokens.PlateInset)
+                            .xinghouClickable(
+                                onClick = {
+                                    query = ""
+                                    openId = null
+                                    scope.launch { weatherRepository.resetSavedBodies() }
+                                    dismiss()
+                                },
+                                contentDescription = "确认恢复默认",
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(text = "恢复默认", color = colors.statusWarn, style = XinghouTypeScale.Button)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+        }
     }
 }
 
@@ -448,9 +505,14 @@ internal fun ManagedDestinationCard(
     val shape = RoundedCornerShape(ComponentTokens.Manage.corner)
     val deleteShape = RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = ComponentTokens.Manage.corner, bottomEnd = ComponentTokens.Manage.corner)
     val cardHeight = ComponentTokens.Manage.cardHeight
+    val motionEnabled = LocalMotionEnabled.current
 
-    LaunchedEffect(revealed, revealPx) {
-        revealAnim.animateTo(if (revealed) revealPx else 0f, springSpec)
+    suspend fun settleRevealAnim(target: Float) {
+        if (motionEnabled) revealAnim.animateTo(target, springSpec) else revealAnim.snapTo(target)
+    }
+
+    LaunchedEffect(revealed, revealPx, motionEnabled) {
+        settleRevealAnim(if (revealed) revealPx else 0f)
     }
 
     Box(modifier = modifier.heightIn(min = cardHeight)) {
@@ -469,7 +531,7 @@ internal fun ManagedDestinationCard(
                         if (!deleting) {
                             deleting = true
                             scope.launch {
-                                revealAnim.animateTo(0f, springSpec)
+                                settleRevealAnim(0f)
                                 onRevealRequest(false)
                                 onDelete()
                                 deleting = false
@@ -502,7 +564,7 @@ internal fun ManagedDestinationCard(
                             scope.launch {
                                 revealAnim.snapTo(start)
                                 dragging = false
-                                revealAnim.animateTo(if (keep) revealPx else 0f, springSpec)
+                                settleRevealAnim(if (keep) revealPx else 0f)
                                 onRevealRequest(keep)
                             }
                         },
@@ -512,7 +574,7 @@ internal fun ManagedDestinationCard(
                             scope.launch {
                                 revealAnim.snapTo(start)
                                 dragging = false
-                                revealAnim.animateTo(if (keep) revealPx else 0f, springSpec)
+                                settleRevealAnim(if (keep) revealPx else 0f)
                                 onRevealRequest(keep)
                             }
                         },
@@ -541,7 +603,7 @@ internal fun ManagedDestinationCard(
                     onClick = {
                         if (revealed || dragging || revealAnim.value > 1f) {
                             onRevealRequest(false)
-                            scope.launch { revealAnim.animateTo(0f, springSpec) }
+                            scope.launch { settleRevealAnim(0f) }
                         } else {
                             onClick()
                         }

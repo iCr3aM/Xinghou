@@ -122,7 +122,6 @@ REQUIRED_FILES = [
     "core/domain/src/test/kotlin/com/xinghou/core/domain/climate/ClimateEngineTest.kt",
     "core/model/src/main/kotlin/com/xinghou/core/model/TemperatureFormatter.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
-    "core/domain/src/main/kotlin/com/xinghou/core/domain/usecase/WeatherUseCases.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SavedDestinations.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/RecommendationSession.kt",
     "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/DestinationSearchIndex.kt",
@@ -157,10 +156,12 @@ REQUIRED_FILES = [
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdviceGlyph.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/GlyphMotion.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Hairline.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/Motion.kt",
+    "core/designsystem/src/test/kotlin/com/xinghou/core/designsystem/theme/MotionPolicyTest.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/DialogSystemBars.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/WeatherTheme.kt",
     "feature/locations/build.gradle.kts",
     "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
     "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt",
@@ -537,7 +538,7 @@ def main() -> int:
     home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     home_dir = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home"
     home_hero = read(home_dir / "HomeHero.kt") if (home_dir / "HomeHero.kt").is_file() else ""
-    for needle in ["PinnedBlurHeader", "FooterNote", "FloatingDock", "AnimatedVisibility", "fadeIn", "fadeOut",
+    for needle in ["PinnedBlurHeader", "FooterNote", "FloatingDock", "MotionAnimatedVisibility", "fadeIn", "fadeOut",
                    "haze(hazeState)", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
                    "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
@@ -627,8 +628,8 @@ def main() -> int:
     check("#080A0F" in read(ROOT / "app/src/main/res/values/themes.xml")
           and "SystemBarStyle.dark" in read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt"),
           "窗口底色与系统栏图标适配深色背景", "#080A0F + light icons")
-    check("AnimatedVisibility" in home and "fadeIn" in home and "fadeOut" in home,
-          "吸顶栏带淡入淡出过渡", "AnimatedVisibility")
+    check("MotionAnimatedVisibility" in home and "fadeIn" in home and "fadeOut" in home,
+          "吸顶栏带淡入淡出过渡", "MotionAnimatedVisibility")
     check("temperature_unit" in read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "温度单位切换与持久化已接入", "SharedPreferences + HomeViewModel")

@@ -6,10 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
-import com.xinghou.core.domain.usecase.ObserveBodiesUseCase
-import com.xinghou.core.domain.usecase.ObserveSavedBodyIdsUseCase
-import com.xinghou.core.domain.usecase.ObserveSelectedBodyUseCase
-import com.xinghou.core.domain.usecase.SelectBodyUseCase
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureUnit
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,16 +29,13 @@ data class HomeUiState(
 }
 
 class HomeViewModel(
-    observeSelectedBody: ObserveSelectedBodyUseCase,
-    observeBodies: ObserveBodiesUseCase,
-    observeSavedBodyIds: ObserveSavedBodyIdsUseCase,
-    private val selectBody: SelectBodyUseCase,
+    private val weatherRepository: WeatherRepository,
     private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
     val uiState: StateFlow<HomeUiState> = combine(
-        observeSelectedBody(),
-        observeBodies(),
-        observeSavedBodyIds(),
+        weatherRepository.observeSelectedBody(),
+        weatherRepository.observeBodies(),
+        weatherRepository.observeSavedBodyIds(),
         settingsRepository.observeTemperatureUnit(),
     ) { selected, bodies, savedIds, unit ->
         val byId = bodies.associateBy { it.id }
@@ -70,7 +63,7 @@ class HomeViewModel(
         val state = uiState.value
         if (state.selectedBody?.id == bodyId) return
         if (bodyId in state.savedBodyIds) {
-            viewModelScope.launch { selectBody(bodyId) }
+            viewModelScope.launch { weatherRepository.selectBody(bodyId) }
         }
     }
 
@@ -85,7 +78,7 @@ class HomeViewModel(
             SavedDestinations.previous(ids, current)
         } ?: return
         if (target != current) {
-            viewModelScope.launch { selectBody(target) }
+            viewModelScope.launch { weatherRepository.selectBody(target) }
         }
     }
 
@@ -104,10 +97,7 @@ class HomeViewModel(
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     return HomeViewModel(
-                        observeSelectedBody = ObserveSelectedBodyUseCase(repository),
-                        observeBodies = ObserveBodiesUseCase(repository),
-                        observeSavedBodyIds = ObserveSavedBodyIdsUseCase(repository),
-                        selectBody = SelectBodyUseCase(repository),
+                        weatherRepository = repository,
                         settingsRepository = settingsRepository,
                     ) as T
                 }

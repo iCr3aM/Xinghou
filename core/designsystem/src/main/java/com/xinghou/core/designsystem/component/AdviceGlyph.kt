@@ -10,10 +10,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import com.xinghou.core.designsystem.theme.tokens.GlyphTokens
 import com.xinghou.core.model.AdviceIcon
+import kotlin.math.PI
+import kotlin.math.sin
 
-/** 生活建议线性图标家族：24 网格、统一 1.75 圆头圆角细线。 */
+private const val AdviceTau = (2.0 * PI).toFloat()
+
+/** 生活建议线性图标家族：24 网格、统一 1.75 圆头圆角细线；相位 0 时与静态完整外观一致。 */
 @Composable
 fun AdviceGlyph(
     icon: AdviceIcon,
@@ -22,6 +27,21 @@ fun AdviceGlyph(
     phase: () -> Float = { 0f },
 ) {
     GlyphCanvas(modifier = modifier) {
+        val localPhase = { glyphPhaseOffset(phase(), icon.ordinal) }
+        val p = localPhase()
+        val wave = sin(AdviceTau * p)
+        val bob = wave * 0.55f
+        val breath = 1f + 0.015f * wave
+        withTransform({
+            translate(left = 0f, top = bob)
+            scale(scaleX = breath, scaleY = breath, pivot = Offset(12f, 12f))
+        }) {
+            drawAdviceGlyph(icon, color)
+        }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawAdviceGlyph(icon: AdviceIcon, color: Color) {
         val stroke = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round)
         when (icon) {
             AdviceIcon.SUIT -> {
@@ -218,5 +238,4 @@ fun AdviceGlyph(
                 drawPath(bolt, color, style = stroke)
             }
         }
-    }
 }

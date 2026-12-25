@@ -55,6 +55,8 @@ fun HeroScene(
     tilt: Offset = Offset.Zero,
     quality: SceneQuality = SceneQuality.HIGH,
     paused: Boolean = false,
+    phaseProvider: (() -> Float)? = null,
+    tiltProvider: (() -> Offset)? = null,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val sdkInt = Build.VERSION.SDK_INT
@@ -75,12 +77,23 @@ fun HeroScene(
     }
     val tier = quality.tier()
     val scenePhase = if (quality == SceneQuality.STATIC) 0f else phase
+    val scenePhaseProvider: (() -> Float)? = when {
+        phaseProvider == null -> null
+        quality == SceneQuality.STATIC -> { { 0f } }
+        else -> phaseProvider
+    }
     Box(modifier = modifier.fillMaxSize()) {
         if (path == ScenePath.AGSL && shader != null) {
             when (shaderKind) {
-                ShaderKind.SUN -> SunShaderScene(body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality)
-                ShaderKind.DECK -> CloudDeckShaderScene(body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality)
-                ShaderKind.SKY -> SkyShaderScene(body, palette, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality)
+                ShaderKind.SUN -> SunShaderScene(
+                    body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality, scenePhaseProvider, tiltProvider,
+                )
+                ShaderKind.DECK -> CloudDeckShaderScene(
+                    body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality, scenePhaseProvider, tiltProvider,
+                )
+                ShaderKind.SKY -> SkyShaderScene(
+                    body, palette, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality, scenePhaseProvider, tiltProvider,
+                )
             }
         } else {
             SceneFallback(
@@ -88,6 +101,7 @@ fun HeroScene(
                 phase = scenePhase,
                 modifier = Modifier.fillMaxSize(),
                 layers = tier.layerCount,
+                phaseProvider = scenePhaseProvider,
             )
         }
     }
@@ -171,6 +185,8 @@ fun WeatherVeil(
     tilt: Offset = Offset.Zero,
     quality: SceneQuality = SceneQuality.HIGH,
     paused: Boolean = false,
+    phaseProvider: (() -> Float)? = null,
+    tiltProvider: (() -> Offset)? = null,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val look = weatherVeilLook(body, palette) ?: return
@@ -195,6 +211,7 @@ fun WeatherVeil(
             phase = if (quality == SceneQuality.STATIC) 0f else phase,
             modifier = modifier,
             layers = quality.tier().layerCount.coerceAtLeast(1),
+            phaseProvider = phaseProvider,
         )
         return
     }
@@ -202,12 +219,14 @@ fun WeatherVeil(
     val veil = look.color
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        val effectivePhase = if (quality == SceneQuality.STATIC) 0f else (phaseProvider?.invoke() ?: phase)
+        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
-        shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uDust", look.strength)
         shader.setFloatUniform("uColor", veil.red, veil.green, veil.blue)
-        shader.setFloatUniform("uTilt", tilt.x, tilt.y)
+        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         drawRect(brush = brush)
     }
 }
@@ -221,6 +240,8 @@ private fun SkyShaderScene(
     modifier: Modifier,
     tilt: Offset,
     quality: SceneQuality,
+    phaseProvider: (() -> Float)? = null,
+    tiltProvider: (() -> Offset)? = null,
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
@@ -324,8 +345,10 @@ private fun SkyShaderScene(
     val bottom = palette.bottom
     val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        val effectivePhase = phaseProvider?.invoke() ?: phase
+        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
-        shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uMode", mode)
         shader.setFloatUniform("uDust", palette.dustLevel)
@@ -337,7 +360,7 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uCloudColor", cloudColor.red, cloudColor.green, cloudColor.blue)
         shader.setFloatUniform("uSunColor", sunColor.red, sunColor.green, sunColor.blue)
         shader.setFloatUniform("uSunPos", sunPos.x, sunPos.y)
-        shader.setFloatUniform("uTilt", tilt.x, tilt.y)
+        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         shader.setFloatUniform("uNight", 1f - dayFactor)
         shader.setFloatUniform("uDaylight", dayFactor)
         drawRect(brush = brush)
@@ -352,6 +375,8 @@ private fun CloudDeckShaderScene(
     modifier: Modifier,
     tilt: Offset,
     quality: SceneQuality,
+    phaseProvider: (() -> Float)? = null,
+    tiltProvider: (() -> Offset)? = null,
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val layers = remember(body.scene.kind, body.condition, quality) {
@@ -360,8 +385,10 @@ private fun CloudDeckShaderScene(
     val detail = layers.cloudSteps.coerceAtLeast(1).toFloat()
     val deck = remember(body.scene.kind) { cloudDeckStyle(body.scene.kind) }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        val effectivePhase = phaseProvider?.invoke() ?: phase
+        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
-        shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uStyle", deck.style)
         shader.setFloatUniform("uCloud", layers.cloudCover)
@@ -371,7 +398,7 @@ private fun CloudDeckShaderScene(
         shader.setFloatUniform("uCloudLight", deck.cloudLight.red, deck.cloudLight.green, deck.cloudLight.blue)
         shader.setFloatUniform("uCloudDark", deck.cloudDark.red, deck.cloudDark.green, deck.cloudDark.blue)
         shader.setFloatUniform("uGlow", deck.glow.red, deck.glow.green, deck.glow.blue)
-        shader.setFloatUniform("uTilt", tilt.x, tilt.y)
+        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         drawRect(brush = brush)
     }
 }
@@ -453,14 +480,18 @@ private fun SunShaderScene(
     modifier: Modifier,
     tilt: Offset,
     quality: SceneQuality,
+    phaseProvider: (() -> Float)? = null,
+    tiltProvider: (() -> Offset)? = null,
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        val effectivePhase = phaseProvider?.invoke() ?: phase
+        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
-        shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
-        shader.setFloatUniform("uTilt", tilt.x, tilt.y)
+        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         drawRect(brush = brush)
     }
 }

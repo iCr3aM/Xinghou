@@ -73,13 +73,12 @@ fun PinnedBlurHeader(
             .background(colors.canvas.copy(alpha = 0.96f))
             .statusBarsPadding()
             .height(LayoutTokens.topBlurBarHeight)
-            .clickable(
+            .xinghouClickable(
+                onClick = { onClick?.invoke() },
                 enabled = onClick != null,
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-            ) { onClick?.invoke() }
-            .semantics { if (onClick != null) contentDescription = "快速切换或管理目的地" },
+                pressedScale = 0.99f,
+                contentDescription = if (onClick != null) "快速切换或管理目的地" else null,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Row(

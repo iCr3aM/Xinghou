@@ -23,10 +23,13 @@ import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.TempRangeBar
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouText
+import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
@@ -49,6 +52,10 @@ internal fun ThreeDaySection(
     val globalLow = days.minOfOrNull { it.lowK ?: (it.lowC + 273.15) } ?: 0.0
     val globalHigh = days.maxOfOrNull { it.highK ?: (it.highC + 273.15) } ?: 1.0
     val span = (globalHigh - globalLow).coerceAtLeast(0.0001)
+    val weatherPhase = rememberGlyphPhaseSource(
+        MotionTokens.IconLoop.weatherPeriodMs,
+        enabled = LocalMotionEnabled.current,
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
         days.forEachIndexed { index, day ->
@@ -61,6 +68,7 @@ internal fun ThreeDaySection(
                 rowMinHeight = if (compact) ComponentTokens.ThreeDay.rowHeightCompact else ComponentTokens.ThreeDay.rowHeight,
                 rangeStart = (((day.lowK ?: (day.lowC + 273.15)) - globalLow) / span).toFloat().coerceIn(0f, 1f),
                 rangeEnd = (((day.highK ?: (day.highC + 273.15)) - globalLow) / span).toFloat().coerceIn(0f, 1f),
+                phase = weatherPhase,
             )
             if (index != days.lastIndex) {
                 Hairline(color = colors.divider)
@@ -79,6 +87,7 @@ private fun ThreeDayRow(
     rowMinHeight: androidx.compose.ui.unit.Dp,
     rangeStart: Float,
     rangeEnd: Float,
+    phase: () -> Float = { 0f },
 ) {
     val colors = LocalXinghouColors.current
     val lowText = TemperatureFormatter.formatDayLow(day, unit)
@@ -102,7 +111,7 @@ private fun ThreeDayRow(
                     maxLines = 1,
                 )
             }
-            WeatherGlyph(kind = day.glyph, modifier = Modifier.size(glyphSize))
+            WeatherGlyph(kind = day.glyph, modifier = Modifier.size(glyphSize), phase = phase)
             Text(
                 text = day.condition,
                 color = colors.inkSecondary,

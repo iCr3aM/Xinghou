@@ -29,7 +29,6 @@ object XinghouTypeScale {
     )
 
     val DisplayTemp = role(104.sp, 100.sp, FontWeight.Light, (-2).sp)
-    val TempUnit = role(40.sp, 44.sp, FontWeight.Light)
     val PageTitle = role(24.sp, 30.sp, FontWeight.SemiBold, (-0.5).sp)
     val SheetTitle = role(20.sp, 26.sp, FontWeight.SemiBold)
     val Kicker = role(12.sp, 16.sp, FontWeight.SemiBold, 0.7.sp)
@@ -41,10 +40,4 @@ object XinghouTypeScale {
     val Metric = role(30.sp, 34.sp, FontWeight.Light)
     val NumericS = role(14.sp, 18.sp, FontWeight.Normal)
     val Button = role(14.sp, 20.sp, FontWeight.SemiBold)
-
-    fun displayTempFor(widthDp: Int): TextStyle = when {
-        widthDp < 340 -> DisplayTemp.copy(fontSize = 84.sp, lineHeight = 84.sp)
-        widthDp < 380 -> DisplayTemp.copy(fontSize = 94.sp, lineHeight = 92.sp)
-        else -> DisplayTemp
-    }
 }

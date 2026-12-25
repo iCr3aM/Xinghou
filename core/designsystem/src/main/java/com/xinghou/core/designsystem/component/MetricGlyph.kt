@@ -9,10 +9,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import com.xinghou.core.designsystem.theme.tokens.GlyphTokens
 import com.xinghou.core.model.PillKind
+import kotlin.math.PI
+import kotlin.math.sin
+
+private const val MetricTau = (2.0 * PI).toFloat()
 
 enum class MetricGlyphKind {
     SUNLIGHT,
@@ -56,7 +62,7 @@ fun metricAccent(kind: MetricGlyphKind): Color = when (kind) {
     else -> GlyphTokens.TextPrimary.copy(alpha = 0.86f)
 }
 
-/** 观测指标线性小图标：24 网格、统一 1.75 圆头圆角细线。 */
+/** 观测指标线性小图标：24 网格、统一 1.75 圆头圆角细线；相位 0 时与静态完整外观一致。 */
 @Composable
 fun MetricGlyph(
     kind: MetricGlyphKind,
@@ -65,6 +71,21 @@ fun MetricGlyph(
     phase: () -> Float = { 0f },
 ) {
     GlyphCanvas(modifier = modifier) {
+        val localPhase = { glyphPhaseOffset(phase(), kind.ordinal) }
+        val p = localPhase()
+        val wave = sin(MetricTau * p)
+        val bob = wave * 0.35f
+        val breath = 1f + 0.018f * wave
+        withTransform({
+            translate(left = 0f, top = bob)
+            scale(scaleX = breath, scaleY = breath, pivot = Offset(12f, 12f))
+        }) {
+            drawMetricGlyph(kind, color)
+        }
+    }
+}
+
+private fun DrawScope.drawMetricGlyph(kind: MetricGlyphKind, color: Color) {
         val stroke = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round)
         when (kind) {
             MetricGlyphKind.SUNLIGHT -> {
@@ -199,5 +220,4 @@ fun MetricGlyph(
                 drawLine(color, Offset(13.9f, 19.2f), Offset(19.2f, 19.2f), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
             }
         }
-    }
 }

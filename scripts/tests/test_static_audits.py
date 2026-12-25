@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[13:]:
+        for row in rows[14:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -751,7 +751,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("9 个 Gradle 模块", d10)
         self.assertIn("151 项", d10)
         self.assertIn("11 项", d10)
-        self.assertIn("共 184 项", d10)
+        self.assertIn("共 189 项", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
         tail_problems: list[str] = []
         if v3_dup_count != 1:
@@ -1801,7 +1801,11 @@ def _good_task11_guard_files() -> dict[str, str]:
             "\"展开完整素材署名（${attributionGroups.publicItems.size} 项）\"\n"
             "\"收起完整素材署名\"\n"
             ".heightIn(min = LayoutTokens.touchTargetMin)\n"
-            ".rotate(if (publicExpanded) 180f else 0f)\n"
+            "val arrowDegrees by xinghouAnimateFloatAsState(\n"
+            "    targetValue = if (publicExpanded) 180f else 0f,\n"
+            "    animationSpec = MotionTokens.StateChange,\n"
+            ")\n"
+            ".rotate(arrowDegrees)\n"
         ),
         "settings_gradle": "dependencies {\n    testImplementation(libs.junit)\n}\n",
     }
@@ -2115,6 +2119,260 @@ class Task13StaticGuardTest(unittest.TestCase):
         proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_special_catalog.py"), "--check"],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
+
+
+def _good_task14_guard_files() -> dict[str, str]:
+    P = audit_deep.TASK14_GUARD_PATHS
+    return {
+        P["motion"]: (
+            "@Composable fun rememberMotionEnabled(): Boolean = LocalMotionEnabled.current\n"
+            "fun <T> motionSpec(enabled: Boolean, active: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = if (enabled) active else snap()\n"
+            "@Composable fun xinghouAnimateFloatAsState(targetValue: Float, animationSpec: FiniteAnimationSpec<Float> = MotionTokens.StateChange, label: String = \"\"): State<Float> = animateFloatAsState(targetValue = targetValue, animationSpec = motionSpec(LocalMotionEnabled.current, animationSpec), label = label)\n"
+            "@Composable fun xinghouAnimateColorAsState(targetValue: Color, animationSpec: FiniteAnimationSpec<Color> = MotionTokens.Transition.color, label: String = \"\"): State<Color> = animateColorAsState(targetValue = targetValue, animationSpec = motionSpec(LocalMotionEnabled.current, animationSpec), label = label)\n"
+            "@Composable fun xinghouAnimateDpAsState(targetValue: Dp, animationSpec: FiniteAnimationSpec<Dp> = tween(180), label: String = \"\"): State<Dp> = animateDpAsState(targetValue = targetValue, animationSpec = motionSpec(LocalMotionEnabled.current, animationSpec), label = label)\n"
+            "@Composable fun MotionAnimatedVisibility(visible: Boolean, modifier: Modifier = Modifier, enter: EnterTransition = fadeIn(MotionTokens.Content.enter), exit: ExitTransition = fadeOut(MotionTokens.Content.exit), content: @Composable () -> Unit) { AnimatedVisibility(visible = visible, modifier = modifier, enter = enter, exit = exit) { content() } }\n"
+            "@Composable fun <T> MotionAnimatedContent(targetState: T, modifier: Modifier = Modifier, label: String = \"\", content: @Composable (T) -> Unit) { AnimatedContent(targetState = targetState, modifier = modifier, label = label) { state -> content(state) } }\n"
+            "@Composable fun LazyItemScope.xinghouAnimateItem(): Modifier = if (LocalMotionEnabled.current) Modifier.animateItem() else Modifier\n"
+        ),
+        P["glyph_motion"]: (
+            "val LocalGlyphMotionPaused = staticCompositionLocalOf { false }\n"
+            "fun glyphPhaseOffset(base: Float, ordinal: Int): Float = if (base <= 0f) 0f else (base + ordinal * 0.113f) % 1f\n"
+            "@Composable fun rememberGlyphPhaseSource(periodMillis: Int, enabled: Boolean = true): () -> Float {\n"
+            "    val activeState = rememberUpdatedState(enabled)\n"
+            "    val phaseState = remember { mutableFloatStateOf(0f) }\n"
+            "    LaunchedEffect(enabled, periodMillis) { while (true) { withFrameMillis { now -> phaseState.floatValue = (phaseState.floatValue + 0.01f) % 1f } } }\n"
+            "    return remember { { if (activeState.value) phaseState.floatValue else 0f } }\n"
+            "}\n"
+        ),
+        P["motion_tokens"]: (
+            "object MotionTokens {\n"
+            "    object Feedback\n    object Transition\n    object Content\n    object Follow\n    object Number\n"
+            "    object IconLoop { const val weatherPeriodMs = 16_000; const val advicePeriodMs = 6_400; const val metricPeriodMs = 12_000 }\n"
+            "}\n"
+        ),
+        P["theme"]: (
+            "const val DefaultMotionEnabled: Boolean = true\n"
+            "val LocalMotionEnabled = staticCompositionLocalOf { DefaultMotionEnabled }\n"
+        ),
+        P["sheet"]: (
+            "@Composable fun XinghouSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.(requestDismiss: () -> Unit) -> Unit) {\n"
+            "    var closeNotified by remember { mutableStateOf(false) }\n"
+            "    fun dismiss() { closing = true }\n"
+            "    BackHandler { dismiss() }\n"
+            "    LaunchedEffect(closing) { if (closing) { if (!closeNotified) { closeNotified = true; latestOnDismiss() } } }\n"
+            "    content { dismiss() }\n"
+            "}\n"
+        ),
+        P["state_layer"]: (
+            "@Composable internal fun rememberPressScaleAnimatable(interaction: MutableInteractionSource, pressedScale: Float, enabled: Boolean = true): Animatable<Float, AnimationVector1D> {\n"
+            "    val motionEnabled = LocalMotionEnabled.current\n"
+            "    val scale = remember { Animatable(1f) }\n"
+            "    LaunchedEffect(pressed, motionEnabled) { if (motionEnabled) scale.animateTo(pressedScale, MotionTokens.Feedback.press) else scale.snapTo(1f) }\n"
+            "    return scale\n"
+            "}\n"
+            "fun Modifier.xinghouClickable(onClick: () -> Unit): Modifier = composed { val s = rememberPressScaleAnimatable(remember { MutableInteractionSource() }, 0.96f) }\n"
+        ),
+        P["press_scale"]: (
+            "@Composable fun Modifier.pressScale(interactionSource: MutableInteractionSource, pressedScale: Float = 0.96f): Modifier {\n"
+            "    val scale = rememberPressScaleAnimatable(interactionSource, pressedScale, enabled = true)\n"
+            "    return this.graphicsLayer { scaleX = scale.value; scaleY = scale.value }\n"
+            "}\n"
+        ),
+        P["weather_glyph"]: (
+            "@Composable fun WeatherGlyph(kind: WeatherGlyphKind, modifier: Modifier = Modifier, phase: () -> Float = { 0f }) {\n"
+            "    GlyphCanvas(modifier = modifier) {\n"
+            "        val localPhase = { glyphPhaseOffset(phase(), kind.ordinal) }\n"
+            "        val p = localPhase()\n"
+            "        val turn = sin(TAU * p)\n"
+            "        withTransform({ translate(left = turn, top = 0f) }) { rotate(degrees = p * 360f) { scale(1f + 0.02f * turn, 1f + 0.02f * turn) { drawSun() } } }\n"
+            "    }\n"
+            "}\n"
+        ),
+        P["advice_glyph"]: (
+            "@Composable fun AdviceGlyph(icon: AdviceIcon, modifier: Modifier = Modifier, phase: () -> Float = { 0f }) {\n"
+            "    GlyphCanvas(modifier = modifier) {\n"
+            "        val localPhase = { glyphPhaseOffset(phase(), icon.ordinal) }\n"
+            "        val wave = sin(AdviceTau * localPhase())\n"
+            "        withTransform({ translate(left = 0f, top = wave * 0.55f); scale(1f + 0.015f * wave, 1f + 0.015f * wave) }) { drawAdviceGlyph(icon, color) }\n"
+            "    }\n"
+            "}\n"
+        ),
+        P["metric_glyph"]: (
+            "@Composable fun MetricGlyph(kind: MetricGlyphKind, modifier: Modifier = Modifier, phase: () -> Float = { 0f }) {\n"
+            "    GlyphCanvas(modifier = modifier) {\n"
+            "        val localPhase = { glyphPhaseOffset(phase(), kind.ordinal) }\n"
+            "        val wave = sin(MetricTau * localPhase())\n"
+            "        withTransform({ translate(left = 0f, top = wave * 0.35f); scale(1f + 0.018f * wave, 1f + 0.018f * wave) }) { drawMetricGlyph(kind, color) }\n"
+            "    }\n"
+            "}\n"
+        ),
+        P["observatory_glyph"]: (
+            "@Composable fun ObservatoryGlyph(icon: ObservatoryIcon, modifier: Modifier = Modifier) { GlyphCanvas(modifier) { drawObservatoryGlyph(icon) } }\n"
+        ),
+        P["gauges"]: "@Composable fun InstrumentGauges(value: Float, modifier: Modifier = Modifier) { Canvas(modifier) { drawArc() } }\n",
+        P["home_hero"]: (
+            "val sceneTiltProvider: () -> Offset = { if (sceneMotion) tilt.value else Offset.Zero }\n"
+            "val scenePhaseProvider: () -> Float = { if (sceneQuality == SceneQuality.STATIC) 0f else phase.value }\n"
+            "SceneState(phase = 0f, tilt = Offset.Zero)\n"
+            "SceneHost(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider)\n"
+            "WeatherVeil(phase = 0f, tilt = Offset.Zero, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider)\n"
+            "MotionAnimatedContent(targetState = temperatureText, label = \"heroTemperature\") { text -> XinghouText(text = text, maxLines = 1) }\n"
+        ),
+        P["home_screen"]: (
+            "CompositionLocalProvider(LocalGlyphMotionPaused provides (paused || listState.isScrollInProgress)) { HomeContent() }\n"
+            "MotionAnimatedVisibility(visible = scrolled, modifier = Modifier.align(Alignment.TopCenter)) { PinnedBlurHeader() }\n"
+        ),
+        P["manage"]: (
+            "MotionAnimatedVisibility(visible = undoBody != null, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp)) { UndoBar() }\n"
+            "LazyColumn(contentPadding = PaddingValues(bottom = LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset)) {\n"
+            "    items(rows) { Row(modifier = Modifier.fillMaxWidth().then(xinghouAnimateItem())) {} }\n"
+            "}\n"
+            "if (showResetConfirm) {\n"
+            "    XinghouSheet(onDismissRequest = { showResetConfirm = false }, heightFraction = 0.50f) { dismiss ->\n"
+            "        XinghouSheetHeader(title = \"恢复默认列表\", onClose = dismiss)\n"
+            "        Text(\"将清空当前 ${savedIds.size} 个目的地并恢复 ${SavedDestinations.DefaultIds.size} 个默认目的地，是否继续？\")\n"
+            "        Row { Button(onClick = dismiss) {}; Button(onClick = { dismiss() }) {} }\n"
+            "    }\n"
+            "}\n"
+        ),
+        P["add"]: (
+            "val fill by xinghouAnimateColorAsState(targetValue = color, label = \"addCard\")\n"
+            "MotionAnimatedVisibility(visible = notice.isNotBlank()) { Text(notice) }\n"
+        ),
+        P["settings"]: (
+            "val arrowDegrees by xinghouAnimateFloatAsState(targetValue = if (publicExpanded) 180f else 0f, animationSpec = MotionTokens.StateChange, label = \"publicCreditsArrow\")\n"
+            "Modifier.rotate(arrowDegrees)\n"
+            "MotionAnimatedContent(targetState = value, label = \"settingValue\") { shown -> Text(shown) }\n"
+        ),
+        P["main"]: "MotionAnimatedVisibility(visible = showSplash, exit = fadeOut(tween(260))) { Splash() }\n",
+        P["navhost"]: (
+            "val pageIn = motionSpec(motionEnabled, MotionTokens.Transition.pageIn)\n"
+            "val pageOut = motionSpec(motionEnabled, MotionTokens.Transition.pageOut)\n"
+            "enterTransition = { slideInHorizontally(pageIn) { it } + fadeIn(pageIn) }\n"
+            "popEnterTransition = { scaleIn(pageIn, initialScale = 0.96f) + fadeIn(pageIn) }\n"
+            "popExitTransition = { scaleOut(pageOut, targetScale = 0.98f) + fadeOut(pageOut) }\n"
+        ),
+        P["hourly"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
+        P["three_day"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
+        P["instrument_grid"]: "val metricPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.metricPeriodMs, enabled = LocalMotionEnabled.current)\nMetricGlyph(kind = kind, phase = metricPhase)\n",
+        P["life_advice"]: "val advicePhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.advicePeriodMs, enabled = LocalMotionEnabled.current)\nAdviceGlyph(icon = icon, phase = advicePhase)\n",
+        P["fifteen_sheet"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
+        P["life_sheet"]: "val advicePhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.advicePeriodMs, enabled = LocalMotionEnabled.current)\nAdviceGlyph(icon = icon, phase = advicePhase)\n",
+        P["scene_runtime"]: (
+            "interface SceneRenderer { fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier, phaseProvider: (() -> Float)? = null, tiltProvider: (() -> Offset)? = null) }\n"
+            "@Composable fun SceneHost(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier = Modifier, phaseProvider: (() -> Float)? = null, tiltProvider: (() -> Offset)? = null) {}\n"
+        ),
+        P["shader_scene"]: (
+            "@Composable fun WeatherVeil(body: CelestialBody, phase: Float, modifier: Modifier = Modifier, tilt: Offset = Offset.Zero, quality: SceneQuality, paused: Boolean, phaseProvider: (() -> Float)? = null, tiltProvider: (() -> Offset)? = null) {\n"
+            "    val effectivePhase = phaseProvider?.invoke() ?: phase\n"
+            "    val effectiveTilt = tiltProvider?.invoke() ?: tilt\n"
+            "}\n"
+        ),
+        P["scene_fallback"]: (
+            "@Composable fun SceneFallback(body: CelestialBody, phase: Float, modifier: Modifier, layers: SceneLayers, phaseProvider: (() -> Float)? = null) {\n"
+            "    val p = phaseProvider?.invoke() ?: phase\n"
+            "}\n"
+        ),
+        P["scene_plate"]: (
+            "@Composable fun ScenePlateLayer(body: CelestialBody, phase: Float, modifier: Modifier, layers: SceneLayers, phaseProvider: (() -> Float)? = null) {\n"
+            "    val p = phaseProvider?.invoke() ?: phase\n"
+            "}\n"
+        ),
+        P["motion_policy_test"]: (
+            "class MotionPolicyTest {\n"
+            "    @Test fun motionSpecDisabledReturnsSnapAndEnabledKeepsActiveSpec() { val active = tween<Float>(300); val disabled = motionSpec(false, active) }\n"
+            "    @Test fun iconLoopPeriodsStayWithinFourToTwentySeconds() {}\n"
+            "}\n"
+        ),
+    }
+
+
+class Task14StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task14_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task14_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        P = audit_deep.TASK14_GUARD_PATHS
+        good = _good_task14_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 5)
+
+        old = {key: "" for key in good}
+        old[audit_deep.TASK14_DEAD_FILES[0]] = "class WeatherUseCases\n"
+        old[P["home_hero"]] = "val activeTilt = if (sceneMotion) tilt.value else Offset.Zero\n"
+        old[P["manage"]] = 'AlertDialog(onDismissRequest = {}) { Text("恢复默认") }\n'
+        old[P["settings"]] = ".rotate(if (publicExpanded) 180f else 0f)\n"
+        old_results = fn(old)
+        for keyword in ("语义化动效", "HomeHero", "U19", "交互过渡", "死代码"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        whitelisted = dict(good)
+        whitelisted[P["sheet"]] = good[P["sheet"]] + "val allowed by animateFloatAsState(1f)\n"
+        self.assertTrue(self.find_ok(fn(whitelisted), "语义化动效"), "白名单文件内裸 API 应放行")
+
+        mutations = [
+            ("motion", good[P["motion"]].replace("fun <T> MotionAnimatedContent(", "fun <T> Content("), "语义化动效"),
+            ("motion_tokens", good[P["motion_tokens"]].replace("weatherPeriodMs", "weatherPeriod"), "语义化动效"),
+            ("theme", good[P["theme"]].replace("DefaultMotionEnabled: Boolean = true", "DefaultMotionEnabled: Boolean = false"), "语义化动效"),
+            ("state_layer", good[P["state_layer"]].replace("Animatable(1f)", "Animatable(0.9f)"), "语义化动效"),
+            ("press_scale", good[P["press_scale"]] + "val dup = Animatable(1f)\n", "语义化动效"),
+            ("motion_policy_test", good[P["motion_policy_test"]].replace("class MotionPolicyTest", "class OtherTest"), "语义化动效"),
+            ("add", good[P["add"]] + "val bad by animateDpAsState(1.dp)\n", "语义化动效"),
+            ("home_hero", good[P["home_hero"]] + "val activeTilt = if (sceneMotion) tilt.value else Offset.Zero\n", "HomeHero"),
+            ("home_hero", good[P["home_hero"]].replace("phaseProvider = scenePhaseProvider", "phaseProvider = null"), "HomeHero"),
+            ("home_hero", good[P["home_hero"]].replace("MotionAnimatedContent(", "AnimatedContent("), "HomeHero"),
+            ("shader_scene", good[P["shader_scene"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
+            ("scene_fallback", good[P["scene_fallback"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
+            ("scene_plate", good[P["scene_plate"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
+            ("weather_glyph", good[P["weather_glyph"]].replace("glyphPhaseOffset(phase(), kind.ordinal)", "0f"), "U19"),
+            ("advice_glyph", good[P["advice_glyph"]].replace("glyphPhaseOffset(phase(), icon.ordinal)", "0f"), "U19"),
+            ("metric_glyph", good[P["metric_glyph"]].replace("glyphPhaseOffset(phase(), kind.ordinal)", "0f"), "U19"),
+            ("observatory_glyph", good[P["observatory_glyph"]] + "val loop = rememberInfiniteTransition()\n", "U19"),
+            ("gauges", good[P["gauges"]] + "val loop = rememberInfiniteTransition()\n", "U19"),
+            ("hourly", good[P["hourly"]].replace("rememberGlyphPhaseSource(", "phaseSource("), "U19"),
+            ("home_screen", good[P["home_screen"]].replace("LocalGlyphMotionPaused provides (paused || listState.isScrollInProgress)", "LocalGlyphMotionPaused provides false"), "U19"),
+            ("manage", good[P["manage"]].replace("XinghouSheet(onDismissRequest", "AlertDialog(onDismissRequest"), "交互过渡"),
+            ("manage", good[P["manage"]].replace('"恢复默认列表"', '"恢复默认"'), "交互过渡"),
+            ("manage", good[P["manage"]].replace(".align(Alignment.BottomCenter)", ""), "交互过渡"),
+            ("manage", good[P["manage"]].replace("xinghouAnimateItem()", "animateItem()"), "交互过渡"),
+            ("sheet", good[P["sheet"]].replace("BackHandler { dismiss() }", ""), "交互过渡"),
+            ("sheet", good[P["sheet"]] + "latestOnDismiss()\n", "交互过渡"),
+            ("settings", good[P["settings"]].replace(".rotate(arrowDegrees)", ".rotate(0f)"), "交互过渡"),
+            ("main", good[P["main"]].replace("MotionAnimatedVisibility(", "AnimatedVisibility("), "交互过渡"),
+            ("navhost", good[P["navhost"]].replace("initialScale = 0.96f", "initialScale = 0.90f"), "交互过渡"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[P[key]] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+        dead_mutated = dict(good)
+        dead_mutated[audit_deep.TASK14_DEAD_FILES[1]] = "package com.xinghou\n"
+        self.assertFalse(self.find_ok(fn(dead_mutated), "死代码"), "死文件存在应 FAIL")
+
+    def test_repository_sources_pass_task14_guards_and_check_is_idempotent(self):
+        fn = self.require_guard_fn()
+        files = {rel: text for rel, text in audit_deep.kotlin_sources()}
+        for rel in audit_deep.TASK14_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files, run_check=True)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 14 静态守卫未全过:\n" + "\n".join(failures))
+        self.assertEqual(results, fn(files, run_check=True), "Task 14 守卫应幂等")
 
 
 if __name__ == "__main__":

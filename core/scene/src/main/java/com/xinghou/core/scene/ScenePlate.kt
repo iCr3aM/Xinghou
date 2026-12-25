@@ -259,6 +259,7 @@ fun ScenePlateLayer(
     phase: Float,
     modifier: Modifier = Modifier,
     layers: Int = 2,
+    phaseProvider: (() -> Float)? = null,
 ) {
     val spec = remember(body.id, body.scene.kind) { ScenePlates.resolve(body) } ?: return
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
@@ -291,6 +292,7 @@ fun ScenePlateLayer(
             phase = phase,
             layers = layers,
             modifier = Modifier.fillMaxSize(),
+            phaseProvider = phaseProvider,
         )
     }
 }
@@ -308,17 +310,19 @@ private fun ScenePlateDynamics(
     phase: Float,
     layers: Int,
     modifier: Modifier = Modifier,
+    phaseProvider: (() -> Float)? = null,
 ) {
     Canvas(modifier = modifier) {
+        val p = phaseProvider?.invoke() ?: phase
         // 所有底图共用：随太阳高度角的轻微光照分级，与底图自然衔接
         val daylight = ((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0).toFloat()
         drawTopLightGrade(daylight)
         when {
             body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD && body.id == "earth_everest" ->
-                drawEverestDynamics(body, palette, phase, layers)
+                drawEverestDynamics(body, palette, p, layers)
             body.scene.kind == SceneKind.BLACK_HOLE ->
-                drawBlackHoleGlow(palette, phase)
-            else -> drawAmbientDrift(palette, phase, layers)
+                drawBlackHoleGlow(palette, p)
+            else -> drawAmbientDrift(palette, p, layers)
         }
         // 底缘向下淡出的暗角，帮助 Hero 融入内容区渐变
         drawBottomFade()

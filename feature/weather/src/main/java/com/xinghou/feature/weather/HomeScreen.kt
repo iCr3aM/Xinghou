@@ -1,6 +1,5 @@
 package com.xinghou.feature.weather
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -57,6 +56,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xinghou.core.designsystem.component.FloatingDock
+import com.xinghou.core.designsystem.component.LocalGlyphMotionPaused
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
@@ -67,6 +67,7 @@ import com.xinghou.feature.weather.sheet.EnvironmentSheet
 import com.xinghou.feature.weather.sheet.FifteenDaySheet
 import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
+import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
@@ -371,6 +372,9 @@ private fun HomePageContent(
     val persistentAlerts = remember(body.alerts) { body.alerts.filter { it.persistent } }
     val process = processSummary(body)
 
+    CompositionLocalProvider(
+        LocalGlyphMotionPaused provides (paused || listState.isScrollInProgress),
+    ) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -506,7 +510,7 @@ private fun HomePageContent(
             }
         }
 
-        AnimatedVisibility(
+        MotionAnimatedVisibility(
             visible = showHeader,
             enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { -it / 4 },
             exit = fadeOut(tween(180)) + slideOutVertically(tween(180)) { -it / 6 },
@@ -518,6 +522,7 @@ private fun HomePageContent(
                 onClick = onOpenManage,
             )
         }
+    }
     }
 }
 

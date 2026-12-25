@@ -29,12 +29,13 @@ fun SceneFallback(
     phase: Float,
     modifier: Modifier = Modifier,
     layers: Int = 2,
+    phaseProvider: (() -> Float)? = null,
 ) {
     val hasPlate = remember(body.id, body.scene.kind) { ScenePlates.resolve(body) != null }
     if (hasPlate) {
-        ScenePlateLayer(body = body, phase = phase, modifier = modifier, layers = layers)
+        ScenePlateLayer(body = body, phase = phase, modifier = modifier, layers = layers, phaseProvider = phaseProvider)
     } else {
-        SoftSkyScene(body = body, phase = phase, modifier = modifier, layers = layers)
+        SoftSkyScene(body = body, phase = phase, modifier = modifier, layers = layers, phaseProvider = phaseProvider)
     }
 }
 
@@ -78,6 +79,7 @@ private fun SoftSkyScene(
     phase: Float,
     modifier: Modifier = Modifier,
     layers: Int = 2,
+    phaseProvider: (() -> Float)? = null,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val condition = body.condition
@@ -93,6 +95,7 @@ private fun SoftSkyScene(
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
+        val p = phaseProvider?.invoke() ?: phase
         // 天空主渐变
         drawRect(
             brush = Brush.verticalGradient(
@@ -134,7 +137,7 @@ private fun SoftSkyScene(
             repeat(52) { i ->
                 val sx = softRnd(i, 211) * w
                 val sy = softRnd(i, 223) * h * 0.62f
-                val twinkle = 0.62f + 0.38f * sin((phase * 2.0 * PI + i).toFloat())
+                val twinkle = 0.62f + 0.38f * sin((p * 2.0 * PI + i).toFloat())
                 drawCircle(
                     color = Color(0xE6EAF4FF),
                     radius = (0.8f + softRnd(i, 227) * 1.1f) * w / 440f,
@@ -146,7 +149,7 @@ private fun SoftSkyScene(
         // 多层柔边云带：低档只减少层数，形态一致
         repeat(cloudCount) { layer ->
             val speed = 0.035f + layer * 0.02f
-            val cx = softMod(phase * w * speed + (0.16f + layer * 0.37f) * w, w * 1.5f) - w * 0.25f
+            val cx = softMod(p * w * speed + (0.16f + layer * 0.37f) * w, w * 1.5f) - w * 0.25f
             val cy = h * (0.16f + layer * 0.115f)
             val rx = w * (0.36f + layer * 0.07f)
             val ry = h * (0.050f + layer * 0.016f)
@@ -180,8 +183,8 @@ private fun SoftSkyScene(
         if (rain) {
             repeat(26) { i ->
                 val speed = 0.8f + softRnd(i, 301) * 0.5f
-                val x = softMod(softRnd(i, 307) * w + phase * w * 0.18f * speed, w * 1.1f) - w * 0.05f
-                val y = softMod(softRnd(i, 311) * h * 0.9f + phase * h * 1.15f * speed, h * 0.9f)
+                val x = softMod(softRnd(i, 307) * w + p * w * 0.18f * speed, w * 1.1f) - w * 0.05f
+                val y = softMod(softRnd(i, 311) * h * 0.9f + p * h * 1.15f * speed, h * 0.9f)
                 val len = h * (0.035f + softRnd(i, 313) * 0.03f)
                 drawLine(
                     color = Color(0xCCB9D6F2),
@@ -195,8 +198,8 @@ private fun SoftSkyScene(
         } else if (snow) {
             repeat(30) { i ->
                 val speed = 0.35f + softRnd(i, 321) * 0.35f
-                val x = softMod(softRnd(i, 331) * w + phase * w * 0.12f * speed, w)
-                val y = softMod(softRnd(i, 337) * h * 0.92f + phase * h * 0.55f * speed, h * 0.92f)
+                val x = softMod(softRnd(i, 331) * w + p * w * 0.12f * speed, w)
+                val y = softMod(softRnd(i, 337) * h * 0.92f + p * h * 0.55f * speed, h * 0.92f)
                 drawCircle(
                     color = Color(0xEEF4F8FF),
                     radius = (1.0f + softRnd(i, 347) * 1.5f) * w / 420f,
@@ -219,10 +222,12 @@ fun SoftWeatherVeil(
     phase: Float,
     modifier: Modifier = Modifier,
     layers: Int = 2,
+    phaseProvider: (() -> Float)? = null,
 ) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
+        val p = phaseProvider?.invoke() ?: phase
         val puffCount = layers.coerceIn(1, 3)
         val alpha = (0.08f + 0.26f * strength).coerceAtMost(0.42f)
         // 下半部扬起的柔雾
@@ -238,7 +243,7 @@ fun SoftWeatherVeil(
         )
         // 飘过温度区域的柔光雾团（低档减少雾团数量，形态一致）
         repeat(puffCount) { i ->
-            val cx = softMod(w * (0.10f + i * 0.42f) + phase * w * (0.55f + i * 0.18f), w * 1.3f) - w * 0.15f
+            val cx = softMod(w * (0.10f + i * 0.42f) + p * w * (0.55f + i * 0.18f), w * 1.3f) - w * 0.15f
             val cy = h * (0.40f + i * 0.075f)
             val rx = w * (0.62f - i * 0.08f) * 0.5f
             val ry = h * (0.13f + 0.04f * strength) * 0.5f
@@ -255,7 +260,7 @@ fun SoftWeatherVeil(
         repeat(streakCount) { i ->
             val speed = 0.7f + softRnd(i, 3) * 0.6f
             val y = h * (0.24f + softRnd(i, 5) * 0.62f)
-            val x = softMod(phase * w * 1.4f * speed + softRnd(i, 7) * w, w * 1.3f) - w * 0.15f
+            val x = softMod(p * w * 1.4f * speed + softRnd(i, 7) * w, w * 1.3f) - w * 0.15f
             val len = w * (0.22f + softRnd(i, 9) * 0.24f)
             drawLine(
                 color = color.copy(alpha = 0.55f),

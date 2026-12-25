@@ -13,8 +13,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import com.xinghou.core.designsystem.theme.tokens.GlyphTokens
 import com.xinghou.core.model.WeatherGlyphKind
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -24,8 +27,9 @@ private val CloudColor = GlyphTokens.IconCloud
 private val CloudShade = GlyphTokens.IconCloudShade
 private val DustColor = GlyphTokens.IconDust
 private val RainColor = GlyphTokens.IconRain
+private const val TAU = (2.0 * PI).toFloat()
 
-/** 天气图标：24 网格内少色块面 + 克制线条，随尺寸等比缩放。 */
+/** 天气图标：24 网格内少色块面 + 克制线条，随尺寸等比缩放；相位 0 时与静态完整外观一致。 */
 @Composable
 fun WeatherGlyph(
     kind: WeatherGlyphKind,
@@ -33,45 +37,77 @@ fun WeatherGlyph(
     phase: () -> Float = { 0f },
 ) {
     GlyphCanvas(modifier = modifier) {
+        val localPhase = { glyphPhaseOffset(phase(), kind.ordinal) }
+        val p = localPhase()
+        val turn = sin(TAU * p)
+        val drift = turn * 0.9f
         when (kind) {
-            WeatherGlyphKind.SUN -> drawSun(Offset(12f, 12f), 4.0f)
-            WeatherGlyphKind.MOON -> drawMoon()
-            WeatherGlyphKind.CLOUD -> drawCloud(Offset(12f, 12.6f), 15f)
-            WeatherGlyphKind.CLOUD_SUN -> {
-                drawSun(Offset(16.2f, 7.4f), 2.6f)
-                drawCloud(Offset(10.4f, 14.4f), 12.5f)
+            WeatherGlyphKind.SUN -> drawSun(
+                center = Offset(12f, 12f),
+                radius = 4.0f,
+                spinDeg = p * 360f,
+                glow = 0.16f + 0.04f * turn,
+            )
+            WeatherGlyphKind.MOON -> drawMoon(glowAlpha = 0.18f + 0.04f * turn)
+            WeatherGlyphKind.CLOUD -> withTransform({ translate(left = drift, top = 0f) }) {
+                drawCloud(Offset(12f, 12.6f), 15f)
             }
-            WeatherGlyphKind.DUST -> drawDust()
+            WeatherGlyphKind.CLOUD_SUN -> {
+                drawSun(
+                    center = Offset(16.2f, 7.4f),
+                    radius = 2.6f,
+                    spinDeg = p * 360f,
+                    glow = 0.16f + 0.04f * turn,
+                )
+                withTransform({ translate(left = drift, top = 0f) }) {
+                    drawCloud(Offset(10.4f, 14.4f), 12.5f)
+                }
+            }
+            WeatherGlyphKind.DUST -> withTransform({ translate(left = drift * 1.2f, top = 0f) }) {
+                drawDust()
+            }
             WeatherGlyphKind.RAIN -> {
-                drawCloud(Offset(12f, 9.6f), 13f)
+                withTransform({ translate(left = drift * 0.8f, top = 0f) }) {
+                    drawCloud(Offset(12f, 9.6f), 13f)
+                }
                 repeat(3) { index ->
                     val x = 7.6f + index * 4.2f
+                    val fall = (sin(TAU * p + index * 0.9f) - sin(index * 0.9f)) * 1.1f
                     drawLine(
                         color = RainColor,
-                        start = Offset(x + 0.8f, 16.2f),
-                        end = Offset(x - 0.6f, 20.4f),
+                        start = Offset(x + 0.8f, 16.2f + fall),
+                        end = Offset(x - 0.6f, 20.4f + fall),
                         strokeWidth = GlyphSpec.StrokePrimary,
                         cap = StrokeCap.Round,
                     )
                 }
             }
             WeatherGlyphKind.SNOW -> {
-                drawCloud(Offset(12f, 9.4f), 13f)
+                withTransform({ translate(left = drift * 0.7f, top = 0f) }) {
+                    drawCloud(Offset(12f, 9.4f), 13f)
+                }
                 repeat(3) { index ->
                     val cx = 7.8f + index * 4.2f
-                    val cy = 18.2f + (index % 2) * 1.6f
+                    val bob = (sin(TAU * p + index * 1.3f) - sin(index * 1.3f)) * 0.8f
+                    val cy = 18.2f + (index % 2) * 1.6f + bob
                     drawLine(CloudColor, Offset(cx - 1.4f, cy), Offset(cx + 1.4f, cy), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                     drawLine(CloudColor, Offset(cx, cy - 1.4f), Offset(cx, cy + 1.4f), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                 }
             }
-            WeatherGlyphKind.FLARE -> drawFlare()
-            WeatherGlyphKind.SHOCK -> drawShock()
-            WeatherGlyphKind.MAGNETAR -> drawMagnetar()
+            WeatherGlyphKind.FLARE -> drawFlare(spinDeg = p * 360f, glow = 0.30f + 0.06f * turn)
+            WeatherGlyphKind.SHOCK -> drawShock(pulse = 1f + 0.025f * turn)
+            WeatherGlyphKind.MAGNETAR -> drawMagnetar(spinDeg = p * 360f)
             WeatherGlyphKind.IRON_RAIN -> {
-                drawSun(Offset(15.2f, 8.2f), 2.8f)
+                drawSun(
+                    center = Offset(15.2f, 8.2f),
+                    radius = 2.8f,
+                    spinDeg = p * 360f,
+                    glow = 0.16f + 0.04f * turn,
+                )
                 repeat(4) { index ->
                     val x = 5.8f + index * 3.6f
-                    val y = 13.4f + (index % 2) * 2.8f
+                    val fall = (sin(TAU * p + index * 1.1f) - sin(index * 1.1f)) * 1.0f
+                    val y = 13.4f + (index % 2) * 2.8f + fall
                     drawLine(
                         color = DustColor,
                         start = Offset(x, y),
@@ -82,22 +118,26 @@ fun WeatherGlyph(
                 }
             }
             WeatherGlyphKind.METHANE -> {
-                drawCloud(Offset(12f, 9.2f), 13f, color = GlyphTokens.MetricDust)
+                withTransform({ translate(left = drift * 0.7f, top = 0f) }) {
+                    drawCloud(Offset(12f, 9.2f), 13f, color = GlyphTokens.MetricDust)
+                }
                 repeat(2) { index ->
+                    val bob = (sin(TAU * p + index * 1.4f) - sin(index * 1.4f)) * 0.8f
                     drawCircle(
                         color = GlyphTokens.MetricDust,
                         radius = 1.5f,
-                        center = Offset(9.4f + index * 5.2f, 18.6f - index * 1.2f),
+                        center = Offset(9.4f + index * 5.2f, 18.6f - index * 1.2f + bob),
                     )
                 }
             }
             WeatherGlyphKind.PLUME -> {
-                drawCircle(GlyphTokens.AccentOrange, radius = 3.6f, center = Offset(12f, 17.6f))
+                drawCircle(GlyphTokens.AccentOrange, radius = 3.6f + 0.18f * turn, center = Offset(12f, 17.6f))
                 repeat(3) { index ->
                     val x = 8.6f + index * 2.8f
+                    val sway = (sin(TAU * p + index * 0.8f) - sin(index * 0.8f)) * 0.9f
                     val path = Path().apply {
                         moveTo(x, 14.4f)
-                        quadraticTo(x + (index - 1) * 1.4f, 10.6f, x + (index - 1) * 2.6f, 6.2f)
+                        quadraticTo(x + (index - 1) * 1.4f + sway, 10.6f, x + (index - 1) * 2.6f + sway * 1.4f, 6.2f)
                     }
                     drawPath(path, GlyphTokens.AccentYellow, style = glyphStroke())
                 }
@@ -106,28 +146,33 @@ fun WeatherGlyph(
                 repeat(3) { index ->
                     val x = 8.4f + index * 3.6f
                     val spread = kotlin.math.abs(index - 1)
+                    val lift = (sin(TAU * p + index * 0.7f) - sin(index * 0.7f)) * 1.0f
                     drawLine(
                         color = RainColor,
-                        start = Offset(x, 19.4f),
-                        end = Offset(x + (index - 1) * 2.2f, 6.4f + spread * 1.6f),
+                        start = Offset(x, 19.4f + lift * 0.3f),
+                        end = Offset(x + (index - 1) * 2.2f, 6.4f + spread * 1.6f + lift),
                         strokeWidth = GlyphSpec.StrokePrimary,
                         cap = StrokeCap.Round,
                     )
                     drawCircle(
                         color = RainColor.copy(alpha = 0.7f),
                         radius = 1.1f,
-                        center = Offset(x + (index - 1) * 2.6f, 5.2f + spread * 1.6f),
+                        center = Offset(x + (index - 1) * 2.6f, 5.2f + spread * 1.6f + lift),
                     )
                 }
             }
             WeatherGlyphKind.LAVA -> {
-                drawCircle(GlyphTokens.AccentOrange, radius = 6.2f, center = Offset(12f, 14.6f))
-                drawCircle(GlyphTokens.AccentYellow, radius = 3.4f, center = Offset(11.4f, 13.4f))
-                drawCircle(GlyphTokens.IconSunHighlight.copy(alpha = 0.85f), radius = 1.5f, center = Offset(10.2f, 11.8f))
+                val breathe = 1f + 0.02f * turn
+                withTransform({ scale(breathe, breathe, pivot = Offset(12f, 14.6f)) }) {
+                    drawCircle(GlyphTokens.AccentOrange, radius = 6.2f, center = Offset(12f, 14.6f))
+                    drawCircle(GlyphTokens.AccentYellow, radius = 3.4f, center = Offset(11.4f, 13.4f))
+                    drawCircle(GlyphTokens.IconSunHighlight.copy(alpha = 0.85f), radius = 1.5f, center = Offset(10.2f, 11.8f))
+                }
+                val waveShift = drift * 0.6f
                 val wave = Path().apply {
-                    moveTo(6.6f, 8.4f)
-                    quadraticTo(9.4f, 6.0f, 12f, 8.0f)
-                    quadraticTo(14.6f, 10.0f, 17.4f, 7.4f)
+                    moveTo(6.6f + waveShift, 8.4f)
+                    quadraticTo(9.4f + waveShift, 6.0f, 12f + waveShift, 8.0f)
+                    quadraticTo(14.6f + waveShift, 10.0f, 17.4f + waveShift, 7.4f)
                 }
                 drawPath(wave, GlyphTokens.AccentOrange.copy(alpha = 0.8f), style = glyphStroke())
             }
@@ -137,28 +182,30 @@ fun WeatherGlyph(
 
 private fun glyphStroke(): Stroke = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-private fun DrawScope.drawSun(center: Offset, radius: Float) {
-    drawCircle(SunColor.copy(alpha = 0.16f), radius = radius * 1.6f, center = center)
+private fun DrawScope.drawSun(center: Offset, radius: Float, spinDeg: Float = 0f, glow: Float = 0.16f) {
+    drawCircle(SunColor.copy(alpha = glow), radius = radius * 1.6f, center = center)
     drawCircle(SunColor, radius = radius, center = center)
     drawCircle(GlyphTokens.IconSunHighlight, radius = radius * 0.52f, center = Offset(center.x - radius * 0.2f, center.y - radius * 0.2f), alpha = 0.75f)
-    repeat(8) { index ->
-        val angle = Math.toRadians((index * 45).toDouble())
-        val c = cos(angle).toFloat()
-        val s = sin(angle).toFloat()
-        drawLine(
-            color = SunColor,
-            start = Offset(center.x + c * radius * 1.5f, center.y + s * radius * 1.5f),
-            end = Offset(center.x + c * radius * 2.05f, center.y + s * radius * 2.05f),
-            strokeWidth = GlyphSpec.StrokeEmphasis,
-            cap = StrokeCap.Round,
-        )
+    rotate(degrees = spinDeg, pivot = center) {
+        repeat(8) { index ->
+            val angle = Math.toRadians((index * 45).toDouble())
+            val c = cos(angle).toFloat()
+            val s = sin(angle).toFloat()
+            drawLine(
+                color = SunColor,
+                start = Offset(center.x + c * radius * 1.5f, center.y + s * radius * 1.5f),
+                end = Offset(center.x + c * radius * 2.05f, center.y + s * radius * 2.05f),
+                strokeWidth = GlyphSpec.StrokeEmphasis,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 
-private fun DrawScope.drawMoon() {
+private fun DrawScope.drawMoon(glowAlpha: Float = 0.18f) {
     val center = Offset(12f, 12f)
     val radius = 7.2f
-    drawCircle(MoonColor.copy(alpha = 0.18f), radius = radius * 1.1f, center = center)
+    drawCircle(MoonColor.copy(alpha = glowAlpha), radius = radius * 1.1f, center = center)
     val moon = Path().apply {
         addOval(Rect(center.x - radius, center.y - radius, center.x + radius, center.y + radius))
     }
@@ -169,53 +216,59 @@ private fun DrawScope.drawMoon() {
     drawPath(crescent, MoonColor)
 }
 
-private fun DrawScope.drawFlare() {
+private fun DrawScope.drawFlare(spinDeg: Float = 0f, glow: Float = 0.30f) {
     val center = Offset(12f, 12f)
-    drawCircle(GlyphTokens.AccentOrange.copy(alpha = 0.30f), radius = 9.4f, center = center)
-    drawSun(center, 4.2f)
-    repeat(6) { index ->
-        val angle = Math.toRadians((index * 60 + 15).toDouble())
-        val c = cos(angle).toFloat()
-        val s = sin(angle).toFloat()
-        drawLine(
-            color = GlyphTokens.AccentYellow,
-            start = Offset(center.x + c * 7.2f, center.y + s * 7.2f),
-            end = Offset(center.x + c * 10.4f, center.y + s * 10.4f),
-            strokeWidth = GlyphSpec.StrokeEmphasis,
-            cap = StrokeCap.Round,
-        )
+    drawCircle(GlyphTokens.AccentOrange.copy(alpha = glow), radius = 9.4f, center = center)
+    drawSun(center, 4.2f, spinDeg = spinDeg)
+    rotate(degrees = spinDeg, pivot = center) {
+        repeat(6) { index ->
+            val angle = Math.toRadians((index * 60 + 15).toDouble())
+            val c = cos(angle).toFloat()
+            val s = sin(angle).toFloat()
+            drawLine(
+                color = GlyphTokens.AccentYellow,
+                start = Offset(center.x + c * 7.2f, center.y + s * 7.2f),
+                end = Offset(center.x + c * 10.4f, center.y + s * 10.4f),
+                strokeWidth = GlyphSpec.StrokeEmphasis,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 
-private fun DrawScope.drawShock() {
+private fun DrawScope.drawShock(pulse: Float = 1f) {
     val center = Offset(12f, 12f)
-    repeat(3) { index ->
-        val r = 4.4f + index * 2.6f
-        drawCircle(
-            color = if (index % 2 == 0) GlyphTokens.AccentOrange else GlyphTokens.AccentYellow,
-            radius = r,
-            center = center,
-            alpha = 0.85f - index * 0.18f,
-            style = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
+    withTransform({ scale(pulse, pulse, pivot = center) }) {
+        repeat(3) { index ->
+            val r = 4.4f + index * 2.6f
+            drawCircle(
+                color = if (index % 2 == 0) GlyphTokens.AccentOrange else GlyphTokens.AccentYellow,
+                radius = r,
+                center = center,
+                alpha = 0.85f - index * 0.18f,
+                style = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
     }
     drawCircle(GlyphTokens.IconSunHighlight, radius = 2.2f, center = center)
 }
 
-private fun DrawScope.drawMagnetar() {
+private fun DrawScope.drawMagnetar(spinDeg: Float = 0f) {
     val center = Offset(12f, 12f)
     drawCircle(GlyphTokens.IconRain, radius = 3.0f, center = center)
-    repeat(4) { index ->
-        val r = 5.2f + index * 1.3f
-        drawArc(
-            color = GlyphTokens.IconRain.copy(alpha = 0.8f - index * 0.15f),
-            startAngle = 200f + index * 20f,
-            sweepAngle = 140f,
-            useCenter = false,
-            topLeft = Offset(center.x - r, center.y - r),
-            size = Size(r * 2f, r * 2f),
-            style = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
+    rotate(degrees = spinDeg, pivot = center) {
+        repeat(4) { index ->
+            val r = 5.2f + index * 1.3f
+            drawArc(
+                color = GlyphTokens.IconRain.copy(alpha = 0.8f - index * 0.15f),
+                startAngle = 200f + index * 20f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(center.x - r, center.y - r),
+                size = Size(r * 2f, r * 2f),
+                style = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
     }
 }
 
@@ -266,6 +319,3 @@ private fun DrawScope.drawDust() {
     drawCircle(DustColor.copy(alpha = 0.75f), radius = 1.1f, center = Offset(6.2f, 8.6f))
     drawCircle(DustColor.copy(alpha = 0.55f), radius = 0.9f, center = Offset(17.8f, 10.1f))
 }
-
-/** 环境胶囊中的状态点颜色。 */
-val XinghouGreen = GlyphTokens.AccentGreen

@@ -15,12 +15,10 @@ object LayoutTokens {
     val pageHorizontalPaddingWide = 24.dp
     val cardSpacing = 24.dp
     val cardInnerPadding = 16.dp
-    val sectionSpacing = 24.dp
     val itemGap = 12.dp
     val rowGap = 8.dp
 
     val contentMaxWidth = 720.dp
-    val manageMaxWidth = 840.dp
     val sheetMaxWidth = 560.dp
     val dockMaxWidth = 420.dp
     val touchTargetMin = 48.dp
@@ -30,8 +28,4 @@ object LayoutTokens {
     val listBottomInset = 16.dp
     val sheetContentBottomPadding = 20.dp
     val sectionLabelHeight = 20.dp
-    val sheetTopCorner = 28.dp
-    val cardCorner = 20.dp
-    val innerCorner = 12.dp
-    val maxDestinations = 10
 }

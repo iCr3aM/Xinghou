@@ -11,7 +11,10 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.PrimitiveTokens
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
 
-val LocalMotionEnabled = staticCompositionLocalOf { true }
+/** 减少动效默认值：设备未关闭动画时启用动效。 */
+const val DefaultMotionEnabled: Boolean = true
+
+val LocalMotionEnabled = staticCompositionLocalOf { DefaultMotionEnabled }
 
 private val XinghouDarkColors = darkColorScheme(
     primary = PrimitiveTokens.Aurora,

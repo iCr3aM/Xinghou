@@ -1,16 +1,20 @@
 package com.xinghou.weather
 
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
+import com.xinghou.core.designsystem.theme.motionSpec
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.feature.locations.AddLocationsRoute
 import com.xinghou.feature.locations.LocationsRoute
 import com.xinghou.feature.settings.SettingsRoute
@@ -27,30 +31,30 @@ private object Routes {
 fun XinghouNavHost(container: XinghouContainer) {
     val navController = rememberNavController()
     val motionEnabled = LocalMotionEnabled.current
-    val duration = if (motionEnabled) 300 else 0
-    val pageEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+    val pageIn = motionSpec(motionEnabled, MotionTokens.Transition.pageIn)
+    val pageOut = motionSpec(motionEnabled, MotionTokens.Transition.pageOut)
+    val slideInSpec = motionSpec(
+        motionEnabled,
+        tween<IntOffset>(MotionTokens.Transition.pageIn.durationMillis, easing = MotionTokens.EasingEmphasized),
+    )
+    val slideOutSpec = motionSpec(
+        motionEnabled,
+        tween<IntOffset>(MotionTokens.Transition.pageOut.durationMillis, easing = MotionTokens.EasingEmphasized),
+    )
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
         enterTransition = {
-            slideInHorizontally(tween(duration, easing = pageEasing)) { it } +
-                fadeIn(tween(duration))
+            slideInHorizontally(slideInSpec) { it } + fadeIn(pageIn)
         },
         exitTransition = {
-            slideOutHorizontally(tween(duration, easing = pageEasing)) { -it / 4 } +
-                fadeOut(tween(duration))
+            slideOutHorizontally(slideOutSpec) { -it / 4 } + fadeOut(pageOut)
         },
         popEnterTransition = {
-            androidx.compose.animation.scaleIn(
-                tween(duration, easing = pageEasing),
-                initialScale = 0.90f,
-            ) + fadeIn(tween(duration))
+            scaleIn(pageIn, initialScale = 0.96f) + fadeIn(pageIn)
         },
         popExitTransition = {
-            androidx.compose.animation.scaleOut(
-                tween(duration, easing = pageEasing),
-                targetScale = 0.92f,
-            ) + fadeOut(tween(duration))
+            scaleOut(pageOut, targetScale = 0.98f) + fadeOut(pageOut)
         },
     ) {
         composable(Routes.HOME) {

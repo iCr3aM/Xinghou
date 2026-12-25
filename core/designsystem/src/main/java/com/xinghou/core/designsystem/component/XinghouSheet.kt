@@ -119,13 +119,13 @@ fun XinghouSheet(
     LaunchedEffect(closing, motionEnabled) {
         if (!closing) {
             if (motionEnabled && progress.value < 1f) {
-                progress.animateTo(1f, MotionTokens.SheetIn)
+                progress.animateTo(1f, MotionTokens.Transition.sheetIn)
             } else {
                 progress.snapTo(1f)
             }
         } else {
             if (motionEnabled) {
-                progress.animateTo(0f, MotionTokens.SheetOut)
+                progress.animateTo(0f, MotionTokens.Transition.sheetOut)
             } else {
                 progress.snapTo(0f)
             }
@@ -182,7 +182,7 @@ fun XinghouSheet(
                         detectVerticalDragGestures(
                             onDragCancel = {
                                 scope.launch {
-                                    if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Press) else dragAnim.snapTo(0f)
+                                    if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Feedback.press) else dragAnim.snapTo(0f)
                                 }
                             },
                             onDragEnd = {
@@ -190,7 +190,7 @@ fun XinghouSheet(
                                     dismiss()
                                 } else {
                                     scope.launch {
-                                        if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Press) else dragAnim.snapTo(0f)
+                                        if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Feedback.press) else dragAnim.snapTo(0f)
                                     }
                                 }
                             },

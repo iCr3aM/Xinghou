@@ -94,27 +94,17 @@ private fun PageIndicator(
     val windowStart = (anchor - visibleCount / 2)
         .coerceIn(0, (safeCount - visibleCount).coerceAtLeast(0))
     val inactiveDot = colors.inkTertiary.copy(alpha = 0.55f)
-    val interaction = remember { MutableInteractionSource() }
-    val haptics = rememberHaptics()
     Row(
         modifier = Modifier
             .height(ComponentTokens.Dock.pillHeight)
-            .pressScale(interaction, pressedScale = 0.96f)
             .clip(ShapeTokens.Full)
             .background(colors.control.copy(alpha = 0.88f))
             .border(1.dp, colors.hairlineStrong, ShapeTokens.Full)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClick = {
-                    haptics.tick()
-                    onClick()
-                },
+            .xinghouClickable(
+                onClick = onClick,
+                pressedScale = 0.96f,
+                contentDescription = "第 ${safeCurrent + 1} 个目的地，共 $safeCount 个，点击切换到下一个",
             )
-            .semantics {
-                contentDescription = "第 ${safeCurrent + 1} 个目的地，共 $safeCount 个，点击切换到下一个"
-            }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -139,25 +129,13 @@ private fun PageIndicator(
 @Composable
 private fun DockCircle(icon: DockIcon, label: String, onClick: () -> Unit) {
     val colors = LocalXinghouColors.current
-    var interaction = remember { MutableInteractionSource() }
-    val haptics = rememberHaptics()
     Box(
         modifier = Modifier
             .size(ComponentTokens.Dock.buttonSize)
-            .pressScale(interaction, pressedScale = 0.92f)
             .clip(CircleShape)
             .background(colors.control.copy(alpha = 0.88f))
             .border(1.dp, colors.hairlineStrong, CircleShape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClick = {
-                    haptics.press()
-                    onClick()
-                },
-            )
-            .semantics { contentDescription = label },
+            .xinghouClickable(onClick = onClick, pressedScale = 0.92f, contentDescription = label),
         contentAlignment = Alignment.Center,
     ) {
         GlyphCanvas(modifier = Modifier.size(GlyphSpec.sizeAction)) {
