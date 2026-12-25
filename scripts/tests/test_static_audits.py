@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[10:]:
+        for row in rows[11:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1765,6 +1765,108 @@ class Task10StaticGuardTest(unittest.TestCase):
         results = fn(files)
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 10 静态守卫未全过:\n" + "\n".join(failures))
+
+
+def _good_task11_guard_files() -> dict[str, str]:
+    required_lines = [
+        f"scene_{i}（Author {i}，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/"
+        for i in range(9)
+    ] + ["界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。"]
+    public_lines = [f"public_{i}（Agency {i}，Public domain）：来源 https://example.org/{i}" for i in range(17)]
+    other_lines = ["气候数据：星候离线气候数据 v2.0", "基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构"]
+    attr = "\n".join(["[REQUIRED]", *required_lines, "[PUBLIC]", *public_lines, "[OTHER]", *other_lines]) + "\n"
+    return {
+        "script": (
+            '"""生成 [REQUIRED] [PUBLIC] [OTHER] 分组署名。"""\n'
+            'MODIFICATION_NOTE = "已裁切、调色与压缩"\n'
+            'OFL_FILE = "app/src/main/assets/licenses/SarasaGothic-OFL.txt"\n'
+            'FONT_LINE = "界面字体 Sarasa UI SC（SIL Open Font License 1.1）"\n'
+            'if "--check" in args:\n    print("不一致")\n'
+            'license_url = str(source.get("licenseUrl", ""))\n'
+            'license_url.startswith("https://creativecommons.org/licenses/by/")\n'
+            'if "\\u00b7" in joined:\n    problems.append("dot")\n'
+        ),
+        "attribution": attr,
+        "parser": (
+            "package com.xinghou.feature.settings\n"
+            "data class AttributionGroups(val required: List<String>, val publicItems: List<String>, val other: List<String>)\n"
+            "fun parseAttribution(text: String): AttributionGroups = AttributionGroups(emptyList(), emptyList(), emptyList())\n"
+        ),
+        "parser_test": "class AttributionParserTest { }\n",
+        "settings": (
+            "val attributionGroups = remember(attributionText) { parseAttribution(attributionText) }\n"
+            "SelectionContainer { Column { CreditGroupTitle(\"素材与字体署名\"); attributionGroups.required.forEach { CreditRow(it) }; CreditGroupTitle(\"资料来源汇总\") } }\n"
+            "var publicExpanded by remember { mutableStateOf(false) }\n"
+            "\"展开完整素材署名（${attributionGroups.publicItems.size} 项）\"\n"
+            "\"收起完整素材署名\"\n"
+            ".heightIn(min = LayoutTokens.touchTargetMin)\n"
+            ".rotate(if (publicExpanded) 180f else 0f)\n"
+        ),
+        "settings_gradle": "dependencies {\n    testImplementation(libs.junit)\n}\n",
+    }
+
+
+class Task11StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task11_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task11_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task11_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 2)
+
+        old = {
+            "script": 'lines.append(f"场景素材 · {pid}：{credit}（{license}）")\n',
+            "attribution": "场景素材 · a：x（CC BY 4.0）\n场景素材 · b：y（Public domain）\n",
+            "parser": "",
+            "parser_test": "",
+            "settings": "attribution.forEach { line -> CreditRow(line) }\n",
+            "settings_gradle": "dependencies {\n}\n",
+        }
+        old_results = fn(old)
+        for keyword in ("署名资源", "许可 Sheet"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("script", good["script"].replace("--check", "--verify"), "署名资源"),
+            ("script", good["script"].replace("已裁切、调色与压缩", "已处理"), "署名资源"),
+            ("attribution", good["attribution"].replace("public_16（Agency 16，Public domain）：来源 https://example.org/16\n", ""), "署名资源"),
+            ("attribution", good["attribution"].replace("climate", "climate") + "x\u00b7y\n", "署名资源"),
+            ("settings", good["settings"].replace("SelectionContainer { ", ""), "许可 Sheet"),
+            ("settings", good["settings"].replace("publicExpanded", "expanded"), "许可 Sheet"),
+            ("parser", good["parser"].replace("fun parseAttribution(", "fun parse("), "许可 Sheet"),
+            ("settings_gradle", "dependencies {\n}\n", "许可 Sheet"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task11_guards_and_check_is_idempotent(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK11_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 11 静态守卫未全过:\n" + "\n".join(failures))
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_attribution.py"), "--check"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
 
 
 if __name__ == "__main__":

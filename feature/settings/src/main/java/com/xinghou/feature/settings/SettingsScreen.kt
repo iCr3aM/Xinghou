@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,8 +39,10 @@ import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
@@ -57,14 +62,16 @@ fun SettingsRoute(
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
     var showCredits by remember { mutableStateOf(false) }
+    var publicExpanded by remember { mutableStateOf(false) }
     val unit by (settingsRepository?.observeTemperatureUnit()
         ?: remember { kotlinx.coroutines.flow.flowOf(TemperatureUnit.CELSIUS) })
         .collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
-    val attribution = remember(context) {
+    val attributionText = remember(context) {
         runCatching {
-            context.resources.openRawResource(R.raw.attribution).bufferedReader().useLines { it.toList() }
-        }.getOrDefault(emptyList())
+            context.resources.openRawResource(R.raw.attribution).bufferedReader().use { it.readText() }
+        }.getOrDefault("")
     }
+    val attributionGroups = remember(attributionText) { parseAttribution(attributionText) }
 
     Box(
         modifier = modifier
@@ -168,9 +175,67 @@ fun SettingsRoute(
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = LayoutTokens.pageHorizontalPadding),
                     ) {
-                        attribution.forEach { line ->
-                            CreditRow(line)
+                        SelectionContainer {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                CreditGroupTitle("素材与字体署名")
+                                attributionGroups.required.forEach { line ->
+                                    CreditRow(line)
+                                }
+                                if (attributionGroups.other.isNotEmpty()) {
+                                    Spacer(Modifier.height(12.dp))
+                                    CreditGroupTitle("资料来源汇总")
+                                    attributionGroups.other.forEach { line ->
+                                        CreditRow(line)
+                                    }
+                                }
+                            }
                         }
+                        if (attributionGroups.publicItems.isNotEmpty()) {
+                            Spacer(Modifier.height(12.dp))
+                            Hairline(color = colors.hairlineStrong)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = LayoutTokens.touchTargetMin)
+                                    .xinghouClickable(
+                                        onClick = { publicExpanded = !publicExpanded },
+                                        pressedScale = 0.98f,
+                                        contentDescription = if (publicExpanded) "收起完整素材署名" else "展开完整素材署名",
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = if (publicExpanded) {
+                                        "收起完整素材署名"
+                                    } else {
+                                        "展开完整素材署名（${attributionGroups.publicItems.size} 项）"
+                                    },
+                                    color = colors.inkPrimary,
+                                    style = XinghouTypeScale.Body,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                ObservatoryGlyph(
+                                    icon = ObservatoryIcon.CHEVRON_DOWN,
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .rotate(if (publicExpanded) 180f else 0f),
+                                    color = colors.inkSecondary,
+                                )
+                            }
+                            if (publicExpanded) {
+                                SelectionContainer {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        attributionGroups.publicItems.forEachIndexed { index, line ->
+                                            CreditRow(line)
+                                            if (index != attributionGroups.publicItems.lastIndex) {
+                                                Hairline(color = colors.divider)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
                     }
                 }
             }
@@ -260,12 +325,24 @@ private fun SettingRow(
 }
 
 @Composable
-private fun CreditRow(text: String) {
+private fun CreditGroupTitle(text: String) {
     val colors = LocalXinghouColors.current
     Text(
         text = text,
         color = colors.inkSecondary,
-        style = XinghouTypeScale.Caption,
+        style = XinghouTypeScale.Kicker,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun CreditRow(text: String) {
+    val colors = LocalXinghouColors.current
+    XinghouText(
+        text = text,
+        role = AdaptiveTextTokens.Caption,
+        color = colors.inkSecondary,
+        maxLines = Int.MAX_VALUE,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = LayoutTokens.rowGap),

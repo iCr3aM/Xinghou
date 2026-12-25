@@ -435,8 +435,11 @@ def audit_logic_guards() -> None:
           and "XinghouSheet(" in settings_src and "素材与许可" in settings_src
           and "完整清单与 SHA-256" not in settings_src and "跟随系统设置" not in settings_src
           and "地球参考" not in settings_src
-          and "场景素材 ·" in attr_src and "气候态参考值" not in attr_src and "系统权限" not in attr_src,
-          "批次 D 守卫：设置页单位优先、数据来源≤2 行、素材署名收纳到独立 Sheet 且署名口径精简",
+          and "[REQUIRED]" in attr_src and "[PUBLIC]" in attr_src and "[OTHER]" in attr_src
+          and "SIL Open Font License 1.1" in attr_src
+          and "气候态参考值" not in attr_src and "系统权限" not in attr_src
+          and chr(0xB7) not in attr_src,
+          "C10 守卫：设置页单位优先、数据来源≤2 行、分组署名资源（必署/公有领域/其他）无间隔号",
           "SettingsScreen + attribution")
     check("frameRect()" in gauges_src and "PressureTrack(" in gauges_src
           and "StrokeWidth = 2.4.dp" in gauges_src and "CursorRadius = 3.dp" in gauges_src
@@ -1603,6 +1606,98 @@ def audit_task10_guards() -> None:
         check(ok, name, detail)
 
 
+TASK11_GUARD_PATHS = {
+    "script": "scripts/build_attribution.py",
+    "attribution": "feature/settings/src/main/res/raw/attribution.txt",
+    "parser": "feature/settings/src/main/java/com/xinghou/feature/settings/AttributionParser.kt",
+    "parser_test": "feature/settings/src/test/java/com/xinghou/feature/settings/AttributionParserTest.kt",
+    "settings": "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+    "settings_gradle": "feature/settings/build.gradle.kts",
+}
+
+
+def _section_lines(text: str, name: str) -> list[str]:
+    lines = text.splitlines()
+    start = None
+    for i, line in enumerate(lines):
+        if line.strip() == f"[{name}]":
+            start = i + 1
+            break
+    if start is None:
+        return []
+    out = []
+    for line in lines[start:]:
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            break
+        if stripped:
+            out.append(stripped)
+    return out
+
+
+def check_task11_guards(files: dict[str, str], run_check: bool = False) -> list[tuple[str, bool, str]]:
+    """Task 11 纯静态守卫：C10 分组署名资源生成、解析器与许可 Sheet 折叠复制。"""
+    src = {key: _guard_source(files, key, TASK11_GUARD_PATHS) for key in TASK11_GUARD_PATHS}
+    script, attr, parser, parser_test = src["script"], src["attribution"], src["parser"], src["parser_test"]
+    settings, gradle = src["settings"], src["settings_gradle"]
+    results: list[tuple[str, bool, str]] = []
+
+    required = _section_lines(attr, "REQUIRED")
+    public = _section_lines(attr, "PUBLIC")
+    other = _section_lines(attr, "OTHER")
+    cc_by = [line for line in required if "CC BY" in line]
+    script_checks = {
+        "三段头生成": "[REQUIRED]" in script and "[PUBLIC]" in script and "[OTHER]" in script,
+        "支持 --check 幂等校验": "--check" in script and "不一致" in script,
+        "许可 URL 与版本校验": "licenseUrl" in script and "creativecommons.org/licenses/by/" in script,
+        "字体 OFL 校验": "OFL_FILE" in script and "SIL Open Font License 1.1" in script,
+        "修改说明与无间隔号": "已裁切、调色与压缩" in script and "\\u00b7" in script,
+        "必署 10 行（9 CC BY + 字体）": len(required) == 10 and len(cc_by) == 9
+            and all("http" in line and "已" in line for line in cc_by)
+            and any("SIL Open Font License 1.1" in line for line in required),
+        "公有领域 17 行与其他 2 行": len(public) == 17 and len(other) == 2,
+        "署名资源无禁用间隔号": chr(0xB7) not in attr and "气候态参考值" not in attr and "系统权限" not in attr,
+    }
+    if run_check and script:
+        import subprocess
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_attribution.py"), "--check"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        script_checks["生成器 --check 通过"] = proc.returncode == 0
+    results.append((
+        "Task 11 守卫：C10 署名资源分段生成与幂等校验",
+        all(script_checks.values()),
+        "缺项: " + ", ".join(k for k, v in script_checks.items() if not v) if not all(script_checks.values()) else "分组生成满足",
+    ))
+
+    ui_checks = {
+        "解析器纯函数与测试": "data class AttributionGroups" in parser and "fun parseAttribution(" in parser
+            and "AttributionParserTest" in parser_test,
+        "设置页解析分组": "parseAttribution(attributionText)" in settings and "attribution.forEach" not in settings,
+        "必署可见与分组标题": '"素材与字体署名"' in settings and '"资料来源汇总"' in settings
+            and "attributionGroups.required.forEach" in settings,
+        "可复制 SelectionContainer": "SelectionContainer" in settings,
+        "公有领域折叠与旋转箭头": '"展开完整素材署名（' in settings and '"收起完整素材署名"' in settings
+            and "publicExpanded" in settings and ".rotate(if (publicExpanded) 180f else 0f)" in settings
+            and "LayoutTokens.touchTargetMin" in settings,
+        "设置模块测试依赖": "testImplementation(libs.junit)" in gradle,
+    }
+    results.append((
+        "Task 11 守卫：C10 许可 Sheet 必署可见、公有领域折叠与可复制",
+        all(ui_checks.values()),
+        "缺项: " + ", ".join(k for k, v in ui_checks.items() if not v) if not all(ui_checks.values()) else "许可 Sheet 结构满足",
+    ))
+    return results
+
+
+def audit_task11_guards() -> None:
+    files = {}
+    for key, rel in TASK11_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task11_guards(files, run_check=True):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -1613,6 +1708,7 @@ def main() -> int:
     audit_task8_guards()
     audit_task9_guards()
     audit_task10_guards()
+    audit_task11_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()
