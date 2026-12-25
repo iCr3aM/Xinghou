@@ -74,16 +74,20 @@ object TemperatureFormatter {
         return formatCompact(point.temperatureC, unit)
     }
 
-    fun formatDayLow(day: ForecastDay, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String {
-        val k = day.lowK
-        if (k != null) return formatKelvin(k, unit, compact = compact)
-        return if (compact) formatCompact(day.lowC, unit) else format(day.lowC, unit)
+    fun formatDayLow(day: ForecastDay, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String =
+        formatDayLow(day.lowK, day.lowC, unit, compact)
+
+    fun formatDayHigh(day: ForecastDay, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String =
+        formatDayHigh(day.highK, day.highC, unit, compact)
+
+    fun formatDayLow(lowK: Double?, lowC: Int, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String {
+        if (lowK != null) return formatKelvin(lowK, unit, compact = compact)
+        return if (compact) formatCompact(lowC, unit) else format(lowC, unit)
     }
 
-    fun formatDayHigh(day: ForecastDay, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String {
-        val k = day.highK
-        if (k != null) return formatKelvin(k, unit, compact = compact)
-        return if (compact) formatCompact(day.highC, unit) else format(day.highC, unit)
+    fun formatDayHigh(highK: Double?, highC: Int, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String {
+        if (highK != null) return formatKelvin(highK, unit, compact = compact)
+        return if (compact) formatCompact(highC, unit) else format(highC, unit)
     }
 
     fun formatDayRange(day: ForecastDay, unit: TemperatureUnit = TemperatureUnit.CELSIUS, compact: Boolean = true): String =

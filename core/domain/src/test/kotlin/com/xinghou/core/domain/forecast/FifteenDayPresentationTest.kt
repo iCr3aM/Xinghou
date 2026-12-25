@@ -1,0 +1,200 @@
+package com.xinghou.core.domain.forecast
+
+import com.xinghou.core.model.BodyType
+import com.xinghou.core.model.CelestialBody
+import com.xinghou.core.model.DayActual
+import com.xinghou.core.model.EnvironmentPill
+import com.xinghou.core.model.ForecastDay
+import com.xinghou.core.model.PillKind
+import com.xinghou.core.model.SceneKind
+import com.xinghou.core.model.SceneSpec
+import com.xinghou.core.model.TemperatureKind
+import com.xinghou.core.model.WeatherGlyphKind
+import com.xinghou.core.model.WindInfo
+import com.xinghou.core.model.WindUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.abs
+
+class FifteenDayPresentationTest {
+
+    private fun body(yesterday: DayActual?): CelestialBody = CelestialBody(
+        id = "earth_x",
+        parentBodyId = "earth",
+        parentNameZh = "地球",
+        nameZh = "测试站",
+        nameEn = "Test",
+        bodyType = BodyType.PLANET,
+        landable = true,
+        primaryMetricLabel = "地表温度",
+        temperatureKind = TemperatureKind.SURFACE,
+        locationName = "测试站",
+        condition = "晴",
+        temperatureC = 20,
+        highC = 24,
+        lowC = 16,
+        environmentPill = EnvironmentPill("", PillKind.WIND),
+        scene = SceneSpec(SceneKind.EARTH_NIGHT_CLOUD, 0, 0, 0, 0, 0, 0, 0, 0),
+        forecast = emptyList(),
+        forecast15 = (0 until 15).map { i ->
+            ForecastDay(
+                label = when (i) { 0 -> "今天"; 1 -> "明天"; else -> "周${"一二三四五六日"[(i - 2) % 7]}" },
+                dateText = "12/${(26 + i).toString().padStart(2, '0')}",
+                condition = if (i == 0) "晴" else "高温 云层",
+                glyph = WeatherGlyphKind.SUN,
+                lowC = 10,
+                highC = 20,
+                nightCondition = if (i == 0) "晴 低温" else "高温 云层",
+                nightGlyph = WeatherGlyphKind.MOON,
+                highK = 293.15 + i,
+                lowK = 283.15 + i,
+                probability = if (i == 0) 35 else null,
+                probabilityCalibrated = i == 0,
+                wind = WindInfo(3.5, WindUnit.MPS, directionDeg = 180),
+            )
+        },
+        hourly = emptyList(),
+        details = emptyList(),
+        advice = emptyList(),
+        yesterday = yesterday,
+    )
+
+    @Test
+    fun rowsWithYesterdayAreSixteenAndTodayIndexIsOne() {
+        val yesterday = DayActual(
+            dateText = "12/24",
+            condition = "多云",
+            glyph = WeatherGlyphKind.CLOUD,
+            nightCondition = "晴",
+            nightGlyph = WeatherGlyphKind.MOON,
+            lowC = 5,
+            highC = 12,
+            lowK = 278.15,
+            highK = 285.15,
+        )
+        val model = fifteenDayRowsFor(body(yesterday))
+        assertEquals(16, model.rows.size)
+        assertEquals(1, model.todayIndex)
+        assertTrue(model.rows[0].isYesterday)
+        assertEquals("昨天", model.rows[0].label)
+        assertEquals("12/24", model.rows[0].dateText)
+        assertEquals(278.15, model.rows[0].lowK!!, 0.001)
+        assertEquals(285.15, model.rows[0].highK!!, 0.001)
+        assertFalse(model.rows[1].isYesterday)
+        assertEquals("今天", model.rows[1].label)
+        assertEquals("晴", model.rows[1].condition)
+        assertEquals("高温 云层", model.rows[2].condition)
+    }
+
+    @Test
+    fun rowsWithoutYesterdayAreFifteenAndTodayIndexIsZero() {
+        val model = fifteenDayRowsFor(body(null))
+        assertEquals(15, model.rows.size)
+        assertEquals(0, model.todayIndex)
+        assertEquals("今天", model.rows[0].label)
+        assertEquals("晴 低温", model.rows[0].nightCondition)
+        assertEquals("低温", stripNightPrefix(model.rows[0].condition, model.rows[0].nightCondition))
+        assertEquals(35, model.rows[0].probability)
+        assertTrue(model.rows[0].probabilityCalibrated)
+        assertEquals(180, model.rows[0].wind?.directionDeg)
+        assertEquals(model.rows.size, model.rows.map { it.key }.distinct().size)
+    }
+
+    @Test
+    fun stripNightPrefixOnlyRemovesDuplicateLeadingCondition() {
+        assertEquals("低温", stripNightPrefix("晴", "晴 低温"))
+        assertEquals("", stripNightPrefix("晴", "晴"))
+        assertEquals("雷阵雨", stripNightPrefix("多云", "雷阵雨"))
+    }
+
+    @Test
+    fun columnPolicyCoversAllWidthAndTextScaleBranches() {
+        val regular = fifteenDayColumnPolicy(353f, 1f)
+        assertEquals(8f, regular.gapDp, 0.001f)
+        assertEquals(12f, regular.innerPaddingDp, 0.001f)
+        assertEquals(4.2f, regular.targetVisibleColumns, 0.001f)
+        assertEquals(124f, regular.curveStageHeightDp, 0.001f)
+        assertTrue(regular.columnWidthDp >= 72f)
+
+        val narrow = fifteenDayColumnPolicy(280f, 1f)
+        assertEquals(3.2f, narrow.targetVisibleColumns, 0.001f)
+        assertTrue(narrow.columnWidthDp >= 72f)
+        assertEquals(12f, narrow.innerPaddingDp, 0.001f)
+
+        val wide = fifteenDayColumnPolicy(600f, 1f)
+        assertEquals(5.2f, wide.targetVisibleColumns, 0.001f)
+        assertTrue(wide.columnWidthDp >= 72f)
+
+        val large = fifteenDayColumnPolicy(353f, 2f)
+        assertEquals(2.7f, large.targetVisibleColumns, 0.001f)
+        assertTrue(large.targetVisibleColumns < 3f)
+        assertTrue(large.columnWidthDp >= 104f)
+        assertEquals(168f, large.curveStageHeightDp, 0.001f)
+        assertEquals(12f, large.innerPaddingDp, 0.001f)
+
+        val medium = fifteenDayColumnPolicy(353f, 1.5f)
+        assertEquals(2.7f, medium.targetVisibleColumns, 0.001f)
+        assertEquals(152f, medium.curveStageHeightDp, 0.001f)
+        assertTrue(medium.columnWidthDp >= 104f)
+
+        for (scale in listOf(0.8f, 1f, 1.35f, 1.5f, 2f, 3f)) {
+            for (width in listOf(240f, 280f, 353f, 420f, 600f)) {
+                val p = fifteenDayColumnPolicy(width, scale)
+                assertTrue(p.innerPaddingDp >= 12f)
+                assertTrue(p.columnWidthDp >= if (scale >= 1.5f) 104f else 72f)
+                assertTrue(p.curveStageHeightDp in 124f..168f)
+            }
+        }
+    }
+
+    @Test
+    fun curveLabelsSeparateIdenticalTemperaturesWithoutNaN() {
+        val highs = listOf(300.0, 300.0, 300.0, 300.0)
+        val lows = listOf(300.0, 300.0, 300.0, 300.0)
+        val points = layoutCurveLabels(highs, lows, stageHeightPx = 400f, labelGapPx = 40f)
+        assertEquals(4, points.size)
+        for (p in points) {
+            assertTrue(p.highLabelY.isFinite() && p.lowLabelY.isFinite())
+            assertTrue(p.lineHighY.isFinite() && p.lineLowY.isFinite())
+            assertTrue(p.lowLabelY - p.highLabelY >= 39.5f)
+            for (y in listOf(p.highLabelY, p.lowLabelY, p.lineHighY, p.lineLowY)) {
+                assertTrue("y=$y", y in 0f..400f)
+            }
+            assertEquals(p.lineHighY, p.lineLowY, 0.001f)
+        }
+    }
+
+    @Test
+    fun curveLabelsHandleTinyDeltaAndExtremeSpan() {
+        val tiny = layoutCurveLabels(
+            highValuesK = listOf(300.0, 300.01, 300.0),
+            lowValuesK = listOf(299.99, 299.99, 300.0),
+            stageHeightPx = 400f,
+            labelGapPx = 40f,
+        )
+        for (p in tiny) {
+            assertTrue(p.lowLabelY - p.highLabelY >= 39.5f)
+            assertTrue(p.highLabelY in 0f..400f && p.lowLabelY in 0f..400f)
+            assertTrue(p.lineHighY <= p.lineLowY)
+        }
+
+        val extreme = layoutCurveLabels(
+            highValuesK = listOf(1200.0, 80.0, 900.0),
+            lowValuesK = listOf(50.0, 60.0, 40.0),
+            stageHeightPx = 400f,
+            labelGapPx = 40f,
+        )
+        for (p in extreme) {
+            assertTrue(p.lowLabelY - p.highLabelY >= 39.5f)
+            for (y in listOf(p.highLabelY, p.lowLabelY, p.lineHighY, p.lineLowY)) {
+                assertTrue("y=$y", y in 0f..400f)
+            }
+            assertTrue(p.lineHighY <= p.lineLowY)
+        }
+        assertTrue(abs(extreme[0].lineHighY - 56f) < 1f)
+        assertTrue(abs(extreme[2].lineLowY - 344f) < 1f)
+        assertEquals(0, layoutCurveLabels(emptyList(), emptyList(), 400f, 40f).size)
+    }
+}

@@ -108,27 +108,33 @@ def audit_logic_guards() -> None:
     check("smoothstep(0.11, 0.02, sdist)" in shader_src,
           "场景守卫：雪片为圆形柔边粒子", "已移除按格方块雪")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
-    projection = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/FifteenDayProjection.kt")
-    check("fifteenDayRows(" in sheet and "FifteenDayRow" in projection
-          and "todayIndex = if (body.yesterday != null) 1 else 0" in projection
-          and "forecastTodayIndex = if (body.yesterday != null) todayIndex - 1 else 0" in projection
-          and "isToday = index == forecastTodayIndex" in projection and "DayActual" in projection,
-          "逻辑守卫 v3.2：15 日竖向列表为 16 行（昨日 + 今天索引 1 + 后续），今日高亮按昨日偏移",
-          "FifteenDayProjection + fifteenDayRows")
+    presentation_path = ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/forecast/FifteenDayPresentation.kt"
+    presentation = presentation_path.read_text(encoding="utf-8-sig", errors="replace") if presentation_path.is_file() else ""
+    check("fifteenDayRowsFor(" in sheet and "DailyForecastRow" in presentation
+          and "todayIndex = if (body.yesterday != null) 1 else 0" in presentation
+          and "forecastTodayIndex = if (body.yesterday != null) todayIndex - 1 else 0" in presentation
+          and "DayActual" in presentation,
+          "逻辑守卫 U10-A：15 日行模型 16 行（昨日 + 今天索引 1 + 后续）与今天索引纯函数",
+          "FifteenDayPresentation + fifteenDayRowsFor")
     shell_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
     check("XinghouSheetHeader(" in sheet and "onClose = dismiss" in sheet
           and "xinghouClickable(onClick = onClose" in shell_src and "closeTouch" in shell_src,
           "交互守卫 v3：15 日关闭按钮可点击且热区 48dp", "XinghouSheetHeader + closeTouch 48dp")
     check("rememberTextMeasurer" not in sheet and "drawText(measured" not in sheet
-          and "formatDayHigh(this" in projection and "formatDayLow(this" in projection
-          and "drawSeries(rows.map { it.highK" in sheet and "drawSeries(rows.map { it.lowK" in sheet
-          and "TrendBand(" in sheet and "DayRowItem(" in sheet,
-          "UI 守卫 v3.2：15 日趋势带双曲线 Canvas + 竖向组合层文本列表",
-          "TrendBand + DayRowItem + FifteenDayProjection")
-    check("ComponentTokens.FifteenDay.trendHeight" in sheet and "ComponentTokens.FifteenDay" in sheet
-          and "horizontalScroll" not in sheet and "verticalScroll(" in sheet
-          and "fillHeight = true" in sheet and "rememberSaveable" in sheet,
-          "UI 守卫 v3.2：15 日方案A 近全屏竖向列表与行内展开", "trendHeight + verticalScroll + fillHeight")
+          and "fifteenDayColumnPolicy(" in sheet and "layoutCurveLabels(" in sheet
+          and "LazyRow(" in sheet and "drawBehind" in sheet
+          and "today_fifteen_capsule" in sheet and "today_fifteen_content" in sheet
+          and "最高温实线" in sheet and "DailyForecastDetail(" in sheet
+          and "selectedIndex" in sheet and "fifteenDayColumnPolicy(" in presentation
+          and "layoutCurveLabels(" in presentation and "CurveColumnPoints" in presentation,
+          "UI 守卫 U10-A：15 日横向日列 + 跨列共享曲线 + 今日整列胶囊 + 常驻详情",
+          "LazyRow + layoutCurveLabels + today_fifteen_capsule")
+    check("DayRowItem" not in sheet and "trendHeight" not in sheet and "FlowRow" not in sheet
+          and "fifteenDayRows(" not in sheet and "horizontalScroll" not in sheet
+          and "fillHeight = false" in sheet and "rememberSaveable" in sheet
+          and "verticalScroll(" in sheet,
+          "UI 守卫 U10-A：旧竖向 16 行列表、独立趋势带与行内展开已移除",
+          "无 DayRowItem/trendHeight/FlowRow")
     check("aqi" not in sheet.lower(), "UI 守卫 v3：首版不显示伪造 AQI", "离线无六项浓度")
     glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
     check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
@@ -345,12 +351,12 @@ def audit_logic_guards() -> None:
           and "padding(bottom = LayoutTokens.cardInnerPadding)" not in fifteen_src,
           "排版 2.0 守卫：Sheet 底部间距由壳单点提供，内容区无重复叠加", "XinghouSheet + 各 Sheet")
     check("compactRow" not in fifteen_src and "longRowContent" not in fifteen_src
-          and "width = 72.dp" in fifteen_src and "width(80.dp)" in fifteen_src
+          and "width = 72.dp" not in fifteen_src and "width(80.dp)" not in fifteen_src
           and "AdaptiveTextTokens.RowTitle" in fifteen_src and "RowTitle" in adaptive_tokens_src
           and "AdaptiveTextTokens.RowTitle" in three_src and "maxWidth = labelWidth" in three_src
           and "align(Alignment.TopEnd)" not in fifteen_src
-          and "horizontalArrangement = Arrangement.End" in fifteen_src,
-          "排版 2.0 守卫：15 日统一两行布局（标签 72 / 温度列 80）与 RowTitle 角色；3 日标签单行收口、趋势图例不叠线",
+          and "contentAlignment = Alignment.CenterEnd" in fifteen_src,
+          "排版 U10-A 守卫：15 日横向日列使用 RowTitle/RowLabel 角色且不再有旧 72/80 固定列宽；3 日标签单行收口、图例一行收口",
           "FifteenDaySheet + ThreeDaySection")
     spacing_hits = []
     spacing_pattern = re.compile(
@@ -445,8 +451,8 @@ def audit_logic_guards() -> None:
           and "maxLines = 6" not in add_d_src,
           "批次 D 守卫：添加胶囊统一 72dp 高度，第一行地点名/第二行所属位置且不重复父天体",
           "AddDestinationScreen")
-    check("TrendLegend(" in fifteen_src and '"最高"' in fifteen_src and '"最低"' in fifteen_src,
-          "批次 D 守卫：15 日趋势带补齐最高/最低图例", "FifteenDaySheet")
+    check('"最高温实线 / 最低温虚线"' in fifteen_src and "最高 $highText / 最低 $lowText" in fifteen_src,
+          "U10-A 守卫：15 日图例一行收口（最高温实线 / 最低温虚线）与详情高低温标签", "FifteenDaySheet")
     catalog_blob = read("core/data/src/main/assets/offline/catalog_v10.json") + read("core/data/src/main/assets/offline/catalog_special_v11.json")
     banned_meta = ["按天体周期相位推演", "参考需实验确认", "温度口径", "推断口径", "裸岩模型", "温室假设", "气候态参考值"]
     meta_hits = [w for w in banned_meta if w in catalog_blob or w in settings_src or w in attr_src or w in instr_src]
@@ -865,10 +871,10 @@ def audit_scene_plate_units_tokens() -> None:
           "B2 布局守卫 v3.2：LayoutTokens/ComponentTokens 齐全且旧 XinghouTokens 已删除",
           "缺失: " + ", ".join(layout_missing) if layout_missing else "v3.2 token 齐全，旧 token 已移除")
     check("XinghouSheet(" in sheet_src and "heightFraction = 0.94f" in sheet_src
-          and "fillHeight = true" in sheet_src and "fifteenDayRows(" in sheet_src
+          and "fifteenDayRowsFor(" in sheet_src and "LazyRow(" in sheet_src
           and "verticalScroll(" in sheet_src and "horizontalScroll" not in sheet_src
           and "MotionTokens.SheetIn" in sheet_shell_src and "MotionTokens.SheetOut" in sheet_shell_src,
-          "B2 布局守卫 v3.2：15 日方案A 近全屏竖向列表 + 统一弹簧壳", "")
+          "B2 布局守卫 U10-A：15 日横向日列 Sheet + 统一弹簧壳", "")
     hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
     check("ComponentTokens.Hourly.minColumnWidth" in hourly_src and "fontScale > 1.35f" not in hourly_src,
           "B2 布局守卫 v3.2：24h 按宽度最小列宽自适应列数", "minColumnWidth")
