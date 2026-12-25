@@ -13,21 +13,24 @@ class AdaptiveLayoutPolicyTest {
         assertEquals(ComponentTokens.ThreeDay.labelWidthCompact, regularCompact.labelWidth)
         assertEquals(ComponentTokens.ThreeDay.tempWidthCompact, regularCompact.tempWidth)
 
-        val mediumCompact = threeDayColumnWidths(compact = true, textScale = 1.5f)
+        val mediumCompact = threeDayColumnWidths(compact = true, textScale = 1.3f)
         assertEquals(ComponentTokens.ThreeDay.labelWidthCompact, mediumCompact.labelWidth)
         assertEquals(ComponentTokens.ThreeDay.tempWidthCompact, mediumCompact.tempWidth)
 
-        val largeCompact = threeDayColumnWidths(compact = true, textScale = 2f)
+        val largeCompact = threeDayColumnWidths(compact = true, textScale = 1.6f)
         assertTrue(largeCompact.labelWidth >= 52.dp)
         assertTrue(largeCompact.tempWidth >= 60.dp)
 
-        val large = threeDayColumnWidths(compact = false, textScale = 2f)
+        val large = threeDayColumnWidths(compact = false, textScale = 1.6f)
         assertTrue(large.labelWidth >= 56.dp)
         assertTrue(large.tempWidth >= 64.dp)
 
+        val largeAtTwo = threeDayColumnWidths(compact = true, textScale = 2f)
+        assertEquals(largeCompact, largeAtTwo)
+
         for (width in listOf(320f, 393f, 840f)) {
             val compact = width < 360f
-            for (scale in listOf(1f, 1.5f, 2f)) {
+            for (scale in listOf(1f, 1.3f, 1.5f, 1.6f, 2f)) {
                 val widths = threeDayColumnWidths(compact, scale)
                 val conditionWidth = width.dp - LayoutTokens.pageHorizontalPadding * 2f -
                     widths.glyphSize - LayoutTokens.rowGap * 4f - widths.labelWidth - widths.tempWidth * 2f
@@ -46,13 +49,15 @@ class AdaptiveLayoutPolicyTest {
         assertEquals(112.dp, regular.rangeMaxWidth)
         assertEquals(1, regular.rangeMaxLines)
 
-        val medium = manageCardTextPolicy(1.5f)
+        val medium = manageCardTextPolicy(1.3f)
         assertEquals(1, medium.rangeMaxLines)
 
-        val large = manageCardTextPolicy(2f)
+        val large = manageCardTextPolicy(1.6f)
         assertTrue(large.rightColumnMaxWidth >= 136.dp)
         assertTrue(large.rangeMaxWidth >= 128.dp)
         assertEquals(2, large.rangeMaxLines)
+
+        assertEquals(large, manageCardTextPolicy(2f))
     }
 
     @Test
@@ -62,15 +67,17 @@ class AdaptiveLayoutPolicyTest {
         assertEquals(16.dp, regular.horizontalPadding)
         assertEquals(LayoutTokens.itemGap, regular.gridHorizontalGap)
 
-        val medium = addDestinationCardPolicy(1.5f)
-        assertEquals(2, medium.titleMaxLines)
+        val medium = addDestinationCardPolicy(1.3f)
+        assertEquals(1, medium.titleMaxLines)
         assertEquals(16.dp, medium.horizontalPadding)
         assertEquals(LayoutTokens.itemGap, medium.gridHorizontalGap)
 
-        val large = addDestinationCardPolicy(2f)
+        val large = addDestinationCardPolicy(1.6f)
         assertEquals(2, large.titleMaxLines)
         assertEquals(12.dp, large.horizontalPadding)
         assertEquals(8.dp, large.gridHorizontalGap)
+
+        assertEquals(large, addDestinationCardPolicy(2f))
 
         val contentWidth = 320.dp - LayoutTokens.pageHorizontalPadding * 2f
         val columnWidth = (contentWidth - large.gridHorizontalGap) / 2f

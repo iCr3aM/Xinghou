@@ -130,20 +130,25 @@ class FifteenDayPresentationTest {
         val large = fifteenDayColumnPolicy(353f, 2f)
         assertEquals(2.7f, large.targetVisibleColumns, 0.001f)
         assertTrue(large.targetVisibleColumns < 3f)
-        assertTrue(large.columnWidthDp >= 104f)
+        assertTrue(large.columnWidthDp >= 140f)
         assertEquals(168f, large.curveStageHeightDp, 0.001f)
         assertEquals(12f, large.innerPaddingDp, 0.001f)
 
         val medium = fifteenDayColumnPolicy(353f, 1.5f)
         assertEquals(2.7f, medium.targetVisibleColumns, 0.001f)
-        assertEquals(152f, medium.curveStageHeightDp, 0.001f)
-        assertTrue(medium.columnWidthDp >= 104f)
+        assertEquals(168f, medium.curveStageHeightDp, 0.001f)
+        assertTrue(medium.columnWidthDp >= 140f)
+
+        val nonlinear = fifteenDayColumnPolicy(280f, 1.6f)
+        assertEquals(2.7f, nonlinear.targetVisibleColumns, 0.001f)
+        assertEquals(140f, nonlinear.columnWidthDp, 0.001f)
+        assertEquals(168f, nonlinear.curveStageHeightDp, 0.001f)
 
         for (scale in listOf(0.8f, 1f, 1.35f, 1.5f, 2f, 3f)) {
             for (width in listOf(240f, 280f, 353f, 420f, 600f)) {
                 val p = fifteenDayColumnPolicy(width, scale)
                 assertTrue(p.innerPaddingDp >= 12f)
-                assertTrue(p.columnWidthDp >= if (scale >= 1.5f) 104f else 72f)
+                assertTrue(p.columnWidthDp >= if (scale >= 1.5f) 140f else 72f)
                 assertTrue(p.curveStageHeightDp in 124f..168f)
             }
         }
@@ -207,12 +212,14 @@ class FifteenDayPresentationTest {
 
     @Test
     fun columnPolicyWidensForLargeTextToKeepWindOnOneLine() {
-        val largeNarrow = fifteenDayColumnPolicy(280f, 2f)
-        assertTrue(largeNarrow.columnWidthDp >= 120f)
+        val largeNarrow = fifteenDayColumnPolicy(280f, 1.6f)
+        assertTrue(largeNarrow.columnWidthDp >= 140f)
         assertEquals(8f, largeNarrow.gapDp, 0.001f)
         assertEquals(12f, largeNarrow.innerPaddingDp, 0.001f)
-        val mediumNarrow = fifteenDayColumnPolicy(280f, 1.5f)
-        assertTrue(mediumNarrow.columnWidthDp >= 104f)
+        assertEquals(168f, largeNarrow.curveStageHeightDp, 0.001f)
+        val mediumNarrow = fifteenDayColumnPolicy(280f, 1.3f)
+        assertTrue(mediumNarrow.columnWidthDp >= 72f)
+        assertEquals(124f, mediumNarrow.curveStageHeightDp, 0.001f)
         assertTrue(mediumNarrow.columnWidthDp < largeNarrow.columnWidthDp)
     }
 

@@ -96,7 +96,7 @@ data class ThreeDayColumnWidths(
 
 /** 3 日预报按字号断点放宽标签与温度列宽，避免大字号下裁字。 */
 fun threeDayColumnWidths(compact: Boolean, textScale: Float): ThreeDayColumnWidths {
-    val large = textScale >= 1.8f
+    val large = textScale >= 1.5f
     return ThreeDayColumnWidths(
         labelWidth = when {
             large && compact -> ComponentTokens.ThreeDay.labelWidthCompactLarge
@@ -123,7 +123,7 @@ data class ManageCardTextPolicy(
 
 /** 管理页卡片右侧温度列：大字号下放宽列宽并允许区间换行，避免裁切。 */
 fun manageCardTextPolicy(textScale: Float): ManageCardTextPolicy {
-    val large = textScale >= 1.8f
+    val large = textScale >= 1.5f
     return ManageCardTextPolicy(
         rightColumnMaxWidth = if (large) ComponentTokens.Manage.rightColumnMaxWidthLarge else ComponentTokens.Manage.rightColumnMaxWidth,
         rangeMaxWidth = if (large) ComponentTokens.Manage.rangeMaxWidthLarge else ComponentTokens.Manage.rangeMaxWidth,
@@ -140,7 +140,7 @@ data class AddDestinationCardPolicy(
 /** 添加页胶囊卡片：大字号下标题允许两行并按需收紧内边距与列间距，避免长标题裁切。 */
 fun addDestinationCardPolicy(textScale: Float): AddDestinationCardPolicy {
     val wrapTitle = textScale >= 1.5f
-    val denseLarge = textScale >= 1.8f
+    val denseLarge = textScale >= 1.5f
     return AddDestinationCardPolicy(
         titleMaxLines = if (wrapTitle) 2 else 1,
         horizontalPadding = if (denseLarge) ComponentTokens.Add.horizontalPaddingLarge else ComponentTokens.Add.horizontalPadding,

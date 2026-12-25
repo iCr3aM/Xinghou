@@ -103,15 +103,11 @@ fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float): FifteenDayColum
         maxWidthDp < 480f -> 4.2f
         else -> 5.2f
     }
-    val minColumn = when {
-        textScale >= 1.8f -> 120f
-        textScale >= 1.5f -> 104f
-        else -> 72f
-    }
+    val minColumn = if (textScale >= 1.5f) 140f else 72f
     val gap = 8f
     val columnWidth = max(minColumn, maxWidthDp / targetVisible - gap)
     val curveStage = when {
-        textScale >= 1.8f -> 168f
+        textScale >= 1.5f -> 168f
         textScale >= 1.35f -> 152f
         else -> 124f
     }
