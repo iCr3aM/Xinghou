@@ -75,11 +75,12 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
-import com.xinghou.core.domain.destinations.DestinationSearch
-import com.xinghou.core.domain.destinations.FeaturedDestinations
+import com.xinghou.core.domain.destinations.RecommendationSession
 import com.xinghou.core.domain.destinations.SearchScope
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.destinations.destinationTitleFor
+import com.xinghou.core.domain.destinations.previewTargetIds
+import com.xinghou.core.domain.destinations.selectCardDisplayBody
 import com.xinghou.core.domain.destinations.settleReveal
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
@@ -100,6 +101,7 @@ fun LocationsRoute(
     onBack: () -> Unit,
     onSelected: () -> Unit,
     modifier: Modifier = Modifier,
+    recommendationSession: RecommendationSession = RecommendationSession(0L),
 ) {
     val bodies by weatherRepository.observeBodies().collectAsStateWithLifecycle(initialValue = emptyList())
     val selected by weatherRepository.observeSelectedBody().collectAsStateWithLifecycle(initialValue = null)
@@ -124,13 +126,25 @@ fun LocationsRoute(
         val byId = bodies.associateBy { it.id }
         savedIds.mapNotNull { id -> byId[id] }
     }
-    val featuredIds = remember(bodies) { FeaturedDestinations.order(bodies).map { it.id }.toSet() }
     val savedSet = remember(savedIds) { savedIds.toSet() }
-    val filtered = remember(bodies, savedBodies, query, savedSet, featuredIds) {
-        val q = query.trim()
-        if (q.isEmpty()) savedBodies
-        else DestinationSearch.search(bodies, q, SearchScope.ALL, savedSet, featuredIds).map { it.body }
+    val featuredIds = remember(bodies, savedSet, recommendationSession) {
+        recommendationSession.featuredIds(allBodies = bodies, savedIds = savedSet, count = 16).toSet()
     }
+    val searchIndex = rememberSearchIndex(bodies)
+    val searchResults by rememberDestinationSearchResults(
+        index = searchIndex,
+        query = query,
+        scope = SearchScope.ALL,
+        savedIds = savedSet,
+        featuredIds = featuredIds,
+    )
+    val filtered = if (query.trim().isEmpty()) savedBodies else searchResults
+    val liveSavedById = remember(savedBodies) { savedBodies.associateBy { it.id } }
+    val previewTargets = remember(filtered, savedSet, query) {
+        if (query.trim().isEmpty()) emptyList() else previewTargetIds(filtered, savedSet, 16)
+    }
+    val previews = rememberSearchPreviewBodies(weatherRepository, previewTargets, query)
+    val currentMinuteBucket = System.currentTimeMillis() / 60_000L
     val pageBg = remember(colors, selectedScene) {
         val top = selectedScene?.let { Color(it.skyTopArgb) } ?: baseColors.canvas
         Brush.verticalGradient(listOf(top.copy(alpha = 0.72f), colors.canvas, colors.canvas))
@@ -233,7 +247,11 @@ fun LocationsRoute(
                     ),
                     verticalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                 ) {
-                    itemsIndexed(rows, key = { _, row -> row.joinToString(",") { it.id } }) { _, rowBodies ->
+                    itemsIndexed(
+                        items = rows,
+                        key = { _, row -> row.joinToString(",") { it.id } },
+                        contentType = { _, _ -> "destinationRow" },
+                    ) { _, rowBodies ->
                         Row(
                             modifier = Modifier.fillMaxWidth().animateItem(),
                             horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
@@ -241,8 +259,15 @@ fun LocationsRoute(
                             rowBodies.forEach { body ->
                                 key(body.id) {
                                     val isSaved = body.id in savedSet
+                                    val displayBody = selectCardDisplayBody(
+                                        base = body,
+                                        liveSavedById = liveSavedById,
+                                        previewsById = previews,
+                                        currentMinuteBucket = currentMinuteBucket,
+                                        isSaved = isSaved,
+                                    )
                                     ManagedDestinationCard(
-                                        body = body,
+                                        body = displayBody,
                                         label = destinationLabel(body, duplicateNames),
                                         unit = unit,
                                         isSelected = (pendingSelectId ?: selected?.id) == body.id,

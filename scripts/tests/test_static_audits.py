@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[9:]:
+        for row in rows[10:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1633,6 +1633,138 @@ class Task9StaticGuardTest(unittest.TestCase):
         results = fn(files)
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 9 静态守卫未全过:\n" + "\n".join(failures))
+
+
+def _good_task10_guard_files() -> dict[str, str]:
+    return {
+        "recommendation": (
+            "private const val SPECIAL_GROUP = \"special\"\n"
+            "fun recommendationGroupOf(body: CelestialBody): String\n"
+            "class RecommendationSession(private val seed: Long) {\n"
+            "    fun featuredIds(allBodies: List<CelestialBody>, savedIds: Set<String>, count: Int = 16): List<String>\n"
+            "}\n"
+        ),
+        "legacy_featured": "",
+        "search_index": (
+            "class DestinationSearchIndex private constructor(private val entries: List<Entry>) {\n"
+            "    fun search(query: String, scope: SearchScope = SearchScope.ALL, savedIds: Set<String> = emptySet(), featuredIds: Set<String> = emptySet()): List<SearchHit> {\n"
+            "        val qNorm = normalizeText(query); val tokenNorms = tokenizeText(query)\n"
+            "        for (candidate in expandedNorms) { if (text == candidate) { hit = doc.base + 60 } }\n"
+            "        return results\n"
+            "    }\n"
+            "    companion object {\n"
+            "        fun build(bodies: List<CelestialBody>): DestinationSearchIndex = DestinationSearchIndex(bodies.map { Entry(it, docFields(it)) })\n"
+            "    }\n"
+            "}\n"
+            "private fun normalizeText(raw: String): String = Normalizer.normalize(raw, Normalizer.Form.NFKC)\n"
+        ),
+        "search_entry": (
+            "object DestinationSearch {\n"
+            "    fun normalize(raw: String): String = normalizeText(raw)\n"
+            "    fun search(bodies: List<CelestialBody>, query: String, scope: SearchScope = SearchScope.ALL, savedIds: Set<String> = emptySet(), featuredIds: Set<String> = emptySet()): List<SearchHit> =\n"
+            "        DestinationSearchIndex.build(bodies).search(query, scope, savedIds, featuredIds)\n"
+            "}\n"
+        ),
+        "preview_policy": (
+            "data class PreviewEntry(val minuteBucket: Long, val body: CelestialBody)\n"
+            "fun selectCardDisplayBody(base: CelestialBody, liveSavedById: Map<String, CelestialBody>, previewsById: Map<String, PreviewEntry>, currentMinuteBucket: Long, isSaved: Boolean): CelestialBody = base\n"
+            "fun previewTargetIds(filtered: List<CelestialBody>, savedIds: Set<String> = emptySet(), limit: Int = 16): List<String> = emptyList()\n"
+        ),
+        "repo_api": "interface WeatherRepository {\n    fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? = null\n}\n",
+        "repo_impl": "class OfflineWeatherRepository {\n    override fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? = null\n}\n",
+        "container": "val recommendationSession = RecommendationSession(System.nanoTime())\n",
+        "navhost": (
+            "LocationsRoute(recommendationSession = container.recommendationSession)\n"
+            "AddLocationsRoute(recommendationSession = container.recommendationSession)\n"
+        ),
+        "add": (
+            "val searchIndex = rememberSearchIndex(allBodies)\n"
+            "val searchResults by rememberDestinationSearchResults(index = searchIndex, query = query, scope = SearchScope.ALL, savedIds = savedSet, featuredIds = featuredIds)\n"
+            "items(filtered, key = { it.id }, contentType = { \"destination\" }) { body -> }\n"
+        ),
+        "manage": (
+            "val searchIndex = rememberSearchIndex(bodies)\n"
+            "val searchResults by rememberDestinationSearchResults(index = searchIndex, query = query, scope = SearchScope.ALL, savedIds = savedSet, featuredIds = featuredIds)\n"
+            "val previews = rememberSearchPreviewBodies(weatherRepository, previewTargets, query)\n"
+            "val displayBody = selectCardDisplayBody(base = body, liveSavedById = liveSavedById, previewsById = previews, currentMinuteBucket = currentMinuteBucket, isSaved = isSaved)\n"
+            "itemsIndexed(items = rows, key = { _, row -> row.joinToString(\",\") { it.id } }, contentType = { _, _ -> \"destinationRow\" })\n"
+        ),
+        "state": (
+            "@Composable internal fun rememberSearchIndex(bodies: List<CelestialBody>): DestinationSearchIndex = remember(bodies) { DestinationSearchIndex.build(bodies) }\n"
+            "@Composable internal fun rememberDestinationSearchResults(index: DestinationSearchIndex, query: String): State<List<CelestialBody>> = produceState(emptyList()) {\n"
+            "    delay(debounceMillis)\n"
+            "    val hits = withContext(Dispatchers.Default) { index.search(query) }\n"
+            "    value = hits.map { it.body }\n}\n"
+            "val semaphore = Semaphore(4)\n"
+        ),
+    }
+
+
+class Task10StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task10_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task10_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task10_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 3)
+
+        old = dict(good)
+        old["recommendation"] = ""
+        old["legacy_featured"] = "object FeaturedDestinations { val Ids = listOf(\"mars_029\") }\n"
+        old["search_index"] = ""
+        old["search_entry"] = "object DestinationSearch { fun search(bodies: List<CelestialBody>, query: String) = bodies }\n"
+        old["preview_policy"] = ""
+        old["repo_api"] = "interface WeatherRepository {}\n"
+        old["repo_impl"] = "class OfflineWeatherRepository {}\n"
+        old["container"] = ""
+        old["navhost"] = ""
+        old["add"] = "val filtered = DestinationSearch.search(allBodies, query, SearchScope.ALL, savedSet, featuredIds)\nval x = LaunchedEffect(1) {}\n"
+        old["manage"] = "val filtered = DestinationSearch.search(bodies, query)\n"
+        old_results = fn(old)
+        for keyword in ("会话分层", "索引与实时预览", "两页防抖搜索"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("recommendation", good["recommendation"].replace("fun featuredIds(", "fun ids("), "会话分层"),
+            ("legacy_featured", "object FeaturedDestinations {}\n", "会话分层"),
+            ("navhost", good["navhost"].splitlines()[0] + "\n", "会话分层"),
+            ("search_index", good["search_index"].replace("val qNorm = normalizeText(query)", "val qNorm = normalizeText(query); val r = Regex(\"x\")"), "索引与实时预览"),
+            ("search_index", good["search_index"].replace("for (candidate in expandedNorms)", "for (candidate in expandedNorms) { val n = Normalizer.normalize(query, Normalizer.Form.NFKC) }"), "索引与实时预览"),
+            ("search_entry", good["search_entry"].replace("DestinationSearchIndex.build(bodies).search(", "DestinationSearch.search("), "索引与实时预览"),
+            ("repo_api", good["repo_api"].replace("fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? = null", "fun computeBodyWeather(bodyId: String)"), "索引与实时预览"),
+            ("add", good["add"] + "val x = DestinationSearch.search(allBodies, query)\n", "两页防抖搜索"),
+            ("add", good["add"] + "LaunchedEffect(1) {}\n", "两页防抖搜索"),
+            ("manage", good["manage"].replace("rememberSearchPreviewBodies(weatherRepository, previewTargets, query)", "emptyMap()"), "两页防抖搜索"),
+            ("state", good["state"].replace("delay(debounceMillis)", "Unit"), "两页防抖搜索"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task10_guards(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK10_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 10 静态守卫未全过:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":

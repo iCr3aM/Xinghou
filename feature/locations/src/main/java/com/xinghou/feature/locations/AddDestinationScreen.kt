@@ -43,12 +43,11 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
-import com.xinghou.core.domain.destinations.DestinationSearch
-import com.xinghou.core.domain.destinations.destinationLocationFor
-import com.xinghou.core.domain.destinations.destinationTitleFor
-import com.xinghou.core.domain.destinations.FeaturedDestinations
+import com.xinghou.core.domain.destinations.RecommendationSession
 import com.xinghou.core.domain.destinations.SearchScope
 import com.xinghou.core.domain.destinations.SavedDestinations
+import com.xinghou.core.domain.destinations.destinationLocationFor
+import com.xinghou.core.domain.destinations.destinationTitleFor
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
 import kotlinx.coroutines.launch
@@ -59,6 +58,7 @@ fun AddLocationsRoute(
     weatherRepository: WeatherRepository,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    recommendationSession: RecommendationSession = RecommendationSession(0L),
 ) {
     val allBodies by weatherRepository.observeBodies().collectAsStateWithLifecycle(initialValue = emptyList())
     val savedIds by weatherRepository.observeSavedBodyIds().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -70,13 +70,21 @@ fun AddLocationsRoute(
     val savedSet = remember(savedIds) { savedIds.toSet() }
     val capReached = savedIds.size >= SavedDestinations.MaxCount
 
-    val featuredBodies = remember(allBodies) { FeaturedDestinations.order(allBodies) }
-    val featuredIds = remember(featuredBodies) { featuredBodies.map { it.id }.toSet() }
-    val filtered = remember(allBodies, featuredBodies, query, savedSet, featuredIds) {
-        val q = query.trim()
-        if (q.isEmpty()) featuredBodies
-        else DestinationSearch.search(allBodies, q, SearchScope.ALL, savedSet, featuredIds).map { it.body }
+    val featuredBodies = remember(allBodies, savedSet, recommendationSession) {
+        val byId = allBodies.associateBy { it.id }
+        recommendationSession.featuredIds(allBodies = allBodies, savedIds = savedSet, count = 16)
+            .mapNotNull { byId[it] }
     }
+    val featuredIds = remember(featuredBodies) { featuredBodies.map { it.id }.toSet() }
+    val searchIndex = rememberSearchIndex(allBodies)
+    val searchResults by rememberDestinationSearchResults(
+        index = searchIndex,
+        query = query,
+        scope = SearchScope.ALL,
+        savedIds = savedSet,
+        featuredIds = featuredIds,
+    )
+    val filtered = if (query.trim().isEmpty()) featuredBodies else searchResults
 
     Column(
         modifier = modifier
@@ -160,7 +168,7 @@ fun AddLocationsRoute(
                 horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                 verticalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
             ) {
-                items(filtered, key = { it.id }) { body ->
+                items(filtered, key = { it.id }, contentType = { "destination" }) { body ->
                     val saved = body.id in savedSet
                     AddDestinationCard(
                         title = destinationTitleFor(body),

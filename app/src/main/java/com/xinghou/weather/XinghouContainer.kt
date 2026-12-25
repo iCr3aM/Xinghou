@@ -3,6 +3,7 @@ package com.xinghou.weather
 import android.content.Context
 import com.xinghou.core.data.UserPreferences
 import com.xinghou.core.data.XinghouData
+import com.xinghou.core.domain.destinations.RecommendationSession
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 
@@ -38,6 +39,7 @@ class XinghouContainer(context: Context) {
 
     val weatherRepository: WeatherRepository = data.weatherRepository
     val settingsRepository: SettingsRepository = data.settingsRepository
+    val recommendationSession = RecommendationSession(System.nanoTime())
 
     private companion object {
         const val KEY_SELECTED_BODY = "selected_body_id"

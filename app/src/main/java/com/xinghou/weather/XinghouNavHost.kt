@@ -68,12 +68,14 @@ fun XinghouNavHost(container: XinghouContainer) {
                 settingsRepository = container.settingsRepository,
                 onBack = { navController.popBackStack() },
                 onSelected = { navController.popBackStack() },
+                recommendationSession = container.recommendationSession,
             )
         }
         composable(Routes.ADD) {
             AddLocationsRoute(
                 weatherRepository = container.weatherRepository,
                 onBack = { navController.popBackStack() },
+                recommendationSession = container.recommendationSession,
             )
         }
         composable(Routes.SETTINGS) {

@@ -157,6 +157,11 @@ class OfflineWeatherRepository(
         return Result.success(Unit)
     }
 
+    override fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? {
+        val base = bodiesFlow.value.firstOrNull { it.id == bodyId } ?: return null
+        return bodyWithWeather(base, epochMillis)
+    }
+
     @Synchronized
     private fun bodyWithWeather(base: CelestialBody, now: Long): CelestialBody {
         val key = base.id to now

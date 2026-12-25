@@ -183,7 +183,7 @@ def audit_logic_guards() -> None:
     manage_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
     add_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     loc_src = manage_src + "\n" + add_src
-    check("DestinationSearch.search" in loc_src and "MaxCount" in loc_src
+    check("rememberDestinationSearchResults(" in loc_src and "MaxCount" in loc_src
           and "detectHorizontalDragGestures" in loc_src and "恢复默认" in loc_src
           and "editMode" not in loc_src,
           "交互守卫：管理页整卡左滑删除、右上仅恢复默认、无编辑态", "Manage/AddDestinationScreen")
@@ -492,11 +492,17 @@ def audit_catalog_and_physics() -> None:
     check(len({b["parentNameZh"] for b in bodies}) == 12, "目录：12 个主天体（含系外行星）", "")
     check(catalog["defaultBodyId"] == "mars_029", "目录：默认火星耶泽罗", "")
     catalog_ids = {b["bodyId"] for b in bodies}
-    featured_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/FeaturedDestinations.kt")
-    featured_block = featured_src.split("val Ids: List<String> = listOf(", 1)[-1].split(")", 1)[0]
-    featured_ids = re.findall(r'"([a-z0-9_]+)"', featured_block)
-    check(10 <= len(featured_ids) <= 20 and all(i in catalog_ids for i in featured_ids),
-          "推荐目的地：数量精简且全部存在于目录", f"{len(featured_ids)} 处")
+    special_raw = json.loads(read("core/data/src/main/assets/offline/catalog_special_v11.json"))["bodies"]
+    legacy_featured = ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/FeaturedDestinations.kt"
+    rec_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/RecommendationSession.kt")
+    main_parents = {b["parentBodyId"] for b in bodies if not str(b["parentBodyId"]).startswith("exo_")}
+    check(not legacy_featured.exists() and "class RecommendationSession(" in rec_src
+          and "fun recommendationGroupOf(" in rec_src and "fun featuredIds(" in rec_src
+          and len(main_parents) == 11
+          and all((b.get("category") or "").strip() and b.get("forecastKind", "NORMAL") != "NORMAL" for b in special_raw)
+          and all(not (b.get("category") or "").strip() and b.get("forecastKind", "NORMAL") == "NORMAL" for b in bodies),
+          "推荐目的地 C9：会话分层随机替代静态列表，目录 11 主组 + exo + 30 特殊分组口径一致",
+          f"{len(main_parents)} 主组 / {len(special_raw)} 特殊 / 静态 Ids 已移除")
     # v3.2 命名与文案长度预算（中文按 1em、拉丁按 0.55em；仅扫目录/生成数据）
     def _text_w(s: str) -> float:
         return sum(1.0 if ord(c) >= 0x2E80 else (0.32 if c == " " else 0.55) for c in s)
@@ -525,13 +531,14 @@ def audit_catalog_and_physics() -> None:
     locations_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt") + "\n" + \
         read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     add_only = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
-    check("FeaturedDestinations.order" in locations_src and "推荐目的地" in locations_src
-          and "DestinationSearch.search" in locations_src and "SearchScope.ALL" in locations_src
+    check("recommendationSession.featuredIds(" in locations_src and "推荐目的地" in locations_src
+          and "rememberDestinationSearchResults(" in locations_src and "SearchScope.ALL" in locations_src
+          and "DestinationSearch.search" not in locations_src and "FeaturedDestinations" not in locations_src
           and "GridCells.Adaptive(minSize = 120.dp)" in locations_src
           and "SavedDestinations.MaxCount" in locations_src
           and "ObservatoryIcon.PLUS" not in add_only and "ObservatoryIcon.CHECK" not in add_only
           and "body.condition" not in add_only and "LaunchedEffect" not in add_only,
-          "交互守卫：添加页默认推荐 16 处、搜索全目录、10 个上限、自适应网格与高亮态",
+          "交互守卫 C9：添加页会话随机 16 推荐、索引防抖搜索、10 个上限、自适应网格与高亮态",
           "AddDestinationScreen + ManageDestinationsScreen")
 
     # 目录字段与 CatalogDto 源码对齐（防 schema 漂移；等效 Kotlin DTO 解析守卫）
@@ -1513,6 +1520,89 @@ def audit_task9_guards() -> None:
         check(ok, name, detail)
 
 
+TASK10_GUARD_PATHS = {
+    "recommendation": "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/RecommendationSession.kt",
+    "legacy_featured": "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/FeaturedDestinations.kt",
+    "search_index": "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/DestinationSearchIndex.kt",
+    "search_entry": "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/DestinationSearch.kt",
+    "preview_policy": "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SearchPreviewPolicy.kt",
+    "repo_api": "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt",
+    "repo_impl": "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt",
+    "container": "app/src/main/java/com/xinghou/weather/XinghouContainer.kt",
+    "navhost": "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt",
+    "add": "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt",
+    "manage": "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
+    "state": "feature/locations/src/main/java/com/xinghou/feature/locations/DestinationSearchState.kt",
+}
+
+
+def check_task10_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """Task 10 纯静态守卫：C9 会话分层随机、预归一化搜索索引、防抖与实时预览。"""
+    src = {key: _guard_source(files, key, TASK10_GUARD_PATHS) for key in TASK10_GUARD_PATHS}
+    rec, legacy = src["recommendation"], src["legacy_featured"]
+    index_src, entry, policy = src["search_index"], src["search_entry"], src["preview_policy"]
+    repo_api, repo_impl = src["repo_api"], src["repo_impl"]
+    container, navhost = src["container"], src["navhost"]
+    add, manage, state = src["add"], src["manage"], src["state"]
+    results: list[tuple[str, bool, str]] = []
+
+    rec_checks = {
+        "RecommendationSession 与分组": "class RecommendationSession(" in rec and "fun recommendationGroupOf(" in rec
+            and "fun featuredIds(" in rec and "SPECIAL_GROUP" in rec,
+        "静态 FeaturedDestinations 已移除": "object FeaturedDestinations" not in legacy,
+        "容器持有会话并注入两页": "RecommendationSession(System.nanoTime())" in container
+            and navhost.count("recommendationSession = container.recommendationSession") == 2,
+    }
+    results.append((
+        "Task 10 守卫：C9 推荐目的地会话分层随机替代静态列表",
+        all(rec_checks.values()),
+        "缺项: " + ", ".join(k for k, v in rec_checks.items() if not v) if not all(rec_checks.values()) else "会话分层满足",
+    ))
+
+    search_body = index_src.split("fun search(", 1)[-1].split("companion object", 1)[0] if "fun search(" in index_src else ""
+    index_checks = {
+        "DestinationSearchIndex 构建与查询": "class DestinationSearchIndex" in index_src
+            and "fun build(bodies: List<CelestialBody>)" in index_src and "fun search(" in index_src,
+        "热路径无 Normalizer / Regex": bool(search_body) and "Normalizer" not in search_body and "Regex(" not in search_body,
+        "兼容入口委托索引": "DestinationSearchIndex.build(bodies).search(" in entry,
+        "预览策略纯函数": "fun selectCardDisplayBody(" in policy and "fun previewTargetIds(" in policy
+            and "PreviewEntry" in policy,
+        "仓库按需计算单点天气": "fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? = null" in repo_api
+            and "override fun computeBodyWeather(" in repo_impl,
+    }
+    results.append((
+        "Task 10 守卫：C9 预归一化搜索索引与实时预览策略",
+        all(index_checks.values()),
+        "缺项: " + ", ".join(k for k, v in index_checks.items() if not v) if not all(index_checks.values()) else "索引与预览策略满足",
+    ))
+
+    ui_checks = {
+        "两页接入防抖搜索": "rememberDestinationSearchResults(" in add and "rememberDestinationSearchResults(" in manage
+            and "rememberSearchIndex(" in add and "rememberSearchIndex(" in manage
+            and "DestinationSearch.search" not in add and "DestinationSearch.search" not in manage,
+        "预览只作用于有天气卡片的管理页": "rememberSearchPreviewBodies(" in manage and "selectCardDisplayBody(" in manage,
+        "添加页无 LaunchedEffect 且稳定键": "LaunchedEffect" not in add and 'contentType = { "destination" }' in add,
+        "管理页稳定键与 contentType": 'contentType = { _, _ -> "destinationRow" }' in manage,
+        "搜索状态 helper 防抖与并发": "delay(debounceMillis)" in state and "Dispatchers.Default" in state
+            and "Semaphore(4)" in state,
+    }
+    results.append((
+        "Task 10 守卫：C9 两页防抖搜索、实时预览与稳定列表键",
+        all(ui_checks.values()),
+        "缺项: " + ", ".join(k for k, v in ui_checks.items() if not v) if not all(ui_checks.values()) else "两页搜索接入满足",
+    ))
+    return results
+
+
+def audit_task10_guards() -> None:
+    files = {}
+    for key, rel in TASK10_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task10_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -1522,6 +1612,7 @@ def main() -> int:
     audit_task7_guards()
     audit_task8_guards()
     audit_task9_guards()
+    audit_task10_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()
