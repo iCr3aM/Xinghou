@@ -16,15 +16,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,17 +29,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
-import com.xinghou.core.designsystem.component.PlateInset
-import com.xinghou.core.designsystem.component.SceneThumbnail
 import com.xinghou.core.designsystem.component.autoFitSp
 import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
@@ -57,10 +49,9 @@ import com.xinghou.core.domain.destinations.SearchScope
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.CelestialBody
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** 添加目的地页：默认推荐 16 处；输入关键词检索全目录；上限 10 个。 */
+/** 添加目的地页：默认推荐 16 处；输入关键词检索全目录；上限 10 个。已添加项仅用高亮表示。 */
 @Composable
 fun AddLocationsRoute(
     weatherRepository: WeatherRepository,
@@ -71,19 +62,11 @@ fun AddLocationsRoute(
     val savedIds by weatherRepository.observeSavedBodyIds().collectAsStateWithLifecycle(initialValue = emptyList())
     var query by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
-    val focusRequester = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
     val colors = LocalXinghouColors.current
     val savedSet = remember(savedIds) { savedIds.toSet() }
     val capReached = savedIds.size >= SavedDestinations.MaxCount
-
-    LaunchedEffect(Unit) {
-        delay(320)
-        runCatching { focusRequester.requestFocus() }
-        keyboard?.show()
-    }
 
     val featuredBodies = remember(allBodies) { FeaturedDestinations.order(allBodies) }
     val featuredIds = remember(featuredBodies) { featuredBodies.map { it.id }.toSet() }
@@ -117,7 +100,20 @@ fun AddLocationsRoute(
                 ObservatoryGlyph(ObservatoryIcon.BACK, Modifier.size(22.dp), color = colors.inkPrimary)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("添加目的地", color = colors.inkPrimary, style = XinghouTypeScale.PageTitle, maxLines = 1)
+                val titleSp = autoFitSp(
+                    "添加目的地",
+                    (LocalConfiguration.current.screenWidthDp.dp - LayoutTokens.pageHorizontalPadding * 2 - LayoutTokens.touchTargetMin),
+                    24f,
+                    12f,
+                )
+                Text(
+                    text = "添加目的地",
+                    color = colors.inkPrimary,
+                    fontSize = titleSp.sp,
+                    lineHeight = (titleSp * 1.2f).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
                 Text(
                     "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",
                     color = if (capReached) colors.statusWarn else colors.inkSecondary,
@@ -129,7 +125,6 @@ fun AddLocationsRoute(
         DestinationSearchField(
             query = query,
             onQueryChange = { query = it; notice = "" },
-            focusRequester = focusRequester,
             modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding),
         )
         if (notice.isNotBlank()) {
@@ -144,11 +139,11 @@ fun AddLocationsRoute(
             text = if (query.isBlank()) "推荐目的地" else "搜索结果：${filtered.size} 处",
             color = colors.inkSecondary,
             style = XinghouTypeScale.Caption,
-            modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 12.dp),
         )
         if (filtered.isEmpty()) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text("未找到“${query.trim()}”", color = colors.inkPrimary, style = XinghouTypeScale.Body)
@@ -161,20 +156,19 @@ fun AddLocationsRoute(
             }
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
+                columns = GridCells.Adaptive(minSize = 120.dp),
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 contentPadding = PaddingValues(
                     start = LayoutTokens.pageHorizontalPadding,
                     end = LayoutTokens.pageHorizontalPadding,
                     bottom = 24.dp,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
+                verticalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
             ) {
                 items(filtered, key = { it.id }) { body ->
                     val saved = body.id in savedSet
                     AddDestinationCard(
-                        body = body,
                         label = destinationLabel(body, duplicateNames),
                         saved = saved,
                         enabled = !saved && !capReached,
@@ -203,93 +197,44 @@ fun AddLocationsRoute(
 
 @Composable
 private fun AddDestinationCard(
-    body: CelestialBody,
     label: String,
     saved: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
-    val nameSp = autoFitSp(label, 100.dp, 15f, 9f)
-    PlateInset(
+    val fill = when {
+        saved -> colors.accentFunctional.copy(alpha = 0.16f)
+        enabled -> colors.plateRaised
+        else -> colors.plateRaised.copy(alpha = 0.55f)
+    }
+    val stroke = if (saved) colors.accentFunctional.copy(alpha = 0.85f) else colors.hairline
+    val textColor = if (enabled || saved) colors.inkPrimary else colors.inkTertiary
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 76.dp)
+            .heightIn(min = 56.dp)
+            .clip(ShapeTokens.PlateInset)
+            .background(fill)
+            .border(1.dp, stroke, ShapeTokens.PlateInset)
             .xinghouClickable(
                 onClick = onClick,
                 pressedScale = 0.97f,
-                contentDescription = if (saved) "$label 已添加" else "添加 $label",
-            ),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                contentDescription = when {
+                    saved -> "已添加 $label"
+                    enabled -> "添加 $label"
+                    else -> "$label，已达添加上限"
+                },
+            )
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp)),
-            ) {
-                SceneThumbnail(
-                    body = body,
-                    modifier = Modifier.matchParentSize(),
-                    fallbackColors = { listOf(androidx.compose.ui.graphics.Color(body.scene.topColor), androidx.compose.ui.graphics.Color(body.scene.midColor)) },
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    color = colors.inkPrimary,
-                    fontSize = nameSp.sp,
-                    lineHeight = (nameSp * 1.25f).sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = if (body.parentNameZh.isNotBlank() && body.parentNameZh != body.nameZh) {
-                        "${body.parentNameZh} / ${body.condition}"
-                    } else {
-                        body.condition
-                    },
-                    color = colors.inkSecondary,
-                    style = XinghouTypeScale.Caption,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.width(6.dp))
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(
-                        when {
-                            saved -> colors.plateInset
-                            enabled -> colors.accentFunctional.copy(alpha = 0.20f)
-                            else -> colors.plateInset.copy(alpha = 0.6f)
-                        },
-                    )
-                    .border(
-                        1.dp,
-                        when {
-                            saved -> colors.hairlineStrong
-                            enabled -> colors.accentFunctional.copy(alpha = 0.7f)
-                            else -> colors.hairline
-                        },
-                        CircleShape,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (saved) {
-                    Text("✓", color = colors.inkSecondary, style = XinghouTypeScale.Condition)
-                } else {
-                    ObservatoryGlyph(
-                        ObservatoryIcon.PLUS,
-                        Modifier.size(16.dp),
-                        color = if (enabled) colors.accentFunctional else colors.inkTertiary.copy(alpha = 0.55f),
-                    )
-                }
-            }
-        }
+        Text(
+            text = label,
+            color = textColor,
+            style = XinghouTypeScale.Body.copy(fontWeight = if (saved) FontWeight.SemiBold else FontWeight.Normal),
+            maxLines = 6,
+        )
     }
 }
 

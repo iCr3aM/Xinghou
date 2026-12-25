@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
+import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
@@ -54,16 +56,22 @@ fun FloatingDock(
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Box(
+        modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        DockCircle(icon = DockIcon.LIST, label = "目的地管理", onClick = onManageClick)
-        PageIndicator(pageCount = pageCount, currentPage = currentPage, onClick = onNextClick)
-        DockCircle(icon = DockIcon.PLUS, label = "添加目的地", onClick = onAddClick)
+        Row(
+            modifier = Modifier
+                .widthIn(max = LayoutTokens.dockMaxWidth)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DockCircle(icon = DockIcon.LIST, label = "目的地管理", onClick = onManageClick)
+            PageIndicator(pageCount = pageCount, currentPage = currentPage, onClick = onNextClick)
+            DockCircle(icon = DockIcon.PLUS, label = "添加目的地", onClick = onAddClick)
+        }
     }
 }
 

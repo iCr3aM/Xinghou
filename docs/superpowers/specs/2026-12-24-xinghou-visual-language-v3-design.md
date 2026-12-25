@@ -1181,3 +1181,48 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 | R4 | 完成 | 新增 `scripts/build_scene_thumbnails.py` 生成 128 张预烘焙场景缩略图（192×128，总量 1026.5 KiB，单张 ≤11 KiB，缺图渐变回退）与 `SceneThumbnail`（IO 解码 + 缓存）；`LocationsScreen` 拆为 `ManageDestinationsScreen` 与 `AddDestinationScreen`（旧文件删除）；管理页：左标题 + 计数、右上仅恢复默认（确认）、搜索框、整卡缩略图/文字 scrim/选中描边、左滑露出 48dp 删除区（>30% 露出、>55% 直接删除）、保底 1 个、5s 撤销条、宽屏两列、`animateItem()`；添加页：推荐 16 处 / 搜索全目录 / `GridCells.Fixed(2)` / 上限 10 禁用与提示 / 聚焦延后 320ms；设置页重构：分组层级、同字号 InfoRow（3 行）、单位三态切换、动效跟随系统、`scripts/build_attribution.py` 生成 30 条署名资源（场景参考 / 字体 OFL / 派生数据 / 基础资料）；Manifest 开启预测性返回，容器过渡保留 scale + fade 回退 | 模拟器截图 `docs/screenshots/v3_work/05_manage_r4.png`：标题 / 计数 / 恢复默认 / 搜索框 / 整卡缩略背景 / 选中指示正常；`:app:assembleDebug` 成功；`audit_v10` 117/117、`audit_deep` 106/106、对比度 14/14、比例 9/9、数据深度 --strict 9/9 |
 | R5 | 完成（Filament 原型受离线依赖限制，见备注） | 新建 `:core:scene` 模块并纳入 settings / app / weather / designsystem 依赖；`ShaderScene` / `WeatherScene` / `SceneMask` / `ScenePlate` 迁入 `core.scene` 包；`HeroPalette` / `heroPalette` 迁入 `ScenePalette.kt`，`WeatherTheme.kt` 保留类型别名 + `pageGradientBrush` 兼容；新增 `SceneRuntime.kt`：`SceneState`（elevationM / dustTau / accentStart-Mid-End / lighting / theme / phase / tilt）、`SceneQuality`、`SceneRenderer`、`AgslSceneRenderer`、`FilamentSceneRenderer`（`available=false`，Render 自动回退 AGSL）、`SceneQualitySelector`（API<33 → STATIC、低内存 → LOW；连续 1s 跌破帧预算降档、连续 3s 恢复升档）、`SceneHost`；HomeHero 改用 `SceneHost(SceneState(...))`；HomeScreen 场景强调色 `animateColorAsState` 280ms 平滑过渡；`OfflineWeatherRepository.observeBodies` 改为仅计算已添加 + 当前选中，管理/搜索页不再全量推演 | 模拟器冷启动 `am start -W`：`TotalTime 1214ms`（旧审计 Splash ~9s / 首页 ~15s，软件渲染器下启动画面 3s 后仍可见，真实设备待测）；`audit_v10` 132/132、`audit_deep` 106/106；**备注**：离线构建缓存无 `filament-android` 原生依赖，未在 APK 中实际引入 Filament；已保留可实现同一 `SceneRenderer` 协议的原型占位与回退，体积 / 帧率 / 首帧量测需联网依赖后补做 |
 | R6 | 完成 | 文档同步：README / docs/03（v3 观测台规范重写）/ docs/10（v3 架构重写，单测 59）/ docs/14 顶部 v3 落地状态横幅 / docs/screenshots/README（v3 最新基线）；删除废弃 `GlassCard.kt`；采集最终首页（`07_home_final.png`）、200% 字体（`08_home_font200.png`）、320dp（`09_home_320dp.png`）模拟器截图；最终独立交叉审计发现并修复：15 日今天标签索引偏移（`forecastTodayIndex`）、特殊对象 3 日区间轨改用 K 值、管理页拖拽震动去抖、预警详情迁移 `XinghouSheet`、宽屏列数（24h 7 列 / 详情 Expanded 4 列 / 建议 6 列 / 15 日 7 列）、`SceneQualitySelector.onFrame` 接入 `withFrameNanos` 帧监测、风场相位重复计入、预警相对时间随 `body.alerts` 刷新、生活建议跳设置先关 Sheet；并逐条复核文档与守卫 | `:app:assembleDebug` 成功；`:core:domain:test` 59 个通过；`audit_v10` 132/132、`audit_deep` 106/106、`audit_contrast` 14/14、`audit_metrics` 9/9、`audit_data_depth --strict` 9/9、`backtest_offline` 无回归、`verify_mars24` 两组 PASS；200% / 320dp 模拟器截图无严重遮挡；工作区干净、分批提交不 push。已知遗留：Filament 原生依赖（离线未引入）、旧 `XinghouTokens` 仅剩设计系统内部 glyph / 吸顶 / 温度条 / 场景色板兼容层、真机像素与 TalkBack 全流程、英文切换、在线 AQI 数据包 |
+
+---
+
+## 14. v3.1 简约编辑式排版重构（2026-12-25，用户复核反馈批次）
+
+用户复核指出：UI 仍是以小米为底微调换色，添加页图标与第二行信息重复，内外间距不统一，胶囊内边距不一致，15 日近底栏与文字重叠、部分文字截断，截图未下滑且未覆盖其他页面，320dp “8”字压状态行；要求摒弃旧风格、完整排查多余内容、先调研再给方案、可以做换行，并且必须多轮交叉审计后才结束。
+
+### 14.1 调研结论（4 轮资料检索，摘要）
+
+- **8pt 间距网格**：4/8dp 基准，常用 8/16/24/32/48；组内间距 < 组间间距；移动端页边距 16–20dp；触控目标 ≥48dp；文字容器按内容增高而不是固定卡片高度。
+- **极简天气与编辑式排版**：一屏只保留一个超大温度主锚点与一条左对齐基线；信息按排版层级（字号 / 字重 / 留白 / 发丝线）而不是圆角卡片分组；去掉装饰性编号标题与重复元信息；主操作保留 48dp 可点但弱化为文本链接。
+- **中文界面换行**：标题、名称、说明允许 2–4 行；数字与单位不应被拆散；说明行按可用宽度 autoFit 到下限，避免“m/s”“km”孤字；200% 系统字号下优先换行，禁止单行截断。
+- **Dieter Rams「Less, but better」**：删去所有不承载状态或操作的装饰（环境胶囊、编号抬头、卡片容器、添加/对勾图标、第二行重复星球与天气）；已有高亮即可表达“已添加”；颜色、边框、字重共同承担状态不仅靠图标。
+- **材料与动效**：表面只在预警、缩略图、选中/已添加胶囊等必要元素出现；Sheet 高度随内容收缩（94% 仅作上限），底部控制区不透明托底以消除滚动内容与 Dock 的重叠观感。
+
+### 14.2 重构方案与落地
+
+- **Token**：`LayoutTokens` 更新为 Hero 38%（Compact 36%、横屏 32%）、页边距 20dp（宽屏 24dp）、区块间距 24dp、条距 12dp、行距 8dp、内边距 16dp、吸顶 56dp、Dock 最大宽 420dp、Sheet 最大宽 560dp、内容最大宽 720dp；删除废弃 `threeDayStartMin/Max` 与 `fifteenDayCardHeightFraction`，删除 Hero 胶囊 token；`ComponentTokens` 保留观测片 / 仪表 / Sheet / Dock 等有效令牌。
+- **首页**：删除全部编号 `SectionHeader`（01/02/03/04）与 `Plate` 容器；`HomeScreen` 以 `LazyColumn` `spacedBy(24.dp)` + 内容最大宽 720dp 居中 + 页边距组织各段，底部用 76dp 不透明 `canvas` 控制区覆盖滚动内容；Hero 删除环境胶囊、固定槽位（标题 32 / 口径 18 / 状态 24 / 温度 min 84、autoFit 64–104sp，横屏上限 64sp），320dp 与 200% 字号通过高度与宽度的双重约束适配；吸顶栏重写为 56dp 左对齐地名 + 小箭头，Haze + 96% canvas 并覆盖状态栏，不再随主题色做 palette 参数。
+- **3 日预报**：无卡片容器；每行“标签 / 图标 / 天气（可 2 行）/ 低温 / 高温”+ 下一行独立 `TempRangeBar` 双端区间轨；区间计算统一为 K 值（修复高低温混用 K/C 导致轨道错位）；底部文本链接「查看 15 日天气预报」48dp 触控。
+- **24 小时**：无卡片容器、无竖分隔线；`LazyRow` 吸附与 `saveable` 持久保留；风速按 0.8 列宽 autoFit 避免 200% 字号列间粘连；4 列（200% 字号）/ 5 列 / 7 列（宽屏）自适应；曲线与温度的 K 值计算统一。
+- **过程摘要**：发丝线 + Kicker / CardTitle / Caption，无卡片容器。
+- **当前观测**：编辑式 2×2（内容宽 ≥540dp，约窗口 600dp 起 4 列），每格发丝线 + 标题 / 数值 / 说明 / 仪表，最小高 148dp；说明支持显式换行（湿度与风分两行）并按行 `fitSp` 到 7sp 下限、最多 2 行，200% 字号不出现孤字截断；特殊对象四槽降级保留。
+- **生活建议**：去掉卡片与内嵌瓦片，3 列（约窗口 600dp 起 6 列）图标 + 标签直接落在画布，按实测列宽 autoFit 标签、温度可两行，最多 2 行。
+- **预警**：卡片改无圆角内联 banner（3dp 级别条 + 容器底色，去掉无意义太阳图标）；详情 Sheet 统一左对齐头与 20dp 边距。
+- **Sheet 壳**：`XinghouSheet` 从系统 Dialog 改为页面根 Box 内联覆盖，解决 Dialog 窗口高度受限导致的下半裁切；高度随内容自适应、`heightFraction` 为上限；新增 `XinghouSheetHeader`（52dp 左对齐标题 + 48dp 关闭热区）；`HomeScreen` 加 `BackHandler` 关 Sheet；`LifeAdviceSheet` 改发丝分隔三列、`FifteenDaySheet` 内容自适应高度 + 今日高亮带安全内边距（高亮内缩 2dp、文字列内边距 6dp）+ 夜间描述去重前缀 + Canvas 风向箭头 + 风速宽度扣除箭头与安全余量 + 4/5/7 列。
+- **管理 / 添加 / 设置**：管理页去掉重复的“已添加目的地”行与卡片定位图标，统一 16dp 顶部与 12dp 间距；添加页删除缩略图、添加/对勾图标、第二行星球与天气、自动聚焦键盘，仅用 `accentFunctional` 16% 填充 + 85% 描边 + SemiBold 高亮表示已添加，改为 `GridCells.Adaptive(120.dp)`（320dp 为 2 列），名称最多 4 行完整换行；设置页改无卡片分组（`GroupLabel` + 发丝线），32% / 68% 分栏，首组改名“数据来源”消除与页标题重复。
+- **自适应**：解锁 Manifest 竖屏锁定；横屏 Hero 32% 且最低 176dp + 状态栏、主温度上限 64sp；Dock 最大宽 420dp 居中；平板/横屏 24h 7 列、仪表 4 列、建议 6 列；内容最大宽 720dp 居中。
+- **场景依赖**：`core:scene` 接入 `com.google.android.filament:filament-android:1.69.5`（联网拉取）并加入 `FilamentProbeView` 最小探针（Engine / Renderer / Scene / View / Camera / SwapChain / Choreographer），`FilamentSceneRenderer.available` 仍为 false，默认走 AGSL 自动回退；APK 体积约 28.9MB。
+- **守卫**：`audit_v10` 132 项、`audit_deep` 107 项、`audit_metrics` 10 项、`audit_contrast` 14 项、`audit_data_depth --strict` 9 项全部与 v3.1 token / 新结构同步并通过。
+
+### 14.3 v3.1 截图矩阵
+
+见 [docs/screenshots/README.md](../../screenshots/README.md) 的 `v3_final/`：首页首屏与两段滚动、15 日（含横滑）、生活建议、设置、管理、添加、320dp 三屏、200% 五屏、平板两屏、真实横屏、预警条首页、月球特殊天体。
+
+### 14.4 多轮交叉审计记录
+
+- **第 1 轮（实现自审 + 守卫）**：发现并修复以下问题：3 日 / 24h / 15 日轨道与曲线混用 K/C 导致区间错位；`XinghouSheet` Inline 化后底部控制区重叠；吸顶栏背景未覆盖状态栏；200% 字号风速列间粘连、仪表说明孤字截断、添加长名称 maxLines=2 截断、15 日风速在 200% 折行；横屏主温度被状态行遮挡；添加页 `maxLines` 与文末“数据说明”重复；`BackHandler` 缺失。每项修复后重跑守卫并重新采集对应截图。
+- **第 2 轮（独立只读审查）**：覆盖 Home / Sheet / 生活建议 / 添加 / 管理 / 设置 / tokens / 文档一致性。发现并修复：Sheet 标题固定 52dp 在 200% 下会裁切（改 `heightIn(min)`）；320dp compact 3 日温度列 36dp + 9sp 下限不足（加宽到 40dp、下限 5.5sp）；生活建议 96dp 硬编码宽度高估（改 `BoxWithConstraints` 实测列宽，温度允许两行）；管理卡 112dp 固定高与标题单行截断（按 fontScale 放大至 1.65×、标题按两倍可用宽 autoFit 两行、区间 autoFit、计数允许换行）；添加页长名称 4 行上限不足（改 6 行）；特殊对象仪表说明单行裁切（改最多 2 行、下限 7sp）；“另有 N 条”无对应入口（删除）；预警正文/行动建议与生活建议正文的 `maxLines` 截断（移除）；15 日无差异夜间返回空串导致重复渲染（修正判定）；横屏主温度被状态行遮挡（176dp + 状态栏 + 64sp 上限）；吸顶背景不覆盖状态栏；BackHandler 补回；Filament 状态与文档一致性。
+- **第 3 轮（终审，只读 subagent + 全量守卫）**：复跑 `audit_v10` 132/132、`audit_deep` 107/107、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`:app:assembleDebug` 与 `:core:domain:test` 成功；剩余问题收敛：320dp + 200% 组合下 Hero 标题/状态行与 3 日温度更低 autoFit 下限、管理页标题/计数与添加页 6 行换行、文档阈值措辞与 `docs/10` Filament 状态同步；确认添加页无图标、无第二行、已添加高亮与 15 日今日高亮无重叠。
+
+### 14.5 通知与小组件排期
+
+已写入 [docs/03](../../03_动态天空与主题规范.md) 第 8 节：系统通知 N1（仅用户开启时请求 Android 13+ 通知权限、按预警级别分渠道、AlertEngine + WorkManager 本地触发、零网络零 INTERNET 权限）；桌面小组件 N2（Jetpack Glance 2×2 / 4×2、读取选中目的地与缓存快照、深色观测台排版、`tnum`、200% 字号验收）。两项均排在 v3.1 视觉稳定之后，不改变离线零权限定位。
+

@@ -1,5 +1,6 @@
 package com.xinghou.feature.weather.home
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -7,12 +8,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.component.Plate
+import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.model.CelestialBody
 
-/** 上午/降水/尘暴等过程摘要卡；无对应过程时返回 null 不占位。 */
+/** 上午/降水/尘暴等过程摘要；无对应过程时返回 null 不占位。 */
 internal data class ProcessSummary(val title: String, val headline: String, val caption: String)
 
 internal fun processSummary(body: CelestialBody): ProcessSummary? {
@@ -39,14 +40,17 @@ internal fun processSummary(body: CelestialBody): ProcessSummary? {
     }
 }
 
+/** 过程摘要：无卡片容器，发丝线 + 文字层级。 */
 @Composable
 internal fun ProcessCard(body: CelestialBody, modifier: Modifier = Modifier) {
     val summary = processSummary(body) ?: return
     val colors = LocalXinghouColors.current
-    Plate(modifier = modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Hairline(color = colors.hairlineStrong)
+        Spacer(Modifier.height(12.dp))
         Text(text = summary.title, color = colors.inkSecondary, style = XinghouTypeScale.Kicker)
-        Spacer(Modifier.height(8.dp))
-        Text(text = summary.headline, color = colors.inkPrimary, style = XinghouTypeScale.PageTitle)
+        Spacer(Modifier.height(6.dp))
+        Text(text = summary.headline, color = colors.inkPrimary, style = XinghouTypeScale.SheetTitle)
         Spacer(Modifier.height(4.dp))
         Text(text = summary.caption, color = colors.inkSecondary, style = XinghouTypeScale.Caption, modifier = Modifier.fillMaxWidth())
     }

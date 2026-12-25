@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -144,12 +146,19 @@ fun LocationsRoute(
                     ObservatoryGlyph(ObservatoryIcon.BACK, Modifier.size(22.dp), color = colors.inkPrimary)
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = "目的地", color = colors.inkPrimary, style = XinghouTypeScale.PageTitle, maxLines = 1)
+                    val titleSp = autoFitSp("目的地", 120.dp, 24f, 12f)
+                    Text(
+                        text = "目的地",
+                        color = colors.inkPrimary,
+                        fontSize = titleSp.sp,
+                        lineHeight = (titleSp * 1.2f).sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
                     Text(
                         text = "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",
                         color = colors.inkSecondary,
                         style = XinghouTypeScale.Caption,
-                        maxLines = 1,
                     )
                 }
                 Box(
@@ -166,20 +175,22 @@ fun LocationsRoute(
                 onQueryChange = { query = it; notice = "" },
                 modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding),
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = if (query.isBlank()) "已添加目的地" else "搜索结果：${filtered.size} 处",
-                    color = colors.inkSecondary,
-                    style = XinghouTypeScale.Caption,
-                )
-                if (query.isNotBlank() && filtered.isEmpty()) {
-                    Text(text = "未找到“${query.trim()}”", color = colors.statusWarn, style = XinghouTypeScale.Caption)
+            if (query.isNotBlank()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "搜索结果：${filtered.size} 处",
+                        color = colors.inkSecondary,
+                        style = XinghouTypeScale.Caption,
+                    )
+                    if (filtered.isEmpty()) {
+                        Text(text = "未找到“${query.trim()}”", color = colors.statusWarn, style = XinghouTypeScale.Caption)
+                    }
                 }
             }
             if (notice.isNotBlank()) {
@@ -191,22 +202,22 @@ fun LocationsRoute(
                 )
             }
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                val columns = if (maxWidth >= 600.dp) 2 else 1
+                val columns = if (maxWidth >= 540.dp) 2 else 1
                 val rows = remember(filtered, columns) { filtered.chunked(columns) }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = LayoutTokens.pageHorizontalPadding,
                         end = LayoutTokens.pageHorizontalPadding,
-                        top = 4.dp,
-                        bottom = if (undoBody != null) 90.dp else 28.dp,
+                        top = 16.dp,
+                        bottom = if (undoBody != null) 90.dp else LayoutTokens.cardSpacing,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(ComponentTokens.Manage.swipeRevealWidth / 6),
+                    verticalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                 ) {
                     itemsIndexed(rows, key = { _, row -> row.joinToString(",") { it.id } }) { _, rowBodies ->
                         Row(
                             modifier = Modifier.fillMaxWidth().animateItem(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                         ) {
                             rowBodies.forEach { body ->
                                 key(body.id) {
@@ -368,7 +379,9 @@ internal fun ManagedDestinationCard(
     var warned by remember(body.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(ComponentTokens.Manage.corner)
-    Box(modifier = modifier.height(ComponentTokens.Manage.cardHeight)) {
+    val fontScale = LocalDensity.current.fontScale
+    val cardHeight = ComponentTokens.Manage.cardHeight * fontScale.coerceIn(1f, 1.65f)
+    Box(modifier = modifier.height(cardHeight)) {
         // 右侧删除区
         Box(
             modifier = Modifier
@@ -411,7 +424,7 @@ internal fun ManagedDestinationCard(
                             change.consume()
                             if (!canRemove) {
                                 reveal = 0f
-                                if (!warned) {
+                                if (isSaved && !warned) {
                                     warned = true
                                     onCannotRemove()
                                 }
@@ -472,33 +485,32 @@ internal fun ManagedDestinationCard(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = label,
-                            color = Color.White,
-                            style = XinghouTypeScale.CardTitle,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        if (isSelected) {
-                            Spacer(Modifier.width(6.dp))
-                            ObservatoryGlyph(ObservatoryIcon.LOCATE, Modifier.size(14.dp), color = Color.White)
-                        }
-                    }
-                    Spacer(Modifier.weight(1f))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val titleWidth = (LocalConfiguration.current.screenWidthDp.dp -
+                        LayoutTokens.pageHorizontalPadding * 2 - 32.dp - 120.dp).coerceAtLeast(72.dp)
+                    val titleSp = autoFitSp(label, titleWidth * 2f, 16f, 8f)
+                    Text(
+                        text = label,
+                        color = Color.White,
+                        fontSize = titleSp.sp,
+                        lineHeight = (titleSp * 1.3f).sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Text(
                         text = body.condition,
                         color = Color.White.copy(alpha = 0.86f),
                         style = XinghouTypeScale.Caption,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2,
                     )
                 }
                 val tempText = TemperatureFormatter.formatBody(body, unit)
-                val tempSp = autoFitSp(tempText, 96.dp, 26f, 12f)
-                Column(horizontalAlignment = Alignment.End) {
+                val tempSp = autoFitSp(tempText, 88.dp, 26f, 10f)
+                Column(
+                    modifier = Modifier.widthIn(max = 120.dp),
+                    horizontalAlignment = Alignment.End,
+                ) {
                     Text(
                         text = tempText,
                         color = Color.White,
@@ -508,10 +520,12 @@ internal fun ManagedDestinationCard(
                         maxLines = 1,
                     )
                     val range = "${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}"
+                    val rangeSp = autoFitSp(range, 112.dp, 12f, 7f)
                     Text(
                         text = range,
                         color = Color.White.copy(alpha = 0.82f),
-                        style = XinghouTypeScale.Caption,
+                        fontSize = rangeSp.sp,
+                        lineHeight = (rangeSp * 1.3f).sp,
                         maxLines = 1,
                     )
                 }

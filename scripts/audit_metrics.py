@@ -26,14 +26,15 @@ LAYOUT_TOKENS = (
 
 # 设计文档 4.1 / 4.7 / 6.1 的目标比例（与 LayoutTokens.kt 同步维护）。
 TARGETS = {
-    "heroHeightFraction": (0.40, 0.40, "Hero 高度 40%"),
+    "heroHeightFraction": (0.38, 0.38, "Hero 高度 38%"),
     "heroHeightFractionCompact": (0.36, 0.36, "Compact Hero 高度 36%"),
-    "threeDayStartMin": (0.40, 0.43, "3 日卡起步不低于 40%（含状态栏/顶栏）"),
-    "threeDayStartMax": (0.45, 0.47, "3 日卡起步不高于 45%"),
-    "fifteenDaySheetHeightFraction": (0.94, 0.94, "15 日 Sheet 高度 94%"),
-    "fifteenDayCardHeightFraction": (0.60, 0.62, "15 日卡片占屏 60–62%"),
+    "heroHeightFractionLandscape": (0.32, 0.32, "横屏 Hero 高度 32%"),
+    "fifteenDaySheetHeightFraction": (0.94, 0.94, "15 日 Sheet 上限 94%"),
     "pageHorizontalPadding": (20, 20, "页边距 20dp"),
-    "cardSpacing": (12, 12, "卡片间距 12dp"),
+    "pageHorizontalPaddingWide": (24, 24, "宽屏页边距 24dp"),
+    "cardSpacing": (24, 24, "区块间距 24dp"),
+    "cardInnerPadding": (16, 16, "卡内边距 16dp"),
+    "topBlurBarHeight": (56, 56, "吸顶栏 56dp"),
 }
 
 
@@ -143,7 +144,7 @@ def find_bands(rows, height: int) -> list[tuple[int, int]]:
 def check_layout_tokens() -> list[tuple[bool, str, str]]:
     results: list[tuple[bool, str, str]] = []
     if not LAYOUT_TOKENS.is_file():
-        results.append((True, "LayoutTokens.kt 尚未落地（R0 过渡）", "R1 落地后启用比例门禁"))
+        results.append((False, "LayoutTokens.kt 缺失", "v3.1 布局令牌文件必须存在"))
         return results
     text = read_text(LAYOUT_TOKENS)
     values = parse_kotlin_numbers(text)

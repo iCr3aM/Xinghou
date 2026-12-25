@@ -59,22 +59,33 @@ def audit_rules_and_outline() -> None:
     theme = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
     layout_tokens = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/LayoutTokens.kt")
     outline = [
-        ("heroHeightFraction = 0.40f", "Hero 40%"),
+        ("heroHeightFraction = 0.38f", "Hero 38%"),
         ("heroHeightFractionCompact = 0.36f", "Compact Hero 36%"),
-        ("topBlurBarHeight = 72.dp", "吸顶 72dp"),
+        ("heroHeightFractionLandscape = 0.32f", "横屏 Hero 32%"),
+        ("topBlurBarHeight = 56.dp", "吸顶 56dp"),
         ("cardCorner = 20.dp", "卡片圆角 20dp"),
         ("pageHorizontalPadding = 20.dp", "页边距 20dp"),
-        ("cardSpacing = 12.dp", "卡间距 12dp"),
-        ("fifteenDaySheetHeightFraction = 0.94f", "15 日 Sheet 94%"),
+        ("cardSpacing = 24.dp", "区块间距 24dp"),
+        ("fifteenDaySheetHeightFraction = 0.94f", "15 日 Sheet 上限 94%"),
     ]
     for needle, label in outline:
         check(needle in layout_tokens, "设计大纲 v3：" + label, needle)
     for needle, label in [
         ("LocalMotionEnabled", "减少动效开关"),
         ("LocalXinghouColors", "语义色 CompositionLocal"),
-        ("XinghouType", "旧版字体兼容层（R2 后移除）"),
     ]:
         check(needle in theme, "设计大纲 v3：" + label, needle)
+    check("XinghouTokens" not in theme
+          and "XinghouTypeScale" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/TypeScale.kt")
+          and "XinghouTokens." not in "".join(p.read_text(encoding="utf-8", errors="ignore") for p in [
+              ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt",
+              ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
+              ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdviceGlyph.kt",
+              ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt",
+              ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/TempRangeBar.kt",
+          ]),
+          "架构守卫 v3：旧 XinghouTokens/XinghouType 容器已删除，组件改用 GlyphTokens/HeaderTokens/TypeScale",
+          "legacy token removed")
     home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     home_hero = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     check("BottomNavigation" not in home and "NavigationBar" not in home,
@@ -101,8 +112,10 @@ def audit_logic_guards() -> None:
           and "isToday = index == forecastTodayIndex" in sheet and "yesterday" in sheet and "DayActual" in sheet,
           "逻辑守卫 v3：15 日为 16 列（昨日 + 今天索引 1 + 后续），今日高亮与标签按昨日偏移修正",
           "todayColumnIndex + forecastTodayIndex 偏移")
-    check("xinghouClickable(onClick = dismiss" in sheet and "ObservatoryIcon.CLOSE" in sheet,
-          "交互守卫 v3：15 日关闭按钮可点击且热区 48dp", "XinghouSheet dismiss + 48dp")
+    shell_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
+    check("XinghouSheetHeader(" in sheet and "onClose = dismiss" in sheet
+          and "xinghouClickable(onClick = onClose" in shell_src and "closeTouch" in shell_src,
+          "交互守卫 v3：15 日关闭按钮可点击且热区 48dp", "XinghouSheetHeader + closeTouch 48dp")
     check("rememberTextMeasurer" not in sheet and "drawText(measured" not in sheet
           and "formatDayHigh" in sheet and "formatDayLow" in sheet
           and "drawSeries(highs" in sheet and "drawSeries(lows" in sheet,
@@ -152,9 +165,9 @@ def audit_logic_guards() -> None:
           and "fun ObservatoryGlyph(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/ObservatoryGlyph.kt")
           and "class Haptics" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Haptics.kt"),
           "组件守卫：R1 基础组件已落地", "Plate/DataNumber/SectionHeader/EnvironmentChip/ObservatoryGlyph/Haptics")
-    check("palette" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
-          and "palette = headerPalette" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
-          "视觉守卫：顶部模糊随当前主题色派生", "PinnedBlurHeader palette")
+    check("hazeChild" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
+          and "hazeState = hazeState" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
+          "视觉守卫：顶部模糊使用统一画布底色与 Haze", "PinnedBlurHeader haze + canvas")
     manage_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
     add_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     loc_src = manage_src + "\n" + add_src
@@ -177,8 +190,9 @@ def audit_logic_guards() -> None:
           "管理页守卫：预烘焙场景缩略图 128 张、单张 ≤40KB、总量 ≤2MB 且缺图渐变回退",
           f"{len(thumbs)} 张 / {thumb_total // 1024} KiB")
     life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
-    check("XinghouSheet(" in life_src and "start = 24.dp" in life_src and "onOpenSettings" in life_src,
-          "UI 守卫 v3：生活建议 Sheet 复用统一壳、正文 24dp 缩进与数据说明入口", "feature LifeAdviceSheet")
+    check("XinghouSheet(" in life_src and "XinghouSheetHeader(" in life_src
+          and "LayoutTokens.pageHorizontalPadding" in life_src and "onOpenSettings" in life_src,
+          "UI 守卫 v3：生活建议 Sheet 复用统一壳与头部、20dp 页边距与数据说明入口", "feature LifeAdviceSheet")
     home_hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     check("LocalMotionEnabled.current" in home_hero_src,
           "动效守卫：Hero 遵循 LocalMotionEnabled", "")
@@ -246,13 +260,12 @@ def audit_logic_guards() -> None:
           and "autoFitSp(" in read(
               "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt"),
           "布局守卫 v3：卡片最小高度 + 同级统一字号防截断", "Details 148dp / Sheet 自适应字号")
-    check("heightIn(min = 88.dp)" in home_hero_src
+    check("heightIn(min = 84.dp)" in home_hero_src
           and "ComponentTokens.Hero.titleRowHeight" in home_hero_src
           and "ComponentTokens.Hero.descriptorRowHeight" in home_hero_src
           and "ComponentTokens.Hero.statusRowHeight" in home_hero_src
-          and "ComponentTokens.Hero.pillHeight" in home_hero_src
           and "ComponentTokens.Details.cardMinHeight" in instr_src,
-          "布局守卫 v3：Hero 固定槽位防单位切换位移", "ComponentTokens.Hero / Details")
+          "布局守卫 v3：Hero 固定槽位 + 仪表最小高度", "ComponentTokens.Hero / Details")
     check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
           and "onSelectNext" in home_hero_src and "SceneQualitySelector" in home_hero_src,
           "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 跟手翻页", "HomeHero")
@@ -280,10 +293,15 @@ def audit_catalog_and_physics() -> None:
           "推荐目的地：数量精简且全部存在于目录", f"{len(featured_ids)} 处")
     locations_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt") + "\n" + \
         read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
+    add_only = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     check("FeaturedDestinations.order" in locations_src and "推荐目的地" in locations_src
           and "DestinationSearch.search" in locations_src and "SearchScope.ALL" in locations_src
-          and "GridCells.Fixed(2)" in locations_src and "SavedDestinations.MaxCount" in locations_src,
-          "交互守卫：添加页默认推荐 16 处、搜索全目录、10 个上限与 2 列网格", "AddDestinationScreen + ManageDestinationsScreen")
+          and "GridCells.Adaptive(minSize = 120.dp)" in locations_src
+          and "SavedDestinations.MaxCount" in locations_src
+          and "ObservatoryIcon.PLUS" not in add_only and "ObservatoryIcon.CHECK" not in add_only
+          and "body.condition" not in add_only and "LaunchedEffect" not in add_only,
+          "交互守卫：添加页默认推荐 16 处、搜索全目录、10 个上限、自适应网格与高亮态",
+          "AddDestinationScreen + ManageDestinationsScreen")
 
     # 目录字段与 CatalogDto 源码对齐（防 schema 漂移；等效 Kotlin DTO 解析守卫）
     dto_text = read("core/data/src/main/java/com/xinghou/core/data/CatalogDto.kt")
@@ -610,26 +628,25 @@ def audit_scene_plate_units_tokens() -> None:
     layout_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/LayoutTokens.kt")
     component_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/ComponentTokens.kt")
     layout_missing = [t for t in [
-        "heroHeightFraction = 0.40f", "fifteenDaySheetHeightFraction = 0.94f",
-        "fifteenDayCardHeightFraction = 0.61f", "topBlurBarHeight = 72.dp",
+        "heroHeightFraction = 0.38f", "fifteenDaySheetHeightFraction = 0.94f",
+        "pageHorizontalPadding = 20.dp", "cardSpacing = 24.dp", "topBlurBarHeight = 56.dp",
     ] if t not in layout_tokens_src]
     layout_missing += [t for t in [
-        "visibleColumns = 5", "todayColumnIndex = 1", "aqiEnabled = false", "curveBandHeight = 128.dp",
+        "visibleColumns = 5", "todayColumnIndex = 1", "aqiEnabled = false", "curveBandHeight = 44.dp",
     ] if t not in component_tokens_src]
-    legacy_ok = "DayVisibleColumns = 5" in theme_src and "HourlyVisibleColumns = 5" in theme_src \
-        and "SheetMaxHeightFraction = 0.94f" in theme_src and "DayCurveBandHeight = 120.dp" in theme_src
-    check(not layout_missing and legacy_ok,
-          "B2 布局守卫：v3 LayoutTokens/ComponentTokens 与旧兼容 token 并存",
-          "缺失: " + ", ".join(layout_missing) if layout_missing else "v3 token 齐全")
-    check("XinghouSheet(" in sheet_src and "LayoutTokens.fifteenDayCardHeightFraction" in sheet_src
-          and "heightFraction = 0.94f" in sheet_src and "MotionTokens.SheetIn" in sheet_shell_src
-          and "MotionTokens.SheetOut" in sheet_shell_src,
-          "B2 布局守卫 v3：15 日 Sheet 使用统一 XinghouSheet 弹簧进出场与近全屏 / 卡片比例 token", "")
+    legacy_gone = "XinghouTokens" not in theme_src
+    check(not layout_missing and legacy_gone,
+          "B2 布局守卫 v3.1：LayoutTokens/ComponentTokens 齐全且旧 XinghouTokens 已删除",
+          "缺失: " + ", ".join(layout_missing) if layout_missing else "v3.1 token 齐全，旧 token 已移除")
+    check("XinghouSheet(" in sheet_src and "heightFraction = 0.94f" in sheet_src
+          and "dayLayout(" in sheet_src and "horizontalScroll" in sheet_src
+          and "MotionTokens.SheetIn" in sheet_shell_src and "MotionTokens.SheetOut" in sheet_shell_src,
+          "B2 布局守卫 v3.1：15 日 Sheet 内容自适应高度 + 横向滚动 + 统一弹簧壳", "")
     hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
     alert_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
-    check('"24 小时天气"' in hourly_src and "ComponentTokens.Hourly.curveBandHeight" in hourly_src
+    check('"24 小时逐时天气' in hourly_src and "ComponentTokens.Hourly.curveBandHeight" in hourly_src
           and "drawPath" in hourly_src,
-          "B2 布局守卫 v3：24 小时卡标题与贯穿列温度曲线", "HourlySection")
+          "B2 布局守卫 v3：24 小时卡贯穿列温度曲线与语义描述", "HourlySection")
     check("WeatherAlertCard(" in alert_src and "alert.body" in alert_src and "星候预警" in read(
         "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertEngine.kt")
         and "WeatherAlertCard(" in home_src and "AlertDetailSheet(" in home_src,

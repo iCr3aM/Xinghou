@@ -2,17 +2,17 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**面向未来人类的日常天气 App（当前天气 / 3 日 / 24h / 详情 / 生活建议 / 地点管理），以自有的「观测台 Observatory」视觉语言呈现行星与特殊天体天气。**
 
-**当前状态（2026-12-24 更新，v3 观测台已落地）**：JDK 17 + Android SDK 35 下离线编译通过，`app-debug.apk` 可安装（较 v1.x 增加 Sarasa UI SC 三字重子集 3.14MiB、128 张场景缩略图与派生数据）。**完全离线、零联网、无任何权限**：12 主天体 98 处 + 30 处硬科幻特殊天体；全目录中英文/别名/标签搜索；上限 10；°C / °F / K 三态与科学计数。**v3 视觉与架构**：不透明观测片、深空基底 + 天体强调色、Sarasa UI SC 字体、2×2 仪表卡、星候预警卡与本地 `AlertEngine`、15 日 16 列双曲线、统一 `XinghouSheet`、预烘焙场景缩略图、三层 token、`TemperatureFormatter` 下沉 `core:model`，并新增 `:core:scene` 场景运行时（AGSL 默认 + Filament 协议占位 + 质量档位滞回 + 自动回退）。完整设计与执行记录见 [docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)，唯一待办见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。当前截图基线索引见 [docs/screenshots/README.md](docs/screenshots/README.md)。
+**当前状态（2026-12-25 更新，v3.1 观测台编辑式排版已落地）**：JDK 17 + Android SDK 35 下离线编译通过，`app-debug.apk` 可安装（较 v1.x 增加 Sarasa UI SC 三字重子集 3.14MiB、128 张场景缩略图与派生数据；Filament 1.69.5 依赖与最小探针已接入，默认仍走 AGSL 自动回退）。**完全离线、零联网、无任何权限**：12 主天体 98 处 + 30 处硬科幻特殊天体；全目录中英文/别名/标签搜索；上限 10；°C / °F / K 三态与科学计数。**v3.1 视觉与架构**：首页去编号抬头与卡片容器、8pt 间距网格（20/24/16/12/8dp）、字典型 Hero 38%、统一 56dp 极简吸顶、预警条与编辑式 2×2 仪表、24h 无分隔线曲线、内容自适应高度 Sheet（左对齐标题头）、15 日今日高亮安全内边距、添加页无图标无第二行并用高亮表示已添加、自适应网格与 200% 字号换行、解锁横屏与平板 4/6 列、底部 max 420dp 居中 Dock 与不透明控制区。完整设计与执行记录见 [docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)，唯一待办见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。当前截图基线索引见 [docs/screenshots/README.md](docs/screenshots/README.md)。
 
-## 当前 UI 硬约束（v3 观测台）
+## 当前 UI 硬约束（v3.1 观测台编辑式排版）
 
-- **一页屏结构**：首屏 Hero 40%（Compact 36%、宽屏 / 横屏 34%），3 日卡起点约 42–45%；不做底部 Tab。
-- **内容不透明，控制才轻透**：观测片 `surface.plate = mix(Obsidian, sceneAccent, 6%)`，1dp 发丝描边，不使用实时模糊玻璃叠层；仅 Dock / Sheet 控制层允许轻透。
-- **下滑模糊吸顶**：72dp + 状态栏避让，Haze 真实背景模糊（API 26–30 退化 scrim），随当前主题色派生。
-- **字体**：Sarasa UI SC（SIL OFL 1.1，v1.0.44 子集）Light / Regular / SemiBold；数值统一 `tnum`；极端温度仍为科学计数。
-- **仪表与预警**：详情 2×2 仪表（日照弧 / 气压表 / 风罗盘 / 刻度轨）；特殊对象四槽降级；预警卡 + 详情 Sheet，统一「星候预警」口径，首期不做通知与小组件。
+- **一页屏结构**：首屏 Hero 38%（Compact 36%、横屏 32%，横屏最低 176dp + 状态栏、竖屏最低 220dp），区块间距 24dp、页边距 20dp（宽屏 24dp）、条距 12dp、行距 8dp、内边距 16dp；不做底部 Tab。
+- **内容不透明，控制才轻透**：首页正文无卡片容器，以留白 + 1dp 发丝线分隔；仅预警条、缩略图卡、已添加胶囊保留表面（`surface.plate = mix(Obsidian, sceneAccent, 6%)`）；Dock 控制区用不透明 `canvas` 托底遮住滚动内容。
+- **下滑模糊吸顶**：56dp + `statusBarsPadding`，背景覆盖状态栏，Haze 真实模糊 + `canvas` 96% 底；左对齐地名 + 下箭头，无大圆角色块。
+- **字体与换行**：Sarasa UI SC（SIL OFL 1.1，v1.0.44 子集）Light / Regular / SemiBold；数值统一 `tnum`；极端温度仍为科学计数；禁止关键文本截断，允许两到四行换行，仪表说明按行 autoFit。
+- **仪表与预警**：详情编辑式 2×2 仪表（宽屏 4 列，最小高 148dp）；特殊对象四槽降级；预警条 + 详情 Sheet 统一「星候预警」口径；系统通知与桌面小组件已排期（docs/03 第 8 节），本批不实现。
 - **数据诚实**：缺失字段隐藏或「—」；AQI 无离线浓度数据，首版不显示；派生风 / 气压 / 湿度 / 能见度 / 降水均标注为参考与气候态派生，不伪装实测。
-- **文案禁用词**：模拟、模型、参考层、情景、估算、预估、系统、机制、规则、电脑、AI、NPC 等；不出现 U+00B7 间隔号；分隔使用 `/` 或空格。
+- **文案禁用词**：主界面不含模拟、模型、参考层、情景、估算、预估、机制、规则、电脑、AI、NPC 等；设置页可保留「跟随系统设置」等客观说明；不出现 U+00B7 间隔号；分隔使用 `/` 或空格。
 - **可扩展**：feature 只依赖 domain 接口；`core:scene` 与 `core:designsystem` 单向依赖；数据实现可替换，为后续联网或科普内容留出边界。
 
 详细规范：[docs/03_动态天空与主题规范.md](docs/03_动态天空与主题规范.md)、[v3 设计文档](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)。
@@ -25,7 +25,7 @@
 | [14 全量交叉审计与下一步待办](docs/14_v10_全量交叉审计与下一步待办.md) | **唯一待办文档**：审计结论、缺陷修复、精度核验与推进顺序 |
 | [v3 视觉语言与架构重构设计](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md) | 当前视觉与架构口径：观测台设计、数据深化、R0–R6 落地计划、执行记录与交叉审计 |
 | [视觉/UI/3D 重构设计（旧）](docs/superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md) | 上一版视觉方向（第 5 节已被 v3 取代）；`:core:scene` 与 Filament 调研保留 |
-| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | v3 观测台：40% Hero、观测片、Sarasa 字体、仪表、Sheet、断点与守卫 |
+| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | v3.1 观测台编辑式排版：38% Hero、8pt 网格、无卡片首页、自适应 Sheet、添加页高亮态、断点、通知/组件排期与守卫 |
 | [15 交互重构交接文档（归档）](docs/archive/15_v10_交互重构交接文档.md) | 上一轮工作流切换快照，方案已落地，仅作历史参考 |
 | [08 离线数据包与极简天气 UI 方案](docs/08_v10_离线数据包与极简天气UI方案.md) | 目录口径、离线包边界、主界面文案规范、6 卡映射 |
 | [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 模块与文件清单、依赖方向、数据流、扩展方式、构建环境 |
@@ -67,10 +67,10 @@ temperature/
 本机可立即运行（全部离线、纯标准库）：
 
 ```powershell
-python scripts\audit_v10.py        # 静态、物理与本轮 v3 守卫（132 项）
-python scripts\audit_deep.py       # 规则/逻辑/精度/交互交叉审计（106 项）
+python scripts\audit_v10.py        # 静态、物理与本轮 v3.1 守卫（132 项）
+python scripts\audit_deep.py       # 规则/逻辑/精度/交互交叉审计（107 项）
 python scripts\audit_contrast.py   # 语义色对比度（128 目的地场景混色枚举）
-python scripts\audit_metrics.py    # Hero / 3 日 / 15 日 / Sheet 比例 token 与截图测量
+python scripts\audit_metrics.py    # v3.1 比例与间距 token（10 项）与截图测量
 python scripts\audit_data_depth.py --strict  # 数据深度与 AQI 不伪造门禁
 python scripts\backtest_offline.py # 19 项全天体回测
 python scripts\verify_mars24.py    # Mars24 两组 NASA 算例

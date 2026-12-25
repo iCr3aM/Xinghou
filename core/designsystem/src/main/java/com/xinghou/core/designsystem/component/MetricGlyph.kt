@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.designsystem.theme.tokens.GlyphTokens
 import com.xinghou.core.model.PillKind
 
 enum class MetricGlyphKind {
@@ -49,12 +49,12 @@ fun metricKindForPill(kind: PillKind): MetricGlyphKind = when (kind) {
 }
 
 fun metricAccent(kind: MetricGlyphKind): Color = when (kind) {
-    MetricGlyphKind.WATER_PRESSURE -> XinghouTokens.MetricWater
-    MetricGlyphKind.RADIATION -> XinghouTokens.MetricRadiation
-    MetricGlyphKind.DUST -> XinghouTokens.MetricDust
-    MetricGlyphKind.TEMPERATURE -> XinghouTokens.MetricTemperature
-    MetricGlyphKind.AIR, MetricGlyphKind.WIND -> XinghouTokens.MetricAir
-    else -> XinghouTokens.TextPrimary.copy(alpha = 0.86f)
+    MetricGlyphKind.WATER_PRESSURE -> GlyphTokens.MetricWater
+    MetricGlyphKind.RADIATION -> GlyphTokens.MetricRadiation
+    MetricGlyphKind.DUST -> GlyphTokens.MetricDust
+    MetricGlyphKind.TEMPERATURE -> GlyphTokens.MetricTemperature
+    MetricGlyphKind.AIR, MetricGlyphKind.WIND -> GlyphTokens.MetricAir
+    else -> GlyphTokens.TextPrimary.copy(alpha = 0.86f)
 }
 
 /** 1.5dp 圆头线性小图标，用于风速、能见度、水压、辐射、气压、日照等指标。 */
@@ -62,10 +62,10 @@ fun metricAccent(kind: MetricGlyphKind): Color = when (kind) {
 fun MetricGlyph(
     kind: MetricGlyphKind,
     modifier: Modifier = Modifier,
-    color: Color = XinghouTokens.TextPrimary.copy(alpha = 0.86f),
+    color: Color = GlyphTokens.TextPrimary.copy(alpha = 0.86f),
 ) {
     Canvas(modifier = modifier) {
-        val stroke = Stroke(width = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val stroke = Stroke(width = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         val w = size.width
         val h = size.height
         when (kind) {
@@ -82,10 +82,10 @@ fun MetricGlyph(
                     size = androidx.compose.ui.geometry.Size(r * 2, r * 2),
                     style = stroke,
                 )
-                drawLine(color, Offset(w * 0.14f, cy), Offset(w * 0.86f, cy), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.14f, cy), Offset(w * 0.86f, cy), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
                 repeat(3) { i ->
                     val x = w * (0.30f + i * 0.20f)
-                    drawLine(color, Offset(x, cy - r * 1.35f), Offset(x, cy - r * 1.85f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                    drawLine(color, Offset(x, cy - r * 1.35f), Offset(x, cy - r * 1.85f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
                 }
             }
             MetricGlyphKind.PRESSURE -> {
@@ -99,13 +99,13 @@ fun MetricGlyph(
                     size = androidx.compose.ui.geometry.Size(w * 0.72f, h * 0.72f),
                     style = stroke,
                 )
-                drawLine(color, Offset(w * 0.5f, h * 0.66f), Offset(w * 0.64f, h * 0.42f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
-                drawCircle(color, radius = XinghouTokens.GlyphStroke.toPx(), center = Offset(w * 0.5f, h * 0.66f))
+                drawLine(color, Offset(w * 0.5f, h * 0.66f), Offset(w * 0.64f, h * 0.42f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawCircle(color, radius = GlyphTokens.GlyphStroke.toPx(), center = Offset(w * 0.5f, h * 0.66f))
             }
             MetricGlyphKind.PHENOMENON -> {
                 drawCircle(color, radius = w * 0.13f, center = Offset(w * 0.38f, h * 0.48f), style = stroke)
                 drawCircle(color, radius = w * 0.17f, center = Offset(w * 0.56f, h * 0.45f), style = stroke)
-                drawLine(color, Offset(w * 0.22f, h * 0.66f), Offset(w * 0.78f, h * 0.66f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.22f, h * 0.66f), Offset(w * 0.78f, h * 0.66f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
             }
             MetricGlyphKind.RADIATION -> {
                 // 小太阳 + 外弧屏蔽
@@ -120,7 +120,7 @@ fun MetricGlyph(
                         color,
                         Offset(cx + c * w * 0.22f, cy + s * w * 0.22f),
                         Offset(cx + c * w * 0.30f, cy + s * w * 0.30f),
-                        strokeWidth = XinghouTokens.GlyphStrokeThin.toPx(),
+                        strokeWidth = GlyphTokens.GlyphStrokeThin.toPx(),
                         cap = StrokeCap.Round,
                     )
                 }
@@ -151,7 +151,7 @@ fun MetricGlyph(
                     val startX = w * (0.12f + i * 0.06f)
                     val endX = w * (0.70f + i * 0.06f)
                     val y = h * fy
-                    drawLine(color, Offset(startX, y), Offset(endX, y), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                    drawLine(color, Offset(startX, y), Offset(endX, y), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
                     drawArc(
                         color = color,
                         startAngle = 270f,
@@ -170,9 +170,9 @@ fun MetricGlyph(
                     quadraticTo(w * 0.64f, h * 0.82f, w * 0.90f, h * 0.62f)
                 }
                 drawPath(wave, color, style = stroke)
-                drawLine(color, Offset(w * 0.5f, h * 0.14f), Offset(w * 0.5f, h * 0.50f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
-                drawLine(color, Offset(w * 0.38f, h * 0.38f), Offset(w * 0.5f, h * 0.52f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
-                drawLine(color, Offset(w * 0.62f, h * 0.38f), Offset(w * 0.5f, h * 0.52f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.5f, h * 0.14f), Offset(w * 0.5f, h * 0.50f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.38f, h * 0.38f), Offset(w * 0.5f, h * 0.52f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.62f, h * 0.38f), Offset(w * 0.5f, h * 0.52f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
             }
             MetricGlyphKind.DUST -> {
                 repeat(3) { i ->
@@ -181,12 +181,12 @@ fun MetricGlyph(
                         color,
                         Offset(w * (0.16f + i * 0.05f), y),
                         Offset(w * (0.84f - i * 0.05f), y),
-                        strokeWidth = XinghouTokens.GlyphStroke.toPx(),
+                        strokeWidth = GlyphTokens.GlyphStroke.toPx(),
                         cap = StrokeCap.Round,
                     )
                 }
-                drawCircle(color, radius = XinghouTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.70f, h * 0.28f))
-                drawCircle(color, radius = XinghouTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.30f, h * 0.78f))
+                drawCircle(color, radius = GlyphTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.70f, h * 0.28f))
+                drawCircle(color, radius = GlyphTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.30f, h * 0.78f))
             }
             MetricGlyphKind.TEMPERATURE -> {
                 drawRoundRect(
@@ -197,7 +197,7 @@ fun MetricGlyph(
                     style = stroke,
                 )
                 drawCircle(color, radius = w * 0.13f, center = Offset(w * 0.5f, h * 0.72f), style = stroke)
-                drawLine(color, Offset(w * 0.5f, h * 0.28f), Offset(w * 0.5f, h * 0.62f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.5f, h * 0.28f), Offset(w * 0.5f, h * 0.62f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
             }
             MetricGlyphKind.AIR -> {
                 rotate(degrees = -18f) {
@@ -207,9 +207,9 @@ fun MetricGlyph(
                         size = androidx.compose.ui.geometry.Size(w * 0.72f, h * 0.44f),
                         style = stroke,
                     )
-                    drawLine(color, Offset(w * 0.18f, h * 0.52f), Offset(w * 0.82f, h * 0.48f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                    drawLine(color, Offset(w * 0.18f, h * 0.52f), Offset(w * 0.82f, h * 0.48f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
                 }
-                drawLine(color, Offset(w * 0.58f, h * 0.80f), Offset(w * 0.80f, h * 0.80f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.58f, h * 0.80f), Offset(w * 0.80f, h * 0.80f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
             }
         }
     }

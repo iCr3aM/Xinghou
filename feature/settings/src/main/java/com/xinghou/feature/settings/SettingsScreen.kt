@@ -24,14 +24,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
-import com.xinghou.core.designsystem.component.Plate
-import com.xinghou.core.designsystem.component.SectionHeader
 import com.xinghou.core.designsystem.component.rememberHaptics
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -41,7 +38,7 @@ import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.model.TemperatureUnit
 import kotlinx.coroutines.launch
 
-/** 数据说明与设置页：分组层级、单位切换、动效跟随系统说明与素材署名。 */
+/** 数据说明与设置页：编辑式分组、发丝分隔、单位行可切换。 */
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
@@ -93,22 +90,23 @@ fun SettingsRoute(
         }
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(
+                start = LayoutTokens.pageHorizontalPadding,
+                end = LayoutTokens.pageHorizontalPadding,
+                top = 8.dp,
+                bottom = LayoutTokens.cardSpacing,
+            ),
+            verticalArrangement = Arrangement.spacedBy(LayoutTokens.cardSpacing),
         ) {
             item(key = "data") {
-                Plate {
-                    SectionHeader(index = 1, title = "数据说明")
-                    Spacer(Modifier.height(6.dp))
+                EditorialGroup(title = "数据来源") {
                     InfoRow("气候数据", "星候离线气候数据 v2.0")
                     InfoRow("地球参考", "内置离线气候引擎与本地观测资料")
                     InfoRow("资料归属", "NASA、USGS、IAU、PDS，版权归原机构")
                 }
             }
             item(key = "prefs") {
-                Plate {
-                    SectionHeader(index = 2, title = "单位与偏好")
-                    Spacer(Modifier.height(6.dp))
+                EditorialGroup(title = "单位与偏好") {
                     SettingRow(
                         label = "温度单位",
                         value = unitLabel(unit),
@@ -128,14 +126,12 @@ fun SettingsRoute(
                 }
             }
             item(key = "credits") {
-                Plate {
-                    SectionHeader(index = 3, title = "场景素材与许可")
-                    Spacer(Modifier.height(8.dp))
+                EditorialGroup(title = "场景素材与许可") {
                     Text(
                         text = "离线素材署名与许可见下，完整清单与 SHA-256 随数据包登记。",
                         color = colors.inkSecondary,
                         style = XinghouTypeScale.Caption,
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                     )
                     attribution.forEach { line ->
                         CreditRow(line)
@@ -147,26 +143,44 @@ fun SettingsRoute(
 }
 
 @Composable
+private fun EditorialGroup(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    val colors = LocalXinghouColors.current
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            color = colors.inkSecondary,
+            style = XinghouTypeScale.Kicker,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        Hairline(color = colors.hairlineStrong)
+        content()
+    }
+}
+
+@Composable
 private fun InfoRow(label: String, value: String) {
     val colors = LocalXinghouColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 7.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
             text = label,
             color = colors.inkPrimary,
             style = XinghouTypeScale.Body,
-            modifier = Modifier.padding(end = 12.dp),
+            modifier = Modifier.weight(0.32f),
         )
+        Spacer(Modifier.size(LayoutTokens.rowGap))
         Text(
             text = value,
             color = colors.inkSecondary,
             style = XinghouTypeScale.Body,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(0.68f),
         )
     }
 }
@@ -182,7 +196,7 @@ private fun SettingRow(
     val base = Modifier
         .fillMaxWidth()
         .heightIn(min = 52.dp)
-        .padding(vertical = 4.dp)
+        .padding(vertical = 8.dp)
     Row(
         modifier = if (onClick != null) {
             base.xinghouClickable(onClick = onClick, contentDescription = contentDescription)
@@ -193,7 +207,12 @@ private fun SettingRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, color = colors.inkPrimary, style = XinghouTypeScale.Body)
-        Text(text = value, color = colors.inkSecondary, style = XinghouTypeScale.Body)
+        Spacer(Modifier.size(LayoutTokens.rowGap))
+        Text(
+            text = value,
+            color = if (onClick != null) colors.accentFunctional else colors.inkSecondary,
+            style = XinghouTypeScale.Body,
+        )
     }
 }
 

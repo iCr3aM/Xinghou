@@ -1,5 +1,6 @@
 package com.xinghou.feature.weather
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
@@ -18,10 +19,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
@@ -46,7 +52,6 @@ import com.xinghou.core.designsystem.component.PinnedBlurHeader
 import com.xinghou.feature.weather.sheet.FifteenDaySheet
 import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
-import com.xinghou.core.designsystem.theme.heroPalette
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
@@ -137,6 +142,13 @@ fun HomeScreen(
         var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
         val savedIds = state.savedBodyIds
         val paused = show15DaySheet || selectedAdvice != null || selectedAlert != null
+        BackHandler(enabled = paused) {
+            when {
+                selectedAlert != null -> selectedAlert = null
+                selectedAdvice != null -> selectedAdvice = null
+                show15DaySheet -> show15DaySheet = false
+            }
+        }
 
         AnimatedContent(
             targetState = body,
@@ -178,6 +190,27 @@ fun HomeScreen(
             }
         }
 
+        val pageCount = savedIds.size.coerceAtLeast(1)
+        val currentPage = state.selectedIndex.coerceIn(0, pageCount - 1)
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(colors.canvas)
+                .navigationBarsPadding()
+                .height(76.dp),
+        )
+        FloatingDock(
+            pageCount = pageCount,
+            currentPage = currentPage,
+            onManageClick = onOpenManage,
+            onAddClick = onOpenAdd,
+            onNextClick = onSelectNext,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding(),
+        )
+
         if (show15DaySheet) {
             FifteenDaySheet(body = body, unit = unit, onDismiss = { show15DaySheet = false })
         }
@@ -193,19 +226,6 @@ fun HomeScreen(
         selectedAlert?.let { alert ->
             AlertDetailSheet(alert = alert, onDismiss = { selectedAlert = null })
         }
-
-        val pageCount = savedIds.size.coerceAtLeast(1)
-        val currentPage = state.selectedIndex.coerceIn(0, pageCount - 1)
-        FloatingDock(
-            pageCount = pageCount,
-            currentPage = currentPage,
-            onManageClick = onOpenManage,
-            onAddClick = onOpenAdd,
-            onNextClick = onSelectNext,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding(),
-        )
     }
 }
 
@@ -249,7 +269,7 @@ private fun HomePageContent(
     val hazeState = remember { HazeState() }
     val fontScale = LocalDensity.current.fontScale
     val listBottomPadding = 80.dp * maxOf(fontScale, 1f) + 48.dp
-    val headerThresholdPx = with(LocalDensity.current) { 72.dp.toPx() }.toInt()
+    val headerThresholdPx = with(LocalDensity.current) { LayoutTokens.topBlurBarHeight.toPx() }.toInt()
     val showHeader by remember(headerThresholdPx) {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > headerThresholdPx
@@ -260,20 +280,31 @@ private fun HomePageContent(
     val screenHeightDp = config.screenHeightDp.dp
     val compact = config.screenWidthDp < 360
     val wide = config.screenWidthDp >= 600
+    val landscape = config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val heroFraction = when {
-        wide || config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE ->
-            LayoutTokens.heroHeightFractionLandscape
+        wide || landscape -> LayoutTokens.heroHeightFractionLandscape
         compact -> LayoutTokens.heroHeightFractionCompact
         else -> LayoutTokens.heroHeightFraction
     }
-    val heroHeight: Dp = (screenHeightDp * heroFraction).coerceAtLeast(220.dp).coerceAtMost(560.dp)
+    val statusBarInset = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
+    val heroMinHeight = if (landscape) 176.dp + statusBarInset else 220.dp
+    val heroHeight: Dp = (screenHeightDp * heroFraction)
+        .coerceAtLeast(heroMinHeight)
+        .coerceAtMost(560.dp) +
+        120.dp * (fontScale - 1f).coerceIn(0f, 1f)
     val pagePadding = when {
         wide -> LayoutTokens.pageHorizontalPaddingWide
         compact -> LayoutTokens.pageHorizontalPaddingCompact
         else -> LayoutTokens.pageHorizontalPadding
     }
+    val contentWidthDp = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2
+    val sectionModifier = Modifier
+        .fillMaxWidth()
+        .wrapContentWidth(Alignment.CenterHorizontally)
+        .widthIn(max = LayoutTokens.contentMaxWidth)
+        .padding(horizontal = pagePadding)
+        .fillMaxWidth()
     val tilt = rememberTiltParallax(LocalMotionEnabled.current)
-    val headerPalette = remember(body) { heroPalette(body) }
     val nowMillis = remember(body.alerts) { System.currentTimeMillis() }
     val firstAlert = body.alerts.firstOrNull()
     val hasProcess = processSummary(body) != null
@@ -295,9 +326,10 @@ private fun HomePageContent(
                 HomeHero(
                     body = body,
                     scene = scene,
-                    palette = headerPalette,
                     heroHeight = heroHeight,
-                    contentWidthDp = screenWidthDp - pagePadding * 2,
+                    contentWidthDp = contentWidthDp,
+                    contentInset = pagePadding,
+                    maxTempOverride = if (landscape || fontScale >= 1.5f) 64f else null,
                     unit = unit,
                     tilt = tilt,
                     paused = paused,
@@ -311,12 +343,9 @@ private fun HomePageContent(
                 item(key = "alert") {
                     WeatherAlertCard(
                         alert = alert,
-                        alertCount = body.alerts.size,
                         nowMillis = nowMillis,
                         onClick = { onAlertClick(alert) },
-                        modifier = Modifier
-                            .padding(horizontal = pagePadding)
-                            .fillMaxWidth(),
+                        modifier = sectionModifier,
                     )
                 }
             }
@@ -325,49 +354,46 @@ private fun HomePageContent(
                     body = body,
                     unit = unit,
                     onOpen15Day = onOpen15Day,
-                    modifier = Modifier
-                        .padding(horizontal = pagePadding)
-                        .fillMaxWidth(),
+                    modifier = sectionModifier,
                 )
             }
             item(key = "hourly") {
                 HourlySection(
                     body = body,
                     unit = unit,
-                    modifier = Modifier
-                        .padding(horizontal = pagePadding)
-                        .fillMaxWidth(),
+                    modifier = sectionModifier,
                 )
             }
             if (hasProcess) {
                 item(key = "process") {
                     ProcessCard(
                         body = body,
-                        modifier = Modifier
-                            .padding(horizontal = pagePadding)
-                            .fillMaxWidth(),
+                        modifier = sectionModifier,
                     )
                 }
             }
             item(key = "details") {
                 InstrumentGrid(
                     body = body,
-                    modifier = Modifier
-                        .padding(horizontal = pagePadding)
-                        .fillMaxWidth(),
+                    modifier = sectionModifier,
                 )
             }
             item(key = "advice") {
                 LifeAdviceSection(
                     body = body,
                     onAdviceClick = onAdviceClick,
-                    modifier = Modifier
-                        .padding(horizontal = pagePadding)
-                        .fillMaxWidth(),
+                    modifier = sectionModifier,
                 )
             }
             item(key = "footer") {
-                FooterNote(onOpenSettings = onOpenSettings)
+                FooterNote(
+                    onOpenSettings = onOpenSettings,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentWidth(Alignment.CenterHorizontally)
+                        .widthIn(max = LayoutTokens.contentMaxWidth)
+                        .padding(horizontal = pagePadding),
+                )
             }
         }
 
@@ -380,7 +406,6 @@ private fun HomePageContent(
             PinnedBlurHeader(
                 title = body.displayTitle,
                 hazeState = hazeState,
-                palette = headerPalette,
                 onClick = onOpenManage,
             )
         }

@@ -411,11 +411,12 @@ def main() -> int:
     # 10. UI 关键实现检查
     theme = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
     layout_tokens = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/LayoutTokens.kt")
-    for needle in ["LocalXinghouColors", "LayoutTokens.heroHeightFraction", "LayoutTokens.cardCorner",
-                   "LayoutTokens.pageHorizontalPadding", "LayoutTokens.cardSpacing", "LocalMotionEnabled"]:
-        check(needle in theme or needle in layout_tokens, "主题接新 token：" + needle, "")
-    for needle in ["heroHeightFraction = 0.40f", "heroHeightFractionCompact = 0.36f",
-                   "fifteenDaySheetHeightFraction = 0.94f", "pageHorizontalPadding = 20.dp", "cardSpacing = 12.dp"]:
+    for needle in ["LocalXinghouColors", "xinghouColors(", "LocalMotionEnabled"]:
+        check(needle in theme, "主题接新 token：" + needle, "")
+    for needle in ["heroHeightFraction = 0.38f", "heroHeightFractionCompact = 0.36f",
+                   "heroHeightFractionLandscape = 0.32f",
+                   "fifteenDaySheetHeightFraction = 0.94f", "pageHorizontalPadding = 20.dp",
+                   "cardSpacing = 24.dp", "topBlurBarHeight = 56.dp"]:
         check(needle in layout_tokens, "LayoutTokens 含 " + needle.split(" = ")[0], needle)
     thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
     thumbs = list(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
@@ -434,9 +435,11 @@ def main() -> int:
     home_dir = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home"
     home_hero = read(home_dir / "HomeHero.kt") if (home_dir / "HomeHero.kt").is_file() else ""
     for needle in ["PinnedBlurHeader", "FooterNote", "FloatingDock", "AnimatedVisibility", "fadeIn", "fadeOut",
-                   "haze(hazeState)", "heroPalette", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
+                   "haze(hazeState)", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
                    "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
+    check("SectionHeader(" not in home and "01 " not in home and "02 " not in home and "03 " not in home,
+          "简约排版 v3.1：首页移除编号抬头与卡片容器", "无 SectionHeader 与编号标题")
     for needle in ["SceneHost", "SceneState", "WeatherVeil", "autoFitSp", "onToggleUnit", "LifecycleEventEffect",
                    "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
@@ -502,16 +505,16 @@ def main() -> int:
           "设置路由已注入 SettingsRepository", "")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
-    check("hazeChild" in header and "RenderEffect" in header and "HazeState" in header
+    check("hazeChild" in header and "HazeStyle" in header and "HazeState" in header
           and ".haze(hazeState)" in home, "吸顶栏真实背景模糊已接入",
-          "PinnedBlurHeader 使用 Haze/RenderEffect，HomeScreen 提供 haze source")
+          "PinnedBlurHeader 使用 Haze 模糊，HomeScreen 提供 haze source")
     nav = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
     for route in ["home", "locations", "settings", "HomeRoute", "LocationsRoute", "SettingsRoute"]:
         check(route in nav, "导航含 " + route, "")
 
     # 11. 文档关键口径
     d03 = read(DOCS / "03_动态天空与主题规范.md")
-    for needle in ["40%", "72dp", "#7FE3D2", "Sarasa UI SC", "观测片", "星候预警", "WindowSizeClass"]:
+    for needle in ["38%", "56dp", "20dp", "#7FE3D2", "Sarasa UI SC", "观测片", "星候预警", "WindowSizeClass"]:
         check(needle in d03, "docs/03 v3 含口径 " + needle, "")
     d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
     for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:

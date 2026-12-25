@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.theme.XinghouTokens
+import com.xinghou.core.designsystem.theme.tokens.GlyphTokens
 import com.xinghou.core.model.AdviceIcon
 
 /** 生活建议专属线性图标家族：1.5dp 圆头线条，与参考的极简线性风格一致。 */
@@ -20,10 +20,10 @@ import com.xinghou.core.model.AdviceIcon
 fun AdviceGlyph(
     icon: AdviceIcon,
     modifier: Modifier = Modifier,
-    color: Color = XinghouTokens.TextPrimary.copy(alpha = 0.90f),
+    color: Color = GlyphTokens.TextPrimary.copy(alpha = 0.90f),
 ) {
     Canvas(modifier = modifier) {
-        val stroke = Stroke(width = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val stroke = Stroke(width = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         val w = size.width
         val h = size.height
         val cx = w * 0.5f
@@ -38,7 +38,7 @@ fun AdviceGlyph(
                     quadraticTo(w * 0.74f, h * 0.52f, w * 0.76f, h * 0.80f)
                 }
                 drawPath(path, color, style = stroke)
-                drawLine(color, Offset(w * 0.36f, h * 0.80f), Offset(w * 0.64f, h * 0.80f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.36f, h * 0.80f), Offset(w * 0.64f, h * 0.80f), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
             }
             AdviceIcon.SHIELD -> {
                 val path = Path().apply {
@@ -51,8 +51,8 @@ fun AdviceGlyph(
                     close()
                 }
                 drawPath(path, color, style = stroke)
-                drawLine(color, Offset(w * 0.38f, h * 0.50f), Offset(w * 0.48f, h * 0.62f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
-                drawLine(color, Offset(w * 0.48f, h * 0.62f), Offset(w * 0.64f, h * 0.38f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.38f, h * 0.50f), Offset(w * 0.48f, h * 0.62f), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.48f, h * 0.62f), Offset(w * 0.64f, h * 0.38f), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
             }
             AdviceIcon.SUN -> {
                 drawCircle(color, radius = w * 0.17f, center = Offset(cx, cy), style = stroke)
@@ -64,7 +64,7 @@ fun AdviceGlyph(
                         color,
                         Offset(cx + c * w * 0.28f, cy + s * h * 0.28f),
                         Offset(cx + c * w * 0.39f, cy + s * h * 0.39f),
-                        strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(),
+                        strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(),
                         cap = StrokeCap.Round,
                     )
                 }
@@ -78,16 +78,16 @@ fun AdviceGlyph(
                     style = stroke,
                 )
                 drawCircle(color, radius = w * 0.14f, center = Offset(cx, h * 0.74f), style = stroke)
-                drawLine(color, Offset(cx, h * 0.28f), Offset(cx, h * 0.64f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
-                drawLine(color, Offset(w * 0.62f, h * 0.22f), Offset(w * 0.70f, h * 0.22f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
-                drawLine(color, Offset(w * 0.62f, h * 0.36f), Offset(w * 0.68f, h * 0.36f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(cx, h * 0.28f), Offset(cx, h * 0.64f), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.62f, h * 0.22f), Offset(w * 0.70f, h * 0.22f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.62f, h * 0.36f), Offset(w * 0.68f, h * 0.36f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
             }
             AdviceIcon.WIND -> {
                 listOf(0.34f, 0.50f, 0.66f).forEachIndexed { i, fy ->
                     val y = h * fy
                     val startX = w * (0.14f + i * 0.05f)
                     val endX = w * (0.70f + i * 0.06f)
-                    drawLine(color, Offset(startX, y), Offset(endX, y), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                    drawLine(color, Offset(startX, y), Offset(endX, y), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
                     drawArc(
                         color = color,
                         startAngle = 270f,
@@ -108,9 +108,9 @@ fun AdviceGlyph(
                     cubicTo(w * 0.36f, h * 0.58f, w * 0.46f, h * 0.44f, w * 0.60f, h * 0.50f)
                 }
                 drawPath(spiral, color, style = stroke)
-                drawCircle(color, radius = XinghouTokens.GlyphStroke.toPx(), center = Offset(w * 0.24f, h * 0.78f))
-                drawCircle(color, radius = XinghouTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.78f, h * 0.78f))
-                drawCircle(color, radius = XinghouTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.36f, h * 0.22f))
+                drawCircle(color, radius = GlyphTokens.GlyphStroke.toPx(), center = Offset(w * 0.24f, h * 0.78f))
+                drawCircle(color, radius = GlyphTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.78f, h * 0.78f))
+                drawCircle(color, radius = GlyphTokens.GlyphStrokeThin.toPx(), center = Offset(w * 0.36f, h * 0.22f))
             }
             AdviceIcon.PRESSURE -> {
                 drawArc(
@@ -122,9 +122,9 @@ fun AdviceGlyph(
                     size = Size(w * 0.72f, h * 0.72f),
                     style = stroke,
                 )
-                drawLine(color, Offset(cx, h * 0.68f), Offset(w * 0.66f, h * 0.40f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
-                drawCircle(color, radius = XinghouTokens.GlyphStrokeBold.toPx(), center = Offset(cx, h * 0.68f))
-                drawLine(color, Offset(w * 0.24f, h * 0.82f), Offset(w * 0.76f, h * 0.82f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(cx, h * 0.68f), Offset(w * 0.66f, h * 0.40f), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                drawCircle(color, radius = GlyphTokens.GlyphStrokeBold.toPx(), center = Offset(cx, h * 0.68f))
+                drawLine(color, Offset(w * 0.24f, h * 0.82f), Offset(w * 0.76f, h * 0.82f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
             }
             AdviceIcon.WATER -> {
                 val drop = Path().apply {
@@ -142,7 +142,7 @@ fun AdviceGlyph(
                     useCenter = false,
                     topLeft = Offset(w * 0.38f, h * 0.52f),
                     size = Size(w * 0.22f, h * 0.22f),
-                    style = Stroke(width = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round),
+                    style = Stroke(width = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round),
                 )
             }
             AdviceIcon.PULSE -> {
@@ -166,12 +166,12 @@ fun AdviceGlyph(
                     size = Size(w * 0.64f, h * 0.68f),
                     style = Stroke(width = w * 0.13f, cap = StrokeCap.Round),
                 )
-                drawLine(color, Offset(w * 0.70f, h * 0.26f), Offset(w * 0.84f, h * 0.26f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
-                drawLine(color, Offset(w * 0.78f, h * 0.34f), Offset(w * 0.88f, h * 0.34f), strokeWidth = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.70f, h * 0.26f), Offset(w * 0.84f, h * 0.26f), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                drawLine(color, Offset(w * 0.78f, h * 0.34f), Offset(w * 0.88f, h * 0.34f), strokeWidth = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round)
             }
             AdviceIcon.SIGNAL -> {
-                drawLine(color, Offset(cx, h * 0.86f), Offset(cx, h * 0.46f), strokeWidth = XinghouTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
-                drawCircle(color, radius = XinghouTokens.GlyphStrokeHeavy.toPx(), center = Offset(cx, h * 0.44f))
+                drawLine(color, Offset(cx, h * 0.86f), Offset(cx, h * 0.46f), strokeWidth = GlyphTokens.GlyphStrokeBold.toPx(), cap = StrokeCap.Round)
+                drawCircle(color, radius = GlyphTokens.GlyphStrokeHeavy.toPx(), center = Offset(cx, h * 0.44f))
                 drawArc(
                     color = color,
                     startAngle = 205f,
@@ -188,7 +188,7 @@ fun AdviceGlyph(
                     useCenter = false,
                     topLeft = Offset(w * 0.34f, h * 0.30f),
                     size = Size(w * 0.32f, h * 0.32f),
-                    style = Stroke(width = XinghouTokens.GlyphStroke.toPx(), cap = StrokeCap.Round),
+                    style = Stroke(width = GlyphTokens.GlyphStroke.toPx(), cap = StrokeCap.Round),
                 )
             }
             AdviceIcon.OBSERVE -> {

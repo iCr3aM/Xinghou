@@ -67,8 +67,8 @@ object AgslSceneRenderer : SceneRenderer {
 }
 
 /**
- * Filament 最小原型占位：当前离线构建缓存未引入 filament-android 原生依赖，
- * 保留同一 SceneRenderer 协议；引入依赖并量测体积 / 帧率 / 首帧后再替换 Render 实现。
+ * Filament 最小原型占位：依赖 filament-android 1.69.5 与 FilamentProbeView 探针已接入构建，
+ * 但尚未接入首页渲染路径；保留同一 SceneRenderer 协议，量测体积 / 帧率 / 首帧后再替换 Render 实现。
  */
 object FilamentSceneRenderer : SceneRenderer {
     override val id: String = "filament"

@@ -2,10 +2,12 @@ package com.xinghou.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -45,6 +47,17 @@ fun Plate(
             .border(ComponentTokens.Plate.hairline, colors.hairlineStrong, ShapeTokens.Plate)
             .padding(contentPadding),
         content = content,
+    )
+}
+
+/** 编辑式发丝分隔线：1dp、无圆角，用来替代整块卡片容器。 */
+@Composable
+fun Hairline(modifier: Modifier = Modifier, color: Color = LocalXinghouColors.current.divider) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(color),
     )
 }
 

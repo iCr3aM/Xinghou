@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,24 +46,19 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.xinghou.core.designsystem.component.AdviceGlyph
-import com.xinghou.core.designsystem.component.MetricGlyph
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.autoFitSp
-import com.xinghou.core.designsystem.component.metricAccent
-import com.xinghou.core.designsystem.component.metricKindForPill
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.scene.SceneHost
 import com.xinghou.core.scene.SceneQualitySelector
 import com.xinghou.core.scene.SceneState
 import com.xinghou.core.scene.WeatherVeil
 import com.xinghou.core.scene.fadeOutBottom
-import com.xinghou.core.designsystem.theme.HeroPalette
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
+import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
-import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneThemeSpec
@@ -73,9 +70,10 @@ import kotlinx.coroutines.isActive
 internal fun HomeHero(
     body: CelestialBody,
     scene: SceneThemeSpec,
-    palette: HeroPalette,
     heroHeight: Dp,
     contentWidthDp: Dp,
+    contentInset: Dp = LayoutTokens.pageHorizontalPadding,
+    maxTempOverride: Float? = null,
     unit: TemperatureUnit,
     tilt: State<Offset>,
     paused: Boolean,
@@ -176,12 +174,19 @@ internal fun HomeHero(
         }
 
         val widthDp = contentWidthDp
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = ComponentTokens.Hero.contentInset)
-                .padding(top = 12.dp)
+                .statusBarsPadding(),
+            contentAlignment = Alignment.Center,
+        ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = LayoutTokens.contentMaxWidth)
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = contentInset)
+                .padding(top = 8.dp, bottom = 10.dp)
                 .graphicsLayer {
                     translationX = drag * 0.18f + tilt.value.x * 8f
                     translationY = tilt.value.y * 4f
@@ -193,7 +198,7 @@ internal fun HomeHero(
                     .xinghouClickable(onClick = onTitleClick, pressedScale = 0.97f, contentDescription = "目的地管理"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val titleSp = autoFitSp(body.displayTitle, widthDp - 24.dp, XinghouTypeScale.PageTitle.fontSize.value, 14f)
+                val titleSp = autoFitSp(body.displayTitle, widthDp - 24.dp, XinghouTypeScale.PageTitle.fontSize.value, 8f)
                 Text(
                     text = body.displayTitle,
                     color = colors.inkPrimary,
@@ -201,7 +206,6 @@ internal fun HomeHero(
                     lineHeight = (titleSp * 1.24f).sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.size(6.dp))
@@ -211,7 +215,7 @@ internal fun HomeHero(
                 modifier = Modifier.heightIn(min = ComponentTokens.Hero.descriptorRowHeight),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                val descSp = autoFitSp(body.primaryMetricLabel, widthDp, XinghouTypeScale.Caption.fontSize.value, 10f)
+                val descSp = autoFitSp(body.primaryMetricLabel, widthDp, XinghouTypeScale.Caption.fontSize.value, 8f)
                 Text(
                     text = body.primaryMetricLabel,
                     color = colors.inkSecondary,
@@ -221,10 +225,11 @@ internal fun HomeHero(
                 )
             }
             val temperatureText = TemperatureFormatter.formatBody(body, unit)
-            val maxTemp = with(density) { widthDp.value }.let { w ->
+            val maxTemp = maxTempOverride ?: with(density) { widthDp.value }.let { w ->
                 when {
-                    w < 340f -> 84f
-                    w < 380f -> 94f
+                    w < 320f -> 78f
+                    w < 360f -> 86f
+                    w < 400f -> 94f
                     else -> ComponentTokens.Hero.maxTemp.toFloat()
                 }
             }
@@ -237,7 +242,8 @@ internal fun HomeHero(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 88.dp),
+                    .heightIn(min = 84.dp)
+                    .padding(vertical = 2.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(
@@ -245,7 +251,7 @@ internal fun HomeHero(
                     color = colors.inkPrimary,
                     fontSize = temperatureSize.sp,
                     fontWeight = FontWeight.Light,
-                    lineHeight = (temperatureSize * 1.0f).sp,
+                    lineHeight = (temperatureSize * 1.14f).sp,
                     maxLines = 1,
                     modifier = Modifier
                         .graphicsLayer {
@@ -262,7 +268,7 @@ internal fun HomeHero(
                 )
             }
             val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatBodyHigh(body, unit)}  最低 ${TemperatureFormatter.formatBodyLow(body, unit)}"
-            val statusSp = autoFitSp(statusLine, widthDp, XinghouTypeScale.Condition.fontSize.value, 9f)
+            val statusSp = autoFitSp(statusLine, widthDp, XinghouTypeScale.Condition.fontSize.value, 6f)
             Box(
                 modifier = Modifier.heightIn(min = ComponentTokens.Hero.statusRowHeight),
                 contentAlignment = Alignment.CenterStart,
@@ -275,8 +281,7 @@ internal fun HomeHero(
                     maxLines = 1,
                 )
             }
-            Spacer(Modifier.height(12.dp))
-            EnvironmentChipRow(text = body.environmentPill.text, kind = body.environmentPill.kind)
+        }
         }
 
         WeatherVeil(
@@ -287,24 +292,5 @@ internal fun HomeHero(
                 .fadeOutBottom(startFraction = 0.76f, endFraction = 0.98f),
             tilt = tilt.value,
         )
-    }
-}
-
-@Composable
-private fun EnvironmentChipRow(text: String, kind: com.xinghou.core.model.PillKind) {
-    val colors = LocalXinghouColors.current
-    val metricKind = metricKindForPill(kind)
-    val textSp = autoFitSp(text, 220.dp, XinghouTypeScale.Caption.fontSize.value, 8f)
-    Row(
-        modifier = Modifier
-            .heightIn(min = ComponentTokens.Hero.pillHeight)
-            .clip(ShapeTokens.Full)
-            .background(colors.plateRaised)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        MetricGlyph(kind = metricKind, modifier = Modifier.size(14.dp), color = metricAccent(metricKind))
-        Spacer(Modifier.size(7.dp))
-        Text(text = text, color = colors.inkPrimary, fontSize = textSp.sp, lineHeight = (textSp * 1.25f).sp, maxLines = 1)
     }
 }
