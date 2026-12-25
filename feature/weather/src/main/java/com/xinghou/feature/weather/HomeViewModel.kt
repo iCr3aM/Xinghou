@@ -65,6 +65,15 @@ class HomeViewModel(
 
     fun selectPrevious() = selectAdjacent(step = -1)
 
+    /** 横向分页落位后写回当前目的地；仅接受已添加列表内的页面，避免越界。 */
+    fun selectPage(bodyId: String) {
+        val state = uiState.value
+        if (state.selectedBody?.id == bodyId) return
+        if (bodyId in state.savedBodyIds) {
+            viewModelScope.launch { selectBody(bodyId) }
+        }
+    }
+
     private fun selectAdjacent(step: Int) {
         val state = uiState.value
         val ids = state.savedBodyIds

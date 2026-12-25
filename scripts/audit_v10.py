@@ -452,8 +452,9 @@ def main() -> int:
         check(needle in home, "HomeScreen 含 " + needle, "")
     check("SectionHeader(" in home and "HomeSection(" in home
           and "01 " not in home and "02 " not in home and "03 " not in home
-          and "tiltEnabled = motionEnabled && foreground && !paused" in home,
-          "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器视差受前台/暂停门控",
+          and "val pagePaused = paused || pagerState.currentPage != pageIndex" in home
+          and "tiltEnabled = motionEnabled && foreground && !pagePaused" in home,
+          "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器视差受前台/暂停/非当前页门控",
           "SectionHeader + 无编号")
     for needle in ["SceneHost", "SceneState", "WeatherVeil", "XinghouText", "onToggleUnit", "LifecycleEventEffect",
                    "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph",

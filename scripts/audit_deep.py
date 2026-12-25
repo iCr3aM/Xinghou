@@ -364,11 +364,26 @@ def audit_logic_guards() -> None:
           "字体守卫 v3.2：AdaptiveText 实测文本、不按 fontScale 反向缩放；仪表移除固定 48dp",
           "AdaptiveText + InstrumentGauges")
     check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
-          and "onSelectNext" in home_hero_src and "SceneQualitySelector" in home_hero_src
+          and "SceneQualitySelector" in home_hero_src
           and "paused = !motionEnabled" in home_hero_src and "quality = sceneQuality" in home_hero_src
           and "resetHysteresis()" in home_hero_src and "activeTilt" in home_hero_src
-          and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3,
-          "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 跟手翻页 + 暂停/STATIC 停帧复位", "HomeHero")
+          and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3
+          and "detectHorizontalDragGestures" not in home_hero_src
+          and "onSelectNext" not in home_hero_src and "drag *" not in home_hero_src,
+          "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 暂停/STATIC 停帧复位，不再自行阈值翻页", "HomeHero")
+    dock_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt")
+    check("HorizontalPager(" in home and "rememberPagerState(" in home
+          and "beyondViewportPageCount = 1" in home
+          and "snapshotFlow { pagerState.settledPage }" in home
+          and "animateScrollToPage" in home and "scrollToPage" in home
+          and "AnimatedContent(" not in home
+          and "detectHorizontalDragGestures" not in home
+          and "rememberSaveable(body.id, saver = LazyListState.Saver)" in home
+          and "pageOffsetFraction" in home and "pageOffsetFraction" in dock_src
+          and "lerp(" in dock_src and "currentPageOffsetFraction" in home
+          and "fun selectPage(" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
+          "批次 C6 守卫：首页整页 HorizontalPager 跟手分页、settledPage 写回仓库、Dock 进度连续联动",
+          "HomeScreen + HomeHero + FloatingDock + HomeViewModel")
     check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
           and "SnapLayoutInfoProvider(" in hourly_src and "spring<Float>" in hourly_src
           and "rememberSnapFlingBehavior" not in hourly_src

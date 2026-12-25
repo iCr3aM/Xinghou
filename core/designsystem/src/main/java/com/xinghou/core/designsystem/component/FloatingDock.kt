@@ -1,9 +1,5 @@
 package com.xinghou.core.designsystem.component
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,12 +38,14 @@ import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private enum class DockIcon { LIST, PLUS }
 
 private const val MaxVisibleDots = 7
 
-/** 底部控制层三件套：管理、圆点分页、添加。 */
+/** 底部控制层三件套：管理、圆点分页、添加；分页指示随跟手偏移连续插值。 */
 @Composable
 fun FloatingDock(
     pageCount: Int,
@@ -55,6 +54,7 @@ fun FloatingDock(
     onAddClick: () -> Unit,
     onNextClick: () -> Unit,
     modifier: Modifier = Modifier,
+    pageOffsetFraction: () -> Float = { 0f },
 ) {
     Box(
         modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -69,20 +69,34 @@ fun FloatingDock(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DockCircle(icon = DockIcon.LIST, label = "目的地管理", onClick = onManageClick)
-            PageIndicator(pageCount = pageCount, currentPage = currentPage, onClick = onNextClick)
+            PageIndicator(
+                pageCount = pageCount,
+                currentPage = currentPage,
+                pageOffsetFraction = pageOffsetFraction,
+                onClick = onNextClick,
+            )
             DockCircle(icon = DockIcon.PLUS, label = "添加目的地", onClick = onAddClick)
         }
     }
 }
 
 @Composable
-private fun PageIndicator(pageCount: Int, currentPage: Int, onClick: () -> Unit) {
+private fun PageIndicator(
+    pageCount: Int,
+    currentPage: Int,
+    pageOffsetFraction: () -> Float,
+    onClick: () -> Unit,
+) {
     val colors = LocalXinghouColors.current
     val safeCount = pageCount.coerceAtLeast(1)
     val safeCurrent = currentPage.coerceIn(0, safeCount - 1)
+    val fraction = pageOffsetFraction().coerceIn(-0.5f, 0.5f)
+    val continuousPage = (safeCurrent + fraction).coerceIn(0f, (safeCount - 1).toFloat())
+    val anchor = continuousPage.roundToInt().coerceIn(0, safeCount - 1)
     val visibleCount = minOf(MaxVisibleDots, safeCount)
-    val windowStart = (safeCurrent - visibleCount / 2)
+    val windowStart = (anchor - visibleCount / 2)
         .coerceIn(0, (safeCount - visibleCount).coerceAtLeast(0))
+    val inactiveDot = colors.inkTertiary.copy(alpha = 0.55f)
     val interaction = remember { MutableInteractionSource() }
     val haptics = rememberHaptics()
     Row(
@@ -110,16 +124,10 @@ private fun PageIndicator(pageCount: Int, currentPage: Int, onClick: () -> Unit)
     ) {
         repeat(visibleCount) { offset ->
             val index = windowStart + offset
-            val active = index == safeCurrent
-            val dotWidth by animateDpAsState(
-                targetValue = if (active) ComponentTokens.Dock.dotActiveWidth else ComponentTokens.Dock.dotWidth,
-                animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
-                label = "dockDotWidth",
-            )
-            val dotColor by animateColorAsState(
-                targetValue = if (active) colors.accentFunctional else colors.inkTertiary.copy(alpha = 0.55f),
-                label = "dockDotColor",
-            )
+            val proximity = (1f - abs(continuousPage - index)).coerceIn(0f, 1f)
+            val dotWidth = ComponentTokens.Dock.dotWidth +
+                (ComponentTokens.Dock.dotActiveWidth - ComponentTokens.Dock.dotWidth) * proximity
+            val dotColor = lerp(inactiveDot, colors.accentFunctional, proximity)
             Box(
                 modifier = Modifier
                     .height(ComponentTokens.Dock.dotHeight)

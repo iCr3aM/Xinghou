@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -81,8 +78,6 @@ internal fun HomeHero(
     paused: Boolean,
     onTitleClick: () -> Unit,
     onToggleUnit: () -> Unit,
-    onSelectNext: () -> Unit,
-    onSelectPrevious: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -138,34 +133,18 @@ internal fun HomeHero(
         if (sceneQuality == SceneQuality.STATIC) phase.snapTo(0f)
     }
     val density = LocalDensity.current
-    val thresholdPx = with(density) { (contentWidthDp * 0.25f).toPx() }
-    var drag by remember(body.id) { mutableFloatStateOf(0f) }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(heroHeight)
-            .pointerInput(body.id, contentWidthDp) {
-                detectHorizontalDragGestures(
-                    onDragStart = { drag = 0f },
-                    onDragCancel = { drag = 0f },
-                    onDragEnd = {
-                        if (drag <= -thresholdPx) onSelectNext() else if (drag >= thresholdPx) onSelectPrevious()
-                        drag = 0f
-                    },
-                    onHorizontalDrag = { change, amount ->
-                        change.consume()
-                        drag = (drag + amount).coerceIn(-thresholdPx * 1.6f, thresholdPx * 1.6f)
-                    },
-                )
-            },
+            .height(heroHeight),
     ) {
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.72f, endFraction = 1f)
                 .graphicsLayer {
-                    translationX = drift.value * 10f + drag * 0.35f + activeTilt.x * 16f
+                    translationX = drift.value * 10f + activeTilt.x * 16f
                     translationY = drift.value * 5f + activeTilt.y * 12f
                     scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(activeTilt.x) * 0.012f
                     scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(activeTilt.y) * 0.012f
@@ -243,7 +222,7 @@ internal fun HomeHero(
                     .padding(horizontal = contentInset)
                     .padding(top = 8.dp, bottom = 12.dp)
                     .graphicsLayer {
-                        translationX = drag * 0.18f + activeTilt.x * 8f
+                        translationX = activeTilt.x * 8f
                         translationY = activeTilt.y * 4f
                     },
             ) {

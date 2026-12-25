@@ -1,20 +1,14 @@
 package com.xinghou.feature.weather
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,18 +27,25 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -65,7 +66,6 @@ import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
-import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -87,8 +87,8 @@ import com.xinghou.feature.weather.home.processSummary
 import com.xinghou.feature.weather.home.rememberTiltParallax
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
-
-private val AppleEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 
 @Composable
 fun HomeRoute(
@@ -109,12 +109,13 @@ fun HomeRoute(
         onOpenAdd = onOpenAdd,
         onOpenSettings = onOpenSettings,
         onSelectNext = viewModel::selectNext,
-        onSelectPrevious = viewModel::selectPrevious,
+        onSelectBody = viewModel::selectPage,
         onToggleUnit = viewModel::toggleTemperatureUnit,
         modifier = modifier,
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -122,7 +123,7 @@ fun HomeScreen(
     onOpenAdd: () -> Unit,
     onOpenSettings: () -> Unit,
     onSelectNext: () -> Unit = {},
-    onSelectPrevious: () -> Unit = {},
+    onSelectBody: (String) -> Unit = {},
     onToggleUnit: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -150,10 +151,34 @@ fun HomeScreen(
             return@Box
         }
 
+        val pages = remember(state.savedBodies, body) {
+            if (state.savedBodies.any { it.id == body.id }) state.savedBodies else listOf(body)
+        }
+        val initialPage = remember(pages) { pages.indexOfFirst { it.id == body.id }.coerceAtLeast(0) }
+        val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pages.size })
+        val selectedId by rememberUpdatedState(body.id)
+
+        // 分页停稳后写回当前目的地；drop(1) 避免页数变化重启收集时误写非选中页。
+        LaunchedEffect(pagerState, pages) {
+            snapshotFlow { pagerState.settledPage }
+                .drop(1)
+                .distinctUntilChanged()
+                .collect { page ->
+                    val id = pages.getOrNull(page)?.id ?: return@collect
+                    if (id != selectedId) onSelectBody(id)
+                }
+        }
+        // 外部切换（Dock 点击、管理页返回、删除当前页）时让分页跟到选中页。
+        LaunchedEffect(body.id, pages.size, motionEnabled) {
+            val target = pages.indexOfFirst { it.id == body.id }
+            if (target >= 0 && pagerState.settledPage != target && !pagerState.isScrollInProgress) {
+                if (motionEnabled) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
+            }
+        }
+
         var show15DaySheet by remember { mutableStateOf(false) }
         var selectedAdvice by remember { mutableStateOf<LifeAdvice?>(null) }
         var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
-        val savedIds = state.savedBodyIds
         val paused = show15DaySheet || selectedAdvice != null || selectedAlert != null
         BackHandler(enabled = paused) {
             when {
@@ -163,49 +188,56 @@ fun HomeScreen(
             }
         }
 
-        AnimatedContent(
-            targetState = body,
-            transitionSpec = {
-                homeSwitchTransition(
-                    savedIds = savedIds,
-                    fromId = initialState.id,
-                    toId = targetState.id,
-                    motionEnabled = motionEnabled,
-                )
-            },
-            contentKey = { it.id },
-            label = "homeBody",
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier.fillMaxSize(),
-        ) { targetBody ->
-            val scene = remember(targetBody) { SceneThemeResolver.resolve(targetBody) }
-            val animatedAccent by androidx.compose.animation.animateColorAsState(
+            beyondViewportPageCount = 1,
+            pageSpacing = 0.dp,
+            userScrollEnabled = pages.size > 1,
+            key = { pages[it].id },
+        ) { pageIndex ->
+            val pageBody = pages[pageIndex]
+            val scene = remember(pageBody) { SceneThemeResolver.resolve(pageBody) }
+            val animatedAccent by animateColorAsState(
                 targetValue = Color(scene.bodyAccentArgb),
                 animationSpec = tween(280),
                 label = "sceneAccent",
             )
             val pageColors = xinghouColors(animatedAccent)
+            val pagePaused = paused || pagerState.currentPage != pageIndex
             CompositionLocalProvider(LocalXinghouColors provides pageColors) {
-                HomePageContent(
-                    body = targetBody,
-                    scene = scene,
-                    unit = unit,
-                    savedIds = savedIds,
-                    paused = paused,
-                    tiltEnabled = motionEnabled && foreground && !paused,
-                    onOpenManage = onOpenManage,
-                    onToggleUnit = onToggleUnit,
-                    onSelectNext = onSelectNext,
-                    onSelectPrevious = onSelectPrevious,
-                    onOpen15Day = { show15DaySheet = true },
-                    onOpenSettings = onOpenSettings,
-                    onAdviceClick = { selectedAdvice = it },
-                    onAlertClick = { selectedAlert = it },
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val offset = ((pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction)
+                                .coerceIn(-1f, 1f)
+                            val distance = kotlin.math.abs(offset)
+                            val scale = 1f - 0.04f * distance
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = 1f - 0.45f * distance
+                        },
+                ) {
+                    HomePageContent(
+                        body = pageBody,
+                        scene = scene,
+                        unit = unit,
+                        paused = pagePaused,
+                        tiltEnabled = motionEnabled && foreground && !pagePaused,
+                        onOpenManage = onOpenManage,
+                        onToggleUnit = onToggleUnit,
+                        onOpen15Day = { show15DaySheet = true },
+                        onOpenSettings = onOpenSettings,
+                        onAdviceClick = { selectedAdvice = it },
+                        onAlertClick = { selectedAlert = it },
+                    )
+                }
             }
         }
 
-        val pageCount = savedIds.size.coerceAtLeast(1)
-        val currentPage = state.selectedIndex.coerceIn(0, pageCount - 1)
+        val pageCount = pages.size
+        val currentPage = pagerState.currentPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -220,6 +252,7 @@ fun HomeScreen(
             onManageClick = onOpenManage,
             onAddClick = onOpenAdd,
             onNextClick = onSelectNext,
+            pageOffsetFraction = { if (pageCount > 1) pagerState.currentPageOffsetFraction else 0f },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding(),
@@ -242,44 +275,22 @@ fun HomeScreen(
     }
 }
 
-private fun homeSwitchTransition(
-    savedIds: List<String>,
-    fromId: String,
-    toId: String,
-    motionEnabled: Boolean,
-): ContentTransform {
-    if (!motionEnabled) {
-        return fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-    }
-    val direction = SavedDestinations.direction(savedIds, fromId, toId)
-    val enter = slideInHorizontally(tween(320, easing = AppleEasing)) { width ->
-        (direction * width * 0.28f).toInt()
-    } + fadeIn(tween(240)) + scaleIn(tween(320, easing = AppleEasing), initialScale = 0.97f)
-    val exit = slideOutHorizontally(tween(320, easing = AppleEasing)) { width ->
-        (-direction * width * 0.28f).toInt()
-    } + fadeOut(tween(200)) + scaleOut(tween(260, easing = AppleEasing), targetScale = 0.97f)
-    return enter togetherWith exit
-}
-
 @Composable
 private fun HomePageContent(
     body: CelestialBody,
     scene: SceneThemeSpec,
     unit: TemperatureUnit,
-    savedIds: List<String>,
     paused: Boolean,
     tiltEnabled: Boolean,
     onOpenManage: () -> Unit,
     onToggleUnit: () -> Unit,
-    onSelectNext: () -> Unit,
-    onSelectPrevious: () -> Unit,
     onOpen15Day: () -> Unit,
     onOpenSettings: () -> Unit,
     onAdviceClick: (LifeAdvice) -> Unit,
     onAlertClick: (WeatherAlert) -> Unit,
 ) {
     val colors = LocalXinghouColors.current
-    val listState = rememberLazyListState()
+    val listState = rememberSaveable(body.id, saver = LazyListState.Saver) { LazyListState() }
     val hazeState = remember { HazeState() }
     val navigationBottomInset = with(LocalDensity.current) {
         WindowInsets.navigationBars.getBottom(this).toDp()
@@ -355,8 +366,6 @@ private fun HomePageContent(
                     paused = paused,
                     onTitleClick = onOpenManage,
                     onToggleUnit = onToggleUnit,
-                    onSelectNext = onSelectNext,
-                    onSelectPrevious = onSelectPrevious,
                 )
             }
             firstAlert?.let { alert ->
