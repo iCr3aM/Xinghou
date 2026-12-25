@@ -83,6 +83,11 @@ ROWS = [
     ("mcd_v6_1_millour_2024_usra3144_pdf", "The Mars Climate Database, MCD Version 6.1 (Tenth International Conference on Mars, 3144) — PDF", "USRA / LMD", "model", "https://www.hou.usra.edu/meetings/tenthmars2024/pdf/3144.pdf", "data/raw/papers/mcd_v6_1_millour_2024_usra3144.pdf", "captured", "经本机 Clash 代理（127.0.0.1:7897）下载成功，298,369 bytes，%PDF 校验通过；MCD v6.1 发布 2022-12、400+ 团队/600+ 论文与验证清单"),
     ("mcd_v5_3_millour_esa_pdf", "The Mars Climate Database (MCD) version 5.3 — PDF", "ESA / LMD", "model", "https://www.cosmos.esa.int/documents/1499429/1583871/Millour_E.pdf", "data/raw/papers/mcd_v5_3_millour.pdf", "captured", "经本机 Clash 代理下载成功，377,499 bytes，%PDF 校验通过；MCD 版本演进与验证背景"),
     ("meda_calibrated_env_inventory", "Mars 2020 MEDA calibrated environment — collection inventory CSV", "NASA PDS Atmospheres Node", "dataset_index", "https://atmos.nmsu.edu/PDS/data/PDS4/Mars2020/mars2020_meda/data_calibrated_env/collection_meda_data_calibrated_env_inventory.csv", "data/raw/live_api/collection_meda_data_calibrated_env_inventory.csv", "captured", "1,142,900 bytes；11,429 条产品行，1,862 个不同 sol（1–1979），ATS 1,861、PS 1,861、RDS 1,860、TIRS 1,859、WS 265"),
+    # --- C11 环境折算字段来源 ---
+    ("nasa_factsheet_sun", "Sun Fact Sheet", "NASA NSSDC", "reference", f"{NA}/sunfact.html", "", "cited", "太阳表面重力 274 m/s²、赤道自转 25.38 天"),
+    ("jpl_sat_phys_par", "Planetary Satellite Physical Parameters", "NASA/JPL Solar System Dynamics", "reference", "https://ssd.jpl.nasa.gov/sats/phys_par/", "", "cited", "Titan/Io/Europa/Enceladus/Triton 等卫星表面重力与半径参数"),
+    ("jpl_sat_elem", "Planetary Satellite Mean Orbital Elements", "NASA/JPL Solar System Dynamics", "reference", "https://ssd.jpl.nasa.gov/sats/elem/", "", "cited", "卫星公转周期与轨道要素（潮汐锁定卫星太阳日=公转周期）"),
+    ("nasa_exoplanet_archive", "NASA Exoplanet Archive", "NASA / Caltech IPAC", "reference", "https://exoplanetarchive.ipac.caltech.edu/", "", "cited", "系外行星轨道周期参数（KELT-9b 1.481 d、WASP-76b 1.81 d、55 Cnc e 0.7365 d）"),
 ]
 
 

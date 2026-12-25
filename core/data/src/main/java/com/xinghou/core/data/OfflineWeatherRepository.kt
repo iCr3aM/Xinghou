@@ -363,4 +363,10 @@ private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
     extremeHighK = extremeHighK,
     extremeLowK = extremeLowK,
     forecastKind = forecastKind,
+    surfaceGravityMps2 = surfaceGravityMps2,
+    solarDayHours = solarDayHours,
+    siderealRotationHours = siderealRotationHours,
+    distanceLy = distanceLy,
+    commDelayOneWaySecondsMin = commDelayOneWaySecondsMin,
+    commDelayOneWaySecondsMax = commDelayOneWaySecondsMax,
 )

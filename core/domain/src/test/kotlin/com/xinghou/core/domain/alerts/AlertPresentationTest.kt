@@ -143,6 +143,7 @@ class AlertPresentationTest {
     fun homeOverlayVisibilityAndBodyResolution() {
         assertFalse(HomeOverlay.None.isVisible)
         assertTrue(HomeOverlay.FifteenDay.isVisible)
+        assertTrue(HomeOverlay.Environment.isVisible)
         assertTrue(HomeOverlay.LifeAdvice(LifeAdvice(label = "建议")).isVisible)
         val pages = listOf(body("p1"), body("p2"))
         val overlay = HomeOverlay.Alerts(initialAlertId = "a1", bodyId = "p2")

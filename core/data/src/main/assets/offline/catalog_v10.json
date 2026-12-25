@@ -461,7 +461,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_mariana",
@@ -920,7 +926,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_dead_sea",
@@ -1376,7 +1388,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_in_salah",
@@ -1834,7 +1852,13 @@
         "地表"
       ],
       "shortNameZh": "因萨拉赫",
-      "subtitleZh": "撒哈拉腹地"
+      "subtitleZh": "撒哈拉腹地",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_death_valley",
@@ -2290,7 +2314,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_atacama",
@@ -2746,7 +2776,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_south_pole",
@@ -3204,7 +3240,13 @@
         "地表"
       ],
       "shortNameZh": "南极点",
-      "subtitleZh": "阿蒙森-斯科特站"
+      "subtitleZh": "阿蒙森-斯科特站",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_vostok",
@@ -3662,7 +3704,13 @@
         "地表"
       ],
       "shortNameZh": "东方站",
-      "subtitleZh": "南极寒极"
+      "subtitleZh": "南极寒极",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_north_pole",
@@ -4121,7 +4169,13 @@
         "北极"
       ],
       "shortNameZh": "北极点",
-      "subtitleZh": "海冰"
+      "subtitleZh": "海冰",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_summit",
@@ -4577,7 +4631,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_longyearbyen",
@@ -5035,7 +5095,13 @@
         "地表"
       ],
       "shortNameZh": "朗伊尔城",
-      "subtitleZh": "斯瓦尔巴"
+      "subtitleZh": "斯瓦尔巴",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_kilimanjaro",
@@ -5491,7 +5557,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_tibet",
@@ -5947,7 +6019,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_manaus",
@@ -6405,7 +6483,13 @@
         "地表"
       ],
       "shortNameZh": "马瑙斯",
-      "subtitleZh": "亚马逊雨林"
+      "subtitleZh": "亚马逊雨林",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_congo",
@@ -6861,7 +6945,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_bengal",
@@ -7319,7 +7409,13 @@
         "地表"
       ],
       "shortNameZh": "恒河三角洲",
-      "subtitleZh": "孟加拉湾"
+      "subtitleZh": "孟加拉湾",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_typhoon",
@@ -7775,7 +7871,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_yakutsk",
@@ -8233,7 +8335,13 @@
         "地表"
       ],
       "shortNameZh": "雅库茨克",
-      "subtitleZh": "西伯利亚"
+      "subtitleZh": "西伯利亚",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_ushuaia",
@@ -8691,7 +8799,13 @@
         "地表"
       ],
       "shortNameZh": "乌斯怀亚",
-      "subtitleZh": "巴塔哥尼亚"
+      "subtitleZh": "巴塔哥尼亚",
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_mediterranean",
@@ -9147,7 +9261,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_gbr",
@@ -9603,7 +9723,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "earth_south_island",
@@ -10059,7 +10185,13 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 9.80665,
+      "solarDayHours": 24.0,
+      "siderealRotationHours": 23.9345,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "mercury_001",
@@ -10512,7 +10644,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "mercury_002",
@@ -10965,7 +11103,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "mercury_003",
@@ -11418,7 +11562,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "mercury_004",
@@ -11871,7 +12021,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "mercury_005",
@@ -12324,7 +12480,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "mercury_006",
@@ -12777,7 +12939,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "mercury_007",
@@ -13230,7 +13398,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "mercury_008",
@@ -13683,7 +13857,13 @@
         "水星",
         "行星",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 3.7,
+      "solarDayHours": 4222.6,
+      "siderealRotationHours": 1407.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 257.8,
+      "commDelayOneWaySecondsMax": 740.2
     },
     {
       "bodyId": "venus_009",
@@ -14137,7 +14317,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "venus_010",
@@ -14591,7 +14777,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "venus_011",
@@ -15045,7 +15237,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "venus_012",
@@ -15499,7 +15697,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "venus_013",
@@ -15953,7 +16157,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "venus_014",
@@ -16407,7 +16617,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "venus_015",
@@ -16861,7 +17077,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "venus_016",
@@ -17315,7 +17537,13 @@
         "行星",
         "云层",
         "地表"
-      ]
+      ],
+      "surfaceGravityMps2": 8.87,
+      "solarDayHours": 2802.0,
+      "siderealRotationHours": 5832.6,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 127.3,
+      "commDelayOneWaySecondsMax": 870.7
     },
     {
       "bodyId": "moon_017",
@@ -17771,7 +17999,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_018",
@@ -18224,7 +18458,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_019",
@@ -18677,7 +18917,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_020",
@@ -19130,7 +19376,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_021",
@@ -19583,7 +19835,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_022",
@@ -20036,7 +20294,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_023",
@@ -20489,7 +20753,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_024",
@@ -20942,7 +21212,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_025",
@@ -21395,7 +21671,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "moon_026",
@@ -21848,7 +22130,13 @@
         "月球",
         "卫星",
         "月面"
-      ]
+      ],
+      "surfaceGravityMps2": 1.62,
+      "solarDayHours": 708.73,
+      "siderealRotationHours": 655.72,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1.2,
+      "commDelayOneWaySecondsMax": 1.4
     },
     {
       "bodyId": "mars_027",
@@ -22305,7 +22593,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_028",
@@ -22759,7 +23053,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_029",
@@ -23216,7 +23516,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_030",
@@ -23670,7 +23976,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_031",
@@ -24124,7 +24436,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_032",
@@ -24578,7 +24896,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_033",
@@ -25032,7 +25356,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_034",
@@ -25486,7 +25816,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_035",
@@ -25940,7 +26276,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_036",
@@ -26394,7 +26736,13 @@
         "行星",
         "地表",
         "尘暴"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "mars_037",
@@ -26849,7 +27197,13 @@
         "地表",
         "尘暴",
         "北极"
-      ]
+      ],
+      "surfaceGravityMps2": 3.73,
+      "solarDayHours": 24.6597,
+      "siderealRotationHours": 24.6229,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 181.9,
+      "commDelayOneWaySecondsMax": 1338.8
     },
     {
       "bodyId": "pluto_038",
@@ -27302,7 +27656,13 @@
         "冥王星",
         "矮行星",
         "冰原"
-      ]
+      ],
+      "surfaceGravityMps2": 0.62,
+      "solarDayHours": 153.282,
+      "siderealRotationHours": 153.2928,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14286.6,
+      "commDelayOneWaySecondsMax": 24871.5
     },
     {
       "bodyId": "pluto_039",
@@ -27755,7 +28115,13 @@
         "冥王星",
         "矮行星",
         "冰原"
-      ]
+      ],
+      "surfaceGravityMps2": 0.62,
+      "solarDayHours": 153.282,
+      "siderealRotationHours": 153.2928,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14286.6,
+      "commDelayOneWaySecondsMax": 24871.5
     },
     {
       "bodyId": "pluto_040",
@@ -28208,7 +28574,13 @@
         "冥王星",
         "矮行星",
         "冰原"
-      ]
+      ],
+      "surfaceGravityMps2": 0.62,
+      "solarDayHours": 153.282,
+      "siderealRotationHours": 153.2928,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14286.6,
+      "commDelayOneWaySecondsMax": 24871.5
     },
     {
       "bodyId": "pluto_041",
@@ -28661,7 +29033,13 @@
         "冥王星",
         "矮行星",
         "冰原"
-      ]
+      ],
+      "surfaceGravityMps2": 0.62,
+      "solarDayHours": 153.282,
+      "siderealRotationHours": 153.2928,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14286.6,
+      "commDelayOneWaySecondsMax": 24871.5
     },
     {
       "bodyId": "pluto_042",
@@ -29114,7 +29492,13 @@
         "冥王星",
         "矮行星",
         "冰原"
-      ]
+      ],
+      "surfaceGravityMps2": 0.62,
+      "solarDayHours": 153.282,
+      "siderealRotationHours": 153.2928,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14286.6,
+      "commDelayOneWaySecondsMax": 24871.5
     },
     {
       "bodyId": "pluto_043",
@@ -29567,7 +29951,13 @@
         "冥王星",
         "矮行星",
         "冰原"
-      ]
+      ],
+      "surfaceGravityMps2": 0.62,
+      "solarDayHours": 153.282,
+      "siderealRotationHours": 153.2928,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14286.6,
+      "commDelayOneWaySecondsMax": 24871.5
     },
     {
       "bodyId": "jupiter_044",
@@ -30024,7 +30414,13 @@
         "木星",
         "气态巨行星",
         "云带"
-      ]
+      ],
+      "surfaceGravityMps2": 25.92,
+      "solarDayHours": 9.9259,
+      "siderealRotationHours": 9.925,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1962.9,
+      "commDelayOneWaySecondsMax": 3230.5
     },
     {
       "bodyId": "jupiter_045",
@@ -30484,7 +30880,13 @@
         "木星",
         "气态巨行星",
         "云带"
-      ]
+      ],
+      "surfaceGravityMps2": 25.92,
+      "solarDayHours": 9.9259,
+      "siderealRotationHours": 9.925,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1962.9,
+      "commDelayOneWaySecondsMax": 3230.5
     },
     {
       "bodyId": "jupiter_046",
@@ -30942,7 +31344,13 @@
         "气态巨行星",
         "云带",
         "北极"
-      ]
+      ],
+      "surfaceGravityMps2": 25.92,
+      "solarDayHours": 9.9259,
+      "siderealRotationHours": 9.925,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1962.9,
+      "commDelayOneWaySecondsMax": 3230.5
     },
     {
       "bodyId": "jupiter_047",
@@ -31399,7 +31807,13 @@
         "木星",
         "气态巨行星",
         "云带"
-      ]
+      ],
+      "surfaceGravityMps2": 25.92,
+      "solarDayHours": 9.9259,
+      "siderealRotationHours": 9.925,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 1962.9,
+      "commDelayOneWaySecondsMax": 3230.5
     },
     {
       "bodyId": "saturn_048",
@@ -31857,7 +32271,13 @@
         "气态巨行星",
         "六边形",
         "环"
-      ]
+      ],
+      "surfaceGravityMps2": 11.19,
+      "solarDayHours": 10.656,
+      "siderealRotationHours": 10.656,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 4021.0,
+      "commDelayOneWaySecondsMax": 5532.5
     },
     {
       "bodyId": "saturn_049",
@@ -32323,7 +32743,13 @@
         "六边形",
         "环",
         "北极"
-      ]
+      ],
+      "surfaceGravityMps2": 11.19,
+      "solarDayHours": 10.656,
+      "siderealRotationHours": 10.656,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 4021.0,
+      "commDelayOneWaySecondsMax": 5532.5
     },
     {
       "bodyId": "saturn_050",
@@ -32781,7 +33207,13 @@
         "气态巨行星",
         "六边形",
         "环"
-      ]
+      ],
+      "surfaceGravityMps2": 11.19,
+      "solarDayHours": 10.656,
+      "siderealRotationHours": 10.656,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 4021.0,
+      "commDelayOneWaySecondsMax": 5532.5
     },
     {
       "bodyId": "saturn_051",
@@ -33239,7 +33671,13 @@
         "气态巨行星",
         "六边形",
         "环"
-      ]
+      ],
+      "surfaceGravityMps2": 11.19,
+      "solarDayHours": 10.656,
+      "siderealRotationHours": 10.656,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 4021.0,
+      "commDelayOneWaySecondsMax": 5532.5
     },
     {
       "bodyId": "uranus_052",
@@ -33696,7 +34134,13 @@
         "天王星",
         "冰巨星",
         "甲烷云"
-      ]
+      ],
+      "surfaceGravityMps2": 9.01,
+      "solarDayHours": 17.24,
+      "siderealRotationHours": 17.24,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 8607.6,
+      "commDelayOneWaySecondsMax": 10519.3
     },
     {
       "bodyId": "uranus_053",
@@ -34154,7 +34598,13 @@
         "冰巨星",
         "甲烷云",
         "北极"
-      ]
+      ],
+      "surfaceGravityMps2": 9.01,
+      "solarDayHours": 17.24,
+      "siderealRotationHours": 17.24,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 8607.6,
+      "commDelayOneWaySecondsMax": 10519.3
     },
     {
       "bodyId": "uranus_054",
@@ -34611,7 +35061,13 @@
         "天王星",
         "冰巨星",
         "甲烷云"
-      ]
+      ],
+      "surfaceGravityMps2": 9.01,
+      "solarDayHours": 17.24,
+      "siderealRotationHours": 17.24,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 8607.6,
+      "commDelayOneWaySecondsMax": 10519.3
     },
     {
       "bodyId": "uranus_055",
@@ -35068,7 +35524,13 @@
         "天王星",
         "冰巨星",
         "甲烷云"
-      ]
+      ],
+      "surfaceGravityMps2": 9.01,
+      "solarDayHours": 17.24,
+      "siderealRotationHours": 17.24,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 8607.6,
+      "commDelayOneWaySecondsMax": 10519.3
     },
     {
       "bodyId": "neptune_056",
@@ -35525,7 +35987,13 @@
         "海王星",
         "冰巨星",
         "强风"
-      ]
+      ],
+      "surfaceGravityMps2": 11.27,
+      "solarDayHours": 16.11,
+      "siderealRotationHours": 16.11,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14406.8,
+      "commDelayOneWaySecondsMax": 15713.7
     },
     {
       "bodyId": "neptune_057",
@@ -35982,7 +36450,13 @@
         "海王星",
         "冰巨星",
         "强风"
-      ]
+      ],
+      "surfaceGravityMps2": 11.27,
+      "solarDayHours": 16.11,
+      "siderealRotationHours": 16.11,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14406.8,
+      "commDelayOneWaySecondsMax": 15713.7
     },
     {
       "bodyId": "neptune_058",
@@ -36439,7 +36913,13 @@
         "海王星",
         "冰巨星",
         "强风"
-      ]
+      ],
+      "surfaceGravityMps2": 11.27,
+      "solarDayHours": 16.11,
+      "siderealRotationHours": 16.11,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14406.8,
+      "commDelayOneWaySecondsMax": 15713.7
     },
     {
       "bodyId": "neptune_059",
@@ -36896,7 +37376,13 @@
         "海王星",
         "冰巨星",
         "强风"
-      ]
+      ],
+      "surfaceGravityMps2": 11.27,
+      "solarDayHours": 16.11,
+      "siderealRotationHours": 16.11,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 14406.8,
+      "commDelayOneWaySecondsMax": 15713.7
     },
     {
       "bodyId": "sun_photosphere_equator",
@@ -37348,7 +37834,13 @@
         "恒星",
         "光球",
         "日冕"
-      ]
+      ],
+      "surfaceGravityMps2": 274.0,
+      "solarDayHours": null,
+      "siderealRotationHours": 609.12,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 490.7,
+      "commDelayOneWaySecondsMax": 507.3
     },
     {
       "bodyId": "sun_photosphere_corona_1p5",
@@ -37800,7 +38292,13 @@
         "恒星",
         "光球",
         "日冕"
-      ]
+      ],
+      "surfaceGravityMps2": 274.0,
+      "solarDayHours": null,
+      "siderealRotationHours": 609.12,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 490.7,
+      "commDelayOneWaySecondsMax": 507.3
     },
     {
       "bodyId": "sun_umbra_example",
@@ -38252,7 +38750,13 @@
         "恒星",
         "光球",
         "日冕"
-      ]
+      ],
+      "surfaceGravityMps2": 274.0,
+      "solarDayHours": null,
+      "siderealRotationHours": 609.12,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 490.7,
+      "commDelayOneWaySecondsMax": 507.3
     },
     {
       "bodyId": "sun_corona_active_example",
@@ -38704,7 +39208,13 @@
         "恒星",
         "光球",
         "日冕"
-      ]
+      ],
+      "surfaceGravityMps2": 274.0,
+      "solarDayHours": null,
+      "siderealRotationHours": 609.12,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 490.7,
+      "commDelayOneWaySecondsMax": 507.3
     },
     {
       "bodyId": "sun_core_center",
@@ -39156,7 +39666,13 @@
         "恒星",
         "光球",
         "日冕"
-      ]
+      ],
+      "surfaceGravityMps2": 274.0,
+      "solarDayHours": null,
+      "siderealRotationHours": 609.12,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": 490.7,
+      "commDelayOneWaySecondsMax": 507.3
     },
     {
       "bodyId": "exo_kepler_22b",
@@ -39605,7 +40121,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_trappist_1e",
@@ -40062,7 +40584,13 @@
       ],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_proxima_b",
@@ -40516,7 +41044,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_hd_189733b",
@@ -40968,7 +41502,13 @@
       ],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_hd_209458b",
@@ -41417,7 +41957,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_wasp_12b",
@@ -41868,7 +42414,13 @@
       ],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_k2_18b",
@@ -42317,7 +42869,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_51_peg_b",
@@ -42766,7 +43324,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_kepler_452b",
@@ -43215,7 +43779,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_lhs_1140b",
@@ -43669,7 +44239,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_kepler_186f",
@@ -44123,7 +44699,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     },
     {
       "bodyId": "exo_gj_1214b",
@@ -44572,7 +45154,13 @@
       "aliases": [],
       "tags": [
         "系外行星"
-      ]
+      ],
+      "surfaceGravityMps2": null,
+      "solarDayHours": null,
+      "siderealRotationHours": null,
+      "distanceLy": null,
+      "commDelayOneWaySecondsMin": null,
+      "commDelayOneWaySecondsMax": null
     }
   ]
 }

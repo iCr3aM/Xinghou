@@ -156,6 +156,8 @@ def build():
         "defaultBodyId": bodies[0]["bodyId"],
         "bodies": bodies,
     }
+    from build_environment_fields import apply_environment_fields
+    out = apply_environment_fields(out)
     io.open(OUT, "w", encoding="utf-8").write(json.dumps(out, ensure_ascii=False, indent=1))
 
 if __name__ == "__main__":

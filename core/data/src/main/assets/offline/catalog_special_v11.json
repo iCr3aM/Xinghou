@@ -83,7 +83,13 @@
    "extremeTemperatureK": 10000000000.0,
    "extremeHighK": 12000000000.0,
    "extremeLowK": 8000000000.0,
-   "forecastKind": "PROBABILITY"
+   "forecastKind": "PROBABILITY",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "bh_m87",
@@ -164,7 +170,13 @@
    "extremeTemperatureK": 20000000000.0,
    "extremeHighK": 25000000000.0,
    "extremeLowK": 15000000000.0,
-   "forecastKind": "PROBABILITY"
+   "forecastKind": "PROBABILITY",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "bh_cyg_x1",
@@ -244,7 +256,13 @@
    "extremeTemperatureK": 10000000.0,
    "extremeHighK": 12000000.0,
    "extremeLowK": 8000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "bh_ss433",
@@ -324,7 +342,13 @@
    "extremeTemperatureK": 20000000.0,
    "extremeHighK": 25000000.0,
    "extremeLowK": 15000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "quasar_3c273",
@@ -403,7 +427,13 @@
    "extremeTemperatureK": 100000.0,
    "extremeHighK": 120000.0,
    "extremeLowK": 80000.0,
-   "forecastKind": "PROBABILITY"
+   "forecastKind": "PROBABILITY",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "star_betelgeuse",
@@ -484,7 +514,13 @@
    "extremeTemperatureK": 3600.0,
    "extremeHighK": 3750.0,
    "extremeLowK": 3450.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "star_eta_carinae",
@@ -565,7 +601,13 @@
    "extremeTemperatureK": 25000.0,
    "extremeHighK": 28000.0,
    "extremeLowK": 22000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "sn1987a",
@@ -646,7 +688,13 @@
    "extremeTemperatureK": 33000000.0,
    "extremeHighK": 35000000.0,
    "extremeLowK": 31000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "crab_nebula",
@@ -727,7 +775,13 @@
    "extremeTemperatureK": 14500.0,
    "extremeHighK": 15500.0,
    "extremeLowK": 13500.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "cas_a",
@@ -808,7 +862,13 @@
    "extremeTemperatureK": 50000000.0,
    "extremeHighK": 53000000.0,
    "extremeLowK": 47000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "tycho_snr",
@@ -889,7 +949,13 @@
    "extremeTemperatureK": 50000000.0,
    "extremeHighK": 52000000.0,
    "extremeLowK": 48000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "sgr_1806_20",
@@ -970,7 +1036,13 @@
    "extremeTemperatureK": 7200000.0,
    "extremeHighK": 8200000.0,
    "extremeLowK": 6200000.0,
-   "forecastKind": "PROBABILITY"
+   "forecastKind": "PROBABILITY",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "sgr_j1935_2154",
@@ -1051,7 +1123,13 @@
    "extremeTemperatureK": 6000000.0,
    "extremeHighK": 7000000.0,
    "extremeLowK": 5000000.0,
-   "forecastKind": "PROBABILITY"
+   "forecastKind": "PROBABILITY",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "titan",
@@ -1133,7 +1211,13 @@
    "extremeTemperatureK": 93.7,
    "extremeHighK": 96.7,
    "extremeLowK": 90.7,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": 1.352,
+   "solarDayHours": 382.68,
+   "siderealRotationHours": 382.68,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "io",
@@ -1214,7 +1298,13 @@
    "extremeTemperatureK": 130.0,
    "extremeHighK": 145.0,
    "extremeLowK": 115.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": 1.796,
+   "solarDayHours": 42.456,
+   "siderealRotationHours": 42.456,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "enceladus",
@@ -1295,7 +1385,13 @@
    "extremeTemperatureK": 75.0,
    "extremeHighK": 87.0,
    "extremeLowK": 63.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": 0.113,
+   "solarDayHours": 32.88,
+   "siderealRotationHours": 32.88,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "wasp_76b",
@@ -1376,7 +1472,13 @@
    "extremeTemperatureK": 2200.0,
    "extremeHighK": 2650.0,
    "extremeLowK": 1750.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": 43.44,
+   "siderealRotationHours": 43.44,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "cancri_55_e",
@@ -1457,7 +1559,13 @@
    "extremeTemperatureK": 1900.0,
    "extremeHighK": 2250.0,
    "extremeLowK": 1550.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": 17.676,
+   "siderealRotationHours": 17.676,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "bh_grs1915",
@@ -1536,7 +1644,13 @@
    "extremeTemperatureK": 12000000.0,
    "extremeHighK": 15000000.0,
    "extremeLowK": 9000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "bh_v404_cyg",
@@ -1615,7 +1729,13 @@
    "extremeTemperatureK": 11000000.0,
    "extremeHighK": 14000000.0,
    "extremeLowK": 8000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "nova_rs_ophiuchi",
@@ -1695,7 +1815,13 @@
    "extremeTemperatureK": 8000000.0,
    "extremeHighK": 10000000.0,
    "extremeLowK": 6000000.0,
-   "forecastKind": "EVENT"
+   "forecastKind": "EVENT",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "nova_t_coronae_borealis",
@@ -1775,7 +1901,13 @@
    "extremeTemperatureK": 7500000.0,
    "extremeHighK": 10000000.0,
    "extremeLowK": 5000000.0,
-   "forecastKind": "EVENT"
+   "forecastKind": "EVENT",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "sn1006",
@@ -1855,7 +1987,13 @@
    "extremeTemperatureK": 55000000.0,
    "extremeHighK": 58000000.0,
    "extremeLowK": 52000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "kepler_snr",
@@ -1936,7 +2074,13 @@
    "extremeTemperatureK": 52000000.0,
    "extremeHighK": 55000000.0,
    "extremeLowK": 49000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "crab_pulsar",
@@ -2015,7 +2159,13 @@
    "extremeTemperatureK": 1000000.0,
    "extremeHighK": 1200000.0,
    "extremeLowK": 800000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "triton",
@@ -2095,7 +2245,13 @@
    "extremeTemperatureK": 38.0,
    "extremeHighK": 46.0,
    "extremeLowK": 30.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": 0.779,
+   "solarDayHours": 141.048,
+   "siderealRotationHours": 141.048,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "europa",
@@ -2176,7 +2332,13 @@
    "extremeTemperatureK": 110.0,
    "extremeHighK": 128.0,
    "extremeLowK": 92.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": 1.315,
+   "solarDayHours": 85.224,
+   "siderealRotationHours": 85.224,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "ceres",
@@ -2256,7 +2418,13 @@
    "extremeTemperatureK": 168.0,
    "extremeHighK": 193.0,
    "extremeLowK": 143.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "kelt_9b",
@@ -2337,7 +2505,13 @@
    "extremeTemperatureK": 4000.0,
    "extremeHighK": 4800.0,
    "extremeLowK": 3200.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": 35.544,
+   "siderealRotationHours": 35.544,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   },
   {
    "bodyId": "milky_way",
@@ -2419,7 +2593,13 @@
    "extremeTemperatureK": 1000000.0,
    "extremeHighK": 1200000.0,
    "extremeLowK": 800000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "DETERMINISTIC",
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   }
  ]
 }

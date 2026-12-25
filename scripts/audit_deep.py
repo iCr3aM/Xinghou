@@ -1698,6 +1698,91 @@ def audit_task11_guards() -> None:
         check(ok, name, detail)
 
 
+TASK12_GUARD_PATHS = {
+    "converter": "core/domain/src/main/kotlin/com/xinghou/core/domain/env/EnvironmentConverter.kt",
+    "snapshot": "core/domain/src/main/kotlin/com/xinghou/core/domain/env/EnvironmentSnapshot.kt",
+    "converter_test": "core/domain/src/test/kotlin/com/xinghou/core/domain/env/EnvironmentConverterTest.kt",
+    "sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/EnvironmentSheet.kt",
+    "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "overlay": "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HomeOverlay.kt",
+    "script": "scripts/build_environment_fields.py",
+    "reference": "data/reference/environment_fields_v1.json",
+    "py_test": "scripts/tests/test_environment_fields.py",
+}
+
+TASK12_BANNED = ("通信延迟", "模拟", "预估", "估算", "情景", "快照")
+
+
+def check_task12_guards(files: dict[str, str], run_check: bool = False) -> list[tuple[str, bool, str]]:
+    """Task 12 纯静态守卫：C11 环境折算纯函数、事实来源、Sheet 与入口。"""
+    src = {key: _guard_source(files, key, TASK12_GUARD_PATHS) for key in TASK12_GUARD_PATHS}
+    converter, snapshot = src["converter"], src["snapshot"]
+    converter_test, py_test = src["converter_test"], src["py_test"]
+    script, reference = src["script"], src["reference"]
+    sheet, home, overlay = src["sheet"], src["home"], src["overlay"]
+    results: list[tuple[str, bool, str]] = []
+
+    data_checks = {
+        "纯函数与测试": "object EnvironmentConverter" in converter
+            and "fun formatDurationRange(" in converter
+            and "fun parsePositiveDecimal(" in converter
+            and "fun equivalentWeightKg(" in converter
+            and "fun buildEnvironmentGroups(" in snapshot
+            and "class EnvironmentConverterTest" in converter_test
+            and "buildEnvironmentGroups(" in converter_test,
+        "生成脚本支持 --check 与合并函数": "--check" in script and "def apply_environment_fields(" in script
+            and script.count("apply_environment_fields(") >= 2,
+        "事实表含 https 来源": '"schema_version"' in reference and '"sourceUrl": "https://' in reference
+            and '"parentRecords"' in reference and '"bodyRecords"' in reference,
+        "时延由参数重算": '"method": "orbit_geometry"' in reference and '"method": "lunar_distance"' in reference
+            and "def orbit_delay_seconds(" in script,
+        "来源登记测试": "sources_manifest.csv" in py_test and "recompute_comm" in py_test
+            and "environment_fields_v1.json" in py_test,
+    }
+    if run_check and script:
+        import subprocess
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_environment_fields.py"), "--check"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        data_checks["生成器 --check 通过"] = proc.returncode == 0
+    results.append((
+        "Task 12 守卫：C11 环境折算纯函数、事实来源与幂等校验",
+        all(data_checks.values()),
+        "缺项: " + ", ".join(k for k, v in data_checks.items() if not v) if not all(data_checks.values()) else "纯函数与事实来源满足",
+    ))
+
+    new_texts = (sheet, snapshot, converter)
+    ui_checks = {
+        "Sheet 统一壳与标题": "XinghouSheet(" in sheet and 'title = "环境折算"' in sheet
+            and "buildEnvironmentGroups(body)" in sheet and "verticalScroll(rememberScrollState())" in sheet,
+        "纯输入无 ± 按钮": "BasicTextField(" in sheet and "KeyboardType.Decimal" in sheet
+            and "rememberSaveable" in sheet and "±" not in sheet,
+        "入口热区与互斥": "onOpenEnvironment" in home and "HomeOverlay.Environment" in home
+            and "EnvironmentSheet(" in home and "环境折算" in home
+            and "ObservatoryIcon.CHEVRON_DOWN" in home and "data object Environment" in overlay
+            and "heightIn(min = LayoutTokens.touchTargetMin)" in home and "xinghouClickable(" in home,
+        "通信时延口径": "通信时延" in snapshot and all("通信延迟" not in text for text in new_texts),
+        "新文件无禁词与间隔号": all(
+            chr(0xB7) not in text and all(term not in text for term in TASK12_BANNED)
+            for text in new_texts
+        ),
+    }
+    results.append((
+        "Task 12 守卫：C11 环境折算 Sheet、入口与中性文案",
+        all(ui_checks.values()),
+        "缺项: " + ", ".join(k for k, v in ui_checks.items() if not v) if not all(ui_checks.values()) else "Sheet 与入口满足",
+    ))
+    return results
+
+
+def audit_task12_guards() -> None:
+    files = {}
+    for key, rel in TASK12_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task12_guards(files, run_check=True):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -1709,6 +1794,7 @@ def main() -> int:
     audit_task9_guards()
     audit_task10_guards()
     audit_task11_guards()
+    audit_task12_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

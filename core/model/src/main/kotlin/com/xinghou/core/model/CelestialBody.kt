@@ -231,6 +231,12 @@ data class CelestialBody(
     val wind: WindInfo? = null,
     val yesterday: DayActual? = null,
     val alerts: List<WeatherAlert> = emptyList(),
+    val surfaceGravityMps2: Double? = null,
+    val solarDayHours: Double? = null,
+    val siderealRotationHours: Double? = null,
+    val distanceLy: Double? = null,
+    val commDelayOneWaySecondsMin: Double? = null,
+    val commDelayOneWaySecondsMax: Double? = null,
 ) {
     /** 面向界面的净名称：去掉坐标类括注，避免破坏沉浸感。 */
     val cleanNameZh: String

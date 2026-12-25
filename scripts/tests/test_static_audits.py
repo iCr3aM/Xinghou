@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[11:]:
+        for row in rows[12:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1865,6 +1865,134 @@ class Task11StaticGuardTest(unittest.TestCase):
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 11 静态守卫未全过:\n" + "\n".join(failures))
         proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_attribution.py"), "--check"],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
+
+
+def _good_task12_guard_files() -> dict[str, str]:
+    return {
+        "converter": (
+            "object EnvironmentConverter {\n"
+            "    fun equivalentWeightKg(mass: Double, g: Double): Double? = null\n"
+            "    fun formatDurationRange(low: Double, high: Double): String? = null\n"
+            "    fun parsePositiveDecimal(input: String): Double? = null\n"
+            "}\n"
+        ),
+        "snapshot": (
+            "fun buildEnvironmentGroups(body: CelestialBody): List<EnvironmentGroup> {\n"
+            '    val title = "通信时延"\n'
+            "    return emptyList()\n"
+            "}\n"
+        ),
+        "converter_test": (
+            "class EnvironmentConverterTest {\n"
+            "    fun groups() { buildEnvironmentGroups(body) }\n"
+            "}\n"
+        ),
+        "sheet": (
+            "XinghouSheet(onDismissRequest = onDismiss, heightFraction = 0.88f) {\n"
+            '    XinghouSheetHeader(title = "环境折算", onClose = dismiss)\n'
+            "    val groups = remember { buildEnvironmentGroups(body) }\n"
+            "    Column(Modifier.verticalScroll(rememberScrollState())) {\n"
+            "        var input by rememberSaveable(body.id) { mutableStateOf(\"60\") }\n"
+            "        BasicTextField(value = input, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))\n"
+            "    }\n"
+            "}\n"
+        ),
+        "home": (
+            "HomePageContent(onOpenEnvironment = { overlay = HomeOverlay.Environment })\n"
+            "HomeOverlay.Environment -> EnvironmentSheet(body = body, unit = unit)\n"
+            "Row(Modifier.heightIn(min = LayoutTokens.touchTargetMin).xinghouClickable(onClick = onOpenEnvironment)) {\n"
+            '    XinghouText("环境折算")\n'
+            "    ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN)\n"
+            "}\n"
+        ),
+        "overlay": "sealed interface HomeOverlay {\n    data object Environment : HomeOverlay\n}\n",
+        "script": (
+            "def orbit_delay_seconds(a, e):\n    return 0.0, 0.0\n"
+            "def apply_environment_fields(catalog):\n    return catalog\n"
+            "apply_environment_fields(catalog)\n"
+            "if '--check' in sys.argv:\n    pass\n"
+        ),
+        "reference": (
+            '{\n  "schema_version": "1.0",\n'
+            '  "parentRecords": {"mars": {"fields": {"commDelayOneWaySeconds": {"min": 1.0, "max": 2.0, "method": "orbit_geometry", "sourceUrl": "https://example.org"}}}},\n'
+            '  "bodyRecords": {"moon": {"fields": {"commDelayOneWaySeconds": {"min": 1.2, "max": 1.4, "method": "lunar_distance", "sourceUrl": "https://example.org"}}}}\n}\n'
+        ),
+        "py_test": (
+            "REFERENCE = ROOT / 'data/reference/environment_fields_v1.json'\n"
+            "MANIFEST = ROOT / 'data/sources_manifest.csv'\n"
+            "def recompute_comm(comm):\n    return 0.0, 0.0\n"
+        ),
+    }
+
+
+class Task12StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task12_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task12_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task12_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 2)
+
+        old = {
+            "converter": "",
+            "snapshot": "",
+            "converter_test": "",
+            "sheet": "",
+            "home": "HomePageContent(onOpen15Day = { overlay = HomeOverlay.FifteenDay })\n",
+            "overlay": "sealed interface HomeOverlay {\n    data object FifteenDay : HomeOverlay\n}\n",
+            "script": "",
+            "reference": "{}\n",
+            "py_test": "",
+        }
+        old_results = fn(old)
+        for keyword in ("纯函数", "Sheet"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("converter", good["converter"].replace("fun formatDurationRange(", "fun formatRange("), "纯函数"),
+            ("converter_test", good["converter_test"].replace("class EnvironmentConverterTest", "class Other"), "纯函数"),
+            ("script", good["script"].replace("--check", "--verify"), "纯函数"),
+            ("reference", good["reference"].replace("https://", "http://"), "纯函数"),
+            ("py_test", good["py_test"].replace("sources_manifest.csv", "other.csv"), "纯函数"),
+            ("snapshot", good["snapshot"].replace("通信时延", "通信延迟"), "Sheet"),
+            ("sheet", good["sheet"].replace('title = "环境折算"', 'title = "折算"'), "Sheet"),
+            ("sheet", good["sheet"].replace("BasicTextField(", "TextField("), "Sheet"),
+            ("sheet", good["sheet"].replace("XinghouSheet(", "XinghouSheet(\n    val tip = \"模拟\""), "Sheet"),
+            ("sheet", good["sheet"].replace("KeyboardType.Decimal", "KeyboardType.Text").replace("XinghouSheet(", "XinghouSheet(\n    val btn = \"±\""), "Sheet"),
+            ("home", good["home"].replace("ObservatoryIcon.CHEVRON_DOWN", "ObservatoryIcon.LIST"), "Sheet"),
+            ("overlay", good["overlay"].replace("data object Environment : HomeOverlay", ""), "Sheet"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task12_guards_and_check_is_idempotent(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK12_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 12 静态守卫未全过:\n" + "\n".join(failures))
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/build_environment_fields.py"), "--check"],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(0, proc.returncode, proc.stdout + proc.stderr)
 

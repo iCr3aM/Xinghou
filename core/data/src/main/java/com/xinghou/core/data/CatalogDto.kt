@@ -44,6 +44,12 @@ internal data class BodyDto(
     val extremeHighK: Double? = null,
     val extremeLowK: Double? = null,
     val forecastKind: String = "NORMAL",
+    val surfaceGravityMps2: Double? = null,
+    val solarDayHours: Double? = null,
+    val siderealRotationHours: Double? = null,
+    val distanceLy: Double? = null,
+    val commDelayOneWaySecondsMin: Double? = null,
+    val commDelayOneWaySecondsMax: Double? = null,
 )
 
 @Serializable

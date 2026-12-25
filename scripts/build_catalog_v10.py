@@ -648,6 +648,8 @@ def build_exoplanets() -> list[dict]:
 
 
 def main() -> None:
+    from build_environment_fields import apply_environment_fields
+
     bodies = build_earth() + build_non_earth() + build_exoplanets()
     catalog = {
         "schemaVersion": "1.0",
@@ -655,6 +657,7 @@ def main() -> None:
         "defaultBodyId": "mars_029",
         "bodies": bodies,
     }
+    catalog = apply_environment_fields(catalog)
     OUT.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(bodies)} destinations)")
 

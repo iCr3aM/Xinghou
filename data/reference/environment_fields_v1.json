@@ -1,0 +1,447 @@
+{
+  "schema_version": "1.0",
+  "notes": [
+    "重力与轨道偏心率由 scripts/build_environment_fields.py 从本地 NASA NSSDC Fact Sheet 快照解析。",
+    "太阳日为行星/卫星相对太阳的昼夜周期；潮汐锁定卫星的太阳日等于公转周期。",
+    "通信时延单程范围按半长轴与偏心率给出几何上下界（AU=149597870.7 km，光速=299792.458 km/s），月球按近/远地点距离。",
+    "特殊天体距离 distanceLy 在缺少已核验来源链接时保持 null（环境折算对应组隐藏）。"
+  ],
+  "constants": {
+    "standardGravityMps2": 9.80665,
+    "auKm": 149597870.7,
+    "speedOfLightKmS": 299792.458,
+    "julianYearSeconds": 31557600.0,
+    "earthSemimajorAxisAu": 1.000001,
+    "earthEccentricity": 0.0167
+  },
+  "parentRecords": {
+    "mercury": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 3.7,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html"
+        },
+        "solarDayHours": {
+          "value": 4222.6,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 1407.6,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 257.8,
+          "max": 740.2,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 0.387098,
+            "targetEccentricity": 0.2056,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html"
+        }
+      }
+    },
+    "venus": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 8.87,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+        },
+        "solarDayHours": {
+          "value": 2802.0,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 5832.6,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 127.3,
+          "max": 870.7,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 0.723339,
+            "targetEccentricity": 0.0068,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+        }
+      }
+    },
+    "earth": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 9.80665,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+          "note": "标准重力 g0=9.80665 m/s²（NASA 页面给出赤道 9.780 / 极点 9.832 / 平均 9.820）"
+        },
+        "solarDayHours": {
+          "value": 24.0,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 23.9345,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"
+        }
+      }
+    },
+    "moon": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 1.62,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+        },
+        "solarDayHours": {
+          "value": 708.73,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 655.72,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 1.2,
+          "max": 1.4,
+          "method": "lunar_distance",
+          "params": {
+            "perigeeKm": 363300.0,
+            "apogeeKm": 405500.0,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+        }
+      }
+    },
+    "mars": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 3.73,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"
+        },
+        "solarDayHours": {
+          "value": 24.6597,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 24.6229,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 181.9,
+          "max": 1338.8,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 1.523792,
+            "targetEccentricity": 0.0935,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html"
+        }
+      }
+    },
+    "jupiter": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 25.92,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+        },
+        "solarDayHours": {
+          "value": 9.9259,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 9.925,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 1962.9,
+          "max": 3230.5,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 5.203811,
+            "targetEccentricity": 0.0487,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+        }
+      }
+    },
+    "saturn": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 11.19,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html"
+        },
+        "solarDayHours": {
+          "value": 10.656,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 10.656,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 4021.0,
+          "max": 5532.5,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 9.572603,
+            "targetEccentricity": 0.052,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html"
+        }
+      }
+    },
+    "uranus": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 9.01,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html"
+        },
+        "solarDayHours": {
+          "value": 17.24,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 17.24,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 8607.6,
+          "max": 10519.3,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 19.164999,
+            "targetEccentricity": 0.0469,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html"
+        }
+      }
+    },
+    "neptune": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 11.27,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"
+        },
+        "solarDayHours": {
+          "value": 16.11,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"
+        },
+        "siderealRotationHours": {
+          "value": 16.11,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 14406.8,
+          "max": 15713.7,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 30.180597,
+            "targetEccentricity": 0.0097,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html"
+        }
+      }
+    },
+    "pluto": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 0.62,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+        },
+        "solarDayHours": {
+          "value": 153.282,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+        },
+        "siderealRotationHours": {
+          "value": 153.2928,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 14286.6,
+          "max": 24871.5,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 39.236227,
+            "targetEccentricity": 0.2444,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+        }
+      }
+    },
+    "sun": {
+      "fields": {
+        "surfaceGravityMps2": {
+          "value": 274.0,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+        },
+        "siderealRotationHours": {
+          "value": 609.12,
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+        },
+        "commDelayOneWaySeconds": {
+          "min": 490.7,
+          "max": 507.3,
+          "method": "orbit_geometry",
+          "params": {
+            "targetSemimajorAxisAu": 0.0,
+            "targetEccentricity": 0.0,
+            "earthSemimajorAxisAu": 1.000001,
+            "earthEccentricity": 0.0167,
+            "auKm": 149597870.7,
+            "speedOfLightKmS": 299792.458
+          },
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+        }
+      }
+    }
+  },
+  "bodyRecords": {
+    "titan": {
+      "fields": {
+        "solarDayHours": {
+          "value": 382.68,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "siderealRotationHours": {
+          "value": 382.68,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "surfaceGravityMps2": {
+          "value": 1.352,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        }
+      }
+    },
+    "io": {
+      "fields": {
+        "solarDayHours": {
+          "value": 42.456,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "siderealRotationHours": {
+          "value": 42.456,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "surfaceGravityMps2": {
+          "value": 1.796,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        }
+      }
+    },
+    "enceladus": {
+      "fields": {
+        "solarDayHours": {
+          "value": 32.88,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "siderealRotationHours": {
+          "value": 32.88,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "surfaceGravityMps2": {
+          "value": 0.113,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        }
+      }
+    },
+    "europa": {
+      "fields": {
+        "solarDayHours": {
+          "value": 85.224,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "siderealRotationHours": {
+          "value": 85.224,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "surfaceGravityMps2": {
+          "value": 1.315,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        }
+      }
+    },
+    "triton": {
+      "fields": {
+        "solarDayHours": {
+          "value": 141.048,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "siderealRotationHours": {
+          "value": 141.048,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/elem/"
+        },
+        "surfaceGravityMps2": {
+          "value": 0.779,
+          "sourceUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+        }
+      }
+    },
+    "wasp_76b": {
+      "fields": {
+        "solarDayHours": {
+          "value": 43.44,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        },
+        "siderealRotationHours": {
+          "value": 43.44,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        }
+      }
+    },
+    "cancri_55_e": {
+      "fields": {
+        "solarDayHours": {
+          "value": 17.676,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        },
+        "siderealRotationHours": {
+          "value": 17.676,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        }
+      }
+    },
+    "kelt_9b": {
+      "fields": {
+        "solarDayHours": {
+          "value": 35.544,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        },
+        "siderealRotationHours": {
+          "value": 35.544,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        }
+      }
+    }
+  }
+}

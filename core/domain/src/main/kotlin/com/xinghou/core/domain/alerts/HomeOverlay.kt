@@ -6,6 +6,7 @@ import com.xinghou.core.model.CelestialBody
 sealed interface HomeOverlay {
     data object None : HomeOverlay
     data object FifteenDay : HomeOverlay
+    data object Environment : HomeOverlay
     data class LifeAdvice(val advice: com.xinghou.core.model.LifeAdvice) : HomeOverlay
     data class Alerts(val initialAlertId: String?, val bodyId: String) : HomeOverlay
 }

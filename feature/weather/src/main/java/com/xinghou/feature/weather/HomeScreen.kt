@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -55,12 +57,17 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xinghou.core.designsystem.component.FloatingDock
+import com.xinghou.core.designsystem.component.ObservatoryGlyph
+import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
 import com.xinghou.core.designsystem.component.SectionHeader
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.feature.weather.sheet.EnvironmentSheet
 import com.xinghou.feature.weather.sheet.FifteenDaySheet
 import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
@@ -230,6 +237,7 @@ fun HomeScreen(
                             onOpenManage = onOpenManage,
                             onToggleUnit = onToggleUnit,
                             onOpen15Day = { overlay = HomeOverlay.FifteenDay },
+                            onOpenEnvironment = { overlay = HomeOverlay.Environment },
                             onOpenSettings = onOpenSettings,
                             onAdviceClick = { overlay = HomeOverlay.LifeAdvice(it) },
                             onOpenAlerts = { initialId -> overlay = HomeOverlay.Alerts(initialId, pageBody.id) },
@@ -263,6 +271,11 @@ fun HomeScreen(
                 when (val current = overlay) {
                     HomeOverlay.None -> Unit
                     HomeOverlay.FifteenDay -> FifteenDaySheet(
+                        body = body,
+                        unit = unit,
+                        onDismiss = { overlay = HomeOverlay.None },
+                    )
+                    HomeOverlay.Environment -> EnvironmentSheet(
                         body = body,
                         unit = unit,
                         onDismiss = { overlay = HomeOverlay.None },
@@ -301,6 +314,7 @@ private fun HomePageContent(
     onOpenManage: () -> Unit,
     onToggleUnit: () -> Unit,
     onOpen15Day: () -> Unit,
+    onOpenEnvironment: () -> Unit,
     onOpenSettings: () -> Unit,
     onAdviceClick: (LifeAdvice) -> Unit,
     onOpenAlerts: (String?) -> Unit,
@@ -445,6 +459,30 @@ private fun HomePageContent(
                         unit = unit,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = LayoutTokens.touchTargetMin)
+                            .xinghouClickable(
+                                onClick = onOpenEnvironment,
+                                pressedScale = 0.98f,
+                                contentDescription = "环境折算",
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        XinghouText(
+                            text = "环境折算",
+                            role = AdaptiveTextTokens.RowLabel,
+                            color = colors.accentFunctional,
+                            modifier = Modifier.weight(1f),
+                        )
+                        ObservatoryGlyph(
+                            icon = ObservatoryIcon.CHEVRON_DOWN,
+                            modifier = Modifier.size(18.dp),
+                            color = colors.inkSecondary,
+                        )
+                    }
                 }
             }
             item(key = "advice") {
