@@ -321,10 +321,21 @@ def audit_logic_guards() -> None:
           and "WindowInsets.navigationBars" in home and "fontScale" not in home,
           "排版 2.0 守卫：数据说明居中保留（L2）、首页底部留白使用 token+导航 inset 公式且不乘 fontScale",
           "FooterNote + HomeScreen")
-    check("horizontalAlignment = Alignment.Start" in life_src and "CenterHorizontally" not in life_src
-          and "textAlign = TextAlign.Start" in life_src
-          and "padding(vertical = LayoutTokens.rowGap)" in life_src,
-          "排版 2.0 守卫：生活建议网格取消整格居中，改为左对齐", "LifeAdviceSection")
+    advice_tile_body = _extract_fun_body(life_src, "AdviceTile")
+    day_card_body = _extract_fun_body(life_sheet_src, "DayAdviceCard")
+    check("horizontalAlignment = Alignment.CenterHorizontally" in life_src
+          and "textAlign = TextAlign.Center" in life_src
+          and "fillMaxWidth()" in advice_tile_body
+          and "padding(horizontal = 4.dp" in advice_tile_body
+          and "Alignment.Start" not in advice_tile_body and "TextAlign.Start" not in advice_tile_body
+          and "horizontalAlignment = Alignment.CenterHorizontally" in day_card_body
+          and "textAlign = TextAlign.Center" in day_card_body
+          and "TextAlign.Start" not in day_card_body
+          and "padding(horizontal = 4.dp" in day_card_body
+          and "maxLines = Int.MAX_VALUE" in day_card_body
+          and "RoundedCornerShape" not in life_src and "RoundedCornerShape" not in life_sheet_src,
+          "U09 守卫：生活建议首页 tile 与 Sheet 三日列内容居中、无卡片、正文不截断",
+          "LifeAdviceSection + LifeAdviceSheet")
     check("sheetContentBottomPadding" in sheet_src and "navigationBarsPadding" in sheet_src
           and "navigationBarsPadding" not in life_sheet_src
           and "padding(bottom = LayoutTokens.cardSpacing)" not in life_sheet_src
@@ -921,6 +932,25 @@ def _guard_source(files: dict[str, str], key: str, paths: dict[str, str] | None 
         norm = k.replace("\\", "/")
         if norm.endswith("/" + rel) or norm == base:
             return v
+    return ""
+
+
+def _extract_fun_body(source: str, name: str) -> str:
+    m = re.search(r"\bfun\s+" + re.escape(name) + r"\s*\(", source)
+    if not m:
+        return ""
+    start = source.find("{", m.end())
+    if start < 0:
+        return ""
+    depth = 0
+    for i in range(start, len(source)):
+        ch = source[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:i + 1]
     return ""
 
 

@@ -70,8 +70,8 @@ private fun AdviceTile(
                 pressedScale = 0.95f,
                 contentDescription = "${advice.label}，点击查看建议",
             )
-            .padding(vertical = LayoutTokens.rowGap),
-        horizontalAlignment = Alignment.Start,
+            .padding(horizontal = 4.dp, vertical = LayoutTokens.rowGap),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         AdviceGlyph(icon = advice.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
@@ -80,7 +80,8 @@ private fun AdviceTile(
             text = advice.label,
             role = AdaptiveTextTokens.Condition,
             color = colors.inkPrimary,
-            textAlign = TextAlign.Start,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
             maxLines = 3,
         )
     }

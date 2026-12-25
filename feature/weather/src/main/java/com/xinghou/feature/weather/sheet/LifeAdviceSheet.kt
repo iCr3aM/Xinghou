@@ -134,14 +134,16 @@ private fun DayAdviceCard(
     val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)} / ${TemperatureFormatter.formatDayLow(day, unit)}"
     val daily = dailyAdviceFor(day, advice, unit, special)
     Column(
-        modifier = modifier.padding(vertical = LayoutTokens.rowGap),
-        horizontalAlignment = Alignment.Start,
+        modifier = modifier.padding(horizontal = 4.dp, vertical = LayoutTokens.rowGap),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         XinghouText(
             text = day.label,
             role = AdaptiveTextTokens.ItemTitle,
             color = colors.inkPrimary,
             fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
             maxLines = 2,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
@@ -150,6 +152,8 @@ private fun DayAdviceCard(
             role = AdaptiveTextTokens.Micro,
             color = colors.inkSecondary,
             fontWeight = FontWeight.Normal,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
             maxLines = 1,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
@@ -157,8 +161,9 @@ private fun DayAdviceCard(
             text = tempText,
             role = AdaptiveTextTokens.Caption,
             color = colors.inkSecondary,
-            textAlign = TextAlign.Start,
-            maxLines = 2,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = 4,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
         AdviceGlyph(icon = daily.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
@@ -167,7 +172,8 @@ private fun DayAdviceCard(
             text = daily.label,
             role = AdaptiveTextTokens.Condition,
             color = colors.inkPrimary,
-            textAlign = TextAlign.Start,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
             maxLines = 2,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
@@ -175,8 +181,9 @@ private fun DayAdviceCard(
             text = daily.summary,
             role = AdaptiveTextTokens.Caption,
             color = colors.inkSecondary,
-            textAlign = TextAlign.Start,
-            maxLines = 3,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+            maxLines = Int.MAX_VALUE,
         )
     }
 }
