@@ -4,19 +4,47 @@ import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneKind
 
+private enum class ShaderKind(val label: String) {
+    SKY("sky"),
+    DECK("deck"),
+    SUN("sun"),
+}
+
+private fun shaderKindFor(kind: SceneKind): ShaderKind = when (kind) {
+    SceneKind.SUN_PHOTOSPHERE -> ShaderKind.SUN
+    SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
+    SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
+    SceneKind.HOT_JUPITER -> ShaderKind.DECK
+    else -> ShaderKind.SKY
+}
+
+private fun shaderSourceFor(shaderKind: ShaderKind): String = when (shaderKind) {
+    ShaderKind.SKY -> SKY_AGSL
+    ShaderKind.DECK -> DECK_AGSL
+    ShaderKind.SUN -> SUN_AGSL
+}
+
 /**
- * 写实风格 Hero 场景：所有天体统一走 AGSL 程序化渲染；
- * 离线真实底图仅作为参考/许可登记，不再作为运行时底图。
+ * 写实风格 Hero 场景：API 33+ 且着色器可用时走 AGSL 程序化渲染；
+ * API 26–32、AGSL 创建设备失败或 STATIC 档走 SceneFallback（参考底图 / 柔光程序化），
+ * 不再出现折线山脊或椭圆星球等低多边形回退。
  * 传感器 tilt 通过 uTilt 进入 shader，与 graphicsLayer 一起形成多层透视/视差。
  */
 @Composable
@@ -25,16 +53,81 @@ fun HeroScene(
     phase: Float,
     modifier: Modifier = Modifier,
     tilt: Offset = Offset.Zero,
+    quality: SceneQuality = SceneQuality.HIGH,
+    paused: Boolean = false,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
+    val sdkInt = Build.VERSION.SDK_INT
+    val shaderKind = remember(body.scene.kind) { shaderKindFor(body.scene.kind) }
+    val shader = remember(shaderKind, sdkInt) {
+        if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
+            null
+        } else {
+            runCatching { RuntimeShader(shaderSourceFor(shaderKind)) }
+                .onFailure { SceneDiagnostics.logShaderFailure(shaderKind.label, it) }
+                .getOrNull()
+        }
+    }
+    val hasPlate = remember(body.id, body.scene.kind) { ScenePlates.resolve(body) != null }
+    val path = resolveScenePath(quality, sdkInt, shader != null, hasPlate)
+    remember(path, quality, paused, sdkInt, body.scene.kind, shaderKind) {
+        SceneDiagnostics.logPath(path, quality, sdkInt, body.scene.kind, shaderKind.label)
+    }
+    val tier = quality.tier()
+    val scenePhase = if (quality == SceneQuality.STATIC) 0f else phase
     Box(modifier = modifier.fillMaxSize()) {
-        when (body.scene.kind) {
-            SceneKind.SUN_PHOTOSPHERE -> SunShaderScene(body, phase, Modifier.fillMaxSize(), tilt)
-            SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
-            SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,
-            SceneKind.HOT_JUPITER ->
-                CloudDeckShaderScene(body, phase, Modifier.fillMaxSize(), tilt)
-            else -> SkyShaderScene(body, palette, phase, Modifier.fillMaxSize(), tilt)
+        if (path == ScenePath.AGSL && shader != null) {
+            when (shaderKind) {
+                ShaderKind.SUN -> SunShaderScene(body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality)
+                ShaderKind.DECK -> CloudDeckShaderScene(body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality)
+                ShaderKind.SKY -> SkyShaderScene(body, palette, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality)
+            }
+        } else {
+            SceneFallback(
+                body = body,
+                phase = scenePhase,
+                modifier = Modifier.fillMaxSize(),
+                layers = tier.layerCount,
+            )
+        }
+    }
+}
+
+/**
+ * 按质量档的 resolutionScale 绘制 AGSL：HIGH 全分辨率；
+ * MEDIUM/LOW 以较小布局尺寸渲染后由硬件图层放大，画风一致、片段数按平方下降。
+ */
+@Composable
+private fun ScaledShaderCanvas(
+    quality: SceneQuality,
+    modifier: Modifier = Modifier,
+    onDraw: DrawScope.(widthPx: Float, heightPx: Float) -> Unit,
+) {
+    val rawScale = quality.tier().resolutionScale
+    // STATIC(resolutionScale=0) 不走 AGSL；这里再兜底一次，避免除零导致异常。
+    val scale = if (rawScale <= 0f) 1f else rawScale
+    if (scale >= 0.999f) {
+        Canvas(modifier = modifier.fillMaxSize()) {
+            onDraw(size.width, size.height)
+        }
+        return
+    }
+    Box(modifier = modifier.fillMaxSize().clipToBounds()) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val canvasWidth = maxWidth * scale
+            val canvasHeight = maxHeight * scale
+            Canvas(
+                modifier = Modifier
+                    .requiredSize(canvasWidth, canvasHeight)
+                    .graphicsLayer {
+                        scaleX = 1f / scale
+                        scaleY = 1f / scale
+                        transformOrigin = TransformOrigin(0f, 0f)
+                        compositingStrategy = CompositingStrategy.Offscreen
+                    },
+            ) {
+                onDraw(size.width, size.height)
+            }
         }
     }
 }
@@ -76,23 +169,42 @@ fun WeatherVeil(
     phase: Float,
     modifier: Modifier = Modifier,
     tilt: Offset = Offset.Zero,
+    quality: SceneQuality = SceneQuality.HIGH,
+    paused: Boolean = false,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val look = weatherVeilLook(body, palette) ?: return
-    if (Build.VERSION.SDK_INT < 33) {
-        LegacyWeatherVeil(body = body, phase = phase, modifier = modifier)
-        return
+    val sdkInt = Build.VERSION.SDK_INT
+    val shader = remember(sdkInt) {
+        if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
+            null
+        } else {
+            runCatching { RuntimeShader(VEIL_AGSL) }
+                .onFailure { SceneDiagnostics.logShaderFailure("veil", it) }
+                .getOrNull()
+        }
     }
-    val shader = remember { runCatching { RuntimeShader(VEIL_AGSL) }.getOrNull() }
-    if (shader == null) {
-        LegacyWeatherVeil(body = body, phase = phase, modifier = modifier)
+    val path = resolveScenePath(quality, sdkInt, shader != null, hasPlate = true)
+    remember(path, quality, paused, sdkInt, body.scene.kind) {
+        SceneDiagnostics.logPath(path, quality, sdkInt, body.scene.kind, "veil")
+    }
+    if (path != ScenePath.AGSL || shader == null) {
+        SoftWeatherVeil(
+            color = look.color,
+            strength = look.strength,
+            phase = if (quality == SceneQuality.STATIC) 0f else phase,
+            modifier = modifier,
+            layers = quality.tier().layerCount.coerceAtLeast(1),
+        )
         return
     }
     val brush = remember(shader) { ShaderBrush(shader) }
     val veil = look.color
-    Canvas(modifier = modifier.fillMaxSize()) {
-        shader.setFloatUniform("iResolution", size.width, size.height)
+    val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
+    ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uDust", look.strength)
         shader.setFloatUniform("uColor", veil.red, veil.green, veil.blue)
         shader.setFloatUniform("uTilt", tilt.x, tilt.y)
@@ -104,20 +216,14 @@ fun WeatherVeil(
 private fun SkyShaderScene(
     body: CelestialBody,
     palette: HeroPalette,
+    shader: RuntimeShader,
     phase: Float,
     modifier: Modifier,
     tilt: Offset,
+    quality: SceneQuality,
 ) {
-    if (Build.VERSION.SDK_INT < 33) {
-        LegacyHeroScene(body = body, phase = phase, modifier = modifier)
-        return
-    }
-    val shader = remember { runCatching { RuntimeShader(SKY_AGSL) }.getOrNull() }
-    if (shader == null) {
-        LegacyHeroScene(body = body, phase = phase, modifier = modifier)
-        return
-    }
     val brush = remember(shader) { ShaderBrush(shader) }
+    val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     val cond = body.condition
     val kind = body.scene.kind
     val alpine = kind == SceneKind.EARTH_NIGHT_CLOUD && (body.climateSpec?.elevationM ?: 0.0) >= 3500.0
@@ -216,9 +322,11 @@ private fun SkyShaderScene(
     val top = palette.top
     val mid = palette.mid
     val bottom = palette.bottom
-    Canvas(modifier = modifier.fillMaxSize()) {
-        shader.setFloatUniform("iResolution", size.width, size.height)
+    val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
+    ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uMode", mode)
         shader.setFloatUniform("uDust", palette.dustLevel)
         shader.setFloatUniform("uCloud", cloud)
@@ -230,7 +338,6 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uSunColor", sunColor.red, sunColor.green, sunColor.blue)
         shader.setFloatUniform("uSunPos", sunPos.x, sunPos.y)
         shader.setFloatUniform("uTilt", tilt.x, tilt.y)
-        val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
         shader.setFloatUniform("uNight", 1f - dayFactor)
         shader.setFloatUniform("uDaylight", dayFactor)
         drawRect(brush = brush)
@@ -240,24 +347,19 @@ private fun SkyShaderScene(
 @Composable
 private fun CloudDeckShaderScene(
     body: CelestialBody,
+    shader: RuntimeShader,
     phase: Float,
     modifier: Modifier,
     tilt: Offset,
+    quality: SceneQuality,
 ) {
-    if (Build.VERSION.SDK_INT < 33) {
-        LegacyHeroScene(body = body, phase = phase, modifier = modifier)
-        return
-    }
-    val shader = remember { runCatching { RuntimeShader(DECK_AGSL) }.getOrNull() }
-    if (shader == null) {
-        LegacyHeroScene(body = body, phase = phase, modifier = modifier)
-        return
-    }
     val brush = remember(shader) { ShaderBrush(shader) }
+    val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     val deck = remember(body.scene.kind) { cloudDeckStyle(body.scene.kind) }
-    Canvas(modifier = modifier.fillMaxSize()) {
-        shader.setFloatUniform("iResolution", size.width, size.height)
+    ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uStyle", deck.style)
         shader.setFloatUniform("uSkyHigh", deck.skyHigh.red, deck.skyHigh.green, deck.skyHigh.blue)
         shader.setFloatUniform("uSkyLow", deck.skyLow.red, deck.skyLow.green, deck.skyLow.blue)
@@ -341,23 +443,18 @@ private fun cloudDeckStyle(kind: SceneKind): CloudDeckLook = when (kind) {
 @Composable
 private fun SunShaderScene(
     body: CelestialBody,
+    shader: RuntimeShader,
     phase: Float,
     modifier: Modifier,
     tilt: Offset,
+    quality: SceneQuality,
 ) {
-    if (Build.VERSION.SDK_INT < 33) {
-        LegacyHeroScene(body = body, phase = phase, modifier = modifier)
-        return
-    }
-    val shader = remember { runCatching { RuntimeShader(SUN_AGSL) }.getOrNull() }
-    if (shader == null) {
-        LegacyHeroScene(body = body, phase = phase, modifier = modifier)
-        return
-    }
     val brush = remember(shader) { ShaderBrush(shader) }
-    Canvas(modifier = modifier.fillMaxSize()) {
-        shader.setFloatUniform("iResolution", size.width, size.height)
+    val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
+    ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
+        shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", phase)
+        shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uTilt", tilt.x, tilt.y)
         drawRect(brush = brush)
     }
@@ -385,12 +482,15 @@ float2 warp(float2 p) {
 float fbm(float2 p) {
     float total = 0.0;
     float amp = 0.5;
+    float norm = 0.0;
     for (int i = 0; i < 5; i++) {
+        if (float(i) >= uDetail) break;
         total += vnoise(p) * amp;
+        norm += amp;
         p = warp(p);
         amp *= 0.5;
     }
-    return total;
+    return total / max(norm, 0.0001) * 0.96875;
 }
 float starfield(float2 p, float t, float thresh) {
     float2 cell = floor(p);
@@ -409,6 +509,7 @@ float2 parallax(float2 uv, float depth) {
 private val SKY_AGSL = """
 uniform float2 iResolution;
 uniform float iPhase;
+uniform float uDetail;
 uniform float uMode;
 uniform float uDust;
 uniform float uCloud;
@@ -709,6 +810,7 @@ half4 main(float2 fragCoord) {
 private val DECK_AGSL = """
 uniform float2 iResolution;
 uniform float iPhase;
+uniform float uDetail;
 uniform float uStyle;
 uniform float3 uSkyHigh;
 uniform float3 uSkyLow;
@@ -801,6 +903,7 @@ half4 main(float2 fragCoord) {
 private val SUN_AGSL = """
 uniform float2 iResolution;
 uniform float iPhase;
+uniform float uDetail;
 uniform float2 uTilt;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
@@ -853,6 +956,7 @@ half4 main(float2 fragCoord) {
 private val VEIL_AGSL = """
 uniform float2 iResolution;
 uniform float iPhase;
+uniform float uDetail;
 uniform float uDust;
 uniform float3 uColor;
 uniform float2 uTilt;

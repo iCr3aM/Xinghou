@@ -49,9 +49,11 @@ import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.scene.SceneHost
+import com.xinghou.core.scene.SceneQuality
 import com.xinghou.core.scene.SceneQualitySelector
 import com.xinghou.core.scene.SceneState
 import com.xinghou.core.scene.WeatherVeil
+import com.xinghou.core.scene.tier
 import com.xinghou.core.scene.fadeOutBottom
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
@@ -90,8 +92,11 @@ internal fun HomeHero(
     val context = androidx.compose.ui.platform.LocalContext.current
     val qualitySelector = remember(context) { SceneQualitySelector.forContext(context) }
     var sceneQuality by remember(context) { mutableStateOf(qualitySelector.initialQuality()) }
-    LaunchedEffect(motionEnabled) {
-        if (!motionEnabled) return@LaunchedEffect
+    val sceneMotion = motionEnabled && sceneQuality.tier().animate
+    val activeTilt = if (sceneMotion) tilt.value else Offset.Zero
+    LaunchedEffect(sceneMotion) {
+        qualitySelector.resetHysteresis()
+        if (!sceneMotion) return@LaunchedEffect
         var last = androidx.compose.runtime.withFrameNanos { it }
         while (isActive) {
             val now = androidx.compose.runtime.withFrameNanos { it }
@@ -103,21 +108,32 @@ internal fun HomeHero(
     }
     val drift = remember { Animatable(0f) }
     val phase = remember { Animatable(0f) }
-    LaunchedEffect(motionEnabled) {
-        if (motionEnabled) {
+    LaunchedEffect(sceneMotion) {
+        if (sceneMotion) {
             while (isActive) {
                 drift.animateTo(1f, tween(18_000, easing = LinearEasing))
                 drift.animateTo(0f, tween(18_000, easing = LinearEasing))
             }
         }
     }
-    LaunchedEffect(motionEnabled) {
-        if (motionEnabled) {
+    LaunchedEffect(sceneMotion) {
+        if (sceneMotion) {
             while (isActive) {
+                // 从当前相位续播剩余时长，避免暂停恢复/降档回升时硬跳回 0
+                val remaining = (1f - phase.value).coerceIn(0f, 1f)
+                phase.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = (remaining * 26_000f).toInt().coerceAtLeast(1),
+                        easing = LinearEasing,
+                    ),
+                )
                 phase.snapTo(0f)
-                phase.animateTo(1f, tween(26_000, easing = LinearEasing))
             }
         }
+    }
+    LaunchedEffect(sceneQuality) {
+        if (sceneQuality == SceneQuality.STATIC) phase.snapTo(0f)
     }
     val density = LocalDensity.current
     val thresholdPx = with(density) { (contentWidthDp * 0.25f).toPx() }
@@ -147,26 +163,28 @@ internal fun HomeHero(
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.72f, endFraction = 1f)
                 .graphicsLayer {
-                    translationX = drift.value * 10f + drag * 0.35f + tilt.value.x * 16f
-                    translationY = drift.value * 5f + tilt.value.y * 12f
-                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(tilt.value.x) * 0.012f
-                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(tilt.value.y) * 0.012f
-                    rotationX = -tilt.value.y * 2.2f
-                    rotationY = tilt.value.x * 2.2f
+                    translationX = drift.value * 10f + drag * 0.35f + activeTilt.x * 16f
+                    translationY = drift.value * 5f + activeTilt.y * 12f
+                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(activeTilt.x) * 0.012f
+                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(activeTilt.y) * 0.012f
+                    rotationX = -activeTilt.y * 2.2f
+                    rotationY = activeTilt.x * 2.2f
                     cameraDistance = 14f
                 },
         ) {
+            val scenePhase = if (sceneQuality == SceneQuality.STATIC) 0f else phase.value
             val sceneState = SceneState(
                 body = body,
                 sceneKind = body.scene.kind,
                 theme = scene,
-                phase = phase.value,
-                tilt = tilt.value,
+                phase = scenePhase,
+                tilt = activeTilt,
                 daylight = scene.daylight,
             )
             SceneHost(
                 state = sceneState,
                 quality = sceneQuality,
+                paused = !motionEnabled,
                 modifier = Modifier.matchParentSize(),
             )
         }
@@ -186,8 +204,8 @@ internal fun HomeHero(
                 .padding(horizontal = contentInset)
                 .padding(top = 8.dp, bottom = 10.dp)
                 .graphicsLayer {
-                    translationX = drag * 0.18f + tilt.value.x * 8f
-                    translationY = tilt.value.y * 4f
+                    translationX = drag * 0.18f + activeTilt.x * 8f
+                    translationY = activeTilt.y * 4f
                 },
         ) {
             Row(
@@ -286,11 +304,13 @@ internal fun HomeHero(
 
         WeatherVeil(
             body = body,
-            phase = phase.value,
+            phase = if (sceneQuality == SceneQuality.STATIC) 0f else phase.value,
             modifier = Modifier
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.76f, endFraction = 0.98f),
-            tilt = tilt.value,
+            tilt = activeTilt,
+            quality = sceneQuality,
+            paused = !motionEnabled,
         )
     }
 }

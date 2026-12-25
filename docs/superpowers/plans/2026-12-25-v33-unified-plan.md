@@ -20,6 +20,7 @@
 - 场景：任何 API 26+ 设备不得出现折线/椭圆低多边形回退；性能降档只降采样/步进/帧率，不降风格；所有参考/底图素材许可与来源登记在 `scenes/manifest.json` 与 `data/sources_manifest.csv`。
 - 每批流程：先写能证伪旧实现/旧 UI 的测试或守卫（失败）→ 实现 → 全量相关守卫/测试 → 涉及 UI 先蓝图后改码并采集截图/录屏（含中间态）→ 两轮独立只读交叉审计 → 本地 `git commit`（不 push），提交信息含任务数/失败数/耗时证据。
 - 守卫基线（C0 前）：`audit_v10` 132/132、`audit_deep` 110/110、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:domain:test` 77/77、`:app:assembleDebug` 成功。
+- C2 完成后当前基线：`audit_v10` 145/145、`audit_deep` 110/110、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 77/77、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
 
 ## 构建与验证命令
 
@@ -27,7 +28,7 @@
 $env:JAVA_HOME='C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2'
 $env:ANDROID_HOME='F:\Cr3aM\Desktop\temperatureAPP\.android-sdk'
 $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
-.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test --offline --no-daemon --console=plain
+.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:scene:testDebugUnitTest --offline --no-daemon --console=plain
 & $PY scripts\audit_v10.py
 & $PY scripts\audit_deep.py
 & $PY scripts\audit_metrics.py
@@ -42,9 +43,9 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 
 | 顺序 | 批次 | 主题 | 依赖 | 对应旧/新 | 状态 |
 |---|---|---|---|---|---|
-| 1 | C0 | 文档、计划、归档与交接 | — | 本轮新增 | 文档与审计完成，待提交 |
-| 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 已完成（未 push） |
-| 3 | C2 | 场景渲染诊断与低多边形回退止血 | C0 | 新 U05 第一阶段 | 待开工 |
+| 1 | C0 | 文档、计划、归档与交接 | — | 本轮新增 | 已完成（已提交，未 push） |
+| 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 已完成（已提交 `fc99d83`，未 push） |
+| 3 | C2 | 场景渲染诊断与低多边形回退止血 | C0 | 新 U05 第一阶段 | 已完成（守卫 145/110、scene 10/10、assembleDebug 成功，未 push；截图受限见 T2.5） |
 | 4 | C3 | 设计语言统一（层级/间距/留白/对齐） | C1 | 新 U01/U04 | 待开工 |
 | 5 | C4 | 删除二次确认与全应用误触防线 | C3 | 新 U02 | 待开工 |
 | 6 | C5 | 多预警轮播与多条详情 | C3/C4 | 新 U06 + 旧 B4 | 待开工 |
@@ -57,7 +58,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 13 | C12 | 特殊天体概率校准与回测 | C5 | 旧 B8（T12） | 待开工 |
 | 14 | C13 | 全量收口与验收 | C1–C12 | 旧 B9 | 待开工 |
 
-> D1–D6 默认项见 `docs/14` 0A.4；C1 不依赖默认项、C2 按 D3 默认项即可立即开工，其余界面改动前先出移动端逐元素蓝图并经复核/确认。
+> D1–D6 默认项见 `docs/14` 0A.4；C0–C2 已完成，C3 按 D1 默认项先出移动端逐元素蓝图并经复核/确认，其余界面改动前同理。
 
 ## 文件结构与职责（新增/大改）
 
@@ -68,8 +69,8 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | `core/designsystem/.../component/SectionHeader.kt`（改造已有未引用文件） | C3 | 首页/Sheet 统一区块标题（左对齐、可选动作/说明、48dp 热区） |
 | `core/designsystem/.../component/AdaptiveText.kt`、`AdaptiveTextTokens.kt` | C1 | 完成所有角色迁移；若加纯函数适配测试可抽出 `TextFitPolicy` |
 | `core/designsystem/.../component/FitText.kt` | C1 | 已删除（旧启发式接口，由 `AdaptiveText` 角色替代） |
-| `core/scene/.../SceneRuntime.kt`、`ShaderScene.kt`、`WeatherScene.kt`、新增 GLES/底图渲染 | C2 | 诊断路径；移除 Legacy 折线回退；质量档真实分档；GLES/参考底图写实回退 |
-| `core/scene/...`（新增 `SceneTier`、`GlesSceneView`/着色器、写实管线） | C2/C8 | 质量档位映射、GLES2/3 片元/顶点着色器、体积云/大气/地形/后处理；Filament 原型接入 |
+| `core/scene/.../SceneRuntime.kt`、`ShaderScene.kt`、`SceneFallback.kt`、`ScenePlate.kt`、`SceneRuntimeTest.kt` | C2 | 诊断日志与路径判定；移除 Legacy 折线回退（删除 `WeatherScene.kt`）；`SceneTier` 真实分档；参考底图/柔光程序化写实回退 |
+| `core/scene/...`（C8 写实管线） | C8 | GLES2/3 片元/顶点着色器、体积云/大气/地形/后处理；Filament 原型接入与量测 |
 | `feature/weather/.../HomeScreen.kt`、`HomeHero.kt` | C3/C6 | 首页 pager/跟手、Hero 三段基线、底部留白、手势仲裁 |
 | `feature/weather/.../home/ThreeDaySection.kt`、`HourlySection.kt`、`InstrumentGrid.kt`、`LifeAdviceSection.kt`、`ProcessCard.kt`、`WeatherAlertCard.kt` | C1/C3/C5 | 字体迁移、SectionHeader、轮播、数字/展开动效、概率口径 |
 | `feature/weather/.../sheet/FifteenDaySheet.kt`、`LifeAdviceSheet.kt`、`XinghouSheet.kt` | C1/C3/C7 | 字体迁移、统一头/底距、展开动画、退场动画 |
@@ -136,14 +137,14 @@ val Note: AdaptiveRole          // 说明/正文，WrapFirst，min 10sp
 
 **Goal:** 立即消除用户手机上的折线/椭圆低多边形观感；让 `SceneQuality` 真正控制渲染；为 C8 写实升级建立可测基线。
 
-**Files:**
-- Modify: `core/scene/.../SceneRuntime.kt`（`SceneQuality` 分档、`SceneHost` 接收 `quality/paused` 并真正下发；移除对 `LegacyHeroScene` 的默认回退）
-- Modify: `core/scene/.../ShaderScene.kt`（失败/API<33 不再调用 Legacy；AGSL 编译错误日志/诊断）；`core/scene/.../WeatherScene.kt`（Legacy 折线/椭圆实现移除或仅保留测试用途）
-- Create: `core/scene/.../SceneFallback.kt`（GLES 2.0/3.0 `GLSurfaceView`/`TextureView` 片元着色器渲染天空/云/地形 或 `ScenePlate` 参考底图静态合成）
-- Modify: `core/scene/.../ScenePlate.kt`、`core/data/.../scenes/manifest.json`（若使用底图回退则确认许可/加载路径）；`feature/weather/.../HomeHero.kt`（质量/暂停/诊断）；`core/designsystem` 如需诊断展示（仅 debug 日志或设置页一行，不出现技术禁词于主界面）
-- Guards: `scripts/audit_deep.py`（新断言：`ShaderScene` 不引用 `LegacyHeroScene/LegacyWeatherVeil`；`core/scene` 无用于最终回退的折线山脊 `lineTo`/椭圆行星；质量档有分档字段）；新建 `SceneRuntimeTest.kt`（质量选择/滞回/档位映射）
+**Files（已按实施更新）：**
+- Modify: `core/scene/.../SceneRuntime.kt`（`SceneTier` / `ScenePath` / `resolveScenePath` / `SceneDiagnostics`；`SceneHost(state, quality, paused)`；选择器首档 API<33 走 MEDIUM/LOW，新增 `resetHysteresis()`，恢复逐档回升）
+- Modify: `core/scene/.../ShaderScene.kt`（移除 Legacy 调用；着色器创建失败写诊断日志；`uDetail` 控制 fBm 步进并归一化；`ScaledShaderCanvas` 按 `resolutionScale` 降采样渲染）；删除 `core/scene/.../WeatherScene.kt`
+- Create: `core/scene/.../SceneFallback.kt`（`SceneFallback` / `SoftSkyScene` / `SoftWeatherVeil`；参考底图 + 柔光程序化回退，无折线/椭圆）
+- Modify: `core/scene/.../ScenePlate.kt`（支持 `layers`、柔光团替换 `drawOval`、注释同步）；`feature/weather/.../HomeHero.kt`（下发 `quality/paused`、STATIC 停相位与漂移、暂停复位滞回）；`core/scene/build.gradle.kts`（JUnit 与离线版本约束）
+- Guards: `scripts/audit_v10.py`（145 项：移除 Legacy/`WeatherScene.kt`/`lineTo`/`relativeLineTo`/`drawOval`/`addOval`/`Path()` 断言（含子目录扫描），四份 AGSL 均在 `$NOISE_COMMON` 前声明 `uDetail`，新增 `SceneFallback`、`ScaledShaderCanvas`、`SceneTier`/`ScenePath`/诊断断言与 HomeHero 下发断言）；`scripts/audit_deep.py`（110 项：重写旧低多边形守卫为“旧回退已移除 + 写实回退/分档生效”，加密 HomeHero 暂停/档位/复位断言）；新建 `core/scene/src/test/java/.../SceneRuntimeTest.kt`（10 项）
 
-**Interfaces:**
+**Interfaces：**
 ```kotlin
 enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 data class SceneTier(
@@ -153,19 +154,21 @@ data class SceneTier(
     val layerCount: Int,
 )
 fun SceneQuality.tier(): SceneTier
+enum class ScenePath { AGSL, FALLBACK_PLATE, FALLBACK_SOFT, STATIC_PLATE, STATIC_SOFT }
+fun resolveScenePath(quality: SceneQuality, sdkInt: Int, agslReady: Boolean, hasPlate: Boolean): ScenePath
 @Composable fun SceneHost(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier = Modifier, preferFilament: Boolean = false)
 ```
-回退优先级：HIGH/MEDIUM/LOW 走 AGSL（API33+）或 GLES 写实回退（API26–32/AGSL 失败）；STATIC 走参考底图/单帧合成；`LegacyHeroScene` 不得成为用户可见路径。
+回退优先级：HIGH/MEDIUM/LOW 走 AGSL（API33+ 且 shader 可用）或写实回退（API26–32 / AGSL 失败：参考底图 `ScenePlateLayer`，无底图地球城镇走 `SoftSkyScene`）；STATIC 走参考底图/柔光单帧；`LegacyHeroScene` 已不存在。
 
-**Tasks:**
-- [ ] **T2.1** 真机路径诊断：debug 日志记录 `SDK_INT`、是否创建 `RuntimeShader`、是否命中 GLES/底图回退、当前 `SceneQuality`；给出用户手机确认步骤（`adb shell getprop ro.build.version.sdk` 等）；主界面不出现技术词。
-- [ ] **T2.2** 写实回退实现：API26–32 与 AGSL 失败路径用 GLES 片元着色器（或同包参考底图 + 渐变/噪点/模糊合成）输出与 AGSL 同风格的天空/云/地形/天气 veil；删除 `drawEarthAlpine`/`drawExoRocky` 等折线/椭圆低多边形作为用户可见回退。
-- [ ] **T2.3** 质量档真实分档：HIGH/MEDIUM/LOW/STATIC 控制 `resolutionScale/cloudSteps/layerCount/animate`；`paused`/后台/系统减少动效/Sheet 打开时停帧；低档只降采样/步进/帧率不降风格；`SceneQualitySelector` 首档与滞回因 `paused` 正确处理。
-- [ ] **T2.4** 守卫与测试：`SceneRuntimeTest` 覆盖初始档位（API<33 走 GLES 写实回退而非 STATIC；STATIC 走参考底图/单帧合成而非折线）、降档/恢复滞回、档位参数单调；`audit_deep` 断言旧低多边形回退被移除/不被引用（能证伪旧实现：对旧 `ShaderScene.kt` 运行应 FAIL）。
-- [ ] **T2.5** 渲染基线采集：API35 模拟器首页各 SceneKind 截图（地球珠峰/火星/月球/木星/金星/土卫六/黑洞/超新星/深海/系外）；如环境有 API<33 AVD 则补 API30/31 截图对照；记录帧率/首帧。用户真机复测由用户执行或按交接指引。
-- [ ] **T2.6** 文档（`docs/03` 场景节、`docs/10` 架构）同步；两轮独立只读交叉审计；本地提交：`fix(scene): 移除低多边形回退并让场景质量档真正分档`。
+**Tasks：**
+- [x] **T2.1** 真机路径诊断：`SceneDiagnostics`（tag `XinghouScene`）在路径/档位变化时记录 `path / quality / sdk / kind / shader / tier`，着色器失败记录 `shader=... unavailable`；确认步骤写入 `docs/03` 第 6 节与 `docs/17` 第 11 节；主界面无技术词。
+- [x] **T2.2** 写实回退实现：`SceneFallback.kt` 用随包参考底图 + 光照/氛围层（`ScenePlateLayer`，层数随档位）或 `SoftSkyScene`（渐变天空 + 柔光云层 + 地平线雾带 + 条件降水）输出；`WeatherVeil` 回退为 `SoftWeatherVeil`；`WeatherScene.kt` 与全部 `Path.lineTo`/`drawOval` 已删除。
+- [x] **T2.3** 质量档真实分档：`SceneTier` 控制 `resolutionScale / cloudSteps / layerCount / animate`；AGSL 用 `ScaledShaderCanvas` 降采样 + `uDetail` 步进；回退层数按 `layerCount`；`STATIC` 走单帧并停相位/漂移；`paused`/后台/减少动效停帧并复位滞回；`SceneQualitySelector` 首档 API<33 为 MEDIUM（低内存 LOW），恢复逐档 LOW→MEDIUM→HIGH。
+- [x] **T2.4** 守卫与测试：`SceneRuntimeTest` 10/10 覆盖初始档位（API<33 走写实回退而非 STATIC）、STATIC 单帧路径、AGSL 条件、档位参数单调、1s 降档/3s 逐档恢复、暂停复位与中段帧打断连续窗口；`audit_deep` 断言旧低多边形回退已移除且新回退/分档生效（对旧实现会 FAIL）。
+- [x] **T2.5** 渲染基线采集（受限）：本机 `xinghou_test` AVD 启动后 qemu 崩溃（退出码 `0xC0000005`，与 C1 记录一致），未采集到截图与帧率；已在代码内提供 `adb logcat -s XinghouScene` 真机路径核对，模拟器各 SceneKind 截图矩阵留待 C13/可用环境的补拍，不伪造。
+- [x] **T2.6** 文档（`docs/03` 场景节、`docs/10` 架构、`docs/14` 0A.6/0A.7、`docs/17`、README）同步；两轮独立只读交叉审计；本地提交：`fix(scene): 移除低多边形回退并让场景质量档真正分档`（未 push）。
 
-**验收：** API26–35 均不出现折线/椭圆低多边形；用户手机观感与模拟器一致（同风格不同采样）；`STATIC/LOW` 帧率明显低于 HIGH 且画面风格不变；守卫可证伪旧实现。
+**验收：** 静态与单测层面已达成：API26–35 用户可见路径均不存在折线/椭圆低多边形；`STATIC/LOW` 的参数与停帧真实生效；守卫可证伪旧实现。视觉/帧率实机对照因本机 AVD 崩溃未完成，需在用户真机或 C13 可用模拟器上补拍（不伪造）。
 
 ---
 
@@ -346,7 +349,7 @@ Compose BOM 2024.09.00 无完整 `MotionScheme`，使用 `spring(dampingRatio, s
 **Files:**
 - Prototype（可在分支/独立 screen 或 `debug` 入口，不破坏主界面）：Filament 路线（`core/scene/.../FilamentSceneRenderer` + `FilamentProbeView` 扩展）；自研路线（`core/scene/...` 新增 GLES/AGSL 管线、预烘焙/程序化噪声资源、大气 LUT、云 raymarch、地形高度场/法线、后处理）
 - Assets/scripts: 若需预烘焙 3D/2D 噪声/云剖面纹理（小体积、离线生成），脚本登记 `scripts/`、`scenes/manifest.json` 或 `data/sources_manifest.csv`
-- Modify: `ShaderScene.kt`、`WeatherScene.kt`、`SceneRuntime.kt`、`SceneMask.kt`/`ScenePalette.kt`、`HomeHero.kt`（质量/暂停/进度）
+- Modify: `ShaderScene.kt`、`SceneFallback.kt`、`SceneRuntime.kt`、`SceneMask.kt`/`ScenePalette.kt`、`HomeHero.kt`（质量/暂停/进度）
 - Guards: `audit_deep.py`（无直线折线地形/椭圆星球；场景分层字段/质量档断言）、单测；`docs/03` 场景规范
 
 **Interfaces（原型与最终统一）：**
@@ -409,7 +412,7 @@ fun sceneLayerConfig(kind: SceneKind, condition: String, palette: HeroPalette, q
 
 ## Batch C13：全量收口与验收（旧 B9）
 
-- [ ] **T13.1** 全量守卫/构建：`audit_v10`/`audit_deep`/`audit_metrics`/`audit_contrast`/`audit_data_depth --strict`/`verify_mars24`、`:core:domain:test`、`:app:assembleDebug` 全绿；记录任务数/失败数/耗时。
+- [ ] **T13.1** 全量守卫/构建：`audit_v10`/`audit_deep`/`audit_metrics`/`audit_contrast`/`audit_data_depth --strict`/`verify_mars24`、`:core:model:test`、`:core:domain:test`、`:core:scene:testDebugUnitTest`、`:app:assembleDebug` 全绿；记录任务数/失败数/耗时。
 - [ ] **T13.2** 两轮独立只读交叉审计：对照 `docs/14` 0A（U01–U08、红线、默认项）与旧 0.2/0.3/0.6（T01–T13）逐项核对代码、测试、守卫、截图/录屏、文档；发现即修再复核。
 - [ ] **T13.3** 截图/录屏矩阵：393 首页首屏/滚动到底/中间态分页/预警单条-多条轮播-详情/15 日方案 A/建议/仪表/环境折算/数据说明/管理（左滑露出-删除-撤销）/添加/设置；320 对应页面；200% 对应页面；平板、横屏、平板 200%；API35 模拟器 + 用户真机按指引；每张确认交互触发、数据加载，不用空白/假数据。
 - [ ] **T13.4** 文档同步：`docs/03`（排版 2.0、动效、场景、字体、间距/底部留白、轮播/分页）、`docs/08`、`docs/00`、`docs/01`、`docs/04`、`docs/10`、`README.md`、`docs/screenshots/README.md`、`docs/14` 0A.7 状态、`docs/17` 交接（或新归档交接）；旧文档归档索引。

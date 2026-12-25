@@ -45,6 +45,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xinghou.core.designsystem.component.FloatingDock
@@ -121,6 +124,10 @@ fun HomeScreen(
     val unit = state.temperatureUnit
     val body = state.selectedBody
     val motionEnabled = LocalMotionEnabled.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var foreground by remember(lifecycleOwner) { mutableStateOf(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { foreground = true }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { foreground = false }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -178,6 +185,7 @@ fun HomeScreen(
                     unit = unit,
                     savedIds = savedIds,
                     paused = paused,
+                    tiltEnabled = motionEnabled && foreground && !paused,
                     onOpenManage = onOpenManage,
                     onToggleUnit = onToggleUnit,
                     onSelectNext = onSelectNext,
@@ -255,6 +263,7 @@ private fun HomePageContent(
     unit: TemperatureUnit,
     savedIds: List<String>,
     paused: Boolean,
+    tiltEnabled: Boolean,
     onOpenManage: () -> Unit,
     onToggleUnit: () -> Unit,
     onSelectNext: () -> Unit,
@@ -302,7 +311,7 @@ private fun HomePageContent(
         .widthIn(max = LayoutTokens.contentMaxWidth)
         .padding(horizontal = pagePadding)
         .fillMaxWidth()
-    val tilt = rememberTiltParallax(LocalMotionEnabled.current)
+    val tilt = rememberTiltParallax(tiltEnabled)
     val nowMillis by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
         while (true) {
             kotlinx.coroutines.delay(60_000L)

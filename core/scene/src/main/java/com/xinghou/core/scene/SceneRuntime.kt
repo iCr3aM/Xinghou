@@ -3,6 +3,7 @@ package com.xinghou.core.scene
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,13 +33,76 @@ data class SceneState(
 
 enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 
-/** 场景渲染器抽象：默认 AGSL，Filament 原型为可选高档位，失败自动回退。 */
+/** 质量档对应的真实渲染参数：低档只降采样 / 步进 / 层数，不改变画面风格。 */
+data class SceneTier(
+    val animate: Boolean,
+    val resolutionScale: Float,
+    val cloudSteps: Int,
+    val layerCount: Int,
+)
+
+fun SceneQuality.tier(): SceneTier = when (this) {
+    SceneQuality.HIGH -> SceneTier(animate = true, resolutionScale = 1f, cloudSteps = 5, layerCount = 3)
+    SceneQuality.MEDIUM -> SceneTier(animate = true, resolutionScale = 0.75f, cloudSteps = 3, layerCount = 2)
+    SceneQuality.LOW -> SceneTier(animate = true, resolutionScale = 0.5f, cloudSteps = 2, layerCount = 1)
+    SceneQuality.STATIC -> SceneTier(animate = false, resolutionScale = 0f, cloudSteps = 0, layerCount = 0)
+}
+
+/**
+ * 渲染路径：AGSL（API 33+ 且着色器可用）、API<33/着色器失败的写实回退（随包参考底图或柔光程序化），
+ * STATIC 走参考底图/单帧合成。低多边形折线回退已彻底移除。
+ */
+enum class ScenePath { AGSL, FALLBACK_PLATE, FALLBACK_SOFT, STATIC_PLATE, STATIC_SOFT }
+
+fun resolveScenePath(
+    quality: SceneQuality,
+    sdkInt: Int,
+    agslReady: Boolean,
+    hasPlate: Boolean,
+): ScenePath = when {
+    quality == SceneQuality.STATIC -> if (hasPlate) ScenePath.STATIC_PLATE else ScenePath.STATIC_SOFT
+    sdkInt >= Build.VERSION_CODES.TIRAMISU && agslReady -> ScenePath.AGSL
+    hasPlate -> ScenePath.FALLBACK_PLATE
+    else -> ScenePath.FALLBACK_SOFT
+}
+
+/** 渲染路径诊断日志：仅在路径/档位变化时输出一条，供 `adb logcat -s XinghouScene` 核对。 */
+object SceneDiagnostics {
+    private const val TAG = "XinghouScene"
+
+    @Volatile
+    private var lastKey: String? = null
+
+    @Volatile
+    private var lastFailure: String? = null
+
+    fun logPath(path: ScenePath, quality: SceneQuality, sdkInt: Int, kind: SceneKind, shader: String) {
+        val key = "$path|$quality|$sdkInt|$kind|$shader"
+        if (key == lastKey) return
+        lastKey = key
+        val tier = quality.tier()
+        Log.i(
+            TAG,
+            "path=$path quality=$quality sdk=$sdkInt kind=$kind shader=$shader " +
+                "tier=[scale=${tier.resolutionScale},steps=${tier.cloudSteps},layers=${tier.layerCount},animate=${tier.animate}]",
+        )
+    }
+
+    fun logShaderFailure(shader: String, error: Throwable) {
+        val detail = "${error.javaClass.simpleName}: ${error.message}"
+        if (detail == lastFailure) return
+        lastFailure = detail
+        Log.w(TAG, "shader=$shader unavailable, fallback engaged: $detail")
+    }
+}
+
+/** 场景渲染器抽象：默认 AGSL，Filament 原型为可选高档位，失败自动回退写实路径。 */
 interface SceneRenderer {
     val id: String
     val available: Boolean
 
     @Composable
-    fun Render(state: SceneState, modifier: Modifier)
+    fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier)
 
     fun attach(host: SceneHostHandle) = Unit
     fun pause() = Unit
@@ -50,18 +114,20 @@ interface SceneHostHandle {
     fun available(): Boolean
 }
 
-/** 默认实现：迁移自 designsystem 的 AGSL / API26–32 回退渲染。 */
+/** 默认实现：AGSL 写实场景，API 26–32 与着色器不可用时走写实回退。 */
 object AgslSceneRenderer : SceneRenderer {
     override val id: String = "agsl"
     override val available: Boolean = true
 
     @Composable
-    override fun Render(state: SceneState, modifier: Modifier) {
+    override fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier) {
         HeroScene(
             body = state.body,
             phase = state.phase,
             modifier = modifier.fillMaxSize(),
             tilt = state.tilt,
+            quality = quality,
+            paused = paused,
         )
     }
 }
@@ -75,9 +141,9 @@ object FilamentSceneRenderer : SceneRenderer {
     override val available: Boolean = false
 
     @Composable
-    override fun Render(state: SceneState, modifier: Modifier) {
-        // 回退到 AGSL，保证任何设备都不出现黑屏。
-        AgslSceneRenderer.Render(state, modifier)
+    override fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier) {
+        // 回退到 AGSL / 写实路径，保证任何设备都不出现黑屏。
+        AgslSceneRenderer.Render(state, quality, paused, modifier)
     }
 }
 
@@ -89,16 +155,29 @@ class SceneQualitySelector(
     private var lowFramesMs = 0L
     private var highFramesMs = 0L
 
+    /**
+     * 首档：API<33 走写实回退但仍连续渲染（MEDIUM/LOW），不再直接 STATIC；
+     * STATIC 仅由连续低帧降档进入，或在动效关闭/暂停时停帧。
+     */
     fun initialQuality(): SceneQuality = when {
-        sdkInt < Build.VERSION_CODES.TIRAMISU -> SceneQuality.STATIC
+        sdkInt < Build.VERSION_CODES.TIRAMISU -> if (isLowRam) SceneQuality.LOW else SceneQuality.MEDIUM
         isLowRam -> SceneQuality.LOW
         else -> SceneQuality.HIGH
     }
 
+    /** 暂停 / 回到前台时清空滞回累计，避免旧帧耗时导致误降档或误升档。 */
+    fun resetHysteresis() {
+        lowFramesMs = 0L
+        highFramesMs = 0L
+    }
+
     fun onFrame(current: SceneQuality, frameMs: Long, targetFps: Int = 60): SceneQuality {
         val budget = 1000L / targetFps
+        // 允许 4ms 抖动（60Hz 实际 vsync≈16.7ms、50Hz≈20ms），避免正常刷新被误判为中段帧
+        val goodLimit = budget + 4L
+        val slowLimit = budget * 2
         return when {
-            frameMs > budget * 2 -> {
+            frameMs > slowLimit -> {
                 lowFramesMs += frameMs
                 highFramesMs = 0L
                 if (lowFramesMs >= 1000L) {
@@ -106,7 +185,7 @@ class SceneQualitySelector(
                     downgrade(current)
                 } else current
             }
-            frameMs <= budget -> {
+            frameMs <= goodLimit -> {
                 highFramesMs += frameMs
                 lowFramesMs = 0L
                 if (highFramesMs >= 3000L) {
@@ -114,7 +193,12 @@ class SceneQualitySelector(
                     upgrade(current)
                 } else current
             }
-            else -> current
+            else -> {
+                // 介于容差与 2 倍预算之间的帧打断“连续”窗口，避免旧累计误触发降/升档
+                lowFramesMs = 0L
+                highFramesMs = 0L
+                current
+            }
         }
     }
 
@@ -125,7 +209,8 @@ class SceneQualitySelector(
     }
 
     private fun upgrade(q: SceneQuality): SceneQuality = when (q) {
-        SceneQuality.STATIC, SceneQuality.LOW -> SceneQuality.MEDIUM
+        SceneQuality.STATIC -> SceneQuality.LOW
+        SceneQuality.LOW -> SceneQuality.MEDIUM
         SceneQuality.MEDIUM -> SceneQuality.HIGH
         SceneQuality.HIGH -> SceneQuality.HIGH
     }
@@ -140,11 +225,12 @@ class SceneQualitySelector(
     }
 }
 
-/** 统一 Compose 宿主：按质量档位选择渲染器，高档位可切换 Filament 原型（不满足条件回退 AGSL）。 */
+/** 统一 Compose 宿主：按质量档位选择渲染器并下发暂停状态，高档位可切换 Filament 原型。 */
 @Composable
 fun SceneHost(
     state: SceneState,
     quality: SceneQuality,
+    paused: Boolean,
     modifier: Modifier = Modifier,
     preferFilament: Boolean = false,
 ) {
@@ -155,5 +241,5 @@ fun SceneHost(
             AgslSceneRenderer
         }
     }
-    renderer.Render(state, modifier)
+    renderer.Render(state, quality, paused, modifier)
 }

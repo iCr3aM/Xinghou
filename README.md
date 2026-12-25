@@ -2,22 +2,23 @@
 
 本仓库是 Android 原生行星天气 App「星候」的方案、数据底稿与可安装离线版。产品定位是：**面向未来人类的日常天气 App（当前天气 / 3 日 / 24h / 详情 / 生活建议 / 地点管理），以自有的「观测台 Observatory」视觉语言呈现行星与特殊天体天气。**
 
-**当前状态（2026-12-25 更新）**：v3.1 观测台编辑式排版已落地；v3.2 已完成 B0–B2 与 B3 第一阶段（预警/风险提示引擎重构、15 日方案 A 竖向列表、24h 自适应列数、命名与文案预算、自适应文本 Token 与仪表网格首轮重构，代码基线 `8eafab8`）；v3.3 第二轮审计（视觉层级与留白统一、删除二次确认与跟手分页、多预警轮播、动效体系、场景写实重构）已写入 [docs/14 0A 节](docs/14_v10_全量交叉审计与下一步待办.md) 与 [v3.3 统一实施计划](docs/superpowers/plans/2026-12-25-v33-unified-plan.md)；C0 文档/归档/交接与 C1 字体收口（旧 autoFitSp/fitSp、裸字号、fontScale 布局乘法全部移除）已完成，C2–C13 待落地。
+**当前状态（2026-12-25 更新）**：v3.1 观测台编辑式排版已落地；v3.2 已完成 B0–B2 与 B3 第一阶段（预警/风险提示引擎重构、15 日方案 A 竖向列表、24h 自适应列数、命名与文案预算、自适应文本 Token 与仪表网格首轮重构，代码基线 `8eafab8`）；v3.3 第二轮审计（视觉层级与留白统一、删除二次确认与跟手分页、多预警轮播、动效体系、场景写实重构）已写入 [docs/14 0A 节](docs/14_v10_全量交叉审计与下一步待办.md) 与 [v3.3 统一实施计划](docs/superpowers/plans/2026-12-25-v33-unified-plan.md)；C0 文档/归档/交接、C1 字体收口（旧 autoFitSp/fitSp、裸字号、fontScale 布局乘法全部移除）与 C2 场景回退止血（删除折线/椭圆低多边形 Legacy 回退、参考底图/柔光写实回退、`SceneTier` 真实分档与路径诊断）已完成，C3–C13 待落地。
 
 **v3.1 基线说明**：JDK 17 + Android SDK 35 下离线编译通过，`app-debug.apk` 可安装（较 v1.x 增加 Sarasa UI SC 三字重子集 3.14MiB、128 张场景缩略图与派生数据；Filament 1.69.5 依赖与最小探针已接入，默认仍走 AGSL 自动回退）。**完全离线、零联网、无任何权限**：12 主天体 98 处 + 30 处硬科幻特殊天体；全目录中英文/别名/标签搜索；上限 10；°C / °F / K 三态与科学计数。**v3.1 视觉与架构**：首页去编号抬头与卡片容器、8pt 间距网格（20/24/16/12/8dp）、字典型 Hero 38%、统一 56dp 极简吸顶、预警条与编辑式 2×2 仪表、24h 无分隔线曲线、内容自适应高度 Sheet（左对齐标题头）、15 日今日高亮安全内边距、添加页无图标无第二行并用高亮表示已添加、自适应网格与 200% 字号换行、解锁横屏与平板 4/6 列、底部 max 420dp 居中 Dock 与不透明控制区。完整设计与执行记录见 [docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)，唯一待办见 [docs/14](docs/14_v10_全量交叉审计与下一步待办.md)。当前截图基线索引见 [docs/screenshots/README.md](docs/screenshots/README.md)。
 
-## 当前 UI 硬约束（v3.1 观测台编辑式排版 + v3.2 部分重构 + C1 字体收口，C2–C8 待落地）
+## 当前 UI 硬约束（v3.1 观测台编辑式排版 + v3.2 部分重构 + C1 字体收口 + C2 场景回退止血，C3–C13 待落地）
 
 - **一页屏结构**：首屏 Hero 38%（Compact 36%、横屏 32%，横屏最低 176dp + 状态栏、竖屏最低 220dp），区块间距 24dp、页边距 20dp（宽屏 24dp）、条距 12dp、行距 8dp、内边距 16dp；不做底部 Tab。
 - **内容不透明，控制才轻透**：首页正文无卡片容器，以留白 + 1dp 发丝线分隔；仅预警条、缩略图卡、已添加胶囊保留表面（`surface.plate = mix(Obsidian, sceneAccent, 6%)`）；Dock 控制区用不透明 `canvas` 托底遮住滚动内容。
 - **下滑模糊吸顶**：56dp + `statusBarsPadding`，背景覆盖状态栏，Haze 真实模糊 + `canvas` 96% 底；左对齐地名 + 下箭头，无大圆角色块。
 - **字体与换行**：Sarasa UI SC（SIL OFL 1.1，v1.0.44 子集）Light / Regular / SemiBold；数值统一 `tnum`；极端温度仍为科学计数；禁止关键文本截断，允许两到四行换行，仪表说明按角色文本换行不截断（C1 收口字体与自适应口径）。
 - **仪表与预警**：详情编辑式 2×2 仪表（宽屏 4 列，最小高 164dp）；特殊对象四槽降级；预警按「预警 / 风险提示 / 监测 / 环境提示」统一口径，不显示发布方署名，系统通知与桌面小组件已排期（docs/03 第 8 节），本批不实现。
+- **场景与回退（C2）**：API 33+ 且着色器可用走 AGSL；API 26–32、着色器失败或 `STATIC` 走写实回退（随包参考底图 + 光照/氛围层，或地球城镇柔光程序化天空 + 条件降水）与柔和天气 veil，不再出现折线/椭圆低多边形；`HIGH/MEDIUM/LOW/STATIC` 通过 `SceneTier` 控制降采样（1/0.75/0.5）、fBm 步进（5/3/2）与氛围层数（3/2/1），低档不降风格；`STATIC`/暂停/后台/减少动效停帧。真机路径核对 `adb logcat -s XinghouScene`，说明见 docs/03 第 6 节。
 - **数据诚实**：缺失字段隐藏或「—」；AQI 无离线浓度数据，首版不显示；派生风 / 气压 / 湿度 / 能见度 / 降水均标注为参考与气候态派生，不伪装实测。
 - **文案禁用词**：主界面不含模拟、模型、参考层、情景、估算、预估、机制、规则、电脑、AI、NPC 等；设置页可保留「跟随系统设置」等客观说明；不出现 U+00B7 间隔号；分隔使用 `/` 或空格。
 - **可扩展**：feature 只依赖 domain 接口；`core:scene` 与 `core:designsystem` 单向依赖；数据实现可替换，为后续联网或科普内容留出边界。
 
-详细规范：[docs/03_动态天空与主题规范.md](docs/03_动态天空与主题规范.md)、[v3 设计文档](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)。
+详细规范：[docs/03_动态天空与主题规范.md](docs/03_动态天空与主题规范.md)、[docs/10_工程架构与骨架说明.md](docs/10_v10_工程架构与骨架说明.md)；v3 设计底稿与 R0–R6 执行记录见 [v3 设计文档](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)（历史口径）。
 
 ## 先读文档
 
@@ -28,9 +29,9 @@
 | [v3.3 统一实施计划](docs/superpowers/plans/2026-12-25-v33-unified-plan.md) | 当前执行顺序 C0–C13：字体收尾、场景止血/写实升级、设计语言统一、删除误触防线、多预警轮播、跟手分页、动效补齐与旧 B5–B9 接续 |
 | [17 v3.3 工作流切换交接文档](docs/17_v33_工作流切换交接文档.md) | 最新交接快照：基线提交、用户红线、v3.2 已落地内容、v3.3 待办顺序、验证结果、常见坑与启动步骤 |
 | [16 v3.1 工作流切换交接文档（归档）](docs/archive/16_v31_工作流切换交接文档.md) | 上一轮交接快照（基线 `e22f18e`），仅历史参考 |
-| [v3 视觉语言与架构重构设计](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md) | 当前视觉与架构口径：观测台设计、数据深化、R0–R6 落地计划、执行记录与交叉审计 |
+| [v3 视觉语言与架构重构设计](docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md) | v3 视觉与架构设计底稿及 R0–R6 执行记录（历史设计口径；现行规范见 docs/03 与 docs/10） |
 | [视觉/UI/3D 重构设计（归档）](docs/archive/2026-12-24-visual-ui-3d-refactor-design.md) | 上一版视觉方向（第 5 节已被 v3 取代）；`:core:scene` 与 Filament 调研仅作历史参考 |
-| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 当前视觉口径（v3.1 排版 + v3.2 部分重构 + C1 字体收口，C2–C8 待落地标注）：38% Hero、8pt 网格、无卡片首页、自适应 Sheet、添加页高亮态、风险提示、断点、通知/组件排期与守卫 |
+| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 当前视觉口径（v3.1 排版 + v3.2 部分重构 + C1 字体收口 + C2 场景回退与分档，C3–C8 待落地标注）：38% Hero、8pt 网格、无卡片首页、自适应 Sheet、添加页高亮态、风险提示、场景路径/质量档/诊断、断点、通知/组件排期与守卫 |
 | [15 交互重构交接文档（归档）](docs/archive/15_v10_交互重构交接文档.md) | 上一轮工作流切换快照，方案已落地，仅作历史参考 |
 | [08 离线数据包与极简天气 UI 方案](docs/08_v10_离线数据包与极简天气UI方案.md) | 目录口径、离线包边界、主界面文案规范、6 卡映射 |
 | [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 模块与文件清单、依赖方向、数据流、扩展方式、构建环境 |
@@ -52,7 +53,7 @@ temperature/
 │  ├─ model/               # CelestialBody、ClimateSpec、AtmosphericModels、TemperatureFormatter
 │  ├─ domain/              # 仓库接口、climate/atmosphere/alert 引擎、SceneThemeResolver 与单测
 │  ├─ data/                # 目录 DTO 与资产、缩略图/场景登记、离线仓库
-│  ├─ scene/               # SceneRenderer/SceneHost/SceneState/质量档位、AGSL 场景与回退
+│  ├─ scene/               # SceneRenderer/SceneHost/SceneState/SceneTier/质量选择、AGSL 场景与参考底图/柔光写实回退
 │  └─ designsystem/        # 三层 token、Sarasa 字体、Plate/Sheet/Dock/仪表/符号
 ├─ feature/
 │  ├─ weather/             # HomeScreen + home/* 拆分、sheet/*、ViewModel
@@ -72,7 +73,7 @@ temperature/
 本机可立即运行（全部离线、纯标准库）：
 
 ```powershell
-python scripts\audit_v10.py        # 静态、物理与版本守卫（136 项）
+python scripts\audit_v10.py        # 静态、物理与版本守卫（145 项）
 python scripts\audit_deep.py       # 规则/逻辑/精度/交互交叉审计（110 项）
 python scripts\audit_contrast.py   # 语义色对比度（128 目的地场景混色枚举）
 python scripts\audit_metrics.py    # v3.1 比例与间距 token（10 项）与截图测量
@@ -92,7 +93,7 @@ python scripts\generate_app_icon.py    # 复现应用图标
 $env:JAVA_HOME = "C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2"
 $env:GRADLE_OPTS = "--enable-native-access=ALL-UNNAMED"
 cd F:\Cr3aM\Desktop\temperatureAPP
-.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test --offline --no-daemon
+.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:scene:testDebugUnitTest --offline --no-daemon
 ```
 
 产物：`app/build/outputs/apk/debug/app-debug.apk`。真机安装 `.\gradlew.bat :app:installDebug`。

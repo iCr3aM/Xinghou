@@ -208,18 +208,25 @@ def audit_logic_guards() -> None:
           "持久化守卫：选中目的地落盘", "")
     check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
           "启动守卫：目录在 IO 调度加载", "")
-    ws = read("core/scene/src/main/java/com/xinghou/core/scene/WeatherScene.kt")
-    sh = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
-    check("fun LegacyHeroScene" in ws and "fun LegacyWeatherVeil" in ws and "dustLevel" in ws
+    scene_dir = ROOT / "core/scene/src/main/java/com/xinghou/core/scene"
+    scene_all = "\n".join(read(p) for p in sorted(scene_dir.rglob("*.kt")))
+    sh = read(scene_dir / "ShaderScene.kt")
+    fb = read(scene_dir / "SceneFallback.kt")
+    rt = read(scene_dir / "SceneRuntime.kt")
+    check(not (scene_dir / "WeatherScene.kt").exists()
+          and "LegacyHeroScene" not in scene_all and "LegacyWeatherVeil" not in scene_all
+          and "lineTo(" not in scene_all and "relativeLineTo(" not in scene_all
+          and "drawOval(" not in scene_all and "addOval(" not in scene_all and "Path()" not in scene_all
           and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
-          "动效守卫：AGSL 写实场景 + 旧版回退 + 尘幕遮温度", "ShaderScene + WeatherScene")
+          "动效守卫：AGSL 写实场景 + 写实回退，旧低多边形回退已移除", "ShaderScene + SceneFallback")
     check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
           and "plasma" in sh and "float horizon = 0.60" in sh,
           "场景守卫：气态天体 1 bar 云海 + 太阳光球层第一人称，旧太空球视角已移除", "")
-    check("drawMarsWeather" in ws and "drawEarthWeather" in ws and "drawVenusClouds" in ws
-          and "drawGiantObservation" in ws and "drawSunObservation" in ws
-          and "drawExoRocky" in ws and "drawExoHotJupiter" in ws and "drawExoSubNeptune" in ws,
-          "场景守卫：可登陆天气动画 + 不可登陆航天器观测视角", "Mars/Earth/Venus vs Giant/Sun/Exo")
+    check("fun SceneFallback" in fb and "fun SoftSkyScene" in fb and "fun SoftWeatherVeil" in fb
+          and "float fbm(float2 p)" in sh and "float(i) >= uDetail" in sh
+          and "data class SceneTier" in rt and "fun resolveScenePath(" in rt
+          and "SceneFallback(" in sh and "ScenePlateLayer(" not in sh,
+          "场景守卫：API<33/失败走参考底图或柔光写实回退，质量档分档与云步进生效", "SceneFallback + SceneTier")
     # 场景底图守卫：manifest 必须覆盖全部 SceneKind（地球城市保留 AGSL，珠峰走 body.id 覆盖），
     # 且 APK 内 WebP 单张 ≤250KB、总量 ≤5MB；运行时映射与 manifest 同源由脚本生成。
     scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
@@ -290,8 +297,11 @@ def audit_logic_guards() -> None:
           "字体守卫 v3.2：AdaptiveText 实测文本、不按 fontScale 反向缩放；仪表移除固定 48dp",
           "AdaptiveText + InstrumentGauges")
     check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
-          and "onSelectNext" in home_hero_src and "SceneQualitySelector" in home_hero_src,
-          "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 跟手翻页", "HomeHero")
+          and "onSelectNext" in home_hero_src and "SceneQualitySelector" in home_hero_src
+          and "paused = !motionEnabled" in home_hero_src and "quality = sceneQuality" in home_hero_src
+          and "resetHysteresis()" in home_hero_src and "activeTilt" in home_hero_src
+          and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3,
+          "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 跟手翻页 + 暂停/STATIC 停帧复位", "HomeHero")
     check("LazyRow(" in hourly_src and "rememberSnapFlingBehavior" in hourly_src
           and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
           and "point.wind?.shortText()" in hourly_src,

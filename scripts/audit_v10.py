@@ -89,9 +89,11 @@ REQUIRED_FILES = [
     "feature/weather/build.gradle.kts",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
-    "core/scene/src/main/java/com/xinghou/core/scene/WeatherScene.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneMask.kt",
+    "core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt",
     "core/model/src/main/kotlin/com/xinghou/core/model/TextFitPolicy.kt",
@@ -444,10 +446,12 @@ def main() -> int:
                    "haze(hazeState)", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
                    "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
-    check("SectionHeader(" not in home and "01 " not in home and "02 " not in home and "03 " not in home,
-          "简约排版 v3.1：首页移除编号抬头与卡片容器", "无 SectionHeader 与编号标题")
+    check("SectionHeader(" not in home and "01 " not in home and "02 " not in home and "03 " not in home
+          and "tiltEnabled = motionEnabled && foreground && !paused" in home,
+          "简约排版 v3.1：首页移除编号抬头与卡片容器；传感器视差受前台/暂停门控", "无 SectionHeader 与编号标题")
     for needle in ["SceneHost", "SceneState", "WeatherVeil", "XinghouText", "onToggleUnit", "LifecycleEventEffect",
-                   "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph"]:
+                   "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph",
+                   "paused = !motionEnabled", "quality = sceneQuality"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
     section_files = [
         "home/HomeHero.kt", "home/WeatherAlertCard.kt", "home/ThreeDaySection.kt", "home/HourlySection.kt",
@@ -457,13 +461,38 @@ def main() -> int:
     missing_sections = [s for s in section_files if not (ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather" / s).is_file()]
     check(not missing_sections, "R2 首页组件拆分齐全",
           "缺失: " + ", ".join(missing_sections) if missing_sections else f"{len(section_files)} 个 section 文件齐全")
-    legacy_src = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/WeatherScene.kt")
-    shader_src = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
-    for needle in ["fun LegacyHeroScene", "fun LegacyWeatherVeil", "dustLevel", "drawMarsWeather", "drawGiantObservation"]:
-        check(needle in legacy_src, "WeatherScene 回退场景含 " + needle, "")
-    for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL", "starfield", "fbm"]:
+    scene_dir = ROOT / "core/scene/src/main/java/com/xinghou/core/scene"
+    scene_all = "\n".join(read(p) for p in sorted(scene_dir.rglob("*.kt")))
+    fallback_src = read(scene_dir / "SceneFallback.kt")
+    shader_src = read(scene_dir / "ShaderScene.kt")
+    scene_runtime = read(scene_dir / "SceneRuntime.kt")
+    shader_chunks = shader_src.split('_AGSL = """')[1:]
+    noise_block = (shader_src.split('private val NOISE_COMMON = """')[1].split('"""')[0]
+                   if 'private val NOISE_COMMON = """' in shader_src else "")
+    u_detail_ready = (
+        len(shader_chunks) == 4 and shader_src.count("$NOISE_COMMON") == 4
+        and all(re.search(r"(?m)^\s*uniform\s+float\s+uDetail\s*;", chunk.split("$NOISE_COMMON")[0])
+                for chunk in shader_chunks)
+        and "float(i) >= uDetail" in noise_block
+    )
+    check(not (scene_dir / "WeatherScene.kt").exists()
+          and "LegacyHeroScene" not in scene_all and "LegacyWeatherVeil" not in scene_all
+          and "lineTo(" not in scene_all and "relativeLineTo(" not in scene_all
+          and "drawOval(" not in scene_all and "addOval(" not in scene_all and "Path()" not in scene_all,
+          "场景回退守卫：低多边形 Legacy 折线/椭圆实现已移除且不再可达",
+          "无 WeatherScene.kt / lineTo / drawOval / Path")
+    check(u_detail_ready,
+          "场景守卫：四份 AGSL 均在噪声库前声明 uDetail，云步进可用",
+          "sky / deck / sun / veil")
+    check("fun SceneFallback" in fallback_src and "fun SoftSkyScene" in fallback_src
+          and "fun SoftWeatherVeil" in fallback_src and "ScenePlateLayer(" in fallback_src,
+          "场景写实回退：参考底图 + 柔光程序化天空 + 柔和天气 veil", "SceneFallback.kt")
+    for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL",
+                   "starfield", "fbm", "uDetail", "ScaledShaderCanvas"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")
-    scene_runtime = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt")
+    for needle in ["data class SceneTier", "fun SceneQuality.tier()", "enum class ScenePath",
+                   "fun resolveScenePath(", "object SceneDiagnostics", "FALLBACK_PLATE", "STATIC_PLATE"]:
+        check(needle in scene_runtime, "场景分档/诊断：" + needle, "")
     scene_palette = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePalette.kt")
     for needle in ["interface SceneRenderer", "data class SceneState", "enum class SceneQuality",
                    "object AgslSceneRenderer", "object FilamentSceneRenderer", "class SceneQualitySelector",
@@ -481,8 +510,10 @@ def main() -> int:
     leftover = list(legacy_scene_pkg.glob("*.kt")) if legacy_scene_pkg.exists() else []
     check(not leftover,
           "R5 迁移守卫：designsystem 不再保留场景运行时文件", "已迁至 core:scene")
-    check("AgslSceneRenderer.Render(state, modifier)" in scene_runtime and "available: Boolean = false" in scene_runtime,
-          "场景降级守卫：Filament 原型不可用时自动回退 AGSL", "")
+    check("AgslSceneRenderer" in scene_runtime and "FilamentSceneRenderer" in scene_runtime
+          and "quality: SceneQuality" in scene_runtime and "paused: Boolean" in scene_runtime
+          and "available: Boolean = false" in scene_runtime,
+          "场景降级守卫：Filament 原型不可用时回退 AGSL/写实回退，质量档与暂停已下发", "")
     check("CloudDeckShaderScene" in shader_src and "DECK_AGSL" in shader_src
           and "float horizon = 0.56" in shader_src and "float horizon = 0.60" in shader_src
           and "plasma" in shader_src and "高海拔雪山" in shader_src,

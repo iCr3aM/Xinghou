@@ -31,9 +31,9 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * 场景参考素材登记（reference-only）：真实授权图像只用于离线参考、许可与溯源，
- * 不再作为运行时底图；运行时统一由 ShaderScene 的程序化 AGSL 渲染。
- * 映射仍然保留 body.id / SceneKind 两级，方便后续把参考图转换为程序化参数或调色板。
+ * 场景参考素材登记：真实授权图像用于离线参考、许可与溯源，并作为 API<33 / 着色器不可用 /
+ * STATIC 档的写实回退底图；API 33+ 动态档仍由 ShaderScene 的 AGSL 程序化渲染。
+ * 映射保留 body.id / SceneKind 两级，未登记底图的地球城镇走柔光程序化回退。
  *
  * 参考清单与 license/credit 记录在
  * core/data/src/main/assets/offline/scenes/manifest.json。
@@ -164,7 +164,8 @@ object ScenePlates {
 
     /**
      * 按 SceneKind 取共用底图。EARTH_NIGHT_CLOUD 不在此列：地球各城市/山地
-     * 保留 AGSL 写实天空（仅珠峰用真实底图），避免所有地球目的地共用一张雪山照。
+     * 动态档保留 AGSL 写实天空，回退/STATIC 走柔光程序化天空（仅珠峰用真实底图），
+     * 避免所有地球目的地共用一张雪山照。
      * BLACK_HOLE 共用 Sgr A* 底图兜底（其余黑洞目的地本就应逐个登记）。
      */
     private val bySceneKind: Map<SceneKind, ScenePlateSpec> = mapOf(
@@ -257,6 +258,7 @@ fun ScenePlateLayer(
     body: CelestialBody,
     phase: Float,
     modifier: Modifier = Modifier,
+    layers: Int = 2,
 ) {
     val spec = remember(body.id, body.scene.kind) { ScenePlates.resolve(body) } ?: return
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
@@ -283,21 +285,28 @@ fun ScenePlateLayer(
                     ),
             )
         }
-        ScenePlateDynamics(body = body, palette = palette, phase = phase, modifier = Modifier.fillMaxSize())
+        ScenePlateDynamics(
+            body = body,
+            palette = palette,
+            phase = phase,
+            layers = layers,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
 /**
  * 底图之上的动态层：只做光照分级与氛围（顶部光晕、底部暗角、
  * 珠峰雨雪粒子、黑洞呼吸微光），全部用 Compose Canvas 实现，
- * API 33 以下与 AGSL 版观感一致；不生成假的山脊、圆环或小球，
- * 地形与天体结构一律来自真实底图。
+ * 不生成假的山脊、圆环或小球，地形与天体结构一律来自真实底图；
+ * 层数由 SceneTier.layerCount 控制，低档只减层数不换风格。
  */
 @Composable
 private fun ScenePlateDynamics(
     body: CelestialBody,
     palette: HeroPalette,
     phase: Float,
+    layers: Int,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
@@ -306,15 +315,17 @@ private fun ScenePlateDynamics(
         drawTopLightGrade(daylight)
         when {
             body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD && body.id == "earth_everest" ->
-                drawEverestDynamics(body, palette, phase)
+                drawEverestDynamics(body, palette, phase, layers)
             body.scene.kind == SceneKind.BLACK_HOLE ->
                 drawBlackHoleGlow(palette, phase)
-            else -> drawAmbientDrift(palette, phase)
+            else -> drawAmbientDrift(palette, phase, layers)
         }
         // 底缘向下淡出的暗角，帮助 Hero 融入内容区渐变
         drawBottomFade()
     }
 }
+
+/** 柔光团绘制由 SceneFallback.kt 的 drawSoftGlow 提供（ScenePlate 与 SoftSkyScene 共用）。 */
 
 private fun plateRnd(i: Int, salt: Int): Float {
     val x = ((i * 1103515245 + salt * 12345) ushr 8) and 0xFFFF
@@ -355,17 +366,21 @@ private fun DrawScope.drawBottomFade() {
  * 通用氛围层：极低透明度的柔光漂移，给静态真实底图一点"活着"的感觉；
  * 只有色斑微光，不改变底图的结构。
  */
-private fun DrawScope.drawAmbientDrift(palette: HeroPalette, phase: Float) {
+private fun DrawScope.drawAmbientDrift(palette: HeroPalette, phase: Float, layers: Int) {
     val w = size.width
     val h = size.height
-    repeat(2) { layer ->
+    val count = layers.coerceIn(1, 3)
+    repeat(count) { layer ->
         val cx = plateMod(phase * w * (0.04f + layer * 0.03f) + plateRnd(layer, 61) * w, w * 1.3f) - w * 0.15f
         val cy = h * (0.20f + layer * 0.14f)
-        drawOval(
+        val rx = w * (0.50f + plateRnd(layer, 67) * 0.32f) * 0.5f
+        val ry = h * (0.08f + plateRnd(layer, 71) * 0.04f) * 0.5f
+        drawSoftGlow(
             color = palette.accentEnd,
-            topLeft = Offset(cx, cy),
-            size = Size(w * (0.50f + plateRnd(layer, 67) * 0.32f), h * (0.08f + plateRnd(layer, 71) * 0.04f)),
-            alpha = (0.06f - layer * 0.02f),
+            center = Offset(cx + rx, cy + ry),
+            radiusX = rx,
+            radiusY = ry,
+            alpha = 0.10f - layer * 0.025f,
         )
     }
 }
@@ -374,6 +389,7 @@ private fun DrawScope.drawEverestDynamics(
     body: CelestialBody,
     palette: HeroPalette,
     phase: Float,
+    layers: Int,
 ) {
     val w = size.width
     val h = size.height
@@ -394,13 +410,17 @@ private fun DrawScope.drawEverestDynamics(
     }
     // 低层云霭：随时间缓慢横移的柔和高层雾带，不遮挡山脊主体
     val haze = if (condition.contains("雨") || condition.contains("雪") || condition.contains("雾")) 0.30f else 0.14f
-    repeat(2) { layer ->
+    val count = layers.coerceIn(1, 3)
+    repeat(count) { layer ->
         val cx = plateMod(phase * w * (0.05f + layer * 0.03f) + plateRnd(layer, 41) * w, w * 1.3f) - w * 0.15f
         val cy = h * (0.12f + layer * 0.10f)
-        drawOval(
+        val rx = w * (0.62f + plateRnd(layer, 47) * 0.30f) * 0.5f
+        val ry = h * (0.07f + plateRnd(layer, 53) * 0.04f) * 0.5f
+        drawSoftGlow(
             color = Color(0xFFB9C6E0),
-            topLeft = Offset(cx, cy),
-            size = Size(w * (0.62f + plateRnd(layer, 47) * 0.30f), h * (0.07f + plateRnd(layer, 53) * 0.04f)),
+            center = Offset(cx + rx, cy + ry),
+            radiusX = rx,
+            radiusY = ry,
             alpha = haze * (1f - layer * 0.35f),
         )
     }

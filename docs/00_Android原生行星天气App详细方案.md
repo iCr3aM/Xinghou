@@ -1,6 +1,8 @@
 # 星候 Android 原生行星天气 App 设计大纲（v1.0 离线版）
 
-> 版本：v1.0（2026-12-23 重写，核对至当前代码实际功能；旧版方案见 [archive 索引](archive/README.md)）  
+> 版本：v1.0（2026-12-23 重写，核对至当时代码实际功能；旧版方案见 [archive 索引](archive/README.md)）
+>
+> **历史口径说明**：本文是 v1.0 详细方案底稿，其中 48% Hero、112dp 缩略图、旧模块/知识 feature、旧守卫数量与验证命令等描述已被 v3 观测台方案与后续批次取代；现行视觉、架构、验证基线以 [03 动态天空与主题规范](03_动态天空与主题规范.md)、[10 工程架构](10_v10_工程架构与骨架说明.md)、[14 全量交叉审计与下一步待办](14_v10_全量交叉审计与下一步待办.md) 与 [17 工作流切换交接文档](17_v33_工作流切换交接文档.md) 为准。  
 > 关联文档：[01 建模规格](01_行星温度与气候建模规格.md)、[02 数据抓取与校对](02_数据抓取与校对报告.md)、[03 动态天空与主题规范](03_动态天空与主题规范.md)、[04 气候模型与回测](04_v06_气候模型与回测报告.md)、[08 离线数据包与 UI 文案](08_v10_离线数据包与极简天气UI方案.md)、[10 工程架构](10_v10_工程架构与骨架说明.md)、[14 全量交叉审计与下一步待办](14_v10_全量交叉审计与下一步待办.md)。
 
 ---
@@ -90,13 +92,14 @@ UTC Instant（可注入 Clock）
 :core:model             纯 Kotlin 领域模型 + ClimateSpec + TemperatureUnit
 :core:domain            仓库接口、用例、TemperatureFormatter、astronomy/climate 引擎与领域单测
 :core:data              目录 DTO（含 climateSpec）、asset 读取、离线仓库与设置仓库、IO 装配
-:core:designsystem      深色 token、主题、GlassCard、TempRangeBar、PinnedBlurHeader、FifteenDaySheet、WeatherGlyph、FloatingDock、FitText
-:feature:weather        首页路由、ViewModel、HomeScreen、ShaderScene(AGSL 写实场景) + WeatherScene(回退)
+:core:designsystem      深色 token、主题、GlassCard、TempRangeBar、PinnedBlurHeader、FifteenDaySheet、WeatherGlyph、FloatingDock、AdaptiveText/XinghouText
+:core:scene             场景运行时抽象、SceneTier 质量分档、ShaderScene(AGSL 写实场景) + SceneFallback/ScenePlate(参考底图/柔光写实回退)
+:feature:weather        首页路由、ViewModel、HomeScreen
 :feature:locations      目的地搜索与管理
 :feature:settings       数据说明
 ```
 
-依赖方向：`app -> feature:* -> domain -> model`，`app -> data -> domain -> model`，`feature:* -> designsystem -> model`。feature 不直接依赖 data 实现；模型模块不依赖 Android。
+依赖方向：`app -> feature:* -> domain -> model`，`app -> data -> domain -> model`，`feature:* -> designsystem -> model`，`feature:weather -> :core:scene -> :core:model`。feature 不直接依赖 data 实现；模型模块不依赖 Android。
 
 ### 4.2 版本基线
 
