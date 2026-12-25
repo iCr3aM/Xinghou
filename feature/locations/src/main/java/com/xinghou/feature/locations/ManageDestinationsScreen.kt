@@ -78,6 +78,7 @@ import com.xinghou.core.domain.destinations.DestinationSearch
 import com.xinghou.core.domain.destinations.FeaturedDestinations
 import com.xinghou.core.domain.destinations.SearchScope
 import com.xinghou.core.domain.destinations.SavedDestinations
+import com.xinghou.core.domain.destinations.destinationTitleFor
 import com.xinghou.core.domain.destinations.settleReveal
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
@@ -159,7 +160,7 @@ fun LocationsRoute(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     XinghouText(
-                        text = "目的地",
+                        text = "目的地管理",
                         role = AdaptiveTextTokens.PageTitle,
                         color = colors.inkPrimary,
                         fontWeight = FontWeight.SemiBold,
@@ -411,6 +412,7 @@ internal fun ManagedDestinationCard(
     val velocityTracker = remember(body.id) { VelocityTracker() }
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(ComponentTokens.Manage.corner)
+    val deleteShape = RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = ComponentTokens.Manage.corner, bottomEnd = ComponentTokens.Manage.corner)
     val cardHeight = ComponentTokens.Manage.cardHeight
 
     LaunchedEffect(revealed, revealPx) {
@@ -427,7 +429,7 @@ internal fun ManagedDestinationCard(
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(revealWidth)
-                    .clip(shape)
+                    .clip(deleteShape)
                     .background(Color(0xCCD9534F))
                     .xinghouClickable(onClick = {
                         if (!deleting) {
@@ -664,7 +666,7 @@ private fun duplicateNameSet(bodies: List<CelestialBody>): Set<String> {
 }
 
 private fun destinationLabel(body: CelestialBody, duplicateNames: Set<String>): String {
-    val base = body.displayTitle
+    val base = destinationTitleFor(body)
     return if (body.cleanNameZh in duplicateNames && body.parentNameZh.isNotBlank() && !base.startsWith(body.parentNameZh)) {
         "${body.parentNameZh} $base"
     } else base

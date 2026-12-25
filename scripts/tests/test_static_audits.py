@@ -654,11 +654,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        self.assertIn("已完成", rows[0][2])
-        self.assertIn("hash 见 git log", rows[0][2])
-        self.assertIn("已完成", rows[1][2])
-        self.assertIn("hash 见 git log", rows[1][2])
-        for row in rows[2:]:
+        for idx in (0, 1, 2):
+            self.assertIn("已完成", rows[idx][2])
+            self.assertIn("hash 见 git log", rows[idx][2])
+        for row in rows[3:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1013,6 +1012,125 @@ class Task2StaticGuardTest(unittest.TestCase):
         results = fn(files)
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 2 静态守卫未全过:\n" + "\n".join(failures))
+
+
+def _good_task3_guard_files() -> dict[str, str]:
+    return {
+        "home": (
+            'HomeSection(title = "生活建议")\n'
+            'HomeSection(title = "预警提示")\n'
+            "val pageIds = remember(pages) { pages.map { it.id } }\n"
+            "snapshotFlow { Triple(selectedId, pageIds, pagerState.isScrollInProgress) }\n"
+            "val target = resolvePagerTarget(ids, targetId, pagerState.settledPage, scrolling)\n"
+        ),
+        "fifteen": 'title = "15 日预报"\ncloseDescription = "关闭 15 日预报"\n',
+        "life_sheet": 'title = "生活建议"\ncloseDescription = "关闭生活建议"\n',
+        "alert": 'XinghouSheetHeader(title = "预警提示")\nXinghouText(text = alert.title)\n',
+        "footer": 'contentDescription = "数据说明"\n',
+        "settings": 'SettingRow(label = "素材与许可")\nXinghouSheetHeader(title = "素材与许可")\n',
+        "manage": (
+            'text = "目的地管理"\n'
+            "val deleteShape = RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = ComponentTokens.Manage.corner, bottomEnd = ComponentTokens.Manage.corner)\n"
+            ".width(revealWidth)\n.clip(deleteShape)\n"
+            "destinationTitleFor(body)\n"
+        ),
+        "add": (
+            "title = destinationTitleFor(body)\nlocation = destinationLocationFor(body)\n"
+        ),
+        "dock": 'label = "目的地管理"\nlabel = "添加目的地"\n',
+        "labels": (
+            "fun destinationTitleFor(body: CelestialBody): String\n"
+            "fun destinationLocationFor(body: CelestialBody): String\n"
+            "fun destinationCardLabelFor(body: CelestialBody): Pair<String, String>\n"
+            '"sun_core_center" to "太阳核心"\n"bh_cyg_x1" to "X-1"\n"nova_t_coronae_borealis" to "T CrB"\n'
+        ),
+        "pager": "fun resolvePagerTarget(ids: List<String>, selectedId: String, settledPage: Int, isScrollInProgress: Boolean): Int?\n",
+    }
+
+
+def _old_task3_guard_files() -> dict[str, str]:
+    old = _good_task3_guard_files()
+    old["home"] = (
+        'HomeSection(title = "建议")\n'
+        'HomeSection(title = "提示")\n'
+        "LaunchedEffect(body.id, pages.size, motionEnabled) {\n"
+        "    val target = pages.indexOfFirst { it.id == body.id }\n"
+        "    if (target >= 0 && pagerState.settledPage != target && !pagerState.isScrollInProgress) {\n"
+        "        if (motionEnabled) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)\n"
+        "    }\n}\n"
+    )
+    old["fifteen"] = 'title = "15 日天气预报"\ncloseDescription = "关闭 15 日天气预报"\n'
+    old["alert"] = 'XinghouSheetHeader(title = alert.title)\n'
+    old["footer"] = 'contentDescription = "数据说明与设置"\n'
+    old["settings"] = 'SettingRow(label = "完整署名与许可")\nXinghouSheetHeader(title = "素材与许可")\n'
+    old["manage"] = (
+        'text = "目的地"\n'
+        "val shape = RoundedCornerShape(ComponentTokens.Manage.corner)\n"
+        ".width(revealWidth)\n.clip(shape)\n"
+    )
+    old["add"] = (
+        "title = destinationTitle(body)\nlocation = destinationLocation(body)\n"
+        "private fun destinationTitle(body: CelestialBody): String = body.cleanNameZh\n"
+        "private fun destinationLocation(body: CelestialBody): String = body.nameEn\n"
+    )
+    old["labels"] = ""
+    old["pager"] = ""
+    return old
+
+
+class Task3StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task3_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task3_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results: list[tuple[str, bool, str]], keyword: str) -> bool:
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task3_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 4)
+
+        old_results = fn(_old_task3_guard_files())
+        for keyword in ("U12", "U11", "U17", "C6"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现快照应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("home", good["home"].replace('title = "生活建议"', 'title = "建议"'), "U12"),
+            ("fifteen", good["fifteen"].replace('"15 日预报"', '"15 日天气预报"'), "U12"),
+            ("alert", good["alert"].replace('title = "预警提示"', "title = alert.title"), "U12"),
+            ("footer", good["footer"].replace('"数据说明"', '"数据说明与设置"'), "U12"),
+            ("settings", good["settings"].replace("素材与许可", "完整署名与许可"), "U12"),
+            ("manage", good["manage"].replace("topStart = 0.dp, bottomStart = 0.dp, ", ""), "U17"),
+            ("manage", good["manage"].replace(".clip(deleteShape)", ".clip(shape)"), "U17"),
+            ("add", good["add"] + "private fun destinationTitle(body: CelestialBody) = \"\"\n", "U11"),
+            ("labels", good["labels"].replace('"bh_cyg_x1" to "X-1"', '"bh_cyg_x1" to "X"'), "U11"),
+            ("home", good["home"] + "pagerState.settledPage != target && !pagerState.isScrollInProgress\n", "C6"),
+            ("home", good["home"].replace("pagerState.isScrollInProgress", "false"), "C6"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task3_guards(self):
+        fn = self.require_guard_fn()
+        files: dict[str, str] = {}
+        for rel in audit_deep.TASK3_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 3 静态守卫未全过:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":

@@ -310,8 +310,8 @@ def audit_logic_guards() -> None:
           and "LayoutTokens.sectionLabelHeight" in section_header_src
           and "padStart" not in section_header_src and "index: Int" not in section_header_src,
           "排版 2.0 守卫：SectionHeader 无编号、支持动作与说明、使用 Kicker/标签高 token", "SectionHeader.kt")
-    check('title = "提示"' in home and 'title = "预报"' in home and 'title = "逐时"' in home
-          and 'title = "观测"' in home and 'title = "建议"' in home and 'title = summary.title' in home
+    check('title = "预警提示"' in home and 'title = "预报"' in home and 'title = "逐时"' in home
+          and 'title = "观测"' in home and 'title = "生活建议"' in home and 'title = summary.title' in home
           and 'SectionAction(text = "15 日预报"' in home and "查看 15 日天气预报" not in three_src
           and "Alignment.CenterEnd" not in three_src and "onOpen15Day" not in three_src,
           "排版 2.0 守卫：首页 6 类 SectionHeader 启用、过程复用 summary.title、15 日入口移至标题行且旧底部入口移除",
@@ -413,7 +413,7 @@ def audit_logic_guards() -> None:
     check('item(key = "prefs")' in settings_src and 'item(key = "data")' in settings_src
           and settings_src.index('item(key = "prefs")') < settings_src.index('item(key = "data")')
           and settings_src.count('InfoRow("') <= 2
-          and "XinghouSheet(" in settings_src and "完整署名与许可" in settings_src
+          and "XinghouSheet(" in settings_src and "素材与许可" in settings_src
           and "完整清单与 SHA-256" not in settings_src and "跟随系统设置" not in settings_src
           and "地球参考" not in settings_src
           and "场景素材 ·" in attr_src and "气候态参考值" not in attr_src and "系统权限" not in attr_src,
@@ -427,8 +427,8 @@ def audit_logic_guards() -> None:
     add_d_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     check("BoxWithConstraints" in add_d_src and "AddCardMinHeightDp = 72" in add_d_src
           and "AdaptiveTextTokens.RowTitle" in add_d_src and "AdaptiveTextTokens.RowLabel" in add_d_src
-          and "destinationTitle(body)" in add_d_src and "destinationLocation(body)" in add_d_src
-          and "body.shortNameZh.trim().ifBlank { body.cleanNameZh }" in add_d_src
+          and "destinationTitleFor(body)" in add_d_src and "destinationLocationFor(body)" in add_d_src
+          and "private fun destinationTitle(" not in add_d_src and "private fun destinationLocation(" not in add_d_src
           and "maxLines = 6" not in add_d_src,
           "批次 D 守卫：添加胶囊统一 72dp 高度，第一行地点名/第二行所属位置且不重复父天体",
           "AddDestinationScreen")
@@ -910,8 +910,8 @@ TASK2_GUARD_PATHS = {
 }
 
 
-def _guard_source(files: dict[str, str], key: str) -> str:
-    rel = TASK2_GUARD_PATHS[key]
+def _guard_source(files: dict[str, str], key: str, paths: dict[str, str] | None = None) -> str:
+    rel = (paths or TASK2_GUARD_PATHS)[key]
     base = rel.rsplit("/", 1)[-1]
     if rel in files:
         return files[rel]
@@ -1033,10 +1033,104 @@ def audit_task2_guards() -> None:
         check(ok, name, detail)
 
 
+TASK3_GUARD_PATHS = {
+    "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "fifteen": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt",
+    "life_sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt",
+    "alert": "feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt",
+    "footer": "feature/weather/src/main/java/com/xinghou/feature/weather/home/FooterNote.kt",
+    "settings": "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+    "manage": "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
+    "add": "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt",
+    "dock": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt",
+    "labels": "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/DestinationLabels.kt",
+    "pager": "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/PagerSyncPolicy.kt",
+}
+
+
+def check_task3_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """Task 3 纯静态守卫：files 支持逻辑键（TASK3_GUARD_PATHS 的 key）或仓库相对路径键。"""
+    src = {key: _guard_source(files, key, TASK3_GUARD_PATHS) for key in TASK3_GUARD_PATHS}
+    home, fifteen, life_sheet = src["home"], src["fifteen"], src["life_sheet"]
+    alert, footer, settings = src["alert"], src["footer"], src["settings"]
+    manage, add, dock = src["manage"], src["add"], src["dock"]
+    labels, pager = src["labels"], src["pager"]
+
+    results: list[tuple[str, bool, str]] = []
+    copy_checks = {
+        "首页生活建议区块头": 'title = "生活建议"' in home and 'title = "建议"' not in home,
+        "首页预警提示区块头": 'title = "预警提示"' in home and 'title = "提示"' not in home,
+        "15 日 Sheet 标题与关闭描述": 'title = "15 日预报"' in fifteen
+            and 'closeDescription = "关闭 15 日预报"' in fifteen and "15 日天气预报" not in fifteen,
+        "生活建议 Sheet 标题与关闭描述": 'title = "生活建议"' in life_sheet
+            and 'closeDescription = "关闭生活建议"' in life_sheet,
+        "预警详情 Sheet 大标题": 'title = "预警提示"' in alert and "alert.title" in alert,
+        "Footer 描述": 'contentDescription = "数据说明"' in footer and "数据说明与设置" not in footer,
+        "设置页许可行与 Sheet 标题": 'label = "素材与许可"' in settings and 'title = "素材与许可"' in settings
+            and "完整署名与许可" not in settings,
+        "Dock 描述": "目的地管理" in dock and "添加目的地" in dock,
+        "管理页标题": "目的地管理" in manage,
+    }
+    results.append((
+        "Task 3 守卫：U12 唯一文案表逐项一致",
+        all(copy_checks.values()),
+        "缺项: " + ", ".join(k for k, v in copy_checks.items() if not v) if not all(copy_checks.values()) else f"{len(copy_checks)} 项文案一致",
+    ))
+
+    label_checks = {
+        "标题与位置纯函数存在": "fun destinationTitleFor(" in labels and "fun destinationLocationFor(" in labels
+            and "fun destinationCardLabelFor(" in labels,
+        "5 条特例映射": '"sun_core_center" to "太阳核心"' in labels and '"bh_cyg_x1" to "X-1"' in labels
+            and '"nova_t_coronae_borealis" to "T CrB"' in labels,
+        "添加页接入纯函数": "destinationTitleFor(body)" in add and "destinationLocationFor(body)" in add
+            and "private fun destinationTitle(" not in add and "private fun destinationLocation(" not in add,
+        "管理页接入纯函数": "destinationTitleFor(" in manage,
+    }
+    results.append((
+        "Task 3 守卫：U11 目的地标题/位置纯函数接入添加与管理页",
+        all(label_checks.values()),
+        "缺项: " + ", ".join(k for k, v in label_checks.items() if not v) if not all(label_checks.values()) else "纯函数接入满足",
+    ))
+
+    shape_checks = {
+        "删除区非对称圆角": "RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = ComponentTokens.Manage.corner, bottomEnd = ComponentTokens.Manage.corner)" in manage,
+        "删除区使用该形状": ".clip(deleteShape)" in manage,
+        "删除区不再四圆角": "width(revealWidth)" in manage and "width(revealWidth)\n                    .clip(shape)" not in manage,
+    }
+    results.append((
+        "Task 3 守卫：U17 管理页删除区左直角右圆角",
+        all(shape_checks.values()),
+        "缺项: " + ", ".join(k for k, v in shape_checks.items() if not v) if not all(shape_checks.values()) else "删除区形状满足",
+    ))
+
+    pager_checks = {
+        "纯函数 resolvePagerTarget": "fun resolvePagerTarget(" in pager,
+        "首页调用纯函数": "resolvePagerTarget(" in home,
+        "监听滚动状态": "pagerState.isScrollInProgress" in home and "snapshotFlow" in home,
+        "旧立即同步块已移除": "pagerState.settledPage != target && !pagerState.isScrollInProgress" not in home,
+    }
+    results.append((
+        "Task 3 守卫：C6 分页外部同步经纯函数且监听滚动",
+        all(pager_checks.values()),
+        "缺项: " + ", ".join(k for k, v in pager_checks.items() if not v) if not all(pager_checks.values()) else "分页同步策略满足",
+    ))
+    return results
+
+
+def audit_task3_guards() -> None:
+    files = {}
+    for key, rel in TASK3_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task3_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
     audit_task2_guards()
+    audit_task3_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

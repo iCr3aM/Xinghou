@@ -45,7 +45,7 @@ import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.model.TemperatureUnit
 import kotlinx.coroutines.launch
 
-/** 数据说明与设置页：单位与偏好优先，数据来源精简，完整署名与许可收纳到独立子页。 */
+/** 数据说明与设置页：单位与偏好优先，数据来源精简，素材与许可收纳到独立子页。 */
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
@@ -139,10 +139,10 @@ fun SettingsRoute(
                 item(key = "credits") {
                     EditorialGroup(title = "场景素材与许可") {
                         SettingRow(
-                            label = "完整署名与许可",
-                            value = "查看",
+                            label = "素材与许可",
+                            value = "查看署名与许可",
                             onClick = { showCredits = true },
-                            contentDescription = "查看完整署名与许可",
+                            contentDescription = "查看素材与许可",
                         )
                     }
                 }

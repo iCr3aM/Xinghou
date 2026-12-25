@@ -25,7 +25,7 @@ internal fun FooterNote(onOpenSettings: () -> Unit, modifier: Modifier = Modifie
             .xinghouClickable(
                 onClick = onOpenSettings,
                 pressedScale = 0.98f,
-                contentDescription = "数据说明与设置",
+                contentDescription = "数据说明",
             ),
         contentAlignment = Alignment.Center,
     ) {

@@ -84,9 +84,9 @@ fun FifteenDaySheet(
     ) { dismiss ->
         Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
             XinghouSheetHeader(
-                title = "15 日天气预报",
+                title = "15 日预报",
                 onClose = dismiss,
-                closeDescription = "关闭 15 日天气预报",
+                closeDescription = "关闭 15 日预报",
             )
             Column(
                 modifier = Modifier

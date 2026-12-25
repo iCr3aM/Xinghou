@@ -67,6 +67,7 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
 import com.xinghou.core.domain.climate.processSummary
+import com.xinghou.core.domain.destinations.resolvePagerTarget
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -168,12 +169,17 @@ fun HomeScreen(
                     if (id != selectedId) onSelectBody(id)
                 }
         }
-        // 外部切换（Dock 点击、管理页返回、删除当前页）时让分页跟到选中页。
-        LaunchedEffect(body.id, pages.size, motionEnabled) {
-            val target = pages.indexOfFirst { it.id == body.id }
-            if (target >= 0 && pagerState.settledPage != target && !pagerState.isScrollInProgress) {
-                if (motionEnabled) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
-            }
+        // 外部切换（Dock 点击、管理页返回、删除当前页）时让分页跟到选中页；滚动中不抢方向。
+        val pageIds = remember(pages) { pages.map { it.id } }
+        LaunchedEffect(pagerState, pageIds, motionEnabled) {
+            snapshotFlow { Triple(selectedId, pageIds, pagerState.isScrollInProgress) }
+                .distinctUntilChanged()
+                .collect { (targetId, ids, scrolling) ->
+                    val target = resolvePagerTarget(ids, targetId, pagerState.settledPage, scrolling)
+                    if (target != null) {
+                        if (motionEnabled) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
+                    }
+                }
         }
 
         var show15DaySheet by remember { mutableStateOf(false) }
@@ -364,7 +370,7 @@ private fun HomePageContent(
             }
             firstAlert?.let { alert ->
                 item(key = "alert") {
-                    HomeSection(title = "提示", modifier = sectionModifier) {
+                    HomeSection(title = "预警提示", modifier = sectionModifier) {
                         WeatherAlertCard(
                             alert = alert,
                             nowMillis = nowMillis,
@@ -416,7 +422,7 @@ private fun HomePageContent(
                 }
             }
             item(key = "advice") {
-                HomeSection(title = "建议", modifier = sectionModifier) {
+                HomeSection(title = "生活建议", modifier = sectionModifier) {
                     LifeAdviceSection(
                         body = body,
                         onAdviceClick = onAdviceClick,

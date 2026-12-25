@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
+import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.AlertTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -122,7 +124,7 @@ internal fun AlertDetailSheet(
                 .verticalScroll(rememberScrollState()),
         ) {
             XinghouSheetHeader(
-                title = alert.title,
+                title = "预警提示",
                 onClose = dismiss,
                 closeDescription = "关闭预警详情",
             )
@@ -131,6 +133,14 @@ internal fun AlertDetailSheet(
                     .fillMaxWidth()
                     .padding(horizontal = LayoutTokens.pageHorizontalPadding),
             ) {
+                XinghouText(
+                    text = alert.title,
+                    role = AdaptiveTextTokens.ItemTitle,
+                    color = colors.inkPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                )
+                Spacer(Modifier.height(8.dp))
                 val meta = listOfNotNull(
                     kindLabel(alert),
                     alert.onsetText,

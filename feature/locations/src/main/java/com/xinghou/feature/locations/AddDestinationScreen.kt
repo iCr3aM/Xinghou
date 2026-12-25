@@ -44,6 +44,8 @@ import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.domain.destinations.DestinationSearch
+import com.xinghou.core.domain.destinations.destinationLocationFor
+import com.xinghou.core.domain.destinations.destinationTitleFor
 import com.xinghou.core.domain.destinations.FeaturedDestinations
 import com.xinghou.core.domain.destinations.SearchScope
 import com.xinghou.core.domain.destinations.SavedDestinations
@@ -161,8 +163,8 @@ fun AddLocationsRoute(
                 items(filtered, key = { it.id }) { body ->
                     val saved = body.id in savedSet
                     AddDestinationCard(
-                        title = destinationTitle(body),
-                        location = destinationLocation(body),
+                        title = destinationTitleFor(body),
+                        location = destinationLocationFor(body),
                         saved = saved,
                         enabled = !saved && !capReached,
                         onClick = {
@@ -251,19 +253,5 @@ private fun AddDestinationCard(
                 )
             }
         }
-    }
-}
-
-private fun destinationTitle(body: CelestialBody): String =
-    body.shortNameZh.trim().ifBlank { body.cleanNameZh }
-
-private fun destinationLocation(body: CelestialBody): String {
-    val parent = body.parentNameZh.trim()
-    val sub = body.subtitleZh.trim()
-    return when {
-        parent.isNotBlank() && sub.isNotBlank() && sub != parent -> "$parent $sub"
-        parent.isNotBlank() -> parent
-        sub.isNotBlank() -> sub
-        else -> body.nameEn
     }
 }
