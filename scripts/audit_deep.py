@@ -1310,6 +1310,126 @@ def audit_task7_guards() -> None:
         check(ok, name, detail)
 
 
+TASK8_GUARD_PATHS = {
+    "grid": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/GlyphGrid.kt",
+    "weather": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt",
+    "advice": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdviceGlyph.kt",
+    "metric": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/MetricGlyph.kt",
+    "observatory": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/ObservatoryGlyph.kt",
+    "alert": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AlertGlyph.kt",
+    "dock": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt",
+    "model": "core/model/src/main/kotlin/com/xinghou/core/model/CelestialBody.kt",
+    "atmos": "core/model/src/main/kotlin/com/xinghou/core/model/AtmosphericModels.kt",
+    "icon_script": "scripts/generate_app_icon.py",
+}
+
+
+def _enum_members(source: str, name: str) -> list[str]:
+    m = re.search(r"enum\s+class\s+" + re.escape(name) + r"\s*\{([^}]*)\}", source, flags=re.S)
+    if not m:
+        return []
+    body = re.sub(r"//[^\n]*", "", m.group(1)).split(";")[0]
+    return [part.strip().split()[0] for part in body.split(",") if part.strip()]
+
+
+def check_task8_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """Task 8 纯静态守卫：GlyphSpec 统一网格、枚举分支穷尽、AlertGlyph 与图标构图保护。"""
+    src = {key: _guard_source(files, key, TASK8_GUARD_PATHS) for key in TASK8_GUARD_PATHS}
+    grid, weather, advice, metric = src["grid"], src["weather"], src["advice"], src["metric"]
+    observatory, alert, dock, model, icon = src["observatory"], src["alert"], src["dock"], src["model"], src["icon_script"]
+    atmos = src["atmos"]
+    results: list[tuple[str, bool, str]] = []
+
+    grid_checks = {
+        "GlyphSpec 常量": "object GlyphSpec" in grid and "Viewport = 24f" in grid
+            and "StrokePrimary = 1.75f" in grid and "StrokeEmphasis = 2f" in grid
+            and "sizeSmall = 16.dp" in grid and "sizeCompact = 18.dp" in grid
+            and "sizeAction = 22.dp" in grid and "sizeStandard = 24.dp" in grid and "sizeAdvice = 28.dp" in grid,
+        "GlyphCanvas 等比缩放": "fun GlyphCanvas(" in grid and "size.minDimension / GlyphSpec.Viewport" in grid
+            and "withTransform(" in grid,
+    }
+    results.append((
+        "Task 8 守卫：GlyphSpec 24 网格规范与 GlyphCanvas 等比缩放",
+        all(grid_checks.values()),
+        "缺项: " + ", ".join(k for k, v in grid_checks.items() if not v) if not all(grid_checks.values()) else "网格规范满足",
+    ))
+
+    weather_members = _enum_members(model, "WeatherGlyphKind")
+    advice_members = _enum_members(model, "AdviceIcon")
+    metric_members = _enum_members(metric, "MetricGlyphKind")
+    obs_members = _enum_members(observatory, "ObservatoryIcon")
+    missing_weather = [m for m in weather_members if f"WeatherGlyphKind.{m}" not in weather]
+    missing_advice = [m for m in advice_members if f"AdviceIcon.{m}" not in advice]
+    missing_metric = [m for m in metric_members if f"MetricGlyphKind.{m}" not in metric]
+    missing_obs = [m for m in obs_members if f"ObservatoryIcon.{m}" not in observatory]
+    coverage_checks = {
+        "WeatherGlyphKind 全 15 分支": len(weather_members) == 15 and not missing_weather,
+        "AdviceIcon 全 14 分支": len(advice_members) == 14 and not missing_advice,
+        "MetricGlyphKind 全 10 分支": len(metric_members) == 10 and not missing_metric,
+        "ObservatoryIcon 全 13 分支": len(obs_members) == 13 and not missing_obs,
+        "无 else 静默兜底": "else ->" not in weather and "else ->" not in advice and "else ->" not in observatory
+            and "else ->" not in metric.split("fun MetricGlyph(")[-1],
+        "四类 Glyph 使用 GlyphCanvas": all("GlyphCanvas(" in text for text in (weather, advice, metric, observatory)),
+        "线宽引用 GlyphSpec": all("GlyphSpec.StrokePrimary" in text for text in (weather, advice, metric, observatory))
+            and "GlyphSpec.StrokeEmphasis" in weather,
+        "旧杂散线宽已移除": all("GlyphTokens.GlyphStroke" not in text for text in (weather, advice, metric, observatory))
+            and "0.073f" not in observatory,
+        "phase 参数签名": all("phase: () -> Float = { 0f }" in text for text in (weather, advice, metric)),
+    }
+    detail = []
+    if missing_weather: detail.append("weather 缺 " + ",".join(missing_weather))
+    if missing_advice: detail.append("advice 缺 " + ",".join(missing_advice))
+    if missing_metric: detail.append("metric 缺 " + ",".join(missing_metric))
+    if missing_obs: detail.append("observatory 缺 " + ",".join(missing_obs))
+    results.append((
+        "Task 8 守卫：四类 Glyph 枚举分支穷尽、24 网格统一线宽与 phase 签名",
+        all(coverage_checks.values()),
+        "; ".join(detail) if detail else (
+            "缺项: " + ", ".join(k for k, v in coverage_checks.items() if not v) if not all(coverage_checks.values())
+            else f"覆盖 {len(weather_members)}+{len(advice_members)}+{len(metric_members)}+{len(obs_members)} 分支"
+        ),
+    ))
+
+    hazard_members = _enum_members(atmos, "HazardKind")
+    category_members = _enum_members(atmos, "HazardCategory")
+    alert_checks = {
+        "AlertGlyph 签名": "fun AlertGlyph(" in alert and "kind: HazardKind" in alert
+            and "category: HazardCategory" in alert and "severity: AlertSeverity" in alert
+            and "persistent: Boolean" in alert,
+        "使用 GlyphCanvas": "GlyphCanvas(" in alert,
+        "安全色 token": all(token in alert for token in ("colors.statusInfo", "colors.statusNotice", "colors.statusWarn", "colors.statusSevere")),
+        "HazardKind 分支": all(f"HazardKind.{m}" in alert for m in hazard_members) and len(hazard_members) == 3,
+        "HazardCategory 分支": all(f"HazardCategory.{m}" in alert for m in category_members) and len(category_members) == 7,
+    }
+    results.append((
+        "Task 8 守卫：AlertGlyph 覆盖类型与类别且只取预警安全色",
+        all(alert_checks.values()),
+        "缺项: " + ", ".join(k for k, v in alert_checks.items() if not v) if not all(alert_checks.values()) else "预警图标条件满足",
+    ))
+
+    icon_checks = {
+        "Dock 使用 GlyphSpec 操作图标尺寸": "GlyphSpec.sizeAction" in dock and "GlyphCanvas(" in dock
+            and "ComponentTokens.Dock.buttonSize" in dock,
+        "App 图标构图参数不变": "PLANET_R = 17.5" in icon and "ROT = math.radians(-26.0)" in icon
+            and "PLANET_CX, PLANET_CY = 54.0, 54.0" in icon and "LIGHT_X, LIGHT_Y = 58.0, 50.0" in icon,
+    }
+    results.append((
+        "Task 8 守卫：Dock 图标对齐 GlyphSpec 且 App 图标构图核心参数不变",
+        all(icon_checks.values()),
+        "缺项: " + ", ".join(k for k, v in icon_checks.items() if not v) if not all(icon_checks.values()) else "图标保护满足",
+    ))
+    return results
+
+
+def audit_task8_guards() -> None:
+    files = {}
+    for key, rel in TASK8_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task8_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -1317,6 +1437,7 @@ def main() -> int:
     audit_task3_guards()
     audit_task5_guards()
     audit_task7_guards()
+    audit_task8_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

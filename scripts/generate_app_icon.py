@@ -64,7 +64,7 @@ def pixel(x: float, y: float) -> tuple[int, int, int]:
     # 后侧轨道：柔光 + 主线
     back_band = smoothstep(0.95, 0.25, ring)
     if back_band > 0.0:
-        c = blend(c, ORBIT, 0.12 * smoothstep(1.9, 0.6, ring) + 0.45 * back_band)
+        c = blend(c, ORBIT, 0.14 * smoothstep(1.9, 0.6, ring) + 0.50 * back_band)
 
     d_planet = math.hypot(dx, dy)
     if d_planet <= PLANET_R:
@@ -73,44 +73,44 @@ def pixel(x: float, y: float) -> tuple[int, int, int]:
         f = clamp01(d_light / (PLANET_R * 2.1))
         base = blend(PLANET_LIGHT, PLANET, clamp01(f * 1.7))
         base = blend(base, PLANET_DARK, clamp01((f - 0.55) * 1.8) * 0.55)
-        # 低对比陨石坑
+        # 低对比陨石坑（48dp 下不糊成脏点）
         for cx, cy, cr in [
-            (56.2, 45.2, 2.0),
-            (62.6, 51.4, 1.45),
-            (54.0, 60.2, 1.3),
+            (56.2, 45.2, 1.8),
+            (62.6, 51.4, 1.3),
+            (54.0, 60.2, 1.2),
         ]:
             dc = math.hypot(x - cx, y - cy)
             if dc <= cr:
-                base = blend(base, CRATER_DARK, 0.20 * (1.0 - dc / cr * 0.45))
+                base = blend(base, CRATER_DARK, 0.10 * (1.0 - dc / cr * 0.45))
                 dh = math.hypot(x - (cx + cr * 0.34), y - (cy + cr * 0.34))
                 if dh <= cr * 0.42:
-                    base = blend(base, RIM, 0.24 * (1.0 - dh / (cr * 0.42)))
+                    base = blend(base, RIM, 0.12 * (1.0 - dh / (cr * 0.42)))
         # 晨昏阴影：与原图同侧（左下方夜面）
         night = smoothstep(PLANET_R - 1.5, PLANET_R + 1.1, d_light)
         base = blend(base, SHADOW, 0.55 * night)
-        # 迎光边缘高光
-        limb = smoothstep(PLANET_R - 2.2, PLANET_R - 0.5, d_planet)
+        # 迎光边缘高光（柔化收敛，不糊出圆角安全区）
+        limb = smoothstep(PLANET_R - 2.4, PLANET_R - 0.7, d_planet)
         lit_side = 1.0 - night
-        base = blend(base, RIM, 0.40 * limb * lit_side)
+        base = blend(base, RIM, 0.32 * limb * lit_side)
         c = blend(c, base, edge_fade)
 
     # 前侧轨道：柔光 + 主线（覆盖在行星之上）
     if v >= 0.0:
         front_band = smoothstep(0.98, 0.30, ring)
         if front_band > 0.0:
-            c = blend(c, ORBIT, 0.18 * smoothstep(2.1, 0.7, ring) + 0.90 * front_band)
+            c = blend(c, ORBIT, 0.20 * smoothstep(2.1, 0.7, ring) + 0.95 * front_band)
 
     # 主四角星：原位置原形状 + 极淡光晕
     sx, sy = abs(x - 78.0), abs(y - 28.0)
     star = (sx / 6.0 + sy / 1.4 <= 1.0) or (sy / 6.0 + sx / 1.4 <= 1.0)
     halo = clamp01(1.0 - math.hypot(sx, sy) / 8.4)
-    c = blend(c, STAR_MAIN, 0.14 * halo * halo)
+    c = blend(c, STAR_MAIN, 0.10 * halo * halo)
     if star:
         c = blend(c, STAR_MAIN, 1.0)
 
-    # 原小星点
-    if math.hypot(x - 30.0, y - 75.8) <= 2.2:
-        c = blend(c, STAR_SMALL, 1.0)
+    # 低存在感小星点（远离圆角边缘）
+    if math.hypot(x - 30.0, y - 75.8) <= 1.9:
+        c = blend(c, STAR_SMALL, 0.85)
     return c
 
 

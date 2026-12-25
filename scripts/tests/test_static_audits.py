@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[7:]:
+        for row in rows[8:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1363,6 +1363,146 @@ class AccentContrastMirrorTest(unittest.TestCase):
             self.assertGreaterEqual(audit_contrast.contrast_argb(accent, audit_contrast.BASALT), 4.5, f"{bid}/{key}")
             self.assertGreaterEqual(audit_contrast.contrast_argb(accent, audit_contrast.VOID), 4.5, f"{bid}/{key}")
             self.assertGreaterEqual(audit_contrast.contrast_argb(accent, on_accent), 4.5, f"{bid}/{key}")
+
+
+def _good_task8_guard_files() -> dict[str, str]:
+    weather_members = [
+        "SUN", "MOON", "CLOUD", "DUST", "RAIN", "SNOW", "CLOUD_SUN", "FLARE",
+        "SHOCK", "MAGNETAR", "IRON_RAIN", "METHANE", "PLUME", "GEYSER", "LAVA",
+    ]
+    advice_members = [
+        "SUIT", "SHIELD", "SUN", "THERMO", "WIND", "DUST", "PRESSURE",
+        "WATER", "PULSE", "SLEEP", "SIGNAL", "OBSERVE", "EQUIPMENT", "STORM",
+    ]
+    metric_members = [
+        "SUNLIGHT", "PRESSURE", "PHENOMENON", "RADIATION", "VISIBILITY",
+        "WIND", "WATER_PRESSURE", "DUST", "TEMPERATURE", "AIR",
+    ]
+    obs_members = [
+        "LIST", "PLUS", "SEARCH", "CLOSE", "BACK", "CHEVRON_DOWN", "LOCATE",
+        "RESTORE", "WIND", "VISIBILITY", "DROP", "SUN", "PRESSURE",
+    ]
+    return {
+        "grid": (
+            "object GlyphSpec {\n"
+            "    const val Viewport = 24f\n"
+            "    const val StrokePrimary = 1.75f\n"
+            "    const val StrokeEmphasis = 2f\n"
+            "    val sizeSmall = 16.dp\n    val sizeCompact = 18.dp\n    val sizeAction = 22.dp\n"
+            "    val sizeStandard = 24.dp\n    val sizeAdvice = 28.dp\n}\n"
+            "fun GlyphCanvas(modifier: Modifier = Modifier, content: DrawScope.() -> Unit) {\n"
+            "    Canvas(modifier = modifier) { val scale = size.minDimension / GlyphSpec.Viewport\n"
+            "        withTransform({ scale(scale, scale, pivot = Offset.Zero) }) { content() } }\n}\n"
+        ),
+        "weather": (
+            "\n".join(f"WeatherGlyphKind.{m} -> Unit" for m in weather_members) + "\n"
+            "fun WeatherGlyph(kind: WeatherGlyphKind, modifier: Modifier = Modifier, phase: () -> Float = { 0f }) {\n"
+            "    GlyphCanvas(modifier = modifier) { Stroke(GlyphSpec.StrokePrimary); Stroke(GlyphSpec.StrokeEmphasis) }\n}\n"
+        ),
+        "advice": (
+            "\n".join(f"AdviceIcon.{m} -> Unit" for m in advice_members) + "\n"
+            "fun AdviceGlyph(icon: AdviceIcon, modifier: Modifier = Modifier, color: Color = Color.Unspecified, phase: () -> Float = { 0f }) {\n"
+            "    GlyphCanvas(modifier = modifier) { GlyphSpec.StrokePrimary }\n}\n"
+        ),
+        "metric": (
+            "enum class MetricGlyphKind { " + ", ".join(metric_members) + " }\n"
+            + "\n".join(f"MetricGlyphKind.{m} -> Unit" for m in metric_members) + "\n"
+            "fun MetricGlyph(kind: MetricGlyphKind, modifier: Modifier = Modifier, color: Color = Color.Unspecified, phase: () -> Float = { 0f }) {\n"
+            "    GlyphCanvas(modifier = modifier) { GlyphSpec.StrokePrimary }\n}\n"
+        ),
+        "observatory": (
+            "enum class ObservatoryIcon { " + ", ".join(obs_members) + " }\n"
+            + "\n".join(f"ObservatoryIcon.{m} -> Unit" for m in obs_members) + "\n"
+            "fun ObservatoryGlyph(icon: ObservatoryIcon, modifier: Modifier = Modifier) {\n"
+            "    GlyphCanvas(modifier = modifier) { GlyphSpec.StrokePrimary }\n}\n"
+        ),
+        "alert": (
+            "fun AlertGlyph(kind: HazardKind, category: HazardCategory, severity: AlertSeverity, persistent: Boolean, modifier: Modifier = Modifier.size(22.dp)) {\n"
+            "    GlyphCanvas(modifier = modifier) {\n"
+            "        val severityColor = when (severity) { AlertSeverity.INFO -> colors.statusInfo; AlertSeverity.NOTICE -> colors.statusNotice; AlertSeverity.WARN -> colors.statusWarn; AlertSeverity.SEVERE -> colors.statusSevere }\n"
+            "        when (category) { HazardCategory.THERMAL -> Unit; HazardCategory.ATMOSPHERE -> Unit; HazardCategory.WIND -> Unit; HazardCategory.RADIATION -> Unit; HazardCategory.ACTIVITY -> Unit; HazardCategory.ORBITAL -> Unit; HazardCategory.ENVIRONMENT -> Unit }\n"
+            "        when (kind) { HazardKind.WARNING -> Unit; HazardKind.RISK -> Unit; HazardKind.WATCH -> Unit }\n"
+            "    }\n}\n"
+        ),
+        "dock": "GlyphCanvas(modifier = Modifier.size(GlyphSpec.sizeAction)) { }\nval heat = ComponentTokens.Dock.buttonSize\n",
+        "model": (
+            "enum class WeatherGlyphKind { " + ", ".join(weather_members) + " }\n"
+            "enum class AdviceIcon { " + ", ".join(advice_members) + " }\n"
+        ),
+        "atmos": (
+            "enum class HazardKind { WARNING, RISK, WATCH }\n"
+            "enum class HazardCategory { THERMAL, ATMOSPHERE, WIND, RADIATION, ACTIVITY, ORBITAL, ENVIRONMENT }\n"
+        ),
+        "icon_script": "PLANET_R = 17.5\nROT = math.radians(-26.0)\nPLANET_CX, PLANET_CY = 54.0, 54.0\nLIGHT_X, LIGHT_Y = 58.0, 50.0\n",
+    }
+
+
+class Task8StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task8_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task8_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task8_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 4)
+
+        old = {
+            "grid": "",
+            "weather": "fun WeatherGlyph(kind: WeatherGlyphKind, modifier: Modifier = Modifier) { Canvas(modifier = modifier) { Stroke(GlyphTokens.GlyphStrokeBold.toPx()) } }\nWeatherGlyphKind.SUN -> Unit\n",
+            "advice": "fun AdviceGlyph(icon: AdviceIcon, modifier: Modifier = Modifier) { Canvas(modifier = modifier) { } }\nAdviceIcon.SUIT -> Unit\n",
+            "metric": "enum class MetricGlyphKind { SUNLIGHT }\nfun MetricGlyph(kind: MetricGlyphKind, modifier: Modifier = Modifier) { Canvas(modifier = modifier) { } }\n",
+            "observatory": "enum class ObservatoryIcon { LIST }\nfun ObservatoryGlyph(icon: ObservatoryIcon, modifier: Modifier = Modifier) { Canvas(modifier = modifier) { val stroke = Stroke(width = 0.073f) } }\n",
+            "alert": "",
+            "dock": "Canvas(modifier = Modifier.size(22.dp)) { }\n",
+            "model": good["model"],
+            "atmos": good["atmos"],
+            "icon_script": "PLANET_R = 22.0\n",
+        }
+        old_results = fn(old)
+        for keyword in ("24 网格规范", "枚举分支", "AlertGlyph", "Dock"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("grid", good["grid"].replace("StrokePrimary = 1.75f", "StrokePrimary = 1.5f"), "24 网格规范"),
+            ("grid", good["grid"].replace("withTransform(", "run("), "24 网格规范"),
+            ("weather", good["weather"].replace("WeatherGlyphKind.LAVA -> Unit", ""), "枚举分支"),
+            ("weather", good["weather"] + "else -> Unit\n", "枚举分支"),
+            ("weather", good["weather"].replace("GlyphSpec.StrokeEmphasis", "1.5f"), "枚举分支"),
+            ("advice", good["advice"].replace("phase: () -> Float = { 0f }", ""), "枚举分支"),
+            ("metric", good["metric"].replace("MetricGlyphKind.AIR -> Unit", ""), "枚举分支"),
+            ("observatory", good["observatory"].replace("GlyphSpec.StrokePrimary", "GlyphTokens.GlyphStroke"), "枚举分支"),
+            ("alert", good["alert"].replace("HazardCategory.ORBITAL -> Unit;", ""), "AlertGlyph"),
+            ("alert", good["alert"].replace("colors.statusSevere", "colors.inkPrimary"), "AlertGlyph"),
+            ("dock", good["dock"].replace("GlyphSpec.sizeAction", "22.dp"), "Dock"),
+            ("icon_script", good["icon_script"].replace("PLANET_R = 17.5", "PLANET_R = 20.0"), "Dock"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task8_guards(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK8_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 8 静态守卫未全过:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":

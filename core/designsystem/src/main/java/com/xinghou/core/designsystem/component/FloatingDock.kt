@@ -1,6 +1,5 @@
 package com.xinghou.core.designsystem.component
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -23,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -163,21 +160,21 @@ private fun DockCircle(icon: DockIcon, label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(22.dp)) {
-            val stroke = Stroke(width = 1.75.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        GlyphCanvas(modifier = Modifier.size(GlyphSpec.sizeAction)) {
+            val stroke = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round)
             when (icon) {
                 DockIcon.LIST -> {
-                    listOf(0.30f, 0.50f, 0.70f).forEach { y ->
-                        drawLine(colors.inkPrimary, Offset(size.width * 0.18f, size.height * y), Offset(size.width * 0.40f, size.height * y), strokeWidth = stroke.width, cap = StrokeCap.Round)
-                        drawLine(colors.inkPrimary, Offset(size.width * 0.52f, size.height * y), Offset(size.width * 0.82f, size.height * y), strokeWidth = stroke.width, cap = StrokeCap.Round)
+                    listOf(7.2f, 12f, 16.8f).forEach { y ->
+                        drawLine(colors.inkPrimary, Offset(4.3f, y), Offset(9.1f, y), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
+                        drawLine(colors.inkPrimary, Offset(12.5f, y), Offset(19.7f, y), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                     }
                 }
                 DockIcon.PLUS -> {
-                    val path = Path().apply {
-                        moveTo(size.width * 0.5f, size.height * 0.18f)
-                        lineTo(size.width * 0.5f, size.height * 0.82f)
-                        moveTo(size.width * 0.18f, size.height * 0.5f)
-                        lineTo(size.width * 0.82f, size.height * 0.5f)
+                    val path = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(12f, 4.3f)
+                        lineTo(12f, 19.7f)
+                        moveTo(4.3f, 12f)
+                        lineTo(19.7f, 12f)
                     }
                     drawPath(path, colors.inkPrimary, style = stroke)
                 }
