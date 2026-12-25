@@ -270,6 +270,7 @@ private fun AddDestinationCard(
                     fontWeight = if (saved) FontWeight.SemiBold else FontWeight.Normal,
                     maxWidth = textWidth,
                     maxLines = policy.titleMaxLines,
+                    minLines = policy.titleMinLines,
                 )
                 Spacer(Modifier.height(2.dp))
                 XinghouText(

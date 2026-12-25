@@ -144,11 +144,23 @@ class FifteenDayPresentationTest {
         assertEquals(140f, nonlinear.columnWidthDp, 0.001f)
         assertEquals(168f, nonlinear.curveStageHeightDp, 0.001f)
 
-        for (scale in listOf(0.8f, 1f, 1.35f, 1.5f, 2f, 3f)) {
+        val largeAt150 = fifteenDayColumnPolicy(353f, 1.35f)
+        assertEquals(4.2f, largeAt150.targetVisibleColumns, 0.001f)
+        assertEquals(104f, largeAt150.columnWidthDp, 0.001f)
+        assertEquals(152f, largeAt150.curveStageHeightDp, 0.001f)
+        assertEquals(12f, largeAt150.innerPaddingDp, 0.001f)
+        assertEquals(8f, largeAt150.gapDp, 0.001f)
+
+        for (scale in listOf(0.8f, 1f, 1.3f, 1.35f, 1.5f, 2f, 3f)) {
             for (width in listOf(240f, 280f, 353f, 420f, 600f)) {
                 val p = fifteenDayColumnPolicy(width, scale)
+                val expectedMin = when {
+                    scale >= 1.5f -> 140f
+                    scale >= 1.3f -> 104f
+                    else -> 72f
+                }
                 assertTrue(p.innerPaddingDp >= 12f)
-                assertTrue(p.columnWidthDp >= if (scale >= 1.5f) 140f else 72f)
+                assertTrue(p.columnWidthDp >= expectedMin)
                 assertTrue(p.curveStageHeightDp in 124f..168f)
             }
         }
@@ -218,9 +230,13 @@ class FifteenDayPresentationTest {
         assertEquals(12f, largeNarrow.innerPaddingDp, 0.001f)
         assertEquals(168f, largeNarrow.curveStageHeightDp, 0.001f)
         val mediumNarrow = fifteenDayColumnPolicy(280f, 1.3f)
-        assertTrue(mediumNarrow.columnWidthDp >= 72f)
+        assertTrue(mediumNarrow.columnWidthDp >= 104f)
+        assertTrue(mediumNarrow.columnWidthDp - mediumNarrow.innerPaddingDp * 2f >= 80f)
         assertEquals(124f, mediumNarrow.curveStageHeightDp, 0.001f)
         assertTrue(mediumNarrow.columnWidthDp < largeNarrow.columnWidthDp)
+        val midNarrow = fifteenDayColumnPolicy(280f, 1.35f)
+        assertTrue(midNarrow.columnWidthDp >= 104f)
+        assertEquals(152f, midNarrow.curveStageHeightDp, 0.001f)
     }
 
     @Test

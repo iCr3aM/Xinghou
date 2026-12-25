@@ -83,4 +83,8 @@ object SavedDestinations {
         if (from == saved.lastIndex && to == 0) return 1
         return if (to > from) 1 else -1
     }
+
+    /** 管理页提示条：确认恢复默认或已保存列表实际变化（删除/撤销/恢复）后清空残留提示。 */
+    fun noticeAfterMutation(current: String, resetConfirmed: Boolean = false, savedIdsChanged: Boolean = false): String =
+        if (resetConfirmed || savedIdsChanged) "" else current
 }

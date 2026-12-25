@@ -144,6 +144,35 @@ class DayAdvicePolicyTest {
     }
 
     @Test
+    fun identicalThreeDayForecastStillProducesDistinctDeterministicSummaries() {
+        val identical = day("今天", "晴", -73, -19, wind = WindInfo(8.7, WindUnit.MPS))
+        for (icon in AdviceIcon.entries) {
+            val selected = LifeAdvice(label = "夜间保暖", icon = icon, reason = "外层说明", detail = "详情")
+            val results = (0..2).map { i ->
+                dailyAdviceFor(identical, selected, TemperatureUnit.CELSIUS, special = false, dayIndex = i)
+            }
+            assertEquals("icon=$icon 三日正文应互不相同: ${results.map { it.summary }}", 3, results.map { it.summary }.distinct().size)
+            results.forEach { r ->
+                assertTrue(r.summary.isNotBlank())
+                assertTrue("含条件: ${r.summary}", r.summary.contains("晴"))
+                assertTrue(
+                    "含格式化高温: ${r.summary}",
+                    r.summary.contains(TemperatureFormatter.formatDayHigh(identical, TemperatureUnit.CELSIUS)),
+                )
+                assertTrue("summary 超长: ${r.summary}", r.summary.length <= 18)
+                assertTrue("summary 超宽: ${emWidth(r.summary)} ${r.summary}", emWidth(r.summary) <= 15.6)
+                assertFalse(r.summary.contains('\u00B7'))
+                for (term in forbiddenTerms) assertFalse("含禁词 $term: ${r.summary}", r.summary.contains(term))
+            }
+            val repeated = (0..2).map { i ->
+                dailyAdviceFor(identical, selected, TemperatureUnit.CELSIUS, special = false, dayIndex = i)
+            }
+            assertEquals(results, repeated)
+            assertEquals(results[0], dailyAdviceFor(identical, selected, TemperatureUnit.CELSIUS, special = false))
+        }
+    }
+
+    @Test
     fun windSpreadAndNightConditionAlsoDifferentiateSummary() {
         val base = day("今天", "多云", 16, 22, nightCondition = "多云")
         val calm = dailyAdviceFor(base, rainSelected(), TemperatureUnit.CELSIUS, special = false)

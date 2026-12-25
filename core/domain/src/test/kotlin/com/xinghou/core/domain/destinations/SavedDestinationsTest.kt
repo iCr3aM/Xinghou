@@ -86,4 +86,13 @@ class SavedDestinationsTest {
         assertEquals(1, SavedDestinations.direction(saved, "c", "a"))
         assertEquals(-1, SavedDestinations.direction(saved, "a", "c"))
     }
+
+    @Test
+    fun noticeAfterMutation_clearsOnResetOrSavedListChange() {
+        val warning = "至少保留 1 个目的地"
+        assertEquals(warning, SavedDestinations.noticeAfterMutation(warning))
+        assertEquals("", SavedDestinations.noticeAfterMutation(warning, resetConfirmed = true))
+        assertEquals("", SavedDestinations.noticeAfterMutation(warning, savedIdsChanged = true))
+        assertEquals("", SavedDestinations.noticeAfterMutation(""))
+    }
 }

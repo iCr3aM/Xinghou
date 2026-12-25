@@ -167,6 +167,9 @@ fun LocationsRoute(
     LaunchedEffect(undoBody) {
         if (undoBody != null) lastUndo = undoBody
     }
+    LaunchedEffect(savedIds) {
+        notice = SavedDestinations.noticeAfterMutation(notice, savedIdsChanged = true)
+    }
 
     Box(modifier = modifier.fillMaxSize().background(pageBg)) {
         Column(
@@ -316,6 +319,7 @@ fun LocationsRoute(
                                                 notice = "至少保留 1 个目的地"
                                             } else {
                                                 if (openId == body.id) openId = null
+                                                notice = SavedDestinations.noticeAfterMutation(notice, savedIdsChanged = true)
                                                 undoBody = body
                                                 scope.launch {
                                                     weatherRepository.removeSavedBody(body.id)
@@ -396,6 +400,7 @@ fun LocationsRoute(
                                 onClick = {
                                     val target = removed
                                     undoBody = null
+                                    notice = SavedDestinations.noticeAfterMutation(notice, savedIdsChanged = true)
                                     scope.launch { weatherRepository.addSavedBody(target.id) }
                                 },
                                 contentDescription = "撤销移除",
@@ -456,6 +461,7 @@ fun LocationsRoute(
                                 onClick = {
                                     query = ""
                                     openId = null
+                                    notice = SavedDestinations.noticeAfterMutation(notice, resetConfirmed = true)
                                     scope.launch { weatherRepository.resetSavedBodies() }
                                     dismiss()
                                 },

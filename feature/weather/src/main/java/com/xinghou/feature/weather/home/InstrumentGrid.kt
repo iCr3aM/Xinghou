@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,8 @@ import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
+import com.xinghou.core.designsystem.theme.tokens.InstrumentTextPolicy
+import com.xinghou.core.designsystem.theme.tokens.instrumentTextPolicy
 import com.xinghou.core.domain.climate.InstrumentCardSnapshot
 import com.xinghou.core.domain.climate.InstrumentVisual
 import com.xinghou.core.domain.climate.instrumentCardsFor
@@ -49,6 +52,10 @@ internal fun InstrumentGrid(
     modifier: Modifier = Modifier,
 ) {
     val cards = instrumentCardsFor(body, unit)
+    val density = LocalDensity.current
+    val textScale = with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() }.value /
+        AdaptiveTextTokens.RowLabel.base.lineHeight.value
+    val textPolicy = instrumentTextPolicy(textScale)
     val metricPhase = rememberGlyphPhaseSource(
         MotionTokens.IconLoop.metricPeriodMs,
         enabled = LocalMotionEnabled.current,
@@ -67,6 +74,7 @@ internal fun InstrumentGrid(
                         InstrumentCard(
                             card = card,
                             width = cellWidth,
+                            textPolicy = textPolicy,
                             phase = metricPhase,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
@@ -82,6 +90,7 @@ internal fun InstrumentGrid(
 private fun InstrumentCard(
     card: InstrumentCardSnapshot,
     width: Dp,
+    textPolicy: InstrumentTextPolicy,
     phase: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
@@ -111,7 +120,8 @@ private fun InstrumentCard(
                 color = colors.inkSecondary,
                 fontWeight = FontWeight.SemiBold,
                 maxWidth = (innerWidth - 24.dp).coerceAtLeast(36.dp),
-                maxLines = 2,
+                maxLines = textPolicy.titleMaxLines,
+                minLines = textPolicy.titleMinLines,
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -120,7 +130,7 @@ private fun InstrumentCard(
                 text = card.value,
                 role = AdaptiveTextTokens.Metric,
                 maxWidth = innerWidth,
-                maxLines = 1,
+                maxLines = textPolicy.valueMaxLines,
                 fontWeight = FontWeight.Light,
             )
         }

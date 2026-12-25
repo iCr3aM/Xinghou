@@ -20,6 +20,7 @@ class AdaptiveLayoutPolicyTest {
         val largeCompact = threeDayColumnWidths(compact = true, textScale = 1.6f)
         assertTrue(largeCompact.labelWidth >= 52.dp)
         assertTrue(largeCompact.tempWidth >= 60.dp)
+        assertEquals(largeCompact, threeDayColumnWidths(compact = true, textScale = 1.5f))
 
         val large = threeDayColumnWidths(compact = false, textScale = 1.6f)
         assertTrue(large.labelWidth >= 56.dp)
@@ -57,6 +58,7 @@ class AdaptiveLayoutPolicyTest {
         assertTrue(large.rangeMaxWidth >= 128.dp)
         assertEquals(2, large.rangeMaxLines)
 
+        assertEquals(large, manageCardTextPolicy(1.5f))
         assertEquals(large, manageCardTextPolicy(2f))
     }
 
@@ -68,20 +70,43 @@ class AdaptiveLayoutPolicyTest {
         assertEquals(LayoutTokens.itemGap, regular.gridHorizontalGap)
 
         val medium = addDestinationCardPolicy(1.3f)
+        assertEquals(1, medium.titleMinLines)
         assertEquals(1, medium.titleMaxLines)
         assertEquals(16.dp, medium.horizontalPadding)
         assertEquals(LayoutTokens.itemGap, medium.gridHorizontalGap)
 
         val large = addDestinationCardPolicy(1.6f)
+        assertEquals(2, large.titleMinLines)
         assertEquals(2, large.titleMaxLines)
         assertEquals(12.dp, large.horizontalPadding)
         assertEquals(8.dp, large.gridHorizontalGap)
 
+        assertEquals(large, addDestinationCardPolicy(1.5f))
         assertEquals(large, addDestinationCardPolicy(2f))
 
         val contentWidth = 320.dp - LayoutTokens.pageHorizontalPadding * 2f
         val columnWidth = (contentWidth - large.gridHorizontalGap) / 2f
         val textWidth = columnWidth - large.horizontalPadding * 2f
         assertTrue("textWidth=$textWidth", textWidth >= 110.dp)
+    }
+
+    @Test
+    fun instrumentPolicyKeepsTitleRowsEqualAndValueCompleteAtLargeText() {
+        val regular = instrumentTextPolicy(1f)
+        assertEquals(1, regular.titleMinLines)
+        assertEquals(2, regular.titleMaxLines)
+        assertEquals(1, regular.valueMaxLines)
+
+        val medium = instrumentTextPolicy(1.3f)
+        assertEquals(1, medium.titleMinLines)
+        assertEquals(1, medium.valueMaxLines)
+
+        val large = instrumentTextPolicy(1.6f)
+        assertEquals(2, large.titleMinLines)
+        assertEquals(2, large.titleMaxLines)
+        assertEquals(2, large.valueMaxLines)
+
+        assertEquals(large, instrumentTextPolicy(1.5f))
+        assertEquals(large, instrumentTextPolicy(2f))
     }
 }

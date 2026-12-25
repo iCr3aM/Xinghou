@@ -132,18 +132,36 @@ fun manageCardTextPolicy(textScale: Float): ManageCardTextPolicy {
 }
 
 data class AddDestinationCardPolicy(
+    val titleMinLines: Int,
     val titleMaxLines: Int,
     val horizontalPadding: Dp,
     val gridHorizontalGap: Dp,
 )
 
-/** 添加页胶囊卡片：大字号下标题允许两行并按需收紧内边距与列间距，避免长标题裁切。 */
+/** 添加页胶囊卡片：大字号下标题保留两行高度并按需收紧内边距与列间距，避免长标题裁切与同排错位。 */
 fun addDestinationCardPolicy(textScale: Float): AddDestinationCardPolicy {
     val wrapTitle = textScale >= 1.5f
     val denseLarge = textScale >= 1.5f
     return AddDestinationCardPolicy(
+        titleMinLines = if (wrapTitle) 2 else 1,
         titleMaxLines = if (wrapTitle) 2 else 1,
         horizontalPadding = if (denseLarge) ComponentTokens.Add.horizontalPaddingLarge else ComponentTokens.Add.horizontalPadding,
         gridHorizontalGap = if (denseLarge) ComponentTokens.Add.gridGapLarge else LayoutTokens.itemGap,
+    )
+}
+
+data class InstrumentTextPolicy(
+    val titleMinLines: Int,
+    val titleMaxLines: Int,
+    val valueMaxLines: Int,
+)
+
+/** 观测仪表：大字号下标题保留两行等高、数值允许两行完整显示，避免四列基线错位与裁切。 */
+fun instrumentTextPolicy(textScale: Float): InstrumentTextPolicy {
+    val large = textScale >= 1.5f
+    return InstrumentTextPolicy(
+        titleMinLines = if (large) 2 else 1,
+        titleMaxLines = 2,
+        valueMaxLines = if (large) 2 else 1,
     )
 }

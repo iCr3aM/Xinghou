@@ -201,7 +201,13 @@ private fun candidatesFor(
 }
 
 /** 三日生活建议：按所选主题族与当日条件、温度、风况与 K 温差生成短标签和差异化正文。 */
-fun dailyAdviceFor(day: ForecastDay, selected: LifeAdvice, unit: TemperatureUnit, special: Boolean): DayAdviceContent {
+fun dailyAdviceFor(
+    day: ForecastDay,
+    selected: LifeAdvice,
+    unit: TemperatureUnit,
+    special: Boolean,
+    dayIndex: Int = 0,
+): DayAdviceContent {
     val cond = day.condition.trim().ifBlank { day.nightCondition.trim().ifBlank { "日常" } }
     val nightCond = day.nightCondition.trim()
     val highText = TemperatureFormatter.formatDayHigh(day, unit)
@@ -248,9 +254,15 @@ fun dailyAdviceFor(day: ForecastDay, selected: LifeAdvice, unit: TemperatureUnit
     val label = labelFor(family, bucket, selected, spreadK).take(4).ifBlank { "留意" }
     val prefix = "${cond}${highText}，"
     val candidates = candidatesFor(family, bucket, cond, cold, windy, nightWet, spreadK) + listOf("从容出行", "留意")
-    val chosen = candidates.firstOrNull { c ->
+    val fitting = candidates.filter { c ->
         val full = "$prefix$c"
         full.length <= MAX_SUMMARY_LEN && emUnitsWidth(full) <= MAX_SUMMARY_EM
-    } ?: "留意"
+    }
+    val chosen = if (fitting.isEmpty()) {
+        "留意"
+    } else {
+        val slot = ((dayIndex % fitting.size) + fitting.size) % fitting.size
+        fitting[slot]
+    }
     return DayAdviceContent(label, "$prefix$chosen", selected.icon)
 }

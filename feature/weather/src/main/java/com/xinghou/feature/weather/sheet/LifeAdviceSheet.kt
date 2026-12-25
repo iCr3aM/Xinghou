@@ -144,7 +144,7 @@ private fun DayAdviceCard(
 ) {
     val colors = LocalXinghouColors.current
     val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)} / ${TemperatureFormatter.formatDayLow(day, unit)}"
-    val daily = dailyAdviceFor(day, advice, unit, special)
+    val daily = dailyAdviceFor(day, advice, unit, special, dayIndex = index)
     Column(
         modifier = modifier
             .testTag("life_day_col_$index")

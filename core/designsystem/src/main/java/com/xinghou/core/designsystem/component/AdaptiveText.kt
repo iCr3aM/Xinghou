@@ -46,6 +46,7 @@ fun XinghouText(
     fontWeight: FontWeight? = null,
     maxWidth: Dp? = null,
     maxLines: Int = role.maxLines,
+    minLines: Int = 1,
     maxSp: Float? = null,
     overflow: TextOverflow = TextOverflow.Clip,
 ) {
@@ -86,6 +87,7 @@ fun XinghouText(
         modifier = modifier,
         style = style,
         maxLines = maxLines,
+        minLines = minLines,
         overflow = overflow,
     )
 }
