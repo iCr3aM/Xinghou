@@ -14,6 +14,7 @@ import zlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import audit_deep  # noqa: E402
 import audit_metrics  # noqa: E402
 import audit_v10  # noqa: E402
 
@@ -653,9 +654,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        self.assertIn("已完成", rows[0][2])
-        self.assertIn("hash 见 git log", rows[0][2])
-        for row in rows[1:]:
+        for row in rows[:2]:
+            self.assertIn("已完成", row[2])
+            self.assertIn("hash 见 git log", row[2])
+        for row in rows[2:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -803,6 +805,210 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
 
         p = run_python(["scripts/audit_v10.py"])
         self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr)
+
+
+def _good_task2_guard_files() -> dict[str, str]:
+    return {
+        "home": (
+            "val paused = show15DaySheet || selectedAdvice != null\n"
+            "if (show15DaySheet) { FifteenDaySheet(body = body, onDismiss = { show15DaySheet = false }) }\n"
+        ),
+        "settings": (
+            "var showCredits by remember { mutableStateOf(false) }\n"
+            "if (showCredits) { XinghouSheet(onDismissRequest = { showCredits = false }) { dismiss ->\n"
+            "    XinghouSheetHeader(title = \"素材与许可\", onClose = dismiss)\n"
+            "} }\n"
+        ),
+        "sheet": (
+            "val latestOnDismiss by rememberUpdatedState(onDismissRequest)\n"
+            "fun dismiss() {\n"
+            "    if (!closing) closing = true\n"
+            "}\n"
+            "BackHandler(enabled = !closing) { dismiss() }\n"
+            "LaunchedEffect(closing, motionEnabled) {\n"
+            "    if (closing) latestOnDismiss()\n"
+            "}\n"
+            "if (shouldDismissSheetOnDrag(dragAnim.value, 90.dp.toPx())) dismiss()\n"
+        ),
+        "process_card": (
+            "import com.xinghou.core.domain.climate.ProcessSummary\n"
+            "internal fun ProcessCard(summary: ProcessSummary) {\n"
+            "    Text(summary.headline)\n"
+            "    Text(summary.caption)\n"
+            "}\n"
+        ),
+        "process_policy": (
+            "fun processSummary(body: CelestialBody): ProcessSummary? {\n"
+            "    val m = body.metrics\n"
+            "    return if (body.parentBodyId == \"earth\" && m.precipProbabilityPct != null) {\n"
+            "        ProcessSummary(\"降水过程\", body.condition, \"云量 ${m.cloudCoverPct}%\")\n"
+            "    } else null\n"
+            "}\n"
+        ),
+        "instrument": (
+            "internal fun InstrumentGrid(body: CelestialBody, unit: TemperatureUnit) {\n"
+            "    val cards = instrumentCardsFor(body, unit)\n"
+            "    when (cards[0].visual) { InstrumentVisual.PRESSURE -> Unit; else -> Unit }\n"
+            "}\n"
+        ),
+        "life_sheet": (
+            "val daily = dailyAdviceFor(day, advice, unit, special)\n"
+            "Text(text = daily.label)\n"
+            "Text(text = daily.summary)\n"
+        ),
+        "design_gradle": 'implementation(project(":core:model"))\n',
+    }
+
+
+def _old_task2_guard_files() -> dict[str, str]:
+    return {
+        "home": (
+            "import androidx.activity.compose.BackHandler\n"
+            "val paused = show15DaySheet || selectedAdvice != null || selectedAlert != null\n"
+            "BackHandler(enabled = paused) {\n"
+            "    when {\n"
+            "        selectedAlert != null -> selectedAlert = null\n"
+            "        selectedAdvice != null -> selectedAdvice = null\n"
+            "        show15DaySheet -> show15DaySheet = false\n"
+            "    }\n"
+            "}\n"
+        ),
+        "settings": (
+            "import androidx.activity.compose.BackHandler\n"
+            "BackHandler(enabled = showCredits) { showCredits = false }\n"
+        ),
+        "sheet": (
+            "var dragPx by remember { mutableFloatStateOf(0f) }\n"
+            "fun dismiss() {\n"
+            "    if (closing) return\n"
+            "    closing = true\n"
+            "    if (!motionEnabled) {\n"
+            "        onDismissRequest()\n"
+            "    } else {\n"
+            "        scope.launch {\n"
+            "            progress.animateTo(0f, MotionTokens.SheetOut)\n"
+            "            onDismissRequest()\n"
+            "        }\n"
+            "    }\n"
+            "}\n"
+            "onDragEnd = { if (dragPx > 90.dp.toPx()) dismiss() else dragPx = 0f }\n"
+        ),
+        "process_card": (
+            "internal fun processSummary(body: CelestialBody): ProcessSummary? {\n"
+            "    val m = body.metrics\n"
+            "    val cond = body.condition\n"
+            "    val isEarth = body.parentBodyId == \"earth\" || body.id.startsWith(\"earth_\")\n"
+            "    return when {\n"
+            "        isEarth && m.precipProbabilityPct != null -> {\n"
+            "            val prob = m.precipProbabilityPct!!\n"
+            "            if (prob >= 35) ProcessSummary(\"降水过程\", \"预计有降水\", \"降水概率 $prob%  云量 ${m.cloudCoverPct}%\")\n"
+            "            else ProcessSummary(\"降水过程\", \"短时间内无降水\", \"降水概率 $prob%\")\n"
+            "        }\n"
+            "        else -> null\n"
+            "    }\n"
+            "}\n"
+        ),
+        "process_policy": "",
+        "instrument": (
+            "val prob = body.alerts.firstOrNull()?.probabilityPct ?: body.forecast.firstOrNull()?.probability\n"
+            "InstrumentCardData(\"活动与概率\", body.condition, probCaption, InstrumentKind.SCALE, 0.5f)\n"
+        ),
+        "life_sheet": (
+            "val adviceText = dayAdviceLabel(day, advice, index, special)\n"
+            "XinghouText(text = adviceText, maxLines = 2)\n"
+            "private fun dayAdviceLabel(day: ForecastDay, advice: LifeAdvice, index: Int, special: Boolean): String = advice.label\n"
+        ),
+        "design_gradle": 'implementation(project(":core:model"))\n',
+    }
+
+
+class Task2StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_sheet_and_probability_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_sheet_and_probability_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results: list[tuple[str, bool, str]], keyword: str) -> bool:
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_new_guards_pass_good_fixture_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task2_guard_files()
+        good_results = fn(good)
+        bad_in_good = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad_in_good, [], f"正对照应全部 PASS: {bad_in_good}")
+        self.assertGreaterEqual(len(good_results), 6)
+
+        old_results = fn(_old_task2_guard_files())
+        for keyword in ("HomeScreen", "XinghouSheet", "过程摘要", "InstrumentGrid", "LifeAdviceSheet"):
+            self.assertFalse(
+                self.find_ok(old_results, keyword),
+                f"迁移前旧源码快照应使 {keyword} 守卫 FAIL: {old_results}",
+            )
+
+        lambda_dismiss_variants = [
+            "val dismiss: () -> Unit = { closing = true; onDismissRequest() }",
+            "val dismiss: () -> Unit = { if (!closing) { closing = true; scope.launch { onDismissRequest() } } }",
+            "fun dismiss() { closing = true; latestOnDismiss() }",
+        ]
+        for variant in lambda_dismiss_variants:
+            mutated = dict(good)
+            mutated["sheet"] = good["sheet"].replace(
+                "fun dismiss() {\n    if (!closing) closing = true\n}", variant
+            )
+            self.assertNotEqual(mutated["sheet"], good["sheet"])
+            self.assertFalse(self.find_ok(fn(mutated), "XinghouSheet"), variant)
+
+        other_mutations = [
+            ("sheet", good["sheet"].replace("BackHandler(enabled = !closing)", "BackHandler(enabled = closing)"), "XinghouSheet"),
+            ("home", good["home"] + "// BackHandler\n", "HomeScreen"),
+            ("settings", good["settings"] + "BackHandler(enabled = true) {}\n", "HomeScreen"),
+            ("process_policy", good["process_policy"] + 'val s = "降水概率 $prob%"\n', "过程摘要"),
+            ("process_policy", 'val c = "云量 ${m.precipProbabilityPct}%"', "过程摘要"),
+            ("instrument", 'val p = body.forecast.firstOrNull()?.probability\ninstrumentCardsFor(body, unit)', "InstrumentGrid"),
+            ("life_sheet", "val daily = dailyAdviceFor(day, advice, unit, special)\nText(daily.label)\ndayAdviceLabel(day)\n", "LifeAdviceSheet"),
+            ("design_gradle", good["design_gradle"] + 'implementation(project(":core:domain"))\n', "designsystem"),
+        ]
+        for key, value, keyword in other_mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+        lambda_good = dict(good)
+        lambda_good["sheet"] = good["sheet"].replace(
+            "fun dismiss() {\n    if (!closing) closing = true\n}",
+            "val dismiss: () -> Unit = { if (!closing) closing = true }",
+        )
+        self.assertTrue(self.find_ok(fn(lambda_good), "XinghouSheet"), "合法 lambda 形式 dismiss 应 PASS")
+
+        domain_import_sheet = dict(good)
+        domain_import_sheet["sheet"] = good["sheet"] + "import com.xinghou.core.domain.motion.foo\n"
+        self.assertFalse(self.find_ok(fn(domain_import_sheet), "designsystem"))
+
+    def test_repository_sources_pass_task2_guards(self):
+        fn = self.require_guard_fn()
+        rel_files = {
+            "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+            "settings": "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+            "sheet": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt",
+            "process_card": "feature/weather/src/main/java/com/xinghou/feature/weather/home/ProcessCard.kt",
+            "process_policy": "core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ProcessSummaryPolicy.kt",
+            "instrument": "feature/weather/src/main/java/com/xinghou/feature/weather/home/InstrumentGrid.kt",
+            "life_sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt",
+            "design_gradle": "core/designsystem/build.gradle.kts",
+        }
+        files: dict[str, str] = {}
+        for key, rel in rel_files.items():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 2 静态守卫未全过:\n" + "\n".join(failures))
 
 
 if __name__ == "__main__":

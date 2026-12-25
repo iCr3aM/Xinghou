@@ -1,6 +1,5 @@
 package com.xinghou.feature.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,7 +65,6 @@ fun SettingsRoute(
             context.resources.openRawResource(R.raw.attribution).bufferedReader().useLines { it.toList() }
         }.getOrDefault(emptyList())
     }
-    BackHandler(enabled = showCredits) { showCredits = false }
 
     Box(
         modifier = modifier

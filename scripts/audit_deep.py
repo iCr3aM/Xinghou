@@ -422,7 +422,7 @@ def audit_logic_guards() -> None:
     check("frameRect()" in gauges_src and "PressureTrack(" in gauges_src
           and "StrokeWidth = 2.4.dp" in gauges_src and "CursorRadius = 3.dp" in gauges_src
           and "0.92f" not in gauges_src and "1.05f" not in gauges_src and "0.78f" not in gauges_src
-          and "InstrumentKind.PRESSURE" in instr_src and "PressureTrack(" in instr_src,
+          and "InstrumentVisual.PRESSURE" in instr_src and "PressureTrack(" in instr_src,
           "批次 D 守卫：四仪表统一框架/线宽/游标，大气气压改为水平压力轨", "InstrumentGauges + InstrumentGrid")
     add_d_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     check("BoxWithConstraints" in add_d_src and "AddCardMinHeightDp = 72" in add_d_src
@@ -898,9 +898,143 @@ def audit_scene_plate_units_tokens() -> None:
           f"{len(rule_files)} 个规则文件 + 特殊目录")
 
 
+TASK2_GUARD_PATHS = {
+    "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "settings": "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
+    "sheet": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt",
+    "process_card": "feature/weather/src/main/java/com/xinghou/feature/weather/home/ProcessCard.kt",
+    "process_policy": "core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ProcessSummaryPolicy.kt",
+    "instrument": "feature/weather/src/main/java/com/xinghou/feature/weather/home/InstrumentGrid.kt",
+    "life_sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt",
+    "design_gradle": "core/designsystem/build.gradle.kts",
+}
+
+
+def _guard_source(files: dict[str, str], key: str) -> str:
+    rel = TASK2_GUARD_PATHS[key]
+    base = rel.rsplit("/", 1)[-1]
+    if rel in files:
+        return files[rel]
+    if key in files:
+        return files[key]
+    for k, v in files.items():
+        norm = k.replace("\\", "/")
+        if norm.endswith("/" + rel) or norm == base:
+            return v
+    return ""
+
+
+def _extract_dismiss_body(source: str) -> str:
+    m = re.search(r"\bfun\s+dismiss\s*\([^)]*\)\s*\{|(?:val|var)\s+dismiss\b[^=\n]*=\s*\{", source)
+    if not m:
+        return ""
+    start = source.index("{", m.start())
+    depth = 0
+    for i in range(start, len(source)):
+        ch = source[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start:i + 1]
+    return ""
+
+
+def check_sheet_and_probability_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """Task 2 纯静态守卫：files 支持逻辑键（TASK2_GUARD_PATHS 的 key）或仓库相对路径键。"""
+    home = _guard_source(files, "home")
+    settings = _guard_source(files, "settings")
+    sheet = _guard_source(files, "sheet")
+    process_card = _guard_source(files, "process_card")
+    process_policy = _guard_source(files, "process_policy")
+    instrument = _guard_source(files, "instrument")
+    life_sheet = _guard_source(files, "life_sheet")
+    design_gradle = _guard_source(files, "design_gradle")
+
+    results: list[tuple[str, bool, str]] = []
+
+    home_ok = "BackHandler" not in home and "BackHandler" not in settings
+    results.append((
+        "Task 2 守卫：HomeScreen 与 SettingsScreen 不含外层 BackHandler",
+        home_ok,
+        f"home_has={'BackHandler' in home}, settings_has={'BackHandler' in settings}",
+    ))
+
+    dismiss_body = _extract_dismiss_body(sheet)
+    sheet_checks = {
+        "内置 BackHandler(enabled = !closing)": "BackHandler(enabled = !closing)" in sheet,
+        "dismiss 置 closing = true": bool(dismiss_body) and "closing = true" in dismiss_body,
+        "dismiss 体内不直接回调": bool(dismiss_body) and "onDismissRequest" not in dismiss_body and "latestOnDismiss" not in dismiss_body,
+        "LaunchedEffect(closing, motionEnabled) 驱动退场": "LaunchedEffect(closing, motionEnabled)" in sheet,
+        "统一出口 latestOnDismiss()": "latestOnDismiss()" in sheet and "rememberUpdatedState" in sheet,
+        "拖拽阈值纯函数 shouldDismissSheetOnDrag(": "shouldDismissSheetOnDrag(" in sheet,
+    }
+    results.append((
+        "Task 2 守卫：XinghouSheet 内置返回拦截与统一退场状态机",
+        all(sheet_checks.values()),
+        "缺项: " + ", ".join(k for k, v in sheet_checks.items() if not v) if not all(sheet_checks.values()) else "6 项结构条件满足",
+    ))
+
+    process_combined = process_card + "\n" + process_policy
+    process_checks = {
+        "无降水概率字样": "降水概率" not in process_combined,
+        "无 prob 百分比拼接": not re.search(r"\$\{?prob\}?%", process_combined),
+        "precipProbabilityPct 不拼百分比": not re.search(r"precipProbabilityPct[^\n]*%|%[^\n]*precipProbabilityPct", process_combined),
+        "无旧断言性降水结论": "预计有降水" not in process_combined and "短时间内无降水" not in process_combined,
+        "保留当前条件正文": "body.condition" in process_combined or "summary.headline" in process_combined,
+    }
+    results.append((
+        "Task 2 守卫：过程摘要去除未校准降水概率百分比",
+        all(process_checks.values()),
+        "缺项: " + ", ".join(k for k, v in process_checks.items() if not v) if not all(process_checks.values()) else "概率去伪与中性条件满足",
+    ))
+
+    instr_checks = {
+        "调用 instrumentCardsFor(": "instrumentCardsFor(" in instrument,
+        "不直读 alerts.firstOrNull 概率": "alerts.firstOrNull()?.probabilityPct" not in instrument,
+        "不直读 forecast.firstOrNull 概率": "forecast.firstOrNull()?.probability" not in instrument,
+        "私有 InstrumentKind 已移除": "InstrumentKind." not in instrument,
+    }
+    results.append((
+        "Task 2 守卫：InstrumentGrid 消费 domain 快照且不接未校准概率",
+        all(instr_checks.values()),
+        "缺项: " + ", ".join(k for k, v in instr_checks.items() if not v) if not all(instr_checks.values()) else "快照驱动满足",
+    ))
+
+    life_checks = {
+        "调用 dailyAdviceFor(": "dailyAdviceFor(" in life_sheet,
+        "渲染 daily.summary": "daily.summary" in life_sheet,
+        "旧轮换 dayAdviceLabel 已移除": "dayAdviceLabel" not in life_sheet,
+    }
+    results.append((
+        "Task 2 守卫：LifeAdviceSheet 使用 dailyAdviceFor 渲染差异化正文",
+        all(life_checks.values()),
+        "缺项: " + ", ".join(k for k, v in life_checks.items() if not v) if not all(life_checks.values()) else "三日正文接入满足",
+    ))
+
+    ds_ok = ":core:domain" not in design_gradle and "com.xinghou.core.domain" not in sheet
+    results.append((
+        "Task 2 守卫：designsystem 不反向依赖 domain",
+        ds_ok,
+        f"gradle_dep={':core:domain' in design_gradle}, sheet_import={'com.xinghou.core.domain' in sheet}",
+    ))
+    return results
+
+
+def audit_task2_guards() -> None:
+    files = {}
+    for key, rel in TASK2_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_sheet_and_probability_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
+    audit_task2_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

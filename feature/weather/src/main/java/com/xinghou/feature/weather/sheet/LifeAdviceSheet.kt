@@ -32,6 +32,7 @@ import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.domain.advice.dailyAdviceFor
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.LifeAdvice
@@ -109,7 +110,6 @@ fun LifeAdviceSheet(
                                 advice = advice,
                                 unit = unit,
                                 special = body.extremeTemperatureK != null,
-                                index = index,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -128,12 +128,11 @@ private fun DayAdviceCard(
     advice: LifeAdvice,
     unit: TemperatureUnit,
     special: Boolean,
-    index: Int,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
     val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)} / ${TemperatureFormatter.formatDayLow(day, unit)}"
-    val adviceText = dayAdviceLabel(day, advice, index, special)
+    val daily = dailyAdviceFor(day, advice, unit, special)
     Column(
         modifier = modifier.padding(vertical = LayoutTokens.rowGap),
         horizontalAlignment = Alignment.Start,
@@ -162,30 +161,22 @@ private fun DayAdviceCard(
             maxLines = 2,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
-        AdviceGlyph(icon = advice.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
+        AdviceGlyph(icon = daily.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)
         Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
-            text = adviceText,
+            text = daily.label,
             role = AdaptiveTextTokens.Condition,
             color = colors.inkPrimary,
             textAlign = TextAlign.Start,
             maxLines = 2,
         )
+        Spacer(Modifier.height(LayoutTokens.rowGap))
+        XinghouText(
+            text = daily.summary,
+            role = AdaptiveTextTokens.Caption,
+            color = colors.inkSecondary,
+            textAlign = TextAlign.Start,
+            maxLines = 3,
+        )
     }
-}
-
-private fun dayAdviceLabel(day: ForecastDay, advice: LifeAdvice, index: Int, special: Boolean): String {
-    val condition = day.condition
-    val highC = day.highC
-    val range = day.highC - day.lowC
-    val labels = when {
-        special -> listOf("防护出行", "观景窗口", "休整留意")
-        condition.contains("雨") -> listOf("防雨出行", "防滑留意", "防雨出行")
-        condition.contains("雪") -> listOf("防雪防滑", "防寒穿搭", "防雪防滑")
-        highC <= -15 -> listOf("防寒穿搭", "保暖出行", "防寒穿搭")
-        range >= 15 -> listOf("温差留意", "分层穿搭", "温差留意")
-        highC >= 32 -> listOf("防晒补水", "遮阳出行", "补水休整")
-        else -> listOf(advice.label, "轻装出行", "行程留意")
-    }
-    return labels[index % labels.size]
 }

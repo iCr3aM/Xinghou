@@ -1,5 +1,6 @@
 package com.xinghou.core.designsystem.component
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,10 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
+import com.xinghou.core.model.shouldDismissSheetOnDrag
 import kotlinx.coroutines.launch
 
 /** 统一 Sheet 头部：标题左对齐、右侧 48dp 关闭位，避免居中标题造成的左右占位不齐。 */
@@ -82,7 +84,7 @@ fun XinghouSheetHeader(
 
 /**
  * 统一 Sheet 壳：贴在页面根 Box 内渲染，高度随内容自适应并以 heightFraction 为上限；
- * 弹簧进出场、动画结束后卸载、拖拽 / 返回键关闭、状态栏与内容区 scrim 覆盖。
+ * 弹簧进出场、动画结束后卸载、拖拽 / 返回键关闭、状态栏与内容区遮罩覆盖。
  */
 @Composable
 fun XinghouSheet(
@@ -96,44 +98,56 @@ fun XinghouSheet(
     val motionEnabled = LocalMotionEnabled.current
     val scope = rememberCoroutineScope()
     val progress = remember { Animatable(if (motionEnabled) 0f else 1f) }
+    val dragAnim = remember { Animatable(0f) }
     var closing by remember { mutableStateOf(false) }
+    var closeNotified by remember { mutableStateOf(false) }
+    val latestOnDismiss by rememberUpdatedState(onDismissRequest)
     val density = LocalDensity.current
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.dp
     val sheetMaxHeight = (screenHeightDp * heightFraction.coerceIn(0.45f, 0.96f)).coerceAtLeast(280.dp)
     val sheetHeightPx = with(density) { sheetMaxHeight.toPx() }
-    var dragPx by remember { mutableFloatStateOf(0f) }
 
     fun dismiss() {
-        if (closing) return
-        closing = true
-        if (!motionEnabled) {
-            onDismissRequest()
+        if (!closing) closing = true
+    }
+
+    BackHandler(enabled = !closing) { dismiss() }
+
+    LaunchedEffect(closing, motionEnabled) {
+        if (!closing) {
+            if (motionEnabled && progress.value < 1f) {
+                progress.animateTo(1f, MotionTokens.SheetIn)
+            } else {
+                progress.snapTo(1f)
+            }
         } else {
-            scope.launch {
+            if (motionEnabled) {
                 progress.animateTo(0f, MotionTokens.SheetOut)
-                onDismissRequest()
+            } else {
+                progress.snapTo(0f)
+            }
+            if (!closeNotified) {
+                closeNotified = true
+                latestOnDismiss()
             }
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (motionEnabled) {
-            progress.animateTo(1f, MotionTokens.SheetIn)
-        }
-    }
-
-    val p = progress.value
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.scrimStrong.copy(alpha = 0.45f * p.coerceIn(0f, 1f)))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { dismiss() },
-            ),
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.BottomCenter,
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
+                .background(colors.scrimStrong.copy(alpha = 0.45f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = { dismiss() },
+                ),
+        )
         Column(
             modifier = Modifier
                 .widthIn(max = LayoutTokens.sheetMaxWidth)
@@ -141,7 +155,9 @@ fun XinghouSheet(
                 .heightIn(max = sheetMaxHeight)
                 .then(if (fillHeight) Modifier.height(sheetMaxHeight) else Modifier)
                 .graphicsLayer {
-                    translationY = (1f - p) * sheetHeightPx + dragPx
+                    val p = progress.value.coerceIn(0f, 1f)
+                    alpha = p
+                    translationY = (1f - progress.value) * sheetHeightPx + dragAnim.value
                 }
                 .clip(ShapeTokens.Sheet)
                 .background(colors.sheet)
@@ -157,16 +173,26 @@ fun XinghouSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(24.dp)
-                    .pointerInput(Unit) {
+                    .pointerInput(motionEnabled) {
                         detectVerticalDragGestures(
-                            onDragStart = { dragPx = 0f },
-                            onDragCancel = { dragPx = 0f },
+                            onDragCancel = {
+                                scope.launch {
+                                    if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Press) else dragAnim.snapTo(0f)
+                                }
+                            },
                             onDragEnd = {
-                                if (dragPx > 90.dp.toPx()) dismiss() else dragPx = 0f
+                                if (shouldDismissSheetOnDrag(dragAnim.value, 90.dp.toPx())) {
+                                    scope.launch { dragAnim.snapTo(0f) }
+                                    dismiss()
+                                } else {
+                                    scope.launch {
+                                        if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Press) else dragAnim.snapTo(0f)
+                                    }
+                                }
                             },
                             onVerticalDrag = { change, amount ->
                                 change.consume()
-                                dragPx = (dragPx + amount).coerceAtLeast(0f)
+                                scope.launch { dragAnim.snapTo((dragAnim.value + amount).coerceAtLeast(0f)) }
                             },
                         )
                     }

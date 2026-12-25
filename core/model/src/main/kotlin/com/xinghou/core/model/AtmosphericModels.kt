@@ -160,6 +160,7 @@ data class WeatherAlert(
     val category: HazardCategory = HazardCategory.ENVIRONMENT,
     val certainty: AlertCertainty? = null,
     val persistent: Boolean = false,
+    val probabilityCalibrated: Boolean = false,
 )
 
 object WindMath {

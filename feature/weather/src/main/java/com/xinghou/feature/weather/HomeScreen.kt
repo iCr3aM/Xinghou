@@ -1,6 +1,5 @@
 package com.xinghou.feature.weather
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -67,6 +66,7 @@ import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
+import com.xinghou.core.domain.climate.processSummary
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -84,7 +84,6 @@ import com.xinghou.feature.weather.home.LifeAdviceSection
 import com.xinghou.feature.weather.home.ProcessCard
 import com.xinghou.feature.weather.home.ThreeDaySection
 import com.xinghou.feature.weather.home.WeatherAlertCard
-import com.xinghou.feature.weather.home.processSummary
 import com.xinghou.feature.weather.home.rememberTiltParallax
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
@@ -181,13 +180,6 @@ fun HomeScreen(
         var selectedAdvice by remember { mutableStateOf<LifeAdvice?>(null) }
         var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
         val paused = show15DaySheet || selectedAdvice != null || selectedAlert != null
-        BackHandler(enabled = paused) {
-            when {
-                selectedAlert != null -> selectedAlert = null
-                selectedAdvice != null -> selectedAdvice = null
-                show15DaySheet -> show15DaySheet = false
-            }
-        }
 
         HorizontalPager(
             state = pagerState,
@@ -418,6 +410,7 @@ private fun HomePageContent(
                 HomeSection(title = "观测", modifier = sectionModifier) {
                     InstrumentGrid(
                         body = body,
+                        unit = unit,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

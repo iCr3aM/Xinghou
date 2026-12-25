@@ -139,6 +139,7 @@ data class ForecastDay(
     val highK: Double? = null,
     val probability: Int? = null,
     val wind: WindInfo? = null,
+    val probabilityCalibrated: Boolean = false,
 )
 
 data class HourlyPoint(
@@ -151,6 +152,7 @@ data class HourlyPoint(
     val precipitationProbabilityPct: Int? = null,
     val precipitationMm: Double? = null,
     val cloudCoverPct: Int? = null,
+    val probabilityCalibrated: Boolean = false,
 )
 
 data class DetailMetric(
