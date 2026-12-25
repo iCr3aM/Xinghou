@@ -61,7 +61,7 @@ temperature/
 
 版本基线：Gradle Wrapper 8.9、AGP 8.7.3、Kotlin 2.0.21、Compose BOM 2024.09.00、compileSdk / targetSdk 35、minSdk 26、JDK 17。工作区已预置 JDK 17、Android SDK 35 与本地 Gradle 8.9（见 `docs/10` 第 2 节），编译与单测均已离线通过。
 
-精选目的地目录：`core/data/src/main/assets/offline/catalog_v10.json`，由 `scripts/build_catalog_v10.py` 生成；含 12 个主天体共 98 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟挑战者深渊最深处，其它太阳系天体 64 处，系外行星 12 颗 = 4 可登陆写地表温度 + 8 不可登陆写云顶温度）、每处 `climateSpec` 与 15 日序列、独立天气色板，默认火星 耶泽罗撞击坑。运行时由 `AstronomyEngine` 与 `ClimateEngine` 按当前 UTC 覆盖为物理一致的动态天气。旧 v0.8 包仅保留作历史输入，不再接入 UI。
+精选目的地目录：`core/data/src/main/assets/offline/catalog_v10.json`，由 `scripts/build_catalog_v10.py` 生成；含 12 个主天体共 98 处精选目的地（地球 22 处含珠穆朗玛峰与马里亚纳海沟最深处，挑战者深渊为别名/备注，其它太阳系天体 64 处，系外行星 12 颗 = 4 可登陆写地表温度 + 8 不可登陆写云顶温度）、每处 `climateSpec` 与 15 日序列、独立天气色板，默认火星 耶泽罗撞击坑。运行时由 `AstronomyEngine` 与 `ClimateEngine` 按当前 UTC 覆盖为物理一致的动态天气。旧 v0.8 包仅保留作历史输入，不再接入 UI。
 
 ## 快速验证
 

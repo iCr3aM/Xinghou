@@ -217,6 +217,8 @@ data class CelestialBody(
     val category: String = "",
     val aliases: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
+    val shortNameZh: String = "",
+    val subtitleZh: String = "",
     val extremeTemperatureK: Double? = null,
     val extremeHighK: Double? = null,
     val extremeLowK: Double? = null,
@@ -234,6 +236,7 @@ data class CelestialBody(
 
     val displayTitle: String
         get() = when {
+            shortNameZh.isNotBlank() -> shortNameZh
             parentNameZh.isBlank() || cleanNameZh.startsWith(parentNameZh) -> cleanNameZh
             parentNameZh == nameZh -> cleanNameZh
             else -> "$parentNameZh $cleanNameZh"

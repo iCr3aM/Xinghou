@@ -78,6 +78,8 @@
     "耀发",
     "射电源"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 10000000000.0,
    "extremeHighK": 12000000000.0,
    "extremeLowK": 8000000000.0,
@@ -157,6 +159,8 @@
     "磁场",
     "EHT"
    ],
+   "shortNameZh": "M87*",
+   "subtitleZh": "室女座",
    "extremeTemperatureK": 20000000000.0,
    "extremeHighK": 25000000000.0,
    "extremeLowK": 15000000000.0,
@@ -235,6 +239,8 @@
     "X射线双星",
     "吸积盘"
    ],
+   "shortNameZh": "天鹅座 X-1",
+   "subtitleZh": "天鹅座",
    "extremeTemperatureK": 10000000.0,
    "extremeHighK": 12000000.0,
    "extremeLowK": 8000000.0,
@@ -313,6 +319,8 @@
     "喷流",
     "进动"
    ],
+   "shortNameZh": "SS 433",
+   "subtitleZh": "天鹰座",
    "extremeTemperatureK": 20000000.0,
    "extremeHighK": 25000000.0,
    "extremeLowK": 15000000.0,
@@ -390,6 +398,8 @@
     "类星体",
     "喷流"
    ],
+   "shortNameZh": "3C 273",
+   "subtitleZh": "室女座",
    "extremeTemperatureK": 100000.0,
    "extremeHighK": 120000.0,
    "extremeLowK": 80000.0,
@@ -469,6 +479,8 @@
     "星风",
     "中微子"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 3600.0,
    "extremeHighK": 3750.0,
    "extremeLowK": 3450.0,
@@ -548,6 +560,8 @@
     "双星",
     "星风碰撞"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 25000.0,
    "extremeHighK": 28000.0,
    "extremeLowK": 22000.0,
@@ -627,6 +641,8 @@
     "中微子",
     "激波"
    ],
+   "shortNameZh": "SN 1987A",
+   "subtitleZh": "大麦哲伦云",
    "extremeTemperatureK": 33000000.0,
    "extremeHighK": 35000000.0,
    "extremeLowK": 31000000.0,
@@ -706,6 +722,8 @@
     "脉冲星",
     "同步辐射"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 14500.0,
    "extremeHighK": 15500.0,
    "extremeLowK": 13500.0,
@@ -785,6 +803,8 @@
     "X射线",
     "JWST"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 50000000.0,
    "extremeHighK": 53000000.0,
    "extremeLowK": 47000000.0,
@@ -864,6 +884,8 @@
     "Ia型",
     "第谷"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 50000000.0,
    "extremeHighK": 52000000.0,
    "extremeLowK": 48000000.0,
@@ -943,6 +965,8 @@
     "巨耀发",
     "星震"
    ],
+   "shortNameZh": "SGR 1806-20",
+   "subtitleZh": "银河系",
    "extremeTemperatureK": 7200000.0,
    "extremeHighK": 8200000.0,
    "extremeLowK": 6200000.0,
@@ -1022,6 +1046,8 @@
     "快速射电暴",
     "中子星"
    ],
+   "shortNameZh": "SGR J1935+2154",
+   "subtitleZh": "银河系",
    "extremeTemperatureK": 6000000.0,
    "extremeHighK": 7000000.0,
    "extremeLowK": 5000000.0,
@@ -1102,6 +1128,8 @@
     "甲烷湖",
     "着陆"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 93.7,
    "extremeHighK": 96.7,
    "extremeLowK": 90.7,
@@ -1181,6 +1209,8 @@
     "SO2",
     "着陆"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 130.0,
    "extremeHighK": 145.0,
    "extremeLowK": 115.0,
@@ -1260,6 +1290,8 @@
     "冰下海洋",
     "着陆"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 75.0,
    "extremeHighK": 87.0,
    "extremeLowK": 63.0,
@@ -1339,6 +1371,8 @@
     "铁雨",
     "铁风"
    ],
+   "shortNameZh": "WASP-76b",
+   "subtitleZh": "飞马座",
    "extremeTemperatureK": 2200.0,
    "extremeHighK": 2650.0,
    "extremeLowK": 1750.0,
@@ -1418,6 +1452,8 @@
     "岩浆洋",
     "潮汐锁定"
    ],
+   "shortNameZh": "55 Cancri e",
+   "subtitleZh": "巨蟹座",
    "extremeTemperatureK": 1900.0,
    "extremeHighK": 2250.0,
    "extremeLowK": 1550.0,
@@ -1495,6 +1531,8 @@
     "微类星体",
     "X射线双星"
    ],
+   "shortNameZh": "GRS 1915+105",
+   "subtitleZh": "天鹰座",
    "extremeTemperatureK": 12000000.0,
    "extremeHighK": 15000000.0,
    "extremeLowK": 9000000.0,
@@ -1572,6 +1610,8 @@
     "X射线新星",
     "吸积盘"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 11000000.0,
    "extremeHighK": 14000000.0,
    "extremeLowK": 8000000.0,
@@ -1650,6 +1690,8 @@
     "白矮星",
     "红巨星"
    ],
+   "shortNameZh": "RS Oph",
+   "subtitleZh": "蛇夫座",
    "extremeTemperatureK": 8000000.0,
    "extremeHighK": 10000000.0,
    "extremeLowK": 6000000.0,
@@ -1728,6 +1770,8 @@
     "白矮星",
     "红巨星"
    ],
+   "shortNameZh": "北冕座T",
+   "subtitleZh": "T Coronae Borealis",
    "extremeTemperatureK": 7500000.0,
    "extremeHighK": 10000000.0,
    "extremeLowK": 5000000.0,
@@ -1806,6 +1850,8 @@
     "Ia型",
     "激波"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 55000000.0,
    "extremeHighK": 58000000.0,
    "extremeLowK": 52000000.0,
@@ -1816,13 +1862,13 @@
    "parentBodyId": "kepler_snr",
    "parentNameZh": "蛇夫座",
    "parentNameEn": "Ophiuchus",
-   "nameZh": "第谷超新星遗迹",
+   "nameZh": "开普勒超新星遗迹",
    "nameEn": "Kepler Supernova Remnant",
    "bodyType": "SUPERNOVA_REMNANT",
    "landable": false,
    "primaryMetricLabel": "激波等离子体温度",
    "temperatureKind": "SHOCK_PLASMA",
-   "locationName": "第谷超新星遗迹",
+   "locationName": "开普勒超新星遗迹",
    "condition": "监测中",
    "temperatureC": 0,
    "highC": 0,
@@ -1885,6 +1931,8 @@
     "Ia型",
     "激波"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 52000000.0,
    "extremeHighK": 55000000.0,
    "extremeLowK": 49000000.0,
@@ -1962,6 +2010,8 @@
     "超新星遗迹",
     "同步辐射"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 1000000.0,
    "extremeHighK": 1200000.0,
    "extremeLowK": 800000.0,
@@ -2040,6 +2090,8 @@
     "间歇喷发",
     "逆行轨道"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 38.0,
    "extremeHighK": 46.0,
    "extremeLowK": 30.0,
@@ -2119,6 +2171,8 @@
     "地下海洋",
     "喷泉"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 110.0,
    "extremeHighK": 128.0,
    "extremeLowK": 92.0,
@@ -2197,6 +2251,8 @@
     "盐沉积",
     "着陆"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 168.0,
    "extremeHighK": 193.0,
    "extremeLowK": 143.0,
@@ -2276,6 +2332,8 @@
     "铁蒸气",
     "大气逃逸"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 4000.0,
    "extremeHighK": 4800.0,
    "extremeLowK": 3200.0,
@@ -2356,6 +2414,8 @@
     "银道面",
     "观测"
    ],
+   "shortNameZh": "",
+   "subtitleZh": "",
    "extremeTemperatureK": 1000000.0,
    "extremeHighK": 1200000.0,
    "extremeLowK": 800000.0,

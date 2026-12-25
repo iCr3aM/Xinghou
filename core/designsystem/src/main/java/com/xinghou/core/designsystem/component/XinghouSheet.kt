@@ -88,6 +88,7 @@ fun XinghouSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     heightFraction: Float = LayoutTokens.fifteenDaySheetHeightFraction,
+    fillHeight: Boolean = false,
     content: @Composable ColumnScope.(requestDismiss: () -> Unit) -> Unit,
 ) {
     val colors = LocalXinghouColors.current
@@ -137,6 +138,7 @@ fun XinghouSheet(
                 .widthIn(max = LayoutTokens.sheetMaxWidth)
                 .fillMaxWidth()
                 .heightIn(max = sheetMaxHeight)
+                .then(if (fillHeight) Modifier.height(sheetMaxHeight) else Modifier)
                 .graphicsLayer {
                     translationY = (1f - p) * sheetHeightPx + dragPx
                 }

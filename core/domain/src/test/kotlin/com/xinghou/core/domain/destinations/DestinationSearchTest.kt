@@ -52,7 +52,7 @@ class DestinationSearchTest {
         body("mars_029", "火星", "Mars", "耶泽罗撞击坑", "Jezero Crater"),
         body("mars_027", "火星", "Mars", "奥林匹斯山", "Olympus Mons"),
         body("earth_everest", "地球", "Earth", "珠穆朗玛峰", "Mount Everest"),
-        body("earth_mariana", "地球", "Earth", "马里亚纳海沟 挑战者深渊", "Mariana Trench"),
+        body("earth_mariana", "地球", "Earth", "马里亚纳海沟", "Mariana Trench", aliases = listOf("挑战者深渊", "Challenger Deep")),
         body("saturn_049", "土星", "Saturn", "北极六边形", "North Polar Hexagon", aliases = listOf("北极六边形风暴", "土星北极六边形"), tags = listOf("极区")),
         body("bh_sgr_a", "人马座", "Sagittarius", "A*", "Sagittarius A*", aliases = listOf("人马座A*", "Sgr A*"), tags = listOf("黑洞", "银河系")),
         body("sn1987a", "大麦哲伦云", "Large Magellanic Cloud", "SN 1987A", "SN 1987A", tags = listOf("超新星", "遗迹")),

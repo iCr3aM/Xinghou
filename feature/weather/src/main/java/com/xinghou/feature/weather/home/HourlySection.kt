@@ -58,12 +58,9 @@ internal fun HourlySection(
     val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val visibleColumns = when {
-            maxWidth >= 540.dp -> 7
-            fontScale > 1.35f -> 4
-            else -> ComponentTokens.Hourly.visibleColumns
-        }
         val gap = 8.dp
+        val minCol = ComponentTokens.Hourly.minColumnWidth
+        val visibleColumns = (((maxWidth + gap) / (minCol + gap)).toInt()).coerceIn(4, 7)
         val columnWidth = (maxWidth - gap * (visibleColumns - 1)) / visibleColumns
         val density = LocalDensity.current
         val colPx = with(density) { columnWidth.toPx() }

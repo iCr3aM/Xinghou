@@ -108,21 +108,27 @@ def audit_logic_guards() -> None:
     check("smoothstep(0.11, 0.02, sdist)" in shader_src,
           "场景守卫：雪片为圆形柔边粒子", "已移除按格方块雪")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
-    check("todayColumnIndex" in sheet and "forecastTodayIndex = if (yesterday != null) todayIndex - 1 else 0" in sheet
-          and "isToday = index == forecastTodayIndex" in sheet and "yesterday" in sheet and "DayActual" in sheet,
-          "逻辑守卫 v3：15 日为 16 列（昨日 + 今天索引 1 + 后续），今日高亮与标签按昨日偏移修正",
-          "todayColumnIndex + forecastTodayIndex 偏移")
+    projection = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/FifteenDayProjection.kt")
+    check("fifteenDayRows(" in sheet and "FifteenDayRow" in projection
+          and "todayIndex = if (body.yesterday != null) 1 else 0" in projection
+          and "forecastTodayIndex = if (body.yesterday != null) todayIndex - 1 else 0" in projection
+          and "isToday = index == forecastTodayIndex" in projection and "DayActual" in projection,
+          "逻辑守卫 v3.2：15 日竖向列表为 16 行（昨日 + 今天索引 1 + 后续），今日高亮按昨日偏移",
+          "FifteenDayProjection + fifteenDayRows")
     shell_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
     check("XinghouSheetHeader(" in sheet and "onClose = dismiss" in sheet
           and "xinghouClickable(onClick = onClose" in shell_src and "closeTouch" in shell_src,
           "交互守卫 v3：15 日关闭按钮可点击且热区 48dp", "XinghouSheetHeader + closeTouch 48dp")
     check("rememberTextMeasurer" not in sheet and "drawText(measured" not in sheet
-          and "formatDayHigh" in sheet and "formatDayLow" in sheet
-          and "drawSeries(highs" in sheet and "drawSeries(lows" in sheet,
-          "UI 守卫 v3：15 日双曲线由 Canvas 绘制，标签改为组合层文本可缩放",
-          "high/low 双曲线 + 组合层温度文本")
-    check("ComponentTokens.FifteenDay.visibleColumns" in sheet,
-          "UI 守卫 v3：15 日列宽为卡片内容宽 / 统一可见列数", "固定 5 列横向滚动")
+          and "formatDayHigh(this" in projection and "formatDayLow(this" in projection
+          and "drawSeries(rows.map { it.highK" in sheet and "drawSeries(rows.map { it.lowK" in sheet
+          and "TrendBand(" in sheet and "DayRowItem(" in sheet,
+          "UI 守卫 v3.2：15 日趋势带双曲线 Canvas + 竖向组合层文本列表",
+          "TrendBand + DayRowItem + FifteenDayProjection")
+    check("ComponentTokens.FifteenDay.trendHeight" in sheet and "ComponentTokens.FifteenDay" in sheet
+          and "horizontalScroll" not in sheet and "verticalScroll(" in sheet
+          and "fillHeight = true" in sheet and "rememberSaveable" in sheet,
+          "UI 守卫 v3.2：15 日方案A 近全屏竖向列表与行内展开", "trendHeight + verticalScroll + fillHeight")
     check("aqi" not in sheet.lower(), "UI 守卫 v3：首版不显示伪造 AQI", "离线无六项浓度")
     glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
     check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
@@ -257,7 +263,7 @@ def audit_logic_guards() -> None:
     hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
     instr_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/InstrumentGrid.kt")
     check(("autoFitSp(" in home_hero_src or "autoFitSp(" in three_src) and "cardMinHeight = 148.dp" in component_tokens_src
-          and "autoFitSp(" in read(
+          and "fitSp(" in read(
               "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt"),
           "布局守卫 v3：卡片最小高度 + 同级统一字号防截断", "Details 148dp / Sheet 自适应字号")
     check("heightIn(min = 84.dp)" in home_hero_src
@@ -291,6 +297,31 @@ def audit_catalog_and_physics() -> None:
     featured_ids = re.findall(r'"([a-z0-9_]+)"', featured_block)
     check(10 <= len(featured_ids) <= 20 and all(i in catalog_ids for i in featured_ids),
           "推荐目的地：数量精简且全部存在于目录", f"{len(featured_ids)} 处")
+    # v3.2 命名与文案长度预算（中文按 1em、拉丁按 0.55em；仅扫目录/生成数据）
+    def _text_w(s: str) -> float:
+        return sum(1.0 if ord(c) >= 0x2E80 else (0.32 if c == " " else 0.55) for c in s)
+    special_bodies = json.loads(read("core/data/src/main/assets/offline/catalog_special_v11.json"))["bodies"]
+    budget_errors = []
+    for b in bodies + special_bodies:
+        clean = b["nameZh"]
+        for suffix in ("（约", "(约"):
+            if suffix in clean:
+                clean = clean.split(suffix, 1)[0].strip()
+        short = b.get("shortNameZh", "")
+        parent = b.get("parentNameZh", "")
+        display = short or (clean if (not parent or clean.startswith(parent) or parent == b["nameZh"]) else f"{parent} {clean}")
+        if _text_w(display) > 12.5:
+            budget_errors.append(f"{b['bodyId']} 显示名宽度 {_text_w(display):.1f}: {display}")
+        if b.get("subtitleZh") and _text_w(b["subtitleZh"]) > 12.5:
+            budget_errors.append(f"{b['bodyId']} 副标题宽度: {b['subtitleZh']}")
+        if len(b.get("condition", "")) > 7:
+            budget_errors.append(f"{b['bodyId']} 天气文案过长: {b['condition']}")
+    mariana = next(b for b in bodies if b["bodyId"] == "earth_mariana")
+    kepler = next(b for b in special_bodies if b["bodyId"] == "kepler_snr")
+    check(not budget_errors and mariana["nameZh"] == "马里亚纳海沟" and "挑战者深渊" in mariana.get("aliases", [])
+          and kepler["nameZh"] == "开普勒超新星遗迹",
+          "文案长度预算与命名清理：显示名/副标题 ≤12.5em、天气 ≤7 字、Mariana 短名与开普勒遗迹",
+          "; ".join(budget_errors[:6]) if budget_errors else "0 超限")
     locations_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt") + "\n" + \
         read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     add_only = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
@@ -632,17 +663,21 @@ def audit_scene_plate_units_tokens() -> None:
         "pageHorizontalPadding = 20.dp", "cardSpacing = 24.dp", "topBlurBarHeight = 56.dp",
     ] if t not in layout_tokens_src]
     layout_missing += [t for t in [
-        "visibleColumns = 5", "todayColumnIndex = 1", "aqiEnabled = false", "curveBandHeight = 44.dp",
+        "trendHeight = 112.dp", "rowMinHeight = 64.dp", "aqiEnabled = false", "curveBandHeight = 44.dp",
+        "minColumnWidth = 62.dp",
     ] if t not in component_tokens_src]
     legacy_gone = "XinghouTokens" not in theme_src
     check(not layout_missing and legacy_gone,
-          "B2 布局守卫 v3.1：LayoutTokens/ComponentTokens 齐全且旧 XinghouTokens 已删除",
-          "缺失: " + ", ".join(layout_missing) if layout_missing else "v3.1 token 齐全，旧 token 已移除")
+          "B2 布局守卫 v3.2：LayoutTokens/ComponentTokens 齐全且旧 XinghouTokens 已删除",
+          "缺失: " + ", ".join(layout_missing) if layout_missing else "v3.2 token 齐全，旧 token 已移除")
     check("XinghouSheet(" in sheet_src and "heightFraction = 0.94f" in sheet_src
-          and "dayLayout(" in sheet_src and "horizontalScroll" in sheet_src
+          and "fillHeight = true" in sheet_src and "fifteenDayRows(" in sheet_src
+          and "verticalScroll(" in sheet_src and "horizontalScroll" not in sheet_src
           and "MotionTokens.SheetIn" in sheet_shell_src and "MotionTokens.SheetOut" in sheet_shell_src,
-          "B2 布局守卫 v3.1：15 日 Sheet 内容自适应高度 + 横向滚动 + 统一弹簧壳", "")
+          "B2 布局守卫 v3.2：15 日方案A 近全屏竖向列表 + 统一弹簧壳", "")
     hourly_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
+    check("ComponentTokens.Hourly.minColumnWidth" in hourly_src and "fontScale > 1.35f" not in hourly_src,
+          "B2 布局守卫 v3.2：24h 按宽度最小列宽自适应列数", "minColumnWidth")
     alert_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
     check('"24 小时逐时天气' in hourly_src and "ComponentTokens.Hourly.curveBandHeight" in hourly_src
           and "drawPath" in hourly_src,

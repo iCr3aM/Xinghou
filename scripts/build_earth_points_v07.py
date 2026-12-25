@@ -35,7 +35,7 @@ add('north_pole', '北极点 海冰参考', 'North Pole', 'polar_extreme', '北�
 add('longyearbyen', '朗伊尔城 斯瓦尔巴', 'Longyearbyen', 'polar_extreme', '挪威', 78.2232, 15.6267, 20, 'polar', '北极圈内长期人类聚居点', 'land')
 add('summit_greenland', '格陵兰冰盖顶点', 'Summit Station Greenland', 'polar_extreme', '格陵兰', 72.58, -38.46, 3216, 'polar', '格陵兰冰穹，北大西洋高纬冰盖参考', 'ice')
 add('everest', '珠穆朗玛峰', 'Mount Everest', 'polar_extreme', '中国 尼泊尔边界', 27.9881, 86.9250, 8849, 'extreme_elevation', '地球最高峰，低气压与低气温高原边界', 'mountain')
-add('mariana_trench', '马里亚纳海沟 挑战者深渊', 'Challenger Deep, Mariana Trench', 'polar_extreme', '西太平洋', 11.3733, 142.5917, 0, 'extreme_ocean', '地球最深海沟；API 只给海面天气，深度温压另列参考', 'ocean', deep={'depth_m': 10935, 'pressure_bar': 1093, 'temperature_c': [1, 4], 'note': '海面天气来自 Open-Meteo；深海温压为参考值，不是预报'})
+add('mariana_trench', '马里亚纳海沟', 'Challenger Deep, Mariana Trench', 'polar_extreme', '西太平洋', 11.3733, 142.5917, 0, 'extreme_ocean', '地球最深海沟（挑战者深渊）；API 只给海面天气，深度温压另列参考', 'ocean', deep={'depth_m': 10935, 'pressure_bar': 1093, 'temperature_c': [1, 4], 'note': '海面天气来自 Open-Meteo；深海温压为参考值，不是预报'})
 add('dead_sea', '死海 最低陆地', 'Dead Sea', 'polar_extreme', '约旦 以色列边界', 31.5, 35.5, -430, 'extreme_elevation', '地球最低陆地表面，高气压低海拔参考', 'land')
 add('death_valley', '死亡谷 极端高温', 'Death Valley', 'polar_extreme', '美国', 36.505, -117.079, -86, 'extreme_heat', '北美极端干热盆地', 'land')
 add('in_salah', '因萨拉赫 撒哈拉', 'In Salah', 'polar_extreme', '阿尔及利亚', 27.234, 2.455, 273, 'extreme_heat', '撒哈拉沙漠腹地，极端干热参考', 'land')

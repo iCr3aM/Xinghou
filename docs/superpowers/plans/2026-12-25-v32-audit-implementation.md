@@ -199,6 +199,12 @@ fun fifteenDayRows(body: CelestialBody, unit: TemperatureUnit): List<FifteenDayR
   - 截图：393dp、320dp、200%、平板 200% 的 15 日顶部/滚动/展开行、24h 5 列/4 列。
   - Commit：`feat(ui): 15日改为竖向列表方案A、24h宽度列数与命名清理`。
 
+### B2 执行记录（2026-12-25 已完成）
+
+- 完成：新增 `FifteenDayProjection`（16 行模型/今日索引/夜间前缀去重/单位格式化）与测试；`FifteenDaySheet` 改为方案 A（`fillHeight` 近全屏、112dp 趋势带、竖向列表、行内展开夜间/风/概率、今日高亮）；`XinghouSheet` 支持 `fillHeight`；`HourlySection` 按 `minColumnWidth=62dp` 自适应 4–7 列；`ComponentTokens.FifteenDay` 更新 `trendHeight/rowMinHeight`；命名清理：`earth_mariana`→「马里亚纳海沟」（挑战者深渊保留别名）、带空格地球地名主名+副标题、`kepler_snr`→「开普勒超新星遗迹」、特殊长名短名+副标题；`CelestialBody/CatalogDto/Repository` 增 `shortNameZh/subtitleZh`；同步脚本与 `catalog_v10.json`/`catalog_special_v11.json`、docs/00/03/08/README；守卫更新为 v3.2 15 日/24h/文案预算（`audit_deep` 109 项）。
+- 验证：`:core:domain:test` 77/77；`:app:assembleDebug` 成功；`audit_v10` 132/132、`audit_deep` 109/109、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS。
+- 遗留：15/24h 真机与 200% 截图将在 B9 统一采集/复核；字体自适应仍待 B3。
+
 ---
 
 ## Batch B3：字体 Token 收口 + 仪表网格重构（T07/T01）

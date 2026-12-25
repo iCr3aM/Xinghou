@@ -499,7 +499,8 @@ internal fun ManagedDestinationCard(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = body.condition,
+                        text = listOf(body.subtitleZh.takeIf { it.isNotBlank() }, body.condition)
+                            .filterNotNull().joinToString(" / "),
                         color = Color.White.copy(alpha = 0.86f),
                         style = XinghouTypeScale.Caption,
                         maxLines = 2,

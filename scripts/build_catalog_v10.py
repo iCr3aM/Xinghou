@@ -26,6 +26,18 @@ REF_MS = int(REF_EPOCH.timestamp() * 1000)
 JD_UNIX_EPOCH = 2440587.5
 JD_J2000 = 2451545.0
 
+SHORT_LABELS = {
+    "earth_in_salah": ("因萨拉赫", "撒哈拉腹地"),
+    "earth_south_pole": ("南极点", "阿蒙森-斯科特站"),
+    "earth_vostok": ("东方站", "南极寒极"),
+    "earth_north_pole": ("北极点", "海冰"),
+    "earth_longyearbyen": ("朗伊尔城", "斯瓦尔巴"),
+    "earth_manaus": ("马瑙斯", "亚马逊雨林"),
+    "earth_bengal": ("恒河三角洲", "孟加拉湾"),
+    "earth_yakutsk": ("雅库茨克", "西伯利亚"),
+    "earth_ushuaia": ("乌斯怀亚", "巴塔哥尼亚"),
+}
+
 CONTENT_TOP = "#1A213C"
 CONTENT_BOTTOM = "#0D1226"
 
@@ -251,6 +263,8 @@ def make_destination(
     night_glyph: str = "MOON",
     night_condition: str = "晴",
     spread: int = 3,
+    short_name_zh: str = "",
+    subtitle_zh: str = "",
 ) -> dict:
     scene = SCENES[scene_key]
     accent = ACCENTS[scene_key]
@@ -261,6 +275,8 @@ def make_destination(
         "parentNameZh": parent_name_zh,
         "nameZh": name_zh,
         "nameEn": name_en,
+        "shortNameZh": short_name_zh,
+        "subtitleZh": subtitle_zh,
         "bodyType": "PLANET",
         "landable": scene_key not in ("jupiter", "saturn", "uranus", "neptune", "sun", "exo_hot_jupiter", "exo_sub_neptune"),
         "primaryMetricLabel": metric,
@@ -313,7 +329,7 @@ def build_earth() -> list[dict]:
 
     landmarks = [
         ("earth_everest", "珠穆朗玛峰", "Mount Everest", "everest", None, "earth", None, None),
-        ("earth_mariana", "马里亚纳海沟 挑战者深渊", "Challenger Deep", "mariana_trench", None, "deep_sea", None, None),
+        ("earth_mariana", "马里亚纳海沟", "Challenger Deep", "mariana_trench", None, "deep_sea", None, None),
         ("earth_dead_sea", "死海", "Dead Sea", "dead_sea", None, "earth", None, None),
         ("earth_in_salah", "撒哈拉腹地 因萨拉赫", "In Salah", "in_salah", None, "earth", None, None),
         ("earth_death_valley", "死亡谷", "Death Valley", "death_valley", None, "earth", None, None),
@@ -394,9 +410,11 @@ def build_earth() -> list[dict]:
             pill_override_final = (f"风速 {wind_ms} m/s", "WIND")
 
         uv_text = "UV 强" if uv_max >= 6 else ("UV 中等" if uv_max >= 3 else "UV 弱")
+        short_zh, subtitle_zh = SHORT_LABELS.get(dest_id, ("", ""))
         result.append(make_destination(
             dest_id=dest_id, parent_body_id="earth", parent_name_zh="地球",
-            name_zh=name_zh, name_en=name_en, metric="地表温度", kind="SURFACE",
+            name_zh=name_zh, name_en=name_en, short_name_zh=short_zh, subtitle_zh=subtitle_zh,
+            metric="地表温度", kind="SURFACE",
             condition=condition, temperature_c=temp_c, high_c=high_c, low_c=low_c,
             pill=pill_override_final, scene_key="earth",
             details=[("日照与周期", f"{sunrise} / {sunset}", f"日出日落  海拔 {elev} m", 0.70),

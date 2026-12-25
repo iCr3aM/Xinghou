@@ -467,13 +467,13 @@
       "bodyId": "earth_mariana",
       "parentBodyId": "earth",
       "parentNameZh": "地球",
-      "nameZh": "马里亚纳海沟 挑战者深渊",
+      "nameZh": "马里亚纳海沟",
       "nameEn": "Challenger Deep",
       "bodyType": "PLANET",
       "landable": true,
       "primaryMetricLabel": "深海 10,935 m",
       "temperatureKind": "DEEP_SEA",
-      "locationName": "马里亚纳海沟 挑战者深渊",
+      "locationName": "马里亚纳海沟",
       "condition": "深海 无光",
       "temperatureC": 3,
       "highC": 4,
@@ -913,7 +913,8 @@
       "aliases": [
         "马里亚纳海沟",
         "挑战者深渊",
-        "Mariana Trench"
+        "Mariana Trench",
+        "Challenger Deep"
       ],
       "tags": [
         "地球",
@@ -1831,7 +1832,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "因萨拉赫",
+      "subtitleZh": "撒哈拉腹地"
     },
     {
       "bodyId": "earth_death_valley",
@@ -3199,7 +3202,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "南极点",
+      "subtitleZh": "阿蒙森-斯科特站"
     },
     {
       "bodyId": "earth_vostok",
@@ -3655,7 +3660,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "东方站",
+      "subtitleZh": "南极寒极"
     },
     {
       "bodyId": "earth_north_pole",
@@ -4112,7 +4119,9 @@
         "行星",
         "地表",
         "北极"
-      ]
+      ],
+      "shortNameZh": "北极点",
+      "subtitleZh": "海冰"
     },
     {
       "bodyId": "earth_summit",
@@ -5024,7 +5033,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "朗伊尔城",
+      "subtitleZh": "斯瓦尔巴"
     },
     {
       "bodyId": "earth_kilimanjaro",
@@ -6392,7 +6403,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "马瑙斯",
+      "subtitleZh": "亚马逊雨林"
     },
     {
       "bodyId": "earth_congo",
@@ -7304,7 +7317,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "恒河三角洲",
+      "subtitleZh": "孟加拉湾"
     },
     {
       "bodyId": "earth_typhoon",
@@ -8216,7 +8231,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "雅库茨克",
+      "subtitleZh": "西伯利亚"
     },
     {
       "bodyId": "earth_ushuaia",
@@ -8672,7 +8689,9 @@
         "地球",
         "行星",
         "地表"
-      ]
+      ],
+      "shortNameZh": "乌斯怀亚",
+      "subtitleZh": "巴塔哥尼亚"
     },
     {
       "bodyId": "earth_mediterranean",

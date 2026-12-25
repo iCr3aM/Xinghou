@@ -42,6 +42,7 @@ object ComponentTokens {
         val visibleColumns = 5
         val visibleColumnsWide = 7
         val maxShowcases = 25
+        val minColumnWidth = 62.dp
     }
 
     object Details {
@@ -79,8 +80,8 @@ object ComponentTokens {
     }
 
     object FifteenDay {
-        val visibleColumns = 5
-        val todayColumnIndex = 1
+        val trendHeight = 112.dp
+        val rowMinHeight = 64.dp
         val aqiEnabled = false
     }
 

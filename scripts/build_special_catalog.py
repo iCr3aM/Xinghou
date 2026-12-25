@@ -81,7 +81,7 @@ OBJECTS = [
     ("sn1006","sn1006","豺狼座","Lupus","SN 1006","SN 1006","SUPERNOVA_REMNANT",False,"激波等离子体温度","SHOCK_PLASMA","SUPERNOVA_REMNANT","SHOCK",5.5e7,3.0e6,8760.0,0.52,"DETERMINISTIC",0,"激波 2900 km/s","Ia型遗迹 壳层","RADIATION",
      ["SN 1006","超新星1006"],["超新星","遗迹","Ia型","激波"],"SUPERNOVA_REMNANT",("#080B18","#243755","#10192C","#080B14","#04050A"),
      [("温度口径","激波气体约 10^7–10^8 K","推断口径"),("历史","1006 年爆发","中外史籍记录"),("壳层","约 19 pc","非热射电与 X 射线壳"),("类型","Ia 型候选","白矮星热核爆炸")]),
-    ("kepler_snr","kepler_snr","蛇夫座","Ophiuchus","第谷超新星遗迹","Kepler Supernova Remnant","SUPERNOVA_REMNANT",False,"激波等离子体温度","SHOCK_PLASMA","SUPERNOVA_REMNANT","SHOCK",5.2e7,3.0e6,8760.0,0.58,"DETERMINISTIC",0,"激波 4200 km/s","Ia型遗迹 壳层","RADIATION",
+    ("kepler_snr","kepler_snr","蛇夫座","Ophiuchus","开普勒超新星遗迹","Kepler Supernova Remnant","SUPERNOVA_REMNANT",False,"激波等离子体温度","SHOCK_PLASMA","SUPERNOVA_REMNANT","SHOCK",5.2e7,3.0e6,8760.0,0.58,"DETERMINISTIC",0,"激波 4200 km/s","Ia型遗迹 壳层","RADIATION",
      ["Kepler SNR","SN 1604","开普勒遗迹"],["超新星","遗迹","Ia型","激波"],"SUPERNOVA_REMNANT",("#080B18","#263950","#111A2C","#080B14","#04050A"),
      [("温度口径","激波气体约 10^7–10^8 K","推断口径"),("历史","1604 年爆发","开普勒记录"),("壳层","约 4 pc","致密星际介质相互作用"),("类型","Ia 型候选","多波段光谱与元素丰度")]),
     ("crab_pulsar","crab_pulsar","金牛座","Taurus","蟹状星云脉冲星","Crab Pulsar","SUPERNOVA_REMNANT",False,"脉冲星风粒子温度","SHOCK_PLASMA","SUPERNOVA_REMNANT","PULSAR",1.0e6,2.0e5,24.0,0.20,"DETERMINISTIC",0,"脉冲星风 1500 km/s","脉冲周期 33 ms","RADIATION",
@@ -113,10 +113,26 @@ def scene_colors(colors):
         "accentStartColor": "#9AD4F0", "accentMidColor": "#F1D77D", "accentEndColor": "#F0B16E",
     }
 
+SHORT_LABELS = {
+    "nova_t_coronae_borealis": ("北冕座T", "T Coronae Borealis"),
+    "nova_rs_ophiuchi": ("RS Oph", "蛇夫座"),
+    "sgr_j1935_2154": ("SGR J1935+2154", "银河系"),
+    "bh_grs1915": ("GRS 1915+105", "天鹰座"),
+    "cancri_55_e": ("55 Cancri e", "巨蟹座"),
+    "wasp_76b": ("WASP-76b", "飞马座"),
+    "sgr_1806_20": ("SGR 1806-20", "银河系"),
+    "quasar_3c273": ("3C 273", "室女座"),
+    "bh_ss433": ("SS 433", "天鹰座"),
+    "sn1987a": ("SN 1987A", "大麦哲伦云"),
+    "bh_m87": ("M87*", "室女座"),
+    "bh_cyg_x1": ("天鹅座 X-1", "天鹅座"),
+}
+
 def build():
     bodies = []
     for (bid,pid,pzh,pen,nzh,nen,btype,landable,metric,tkind,cat,pattern,base,swing,period,phase,fkind,prob,wind,pill,pkind,aliases,tags,skind,colors,details) in OBJECTS:
         scene = scene_colors(colors); scene["kind"] = skind
+        short_zh, subtitle_zh = SHORT_LABELS.get(bid, ("", ""))
         body = {
             "bodyId": bid, "parentBodyId": pid, "parentNameZh": pzh, "parentNameEn": pen,
             "nameZh": nzh, "nameEn": nen, "bodyType": btype, "landable": landable,
@@ -129,6 +145,7 @@ def build():
             "advice": [],
             "climateSpec": None,
             "category": cat, "aliases": aliases, "tags": tags,
+            "shortNameZh": short_zh, "subtitleZh": subtitle_zh,
             "extremeTemperatureK": base, "extremeHighK": base + abs(swing),
             "extremeLowK": base - abs(swing), "forecastKind": fkind,
         }

@@ -38,6 +38,8 @@ internal data class BodyDto(
     val category: String = "",
     val aliases: List<String> = emptyList(),
     val tags: List<String> = emptyList(),
+    val shortNameZh: String = "",
+    val subtitleZh: String = "",
     val extremeTemperatureK: Double? = null,
     val extremeHighK: Double? = null,
     val extremeLowK: Double? = null,
