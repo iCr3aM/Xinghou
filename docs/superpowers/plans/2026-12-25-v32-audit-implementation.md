@@ -150,6 +150,13 @@ object AlertEngine {
   - 运行：`gradlew :core:domain:test :app:assembleDebug --offline`；五守卫全跑；修复回归。
   - Commit：`feat(alerts): 重构未来风险提示引擎、修复预警口径并移除星候预警署名`。
 
+### B1 执行记录（2026-12-25 已完成）
+
+- 完成：删除 `source`/「星候预警」；新增 `HazardKind/HazardCategory/AlertCertainty/persistent`；`AlertEngine` 规则注册表 + Earth/Mars/Airless/VenusGiant/Titan/Exoplanet/DeepSpace 规则；稳定 `updatedAt`/`expiresAt` 与 `onset+duration`；`HomeScreen` 持久化过滤与 60s 时钟；特殊天体周期/类型修复（SS433 162.4d、V404 6.5d、T CrB/RS Oph EVENT 低态监测、Titan 15.945d、KELT-9b 35.544h）；特殊目录生成脚本与 JSON 同步；`ProcessCard` 甲烷分支去除伪概率；文档/守卫同步。
+- 交叉审计修订：修正 `yesterdayLowC` 真实链路、`stabilize` 有效期冻结/过期重置、Titan 伪概率、T CrB/RS Oph 相位伪造爆发、V404/Cyg X-1 周期伪造 X 射线暴、首页常驻提示排序与展示、Earth 高温 24h 窗口、Mars dust 阈值、Airless 高温/严寒可达性、Exo 静态触发；补齐特殊目录同步守卫。
+- 验证：`:core:domain:test` 73/73（含新增 `AlertEngineTest`）；`:app:assembleDebug` BUILD SUCCESSFUL；`audit_v10` 132/132、`audit_deep` 107/107、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS。
+- 推迟至后续批次：全量 UI 多预警/级别图标（B4）、完整回测与周期来源链接登记（B8）、Plan 中 `CompoundRules` 独立文件（目前复合升档内联于 MarsRules / 地球高温与 UV 各自输出）。
+
 ---
 
 ## Batch B2：15 日方案 A + 24h 列宽 + 命名/文案预算（T05/T06）

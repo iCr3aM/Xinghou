@@ -104,6 +104,12 @@ data class DayActual(
 
 enum class AlertSeverity { INFO, NOTICE, WARN, SEVERE }
 
+enum class HazardKind { WARNING, RISK, WATCH }
+
+enum class HazardCategory { THERMAL, ATMOSPHERE, WIND, RADIATION, ACTIVITY, ORBITAL, ENVIRONMENT }
+
+enum class AlertCertainty { OBSERVED, LIKELY, POSSIBLE, WATCHING }
+
 /** 预警输入：由引擎按当前时刻汇总，字段为 null 时对应规则不触发。 */
 data class AlertInput(
     val bodyId: String,
@@ -122,6 +128,20 @@ data class AlertInput(
     val localHour: Int = 12,
     val periodPhase: Float? = null,
     val forecastKind: String = "NORMAL",
+    val model: String = "",
+    val elevationM: Double = 0.0,
+    val highK: Double? = null,
+    val lowK: Double? = null,
+    val diurnalRangeK: Double? = null,
+    val precipMm: Double? = null,
+    val pressureHpa: Double? = null,
+    val uvIndex: Double? = null,
+    val radiationLevel: String? = null,
+    val yesterdayLowC: Int? = null,
+    val forecastHighsC: List<Int> = emptyList(),
+    val forecastLowsC: List<Int> = emptyList(),
+    val extremeTemperatureK: Double? = null,
+    val bodyType: String = "",
 )
 
 data class WeatherAlert(
@@ -136,7 +156,10 @@ data class WeatherAlert(
     val probabilityPct: Int? = null,
     val body: String,
     val action: String? = null,
-    val source: String = "星候预警",
+    val kind: HazardKind = HazardKind.WARNING,
+    val category: HazardCategory = HazardCategory.ENVIRONMENT,
+    val certainty: AlertCertainty? = null,
+    val persistent: Boolean = false,
 )
 
 object WindMath {

@@ -514,7 +514,7 @@ def main() -> int:
 
     # 11. 文档关键口径
     d03 = read(DOCS / "03_动态天空与主题规范.md")
-    for needle in ["38%", "56dp", "20dp", "#7FE3D2", "Sarasa UI SC", "观测片", "星候预警", "WindowSizeClass"]:
+    for needle in ["38%", "56dp", "20dp", "#7FE3D2", "Sarasa UI SC", "观测片", "风险提示", "WindowSizeClass"]:
         check(needle in d03, "docs/03 v3 含口径 " + needle, "")
     d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
     for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:

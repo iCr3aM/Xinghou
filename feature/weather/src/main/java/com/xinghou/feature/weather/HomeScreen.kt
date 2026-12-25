@@ -305,8 +305,13 @@ private fun HomePageContent(
         .padding(horizontal = pagePadding)
         .fillMaxWidth()
     val tilt = rememberTiltParallax(LocalMotionEnabled.current)
-    val nowMillis = remember(body.alerts) { System.currentTimeMillis() }
-    val firstAlert = body.alerts.firstOrNull()
+    val nowMillis by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            value = System.currentTimeMillis()
+        }
+    }
+    val firstAlert = body.alerts.firstOrNull { !it.persistent }
     val hasProcess = processSummary(body) != null
 
     Box(

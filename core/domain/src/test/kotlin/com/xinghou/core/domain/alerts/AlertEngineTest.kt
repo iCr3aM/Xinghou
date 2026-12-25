@@ -1,0 +1,166 @@
+package com.xinghou.core.domain.alerts
+
+import com.xinghou.core.model.AlertCertainty
+import com.xinghou.core.model.AlertInput
+import com.xinghou.core.model.AlertSeverity
+import com.xinghou.core.model.HazardCategory
+import com.xinghou.core.model.HazardKind
+import com.xinghou.core.model.WindInfo
+import com.xinghou.core.model.WindUnit
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+
+class AlertEngineTest {
+    private val now = Instant.parse("2026-12-25T06:00:00Z").toEpochMilli()
+
+    private fun base(bodyId: String, parent: String) = AlertInput(
+        bodyId = bodyId,
+        parentBodyId = parent,
+        condition = "晴",
+        temperatureC = 20,
+        highC = 24,
+        lowC = 16,
+        localHour = 12,
+    )
+
+    @Test
+    fun `earth heat uses national yellow orange red thresholds`() {
+        val orange = AlertEngine.generate(base("earth_x", "earth").copy(highC = 37), now)
+        assertTrue(orange.any { it.title == "高温橙色预警" && it.severity == AlertSeverity.WARN && it.kind == HazardKind.WARNING })
+
+        val red = AlertEngine.generate(base("earth_x", "earth").copy(highC = 40), now)
+        assertTrue(red.any { it.title == "高温红色预警" && it.severity == AlertSeverity.SEVERE })
+
+        val just35 = AlertEngine.generate(base("earth_x", "earth").copy(highC = 35, forecastHighsC = listOf(35)), now)
+        assertTrue(just35.none { it.title.contains("高温黄色预警") })
+        assertTrue(just35.any { it.title == "高温风险" && it.kind == HazardKind.RISK })
+
+        val yellow3 = AlertEngine.generate(
+            base("earth_x", "earth").copy(highC = 35, forecastHighsC = listOf(35, 36, 35)),
+            now,
+        )
+        assertTrue(yellow3.any { it.title == "高温黄色预警" && it.severity == AlertSeverity.NOTICE })
+    }
+
+    @Test
+    fun `earth cold wave needs drop and temperature threshold`() {
+        val input = base("earth_x", "earth").copy(
+            highC = 5, lowC = 0, yesterdayLowC = 12, forecastLowsC = listOf(0, -1, 2),
+        )
+        val alerts = AlertEngine.generate(input, now)
+        assertTrue(alerts.any { it.title == "寒潮橙色预警" && it.severity == AlertSeverity.WARN })
+
+        val noDrop = input.copy(yesterdayLowC = 1)
+        val none = AlertEngine.generate(noDrop, now)
+        assertTrue(none.none { it.title.contains("寒潮") })
+        assertTrue(none.any { it.title == "降温风险" && it.kind == HazardKind.RISK })
+    }
+
+    @Test
+    fun `earth precipitation is a risk tip without fake probability and wind stays official blue`() {
+        val input = base("earth_x", "earth").copy(
+            condition = "小雨", highC = 10, lowC = 6, precipProbabilityPct = 80,
+            wind = WindInfo(12.0, WindUnit.MPS, 135),
+        )
+        val alerts = AlertEngine.generate(input, now)
+        val precip = alerts.first { it.title == "降水风险" }
+        assertEquals(HazardKind.RISK, precip.kind)
+        assertEquals(AlertCertainty.OBSERVED, precip.certainty)
+        assertTrue(alerts.any { it.title == "大风蓝色预警" && it.severity == AlertSeverity.INFO })
+        assertTrue(alerts.all { it.probabilityPct == null })
+    }
+
+    @Test
+    fun `titan methane rain triggers in rain phase but not in cloud phase`() {
+        val rain = AlertInput(
+            bodyId = "titan", parentBodyId = "titan", condition = "甲烷雨",
+            temperatureC = 0, highC = 0, lowC = 0, precipProbabilityPct = 65,
+            extremeTemperatureK = 93.7,
+        )
+        val alerts = AlertEngine.generate(rain, now)
+        assertTrue(alerts.any { it.title == "甲烷雨风险" && it.kind == HazardKind.RISK && it.category == HazardCategory.ATMOSPHERE })
+
+        val cloudy = rain.copy(condition = "甲烷云", precipProbabilityPct = 15)
+        assertTrue(AlertEngine.generate(cloudy, now).none { it.title == "甲烷雨风险" })
+    }
+
+    @Test
+    fun `venus and giants become persistent environment tips not daily official warnings`() {
+        val venus = AlertEngine.generate(base("venus_009", "venus").copy(model = "VENUS"), now)
+        assertTrue(venus.isNotEmpty())
+        assertTrue(venus.all { it.kind == HazardKind.RISK && it.persistent })
+        assertTrue(venus.none { it.title.contains("预警") })
+
+        val jupiter = AlertEngine.generate(
+            base("jupiter_044", "jupiter").copy(model = "GIANT", wind = WindInfo(120.0, WindUnit.MPS, null, "纬向风 120 m/s")),
+            now,
+        )
+        assertTrue(jupiter.any { it.title == "强风环境提示" && it.persistent })
+    }
+
+    @Test
+    fun `updated timestamp is stable while content unchanged and expiry is onset plus duration`() {
+        val input = base("mars_029", "mars").copy(dustTau = 4.0, dustLevel = 1f, visibilityKm = 5.0)
+        val first = AlertEngine.generate(input, now)
+        val later = AlertEngine.generate(input, now + 60_000L, previous = first.associateBy { it.dedupeKey })
+        assertEquals(first.first().updatedAtMillis, later.first().updatedAtMillis)
+        assertEquals(first.first().expiresAtMillis, later.first().expiresAtMillis)
+        assertEquals(first.first().validFromMillis, later.first().validFromMillis)
+        val alert = first.first()
+        assertEquals(now + 2 * 3_600_000L, alert.validFromMillis)
+        assertEquals(now + (2 + 8) * 3_600_000L, alert.expiresAtMillis)
+
+        val changed = AlertEngine.generate(input.copy(lowC = -120), now + 120_000L, previous = first.associateBy { it.dedupeKey })
+        assertTrue(changed.any { it.title == "严寒风险" && it.updatedAtMillis == now + 120_000L })
+
+        val afterExpiry = AlertEngine.generate(input, now + 11 * 3_600_000L, previous = first.associateBy { it.dedupeKey })
+        assertTrue(afterExpiry.first().updatedAtMillis == now + 11 * 3_600_000L)
+    }
+
+    @Test
+    fun `earth hot forecast later in 15 days does not trigger orange today`() {
+        val alerts = AlertEngine.generate(
+            base("earth_x", "earth").copy(highC = 30, forecastHighsC = listOf(30, 38, 41)),
+            now,
+        )
+        assertTrue(alerts.none { it.title.contains("高温橙色预警") || it.title.contains("高温红色预警") })
+    }
+
+    @Test
+    fun `sorting puts severe before notice and warnings before watch`() {
+        val alerts = AlertEngine.generate(
+            base("earth_x", "earth").copy(highC = 40, wind = WindInfo(35.0, WindUnit.MPS, 90)),
+            now,
+        )
+        assertEquals(AlertSeverity.SEVERE, alerts.first().severity)
+        val kinds = AlertEngine.generate(
+            base("bh_sgr_a", "bh_sgr_a").copy(forecastKind = "PROBABILITY", condition = "监测中", model = ""),
+            now,
+        )
+        assertTrue(kinds.any { it.kind == HazardKind.WATCH })
+        assertTrue(kinds.all { it.probabilityPct == null })
+    }
+
+    @Test
+    fun `mars dust and wind compound raises severity and airless emits environment tips`() {
+        val mars = AlertEngine.generate(
+            base("mars_029", "mars").copy(dustTau = 4.0, dustLevel = 1f, wind = WindInfo(22.0, WindUnit.MPS, 270)),
+            now,
+        )
+        val dust = mars.first { it.title == "强沙尘风险" }
+        assertEquals(AlertSeverity.SEVERE, dust.severity)
+
+        val moon = AlertEngine.generate(
+            base("moon_017", "moon").copy(model = "MOON", highC = 82, lowC = -184, diurnalRangeK = 266.0, radiationLevel = "辐射 强"),
+            now,
+        )
+        assertTrue(moon.any { it.title == "极端昼夜温差风险" })
+        assertTrue(moon.any { it.title == "强辐射风险" && it.persistent })
+        assertTrue(moon.any { it.title == "无大气环境提示" && it.persistent })
+        assertFalse(moon.any { it.probabilityPct != null })
+    }
+}

@@ -48,6 +48,9 @@ class AtmosphericDepthTest {
         assertNotNull(s.metrics.uvIndex)
         assertNotNull(s.metrics.humidityPct)
         assertNotNull(s.yesterday)
+        assertNotNull(s.alertInput?.yesterdayLowC)
+        assertTrue(s.alertInput?.yesterdayLowC != null)
+        assertTrue(s.alertInput?.forecastHighsC?.size == 15)
         assertTrue(s.forecast15.all { it.wind != null && !it.windText.isNullOrBlank() })
         assertTrue(s.forecast15.all { it.probability in 0..100 })
         assertTrue(s.forecast15.any { it.condition.contains("雨") || it.condition.contains("雪") || it.condition.contains("晴") })
@@ -137,12 +140,13 @@ class AtmosphericDepthTest {
             localHour = 12,
         )
         val alerts = AlertEngine.generate(storm, refEpoch)
-        assertTrue(alerts.any { it.title.contains("沙尘暴") && it.severity == AlertSeverity.WARN })
+        assertTrue(alerts.any { it.title.contains("沙尘") && it.severity == AlertSeverity.WARN && it.kind == com.xinghou.core.model.HazardKind.RISK })
+        assertTrue(alerts.all { it.probabilityPct == null })
         assertEquals(alerts.map { it.dedupeKey }.distinct().size, alerts.size)
         assertEquals(alerts.size, AlertEngine.generate(storm, refEpoch + 1000).size)
 
         val calm = storm.copy(dustTau = 0.4, dustLevel = 0f, lowC = -30, visibilityKm = 55.0)
-        assertTrue(AlertEngine.generate(calm, refEpoch).none { it.title.contains("沙尘暴") })
+        assertTrue(AlertEngine.generate(calm, refEpoch).none { it.title.contains("沙尘") })
 
         val earth = com.xinghou.core.model.AlertInput(
             bodyId = "earth_everest", parentBodyId = "earth", condition = "小雨",
@@ -150,8 +154,8 @@ class AtmosphericDepthTest {
             wind = com.xinghou.core.model.WindInfo(12.0, WindUnit.MPS, 135), localHour = 9,
         )
         val earthAlerts = AlertEngine.generate(earth, refEpoch)
-        assertTrue(earthAlerts.any { it.title.contains("降水") || it.title.contains("雨雪") })
-        assertTrue(earthAlerts.any { it.title.contains("大风") })
-        assertTrue(earthAlerts.all { it.source == "星候预警" })
+        assertTrue(earthAlerts.any { it.title.contains("降水") && it.kind == com.xinghou.core.model.HazardKind.RISK })
+        assertTrue(earthAlerts.any { it.title.contains("大风") && it.kind == com.xinghou.core.model.HazardKind.WARNING })
+        assertTrue(earthAlerts.all { it.probabilityPct == null })
     }
 }

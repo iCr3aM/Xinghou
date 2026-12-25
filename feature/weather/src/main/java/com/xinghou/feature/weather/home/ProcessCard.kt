@@ -31,7 +31,7 @@ internal fun processSummary(body: CelestialBody): ProcessSummary? {
         cond.contains("硫酸云") || cond.contains("云层遮蔽") ->
             ProcessSummary("云层过程", "硫酸云覆盖", m.visibilityKm?.let { "能见度约 ${it.toInt()} km" } ?: "云层遮蔽持续")
         cond.contains("甲烷") ->
-            ProcessSummary("局地过程", cond, m.precipProbabilityPct?.let { "降水概率 $it%" } ?: "甲烷循环活跃")
+            ProcessSummary("局地过程", cond, "甲烷循环活跃")
         cond.contains("强风") || cond.contains("急流") ->
             ProcessSummary("风场过程", cond, body.wind?.shortText() ?: "注意固定随身物品")
         cond.contains("火山") || cond.contains("羽流") ->

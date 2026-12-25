@@ -87,6 +87,16 @@ internal object AtmosphericEnricher {
             localHour = localHour,
             periodPhase = null,
             forecastKind = "NORMAL",
+            model = spec.model.name,
+            elevationM = spec.elevationM,
+            diurnalRangeK = (snap.highC - snap.lowC).toDouble().coerceAtLeast(0.0),
+            precipMm = metrics.precipMm,
+            pressureHpa = metrics.pressureHpa,
+            uvIndex = metrics.uvIndex,
+            radiationLevel = metrics.radiationLevel,
+            yesterdayLowC = yesterday?.lowC,
+            forecastHighsC = snap.forecast15.map { it.highC },
+            forecastLowsC = snap.forecast15.map { it.lowC },
         )
         val alerts = AlertEngine.generate(alertInput, nowMillis)
 

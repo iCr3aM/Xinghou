@@ -2,6 +2,7 @@ package com.xinghou.core.data
 
 import android.content.Context
 import com.xinghou.core.domain.advice.AdviceEngine
+import com.xinghou.core.domain.alerts.AlertEngine
 import com.xinghou.core.domain.climate.ClimateEngine
 import com.xinghou.core.domain.climate.SpecialWeatherEngine
 import com.xinghou.core.domain.destinations.SavedDestinations
@@ -62,6 +63,7 @@ class OfflineWeatherRepository(
     private val clockTick = MutableStateFlow(clock())
 
     private val weatherCache = mutableMapOf<Pair<String, Long>, CelestialBody>()
+    private val alertMemory = mutableMapOf<String, Map<String, com.xinghou.core.model.WeatherAlert>>()
 
     init {
         scope.launch {
@@ -161,7 +163,8 @@ class OfflineWeatherRepository(
         weatherCache[key]?.let { return it }
         if (weatherCache.size > 256) weatherCache.clear()
         if (base.climateSpec == null && SpecialWeatherEngine.profileFor(base.id) != null) {
-            return SpecialWeatherEngine.compute(base, now).also { weatherCache[key] = it }
+            val computed = SpecialWeatherEngine.compute(base, now)
+            return cacheWithStableAlerts(key, base.id, computed)
         }
         val spec = base.climateSpec ?: return base
         val snapshot = ClimateEngine.compute(spec, now)
@@ -215,8 +218,20 @@ class OfflineWeatherRepository(
             yesterday = snapshot.yesterday,
             alerts = snapshot.alerts,
         )
-        weatherCache[key] = updated
-        return updated
+        return cacheWithStableAlerts(key, base.id, updated)
+    }
+
+    private fun cacheWithStableAlerts(
+        key: Pair<String, Long>,
+        bodyId: String,
+        computed: CelestialBody,
+    ): CelestialBody {
+        val previous = alertMemory[bodyId].orEmpty()
+        val stable = AlertEngine.stabilize(computed.alerts, previous)
+        alertMemory[bodyId] = stable.associateBy { it.dedupeKey }
+        val result = computed.copy(alerts = stable)
+        weatherCache[key] = result
+        return result
     }
 }
 

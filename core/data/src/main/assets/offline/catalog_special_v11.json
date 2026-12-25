@@ -257,7 +257,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "进动 162 天",
+    "text": "进动 162.4 天",
     "kind": "WIND"
    },
    "scene": {
@@ -1517,7 +1517,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "X射线 暴发概率",
+    "text": "X射线 暴发",
     "kind": "RADIATION"
    },
    "scene": {
@@ -1575,7 +1575,7 @@
    "extremeTemperatureK": 11000000.0,
    "extremeHighK": 14000000.0,
    "extremeLowK": 8000000.0,
-   "forecastKind": "PROBABILITY"
+   "forecastKind": "DETERMINISTIC"
   },
   {
    "bodyId": "nova_rs_ophiuchi",
@@ -1653,7 +1653,7 @@
    "extremeTemperatureK": 8000000.0,
    "extremeHighK": 10000000.0,
    "extremeLowK": 6000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "EVENT"
   },
   {
    "bodyId": "nova_t_coronae_borealis",
@@ -1731,7 +1731,7 @@
    "extremeTemperatureK": 7500000.0,
    "extremeHighK": 10000000.0,
    "extremeLowK": 5000000.0,
-   "forecastKind": "DETERMINISTIC"
+   "forecastKind": "EVENT"
   },
   {
    "bodyId": "sn1006",

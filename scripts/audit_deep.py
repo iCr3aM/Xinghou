@@ -647,10 +647,39 @@ def audit_scene_plate_units_tokens() -> None:
     check('"24 小时逐时天气' in hourly_src and "ComponentTokens.Hourly.curveBandHeight" in hourly_src
           and "drawPath" in hourly_src,
           "B2 布局守卫 v3：24 小时卡贯穿列温度曲线与语义描述", "HourlySection")
-    check("WeatherAlertCard(" in alert_src and "alert.body" in alert_src and "星候预警" in read(
-        "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertEngine.kt")
-        and "WeatherAlertCard(" in home_src and "AlertDetailSheet(" in home_src,
-        "预警守卫：R2 同步纳入预警卡、详情与星候预警口径", "AlertEngine + WeatherAlertCard")
+    alert_model_src = read("core/model/src/main/kotlin/com/xinghou/core/model/AtmosphericModels.kt")
+    alert_engine_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertEngine.kt")
+    hazard_model_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HazardModels.kt")
+    rule_files = sorted((ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules").glob("*.kt"))
+    rule_names = sorted(p.name for p in rule_files)
+    rule_text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in rule_files)
+    special_catalog = json.loads(read("core/data/src/main/assets/offline/catalog_special_v11.json"))
+    special_by_id = {b["bodyId"]: b for b in special_catalog["bodies"]}
+    catalog_synced = (
+        special_by_id["bh_ss433"]["environmentPill"]["text"] == "进动 162.4 天"
+        and special_by_id["bh_v404_cyg"]["forecastKind"] == "DETERMINISTIC"
+        and "暴发概率" not in special_by_id["bh_v404_cyg"]["environmentPill"]["text"]
+        and special_by_id["nova_t_coronae_borealis"]["forecastKind"] == "EVENT"
+        and special_by_id["nova_rs_ophiuchi"]["forecastKind"] == "EVENT"
+    )
+    check("WeatherAlertCard(" in alert_src and "alert.body" in alert_src
+          and "alert.source" not in alert_src and "星候预警" not in alert_src
+          and "星候预警" not in alert_engine_src and "星候预警" not in alert_model_src
+          and "val source" not in alert_model_src
+          and "HazardKind" in alert_model_src and "AlertCertainty" in alert_model_src
+          and "HazardRule" in hazard_model_src and "rules: List<HazardRule>" in alert_engine_src
+          and rule_names == ["AirlessRules.kt", "DeepSpaceRules.kt", "EarthRules.kt", "ExoplanetRules.kt",
+                             "MarsRules.kt", "TitanRules.kt", "VenusGiantRules.kt"]
+          and "fun stabilize(" in alert_engine_src and "forecastKind" not in alert_engine_src
+          and "WeatherAlertCard(" in home_src and "AlertDetailSheet(" in home_src
+          and all("星候预警" not in text for _, text in kotlin_sources())
+          and all(old not in (alert_engine_src + rule_text) for old in
+                  ["沙尘暴橙色预警", "强降水黄色预警", "雨雪黄色预警", "寒冷黄色预警", "概率约 $prob%",
+                   "硫酸云黄色预警"])
+          and "firstOrNull { !it.persistent }" in home_src and "produceState" in home_src
+          and catalog_synced,
+          "预警守卫 v3.2：风险提示规则引擎、无星候预警署名、稳定时间戳/有效期与目录同步",
+          f"{len(rule_files)} 个规则文件 + 特殊目录")
 
 
 def main() -> int:

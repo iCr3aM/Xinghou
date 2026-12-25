@@ -102,7 +102,7 @@ internal fun WeatherAlertCard(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = alert.source,
+                text = kindLabel(alert),
                 color = colors.inkTertiary,
                 style = XinghouTypeScale.Micro,
             )
@@ -134,9 +134,9 @@ internal fun AlertDetailSheet(
                     .padding(horizontal = LayoutTokens.pageHorizontalPadding),
             ) {
                 val meta = listOfNotNull(
+                    kindLabel(alert),
                     alert.onsetText,
                     alert.probabilityPct?.let { "概率 $it%" },
-                    alert.source,
                 ).joinToString("  /  ")
                 Text(
                     text = meta,
@@ -157,6 +157,12 @@ internal fun AlertDetailSheet(
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+private fun kindLabel(alert: WeatherAlert): String = when (alert.kind) {
+    com.xinghou.core.model.HazardKind.WARNING -> "预警"
+    com.xinghou.core.model.HazardKind.RISK -> if (alert.persistent) "环境提示" else "风险提示"
+    com.xinghou.core.model.HazardKind.WATCH -> "监测"
 }
 
 private fun relativeUpdateText(updatedAtMillis: Long, nowMillis: Long): String {

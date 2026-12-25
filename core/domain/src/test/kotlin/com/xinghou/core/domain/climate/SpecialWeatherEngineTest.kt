@@ -64,10 +64,67 @@ class SpecialWeatherEngineTest {
     }
 
     @Test
-    fun probability_objects_are_marked_and_have_probability() {
+    fun probability_objects_are_marked_and_uncalibrated_probability_is_null() {
         val out = SpecialWeatherEngine.compute(base("bh_sgr_a"), Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
         assertEquals("PROBABILITY", out.forecastKind)
-        assertNotNull(out.hourly[1].probability)
-        assertTrue(out.hourly[1].probability!! in 1..100)
+        assertTrue(out.hourly.all { it.probability == null })
+        assertTrue(out.forecast15.all { it.probability == null })
+        assertTrue(out.alerts.any { it.kind == com.xinghou.core.model.HazardKind.WATCH && it.probabilityPct == null })
+    }
+
+    @Test
+    fun titan_methane_rain_phase_reaches_risk_alert() {
+        val out = SpecialWeatherEngine.compute(base("titan"), 0L)
+        assertEquals("甲烷雨", out.condition)
+        assertTrue(out.alerts.any { it.title == "甲烷雨风险" && it.kind == com.xinghou.core.model.HazardKind.RISK })
+        assertTrue(out.metrics.precipProbabilityPct == null)
+        assertTrue(out.hourly.all { it.probability == null })
+    }
+
+    @Test
+    fun event_novae_never_fabricate_periodic_outburst_and_xray_binaries_stay_quiet() {
+        val tCrbWindowMillis = (0.83 * 700800.0 * 3_600_000.0).toLong()
+        val tCrb = SpecialWeatherEngine.compute(base("nova_t_coronae_borealis"), tCrbWindowMillis)
+        assertTrue(tCrb.condition.contains("低态") || tCrb.condition.contains("宁静"))
+        assertTrue((listOf(tCrb.condition) + tCrb.forecast15.map { it.condition }).none { it.contains("新星爆发") })
+
+        val v404 = SpecialWeatherEngine.compute(base("bh_v404_cyg"), 0L)
+        assertTrue(v404.condition == "吸积稳定")
+        assertTrue((listOf(v404.condition) + v404.forecast15.map { it.condition }).none { it.contains("X 射线暴") })
+        assertTrue(v404.alerts.any { it.kind == com.xinghou.core.model.HazardKind.WATCH })
+    }
+
+    @Test
+    fun probability_objects_never_leak_uncalibrated_probability_text() {
+        listOf("bh_sgr_a", "bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154").forEach { id ->
+            val out = SpecialWeatherEngine.compute(base(id), Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
+            assertTrue("$id hourly", out.hourly.all { it.probability == null })
+            assertTrue("$id forecast", out.forecast15.all { it.probability == null })
+            assertTrue("$id metrics", out.metrics.precipProbabilityPct == null)
+            assertTrue("$id alerts", out.alerts.all { it.probabilityPct == null })
+            assertTrue("$id advice", out.advice.none { it.reason.contains("概率") || it.detail.contains("概率") })
+            assertTrue("$id details", out.details.none { it.caption.contains("概率约") })
+        }
+    }
+
+    @Test
+    fun extreme_temperature_bounds_contain_current_temperature() {
+        listOf("titan", "bh_sgr_a", "wasp_76b", "wasp_76b", "kelt_9b").distinct().forEach { id ->
+            val out = SpecialWeatherEngine.compute(base(id), Instant.parse("2026-12-24T00:00:00Z").toEpochMilli())
+            val cur = out.extremeTemperatureK ?: 0.0
+            assertTrue("$id high", (out.extremeHighK ?: 0.0) >= cur)
+            assertTrue("$id low", (out.extremeLowK ?: 0.0) <= cur)
+        }
+    }
+
+    @Test
+    fun profile_periods_and_event_kinds_match_documented_values() {
+        assertEquals(3897.6, SpecialWeatherEngine.profileFor("bh_ss433")!!.periodHours, 0.01)
+        assertEquals(156.0, SpecialWeatherEngine.profileFor("bh_v404_cyg")!!.periodHours, 0.01)
+        assertEquals(382.68, SpecialWeatherEngine.profileFor("titan")!!.periodHours, 0.01)
+        assertEquals(35.544, SpecialWeatherEngine.profileFor("kelt_9b")!!.periodHours, 0.01)
+        assertEquals("EVENT", SpecialWeatherEngine.profileFor("nova_t_coronae_borealis")!!.forecastKind)
+        assertEquals("EVENT", SpecialWeatherEngine.profileFor("nova_rs_ophiuchi")!!.forecastKind)
+        assertEquals("DETERMINISTIC", SpecialWeatherEngine.profileFor("bh_v404_cyg")!!.forecastKind)
     }
 }
