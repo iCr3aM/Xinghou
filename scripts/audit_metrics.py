@@ -3,9 +3,9 @@
 
 职责：
 1. 默认只校验 `LayoutTokens.kt` 与底部留白公式的 14 项真实 token/公式断言；
-2. 传入 `--screenshot` 时对可读且尺寸非零的 PNG 做真实像素行扫描；
-3. 传入 `--bounds` 时按 `--expect` 做 uiautomator 几何测量（底部间距、今日胶囊内边距、文本重叠）；
-4. `--require-measurement` 要求至少一个可读取且格式有效的 `--bounds` 或 `--screenshot` 输入。
+2. 传入 `--screenshot` 时对可读且尺寸非零的非隔行 8-bit RGB/RGBA/灰度 PNG 做真实像素行扫描；
+3. 传入 `--bounds` 时必须显式给出 bounds 类 `--expect`，做真实 uiautomator 几何测量（底部间距、今日胶囊内边距、文本重叠），禁止隐式默认；
+4. bounds 类 `--expect` 必须有有效 `--bounds`，截图类 `--expect` 必须有 `--screenshot`，`--require-measurement` 不得豁免。
 
 用法：
     python scripts/audit_metrics.py
@@ -70,7 +70,7 @@ def parse_kotlin_numbers(text: str) -> dict[str, float]:
 
 
 def read_png(path: pathlib.Path):
-    """读取非隔行 8-bit RGB/RGBA PNG，返回 (宽, 高, 行列表，每行 RGB 元组列表)。"""
+    """读取非隔行 8-bit RGB/RGBA/灰度 PNG，返回 (宽, 高, 行列表，每行 RGB 元组列表)。"""
     data = path.read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("not a PNG")
@@ -78,26 +78,42 @@ def read_png(path: pathlib.Path):
     width = height = bit_depth = color_type = interlace = 0
     idat = bytearray()
     while pos < len(data):
+        if pos + 12 > len(data):
+            raise ValueError("PNG chunk header 截断")
         length = struct.unpack(">I", data[pos:pos + 4])[0]
         kind = data[pos + 4:pos + 8]
+        if pos + 12 + length > len(data):
+            raise ValueError(f"PNG chunk {kind!r} 长度截断")
         chunk = data[pos + 8:pos + 8 + length]
         pos += 12 + length
         if kind == b"IHDR":
+            if len(chunk) != 13:
+                raise ValueError(f"IHDR 长度异常: {len(chunk)}")
             width, height, bit_depth, color_type, _, _, interlace = struct.unpack(">IIBBBBB", chunk)
         elif kind == b"IDAT":
             idat.extend(chunk)
         elif kind == b"IEND":
             break
-    if bit_depth != 8 or interlace != 0 or color_type not in (2, 6):
-        raise ValueError(f"unsupported PNG: depth={bit_depth} type={color_type} interlace={interlace}")
-    channels = 3 if color_type == 2 else 4
-    raw = zlib.decompress(bytes(idat))
+    if width <= 0 or height <= 0:
+        raise ValueError(f"PNG 尺寸必须为正: {width}x{height}")
+    if bit_depth != 8 or interlace != 0 or color_type not in (0, 2, 6):
+        raise ValueError(f"unsupported PNG: depth={bit_depth} type={color_type} interlace={interlace}（仅支持非隔行 8-bit 灰度/RGB/RGBA）")
+    channels = {0: 1, 2: 3, 6: 4}[color_type]
+    try:
+        raw = zlib.decompress(bytes(idat))
+    except zlib.error as exc:
+        raise ValueError(f"PNG IDAT zlib 解压失败: {exc}") from exc
     stride = width * channels
+    expected_len = height * (stride + 1)
+    if len(raw) != expected_len:
+        raise ValueError(f"PNG 解压长度不符: 实际 {len(raw)} 字节 != 期望 {expected_len} 字节")
     rows = []
     prev = bytearray(stride)
     p = 0
     for _ in range(height):
         ftype = raw[p]
+        if ftype not in (0, 1, 2, 3, 4):
+            raise ValueError(f"PNG 非法滤波器 ftype={ftype}（只允许 0..4）")
         p += 1
         line = bytearray(raw[p:p + stride])
         p += stride
@@ -119,9 +135,10 @@ def read_png(path: pathlib.Path):
                 pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
                 pr = a if pa <= pb and pa <= pc else (b if pb <= pc else c)
                 line[i] = (line[i] + pr) & 0xFF
-        rgb_row = []
-        for x in range(0, stride, channels):
-            rgb_row.append((line[x], line[x + 1], line[x + 2]))
+        if channels == 1:
+            rgb_row = [(v, v, v) for v in line]
+        else:
+            rgb_row = [(line[x], line[x + 1], line[x + 2]) for x in range(0, stride, channels)]
         rows.append(rgb_row)
         prev = line
     return width, height, rows
@@ -182,6 +199,13 @@ def check_layout_tokens() -> list[tuple[bool, str, str]]:
 
 
 BOUNDS_EXPECTS = ("bottom-gap", "fifteen-today-padding", "non-overlap", "text-overlap")
+SCREENSHOT_EXPECTS = ("home", "fifteen", "any")
+MEASURE_ANCHOR_TAGS = frozenset({
+    "footer_data_note",
+    "dock_bounds_anchor",
+    "today_fifteen_capsule",
+    "today_fifteen_content",
+})
 BOUNDS_RE = re.compile(r"^\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]$")
 
 
@@ -195,23 +219,59 @@ def _parse_rect(raw: str) -> tuple[int, int, int, int] | None:
     return left, top, right, bottom
 
 
-def parse_uiautomator_bounds(xml_text: str) -> dict[str, tuple[int, int, int, int]]:
-    """返回 tag -> (left, top, right, bottom)，匹配 resource-id 等于 tag 或以 :id/tag 结尾。"""
-    root = ET.fromstring(xml_text)
+def _node_tag(node: ET.Element) -> str:
+    rid = node.attrib.get("resource-id", "").strip()
+    if not rid:
+        return ""
+    return rid.rsplit(":id/", 1)[1] if ":id/" in rid else rid
+
+
+def _parse_uiautomator(
+    xml_text: str,
+) -> tuple[list[ET.Element], dict[str, tuple[int, int, int, int]], set[str]] | None:
+    """公共 uiautomator 输入校验：根为 hierarchy、至少 1 个 <node>；同时返回重复 tag 集合。"""
+    try:
+        root = ET.fromstring(xml_text)
+    except (ET.ParseError, TypeError, ValueError):
+        return None
+    if root.tag != "hierarchy":
+        return None
+    nodes = list(root.iter("node"))
+    if not nodes:
+        return None
+    counts: dict[str, int] = {}
     out: dict[str, tuple[int, int, int, int]] = {}
-    for node in root.iter("node"):
-        rid = node.attrib.get("resource-id", "").strip()
-        if not rid:
+    for node in nodes:
+        tag = _node_tag(node)
+        if not tag:
             continue
-        tag = rid.split(":id/", 1)[1] if ":id/" in rid else rid
+        counts[tag] = counts.get(tag, 0) + 1
         rect = _parse_rect(node.attrib.get("bounds", ""))
-        if tag and rect is not None:
+        if rect is not None:
             out[tag] = rect
-    return out
+    duplicates = {tag for tag, count in counts.items() if count > 1}
+    return nodes, out, duplicates
+
+
+def parse_uiautomator_bounds(xml_text: str) -> dict[str, tuple[int, int, int, int]]:
+    """返回 tag -> (left, top, right, bottom)。
+
+    tag 取 resource-id 最后一个 ":id/" 之后部分（无 ":id/" 时用原 rid），空 tag 跳过；
+    非法 XML、根非 hierarchy 或无 <node> 时返回 {}。字典本身对重复 tag 保留最后有效 bounds，
+    但 measure_* 纯函数检测到关键测量锚点重复时一律判 pass=False，不采信覆盖结果。
+    """
+    parsed = _parse_uiautomator(xml_text)
+    return dict(parsed[1]) if parsed is not None else {}
 
 
 def measure_bottom_gap_from_bounds(xml_text: str, density_dpi: int) -> dict[str, float | bool]:
-    bounds = parse_uiautomator_bounds(xml_text)
+    """测量底部间距；非 uiautomator XML、四个关键锚点任一重复或锚点缺失时返回 pass=False。"""
+    parsed = _parse_uiautomator(xml_text)
+    if parsed is None:
+        return {"gapPx": 0.0, "gapDp": 0.0, "pass": False}
+    _, bounds, duplicates = parsed
+    if duplicates & MEASURE_ANCHOR_TAGS:
+        return {"gapPx": 0.0, "gapDp": 0.0, "pass": False}
     footer = bounds.get("footer_data_note")
     dock = bounds.get("dock_bounds_anchor")
     if footer is None or dock is None or density_dpi <= 0:
@@ -222,7 +282,13 @@ def measure_bottom_gap_from_bounds(xml_text: str, density_dpi: int) -> dict[str,
 
 
 def measure_today_padding_from_bounds(xml_text: str, density_dpi: int) -> dict[str, float | bool]:
-    bounds = parse_uiautomator_bounds(xml_text)
+    """测量今日胶囊四向内边距；非 uiautomator XML、四个关键锚点任一重复或尺寸退化时返回 pass=False。"""
+    parsed = _parse_uiautomator(xml_text)
+    if parsed is None:
+        return {"leftDp": 0.0, "topDp": 0.0, "rightDp": 0.0, "bottomDp": 0.0, "pass": False}
+    _, bounds, duplicates = parsed
+    if duplicates & MEASURE_ANCHOR_TAGS:
+        return {"leftDp": 0.0, "topDp": 0.0, "rightDp": 0.0, "bottomDp": 0.0, "pass": False}
     capsule = bounds.get("today_fifteen_capsule")
     content = bounds.get("today_fifteen_content")
     if capsule is None or content is None or density_dpi <= 0:
@@ -232,7 +298,12 @@ def measure_today_padding_from_bounds(xml_text: str, density_dpi: int) -> dict[s
     top_dp = (content[1] - capsule[1]) * scale
     right_dp = (capsule[2] - content[2]) * scale
     bottom_dp = (capsule[3] - content[3]) * scale
-    passed = all(v >= 11.5 for v in (left_dp, top_dp, right_dp, bottom_dp))
+    capsule_positive = capsule[2] > capsule[0] and capsule[3] > capsule[1]
+    content_positive = content[2] > content[0] and content[3] > content[1]
+    passed = (
+        capsule_positive and content_positive
+        and all(v >= 11.5 for v in (left_dp, top_dp, right_dp, bottom_dp))
+    )
     return {
         "leftDp": left_dp,
         "topDp": top_dp,
@@ -243,22 +314,22 @@ def measure_today_padding_from_bounds(xml_text: str, density_dpi: int) -> dict[s
 
 
 def measure_text_overlap_from_bounds(xml_text: str) -> dict[str, float | bool]:
-    """比较叶子文本节点矩形：交集高 >2px 且宽 >4px 判重叠；同 bounds 子串合并节点去重。"""
-    root = ET.fromstring(xml_text)
-    candidates: list[tuple[str, tuple[int, int, int, int]]] = []
-    for node in root.iter("node"):
-        if any(True for descendant in node.iter("node") if descendant is not node):
+    """只比较 text 非空且无子 <node> 的叶子节点；交集高 >2px 且宽 >4px 判重叠。
+
+    不做同 bounds/子串去重；关键测量锚点重复或叶子文本节点数为 0 时 pass=False。
+    """
+    parsed = _parse_uiautomator(xml_text)
+    if parsed is None:
+        return {"overlapCount": 0.0, "checkedNodes": 0.0, "pass": False}
+    nodes, _, duplicates = parsed
+    leaves: list[tuple[str, tuple[int, int, int, int]]] = []
+    for node in nodes:
+        if any(descendant is not node for descendant in node.iter("node")):
             continue
         text = node.attrib.get("text", "").strip()
         rect = _parse_rect(node.attrib.get("bounds", ""))
         if text and rect is not None:
-            candidates.append((text, rect))
-    candidates.sort(key=lambda item: len(item[0]), reverse=True)
-    leaves: list[tuple[str, tuple[int, int, int, int]]] = []
-    for text, rect in candidates:
-        if any(r == rect and text in kept_text for kept_text, r in leaves):
-            continue
-        leaves.append((text, rect))
+            leaves.append((text, rect))
 
     overlaps: list[tuple[str, str]] = []
     for i, (text_a, a) in enumerate(leaves):
@@ -267,10 +338,11 @@ def measure_text_overlap_from_bounds(xml_text: str) -> dict[str, float | bool]:
             overlap_h = min(a[3], b[3]) - max(a[1], b[1])
             if overlap_h > 2 and overlap_w > 4:
                 overlaps.append((text_a[:12], text_b[:12]))
+    has_dup_anchor = bool(duplicates & MEASURE_ANCHOR_TAGS)
     return {
         "overlapCount": float(len(overlaps)),
         "checkedNodes": float(len(leaves)),
-        "pass": not overlaps,
+        "pass": bool(leaves) and not overlaps and not has_dup_anchor,
     }
 
 
@@ -315,7 +387,7 @@ def run_bounds_check(
         label = "uiautomator 底部间距：footer 到 Dock 底衬上沿 16±4dp"
         detail = f"gapPx={r['gapPx']:.2f}, gapDp={r['gapDp']:.2f}（目标 16.00±4.00dp）"
         if r["gapPx"] == 0.0 and r["gapDp"] == 0.0:
-            detail += "；请确认 footer_data_note/dock_bounds_anchor 存在且 --density-dpi 有效"
+            detail += "；请确认锚点存在且未重复、--density-dpi 有效"
         return bool(r["pass"]), label, detail
     if expect == "fifteen-today-padding":
         r = measure_today_padding_from_bounds(xml_text, density_dpi or 0)
@@ -323,70 +395,108 @@ def run_bounds_check(
         detail = (
             f"左 {r['leftDp']:.2f} / 上 {r['topDp']:.2f} / 右 {r['rightDp']:.2f} / 下 {r['bottomDp']:.2f}dp"
         )
+        if not r["pass"]:
+            detail += "（须尺寸非退化、内边距达标且锚点未重复）"
         return bool(r["pass"]), label, detail
     r = measure_text_overlap_from_bounds(xml_text)
     label = "uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px）"
-    return bool(r["pass"]), label, f"重叠对 {int(r['overlapCount'])}，检查叶子文本 {int(r['checkedNodes'])} 个"
+    if int(r["checkedNodes"]) == 0:
+        detail = "未找到可检查叶子文本节点（至少需 1 个 text 非空的叶子 <node>）"
+    else:
+        detail = f"重叠对 {int(r['overlapCount'])}，检查叶子文本 {int(r['checkedNodes'])} 个"
+    return bool(r["pass"]), label, detail
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--screenshot", type=str, default="")
-    parser.add_argument("--bounds", type=str, default="", help="uiautomator dump XML 路径")
+    parser = argparse.ArgumentParser(
+        description="支持非隔行 8-bit RGB/RGBA/灰度 PNG 截图检查与显式 --expect 的 uiautomator bounds 测量",
+    )
+    parser.add_argument("--screenshot", type=str, default="", help="8-bit RGB/RGBA/灰度非隔行 PNG 路径")
+    parser.add_argument("--bounds", type=str, default="", help="uiautomator dump XML 路径（须配显式 bounds 类 --expect）")
     parser.add_argument("--density-dpi", type=int, default=None, help="设备密度 dpi，用于 px 转 dp")
     parser.add_argument(
         "--expect",
         type=str,
         default="",
-        choices=["home", "fifteen", "any", *BOUNDS_EXPECTS],
-        help="截图模式默认 home；单独 --bounds 未指定时默认 non-overlap",
+        choices=[*SCREENSHOT_EXPECTS, *BOUNDS_EXPECTS],
+        help=(
+            "bounds 类 expect 只跑对应 bounds 检查且必须提供有效 --bounds；"
+            "截图类 expect（home/fifteen/any）只跑截图检查且必须提供 --screenshot；"
+            "传 --bounds 时禁止省略 --expect；单独传 --screenshot 省略 --expect 时沿用旧默认 home"
+        ),
     )
     parser.add_argument("--require-measurement", action="store_true")
     args = parser.parse_args()
 
     checks: list[tuple[bool, str, str]] = []
     checks += check_layout_tokens()
-    screenshot_ok = False
-    bounds_ok = False
+    selected_input_ok = False
 
-    if args.screenshot:
-        p = pathlib.Path(args.screenshot)
-        if not p.is_file():
-            checks.append((False, "截图文件存在", str(p)))
+    if args.expect in BOUNDS_EXPECTS:
+        if not args.bounds:
+            checks.append((
+                False,
+                "bounds 测量缺少 --bounds 输入",
+                f"--expect {args.expect} 必须显式提供有效 uiautomator --bounds XML，--screenshot 不能替代",
+            ))
         else:
-            screenshot_expect = args.expect if args.expect in ("home", "fifteen", "any") else "any"
-            screenshot_results = measure_screenshot(p, screenshot_expect)
-            screenshot_ok = bool(screenshot_results and screenshot_results[0][0])
-            checks += screenshot_results
-
-    if args.bounds:
-        b = pathlib.Path(args.bounds)
-        if not b.is_file():
-            checks.append((False, "bounds XML 文件存在", str(b)))
-        else:
-            xml_text = ""
-            try:
-                xml_text = b.read_text(encoding="utf-8-sig")
-                ET.fromstring(xml_text)
-                bounds_ok = True
-            except Exception as exc:  # noqa: BLE001
-                checks.append((False, "bounds XML 可读取且可解析", f"{b}: {exc!r}"))
-            if bounds_ok:
-                if args.expect in BOUNDS_EXPECTS:
-                    bounds_targets = [args.expect]
-                elif args.expect in ("", "any") or args.screenshot:
-                    bounds_targets = ["non-overlap"]
+            b = pathlib.Path(args.bounds)
+            xml_text: str | None = None
+            if not b.is_file():
+                checks.append((False, "bounds XML 文件存在且为 uiautomator", f"文件不存在: {b}"))
+            else:
+                try:
+                    xml_text = b.read_text(encoding="utf-8-sig")
+                except Exception as exc:  # noqa: BLE001
+                    checks.append((False, "bounds XML 为有效 uiautomator（hierarchy 且含 node）", f"{b} 读取失败: {exc!r}"))
+            if xml_text is not None:
+                if _parse_uiautomator(xml_text) is None:
+                    checks.append((
+                        False,
+                        "bounds XML 为有效 uiautomator（hierarchy 且含 node）",
+                        f"{b}：根标签须为 hierarchy 且至少包含 1 个 <node>",
+                    ))
                 else:
-                    bounds_targets = []
-                    checks.append((False, "bounds --expect 参数匹配", f"--expect {args.expect} 不适用于单独 bounds 检查"))
-                for target in bounds_targets:
-                    checks.append(run_bounds_check(xml_text, target, args.density_dpi))
+                    selected_input_ok = True
+                    checks.append(run_bounds_check(xml_text, args.expect, args.density_dpi))
 
-    if args.require_measurement and not (bounds_ok or screenshot_ok):
+    elif args.expect in SCREENSHOT_EXPECTS:
+        if not args.screenshot:
+            checks.append((
+                False,
+                "截图检查缺少 --screenshot 输入",
+                f"--expect {args.expect} 属于截图类检查，必须提供有效的 --screenshot PNG",
+            ))
+        else:
+            p = pathlib.Path(args.screenshot)
+            if not p.is_file():
+                checks.append((False, "截图文件存在", str(p)))
+            else:
+                screenshot_results = measure_screenshot(p, args.expect)
+                selected_input_ok = bool(screenshot_results and screenshot_results[0][0])
+                checks += screenshot_results
+
+    else:
+        if args.bounds:
+            checks.append((
+                False,
+                "--bounds 必须显式指定 --expect",
+                "--bounds 不可省略 --expect 或隐式默认 non-overlap；请显式指定 bottom-gap / fifteen-today-padding / non-overlap / text-overlap",
+            ))
+        elif args.screenshot:
+            p = pathlib.Path(args.screenshot)
+            if not p.is_file():
+                checks.append((False, "截图文件存在", str(p)))
+            else:
+                screenshot_results = measure_screenshot(p, "home")
+                selected_input_ok = bool(screenshot_results and screenshot_results[0][0])
+                checks += screenshot_results
+
+    if args.require_measurement and not selected_input_ok:
         checks.append((
             False,
             "真实测量输入（--bounds 或 --screenshot）有效",
-            "未提供可读取且格式有效的 --bounds XML 或 --screenshot PNG",
+            "所选 --expect 对应的 --bounds 或 --screenshot 缺失、不可读或格式无效",
         ))
 
     passed = sum(1 for ok, _, _ in checks if ok)

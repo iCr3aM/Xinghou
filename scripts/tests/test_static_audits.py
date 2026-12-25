@@ -52,18 +52,38 @@ def run_python(args: list[str]) -> subprocess.CompletedProcess[str]:
     )
 
 
-def make_zero_size_png() -> bytes:
+def make_png(width: int, height: int, color_type: int, raw: bytes) -> bytes:
     def chunk(kind: bytes, payload: bytes) -> bytes:
         crc = zlib.crc32(kind + payload) & 0xFFFFFFFF
         return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", crc)
 
-    ihdr = struct.pack(">IIBBBBB", 0, 10, 8, 2, 0, 0, 0)
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, color_type, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", zlib.compress(b"\x00" * 10))
+        + chunk(b"IDAT", zlib.compress(raw))
         + chunk(b"IEND", b"")
     )
+
+
+def make_zero_size_png() -> bytes:
+    return make_png(0, 10, 2, b"\x00" * 10)
+
+
+def make_home_like_png() -> bytes:
+    raw = bytearray()
+    for y in range(100):
+        value = 20 if (y < 42 or y >= 70) else 200
+        raw.append(0)
+        raw.extend(bytes((value, value, value)) * 4)
+    return make_png(4, 100, 2, bytes(raw))
+
+
+def call_safely(fn, *args):
+    try:
+        return None, fn(*args)
+    except Exception as exc:  # noqa: BLE001
+        return type(exc).__name__, None
 
 
 class StaticAuditTruthTest(unittest.TestCase):
@@ -72,6 +92,10 @@ class StaticAuditTruthTest(unittest.TestCase):
         if not callable(fn):
             self.fail(f"缺少纯函数接口 {module.__name__}.{name}")
         return fn
+
+    def assert_no_problems(self, problems: list[str], label: str = "") -> None:
+        if problems:
+            self.fail((label + ":\n" if label else "") + "\n".join(problems))
 
     def test_metrics_default_has_no_fake_screenshot_pass(self):
         p = run_python(["scripts/audit_metrics.py"])
@@ -187,22 +211,53 @@ class StaticAuditTruthTest(unittest.TestCase):
         adjacent_xml = overlap_xml.replace("[10,10][110,50]", "[10,42][110,82]")
         merged_xml = (
             '<hierarchy>'
+            '<node text="高温 20" bounds="[0,0][100,40]">'
+            '<node text="高温" bounds="[0,0][100,40]"/>'
+            '</node>'
+            '</hierarchy>'
+        )
+        sibling_substring_xml = (
+            '<hierarchy>'
             '<node text="高温 20" bounds="[0,0][100,40]"/>'
             '<node text="高温" bounds="[0,0][100,40]"/>'
             '</hierarchy>'
         )
-        self.assertFalse(fn(overlap_xml)["pass"])
-        self.assertTrue(fn(adjacent_xml)["pass"])
-        self.assertTrue(fn(merged_xml)["pass"])
+        sibling_diff_xml = (
+            '<hierarchy>'
+            '<node text="甲" bounds="[0,0][100,40]"/>'
+            '<node text="乙" bounds="[0,0][100,40]"/>'
+            '</hierarchy>'
+        )
+        r_overlap = fn(overlap_xml)
+        r_adjacent = fn(adjacent_xml)
+        r_merged = fn(merged_xml)
+        r_sibling_sub = fn(sibling_substring_xml)
+        r_sibling_diff = fn(sibling_diff_xml)
+        problems: list[str] = []
+        for label, cond, detail in [
+            ("overlap 纯函数", r_overlap["pass"] is False and r_overlap["checkedNodes"] == 2.0, r_overlap),
+            ("adjacent 纯函数", r_adjacent["pass"] is True and r_adjacent["checkedNodes"] == 2.0, r_adjacent),
+            ("真合并父子纯函数", r_merged["pass"] is True and r_merged["checkedNodes"] == 1.0, r_merged),
+            ("子串兄弟叶子重叠", r_sibling_sub["pass"] is False and r_sibling_sub["overlapCount"] == 1.0 and r_sibling_sub["checkedNodes"] == 2.0, r_sibling_sub),
+            ("不同文字同 bounds 兄弟叶子", r_sibling_diff["pass"] is False and r_sibling_diff["checkedNodes"] == 2.0, r_sibling_diff),
+        ]:
+            if not cond:
+                problems.append(f"{label}: {detail}")
+
         with tempfile.TemporaryDirectory() as td:
             path = pathlib.Path(td) / "text.xml"
             path.write_text(adjacent_xml, encoding="utf-8")
             for expect in ("non-overlap", "text-overlap"):
                 p = run_python(["scripts/audit_metrics.py", "--bounds", str(path), "--expect", expect])
-                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            path.write_text(overlap_xml, encoding="utf-8")
-            bad = run_python(["scripts/audit_metrics.py", "--bounds", str(path), "--expect", "non-overlap"])
-            self.assertNotEqual(bad.returncode, 0, bad.stdout)
+                if p.returncode != 0:
+                    problems.append(f"相邻文本 CLI {expect} 应 PASS: {p.stdout[-200:]}")
+            for tag_name, bad_xml in (("普通重叠", overlap_xml), ("子串兄弟", sibling_substring_xml)):
+                path.write_text(bad_xml, encoding="utf-8")
+                for expect in ("non-overlap", "text-overlap"):
+                    bad = run_python(["scripts/audit_metrics.py", "--bounds", str(path), "--expect", expect, "--require-measurement"])
+                    if bad.returncode == 0 or "[FAIL]" not in bad.stdout:
+                        problems.append(f"{tag_name} CLI {expect} 应 FAIL 实得 rc={bad.returncode}")
+        self.assert_no_problems(problems, "I3 重叠纯函数与 CLI 失败明细")
 
     def test_screenshot_zero_dimensions_not_fake_pass(self):
         with tempfile.TemporaryDirectory() as td:
@@ -241,35 +296,330 @@ class StaticAuditTruthTest(unittest.TestCase):
         self.assertIn("[FAIL] settings 精确包含 9 个模块（含 core:scene，无 knowledge）", p.stdout)
 
     def test_audit_v10_c1_skips_android_test_sources(self):
-        base = ROOT / "core/model/src/androidTest"
-        probe_dir = base / "kotlin"
-        probe = probe_dir / "C1AndroidTestFontProbe.kt"
-        self.assertFalse(probe.exists())
+        probes = [
+            ROOT / "core/model/src/androidTest/kotlin/C1AndroidTestFontProbe.kt",
+            ROOT / "core/model/src/main/kotlin/C1MainSourceFontProbe.kt",
+        ]
+        for probe in probes:
+            self.assertFalse(probe.exists(), str(probe))
         created_dirs: list[pathlib.Path] = []
-        cursor = probe_dir
-        while not cursor.exists():
-            created_dirs.append(cursor)
-            cursor = cursor.parent
-        probe_dir.mkdir(parents=True, exist_ok=True)
+        for probe in probes:
+            cursor = probe.parent
+            while not cursor.exists():
+                if cursor not in created_dirs:
+                    created_dirs.append(cursor)
+                cursor = cursor.parent
+        android_result = None
+        main_result = None
         try:
-            probe.write_text("val probeSp = 12.sp\nval probeScale = fontScale\n", encoding="utf-8")
-            p = run_python(["scripts/audit_v10.py"])
+            probes[0].parent.mkdir(parents=True, exist_ok=True)
+            probes[0].write_text("val probeSp = 12.sp\nval probeScale = fontScale\n", encoding="utf-8")
+            android_result = run_python(["scripts/audit_v10.py"])
+            probes[1].parent.mkdir(parents=True, exist_ok=True)
+            probes[1].write_text("val probeSp = 12.sp\nval probeScale = fontScale\n", encoding="utf-8")
+            main_result = run_python(["scripts/audit_v10.py"])
         finally:
-            probe.unlink(missing_ok=True)
+            for probe in probes:
+                probe.unlink(missing_ok=True)
             for directory in created_dirs:
                 try:
                     directory.rmdir()
                 except OSError:
                     pass
-        self.assertEqual(p.returncode, 0, p.stdout[-2500:] + p.stderr)
+        self.assertIsNotNone(android_result)
+        self.assertIsNotNone(main_result)
+        self.assertEqual(android_result.returncode, 0, android_result.stdout[-2500:] + android_result.stderr)
+        self.assertNotEqual(main_result.returncode, 0, main_result.stdout[-2500:])
+        self.assertIn("[FAIL] C1", main_result.stdout)
+
+    def test_bounds_expect_without_bounds_cli_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            shot = pathlib.Path(td) / "ok.png"
+            shot.write_bytes(make_home_like_png())
+            cases = [
+                ["--expect", "bottom-gap"],
+                ["--require-measurement", "--expect", "bottom-gap", "--screenshot", str(shot)],
+                ["--require-measurement", "--expect", "fifteen-today-padding", "--screenshot", str(shot)],
+                ["--expect", "non-overlap", "--screenshot", str(shot)],
+                ["--expect", "text-overlap"],
+            ]
+            problems: list[str] = []
+            for extra in cases:
+                p = run_python(["scripts/audit_metrics.py", *extra])
+                if p.returncode == 0 or "[FAIL]" not in p.stdout or "--bounds" not in p.stdout:
+                    problems.append(f"{extra} -> rc={p.returncode}")
+            self.assert_no_problems(problems, "bounds 类 expect 缺少 --bounds 必须全部 FAIL")
+
+    def test_bounds_missing_expect_and_mixed_expect_cli(self):
+        today_xml = (
+            '<hierarchy>'
+            '<node resource-id="today_fifteen_capsule" bounds="[100,200][282,382]"/>'
+            '<node resource-id="today_fifteen_content" bounds="[133,233][249,349]"/>'
+            '</hierarchy>'
+        )
+        text_ok_xml = (
+            '<hierarchy>'
+            '<node text="第一行" bounds="[0,0][100,40]"/>'
+            '<node text="第二行" bounds="[0,50][100,90]"/>'
+            '</hierarchy>'
+        )
+        with tempfile.TemporaryDirectory() as td:
+            b_ok = pathlib.Path(td) / "ok.xml"
+            b_today = pathlib.Path(td) / "today.xml"
+            b_text = pathlib.Path(td) / "text.xml"
+            shot = pathlib.Path(td) / "home.png"
+            b_ok.write_text(SAMPLE_BOUNDS_OK, encoding="utf-8")
+            b_today.write_text(today_xml, encoding="utf-8")
+            b_text.write_text(text_ok_xml, encoding="utf-8")
+            shot.write_bytes(make_home_like_png())
+
+            problems: list[str] = []
+            no_expect = run_python(["scripts/audit_metrics.py", "--bounds", str(b_ok), "--density-dpi", "440"])
+            if no_expect.returncode == 0 or "[FAIL]" not in no_expect.stdout or "--expect" not in no_expect.stdout:
+                problems.append(f"--bounds 未传 --expect 未拒绝: rc={no_expect.returncode}")
+
+            for screenshot_expect in ("home", "fifteen"):
+                p = run_python(["scripts/audit_metrics.py", "--bounds", str(b_ok), "--expect", screenshot_expect])
+                if p.returncode == 0 or "[FAIL]" not in p.stdout or "--screenshot" not in p.stdout:
+                    problems.append(f"--expect {screenshot_expect} 无 --screenshot 未拒绝: rc={p.returncode}")
+            mixed_shot = run_python([
+                "scripts/audit_metrics.py",
+                "--bounds", str(b_ok), "--expect", "home", "--screenshot", str(shot),
+            ])
+            if (
+                mixed_shot.returncode != 0
+                or "首页 3 日卡起始比例在容差内" not in mixed_shot.stdout
+                or "uiautomator" in mixed_shot.stdout
+            ):
+                problems.append(f"--bounds + --screenshot + --expect home 未只跑截图: rc={mixed_shot.returncode}, 含uiautomator={'uiautomator' in mixed_shot.stdout}")
+
+            mixed_bounds = run_python([
+                "scripts/audit_metrics.py",
+                "--bounds", str(b_ok), "--screenshot", str(shot),
+                "--density-dpi", "440", "--expect", "bottom-gap",
+            ])
+            if (
+                mixed_bounds.returncode != 0
+                or "uiautomator 底部间距" not in mixed_bounds.stdout
+                or "截图文件" in mixed_bounds.stdout
+            ):
+                problems.append(f"--bounds + --screenshot + bounds expect 未只跑 bounds: rc={mixed_bounds.returncode}, stdout={mixed_bounds.stdout[-300:]!r}")
+
+            for extra in [
+                ["--bounds", str(b_ok), "--density-dpi", "440", "--expect", "bottom-gap", "--require-measurement"],
+                ["--bounds", str(b_today), "--density-dpi", "440", "--expect", "fifteen-today-padding", "--require-measurement"],
+                ["--bounds", str(b_text), "--expect", "text-overlap", "--require-measurement"],
+                ["--bounds", str(b_text), "--expect", "non-overlap", "--require-measurement"],
+            ]:
+                ok = run_python(["scripts/audit_metrics.py", *extra])
+                if ok.returncode != 0:
+                    problems.append(f"Task 16 正对照失败 {extra}: {ok.stdout[-200:]}")
+            self.assert_no_problems(problems, "I1 混合参数与 Task 16 兼容检查明细")
+
+    def test_non_uiautomator_and_malformed_xml_rejected(self):
+        invalid_xmls = [
+            "<hierarchy/>",
+            "<root><child/></root>",
+            "<hierarchy><child/></hierarchy>",
+            "<hierarchy><node",
+            "",
+        ]
+        pure_fns = [
+            ("bottom", lambda s: audit_metrics.measure_bottom_gap_from_bounds(s, 440)),
+            ("today", lambda s: audit_metrics.measure_today_padding_from_bounds(s, 440)),
+            ("overlap", audit_metrics.measure_text_overlap_from_bounds),
+        ]
+        pure_problems: list[str] = []
+        for label, fn in pure_fns:
+            for xml_text in invalid_xmls:
+                err, r = call_safely(fn, xml_text)
+                if err is not None or not isinstance(r, dict) or r.get("pass") is not False:
+                    problems_item = f"{label} on {xml_text!r} -> err={err}, r={r}"
+                    pure_problems.append(problems_item)
+
+        parse_err, parse_r = call_safely(audit_metrics.parse_uiautomator_bounds, "<hierarchy><node")
+        if parse_err is not None or parse_r != {}:
+            pure_problems.append(f"parse_uiautomator_bounds 畸形 XML 未返回空 dict: err={parse_err}, r={parse_r}")
+        cli_problems = pure_problems
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "invalid.xml"
+            for xml_text in invalid_xmls[:4]:
+                path.write_text(xml_text, encoding="utf-8")
+                p = run_python([
+                    "scripts/audit_metrics.py", "--bounds", str(path), "--density-dpi", "440",
+                    "--expect", "non-overlap", "--require-measurement",
+                ])
+                if p.returncode == 0 or "[FAIL]" not in p.stdout or "hierarchy" not in p.stdout or "uiautomator" not in p.stdout:
+                    cli_problems.append(f"{xml_text!r} -> rc={p.returncode}, tail={p.stdout[-180:]!r}")
+        self.assert_no_problems(cli_problems, "非 uiautomator 纯函数与 CLI 失败明细")
+
+    def test_non_overlap_requires_leaf_text_nodes(self):
+        cases = [
+            '<hierarchy><node resource-id="pkg:id/box" bounds="[0,0][200,200]"><node resource-id="pkg:id/inner" bounds="[0,0][50,50]"/></node></hierarchy>',
+            '<hierarchy><node resource-id="pkg:id/empty" bounds="[0,0][100,40]" text=""/></hierarchy>',
+            '<hierarchy><node bounds="[0,0][100,40]"/></hierarchy>',
+        ]
+        pure_problems = []
+        for xml_text in cases:
+            r = audit_metrics.measure_text_overlap_from_bounds(xml_text)
+            if r["pass"] is not False or r["checkedNodes"] != 0.0:
+                pure_problems.append(f"{xml_text} -> {r}")
+        cli_problems = pure_problems
+        with tempfile.TemporaryDirectory() as td:
+            path = pathlib.Path(td) / "no_leaf.xml"
+            for xml_text in cases:
+                path.write_text(xml_text, encoding="utf-8")
+                p = run_python([
+                    "scripts/audit_metrics.py", "--bounds", str(path),
+                    "--expect", "non-overlap", "--require-measurement",
+                ])
+                if p.returncode == 0 or "[FAIL]" not in p.stdout or "未找到可检查叶子文本节点" not in p.stdout:
+                    cli_problems.append(f"rc={p.returncode}, stdout_tail={p.stdout[-200:]!r}")
+        self.assert_no_problems(cli_problems, "0 叶子文本节点纯函数与 CLI 失败明细")
+
+    def test_today_padding_size_and_duplicate_anchors(self):
+        base = (
+            '<hierarchy>'
+            '<node resource-id="today_fifteen_capsule" bounds="[100,200][282,382]"/>'
+            '<node resource-id="today_fifteen_content" bounds="[133,233][249,349]"/>'
+            '</hierarchy>'
+        )
+        zero_w = base.replace("[133,233][249,349]", "[133,233][133,349]")
+        zero_h = base.replace("[133,233][249,349]", "[133,233][249,233]")
+        fn = audit_metrics.measure_today_padding_from_bounds
+        problems: list[str] = []
+        if not fn(base, 440)["pass"]:
+            problems.append("12dp 正对照未通过")
+        for label, xml_text in (("0 宽 content", zero_w), ("0 高 content", zero_h)):
+            r = fn(xml_text, 440)
+            if r["pass"]:
+                problems.append(f"{label} 不得通过: {r}")
+
+        dup_bottom_cases = [
+            ("重复 footer", SAMPLE_BOUNDS_OK.replace("</hierarchy>", '<node resource-id="pkg:id/footer_data_note" bounds="[50,2080][1050,2136]"/></hierarchy>')),
+            ("重复 dock", SAMPLE_BOUNDS_OK.replace("</hierarchy>", '<node resource-id="pkg:id/dock_bounds_anchor" bounds="[0,2180][1080,2400]"/></hierarchy>')),
+        ]
+        for label, xml_text in dup_bottom_cases:
+            r = audit_metrics.measure_bottom_gap_from_bounds(xml_text, 440)
+            if r["pass"]:
+                problems.append(f"{label} 被静默覆盖后 PASS: {r}")
+        dup_today_cases = [
+            ("重复 capsule", base.replace("</hierarchy>", '<node resource-id="today_fifteen_capsule" bounds="[100,200][282,382]"/></hierarchy>')),
+            ("重复 content", base.replace("</hierarchy>", '<node resource-id="today_fifteen_content" bounds="[133,233][249,349]"/></hierarchy>')),
+        ]
+        for label, xml_text in dup_today_cases:
+            r = fn(xml_text, 440)
+            if r["pass"]:
+                problems.append(f"{label} 被静默覆盖后 PASS: {r}")
+        overlap_dup = SAMPLE_BOUNDS_OK.replace(
+            "</hierarchy>",
+            '<node resource-id="pkg:id/footer_data_note" bounds="[2000,3000][2100,3100]" text="副说明"/></hierarchy>',
+        )
+        ro = audit_metrics.measure_text_overlap_from_bounds(overlap_dup)
+        if ro["pass"] or ro["checkedNodes"] != 2.0:
+            problems.append(f"non-overlap 遇到重复关键锚点未 FAIL 或叶子计数错: {ro}")
+        self.assert_no_problems(problems, "M1/M2 尺寸与重复锚点失败明细")
+
+    def test_parse_uiautomator_bounds_rsplit_and_empty_tag(self):
+        fn = audit_metrics.parse_uiautomator_bounds
+        xml_text = (
+            '<hierarchy>'
+            '<node resource-id="pkg:id/a:id/dock_bounds_anchor" bounds="[1,2][30,40]"/>'
+            '<node resource-id="pkg:id/" bounds="[0,0][10,10]"/>'
+            '<node resource-id="  " bounds="[0,0][10,10]"/>'
+            '</hierarchy>'
+        )
+        parsed = fn(xml_text)
+        problems: list[str] = []
+        if "dock_bounds_anchor" not in parsed or parsed.get("dock_bounds_anchor") != (1, 2, 30, 40):
+            problems.append(f"rsplit 未取到最后一个 :id/ 后段，实测 {parsed}")
+        if len(parsed) != 1:
+            problems.append(f"空 tag 不应入库: {parsed}")
+        self.assert_no_problems(problems, "parse_uiautomator_bounds tag 解析失败明细")
+
+    def test_png_grayscale_valid(self):
+        raw = (
+            bytes([0, 10, 20, 30, 40])
+            + bytes([0, 50, 60, 70, 80])
+            + bytes([0, 90, 100, 110, 120])
+            + bytes([0, 130, 140, 150, 160])
+        )
+        with tempfile.TemporaryDirectory() as td:
+            png = pathlib.Path(td) / "gray.png"
+            png.write_bytes(make_png(4, 4, 0, raw))
+            err, decoded = call_safely(audit_metrics.read_png, png)
+            self.assertIsNone(err, f"合法 8-bit 灰度 PNG 不应拒绝: {err}")
+            w, h, rows = decoded
+            self.assertEqual((w, h), (4, 4))
+            self.assertEqual(rows[0][0], (10, 10, 10))
+            self.assertEqual(rows[0][3], (40, 40, 40))
+            p = run_python(["scripts/audit_metrics.py", "--screenshot", str(png), "--expect", "any"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_png_filter_type_and_raw_length_validation(self):
+        cases = [
+            ("bad_ftype", 2, 1, bytes([5, 1, 2, 3, 4, 5, 6]), False),
+            ("extra_raw", 2, 1, b"\x00" + bytes(range(12)), True),
+            ("short_raw", 2, 2, b"\x00" + b"\x01" * 6 + b"\x00", True),
+        ]
+        problems: list[str] = []
+        with tempfile.TemporaryDirectory() as td:
+            for name, w, h, raw, check_len_msg in cases:
+                png = pathlib.Path(td) / f"{name}.png"
+                png.write_bytes(make_png(w, h, 2, raw))
+                err, _ = call_safely(audit_metrics.read_png, png)
+                p = run_python(["scripts/audit_metrics.py", "--screenshot", str(png), "--expect", "any"])
+                if err != "ValueError":
+                    problems.append(f"{name} 纯函数异常类型应为 ValueError，实测 {err}")
+                if p.returncode == 0 or "[FAIL]" not in p.stdout:
+                    problems.append(f"{name} CLI 应 FAIL，实测 rc={p.returncode}")
+                if check_len_msg and "解压长度" not in p.stdout:
+                    problems.append(f"{name} CLI 输出应说明解压长度不符，实测尾段={p.stdout[-160:]!r}")
+        self.assert_no_problems(problems, "PNG 严格解码失败明细")
+
+    def test_parse_included_modules_ignores_block_comments(self):
+        fn = audit_v10.parse_included_modules
+        settings_text = (
+            '/*\n include(":feature:extra")\n */\n'
+            'include(":app", /* ":core:fake" */ ":core:model")\n'
+            '// include(":feature:commented")\n'
+            'include(\n    ":core:scene",\n)\n'
+        )
+        self.assertEqual(fn(settings_text), [":app", ":core:model", ":core:scene"])
+
+    def test_audit_v10_link_scanner_ignores_code_and_checks_file_urls(self):
+        fn = getattr(audit_v10, "find_broken_local_links", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_v10.find_broken_local_links")
+        with tempfile.TemporaryDirectory() as td:
+            base = pathlib.Path(td)
+            (base / "真实 文件.md").write_text("ok", encoding="utf-8")
+            ok_enc = urllib.parse.quote("真实 文件.md")
+            bad_enc = urllib.parse.quote("不存在 文件.md")
+            text = (
+                f"[正常链接]({ok_enc})\n"
+                "[坏 file 链接](file:///definitely_missing_xinghou_999.md)\n"
+                f"[坏编码链接]({bad_enc})\n"
+                "`[行内代码示例](file:///inside_inline_code)`\n"
+                "```markdown\n[围栏代码示例](file:///inside_fenced_code)\n```\n"
+            )
+            errors = fn(text, base, "unit.md")
+            self.assertEqual(len(errors), 2, f"只应抓 2 个正文坏链接，实测 {errors}")
+            joined = "\n".join(errors)
+            self.assertIn("file:///definitely_missing_xinghou_999.md", joined)
+            self.assertIn(bad_enc, joined)
+            self.assertNotIn("inside_inline_code", joined)
+            self.assertNotIn("inside_fenced_code", joined)
 
 
 def local_link_errors(path: pathlib.Path, text: str | None = None) -> list[str]:
     body = path.read_text(encoding="utf-8-sig") if text is None else text
+    body = re.sub(r"```.*?```", "", body, flags=re.S)
+    body = re.sub(r"`[^`\n]*`", "", body)
     errors: list[str] = []
     for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", body):
         raw = m.group(1).strip()
-        if re.match(r"^(https?://|file://|mailto:|#)", raw):
+        if re.match(r"^(https?://|mailto:|#)", raw):
             continue
         target = urllib.parse.unquote(raw.split("#", 1)[0].strip().strip("<>"))
         if target and not (path.parent / target).resolve().exists():
@@ -364,8 +714,12 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             self.assertNotIn("](14_v10_全量交叉审计与下一步待办.md) 第", text, rel)
 
         v3 = (ROOT / "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md").read_text(encoding="utf-8-sig")
-        self.assertIn("现行视觉裁决以 v3.4 至 C13 批准规格为准，本文仅保留未被覆盖的设计史", v3)
-        self.assertIn("](2026-12-25-v34-to-c13-approved-design.md)", v3)
+        v3_head = "\n".join(v3.splitlines()[:8])
+        self.assertIn("[v3.4 至 C13 批准规格](2026-12-25-v34-to-c13-approved-design.md)", v3_head)
+        self.assertIn("批准规格", v3_head)
+        self.assertIn("为准", v3_head)
+        self.assertIn("本文仅保留未被覆盖的设计史", v3_head)
+        v3_dup_count = v3.count("本文仅保留未被覆盖的设计史")
 
         d18 = (ROOT / "docs/18_v34_工作流切换交接文档.md").read_text(encoding="utf-8-sig")
         self.assertIn("](superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)", d18)
@@ -395,6 +749,17 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("82 项", d10)
         self.assertIn("11 项", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
+        tail_problems: list[str] = []
+        if v3_dup_count != 1:
+            tail_problems.append(f"M7 顶部优先级说明重复 {v3_dup_count} 次")
+        scene_lines = [l for l in d10.splitlines() if "SceneRuntimeTest.kt" in l and "项" in l]
+        if not scene_lines:
+            tail_problems.append("未找到 SceneRuntimeTest 项数说明行")
+        for line in scene_lines:
+            if "10 项" in line or "11 项" not in line or "SceneRuntimeTest.kt`（10 项）" in line:
+                tail_problems.append(f"M7 SceneRuntimeTest 项数残留错误: {line}")
+        if tail_problems:
+            self.fail("\n".join(tail_problems))
 
     def test_compose_measurement_tags_present(self):
         main_kt = (ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt").read_text(encoding="utf-8")
@@ -433,10 +798,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         ]:
             self.assertNotIn(rel, required)
 
-        src = (ROOT / "scripts/audit_v10.py").read_text(encoding="utf-8-sig")
-        self.assertNotIn('"0A." in d14_path', src)
-        self.assertIn('"Plan List" in d14_text', src)
-        self.assertIn("DOCS / \"archive\" / name", src)
+        self.assertIn("docs/14_v10_全量交叉审计与下一步待办.md", required)
+        self.assertIn("docs/18_v34_工作流切换交接文档.md", required)
 
         p = run_python(["scripts/audit_v10.py"])
         self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr)

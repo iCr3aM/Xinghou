@@ -10,6 +10,7 @@ import json
 import pathlib
 import re
 import sys
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -52,8 +53,9 @@ EXPECTED_MODULES = [
 
 
 def parse_included_modules(settings_text: str) -> list[str]:
-    """提取所有 include(...) 调用中的模块字符串（忽略行注释与 includeBuild）。"""
-    cleaned = re.sub(r"//[^\n]*", "", settings_text)
+    """提取所有 include(...) 调用中的模块字符串（先剥离 /* */ 块注释与 // 行注释，忽略 includeBuild）。"""
+    cleaned = re.sub(r"/\*.*?\*/", "", settings_text, flags=re.S)
+    cleaned = re.sub(r"//[^\n]*", "", cleaned)
     modules: list[str] = []
     for block in re.findall(r"\binclude\s*\((.*?)\)", cleaned, flags=re.S):
         modules.extend(re.findall(r'"(:\S+)"', block))
@@ -181,6 +183,26 @@ def read(path: pathlib.Path) -> str:
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
+def find_broken_local_links(
+    markdown_text: str, base_dir: pathlib.Path, doc_label: str = ""
+) -> list[str]:
+    """剔除围栏代码块与行内代码后检查 Markdown 本地链接；不做 file:// 豁免，支持 URL 编码解码。"""
+    cleaned = re.sub(r"```.*?```", "", markdown_text, flags=re.S)
+    cleaned = re.sub(r"`[^`\n]*`", "", cleaned)
+    broken: list[str] = []
+    for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", cleaned):
+        raw = m.group(1).strip()
+        if re.match(r"^(https?://|mailto:|#)", raw):
+            continue
+        target = urllib.parse.unquote(raw.split("#", 1)[0].strip().strip("<>"))
+        if not target:
+            continue
+        resolved = (base_dir / target).resolve()
+        if not resolved.exists():
+            broken.append(f"{doc_label} -> {raw}" if doc_label else raw)
+    return broken
+
+
 def main() -> int:
     # 1. 必需文件
     missing = [p for p in REQUIRED_FILES if not (ROOT / p).is_file()]
@@ -302,19 +324,9 @@ def main() -> int:
     for p in live_docs + archive_link_docs:
         if not p.exists():
             continue
-        text = read(p)
-        for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", text):
-            raw = m.group(1).strip()
-            if re.match(r"^(https?://|file://|mailto:|#)", raw):
-                continue
-            target = raw.split("#", 1)[0].strip()
-            if not target:
-                continue
-            # 当前文档中存在把路径放在反引号或尖括号里的情况，这里只校验标准 Markdown 链接
-            target = target.strip("<>")
-            resolved = (p.parent / target).resolve()
-            if not resolved.exists():
-                broken_links.append(f"{p.relative_to(ROOT).as_posix()} -> {raw}")
+        broken_links.extend(
+            find_broken_local_links(read(p), p.parent, p.relative_to(ROOT).as_posix())
+        )
     check(not broken_links, "现行文档本地链接有效",
           "; ".join(broken_links[:12]) if broken_links else f"{len(live_docs)} 份现行 + {len(archive_link_docs)} 份本次归档链接全部通过")
 
