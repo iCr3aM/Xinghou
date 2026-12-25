@@ -25,17 +25,17 @@ object EarthRules : HazardRule {
                 rule = "earth_heat", kind = HazardKind.WARNING, category = HazardCategory.THERMAL,
                 severity = AlertSeverity.SEVERE, certainty = AlertCertainty.LIKELY,
                 title = "高温红色预警",
-                body = "最高气温将升至 ${ctx.highC}°，午后体感酷热，户外活动需格外注意。",
+                body = "今日最高气温 ${ctx.highC}°，午后体感酷热，户外活动需格外注意。",
                 action = "避开正午时段，及时补水并减少户外停留。",
-                onsetHours = 2, durationHours = 8,
+                onsetHours = 2, durationHours = 8, ongoing = true,
             )
             ctx.highC >= 37 -> out += HazardResult(
                 rule = "earth_heat", kind = HazardKind.WARNING, category = HazardCategory.THERMAL,
                 severity = AlertSeverity.WARN, certainty = AlertCertainty.LIKELY,
                 title = "高温橙色预警",
-                body = "最高气温将升至 ${ctx.highC}°，午后体感炎热。",
+                body = "今日最高气温 ${ctx.highC}°，午后体感炎热。",
                 action = "避开正午时段，及时补水。",
-                onsetHours = 2, durationHours = 8,
+                onsetHours = 2, durationHours = 8, ongoing = true,
             )
             next3.size >= 3 && next3.all { it >= 35 } -> out += HazardResult(
                 rule = "earth_heat", kind = HazardKind.WARNING, category = HazardCategory.THERMAL,
@@ -51,7 +51,7 @@ object EarthRules : HazardRule {
                 title = "高温风险",
                 body = "今日最高气温约 ${ctx.highC}°，午后体感偏热。",
                 action = "减少午间长时间户外停留，及时补水。",
-                onsetHours = 1, durationHours = 8,
+                onsetHours = 1, durationHours = 8, ongoing = true,
             )
         }
 
@@ -76,18 +76,18 @@ object EarthRules : HazardRule {
                     rule = "earth_cold", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
                     severity = AlertSeverity.NOTICE, certainty = AlertCertainty.LIKELY,
                     title = "严寒风险",
-                    body = "最低气温约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
+                    body = "今日最低气温约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
                     action = "添衣保暖，缩短夜间户外停留。",
-                    onsetHours = 1, durationHours = 10,
+                    onsetHours = 1, durationHours = 10, ongoing = true,
                 )
                 ctx.lowC <= 0 -> out += HazardResult(
                     rule = "earth_cold", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
                     severity = AlertSeverity.NOTICE,
                     certainty = if (yesterdayLow == null) AlertCertainty.POSSIBLE else AlertCertainty.LIKELY,
                     title = "降温风险",
-                    body = "最低气温将降至 ${ctx.lowC}°，早晚体感偏冷。",
+                    body = "今日最低气温 ${ctx.lowC}°，早晚体感偏冷。",
                     action = "添衣保暖，减少夜间外出。",
-                    onsetHours = 3, durationHours = 12,
+                    onsetHours = 3, durationHours = 12, ongoing = true,
                 )
             }
         }
@@ -108,9 +108,9 @@ object EarthRules : HazardRule {
                     rule = "earth_wind", kind = HazardKind.WARNING, category = HazardCategory.WIND,
                     severity = level.second, certainty = AlertCertainty.OBSERVED,
                     title = level.first,
-                    body = "平均风力增强至 ${String.format(java.util.Locale.US, "%.1f", speed)} m/s，高空坠物风险增加。",
+                    body = "当前平均风力 ${String.format(java.util.Locale.US, "%.1f", speed)} m/s，高空坠物风险增加。",
                     action = "收好阳台物品，远离临时搭建物。",
-                    onsetHours = 1, durationHours = 6,
+                    onsetHours = 1, durationHours = 6, ongoing = true,
                 )
             }
         }
@@ -125,10 +125,13 @@ object EarthRules : HazardRule {
                 severity = AlertSeverity.NOTICE,
                 certainty = if (raining) AlertCertainty.OBSERVED else AlertCertainty.LIKELY,
                 title = if (snowy) "降雪风险" else "降水风险",
-                body = if (snowy) "预计有降雪过程，路面可能湿滑，能见度下降。"
-                else "预计有降水过程，低洼路段可能积水，路面湿滑。",
+                body = if (raining) {
+                    if (snowy) "正在降雪，路面湿滑，能见度下降。" else "正在降水，低洼路段可能积水，路面湿滑。"
+                } else {
+                    if (snowy) "预计有降雪过程，路面可能湿滑，能见度下降。" else "预计有降水过程，低洼路段可能积水，路面湿滑。"
+                },
                 action = if (snowy) "注意防滑，减少夜间外出。" else "携带雨具，避开低洼路段。",
-                onsetHours = 1, durationHours = 6,
+                onsetHours = 1, durationHours = 6, ongoing = raining,
             )
         }
 
@@ -139,9 +142,9 @@ object EarthRules : HazardRule {
                 rule = "earth_uv", kind = HazardKind.RISK, category = HazardCategory.RADIATION,
                 severity = AlertSeverity.WARN, certainty = AlertCertainty.LIKELY,
                 title = "强紫外线风险",
-                body = "紫外线指数约 ${uv.roundToInt()}，午间户外辐射较强。",
+                body = "当前紫外线指数约 ${uv.roundToInt()}，户外辐射较强。",
                 action = "做好遮阳与防晒，减少午间长时间暴露。",
-                onsetHours = 1, durationHours = 6,
+                onsetHours = 1, durationHours = 6, ongoing = true,
             )
         }
 

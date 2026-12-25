@@ -178,7 +178,7 @@ object ClimateEngine {
             val ha = (tHours - 12.0) * 15.0 * DEG
             val cosz = sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(ha)
             HourlyPoint(
-                timeLabel = hourLabel(k, astro.ltstHours),
+                timeLabel = hourLabel(k, epochMillis),
                 temperatureC = kelvinToCelsius(tempK),
                 glyph = marsGlyph(tau, isDay = cosz > 0),
             )
@@ -351,7 +351,7 @@ object ClimateEngine {
             val baseK = mean + lockedOffset
             val currentK = baseK
             val hourly = (-1..23).map { k ->
-                HourlyPoint(hourLabel(k, astro.ltstHours), kelvinToCelsius(baseK), glyph)
+                HourlyPoint(hourLabel(k, epochMillis), kelvinToCelsius(baseK), glyph)
             }
             val forecast15 = (0 until 15).map { k ->
                 val t = epochMillis + k * 86_400_000L
@@ -389,7 +389,7 @@ object ClimateEngine {
             val t = epochMillis + k * 3_600_000L
             val h = AstronomyEngine.rotatingBodySolar(t, 24.0).ltstHours
             HourlyPoint(
-                timeLabel = hourLabel(k, astro.ltstHours),
+                timeLabel = hourLabel(k, epochMillis),
                 temperatureC = kelvinToCelsius(tempAt(h)),
                 glyph = glyph,
             )
@@ -510,7 +510,7 @@ object ClimateEngine {
         val hourly = (-1..23).map { k ->
             val hPhase = positiveFrac(phase + k / (solarDayDays * 24.0))
             HourlyPoint(
-                timeLabel = hourLabel(k, astro.ltstHours),
+                timeLabel = hourLabel(k, epochMillis),
                 temperatureC = kelvinToCelsius(samplePeriodic(curve, hPhase)),
                 glyph = if (isDayPhase(hPhase)) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON,
             )
@@ -535,10 +535,12 @@ object ClimateEngine {
                 windText = windText,
             )
         }
+        val todayForecast = forecast15.first()
         return WeatherSnapshot(
             temperatureC = kelvinToCelsius(currentK),
-            highC = kelvinToCelsius(highK),
-            lowC = kelvinToCelsius(lowK),
+            // 状态行最高/最低与 3 日 / 15 日 / 昨日共用同一“当日窗口”口径，不再用整月极值造成矛盾。
+            highC = todayForecast.highC,
+            lowC = todayForecast.lowC,
             hourly = hourly,
             forecast = forecast15.take(3),
             forecast15 = forecast15,
@@ -646,7 +648,7 @@ object ClimateEngine {
 
     private fun computeDeepSea(epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
         val hourly = (-1..23).map { k ->
-            HourlyPoint(hourLabel(k, astro.ltstHours), 3, WeatherGlyphKind.CLOUD)
+            HourlyPoint(hourLabel(k, epochMillis), 3, WeatherGlyphKind.CLOUD)
         }
         val forecast15 = (0 until 15).map { k ->
             ForecastDay(
@@ -694,7 +696,7 @@ object ClimateEngine {
             val glyph = hourGlyph(today, hAstro.isDay)
             val precipNow = glyph == WeatherGlyphKind.RAIN || glyph == WeatherGlyphKind.SNOW
             HourlyPoint(
-                timeLabel = hourLabel(k, astro.ltstHours),
+                timeLabel = hourLabel(k, epochMillis),
                 temperatureC = tempAt(tHours, seasonalShift(t), 0),
                 glyph = glyph,
                 precipitationProbabilityPct = if (precipNow) today.precipProb else max(3, today.precipProb - 25),
@@ -814,7 +816,7 @@ object ClimateEngine {
         windText: String? = null,
     ): WeatherSnapshot {
         val hourly = (-1..23).map { k ->
-            HourlyPoint(hourLabel(k, astro.ltstHours), tempC, glyph)
+            HourlyPoint(hourLabel(k, epochMillis), tempC, glyph)
         }
         val forecast15 = (0 until 15).map { k ->
             ForecastDay(
@@ -830,11 +832,14 @@ object ClimateEngine {
             condition, nightCondition, glyph, glyph, astro)
     }
 
-    private fun hourLabel(offset: Int, baseHour: Double): String = if (offset == 0) {
+    private fun hourLabel(offset: Int, epochMillis: Long): String = if (offset == 0) {
         "现在"
     } else {
-        val h = (((baseHour.roundToInt() + offset) % 24) + 24) % 24
-        String.format("%02d:00", h)
+        // 逐时标签统一用设备本地钟表小时，避免月球太阳时与手机时间不一致；
+        // 温度/相位采样仍按各天体自身周期推进。
+        val baseHour = Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).hour
+        val h = (((baseHour + offset) % 24) + 24) % 24
+        String.format(java.util.Locale.US, "%02d:00", h)
     }
 
     private fun forecastLabel(index: Int, epochMillis: Long): String = when (index) {

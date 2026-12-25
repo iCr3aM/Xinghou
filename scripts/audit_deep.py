@@ -197,8 +197,9 @@ def audit_logic_guards() -> None:
           f"{len(thumbs)} 张 / {thumb_total // 1024} KiB")
     life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
     check("XinghouSheet(" in life_src and "XinghouSheetHeader(" in life_src
-          and "LayoutTokens.pageHorizontalPadding" in life_src and "onOpenSettings" in life_src,
-          "UI 守卫 v3：生活建议 Sheet 复用统一壳与头部、20dp 页边距与数据说明入口", "feature LifeAdviceSheet")
+          and "LayoutTokens.pageHorizontalPadding" in life_src
+          and "onOpenSettings" not in life_src and "数据说明" not in life_src,
+          "UI 守卫 v3：生活建议 Sheet 复用统一壳与头部、20dp 页边距且不重复放置数据说明入口", "feature LifeAdviceSheet")
     home_hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     check("LocalMotionEnabled.current" in home_hero_src,
           "动效守卫：Hero 遵循 LocalMotionEnabled", "")
@@ -368,13 +369,53 @@ def audit_logic_guards() -> None:
           and "resetHysteresis()" in home_hero_src and "activeTilt" in home_hero_src
           and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3,
           "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 跟手翻页 + 暂停/STATIC 停帧复位", "HomeHero")
-    check("LazyRow(" in hourly_src and "rememberSnapFlingBehavior" in hourly_src
+    check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
+          and "SnapLayoutInfoProvider(" in hourly_src and "spring<Float>" in hourly_src
+          and "rememberSnapFlingBehavior" not in hourly_src
           and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
-          and "point.wind?.shortText()" in hourly_src,
-          "交互守卫 v3：24h LazyRow 吸附、按 bodyId 持久化、默认含前一小时、风速行", "HourlySection")
+          and "point.wind?.shortText()" in hourly_src
+          and "drawBehind" in hourly_src,
+          "交互守卫 v3：24h LazyRow 弹簧吸附与曲线同层绘制、按 bodyId 持久化、默认含前一小时、风速行", "HourlySection")
     check("temperature_unit" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "设置守卫：°C/°F 切换并持久化", "SharedPreferences temperature_unit")
+    settings_src = read("feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
+    attr_src = read("feature/settings/src/main/res/raw/attribution.txt")
+    check('item(key = "prefs")' in settings_src and 'item(key = "data")' in settings_src
+          and settings_src.index('item(key = "prefs")') < settings_src.index('item(key = "data")')
+          and settings_src.count('InfoRow("') <= 2
+          and "XinghouSheet(" in settings_src and "完整署名与许可" in settings_src
+          and "完整清单与 SHA-256" not in settings_src and "跟随系统设置" not in settings_src
+          and "地球参考" not in settings_src
+          and "场景素材 ·" in attr_src and "气候态参考值" not in attr_src and "系统权限" not in attr_src,
+          "批次 D 守卫：设置页单位优先、数据来源≤2 行、素材署名收纳到独立 Sheet 且署名口径精简",
+          "SettingsScreen + attribution")
+    check("frameRect()" in gauges_src and "PressureTrack(" in gauges_src
+          and "StrokeWidth = 2.4.dp" in gauges_src and "CursorRadius = 3.dp" in gauges_src
+          and "0.92f" not in gauges_src and "1.05f" not in gauges_src and "0.78f" not in gauges_src
+          and "InstrumentKind.PRESSURE" in instr_src and "PressureTrack(" in instr_src,
+          "批次 D 守卫：四仪表统一框架/线宽/游标，大气气压改为水平压力轨", "InstrumentGauges + InstrumentGrid")
+    add_d_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
+    check("BoxWithConstraints" in add_d_src and "AddCardMinHeightDp = 72" in add_d_src
+          and "AdaptiveTextTokens.RowTitle" in add_d_src and "AdaptiveTextTokens.RowLabel" in add_d_src
+          and "destinationLocation(body)" in add_d_src and "maxLines = 6" not in add_d_src,
+          "批次 D 守卫：添加胶囊统一 72dp 高度，第一行名称/第二行所属位置双行收口", "AddDestinationScreen")
+    check("TrendLegend(" in fifteen_src and '"最高"' in fifteen_src and '"最低"' in fifteen_src,
+          "批次 D 守卫：15 日趋势带补齐最高/最低图例", "FifteenDaySheet")
+    catalog_blob = read("core/data/src/main/assets/offline/catalog_v10.json") + read("core/data/src/main/assets/offline/catalog_special_v11.json")
+    banned_meta = ["按天体周期相位推演", "参考需实验确认", "温度口径", "推断口径", "裸岩模型", "温室假设", "气候态参考值"]
+    meta_hits = [w for w in banned_meta if w in catalog_blob or w in settings_src or w in attr_src or w in instr_src]
+    check(not meta_hits, "批次 D 守卫：目录与可见文案无破坏沉浸感的推演/参考/实验确认口径",
+          ", ".join(meta_hits) if meta_hits else "0 命中")
+    alert_engine_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertEngine.kt")
+    hazard_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HazardModels.kt")
+    check("val ongoing: Boolean" in hazard_src and "已生效，约" in alert_engine_src
+          and '"预计 ${res.onsetHours} 小时后影响"' in alert_engine_src,
+          "批次 D 守卫：已生效天气显示结束时间，未来天气才显示预计影响时间", "AlertEngine + HazardModels")
+    ce_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt")
+    check("todayForecast.highC" in ce_src and "todayForecast.lowC" in ce_src
+          and "hourLabel(k, epochMillis)" in ce_src and ".atZone(ZoneId.systemDefault())" in ce_src,
+          "批次 D 守卫：无大气天体状态行高低温与当日预报同源，逐时标签跟随设备时钟", "ClimateEngine")
 
 
 def audit_catalog_and_physics() -> None:

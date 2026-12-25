@@ -39,7 +39,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "吸积流电子温度",
      "caption": "光子环外缘观测面；10^9–10^10 K",
      "meterFraction": 0.5
@@ -121,7 +121,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "吸积流电子温度",
      "caption": "10^9–10^11 K；事件视界外缘",
      "meterFraction": 0.5
@@ -202,7 +202,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "吸积盘内缘约 10^7 K",
      "caption": "X 射线吸积盘",
      "meterFraction": 0.5
@@ -282,7 +282,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "X 射线等离子体约 10^7 K 量级",
      "caption": "高电离 Fe、Si 谱线",
      "meterFraction": 0.5
@@ -362,7 +362,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "吸积盘约 10^4–10^5 K",
      "caption": "日冕约 10^9 K",
      "meterFraction": 0.5
@@ -441,7 +441,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "光球 3,600±200 K",
      "caption": "红超巨星表面",
      "meterFraction": 0.5
@@ -522,7 +522,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "主星 15,000–30,000 K",
      "caption": "伴星约 37,200 K",
      "meterFraction": 0.5
@@ -603,7 +603,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "激波等离子体约 3.3×10^7 K",
      "caption": "XRISM 2025 2.84 keV",
      "meterFraction": 0.5
@@ -684,7 +684,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "丝状体 11,000–18,000 K",
      "caption": "X 射线为同步辐射，无统一热温度",
      "meterFraction": 0.5
@@ -765,7 +765,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "X 射线气体约 5×10^7 K",
      "caption": "激波速度约 7500 km/s",
      "meterFraction": 0.5
@@ -846,7 +846,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "激波气体约 10^7–10^8 K（约）",
      "caption": "暖尘埃约 90 K",
      "meterFraction": 0.5
@@ -927,7 +927,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "磁星表面 kT 0.62 keV",
      "caption": "约 7.2×10^6 K",
      "meterFraction": 0.5
@@ -1008,7 +1008,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "宁静态 kT≈0.5 keV",
      "caption": "约 6×10^6 K；暴发时 1.63 keV",
      "meterFraction": 0.5
@@ -1089,7 +1089,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "地表 93.7 K",
      "caption": "93.7 K，气压 1.5 bar",
      "meterFraction": 0.5
@@ -1171,7 +1171,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "平均约 130 K",
      "caption": "火山热点 1,300–1,600 K",
      "meterFraction": 0.5
@@ -1252,7 +1252,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "表面平均 75 K",
      "caption": "虎纹热点最高约 145 K",
      "meterFraction": 0.5
@@ -1333,7 +1333,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "昼面 >2,673 K",
      "caption": "夜面约 1,773 K；铁凝结",
      "meterFraction": 0.5
@@ -1414,9 +1414,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "昼面约 1,813–2,673 K",
-     "caption": "JWST MIRI 约 1,813 K；裸岩模型约 2,473 K",
+     "caption": "JWST MIRI 约 1,813 K；裸岩地表约 2,473 K",
      "meterFraction": 0.5
     },
     {
@@ -1495,9 +1495,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "吸积盘内缘约 10^7 K",
-     "caption": "推断口径",
+     "caption": "间接测定",
      "meterFraction": 0.5
     },
     {
@@ -1574,9 +1574,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "吸积盘内缘约 10^7 K",
-     "caption": "推断口径",
+     "caption": "间接测定",
      "meterFraction": 0.5
     },
     {
@@ -1653,9 +1653,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "爆发包层约 10^6–10^7 K",
-     "caption": "推断口径",
+     "caption": "间接测定",
      "meterFraction": 0.5
     },
     {
@@ -1733,9 +1733,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "爆发包层约 10^6–10^7 K",
-     "caption": "推断口径",
+     "caption": "间接测定",
      "meterFraction": 0.5
     },
     {
@@ -1813,9 +1813,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "激波气体约 10^7–10^8 K",
-     "caption": "推断口径",
+     "caption": "间接测定",
      "meterFraction": 0.5
     },
     {
@@ -1893,9 +1893,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "激波气体约 10^7–10^8 K",
-     "caption": "推断口径",
+     "caption": "间接测定",
      "meterFraction": 0.5
     },
     {
@@ -1974,9 +1974,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
-     "value": "星风粒子参考温度约 10^6 K",
-     "caption": "推断口径",
+     "title": "温度基准",
+     "value": "星风粒子温度约 10^6 K",
+     "caption": "间接测定",
      "meterFraction": 0.5
     },
     {
@@ -2053,7 +2053,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "地表约 38 K",
      "caption": "氮与甲烷冰表面",
      "meterFraction": 0.5
@@ -2133,7 +2133,7 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "表面约 86–150 K",
      "caption": "赤道与极区差异",
      "meterFraction": 0.5
@@ -2214,8 +2214,8 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
-     "value": "表面约 168 K 参考",
+     "title": "温度基准",
+     "value": "表面约 168 K",
      "caption": "白昼可接近 235 K",
      "meterFraction": 0.5
     },
@@ -2294,9 +2294,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
+     "title": "温度基准",
      "value": "昼侧约 4000 K",
-     "caption": "约 1000 hPa 云顶参考需实验确认",
+     "caption": "云顶约 1000 hPa",
      "meterFraction": 0.5
     },
     {
@@ -2348,7 +2348,7 @@
    "nameEn": "Milky Way",
    "bodyType": "GALAXY",
    "landable": false,
-   "primaryMetricLabel": "银道面粒子参考温度",
+   "primaryMetricLabel": "银道面粒子温度",
    "temperatureKind": "SURFACE",
    "locationName": "银河系银核观测面",
    "condition": "监测中",
@@ -2375,9 +2375,9 @@
    "hourly": [],
    "details": [
     {
-     "title": "温度口径",
-     "value": "银道面粒子参考温度",
-     "caption": "非热粒子参考，非固体表面",
+     "title": "温度基准",
+     "value": "银道面粒子温度",
+     "caption": "非热粒子，非固体表面",
      "meterFraction": 0.5
     },
     {

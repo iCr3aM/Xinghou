@@ -41,7 +41,7 @@ object MarsRules : HazardRule {
                 title = title,
                 body = "沙尘浓度升高，$visibility，出行请避开开阔地带。",
                 action = "减少外出，注意护目与呼吸防护。",
-                onsetHours = 2, durationHours = 8,
+                onsetHours = 2, durationHours = 8, ongoing = true,
             )
         }
 
@@ -52,7 +52,7 @@ object MarsRules : HazardRule {
                 title = "严寒风险",
                 body = "夜间最低气温约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
                 action = "添衣保暖，缩短夜间停留。",
-                onsetHours = 1, durationHours = 10,
+                onsetHours = 1, durationHours = 10, ongoing = true,
             )
             ctx.lowC <= -80 -> out += HazardResult(
                 rule = "mars_cold", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
@@ -60,7 +60,7 @@ object MarsRules : HazardRule {
                 title = "严寒风险",
                 body = "夜间最低气温约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
                 action = "添衣保暖，缩短夜间停留。",
-                onsetHours = 1, durationHours = 10,
+                onsetHours = 1, durationHours = 10, ongoing = true,
             )
         }
 
@@ -72,7 +72,7 @@ object MarsRules : HazardRule {
                 title = "昼夜温差风险",
                 body = "昼夜温差约 ${rangeK.toInt()} K，午后与夜间体感差异很大。",
                 action = "随身增减衣物，夜间注意保暖。",
-                onsetHours = 2, durationHours = 12,
+                onsetHours = 2, durationHours = 12, ongoing = true,
             )
             rangeK >= 60.0 -> out += HazardResult(
                 rule = "mars_diurnal", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
@@ -80,7 +80,7 @@ object MarsRules : HazardRule {
                 title = "昼夜温差风险",
                 body = "昼夜温差约 ${rangeK.toInt()} K，午后与夜间体感差异明显。",
                 action = "随身增减衣物，夜间注意保暖。",
-                onsetHours = 2, durationHours = 12,
+                onsetHours = 2, durationHours = 12, ongoing = true,
             )
         }
 
@@ -92,7 +92,7 @@ object MarsRules : HazardRule {
                     title = "强风风险",
                     body = "平均风速约 ${String.format(java.util.Locale.US, "%.1f", wind)} m/s，扬尘可能加重。",
                     action = "固定随身物品，避开开阔风口。",
-                    onsetHours = 1, durationHours = 8,
+                    onsetHours = 1, durationHours = 8, ongoing = true,
                 )
                 wind >= 20.0 -> out += HazardResult(
                     rule = "mars_wind", kind = HazardKind.RISK, category = HazardCategory.WIND,
@@ -100,7 +100,7 @@ object MarsRules : HazardRule {
                     title = "强风风险",
                     body = "平均风速约 ${String.format(java.util.Locale.US, "%.1f", wind)} m/s，体感风阻明显。",
                     action = "固定随身物品，避开开阔风口。",
-                    onsetHours = 1, durationHours = 8,
+                    onsetHours = 1, durationHours = 8, ongoing = true,
                 )
             }
         }

@@ -111,14 +111,46 @@ class AlertEngineTest {
         assertEquals(first.first().expiresAtMillis, later.first().expiresAtMillis)
         assertEquals(first.first().validFromMillis, later.first().validFromMillis)
         val alert = first.first()
-        assertEquals(now + 2 * 3_600_000L, alert.validFromMillis)
-        assertEquals(now + (2 + 8) * 3_600_000L, alert.expiresAtMillis)
+        assertEquals(now, alert.validFromMillis)
+        assertEquals(now + 8 * 3_600_000L, alert.expiresAtMillis)
+        assertEquals("已生效，约 8 小时后结束", alert.onsetText)
 
         val changed = AlertEngine.generate(input.copy(lowC = -120), now + 120_000L, previous = first.associateBy { it.dedupeKey })
         assertTrue(changed.any { it.title == "严寒风险" && it.updatedAtMillis == now + 120_000L })
 
         val afterExpiry = AlertEngine.generate(input, now + 11 * 3_600_000L, previous = first.associateBy { it.dedupeKey })
         assertTrue(afterExpiry.first().updatedAtMillis == now + 11 * 3_600_000L)
+    }
+
+    @Test
+    fun `ongoing hazards say effective with end time while future hazards say expected onset`() {
+        val raining = AlertEngine.generate(
+            base("earth_x", "earth").copy(condition = "小雨", highC = 10, lowC = 6, precipProbabilityPct = 80),
+            now,
+        )
+        val precipNow = raining.first { it.title == "降水风险" }
+        assertTrue(precipNow.onsetText!!.contains("已生效"))
+        assertTrue(!precipNow.onsetText!!.contains("预计"))
+        assertTrue(precipNow.body.contains("正在降水"))
+        assertEquals(now, precipNow.validFromMillis)
+
+        val futurePrecip = AlertEngine.generate(
+            base("earth_x", "earth").copy(condition = "晴", highC = 10, lowC = 6, precipProbabilityPct = 80),
+            now,
+        )
+        val precipFuture = futurePrecip.first { it.title == "降水风险" }
+        assertEquals("预计 1 小时后影响", precipFuture.onsetText)
+        assertEquals(now + 3_600_000L, precipFuture.validFromMillis)
+
+        val iron = AlertEngine.generate(
+            base("kelt_9b", "kelt_9b").copy(model = "EXOPLANET", condition = "铁雨 傍晚", forecastKind = "DETERMINISTIC"),
+            now,
+        )
+        val rain = iron.first { it.title == "铁雨风险" }
+        assertEquals("已生效，约 8 小时后结束", rain.onsetText)
+
+        val cold = AlertEngine.generate(base("moon", "moon").copy(model = "MOON", lowC = -180, highC = 110), now)
+        assertTrue(cold.filter { it.title == "夜间严寒风险" }.all { it.onsetText?.contains("已生效") == true })
     }
 
     @Test

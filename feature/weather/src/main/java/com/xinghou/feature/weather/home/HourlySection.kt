@@ -1,7 +1,12 @@
 package com.xinghou.feature.weather.home
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +60,16 @@ internal fun HourlySection(
 ) {
     val colors = LocalXinghouColors.current
     val listState = rememberSaveable(body.id, saver = LazyListState.Saver) { LazyListState() }
-    val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+    val snapBehavior = remember(listState) {
+        snapFlingBehavior(
+            snapLayoutInfoProvider = SnapLayoutInfoProvider(listState, SnapPosition.Start),
+            decayAnimationSpec = exponentialDecay<Float>(),
+            snapAnimationSpec = spring<Float>(
+                dampingRatio = 0.82f,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+        )
+    }
     val hasWind = body.hourly.any { it.wind != null }
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
@@ -84,60 +99,54 @@ internal fun HourlySection(
         val bandTop = with(density) { (timeRowHeight + 2.dp).toPx() }
         val bandHeight = with(density) { ComponentTokens.Hourly.curveBandHeight.toPx() }
 
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .drawBehind {
-                        if (temps.size < 2) return@drawBehind
-                        val scrollIndex = listState.firstVisibleItemIndex
-                        val scrollOffset = listState.firstVisibleItemScrollOffset
-                        val step = colPx + gapPx
-                        val baseX = -(scrollIndex * step + scrollOffset)
-                        fun xAt(i: Int) = baseX + i * step + colPx * 0.5f
-                        fun yAt(v: Double): Float {
-                            val t = ((v - minV) / span).toFloat()
-                            return bandTop + bandHeight * (0.82f - t * 0.64f)
+        LazyRow(
+            state = listState,
+            flingBehavior = snapBehavior,
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(rowHeight)
+                .drawBehind {
+                    if (temps.size < 2) return@drawBehind
+                    val scrollIndex = listState.firstVisibleItemIndex
+                    val scrollOffset = listState.firstVisibleItemScrollOffset
+                    val step = colPx + gapPx
+                    val baseX = -(scrollIndex * step + scrollOffset)
+                    fun xAt(i: Int) = baseX + i * step + colPx * 0.5f
+                    fun yAt(v: Double): Float {
+                        val t = ((v - minV) / span).toFloat()
+                        return bandTop + bandHeight * (0.82f - t * 0.64f)
+                    }
+                    val path = Path().apply {
+                        moveTo(xAt(0), yAt(temps[0]))
+                        for (i in 1 until temps.size) {
+                            val px = xAt(i - 1)
+                            val py = yAt(temps[i - 1])
+                            val cx = xAt(i)
+                            val cy = yAt(temps[i])
+                            cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
                         }
-                        val path = Path().apply {
-                            moveTo(xAt(0), yAt(temps[0]))
-                            for (i in 1 until temps.size) {
-                                val px = xAt(i - 1)
-                                val py = yAt(temps[i - 1])
-                                val cx = xAt(i)
-                                val cy = yAt(temps[i])
-                                cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
-                            }
-                        }
-                        drawPath(path, colors.accent.copy(alpha = 0.78f), style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round))
-                        temps.forEachIndexed { i, v ->
-                            drawCircle(colors.dataRangeHot.copy(alpha = 0.9f), radius = 2.dp.toPx(), center = Offset(xAt(i), yAt(v)))
-                        }
-                    },
-            )
-            LazyRow(
-                state = listState,
-                flingBehavior = snapBehavior,
-                horizontalArrangement = Arrangement.spacedBy(gap),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(rowHeight)
-                    .semantics { contentDescription = "24 小时逐时天气，横向滑动查看" },
-            ) {
-                itemsIndexed(body.hourly) { _, point ->
-                    HourlyColumn(
-                        point = point,
-                        unit = unit,
-                        columnWidth = columnWidth,
-                        rowHeight = rowHeight,
-                        timeRowHeight = timeRowHeight,
-                        tempRowHeight = tempRowHeight,
-                        spacerHeight = spacerHeight,
-                        glyphSize = glyphSize,
-                        windRowHeight = windRowHeight,
-                        showWind = hasWind,
-                    )
+                    }
+                    drawPath(path, colors.accent.copy(alpha = 0.78f), style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round))
+                    temps.forEachIndexed { i, v ->
+                        drawCircle(colors.dataRangeHot.copy(alpha = 0.9f), radius = 2.dp.toPx(), center = Offset(xAt(i), yAt(v)))
+                    }
                 }
+                .semantics { contentDescription = "24 小时逐时天气，横向滑动查看" },
+        ) {
+            itemsIndexed(body.hourly) { _, point ->
+                HourlyColumn(
+                    point = point,
+                    unit = unit,
+                    columnWidth = columnWidth,
+                    rowHeight = rowHeight,
+                    timeRowHeight = timeRowHeight,
+                    tempRowHeight = tempRowHeight,
+                    spacerHeight = spacerHeight,
+                    glyphSize = glyphSize,
+                    windRowHeight = windRowHeight,
+                    showWind = hasWind,
+                )
             }
         }
     }

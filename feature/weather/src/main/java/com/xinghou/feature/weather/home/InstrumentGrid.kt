@@ -25,6 +25,7 @@ import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.instrument.ArcGauge
 import com.xinghou.core.designsystem.component.instrument.CompassDial
 import com.xinghou.core.designsystem.component.instrument.HorizonArc
+import com.xinghou.core.designsystem.component.instrument.PressureTrack
 import com.xinghou.core.designsystem.component.instrument.ScaleTrack
 import com.xinghou.core.designsystem.component.metricKindForTitle
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
@@ -34,7 +35,7 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.model.CelestialBody
 import kotlin.math.roundToInt
 
-private enum class InstrumentKind { HORIZON, ARC, SCALE, COMPASS }
+private enum class InstrumentKind { HORIZON, ARC, SCALE, COMPASS, PRESSURE }
 
 private data class InstrumentCardData(
     val title: String,
@@ -60,14 +61,14 @@ private fun instrumentCards(body: CelestialBody): List<InstrumentCardData> {
         val probCaption = when {
             prob != null -> "概率约 $prob%"
             body.forecastKind == "PROBABILITY" -> "活动概率监测中"
-            else -> "按周期相位推演"
+            else -> "周期节律平稳"
         }
         return listOf(
-            InstrumentCardData("周期与节律", period, "按天体周期相位推演", InstrumentKind.HORIZON, 0.5f),
+            InstrumentCardData("周期与节律", period, "随周期节律变化", InstrumentKind.HORIZON, 0.5f),
             InstrumentCardData("活动与概率", body.condition, probCaption,
                 InstrumentKind.SCALE, ((prob ?: 0) / 100f).coerceIn(0.05f, 1f)),
             InstrumentCardData("观测面与温度", body.primaryMetricLabel,
-                details.firstOrNull { it.title == "温度口径" }?.caption ?: tempSpec,
+                details.firstOrNull { it.title == "温度基准" }?.caption ?: tempSpec,
                 InstrumentKind.ARC, 0.55f),
             InstrumentCardData("流动与风场", wind?.shortText() ?: details.getOrNull(3)?.value ?: "—",
                 "查看层流动", if (wind?.hasDirection == true) InstrumentKind.COMPASS else InstrumentKind.SCALE,
@@ -99,7 +100,7 @@ private fun instrumentCards(body: CelestialBody): List<InstrumentCardData> {
             "大气与气压",
             if (pressure != null) (metrics.pressureText ?: String.format(java.util.Locale.US, "%.0f hPa", pressure)) else "无大气",
             if (pressure != null) pressureCaption else "真空或极稀薄",
-            InstrumentKind.ARC, pressureFraction,
+            InstrumentKind.PRESSURE, pressureFraction,
         ),
         InstrumentCardData("天气现象", body.condition, visibilityCaption, InstrumentKind.SCALE,
             (visibility?.div(50.0)?.toFloat() ?: 0.4f).coerceIn(0.05f, 1f)),
@@ -206,6 +207,7 @@ private fun InstrumentCard(
             when (card.kind) {
                 InstrumentKind.HORIZON -> HorizonArc(card.fraction, gaugeModifier, description)
                 InstrumentKind.ARC -> ArcGauge(card.fraction, gaugeModifier, description)
+                InstrumentKind.PRESSURE -> PressureTrack(card.fraction, gaugeModifier, description)
                 InstrumentKind.COMPASS -> CompassDial(card.directionDeg, gaugeModifier, description)
                 InstrumentKind.SCALE -> ScaleTrack(card.fraction, gaugeModifier, description, segments = card.segments)
             }

@@ -22,6 +22,7 @@
 - 守卫基线（C0 前）：`audit_v10` 132/132、`audit_deep` 110/110、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:domain:test` 77/77、`:app:assembleDebug` 成功。
 - C2 完成后当前基线：`audit_v10` 145/145、`audit_deep` 110/110、`audit_metrics` 10/10、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 77/77、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
 - C3 完成后当前基线：`audit_v10` 145/145、`audit_deep` 117/117、`audit_metrics` 15/15、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 77/77、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
+- 批次 D 完成后当前基线：`audit_v10` 145/145、`audit_deep` 124/124、`audit_metrics` 15/15、`audit_contrast` 14/14、`audit_data_depth --strict` 9/9、`verify_mars24` PASS、`:core:model:test` 5/5、`:core:domain:test` 79/79、`:core:scene:testDebugUnitTest` 10/10、`:app:assembleDebug` 成功。
 
 ## 构建与验证命令
 
@@ -48,6 +49,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 2 | C1 | 字体 Token 收尾与裸字号/行高守卫 | C0 | 旧 B3 剩余 | 已完成（已提交 `fc99d83`，未 push） |
 | 3 | C2 | 场景渲染诊断与低多边形回退止血 | C0 | 新 U05 第一阶段 | 已完成（守卫 145/110、scene 10/10、assembleDebug 成功，未 push；截图受限见 T2.5） |
 | 4 | C3 | 设计语言统一（层级/间距/留白/对齐） | C1 | 新 U01/U04 | 已完成（守卫 145/117/15、构建通过，未 push；截图受限见 T3.6） |
+| 4.5 | D | 本轮实机反馈修复批次 | C3 | 新 U02 前奏 + 用户实机反馈 | 已完成（守卫 145/124/15、domain 79、构建通过，未 push；截图受限） |
 | 5 | C4 | 删除二次确认与全应用误触防线 | C3 | 新 U02 | 待开工 |
 | 6 | C5 | 多预警轮播与多条详情 | C3/C4 | 新 U06 + 旧 B4 | 待开工 |
 | 7 | C6 | 首页地点跟手分页与 Dock 联动 | C5 | 新 U03 | 待开工 |
@@ -59,7 +61,7 @@ $PY='C:\Users\DoAiN\AppData\Local\Programs\Python\Python312\python.exe'
 | 13 | C12 | 特殊天体概率校准与回测 | C5 | 旧 B8（T12） | 待开工 |
 | 14 | C13 | 全量收口与验收 | C1–C12 | 旧 B9 | 待开工 |
 
-> D1–D6 默认项见 `docs/14` 0A.4；C0–C3 已完成，下一步 C4（左滑只吸附露出、点击按钮才删、单展开与撤销）；C3 复核项 L1–L3 已确认（L1 5 类标签、L2 数据说明保持居中、L3 文案「15 日预报」）。
+> D1–D6 默认项见 `docs/14` 0A.4；C0–C3 与批次 D 已完成，下一步按用户确认顺序 C4（左滑只吸附露出、点击按钮才删、单展开与撤销）→ C6 → C8；C3 复核项 L1–L3 已确认（L1 5 类标签、L2 数据说明保持居中、L3 文案「15 日预报」）。
 
 ## 文件结构与职责（新增/大改）
 

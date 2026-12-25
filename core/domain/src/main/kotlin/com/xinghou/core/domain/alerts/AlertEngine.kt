@@ -48,9 +48,19 @@ object AlertEngine {
             } else {
                 "${input.bodyId}:${res.rule}:$localDate"
             }
-            val from = res.onsetHours?.let { nowMillis + it * 3_600_000L }
+            val from = when {
+                res.ongoing -> nowMillis
+                else -> res.onsetHours?.let { nowMillis + it * 3_600_000L }
+            }
             val until = res.durationHours?.let { duration ->
-                nowMillis + ((res.onsetHours ?: 0) + duration) * 3_600_000L
+                val startOffset = if (res.ongoing) 0 else (res.onsetHours ?: 0)
+                nowMillis + (startOffset + duration) * 3_600_000L
+            }
+            val onsetText = when {
+                res.persistent -> null
+                res.ongoing -> res.durationHours?.let { "已生效，约 $it 小时后结束" } ?: "当前生效中"
+                res.onsetHours != null -> "预计 ${res.onsetHours} 小时后影响"
+                else -> null
             }
             WeatherAlert(
                 id = "$baseKey:${res.severity.name}",
@@ -60,7 +70,7 @@ object AlertEngine {
                 updatedAtMillis = nowMillis,
                 validFromMillis = from,
                 expiresAtMillis = until,
-                onsetText = res.onsetHours?.let { "预计 $it 小时后影响" },
+                onsetText = onsetText,
                 probabilityPct = res.probabilityPct,
                 body = res.body,
                 action = res.action,

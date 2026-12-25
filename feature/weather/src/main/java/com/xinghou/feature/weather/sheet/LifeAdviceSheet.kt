@@ -27,7 +27,6 @@ import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
-import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -45,7 +44,6 @@ fun LifeAdviceSheet(
     advice: LifeAdvice,
     unit: TemperatureUnit,
     onDismiss: () -> Unit,
-    onOpenSettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -119,19 +117,6 @@ fun LifeAdviceSheet(
                 }
                 Spacer(Modifier.height(LayoutTokens.itemGap))
                 Hairline(color = colors.divider)
-            }
-            if (onOpenSettings != null) {
-                Spacer(Modifier.height(LayoutTokens.rowGap))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = LayoutTokens.pageHorizontalPadding)
-                        .height(LayoutTokens.touchTargetMin)
-                        .xinghouClickable(onClick = { dismiss(); onOpenSettings?.invoke() }, contentDescription = "数据说明与设置"),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(text = "数据说明", color = colors.inkSecondary, style = XinghouTypeScale.Button)
-                }
             }
         }
     }

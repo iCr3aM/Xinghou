@@ -24,16 +24,15 @@ def main() -> int:
             credit = source.get("credit", "").strip()
             license_name = source.get("license", "").strip()
             if credit:
-                lines.append(f"场景参考 · {plate.get('id', '')}：{credit}（{license_name}）")
+                lines.append(f"场景素材 · {plate.get('id', '')}：{credit}（{license_name}）")
     with SOURCES.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     for row in rows:
         if row.get("category") == "font":
             lines.append("界面字体 · Sarasa UI SC（SIL OFL 1.1，Renzhi Li / Inter / Source Han Sans，子集随包分发）")
         if row.get("id") == "derived_climate_params_v3":
-            lines.append("气候数据 · 星候离线气候数据 v2.0（风场、气压、湿度、可见度与降水为气候态参考值与确定性派生，非实测）")
+            lines.append("气候数据 · 星候离线气候数据 v2.0")
     lines.append("基础资料 · NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构")
-    lines.append("地球数据 · 内置离线气候引擎，无联网请求，不申请系统权限")
     # 去重保持顺序
     seen = set()
     uniq = [line for line in lines if not (line in seen or seen.add(line))]

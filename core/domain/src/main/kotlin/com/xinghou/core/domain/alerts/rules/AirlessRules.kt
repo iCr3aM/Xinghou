@@ -35,7 +35,7 @@ object AirlessRules : HazardRule {
                 title = "极端昼夜温差风险",
                 body = "昼间最高约 ${ctx.highC}°，夜间最低约 ${ctx.lowC}°，温差约 ${rangeK.toInt()} K。",
                 action = "昼间遮阳、夜间防寒，随身增减衣物。",
-                onsetHours = 2, durationHours = 12,
+                onsetHours = 2, durationHours = 12, ongoing = true,
             )
         } else if (rangeK >= 60.0) {
             out += HazardResult(
@@ -44,7 +44,7 @@ object AirlessRules : HazardRule {
                 title = "昼夜温差风险",
                 body = "昼夜温差约 ${rangeK.toInt()} K，昼间与夜间体感差异明显。",
                 action = "随身增减衣物，注意夜间保暖。",
-                onsetHours = 2, durationHours = 12,
+                onsetHours = 2, durationHours = 12, ongoing = true,
             )
         }
         if (ctx.highC >= 100) {
@@ -54,7 +54,7 @@ object AirlessRules : HazardRule {
                 title = "昼间高温风险",
                 body = "昼间最高约 ${ctx.highC}°，地表受日光直射升温明显。",
                 action = "避开正午时段的露天活动。",
-                onsetHours = 1, durationHours = 8,
+                onsetHours = 1, durationHours = 8, ongoing = true,
             )
         }
         if (ctx.lowC <= -100) {
@@ -64,7 +64,7 @@ object AirlessRules : HazardRule {
                 title = "夜间严寒风险",
                 body = "夜间最低约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
                 action = "添衣保暖，缩短夜间停留。",
-                onsetHours = 1, durationHours = 10,
+                onsetHours = 1, durationHours = 10, ongoing = true,
             )
         }
 

@@ -64,23 +64,36 @@ class ClimateEngineTest {
 
     @Test
     fun moon_equator_matchesDivinerBenchmark() {
+        val curve = ClimateEngine.airlessCurveK("moon", 0.0)
+        val high = kotlin.math.round(curve.maxOrNull()!! - 273.15).toInt()
+        val low = kotlin.math.round(curve.minOrNull()!! - 273.15).toInt()
+        assertTrue("range ${high - low}", high - low > 250)
+        assertTrue("high $high", high in 105..120)
+        assertTrue("low $low", low in -185..-165)
+
         val s = ClimateEngine.compute(
             ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon", latitudeDeg = 0.0),
             refEpoch,
         )
-        assertTrue("range ${s.highC - s.lowC}", s.highC - s.lowC > 250)
-        assertTrue("high ${s.highC}", s.highC in 105..120)
-        assertTrue("low ${s.lowC}", s.lowC in -185..-165)
+        assertEquals(s.forecast15[0].highC, s.highC)
+        assertEquals(s.forecast15[0].lowC, s.lowC)
+        assertTrue(s.lowC <= s.temperatureC && s.temperatureC <= s.highC)
     }
 
     @Test
     fun mercury_hot_pole_matchesNasaBenchmark() {
+        val curve = ClimateEngine.airlessCurveK("mercury", 0.0, nstep = 360)
+        val high = kotlin.math.round(curve.maxOrNull()!! - 273.15).toInt()
+        val low = kotlin.math.round(curve.minOrNull()!! - 273.15).toInt()
+        assertTrue("range ${high - low}", high - low > 500)
+        assertTrue("high $high", high in 420..445)
+
         val s = ClimateEngine.compute(
             ClimateSpec(model = ClimateModelKind.MERCURY, bodyId = "mercury", latitudeDeg = 0.0, longitudeEastDeg = 0.0),
             refEpoch,
         )
-        assertTrue("range ${s.highC - s.lowC}", s.highC - s.lowC > 500)
-        assertTrue("high ${s.highC}", s.highC in 420..445)
+        assertEquals(s.forecast15[0].highC, s.highC)
+        assertEquals(s.forecast15[0].lowC, s.lowC)
     }
 
     @Test
@@ -170,10 +183,33 @@ class ClimateEngineTest {
             ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon", latitudeDeg = 0.0),
             refEpoch,
         )
-        assertTrue("Hero full lunation range ${s.highC - s.lowC}", s.highC - s.lowC > 250)
-        assertTrue("day forecast range ${s.forecast15[0].highC - s.forecast15[0].lowC}",
-            s.forecast15[0].highC - s.forecast15[0].lowC < 40)
+        // 状态行与当日/3 日/15 日同源：都用当日 ±0.5 地球日窗口，不再用整月极值。
+        assertTrue("today range ${s.highC - s.lowC}", s.highC - s.lowC < 40)
+        assertEquals(s.forecast15[0].highC, s.highC)
+        assertEquals(s.forecast15[0].lowC, s.lowC)
+        assertEquals(s.forecast[0].highC, s.highC)
+        assertEquals(s.forecast[0].lowC, s.lowC)
         s.forecast15.forEach { assertTrue(it.lowC <= it.highC) }
+    }
+
+    @Test
+    fun hourly_labels_follow_device_clock_for_special_bodies() {
+        val epoch = Instant.parse("2026-12-25T11:29:00Z").toEpochMilli()
+        val expectedHour = java.time.Instant.ofEpochMilli(epoch)
+            .atZone(java.time.ZoneId.systemDefault()).hour
+        val s = ClimateEngine.compute(
+            ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon", latitudeDeg = 0.0),
+            epoch,
+        )
+        assertEquals(25, s.hourly.size)
+        assertEquals("现在", s.hourly[1].timeLabel)
+        assertEquals(String.format(java.util.Locale.US, "%02d:00", ((expectedHour - 1 + 24) % 24)), s.hourly[0].timeLabel)
+        assertEquals(String.format(java.util.Locale.US, "%02d:00", ((expectedHour + 1) % 24)), s.hourly[2].timeLabel)
+        for (i in 3 until s.hourly.size) {
+            val prev = s.hourly[i - 1].timeLabel.substring(0, 2).toInt()
+            val cur = s.hourly[i].timeLabel.substring(0, 2).toInt()
+            assertEquals((prev + 1) % 24, cur)
+        }
     }
 
     @Test
@@ -190,12 +226,12 @@ class ClimateEngineTest {
 
     @Test
     fun moon_mean_bias_is_reduced_by_hayne_conductivity() {
-        val s = ClimateEngine.compute(
-            ClimateSpec(model = ClimateModelKind.MOON, bodyId = "moon", latitudeDeg = 0.0),
-            refEpoch,
-        )
-        assertTrue("low ${s.lowC}", s.lowC in -185..-165)
-        assertTrue("high ${s.highC}", s.highC in 105..120)
+        // 整月极值直接校验温度曲线本身（状态行/当日预报已改为当日窗口口径）。
+        val curveK = ClimateEngine.airlessCurveK("moon", 0.0)
+        val lowC = kotlin.math.round(curveK.minOrNull()!! - 273.15).toInt()
+        val highC = kotlin.math.round(curveK.maxOrNull()!! - 273.15).toInt()
+        assertTrue("lunation low $lowC", lowC in -185..-165)
+        assertTrue("lunation high $highC", highC in 105..120)
     }
 
     @Test
@@ -264,13 +300,18 @@ class ClimateEngineTest {
 
     @Test
     fun pluto_energy_balance_matches_fact_sheet_range() {
+        val curve = ClimateEngine.plutoCurveK(ClimateEngine.plutoSunDistanceAu(refEpoch), 7.62)
+        val range = curve.maxOrNull()!! - curve.minOrNull()!!
+        assertTrue("pluto range $range", range in 3.0..15.0)
+
         val s = ClimateEngine.compute(
             ClimateSpec(model = ClimateModelKind.PLUTO, bodyId = "pluto",
                 latitudeDeg = 7.62, longitudeEastDeg = 183.22),
             refEpoch,
         )
         assertTrue("pluto ${s.temperatureC}", s.temperatureC in -248..-235)
-        assertTrue("pluto range ${s.highC - s.lowC}", s.highC - s.lowC in 3..15)
+        assertEquals(s.forecast15[0].highC, s.highC)
+        assertEquals(s.forecast15[0].lowC, s.lowC)
         assertTrue(s.lowC <= s.temperatureC && s.temperatureC <= s.highC)
     }
 }

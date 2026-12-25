@@ -105,6 +105,8 @@ data class HazardResult(
     val durationHours: Int? = null,
     val probabilityPct: Int? = null,
     val persistent: Boolean = false,
+    /** 已生效的持续型风险：显示“已生效 / 约 x 小时后结束”，而不是“预计 x 小时后影响”。 */
+    val ongoing: Boolean = false,
 )
 
 interface HazardRule {

@@ -302,7 +302,7 @@ object SpecialWeatherEngine {
                 LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
                     "高速外流区域务必绕行，按指引路线前往观景点。"),
                 LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT,
-                    if (isProb) "活动概率处于波动期" else "周期窗口可预测",
+                    if (isProb) "活动概率处于波动期" else "周期窗口稳定",
                     "活动增强时果断改期，行程预留备用日。"),
                 LifeAdvice("休息节律", "sleep", AdviceIcon.SLEEP, "夜观时间较长",
                     "观景与休息交替进行，感到疲劳立即收工。"),

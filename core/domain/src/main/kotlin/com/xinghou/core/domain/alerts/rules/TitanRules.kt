@@ -23,7 +23,7 @@ object TitanRules : HazardRule {
                 title = "甲烷雨风险",
                 body = "低洼湖岸湿滑，甲烷雨可能持续一段时间，低洼路段注意积水与路滑。",
                 action = "放慢步幅，避开湖岸与低洼积水区。",
-                onsetHours = 1, durationHours = 5,
+                onsetHours = 1, durationHours = 5, ongoing = true,
             )
         }
         if (ctx.condition.contains("霾")) {
@@ -33,7 +33,7 @@ object TitanRules : HazardRule {
                 title = "橙色霾风险",
                 body = "橙色霾层浓重，能见度下降，远处地平线模糊。",
                 action = "沿步道行走，携带照明并放慢速度。",
-                onsetHours = 1, durationHours = 8,
+                onsetHours = 1, durationHours = 8, ongoing = true,
             )
         }
         val extremeK = ctx.extremeTemperatureK

@@ -53,7 +53,7 @@ object DeepSpaceRules : HazardRule {
                         title = "高能耀发风险",
                         body = "活动区亮度上升，高能辐射与光变增强。",
                         action = "观测时避开最亮区域，减少长时间高能暴露。",
-                        onsetHours = 1, durationHours = 6,
+                        onsetHours = 1, durationHours = 6, ongoing = true,
                     )
                 ctx.condition.contains("喷流") ->
                     out += HazardResult(
@@ -62,7 +62,7 @@ object DeepSpaceRules : HazardRule {
                         title = "喷流风场风险",
                         body = "喷流方向上的高速物质流增强，附近环境扰动明显。",
                         action = "避开喷流轴向区域，选择侧向观测点。",
-                        onsetHours = 1, durationHours = 8,
+                        onsetHours = 1, durationHours = 8, ongoing = true,
                     )
                 else -> out += HazardResult(
                     rule = "deep_flare_watch", kind = HazardKind.WATCH, category = HazardCategory.RADIATION,
@@ -81,7 +81,7 @@ object DeepSpaceRules : HazardRule {
                 title = "尘埃遮蔽风险",
                 body = "星周尘埃透明度下降，表面亮度与颜色可能出现明显变化。",
                 action = "选择尘埃较薄的窗口观测，留意亮度变化。",
-                onsetHours = 2, durationHours = 12,
+                onsetHours = 2, durationHours = 12, ongoing = true,
             )
             return out
         }
@@ -92,7 +92,7 @@ object DeepSpaceRules : HazardRule {
                 title = "星风碰撞风险",
                 body = "双星风场碰撞增强，高速外流与尘埃抛射活动明显。",
                 action = "远离强风与外流方向，选择侧向观测点。",
-                onsetHours = 1, durationHours = 12,
+                onsetHours = 1, durationHours = 12, ongoing = true,
             )
             return out
         }
@@ -137,7 +137,7 @@ object DeepSpaceRules : HazardRule {
                     title = "火山羽流风险",
                     body = "羽流活动增强，下风向区域可能受火山灰影响。",
                     action = "远离羽流方向，选择上风向区域。",
-                    onsetHours = 1, durationHours = 6,
+                    onsetHours = 1, durationHours = 6, ongoing = true,
                 )
             }
             return out
@@ -150,7 +150,7 @@ object DeepSpaceRules : HazardRule {
                     title = "冰喷泉风险",
                     body = "喷泉活动增强，下风向水汽与冰晶增多。",
                     action = "避开喷口下风向，注意路面结冰。",
-                    onsetHours = 1, durationHours = 5,
+                    onsetHours = 1, durationHours = 5, ongoing = true,
                 )
             }
             return out

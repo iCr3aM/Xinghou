@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -69,7 +70,6 @@ fun AddLocationsRoute(
 
     val featuredBodies = remember(allBodies) { FeaturedDestinations.order(allBodies) }
     val featuredIds = remember(featuredBodies) { featuredBodies.map { it.id }.toSet() }
-    val duplicateNames = remember(allBodies) { duplicateNameSet(allBodies) }
     val filtered = remember(allBodies, featuredBodies, query, savedSet, featuredIds) {
         val q = query.trim()
         if (q.isEmpty()) featuredBodies
@@ -161,7 +161,8 @@ fun AddLocationsRoute(
                 items(filtered, key = { it.id }) { body ->
                     val saved = body.id in savedSet
                     AddDestinationCard(
-                        label = destinationLabel(body, duplicateNames),
+                        title = body.displayTitle,
+                        location = destinationLocation(body),
                         saved = saved,
                         enabled = !saved && !capReached,
                         onClick = {
@@ -187,9 +188,12 @@ fun AddLocationsRoute(
     }
 }
 
+private const val AddCardMinHeightDp = 72
+
 @Composable
 private fun AddDestinationCard(
-    label: String,
+    title: String,
+    location: String,
     saved: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -201,11 +205,12 @@ private fun AddDestinationCard(
         else -> colors.plateRaised.copy(alpha = 0.55f)
     }
     val stroke = if (saved) colors.accentFunctional.copy(alpha = 0.85f) else colors.hairline
-    val textColor = if (enabled || saved) colors.inkPrimary else colors.inkTertiary
+    val titleColor = if (enabled || saved) colors.inkPrimary else colors.inkTertiary
+    val locationColor = if (enabled || saved) colors.inkSecondary else colors.inkTertiary.copy(alpha = 0.72f)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = AddCardMinHeightDp.dp)
             .clip(ShapeTokens.PlateInset)
             .background(fill)
             .border(1.dp, stroke, ShapeTokens.PlateInset)
@@ -213,32 +218,49 @@ private fun AddDestinationCard(
                 onClick = onClick,
                 pressedScale = 0.97f,
                 contentDescription = when {
-                    saved -> "已添加 $label"
-                    enabled -> "添加 $label"
-                    else -> "$label，已达添加上限"
+                    saved -> "已添加 $title"
+                    enabled -> "添加 $title"
+                    else -> "$title，已达添加上限"
                 },
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Text(
-            text = label,
-            color = textColor,
-            style = XinghouTypeScale.Body.copy(fontWeight = if (saved) FontWeight.SemiBold else FontWeight.Normal),
-            maxLines = 6,
-        )
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val textWidth = maxWidth
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.Start,
+            ) {
+                XinghouText(
+                    text = title,
+                    role = AdaptiveTextTokens.RowTitle,
+                    color = titleColor,
+                    fontWeight = if (saved) FontWeight.SemiBold else FontWeight.Normal,
+                    maxWidth = textWidth,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.height(2.dp))
+                XinghouText(
+                    text = location,
+                    role = AdaptiveTextTokens.RowLabel,
+                    color = locationColor,
+                    maxWidth = textWidth,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 
-private fun duplicateNameSet(bodies: List<CelestialBody>): Set<String> {
-    val counts = mutableMapOf<String, Int>()
-    bodies.forEach { counts[it.cleanNameZh] = (counts[it.cleanNameZh] ?: 0) + 1 }
-    return counts.filterValues { it > 1 }.keys
-}
-
-private fun destinationLabel(body: CelestialBody, duplicateNames: Set<String>): String {
-    val base = body.displayTitle
-    return if (body.cleanNameZh in duplicateNames && body.parentNameZh.isNotBlank() && !base.startsWith(body.parentNameZh)) {
-        "${body.parentNameZh} $base"
-    } else base
+private fun destinationLocation(body: CelestialBody): String {
+    val parent = body.parentNameZh.trim()
+    val sub = body.subtitleZh.trim()
+    return when {
+        parent.isNotBlank() && sub.isNotBlank() && sub != parent -> "$parent $sub"
+        parent.isNotBlank() -> parent
+        sub.isNotBlank() -> sub
+        else -> body.nameEn
+    }
 }

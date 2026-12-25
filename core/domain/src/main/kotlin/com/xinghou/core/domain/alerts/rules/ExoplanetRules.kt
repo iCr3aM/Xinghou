@@ -22,7 +22,7 @@ object ExoplanetRules : HazardRule {
                 title = "铁雨风险",
                 body = "晨昏线附近可能出现液态铁雨，云顶环境极端。",
                 action = "避开晨昏线附近区域，留意天气变化。",
-                onsetHours = 2, durationHours = 8,
+                onsetHours = 2, durationHours = 8, ongoing = true,
             )
         }
         if (ctx.condition.contains("玻璃雨")) {
@@ -32,7 +32,7 @@ object ExoplanetRules : HazardRule {
                 title = "玻璃雨风险",
                 body = "云层反射强烈，晨昏线附近可能出现硅酸盐玻璃雨。",
                 action = "避开晨昏线附近区域，做好防护。",
-                onsetHours = 2, durationHours = 8,
+                onsetHours = 2, durationHours = 8, ongoing = true,
             )
         }
         if (ctx.condition.contains("岩浆") || ctx.condition.contains("火山云")) {
@@ -42,7 +42,7 @@ object ExoplanetRules : HazardRule {
                 title = "岩浆活动风险",
                 body = "岩浆海与火山云活动持续，热辐射强烈，地表环境变化快。",
                 action = "远离熔岩区域，留意高温热辐射。",
-                onsetHours = 1, durationHours = 12,
+                onsetHours = 1, durationHours = 12, ongoing = true,
             )
         }
         val extremeK = ctx.extremeTemperatureK

@@ -234,7 +234,6 @@ fun HomeScreen(
                 advice = advice,
                 unit = unit,
                 onDismiss = { selectedAdvice = null },
-                onOpenSettings = onOpenSettings,
             )
         }
         selectedAlert?.let { alert ->
