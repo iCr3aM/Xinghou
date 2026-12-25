@@ -31,3 +31,6 @@ docs/ui_concept/legacy_v03/
 docs/ui_concept/legacy_v04/
 docs/ui_concept/legacy_v05_dot/
 .tmp_haze/
+
+# 用户提供的工作流交接记录（不属于工程产物）
+trae/

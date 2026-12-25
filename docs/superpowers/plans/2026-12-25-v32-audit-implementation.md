@@ -1,5 +1,7 @@
 # 星候 v3.2 用户复核审计实施计划
 
+> **2026-12-25 v3.3 更新（执行顺序以新计划为准）**：B0–B2 已按本文件落地并保留完成记录；B3 仅完成第一阶段，第二阶段（T3.2 剩余迁移与守卫）与 B4–B9 已并入 [2026-12-25 v3.3 统一实施计划](2026-12-25-v33-unified-plan.md)（C1/C3/C5/C9–C13），并与第二轮用户反馈的新批次 C0–C13 统一排序。本文件作为 v3.2 历史计划与 B5–B8 任务细节参考保留，**不再作为当前顺序入口**；最新审计与红线见 `docs/14` 0A 节。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 按用户 2026-12-25 拍板完成 v3.2 全部审计项：未来导向预警/风险提示引擎、15 日方案 A、24h/文案命名、字体 Token 收口、仪表网格重构、随机推荐与搜索性能、数据说明精简、环境折算模块、特殊天体概率回测。

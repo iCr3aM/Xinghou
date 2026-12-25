@@ -122,6 +122,8 @@ REQUIRED_FILES = [
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
     "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
     "docs/14_v10_全量交叉审计与下一步待办.md",
+    "docs/17_v33_工作流切换交接文档.md",
+    "docs/superpowers/plans/2026-12-25-v33-unified-plan.md",
     "docs/icon_preview.png",
     "README.md",
     "docs/00_Android原生行星天气App详细方案.md",
@@ -249,6 +251,8 @@ def main() -> int:
         DOCS / "08_v10_离线数据包与极简天气UI方案.md",
         DOCS / "10_v10_工程架构与骨架说明.md",
         DOCS / "14_v10_全量交叉审计与下一步待办.md",
+        DOCS / "17_v33_工作流切换交接文档.md",
+        DOCS / "superpowers/plans/2026-12-25-v33-unified-plan.md",
         DOCS / "ui_reference/README.md",
         DOCS / "ui_concept/README.md",
         DOCS / "archive/README.md",
@@ -523,11 +527,18 @@ def main() -> int:
     check(d14_path.is_file() and d14_path.stat().st_size > 2000, "docs/14 已写入",
           f"{d14_path.stat().st_size if d14_path.exists() else 0} B")
     archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md",
-                      "15_工作流切换交接文档.md"]
+                      "15_工作流切换交接文档.md", "16_v31_工作流切换交接文档.md"]
     still_live = [p for p in archived_paths if (DOCS / p).exists()]
-    archive15 = DOCS / "archive/15_v10_交互重构交接文档.md"
-    check(not still_live and archive15.is_file(),
-          "旧交接与审计文档已归档", "仍存在: " + ", ".join(still_live) if still_live else "11/12/13/15 已迁入 archive")
+    archived_docs_ok = all((DOCS / "archive" / name).is_file() for name in [
+        "15_v10_交互重构交接文档.md",
+        "16_v31_工作流切换交接文档.md",
+        "2026-12-24-visual-ui-3d-refactor-design.md",
+    ]) and not (DOCS / "superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md").exists()
+    check(not still_live and archived_docs_ok and (DOCS / "17_v33_工作流切换交接文档.md").is_file(),
+          "旧交接与审计/旧设计文档已归档", "仍存在: " + ", ".join(still_live) if still_live else "11/12/13/15/16 与旧 3D 设计已迁入 archive，docs/17 现行")
+    check("0A." in d14_path.read_text(encoding="utf-8") and "v3.3" in d14_path.read_text(encoding="utf-8")
+          and (ROOT / "docs/superpowers/plans/2026-12-25-v33-unified-plan.md").is_file(),
+          "docs/14 0A 与 v3.3 统一计划已写入", "v3.3 审计与 C0–C13 计划")
     iconic_ids = ["everest", "mariana_trench"]
     iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
     earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
