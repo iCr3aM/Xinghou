@@ -654,10 +654,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3):
+        for idx in (0, 1, 2, 3, 4):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[4:]:
+        for row in rows[5:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -1131,6 +1131,113 @@ class Task3StaticGuardTest(unittest.TestCase):
         results = fn(files)
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 3 静态守卫未全过:\n" + "\n".join(failures))
+
+
+def _good_task5_guard_files() -> dict[str, str]:
+    return {
+        "thumb": (
+            "private object ThumbCache { val cache = LruMemoryCache<String, ImageBitmap>(THUMB_CACHE_MAX_ENTRIES) }\n"
+            "private const val THUMB_CACHE_MAX_ENTRIES = 24\n"
+            "private val thumbDecodeSemaphore = Semaphore(4)\n"
+            "thumbDecodeSemaphore.withPermit { load(context, key) }\n"
+            'context.assets.open("offline/thumbs/body_$key.webp")\n'
+            "Image(bitmap = bmp, filterQuality = FilterQuality.High)\n"
+        ),
+        "script": (
+            "W, H = 640, 204\n"
+            "W_HI, H_HI = 1280, 408\n"
+            "img.resize((W, H), Image.Resampling.LANCZOS)\n"
+            'img.save(path, format="WEBP", quality=84, method=6)\n'
+            "MAX_SINGLE = 40 * 1024\nMAX_TOTAL = 4 * 1024 * 1024\n"
+            'for p in OUT.glob("body_*.png"): p.unlink()\n'
+        ),
+        "lru": (
+            "class LruMemoryCache<K, V>(private val maxEntries: Int) {\n"
+            "    private val map = LinkedHashMap<K, V>(maxEntries, 0.75f, true)\n"
+            "    init { if (maxEntries <= 0) throw IllegalArgumentException(\"maxEntries must be positive\") }\n"
+            "    fun get(key: K): V? = synchronized(lock) { map[key] }\n"
+            "}\n"
+        ),
+    }
+
+
+class Task5StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_task5_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_task5_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_task5_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 3)
+
+        old = {
+            "thumb": (
+                "private object ThumbCache { private val cache = HashMap<String, ImageBitmap?>() }\n"
+                'context.assets.open("offline/thumbs/body_$bodyId.png")\n'
+                "Image(bitmap = bmp)\n"
+            ),
+            "script": (
+                "W, H = 192, 128\nMAX_SINGLE = 40 * 1024\nMAX_TOTAL = 2 * 1024 * 1024\n"
+                "return max(0, min(255, int(v))) & 0xFC\n"
+            ),
+            "lru": "",
+        }
+        old_results = fn(old)
+        for keyword in ("SceneThumbnail", "重烘焙脚本", "LruMemoryCache"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("thumb", good["thumb"].replace("FilterQuality.High", "FilterQuality.Low"), "SceneThumbnail"),
+            ("thumb", good["thumb"].replace("Semaphore(4)", "Semaphore(16)"), "SceneThumbnail"),
+            ("thumb", good["thumb"].replace(".webp", ".png"), "SceneThumbnail"),
+            ("thumb", good["thumb"] + "val old = HashMap<String, ImageBitmap?>()\n", "SceneThumbnail"),
+            ("script", good["script"].replace("W, H = 640, 204", "W, H = 192, 128"), "重烘焙脚本"),
+            ("script", good["script"] + "val q = v & 0xFC\n", "重烘焙脚本"),
+            ("script", good["script"].replace("MAX_TOTAL = 4 * 1024 * 1024", "MAX_TOTAL = 2 * 1024 * 1024"), "重烘焙脚本"),
+            ("lru", good["lru"].replace("0.75f, true", "0.75f, false"), "LruMemoryCache"),
+            ("lru", good["lru"].replace("synchronized(lock)", "map"), "LruMemoryCache"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_task5_guards(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for rel in audit_deep.TASK5_GUARD_PATHS.values():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 Task 5 静态守卫未全过:\n" + "\n".join(failures))
+
+
+class WebpDimensionsTest(unittest.TestCase):
+    def test_all_baked_thumbnails_are_640x204_webp_and_no_png_left(self):
+        thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
+        webps = sorted(thumb_dir.glob("body_*.webp"))
+        pngs = sorted(thumb_dir.glob("body_*.png"))
+        self.assertEqual(128, len(webps))
+        self.assertEqual([], pngs)
+        wrong = [(f.name, audit_v10.webp_dimensions(f)) for f in webps if audit_v10.webp_dimensions(f) != (640, 204)]
+        self.assertEqual([], wrong)
+        total = sum(f.stat().st_size for f in webps)
+        self.assertLessEqual(total, 4 * 1024 * 1024)
+        self.assertLessEqual(max(f.stat().st_size for f in webps), 40 * 1024)
 
 
 if __name__ == "__main__":

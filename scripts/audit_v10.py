@@ -52,6 +52,38 @@ EXPECTED_MODULES = [
 ]
 
 
+def webp_dimensions(path: str | pathlib.Path) -> tuple[int, int] | None:
+    """纯标准库解析 WebP（VP8 / VP8L / VP8X）画布宽高；格式不符返回 None。"""
+    try:
+        data = pathlib.Path(path).read_bytes()
+    except OSError:
+        return None
+    if len(data) < 30 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        return None
+    chunk = data[12:16]
+    payload = data[20:]
+    if chunk == b"VP8 ":
+        if len(payload) < 10 or payload[3:6] != b"\x9d\x01\x2a":
+            return None
+        width = int.from_bytes(payload[6:8], "little") & 0x3FFF
+        height = int.from_bytes(payload[8:10], "little") & 0x3FFF
+        return width, height
+    if chunk == b"VP8L":
+        if len(payload) < 5 or payload[0] != 0x2F:
+            return None
+        bits = int.from_bytes(payload[1:5], "little")
+        width = (bits & 0x3FFF) + 1
+        height = ((bits >> 14) & 0x3FFF) + 1
+        return width, height
+    if chunk == b"VP8X":
+        if len(payload) < 10:
+            return None
+        width = int.from_bytes(payload[4:7], "little") + 1
+        height = int.from_bytes(payload[7:10], "little") + 1
+        return width, height
+    return None
+
+
 def parse_included_modules(settings_text: str) -> list[str]:
     """提取所有 include(...) 调用中的模块字符串（先剥离 /* */ 块注释与 // 行注释，忽略 includeBuild）。"""
     cleaned = re.sub(r"/\*.*?\*/", "", settings_text, flags=re.S)
@@ -473,12 +505,16 @@ def main() -> int:
                    "cardSpacing = 24.dp", "topBlurBarHeight = 56.dp"]:
         check(needle in layout_tokens, "LayoutTokens 含 " + needle.split(" = ")[0], needle)
     thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
-    thumbs = list(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
+    thumbs = sorted(thumb_dir.glob("body_*.webp")) if thumb_dir.is_dir() else []
+    stray_png = sorted(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
     thumb_total = sum(f.stat().st_size for f in thumbs)
     thumb_oversize = [f.name for f in thumbs if f.stat().st_size > 40 * 1024]
-    check(len(thumbs) >= 128 and not thumb_oversize and thumb_total <= 2 * 1024 * 1024,
-          "离线场景缩略图齐全且体积合规",
-          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB" if not thumb_oversize else "超限: " + ", ".join(thumb_oversize[:5]))
+    bad_dims = [f.name for f in thumbs if webp_dimensions(f) != (640, 204)]
+    check(len(thumbs) == 128 and not stray_png and not thumb_oversize and not bad_dims
+          and thumb_total <= 4 * 1024 * 1024,
+          "离线场景缩略图 128 张 640x204 WebP 齐全且体积合规",
+          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB / 残留 PNG {len(stray_png)} / 尺寸异常 {len(bad_dims)}"
+          + (" / 超限: " + ", ".join(thumb_oversize[:5]) if thumb_oversize else ""))
     font_dir = ROOT / "core/designsystem/src/main/res/font"
     font_files = ["sarasa_ui_sc_light.ttf", "sarasa_ui_sc_regular.ttf", "sarasa_ui_sc_semibold.ttf"]
     check(all((font_dir / f).is_file() and (font_dir / f).stat().st_size > 200_000 for f in font_files)

@@ -188,13 +188,15 @@ def audit_logic_guards() -> None:
     ]:
         check("statusBarsPadding()" in read(screen), "UI 守卫：二级页状态栏留白", screen)
     thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
-    thumbs = list(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
+    thumbs = list(thumb_dir.glob("body_*.webp")) if thumb_dir.is_dir() else []
+    stray_png = list(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
     thumb_total = sum(f.stat().st_size for f in thumbs)
-    check(len(thumbs) >= 128 and all(f.stat().st_size <= 40 * 1024 for f in thumbs) and thumb_total <= 2 * 1024 * 1024
+    check(len(thumbs) == 128 and not stray_png
+          and all(f.stat().st_size <= 40 * 1024 for f in thumbs) and thumb_total <= 4 * 1024 * 1024
           and "offline/thumbs/body_" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
           and "SceneThumbnail(" in manage_src,
-          "管理页守卫：预烘焙场景缩略图 128 张、单张 ≤40KB、总量 ≤2MB 且缺图渐变回退",
-          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB")
+          "管理页守卫：预烘焙 640x204 WebP 缩略图 128 张、单张 ≤40KB、总量 ≤4MB 且缺图渐变回退",
+          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB / 残留 PNG {len(stray_png)}")
     life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
     check("XinghouSheet(" in life_src and "XinghouSheetHeader(" in life_src
           and "LayoutTokens.pageHorizontalPadding" in life_src
@@ -1156,11 +1158,76 @@ def audit_task3_guards() -> None:
         check(ok, name, detail)
 
 
+TASK5_GUARD_PATHS = {
+    "thumb": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt",
+    "script": "scripts/build_scene_thumbnails.py",
+    "lru": "core/designsystem/src/main/java/com/xinghou/core/designsystem/util/LruMemoryCache.kt",
+}
+
+
+def check_task5_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """Task 5 纯静态守卫：缩略图解码缓存、重烘焙脚本与 LRU 纯缓存。"""
+    src = {key: _guard_source(files, key, TASK5_GUARD_PATHS) for key in TASK5_GUARD_PATHS}
+    thumb, script, lru = src["thumb"], src["script"], src["lru"]
+    results: list[tuple[str, bool, str]] = []
+
+    thumb_checks = {
+        "使用 FilterQuality.High": "FilterQuality.High" in thumb,
+        "解码并发 Semaphore(4)": "Semaphore(4)" in thumb and "withPermit" in thumb,
+        "读取 .webp 资源": ".webp" in thumb,
+        "使用 LruMemoryCache 上限 24": "LruMemoryCache" in thumb and "THUMB_CACHE_MAX_ENTRIES = 24" in thumb,
+        "旧无界 HashMap 已移除": "HashMap<String, ImageBitmap?>" not in thumb,
+    }
+    results.append((
+        "Task 5 守卫：SceneThumbnail 使用 WebP 高质滤波、并发限制与有界 LRU",
+        all(thumb_checks.values()),
+        "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "解码缓存条件满足",
+    ))
+
+    script_checks = {
+        "尺寸常量 640x204": "W, H = 640, 204" in script,
+        "2x 超采样 1280x408": "1280" in script and "408" in script,
+        "LANCZOS 下采样": "LANCZOS" in script,
+        "WebP 输出": "WEBP" in script,
+        "已移除 4 级量化": "& 0xFC" not in script,
+        "体积硬上限 40KB/4MB": "MAX_SINGLE = 40 * 1024" in script and "MAX_TOTAL = 4 * 1024 * 1024" in script,
+        "清理旧 PNG 与失效 WebP": "unlink" in script and ".png" in script,
+    }
+    results.append((
+        "Task 5 守卫：缩略图重烘焙脚本 640x204 抗锯齿 WebP 且硬性控体积",
+        all(script_checks.values()),
+        "缺项: " + ", ".join(k for k, v in script_checks.items() if not v) if not all(script_checks.values()) else "烘焙脚本条件满足",
+    ))
+
+    lru_checks = {
+        "LruMemoryCache 类": "class LruMemoryCache" in lru,
+        "访问序 LinkedHashMap": "LinkedHashMap" in lru and "0.75f, true" in lru,
+        "同步保护": "synchronized" in lru,
+        "非正容量抛异常": "IllegalArgumentException" in lru,
+    }
+    results.append((
+        "Task 5 守卫：LruMemoryCache 纯 Kotlin 有界线程安全 LRU",
+        all(lru_checks.values()),
+        "缺项: " + ", ".join(k for k, v in lru_checks.items() if not v) if not all(lru_checks.values()) else "LRU 条件满足",
+    ))
+    return results
+
+
+def audit_task5_guards() -> None:
+    files = {}
+    for key, rel in TASK5_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_task5_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
     audit_task2_guards()
     audit_task3_guards()
+    audit_task5_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

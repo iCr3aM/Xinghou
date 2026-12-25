@@ -24,6 +24,15 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+// 本地离线缓存只有 profileinstaller 1.3.1 带 AAR；仅对单元测试配置对齐，避免离线解析失败。
+configurations.matching { it.name.contains("UnitTest") }.configureEach {
+    resolutionStrategy.force("androidx.profileinstaller:profileinstaller:1.3.1")
 }
 
 dependencies {
@@ -39,4 +48,5 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
     api(libs.haze)
+    testImplementation(libs.junit)
 }
