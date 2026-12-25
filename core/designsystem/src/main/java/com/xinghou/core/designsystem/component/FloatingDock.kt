@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -65,14 +66,14 @@ fun FloatingDock(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DockCircle(icon = DockIcon.LIST, label = "目的地管理", onClick = onManageClick)
+            DockCircle(icon = DockIcon.LIST, label = "目的地管理", tag = "dock_manage", onClick = onManageClick)
             PageIndicator(
                 pageCount = pageCount,
                 currentPage = currentPage,
                 pageOffsetFraction = pageOffsetFraction,
                 onClick = onNextClick,
             )
-            DockCircle(icon = DockIcon.PLUS, label = "添加目的地", onClick = onAddClick)
+            DockCircle(icon = DockIcon.PLUS, label = "添加目的地", tag = "dock_add", onClick = onAddClick)
         }
     }
 }
@@ -97,6 +98,7 @@ private fun PageIndicator(
     Row(
         modifier = Modifier
             .height(ComponentTokens.Dock.pillHeight)
+            .testTag("dock_indicator")
             .clip(ShapeTokens.Full)
             .background(colors.control.copy(alpha = 0.88f))
             .border(1.dp, colors.hairlineStrong, ShapeTokens.Full)
@@ -127,11 +129,12 @@ private fun PageIndicator(
 }
 
 @Composable
-private fun DockCircle(icon: DockIcon, label: String, onClick: () -> Unit) {
+private fun DockCircle(icon: DockIcon, label: String, tag: String, onClick: () -> Unit) {
     val colors = LocalXinghouColors.current
     Box(
         modifier = Modifier
             .size(ComponentTokens.Dock.buttonSize)
+            .testTag(tag)
             .clip(CircleShape)
             .background(colors.control.copy(alpha = 0.88f))
             .border(1.dp, colors.hairlineStrong, CircleShape)

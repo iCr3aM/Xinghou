@@ -1,0 +1,684 @@
+package com.xinghou.weather
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.xinghou.core.designsystem.theme.XinghouTheme
+import com.xinghou.core.domain.destinations.SavedDestinations
+import com.xinghou.core.domain.repository.SettingsRepository
+import com.xinghou.core.domain.repository.WeatherRepository
+import com.xinghou.core.model.AdviceIcon
+import com.xinghou.core.model.AlertSeverity
+import com.xinghou.core.model.BodyType
+import com.xinghou.core.model.CelestialBody
+import com.xinghou.core.model.DayActual
+import com.xinghou.core.model.DetailMetric
+import com.xinghou.core.model.EnvironmentPill
+import com.xinghou.core.model.ForecastDay
+import com.xinghou.core.model.HazardKind
+import com.xinghou.core.model.HourlyPoint
+import com.xinghou.core.model.LifeAdvice
+import com.xinghou.core.model.PillKind
+import com.xinghou.core.model.SceneKind
+import com.xinghou.core.model.SceneSpec
+import com.xinghou.core.model.TemperatureKind
+import com.xinghou.core.model.TemperatureUnit
+import com.xinghou.core.model.WeatherAlert
+import com.xinghou.core.model.WeatherGlyphKind
+import com.xinghou.feature.locations.LocationsRoute
+import com.xinghou.feature.settings.SettingsRoute
+import com.xinghou.feature.weather.HomeRoute
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import kotlin.math.abs
+
+@OptIn(ExperimentalTestApi::class)
+class XinghouUiBehaviorTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    // ---- 测试内数据与仓库替身：状态用 MutableStateFlow，行为复用真实 domain 规则 ----
+
+    private class FakeWeatherRepository(
+        initialBodies: List<CelestialBody>,
+        initialSelectedId: String?,
+        initialSavedIds: List<String>,
+    ) : WeatherRepository {
+        val bodiesFlow = MutableStateFlow(initialBodies)
+        val selectedFlow = MutableStateFlow(initialBodies.firstOrNull { it.id == initialSelectedId })
+        val savedIdsFlow = MutableStateFlow(initialSavedIds)
+        val selectCalls = mutableListOf<String>()
+        val addCalls = mutableListOf<String>()
+        val removeCalls = mutableListOf<String>()
+        var resetCalls = 0
+
+        override fun observeBodies(): Flow<List<CelestialBody>> = bodiesFlow
+        override fun observeSelectedBody(): Flow<CelestialBody?> = selectedFlow
+        override fun observeSavedBodyIds(): Flow<List<String>> = savedIdsFlow
+
+        override suspend fun selectBody(bodyId: String) {
+            selectCalls += bodyId
+            bodiesFlow.value.firstOrNull { it.id == bodyId }?.let { selectedFlow.value = it }
+        }
+
+        override suspend fun addSavedBody(bodyId: String) {
+            addCalls += bodyId
+            val available = bodiesFlow.value.map { it.id }.toSet()
+            val updated = SavedDestinations.add(savedIdsFlow.value, available, bodyId)
+            if (updated != savedIdsFlow.value) savedIdsFlow.value = updated
+        }
+
+        override suspend fun removeSavedBody(bodyId: String) {
+            removeCalls += bodyId
+            val current = savedIdsFlow.value
+            val updated = SavedDestinations.remove(current, bodyId)
+            if (updated == current) return
+            savedIdsFlow.value = updated
+            if (selectedFlow.value?.id == bodyId) {
+                val neighbor = SavedDestinations.neighborAfterRemoval(current, bodyId, bodyId)
+                    ?: updated.firstOrNull()
+                    ?: return
+                selectedFlow.value = bodiesFlow.value.firstOrNull { it.id == neighbor }
+            }
+        }
+
+        override suspend fun resetSavedBodies() {
+            resetCalls += 1
+            val available = bodiesFlow.value.map { it.id }.toSet()
+            val defaults = SavedDestinations.normalize(null, available)
+            if (defaults.isEmpty()) return
+            savedIdsFlow.value = defaults
+            selectedFlow.value = bodiesFlow.value.firstOrNull { it.id == defaults.first() }
+        }
+
+        override fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? =
+            bodiesFlow.value.firstOrNull { it.id == bodyId }
+
+        override suspend fun refreshEarth(): Result<Unit> = Result.success(Unit)
+    }
+
+    private class FakeSettingsRepository(initial: TemperatureUnit = TemperatureUnit.CELSIUS) : SettingsRepository {
+        val unitFlow = MutableStateFlow(initial)
+        val persisted = mutableListOf<TemperatureUnit>()
+
+        override fun observeTemperatureUnit(): Flow<TemperatureUnit> = unitFlow
+
+        override suspend fun setTemperatureUnit(unit: TemperatureUnit) {
+            unitFlow.value = unit
+            persisted += unit
+        }
+    }
+
+    private fun forecastDay(
+        label: String,
+        date: String,
+        condition: String,
+        glyph: WeatherGlyphKind,
+        high: Int,
+        low: Int,
+    ): ForecastDay = ForecastDay(
+        label = label,
+        dateText = date,
+        condition = condition,
+        glyph = glyph,
+        lowC = low,
+        highC = high,
+        nightCondition = condition,
+        nightGlyph = glyph,
+    )
+
+    private fun forecast15(): List<ForecastDay> {
+        val labels = listOf(
+            "今天", "明天", "周日", "周一", "周二", "周三", "周四", "周五",
+            "周六", "周日", "周一", "周二", "周三", "周四", "周五",
+        )
+        val dates = listOf(
+            "12/25", "12/26", "12/27", "12/28", "12/29", "12/30", "12/31", "01/01",
+            "01/02", "01/03", "01/04", "01/05", "01/06", "01/07", "01/08",
+        )
+        val conditions = listOf("晴", "多云", "小雨") + List(12) { "晴" }
+        val glyphs = listOf(WeatherGlyphKind.SUN, WeatherGlyphKind.CLOUD, WeatherGlyphKind.RAIN) +
+            List(12) { WeatherGlyphKind.SUN }
+        return labels.indices.map { i ->
+            val high = when (i) {
+                0 -> 18
+                1 -> 12
+                2 -> 16
+                else -> 14 - (i - 3)
+            }
+            val low = when (i) {
+                0 -> 6
+                1 -> 2
+                2 -> 8
+                else -> high - 6
+            }
+            forecastDay(labels[i], dates[i], conditions[i], glyphs[i], high, low)
+        }
+    }
+
+    private fun hourlyPoints(): List<HourlyPoint> = (0..24).map { i ->
+        val label = when (i) {
+            0 -> "12时"
+            1 -> "现在"
+            else -> "${(i + 11) % 24}时"
+        }
+        HourlyPoint(timeLabel = label, temperatureC = 8 + i, glyph = WeatherGlyphKind.SUN)
+    }
+
+    private fun adviceList(): List<LifeAdvice> = listOf(
+        LifeAdvice("防护", "coat", AdviceIcon.SUIT, "昼夜温差大，请分层穿衣", "外层防风，内层保暖"),
+        LifeAdvice("防晒", "sun", AdviceIcon.SUN, "户外光线强", "戴帽与墨镜"),
+        LifeAdvice("出行", "wind", AdviceIcon.WIND, "风速偏大", "收好随身轻物"),
+        LifeAdvice("补水", "dot", AdviceIcon.WATER, "空气干燥", "少量多次饮水"),
+        LifeAdvice("活动", "dot", AdviceIcon.PULSE, "气温适中", "适合短时散步"),
+        LifeAdvice("联络", "dot", AdviceIcon.SIGNAL, "行程较长", "提前告知同行者"),
+    )
+
+    private fun testBody(
+        id: String,
+        name: String,
+        alerts: List<WeatherAlert> = emptyList(),
+    ): CelestialBody {
+        val days = forecast15()
+        return CelestialBody(
+            id = id,
+            nameZh = name,
+            nameEn = "TestBody",
+            bodyType = BodyType.PLANET,
+            landable = true,
+            primaryMetricLabel = "地表温度",
+            temperatureKind = TemperatureKind.SURFACE,
+            locationName = "观测点",
+            condition = "晴",
+            temperatureC = 12,
+            highC = 18,
+            lowC = 6,
+            environmentPill = EnvironmentPill("风速 2.2 m/s", PillKind.WIND),
+            scene = SceneSpec(
+                kind = SceneKind.MARS_TWILIGHT,
+                topColor = 0xFF2A1A12,
+                midColor = 0xFF3A2418,
+                bottomColor = 0xFF120C08,
+                contentTopColor = 0xFFF5F7FA,
+                contentBottomColor = 0xFFB0B8C6,
+                accentStartColor = 0xFFF2A05C,
+                accentMidColor = 0xFFF2A05C,
+                accentEndColor = 0xFFD98A4A,
+            ),
+            forecast = days.take(3),
+            forecast15 = days,
+            hourly = hourlyPoints(),
+            details = listOf(
+                DetailMetric("日照与周期", "约 24 小时 39 分", "太阳日"),
+                DetailMetric("气压", "6 hPa", "参考气压"),
+                DetailMetric("天气现象", "晴", "能见度良好"),
+                DetailMetric("辐射与紫外线", "UV 强", "注意遮蔽"),
+            ),
+            advice = adviceList(),
+            yesterday = DayActual(
+                dateText = "12/24",
+                condition = "晴",
+                glyph = WeatherGlyphKind.SUN,
+                nightCondition = "晴",
+                nightGlyph = WeatherGlyphKind.SUN,
+                lowC = 4,
+                highC = 14,
+            ),
+            alerts = alerts,
+        )
+    }
+
+    private fun activeAlert(id: String, title: String): WeatherAlert = WeatherAlert(
+        id = id,
+        dedupeKey = id,
+        title = title,
+        severity = AlertSeverity.WARN,
+        updatedAtMillis = 1_766_600_000_000L,
+        body = "$title 正文",
+        action = "减少户外停留",
+        kind = HazardKind.WARNING,
+        persistent = false,
+    )
+
+    private fun persistentAlert(id: String, title: String): WeatherAlert = WeatherAlert(
+        id = id,
+        dedupeKey = id,
+        title = title,
+        severity = AlertSeverity.INFO,
+        updatedAtMillis = 1_766_600_000_000L,
+        body = "$title 正文",
+        kind = HazardKind.WATCH,
+        persistent = true,
+    )
+
+    // ---- 测量辅助 ----
+
+    private fun DpRect.centerX(): Float = (left.value + right.value) / 2f
+
+    private fun SemanticsNodeInteraction.textValue(): String =
+        fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("") { it.text }
+
+    private fun SemanticsNodeInteraction.assertMinTouchTarget(label: String) {
+        val bounds = getUnclippedBoundsInRoot()
+        val width = (bounds.right - bounds.left).value
+        val height = (bounds.bottom - bounds.top).value
+        assertTrue("$label 宽度不足 48dp：$width", width >= 47.5f)
+        assertTrue("$label 高度不足 48dp：$height", height >= 47.5f)
+    }
+
+    private fun composeHome(
+        repo: FakeWeatherRepository,
+        settings: FakeSettingsRepository,
+        onOpenSettings: () -> Unit = {},
+    ) {
+        rule.setContent {
+            XinghouTheme(motionEnabled = false) {
+                HomeRoute(
+                    weatherRepository = repo,
+                    settingsRepository = settings,
+                    onOpenManage = {},
+                    onOpenAdd = {},
+                    onOpenSettings = onOpenSettings,
+                )
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun lifeAdviceTilesAndSheetColumnsAreCentered() {
+        val body = testBody("mars_029", "火星")
+        val repo = FakeWeatherRepository(listOf(body), "mars_029", listOf("mars_029"))
+        val settings = FakeSettingsRepository()
+        composeHome(repo, settings)
+
+        rule.onNodeWithTag("home_list").performScrollToNode(hasText("生活建议"))
+        rule.waitForIdle()
+
+        val header = rule.onNodeWithText("生活建议").getUnclippedBoundsInRoot()
+        assertTrue(
+            "区块标题左边缘应等于 20dp 页边距，实测 ${header.left}",
+            abs(header.left.value - 20f) <= 1.5f,
+        )
+
+        for (i in 0 until 3) {
+            val tile = rule.onNodeWithTag("advice_tile_$i").getUnclippedBoundsInRoot()
+            val label = rule.onNodeWithTag("advice_label_$i", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertTrue(
+                "建议 tile $i 文字中心应居中，偏差 ${abs(tile.centerX() - label.centerX())}dp",
+                abs(tile.centerX() - label.centerX()) <= 2f,
+            )
+            assertTrue("建议 tile $i 文字应位于格子内", label.left >= tile.left && label.right <= tile.right)
+        }
+
+        rule.onNodeWithTag("advice_tile_0").performClick()
+        rule.waitForIdle()
+
+        val summaries = mutableListOf<String>()
+        for (i in 0 until 3) {
+            val column = rule.onNodeWithTag("life_day_col_$i", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            val label = rule.onNodeWithTag("life_day_label_$i", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertTrue(
+                "Sheet 第 $i 列文字中心应居中，偏差 ${abs(column.centerX() - label.centerX())}dp",
+                abs(column.centerX() - label.centerX()) <= 2f,
+            )
+            summaries += rule.onNodeWithTag("life_day_summary_$i", useUnmergedTree = true).textValue()
+        }
+        assertEquals("三日建议正文应互不相同", 3, summaries.toSet().size)
+    }
+
+    @Test
+    fun fifteenDayHorizontalColumnsCapsulePaddingAndSelectionDetail() {
+        val body = testBody("mars_029", "火星")
+        val repo = FakeWeatherRepository(listOf(body), "mars_029", listOf("mars_029"))
+        val settings = FakeSettingsRepository()
+        composeHome(repo, settings)
+
+        rule.onNodeWithContentDescription("15 日预报").performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithContentDescription("15 日预报横向日列，横向滑动查看").assertExists()
+        rule.onAllNodesWithTag("day_row_item").assertCountEquals(0)
+
+        val first = rule.onNodeWithTag("fifteen_day_col_0").getUnclippedBoundsInRoot()
+        val third = rule.onNodeWithTag("fifteen_day_col_2").getUnclippedBoundsInRoot()
+        assertTrue("日列应横向排列", third.left > first.left && abs(first.top.value - third.top.value) <= 1f)
+
+        val capsule = rule.onNodeWithTag("today_fifteen_capsule").getUnclippedBoundsInRoot()
+        val content = rule.onNodeWithTag("today_fifteen_content", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val leftPadding = (content.left - capsule.left).value
+        val topPadding = (content.top - capsule.top).value
+        val rightPadding = (capsule.right - content.right).value
+        val bottomPadding = (capsule.bottom - content.bottom).value
+        assertTrue("今日胶囊左内边距应 ≥11.5dp，实测 $leftPadding", leftPadding >= 11.5f)
+        assertTrue("今日胶囊上内边距应 ≥11.5dp，实测 $topPadding", topPadding >= 11.5f)
+        assertTrue("今日胶囊右内边距应 ≥11.5dp，实测 $rightPadding", rightPadding >= 11.5f)
+        assertTrue("今日胶囊下内边距应 ≥11.5dp，实测 $bottomPadding", bottomPadding >= 11.5f)
+
+        rule.onNodeWithTag("fifteen_day_detail", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("fifteen_day_col_2").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("明天 / 12/26").assertExists()
+        rule.onNodeWithText("最高 12° / 最低 2°").assertExists()
+    }
+
+    @Test
+    fun swipeLeftOnManageDoesNotDeleteAndUndoRestores() {
+        val bodies = listOf(
+            testBody("mars_029", "火星"),
+            testBody("earth_everest", "珠穆朗玛峰"),
+            testBody("moon_017", "月球"),
+            testBody("jupiter_044", "木星"),
+        )
+        val repo = FakeWeatherRepository(bodies, "mars_029", bodies.map { it.id })
+        val settings = FakeSettingsRepository()
+        rule.setContent {
+            XinghouTheme(motionEnabled = false) {
+                LocationsRoute(
+                    weatherRepository = repo,
+                    settingsRepository = settings,
+                    onBack = {},
+                    onSelected = {},
+                )
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(4, repo.savedIdsFlow.value.size)
+
+        rule.onNodeWithTag("manage_card_mars_029").performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+
+        assertTrue("左滑松手不应直接删除", repo.removeCalls.isEmpty())
+        assertEquals(4, repo.savedIdsFlow.value.size)
+        rule.onNodeWithTag("manage_delete_mars_029").assertExists()
+        assertTrue(
+            "删除按钮文本应可见",
+            rule.onAllNodesWithText("删除").fetchSemanticsNodes().isNotEmpty(),
+        )
+
+        rule.onNodeWithTag("manage_delete_mars_029").performClick()
+        rule.waitForIdle()
+
+        assertEquals(listOf("mars_029"), repo.removeCalls)
+        assertEquals(3, repo.savedIdsFlow.value.size)
+        rule.onNodeWithText("已移除 火星").assertExists()
+
+        rule.onNodeWithContentDescription("撤销移除").performClick()
+        rule.waitForIdle()
+
+        assertEquals(listOf("mars_029"), repo.addCalls)
+        assertEquals(4, repo.savedIdsFlow.value.size)
+        assertTrue(repo.savedIdsFlow.value.contains("mars_029"))
+        rule.onAllNodesWithText("已移除 火星").assertCountEquals(0)
+    }
+
+    @Test
+    fun multiAlertCarouselOpensCorrectDetailAndEnvironmentGroup() {
+        val active = listOf(
+            activeAlert("a1", "强风预警"),
+            activeAlert("a2", "降温预警"),
+            activeAlert("a3", "降水预警"),
+        )
+        val persistent = listOf(
+            persistentAlert("p1", "真空环境"),
+            persistentAlert("p2", "辐射环境"),
+        )
+        val multi = testBody("mars_029", "火星", alerts = active + persistent)
+        val onlyPersistent = testBody("moon_017", "月球", alerts = persistent)
+        val repo = FakeWeatherRepository(listOf(multi, onlyPersistent), "mars_029", listOf("mars_029", "moon_017"))
+        val settings = FakeSettingsRepository()
+        composeHome(repo, settings)
+
+        rule.onNodeWithTag("alert_card_a1").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "第 1 条，共 3 条"),
+        )
+        rule.onNodeWithTag("alert_card_a2").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "第 2 条，共 3 条"),
+        )
+
+        rule.onNodeWithTag("alert_carousel").performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("alert_card_a2").assertIsDisplayed()
+        rule.onNodeWithTag("alert_card_a2").performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithContentDescription("关闭预警提示").assertExists()
+        rule.onNodeWithText("预警与风险").assertExists()
+        assertTrue(
+            "详情应包含环境提示分组",
+            rule.onAllNodesWithText("环境提示").fetchSemanticsNodes().isNotEmpty(),
+        )
+        rule.onNode(
+            hasTestTag("alert_detail_highlighted") and hasAnyDescendant(hasText("降温预警")),
+            useUnmergedTree = true,
+        ).assertExists()
+
+        rule.onNodeWithContentDescription("关闭预警提示").performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithContentDescription("关闭预警提示").assertCountEquals(0)
+
+        // 仅常驻环境提示的目的地：首页卡片直接进入环境提示组。
+        repo.selectedFlow.value = onlyPersistent
+        rule.waitForIdle()
+        rule.onNodeWithText("真空环境").performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithContentDescription("关闭预警提示").assertExists()
+        assertTrue(
+            "仅常驻时详情应包含环境提示分组",
+            rule.onAllNodesWithText("环境提示").fetchSemanticsNodes().isNotEmpty(),
+        )
+        rule.onAllNodesWithText("预警与风险").assertCountEquals(0)
+    }
+
+    @Test
+    fun backKeyDismissesSheetWithAnimationWhenMotionEnabled() {
+        val body = testBody("mars_029", "火星")
+        val repo = FakeWeatherRepository(listOf(body), "mars_029", listOf("mars_029"))
+        val settings = FakeSettingsRepository()
+        val motion = mutableStateOf(false)
+        rule.setContent {
+            XinghouTheme(motionEnabled = motion.value) {
+                HomeRoute(
+                    weatherRepository = repo,
+                    settingsRepository = settings,
+                    onOpenManage = {},
+                    onOpenAdd = {},
+                    onOpenSettings = {},
+                )
+            }
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithContentDescription("15 日预报").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("关闭 15 日预报").assertExists()
+
+        // 退场测试阶段暂停测试时钟，逐帧验证 Sheet 不瞬时消失。
+        rule.mainClock.autoAdvance = false
+        motion.value = true
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeBy(32)
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            rule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        rule.onNodeWithContentDescription("关闭 15 日预报").assertExists()
+
+        rule.mainClock.advanceTimeBy(16)
+        rule.onNodeWithContentDescription("关闭 15 日预报").assertExists()
+
+        rule.mainClock.advanceTimeBy(1_200)
+        rule.mainClock.advanceTimeByFrame()
+
+        motion.value = false
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onAllNodesWithContentDescription("关闭 15 日预报").assertCountEquals(0)
+    }
+
+    @Test
+    fun u16NonHourlySwipesPageButHourlySwipeStaysOnBody() {
+        val mars = testBody("mars_029", "火星")
+        val everest = testBody("earth_everest", "珠穆朗玛峰")
+        val repo = FakeWeatherRepository(listOf(mars, everest), "mars_029", listOf("mars_029", "earth_everest"))
+        val settings = FakeSettingsRepository()
+        composeHome(repo, settings)
+
+        rule.onNodeWithText("火星").assertIsDisplayed()
+
+        // 非 24 小时区域横滑：外层分页切换目的地。
+        rule.onRoot().performTouchInput {
+            swipe(
+                start = Offset(width * 0.8f, height * 0.16f),
+                end = Offset(width * 0.2f, height * 0.16f),
+                durationMillis = 300,
+            )
+        }
+        rule.waitForIdle()
+        assertTrue("外层分页应写回新目的地", repo.selectCalls.contains("earth_everest"))
+        rule.onNodeWithText("珠穆朗玛峰").assertIsDisplayed()
+
+        // 回到第一页。
+        rule.onRoot().performTouchInput {
+            swipe(
+                start = Offset(width * 0.2f, height * 0.16f),
+                end = Offset(width * 0.8f, height * 0.16f),
+                durationMillis = 300,
+            )
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("火星").assertIsDisplayed()
+        val selectCallsBefore = repo.selectCalls.toList()
+
+        // 滚动到逐时区，对 24 小时横滑列表左滑：只滚动内部列表，不切页。
+        // 先滚到更靠后的「观测」再回滚到「现在」，使逐时行从上方进入视口，避免停在底部被 Dock 遮挡。
+        val pageList = rule.onNode(hasTestTag("home_list") and hasAnyDescendant(hasText("火星")))
+        pageList.performScrollToNode(hasText("观测"))
+        rule.waitForIdle()
+        pageList.performScrollToNode(hasText("现在"))
+        rule.waitForIdle()
+        val hourlyRow = rule.onNode(
+            hasContentDescription("24 小时逐时天气，横向滑动查看") and
+                hasAnyAncestor(hasTestTag("home_list") and hasAnyDescendant(hasText("火星"))),
+        )
+        hourlyRow.assertExists()
+        hourlyRow.assertIsDisplayed()
+        val rowBounds = hourlyRow.getUnclippedBoundsInRoot()
+        assertTrue(
+            "横滑前不应出现靠后的小时列",
+            rule.onAllNodesWithText("18时").fetchSemanticsNodes().isEmpty(),
+        )
+        hourlyRow.performTouchInput {
+            swipe(
+                start = Offset(width * 0.8f, height * 0.5f),
+                end = Offset(width * 0.2f, height * 0.5f),
+                durationMillis = 400,
+            )
+        }
+        rule.waitForIdle()
+        val visibleTimes = rule.onAllNodesWithText("时", substring = true).fetchSemanticsNodes().mapNotNull { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }
+        }
+        assertTrue(
+            "24 小时横滑应产生内部滚动；rowBounds=$rowBounds selectCalls=${repo.selectCalls} times=$visibleTimes",
+            rule.onAllNodesWithText("18时").fetchSemanticsNodes().isNotEmpty(),
+        )
+        assertEquals("24 小时横滑不应切页", selectCallsBefore, repo.selectCalls)
+        rule.onNodeWithContentDescription("第 1 个目的地，共 2 个，点击切换到下一个").assertExists()
+    }
+
+    @Test
+    fun touchTargetsAreAtLeast48Dp() {
+        val mars = testBody("mars_029", "火星")
+        val everest = testBody("earth_everest", "珠穆朗玛峰")
+        val repo = FakeWeatherRepository(listOf(mars, everest), "mars_029", listOf("mars_029", "earth_everest"))
+        val settings = FakeSettingsRepository()
+        val route = mutableStateOf("home")
+        rule.setContent {
+            XinghouTheme(motionEnabled = false) {
+                when (route.value) {
+                    "home" -> HomeRoute(
+                        weatherRepository = repo,
+                        settingsRepository = settings,
+                        onOpenManage = {},
+                        onOpenAdd = {},
+                        onOpenSettings = { route.value = "settings" },
+                    )
+                    else -> SettingsRoute(
+                        onBack = { route.value = "home" },
+                        settingsRepository = settings,
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag("dock_manage").assertMinTouchTarget("Dock 管理")
+        rule.onNodeWithTag("dock_add").assertMinTouchTarget("Dock 添加")
+        rule.onNodeWithTag("dock_indicator").assertMinTouchTarget("Dock 分页指示")
+
+        val homeList = rule.onAllNodesWithTag("home_list")[0]
+        homeList.performScrollToNode(hasText("生活建议"))
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("advice_tile_0")[0].assertMinTouchTarget("生活建议 tile")
+
+        homeList.performScrollToNode(hasText("预报"))
+        rule.waitForIdle()
+        rule.onAllNodesWithContentDescription("15 日预报")[0].performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("关闭 15 日预报").assertMinTouchTarget("15 日 Sheet 关闭")
+        rule.onNodeWithTag("fifteen_day_col_2").assertMinTouchTarget("15 日列")
+        rule.onNodeWithContentDescription("关闭 15 日预报").performClick()
+        rule.waitForIdle()
+
+        homeList.performScrollToNode(hasTestTag("footer_data_note"))
+        rule.waitForIdle()
+        val footer = rule.onAllNodesWithTag("footer_data_note")[0]
+        footer.assertMinTouchTarget("数据说明入口")
+        footer.performClick()
+        rule.waitForIdle()
+
+        rule.onNodeWithContentDescription("温度单位，当前 °C，点击切换").assertMinTouchTarget("设置温度单位行")
+        rule.onNodeWithContentDescription("查看素材与许可").assertMinTouchTarget("设置素材与许可行")
+        rule.onNodeWithContentDescription("查看素材与许可").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("关闭素材与许可").assertMinTouchTarget("许可 Sheet 关闭")
+        rule.onNodeWithContentDescription("展开完整素材署名").assertMinTouchTarget("许可折叠行")
+    }
+}

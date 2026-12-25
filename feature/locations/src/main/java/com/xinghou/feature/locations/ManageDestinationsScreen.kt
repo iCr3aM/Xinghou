@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -525,6 +526,7 @@ internal fun ManagedDestinationCard(
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(revealWidth)
+                    .testTag("manage_delete_${body.id}")
                     .clip(deleteShape)
                     .background(Color(0xCCD9534F))
                     .xinghouClickable(onClick = {
@@ -546,6 +548,7 @@ internal fun ManagedDestinationCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .testTag("manage_card_${body.id}")
                 .graphicsLayer { translationX = -if (dragging) dragOffset else revealAnim.value }
                 .pointerInput(body.id, canRemove, revealPx) {
                     detectHorizontalDragGestures(

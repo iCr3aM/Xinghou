@@ -178,67 +178,56 @@ def load_scene_accents() -> list[tuple[str, tuple[int, int, int]]]:
     return accents
 
 
-def main() -> int:
+REQUIRED_PRIMITIVES = (
+    "Void", "Obsidian", "Basalt", "Slate", "Ink1", "Ink2", "Ink3",
+    "Aurora", "OnAurora", "SignalInfo", "SignalNotice", "SignalWarn", "SignalSevere",
+)
+
+
+def run_audit(tokens_file_exists: bool = True) -> list[tuple[bool, str, str]]:
+    """执行对比度检查并返回 (ok, name, detail) 列表；token 文件缺失或解析为空一律判失败。"""
     checks: list[tuple[bool, str, str]] = []
 
     # 1. 公式自检
     checks.append((abs(contrast((0, 0, 0), (255, 255, 255)) - 21.0) < 0.01, "WCAG 公式自检", "黑白 21:1"))
 
-    if not TOKENS_KT.is_file():
-        checks.append((True, "PrimitiveTokens.kt 尚未落地（R0 过渡）", "使用设计初值继续校验场景对比度"))
-        tokens = {}
-    else:
-        tokens = parse_tokens(TOKENS_KT.read_text(encoding="utf-8-sig"))
-    if True:
-        aliases = {
-            "canvas": hex_to_rgb("#080A0F"),
-            "plate": hex_to_rgb("#0E1117"),
-            "plateRaised": hex_to_rgb("#141821"),
-            "plateInset": hex_to_rgb("#1C212C"),
-            "sheet": hex_to_rgb("#141821"),
-            "control": hex_to_rgb("#141821"),
-            "OmAurora": hex_to_rgb("#06231F"),
-            "OnAurora": hex_to_rgb("#06231F"),
-        }
-        for alias, fallback in aliases.items():
-            tokens.setdefault(alias, fallback)
-        # PrimitiveTokens 命名兼容：Void/Obsidian/Basalt/Slate/Ink1...
-        for k, fallback in {
-            "Void": hex_to_rgb("#080A0F"),
-            "Obsidian": hex_to_rgb("#0E1117"),
-            "Ink1": hex_to_rgb("#F5F7FA"),
-            "Ink2": hex_to_rgb("#B0B8C6"),
-            "Ink3": hex_to_rgb("#7F8898"),
-            "Aurora": hex_to_rgb("#7FE3D2"),
-            "OnAurora": hex_to_rgb("#06231F"),
-            "SignalInfo": hex_to_rgb("#7FB8FF"),
-            "SignalNotice": hex_to_rgb("#F4C76B"),
-            "SignalWarn": hex_to_rgb("#F2A05C"),
-            "SignalSevere": hex_to_rgb("#F27A7A"),
-        }.items():
-            tokens.setdefault(k, fallback)
-        tokens["canvas"] = tokens.get("Void", tokens["canvas"])
-        tokens["plate"] = tokens.get("Obsidian", tokens["plate"])
-        for a, b, minimum, label in PAIR_RULES:
-            if a not in tokens or b not in tokens:
-                checks.append((False, f"对比度：{label}", f"缺 token {a}/{b}"))
-                continue
-            ratio = contrast(tokens[a], tokens[b])
-            checks.append((ratio >= minimum, f"对比度：{label}", f"{ratio:.2f}:1 ≥ {minimum}"))
+    if not tokens_file_exists:
+        checks.append((False, "PrimitiveTokens.kt 存在性", "缺少 token 源文件，无法验证语义色对比度"))
+        return checks
+    tokens = parse_tokens(TOKENS_KT.read_text(encoding="utf-8-sig"))
+    missing = [name for name in REQUIRED_PRIMITIVES if name not in tokens]
+    if missing:
+        checks.append((False, "PrimitiveTokens.kt 解析", "缺少原始色: " + ", ".join(missing)))
+        return checks
 
-        # 2. 场景混色枚举
-        accents = load_scene_accents()
-        if not accents:
-            checks.append((False, "场景强调色枚举", "目录未读到 accent"))
-        for ink_key, target_key, minimum, label in MIX_RULES:
-            worst = (999.0, "", (0, 0, 0))
-            for bid, accent in accents:
-                plate = mix(tokens["plate"], accent, 0.06)
-                ratio = contrast(tokens[ink_key], plate)
-                if ratio < worst[0]:
-                    worst = (ratio, bid, plate)
-            checks.append((worst[0] >= minimum, f"场景混色对比度：{label}",
-                           f"最差 {worst[1]} {worst[0]:.2f}:1（plate={worst[2]}）≥ {minimum}"))
+    # 语义别名从真实原始色派生，不再用硬编码初值掩盖解析失败。
+    tokens.setdefault("canvas", tokens["Void"])
+    tokens.setdefault("plate", tokens["Obsidian"])
+    tokens.setdefault("plateRaised", tokens["Basalt"])
+    tokens.setdefault("plateInset", tokens["Slate"])
+    tokens.setdefault("sheet", tokens["Basalt"])
+    tokens.setdefault("control", tokens["Basalt"])
+    tokens.setdefault("OmAurora", tokens["OnAurora"])
+    for a, b, minimum, label in PAIR_RULES:
+        if a not in tokens or b not in tokens:
+            checks.append((False, f"对比度：{label}", f"缺 token {a}/{b}"))
+            continue
+        ratio = contrast(tokens[a], tokens[b])
+        checks.append((ratio >= minimum, f"对比度：{label}", f"{ratio:.2f}:1 ≥ {minimum}"))
+
+    # 2. 场景混色枚举
+    accents = load_scene_accents()
+    if not accents:
+        checks.append((False, "场景强调色枚举", "目录未读到 accent"))
+    for ink_key, target_key, minimum, label in MIX_RULES:
+        worst = (999.0, "", (0, 0, 0))
+        for bid, accent in accents:
+            plate = mix(tokens["plate"], accent, 0.06)
+            ratio = contrast(tokens[ink_key], plate)
+            if ratio < worst[0]:
+                worst = (ratio, bid, plate)
+        checks.append((worst[0] >= minimum, f"场景混色对比度：{label}",
+                       f"最差 {worst[1]} {worst[0]:.2f}:1（plate={worst[2]}）≥ {minimum}"))
 
     # 3. AccentColorPolicy 镜像自检与全目录功能色对比度
     vector_mismatch = []
@@ -273,7 +262,11 @@ def main() -> int:
                        "功能色对比度枚举：accentFunctional 对 plate/Basalt/Void 与 onAccent 对 accentFunctional ≥4.5",
                        f"{len(scene_colors)} 色，失败 {bad_count}，最差背景 {worst_accent[1]} {worst_accent[0]:.2f}:1，"
                        f"最差前景 {worst_on[1]} {worst_on[0]:.2f}:1"))
+    return checks
 
+
+def main() -> int:
+    checks = run_audit(tokens_file_exists=TOKENS_KT.is_file())
     passed = sum(1 for ok, _, _ in checks if ok)
     failed = len(checks) - passed
     print("=" * 72)

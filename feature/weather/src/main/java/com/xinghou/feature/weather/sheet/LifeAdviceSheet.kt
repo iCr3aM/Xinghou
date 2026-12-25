@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -114,6 +115,7 @@ fun LifeAdviceSheet(
                             }
                             DayAdviceCard(
                                 day = day,
+                                index = index,
                                 advice = advice,
                                 unit = unit,
                                 special = body.extremeTemperatureK != null,
@@ -133,6 +135,7 @@ fun LifeAdviceSheet(
 @Composable
 private fun DayAdviceCard(
     day: ForecastDay,
+    index: Int,
     advice: LifeAdvice,
     unit: TemperatureUnit,
     special: Boolean,
@@ -143,7 +146,9 @@ private fun DayAdviceCard(
     val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)} / ${TemperatureFormatter.formatDayLow(day, unit)}"
     val daily = dailyAdviceFor(day, advice, unit, special)
     Column(
-        modifier = modifier.padding(horizontal = 4.dp, vertical = LayoutTokens.rowGap),
+        modifier = modifier
+            .testTag("life_day_col_$index")
+            .padding(horizontal = 4.dp, vertical = LayoutTokens.rowGap),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         XinghouText(
@@ -152,7 +157,7 @@ private fun DayAdviceCard(
             color = colors.inkPrimary,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("life_day_label_$index"),
             maxLines = 2,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
@@ -196,7 +201,7 @@ private fun DayAdviceCard(
             role = AdaptiveTextTokens.Caption,
             color = colors.inkSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("life_day_summary_$index"),
             maxLines = Int.MAX_VALUE,
         )
     }

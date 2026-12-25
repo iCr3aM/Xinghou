@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -184,7 +185,7 @@ internal fun AlertCarousel(
                 pageSpacing = 12.dp,
                 beyondViewportPageCount = 1,
                 userScrollEnabled = alerts.size > 1,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("alert_carousel"),
             ) { page ->
                 val alert = alerts[page]
                 WeatherAlertCard(
@@ -193,6 +194,7 @@ internal fun AlertCarousel(
                     onClick = { onAlertClick(page) },
                     modifier = Modifier
                         .width(cardWidth)
+                        .testTag("alert_card_${alert.id}")
                         .semantics { stateDescription = "第 ${page + 1} 条，共 ${alerts.size} 条" },
                 )
             }
@@ -310,6 +312,7 @@ private fun AlertGroup(
             highlighted = highlighted,
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (highlighted) Modifier.testTag("alert_detail_highlighted") else Modifier)
                 .then(if (highlighted) Modifier.bringIntoViewRequester(requester) else Modifier),
         )
         if (index != alerts.lastIndex) Spacer(Modifier.height(12.dp))

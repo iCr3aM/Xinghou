@@ -147,6 +147,7 @@ fun FifteenDaySheet(
                     special = special,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .testTag("fifteen_day_detail")
                         .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 12.dp),
                 )
             }
@@ -267,6 +268,7 @@ private fun FifteenDayColumnStrip(
             itemsIndexed(rows, key = { _, row -> row.key }, contentType = { _, _ -> "dayColumn" }) { index, row ->
                 FifteenDayColumn(
                     row = row,
+                    index = index,
                     isToday = index == todayIndex,
                     isSelected = index == selectedIndex,
                     unit = unit,
@@ -286,6 +288,7 @@ private fun FifteenDayColumnStrip(
 @Composable
 private fun FifteenDayColumn(
     row: DailyForecastRow,
+    index: Int,
     isToday: Boolean,
     isSelected: Boolean,
     unit: TemperatureUnit,
@@ -320,7 +323,7 @@ private fun FifteenDayColumn(
                         .background(colors.accent.copy(alpha = 0.10f))
                         .border(1.dp, colors.accent.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
                 } else {
-                    Modifier
+                    Modifier.testTag("fifteen_day_col_$index")
                 },
             )
             .xinghouClickable(

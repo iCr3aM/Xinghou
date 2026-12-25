@@ -655,10 +655,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
+        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[14:]:
+        for row in rows[15:]:
             self.assertEqual(row[2], "待开工", row)
         self.assertEqual(local_link_errors(path), [])
 
@@ -751,7 +751,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("9 个 Gradle 模块", d10)
         self.assertIn("151 项", d10)
         self.assertIn("11 项", d10)
-        self.assertIn("共 189 项", d10)
+        self.assertIn("共 201 项", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
         tail_problems: list[str] = []
         if v3_dup_count != 1:
@@ -1364,6 +1364,22 @@ class AccentContrastMirrorTest(unittest.TestCase):
             self.assertGreaterEqual(audit_contrast.contrast_argb(accent, audit_contrast.BASALT), 4.5, f"{bid}/{key}")
             self.assertGreaterEqual(audit_contrast.contrast_argb(accent, audit_contrast.VOID), 4.5, f"{bid}/{key}")
             self.assertGreaterEqual(audit_contrast.contrast_argb(accent, on_accent), 4.5, f"{bid}/{key}")
+
+
+class AuditContrastFalsifiableTest(unittest.TestCase):
+    def test_missing_tokens_file_fails_loudly(self):
+        checks = audit_contrast.run_audit(tokens_file_exists=False)
+        self.assertEqual(2, len(checks), checks)
+        failed = [(name, detail) for ok, name, detail in checks if not ok]
+        self.assertEqual(1, len(failed), checks)
+        self.assertIn("PrimitiveTokens.kt 存在性", failed[0][0])
+        self.assertFalse(all(ok for ok, _, _ in checks), "缺失 token 文件时不得全绿")
+
+    def test_real_tokens_file_passes_all_checks(self):
+        self.assertTrue(audit_contrast.TOKENS_KT.is_file())
+        checks = audit_contrast.run_audit(tokens_file_exists=True)
+        self.assertEqual(17, len(checks), checks)
+        self.assertTrue(all(ok for ok, _, _ in checks), [c for c in checks if not c[0]])
 
 
 def _good_task8_guard_files() -> dict[str, str]:

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.AdviceGlyph
@@ -43,14 +44,15 @@ internal fun LifeAdviceSection(
         val columns = if (maxWidth >= 540.dp) ComponentTokens.Advice.columnsWide else ComponentTokens.Advice.columns
         val gap = ComponentTokens.Advice.tileGap
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            body.advice.chunked(columns).forEach { rowItems ->
+            body.advice.chunked(columns).forEachIndexed { rowIndex, rowItems ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(gap),
                 ) {
-                    rowItems.forEach { advice ->
+                    rowItems.forEachIndexed { columnIndex, advice ->
                         AdviceTile(
                             advice = advice,
+                            index = rowIndex * columns + columnIndex,
                             phase = advicePhase,
                             modifier = Modifier.weight(1f),
                             onClick = { onAdviceClick(advice) },
@@ -66,6 +68,7 @@ internal fun LifeAdviceSection(
 @Composable
 private fun AdviceTile(
     advice: LifeAdvice,
+    index: Int,
     onClick: () -> Unit,
     phase: () -> Float = { 0f },
     modifier: Modifier = Modifier,
@@ -74,6 +77,7 @@ private fun AdviceTile(
     Column(
         modifier = modifier
             .heightIn(min = ComponentTokens.Advice.tileHeight)
+            .testTag("advice_tile_$index")
             .xinghouClickable(
                 onClick = onClick,
                 pressedScale = 0.95f,
@@ -95,7 +99,7 @@ private fun AdviceTile(
             role = AdaptiveTextTokens.Condition,
             color = colors.inkPrimary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("advice_label_$index"),
             maxLines = 3,
         )
     }

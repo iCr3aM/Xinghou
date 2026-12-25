@@ -384,6 +384,7 @@ private fun HomePageContent(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
+                .testTag("home_list")
                 .haze(hazeState),
             contentPadding = PaddingValues(bottom = listBottomPadding),
             verticalArrangement = Arrangement.spacedBy(LayoutTokens.cardSpacing),

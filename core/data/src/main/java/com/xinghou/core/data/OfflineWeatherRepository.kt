@@ -322,7 +322,7 @@ private fun SpecialSpecDto.toSpecialSpec(): SpecialSpec = SpecialSpec(
     },
 )
 
-private fun BodyDto.toDomain(): CelestialBody = CelestialBody(
+internal fun BodyDto.toDomain(): CelestialBody = CelestialBody(
     id = bodyId,
     parentBodyId = parentBodyId ?: bodyId,
     parentNameZh = parentNameZh ?: nameZh,
