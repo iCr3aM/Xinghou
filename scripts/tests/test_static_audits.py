@@ -813,7 +813,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("161 项", d10)
         self.assertIn("11 项", d10)
         self.assertIn("17 项", d10)
-        self.assertIn("共 239 项", d10)
+        self.assertIn("共 243 项", d10)
         self.assertIn("docs/screenshots/c13_20261225", d10)
         self.assertIn("19_v35_工作流切换交接文档.md", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
@@ -2506,7 +2506,9 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "spec": "data class SceneRenderSpec(val topArgb: Int) { companion object { fun fromPalette(palette: HeroPalette) {} } }\n",
         "shaders": (
             "#version 300 es\ngl_VertexID\nout vec4 fragColor\nuniform sampler2D uTransmittanceLut\n"
+            "uniform float uTerrainMode\nuniform float uFogDensity\n"
             "vec3 t = texture(uTransmittanceLut, uv).rgb;\nfloat s = starfield(p, t, 0.988);\n"
+            "col = applyTerrain(col, uv, aspect);\ncol = applyFog(col, uv, aspect);\n"
             "col += dither(gl_FragCoord.xy) / 255.0;\n"
             "float fade = 1.0 - smoothstep(0.72, 1.0, y);\n"
             "fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);\n"
@@ -2531,6 +2533,35 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "program": (
             "TransmittanceLut.generate()\nglTexImage2D(\nGL_LINEAR\nGL_CLAMP_TO_EDGE\n"
             "glUniform1i(uTransmittanceLut, 0)\nglDeleteTextures\nglDeleteProgram\n"
+            "uTerrainMode\nuFogDensity\n"
+            "fun setQuality(quality: SceneQuality) { detailLayers = quality.tier().layerCount.coerceAtLeast(1) }\n"
+        ),
+        "terrain_model": (
+            "data class TerrainParams(val mode: Int)\n"
+            "data class FogParams(val density: Float)\n"
+            "data class SceneGpuParams(val terrain: TerrainParams, val fog: FogParams, val detailLayers: Int)\n"
+            "const val TERRAIN_NONE = 0\nconst val TERRAIN_ALPINE = 1\nconst val TERRAIN_MARS_DUNE = 2\n"
+            "const val TERRAIN_AIRLESS_CRATER = 3\nconst val TERRAIN_CLOUD_DECK = 4\nconst val TERRAIN_GENERIC_RIDGE = 5\n"
+            "fun terrainModeFor(kind: SceneKind, elevationM: Double): Int\n"
+            "fun terrainParamsFor(kind: SceneKind, condition: String, elevationM: Double): TerrainParams\n"
+            "fun fogParamsFor(kind: SceneKind, condition: String, dust: Float, elevationM: Double): FogParams\n"
+            "fun sceneGpuParamsFor(kind: SceneKind, condition: String, elevationM: Double, dust: Float, quality: SceneQuality): SceneGpuParams\n"
+        ),
+        "terrain_shader": (
+            "vec2 tWarp(vec2 p) { return p; }\n"
+            "float ridgeProfile(float x, float freq, float seed) {}\n"
+            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop + uTilt * uParallax; float d = uPhase; float s = uSnowLine; }\n"
+        ),
+        "fog_shader": (
+            "vec3 applyFog(vec3 col, vec2 uv, float aspect) { float fy = 1.0 - uv.y; float heightFog = tFbm(uv); float d = uPhase * uFogDrift; }\n"
+        ),
+        "terrain_test": (
+            "class TerrainModelTest {\n"
+            "    @Test fun terrainModeForCoversRepresentativeScenes() {}\n"
+            "    @Test fun terrainParamsAlpineAndAirless() {}\n"
+            "    @Test fun fogParamsDensityRespondsToSceneAndDust() {}\n"
+            "    @Test fun sceneGpuParamsDetailLayersFollowQuality() {}\n"
+            "}\n"
         ),
         "sky_model": (
             "enum class SkyPeriod { NIGHT, TWILIGHT, GOLDEN, DAY }\n"
@@ -2578,7 +2609,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "controller.detach(thread)\nthread.release()\ncontroller.isActive(thread)\n"
             "if (!backend.isGles || failed || quality == SceneQuality.STATIC)\nfallback()\n"
             "RendererDiagnostics.logFallback(backend, error)\nglesSurfaceSize(widthPx, heightPx, quality)\n"
-            "SceneRenderSpec.from(state.body, palette)\n"
+            "SceneRenderSpec.from(state.body, palette, quality)\n"
         ),
         "renderer_test": (
             "class RendererCapabilitiesTest {\n"
@@ -2653,6 +2684,18 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("program", good["program"].replace("TransmittanceLut.generate()", "emptyLut()"), "渲染层模块边界"),
             ("sky_model_test", good["sky_model_test"].replace("skyPeriodForClassifiesFourKeyframes", "removedTest"), "渲染层模块边界"),
             ("lut_test", good["lut_test"].replace("transmittanceLutRedPassesMoreThanBlue", "removedTest"), "渲染层模块边界"),
+            ("terrain_model", good["terrain_model"].replace("fun terrainModeFor(", "fun modeFor("), "渲染层模块边界"),
+            ("terrain_model", good["terrain_model"].replace("const val TERRAIN_CLOUD_DECK = 4", "const val CLOUD_DECK = 4"), "渲染层模块边界"),
+            ("terrain_shader", good["terrain_shader"].replace("vec2 tWarp(vec2 p)", "float tWarp(vec2 p)"), "渲染层模块边界"),
+            ("terrain_shader", good["terrain_shader"].replace("vec2 uvTop = vec2(uv.x, 1.0 - uv.y)", "vec2 uvTop = uv"), "渲染层模块边界"),
+            ("fog_shader", good["fog_shader"].replace("float fy = 1.0 - uv.y", "float fy = uv.y"), "渲染层模块边界"),
+            ("terrain_shader", good["terrain_shader"].replace("float ridgeProfile(", "float ridge("), "渲染层模块边界"),
+            ("terrain_shader", good["terrain_shader"].replace("uTilt * uParallax", "uv"), "渲染层模块边界"),
+            ("fog_shader", good["fog_shader"].replace("heightFog", "fogAmount"), "渲染层模块边界"),
+            ("fog_shader", good["fog_shader"].replace("uFogDrift", "uDrift"), "渲染层模块边界"),
+            ("terrain_test", good["terrain_test"].replace("fogParamsDensityRespondsToSceneAndDust", "removedTest"), "渲染层模块边界"),
+            ("program", good["program"].replace("uTerrainMode", "uMode2"), "渲染层模块边界"),
+            ("program", good["program"].replace("tier().layerCount", "tier().cloudSteps"), "渲染层模块边界"),
             ("egl", good["egl"].replace("EGL14.eglReleaseThread()\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace("EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace(
@@ -2672,6 +2715,8 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("shaders", good["shaders"].replace("vec4(clamp(col, 0.0, 1.0) * fade, fade)", "vec4(col, fade)"), "GLES 表面"),
             ("shaders", good["shaders"].replace("uniform sampler2D uTransmittanceLut", "uniform sampler2D uLut"), "GLES 表面"),
             ("shaders", good["shaders"].replace("dither(gl_FragCoord.xy)", "0.0"), "GLES 表面"),
+            ("shaders", good["shaders"].replace("applyTerrain(col, uv, aspect)", "col"), "GLES 表面"),
+            ("shaders", good["shaders"].replace("applyFog(col, uv, aspect)", "col"), "GLES 表面"),
             ("home_hero", good["home_hero"].replace("fallback = {", "extra = {"), "GLES 表面"),
             ("home_hero", good["home_hero"].replace("SceneHost(", "OtherHost("), "GLES 表面"),
         ]

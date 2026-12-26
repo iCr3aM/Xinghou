@@ -2,10 +2,12 @@ package com.xinghou.core.renderer
 
 import android.opengl.GLES20
 import android.opengl.GLES30
+import com.xinghou.core.scene.SceneQuality
+import com.xinghou.core.scene.tier
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** C1 天空/大气渲染器：编译天空着色器、上传透射率 LUT 并逐帧下发 4 帧时段调色板。 */
+/** C1/C2 场景渲染器：编译天空+地形+气雾着色器、上传透射率 LUT 并逐帧下发调色板与地形/气雾参数。 */
 internal class SkyProgram {
     private var program = 0
     private var vao = 0
@@ -25,23 +27,40 @@ internal class SkyProgram {
     private var uHazeDensity = -1
     private var uDust = -1
     private var uMode = -1
+    private var uTerrainMode = -1
+    private var uRidgeStrength = -1
+    private var uHorizonY = -1
+    private var uParallax = -1
+    private var uSnowLine = -1
+    private var uDetail = -1
+    private var uFogDensity = -1
+    private var uFogMie = -1
+    private var uFogDrift = -1
     private var uTransmittanceLut = -1
-    private var spec = SkyFramePalette(
-        topArgb = 0xFF182238.toInt(),
-        midArgb = 0xFF283A62.toInt(),
-        bottomArgb = 0xFF10172C.toInt(),
-        sunArgb = 0xFFF4F7FF.toInt(),
-        hazeArgb = 0xFF3A6289.toInt(),
-        sunX = 0.8f,
-        sunY = 0.25f,
-        sunElevationDeg = 35f,
-        daylight = 1f,
-        twilight = 0f,
-        night = 0f,
-        starIntensity = 0f,
-        hazeDensity = 0.3f,
-        dust = 0f,
-        mode = SkyFramePalette.MODE_ATMOSPHERE,
+    private var detailLayers = 3
+    private var spec = SceneRenderSpec(
+        sky = SkyFramePalette(
+            topArgb = 0xFF182238.toInt(),
+            midArgb = 0xFF283A62.toInt(),
+            bottomArgb = 0xFF10172C.toInt(),
+            sunArgb = 0xFFF4F7FF.toInt(),
+            hazeArgb = 0xFF3A6289.toInt(),
+            sunX = 0.8f,
+            sunY = 0.25f,
+            sunElevationDeg = 35f,
+            daylight = 1f,
+            twilight = 0f,
+            night = 0f,
+            starIntensity = 0f,
+            hazeDensity = 0.3f,
+            dust = 0f,
+            mode = SkyFramePalette.MODE_ATMOSPHERE,
+        ),
+        gpu = SceneGpuParams(
+            terrain = TerrainParams(SceneGpuParams.TERRAIN_NONE, 0f, 0.70f, 0f, 0f),
+            fog = FogParams(density = 0f, mie = 0.55f, driftSpeed = 0.35f),
+            detailLayers = 3,
+        ),
     )
 
     fun create() {
@@ -77,6 +96,15 @@ internal class SkyProgram {
         uHazeDensity = GLES20.glGetUniformLocation(program, "uHazeDensity")
         uDust = GLES20.glGetUniformLocation(program, "uDust")
         uMode = GLES20.glGetUniformLocation(program, "uMode")
+        uTerrainMode = GLES20.glGetUniformLocation(program, "uTerrainMode")
+        uRidgeStrength = GLES20.glGetUniformLocation(program, "uRidgeStrength")
+        uHorizonY = GLES20.glGetUniformLocation(program, "uHorizonY")
+        uParallax = GLES20.glGetUniformLocation(program, "uParallax")
+        uSnowLine = GLES20.glGetUniformLocation(program, "uSnowLine")
+        uDetail = GLES20.glGetUniformLocation(program, "uDetail")
+        uFogDensity = GLES20.glGetUniformLocation(program, "uFogDensity")
+        uFogMie = GLES20.glGetUniformLocation(program, "uFogMie")
+        uFogDrift = GLES20.glGetUniformLocation(program, "uFogDrift")
         uTransmittanceLut = GLES20.glGetUniformLocation(program, "uTransmittanceLut")
         val arrays = IntArray(1)
         GLES30.glGenVertexArrays(1, arrays, 0)
@@ -127,12 +155,19 @@ internal class SkyProgram {
         return shader
     }
 
-    fun setSpec(value: SkyFramePalette) {
+    fun setSpec(value: SceneRenderSpec) {
         spec = value
+    }
+
+    fun setQuality(quality: SceneQuality) {
+        detailLayers = quality.tier().layerCount.coerceAtLeast(1)
     }
 
     fun draw(width: Int, height: Int, phase: Float, tiltX: Float, tiltY: Float) {
         if (program == 0) return
+        val sky = spec.sky
+        val terrain = spec.gpu.terrain
+        val fog = spec.gpu.fog
         GLES20.glViewport(0, 0, width, height)
         GLES20.glDisable(GLES20.GL_DEPTH_TEST)
         GLES20.glDisable(GLES20.GL_BLEND)
@@ -142,18 +177,27 @@ internal class SkyProgram {
         if (uResolution >= 0) GLES20.glUniform2f(uResolution, width.toFloat(), height.toFloat())
         if (uPhase >= 0) GLES20.glUniform1f(uPhase, phase)
         if (uTilt >= 0) GLES20.glUniform2f(uTilt, tiltX, tiltY)
-        if (uTop >= 0) setColor(uTop, spec.topArgb)
-        if (uMid >= 0) setColor(uMid, spec.midArgb)
-        if (uBottom >= 0) setColor(uBottom, spec.bottomArgb)
-        if (uSunColor >= 0) setColor(uSunColor, spec.sunArgb)
-        if (uHazeColor >= 0) setColor(uHazeColor, spec.hazeArgb)
-        if (uSunPos >= 0) GLES20.glUniform2f(uSunPos, spec.sunX, spec.sunY)
-        if (uDaylight >= 0) GLES20.glUniform1f(uDaylight, spec.daylight)
-        if (uTwilight >= 0) GLES20.glUniform1f(uTwilight, spec.twilight)
-        if (uStarIntensity >= 0) GLES20.glUniform1f(uStarIntensity, spec.starIntensity)
-        if (uHazeDensity >= 0) GLES20.glUniform1f(uHazeDensity, spec.hazeDensity)
-        if (uDust >= 0) GLES20.glUniform1f(uDust, spec.dust)
-        if (uMode >= 0) GLES20.glUniform1f(uMode, spec.mode.toFloat())
+        if (uTop >= 0) setColor(uTop, sky.topArgb)
+        if (uMid >= 0) setColor(uMid, sky.midArgb)
+        if (uBottom >= 0) setColor(uBottom, sky.bottomArgb)
+        if (uSunColor >= 0) setColor(uSunColor, sky.sunArgb)
+        if (uHazeColor >= 0) setColor(uHazeColor, sky.hazeArgb)
+        if (uSunPos >= 0) GLES20.glUniform2f(uSunPos, sky.sunX, sky.sunY)
+        if (uDaylight >= 0) GLES20.glUniform1f(uDaylight, sky.daylight)
+        if (uTwilight >= 0) GLES20.glUniform1f(uTwilight, sky.twilight)
+        if (uStarIntensity >= 0) GLES20.glUniform1f(uStarIntensity, sky.starIntensity)
+        if (uHazeDensity >= 0) GLES20.glUniform1f(uHazeDensity, sky.hazeDensity)
+        if (uDust >= 0) GLES20.glUniform1f(uDust, sky.dust)
+        if (uMode >= 0) GLES20.glUniform1f(uMode, sky.mode.toFloat())
+        if (uTerrainMode >= 0) GLES20.glUniform1f(uTerrainMode, terrain.mode.toFloat())
+        if (uRidgeStrength >= 0) GLES20.glUniform1f(uRidgeStrength, terrain.ridgeStrength)
+        if (uHorizonY >= 0) GLES20.glUniform1f(uHorizonY, terrain.horizonY)
+        if (uParallax >= 0) GLES20.glUniform1f(uParallax, terrain.parallax)
+        if (uSnowLine >= 0) GLES20.glUniform1f(uSnowLine, terrain.snowLine)
+        if (uDetail >= 0) GLES20.glUniform1f(uDetail, detailLayers.toFloat())
+        if (uFogDensity >= 0) GLES20.glUniform1f(uFogDensity, fog.density)
+        if (uFogMie >= 0) GLES20.glUniform1f(uFogMie, fog.mie)
+        if (uFogDrift >= 0) GLES20.glUniform1f(uFogDrift, fog.driftSpeed)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, lutTexture)
         if (uTransmittanceLut >= 0) GLES20.glUniform1i(uTransmittanceLut, 0)

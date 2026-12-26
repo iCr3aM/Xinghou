@@ -2235,11 +2235,15 @@ RENDERER_GUARD_PATHS = {
     "egl": "core/renderer/src/main/java/com/xinghou/core/renderer/EglCore.kt",
     "program": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt",
     "sky_model": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt",
+    "terrain_model": "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt",
+    "terrain_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt",
+    "fog_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/FogShader.kt",
     "lut": "core/renderer/src/main/java/com/xinghou/core/renderer/TransmittanceLut.kt",
     "thread": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesRenderThread.kt",
     "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
     "renderer_test": "core/renderer/src/test/java/com/xinghou/core/renderer/RendererCapabilitiesTest.kt",
     "sky_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/SkyModelTest.kt",
+    "terrain_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TerrainModelTest.kt",
     "lut_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TransmittanceLutTest.kt",
     "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
     "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
@@ -2268,6 +2272,8 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     weather_gradle, app_gradle, tests = src["weather_gradle"], src["app_gradle"], src["renderer_test"]
     sky_model, lut, sky_program = src["sky_model"], src["lut"], src["program"]
     sky_model_test, lut_test = src["sky_model_test"], src["lut_test"]
+    terrain_model, terrain_shader, fog_shader = src["terrain_model"], src["terrain_shader"], src["fog_shader"]
+    terrain_test = src["terrain_test"]
     results: list[tuple[str, bool, str]] = []
 
     module_checks = {
@@ -2344,6 +2350,48 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "glUniform1i(uTransmittanceLut, 0)",
             "glDeleteTextures",
             "glDeleteProgram",
+        )),
+        "C2 地形/气雾参数纯函数": all(tok in terrain_model for tok in (
+            "data class TerrainParams",
+            "data class FogParams",
+            "data class SceneGpuParams",
+            "fun terrainModeFor(",
+            "fun terrainParamsFor(",
+            "fun fogParamsFor(",
+            "fun sceneGpuParamsFor(",
+            "TERRAIN_NONE",
+            "TERRAIN_ALPINE",
+            "TERRAIN_MARS_DUNE",
+            "TERRAIN_AIRLESS_CRATER",
+            "TERRAIN_CLOUD_DECK",
+            "TERRAIN_GENERIC_RIDGE",
+        )) and all(name in terrain_test for name in (
+            "terrainModeForCoversRepresentativeScenes",
+            "terrainParamsAlpineAndAirless",
+            "fogParamsDensityRespondsToSceneAndDust",
+            "sceneGpuParamsDetailLayersFollowQuality",
+        )),
+        "C2 地形与气雾着色器片段": all(tok in terrain_shader for tok in (
+            "vec2 tWarp(vec2 p)",
+            "float ridgeProfile(",
+            "vec3 applyTerrain(",
+            "vec2 uvTop = vec2(uv.x, 1.0 - uv.y)",
+            "uTilt *",
+            "uPhase",
+            "uSnowLine",
+            "uParallax",
+        )) and all(tok in fog_shader for tok in (
+            "vec3 applyFog(",
+            "float fy = 1.0 - uv.y",
+            "heightFog",
+            "uFogDrift",
+            "tFbm(",
+        )),
+        "C2 场景程序下发地形/气雾与质量层数": all(tok in sky_program for tok in (
+            "uTerrainMode",
+            "uFogDensity",
+            "setQuality(quality: SceneQuality)",
+            "tier().layerCount",
         )),
     }
     results.append((
@@ -2422,7 +2470,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "fallback()" in surface
             and "RendererDiagnostics.logFallback(backend, error)" in surface
             and "glesSurfaceSize(widthPx, heightPx, quality)" in surface
-            and "SceneRenderSpec.from(state.body, palette)" in surface,
+            and "SceneRenderSpec.from(state.body, palette, quality)" in surface,
         "GLSL ES 3.00 天空着色器（LUT/星空/抖动/预乘淡出）": "#version 300 es" in shaders
             and "gl_VertexID" in shaders
             and "out vec4 fragColor" in shaders
@@ -2430,6 +2478,10 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "texture(uTransmittanceLut, uv)" in shaders
             and "starfield(" in shaders
             and "dither(gl_FragCoord.xy)" in shaders
+            and "applyTerrain(col, uv, aspect)" in shaders
+            and "applyFog(col, uv, aspect)" in shaders
+            and "uniform float uTerrainMode" in shaders
+            and "uniform float uFogDensity" in shaders
             and "smoothstep(0.72, 1.0, y)" in shaders
             and "vec4(clamp(col, 0.0, 1.0) * fade, fade)" in shaders,
         "HomeHero 接入并保留 SceneHost 回退": "GlesWeatherSurface(" in hero and "fallback = {" in hero

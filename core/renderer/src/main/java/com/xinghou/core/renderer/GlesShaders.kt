@@ -1,6 +1,6 @@
 package com.xinghou.core.renderer
 
-/** GLSL ES 3.00 天空/大气着色器：透射率 LUT 采样 + 地平线散射 + 星空/太阳 + 4×4 有序抖动。 */
+/** GLSL ES 3.00 场景着色器：透射率 LUT 采样 + 地形/山脊 + 气雾 + 星空/太阳 + 4×4 有序抖动。 */
 internal object GlesShaders {
     const val VERTEX_SKY: String = """#version 300 es
 out vec2 vUv;
@@ -29,6 +29,15 @@ uniform float uStarIntensity;
 uniform float uHazeDensity;
 uniform float uDust;
 uniform float uMode;
+uniform float uTerrainMode;
+uniform float uRidgeStrength;
+uniform float uHorizonY;
+uniform float uParallax;
+uniform float uSnowLine;
+uniform float uDetail;
+uniform float uFogDensity;
+uniform float uFogMie;
+uniform float uFogDrift;
 uniform sampler2D uTransmittanceLut;
 out vec4 fragColor;
 
@@ -57,6 +66,10 @@ float dither(vec2 fragCoord) {
     vec2 p = mod(floor(fragCoord), 4.0);
     return (mod(p.x * 2.0 + p.y * 3.0, 4.0) + 0.5) / 4.0 - 0.5;
 }
+
+${TerrainShader.GLSL}
+
+${FogShader.GLSL}
 
 void main() {
     vec2 uv = clamp(vUv + uTilt * 0.02, 0.0, 1.0);
@@ -89,11 +102,15 @@ void main() {
     // 晨昏暖光
     col += vec3(1.0, 0.55, 0.28) * uTwilight * horizon * sunSide * 0.35 * atmosphere;
 
-    // 夜空星点（有界哈希，随相位闪烁）
+    // 夜空星点（有界哈希，随相位闪烁；位于地形之后、被地形遮挡）
     float starMask = 1.0 - smoothstep(0.42, 0.88, y);
     float stars = starfield(vec2(uv.x * aspect, y) * 150.0 + uTilt * 4.0, uPhase, 0.988);
     float starBoost = atmosphere > 0.5 ? 0.55 : 0.9;
     col += vec3(0.82, 0.89, 1.0) * stars * uStarIntensity * starMask * starBoost;
+
+    // 地形/山脊与气雾分层合成（深度：天空/星 → 地形 → 气雾）
+    col = applyTerrain(col, uv, aspect);
+    col = applyFog(col, uv, aspect);
 
     // 4×4 有序抖动抑制渐变色带
     col += dither(gl_FragCoord.xy) / 255.0;

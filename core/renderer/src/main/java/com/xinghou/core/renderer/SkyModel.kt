@@ -124,6 +124,11 @@ fun skySunPosition(kind: SceneKind, alpine: Boolean = false): Pair<Float, Float>
 /** 各场景主光源色（太阳/月亮/辉光），与 AGSL 既有构图一致。 */
 fun skySunColor(kind: SceneKind, alpine: Boolean = false): Int = when (kind) {
     SceneKind.MARS_TWILIGHT -> 0xFFF4C98E.toInt()
+    SceneKind.JUPITER_BANDS, SceneKind.HOT_JUPITER, SceneKind.EXO_HOT_JUPITER -> 0xFFFFD9A0.toInt()
+    SceneKind.SATURN_RINGS -> 0xFFFFE8B8.toInt()
+    SceneKind.URANUS_BANDS -> 0xFFBFE8F0.toInt()
+    SceneKind.NEPTUNE_BANDS, SceneKind.EXO_SUB_NEPTUNE -> 0xFF9CC8F0.toInt()
+    SceneKind.SUN_PHOTOSPHERE -> 0xFFFFF1D6.toInt()
     SceneKind.EARTH_NIGHT_CLOUD -> if (alpine) 0xFFF2F6FF.toInt() else 0xFFB7C6E2.toInt()
     SceneKind.VENUS_CLOUD -> 0xFFF2D6A0.toInt()
     SceneKind.MOON_NIGHT -> 0xFFFFF5E0.toInt()

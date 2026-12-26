@@ -134,7 +134,8 @@ class GlesRenderThread(
             val sky = SkyProgram()
             program = sky
             sky.create()
-            sky.setSpec(spec.sky)
+            sky.setSpec(spec)
+            sky.setQuality(quality)
             val glVersion = GLES20.glGetString(GLES20.GL_VERSION) ?: "unknown"
             val glRenderer = GLES20.glGetString(GLES20.GL_RENDERER) ?: "unknown"
             runCatching { callbacks.onReady(glVersion, glRenderer) }
@@ -183,7 +184,8 @@ class GlesRenderThread(
         val sky = program ?: return false
         val width = core.surfaceWidth().takeIf { it > 0 } ?: requestedWidth.takeIf { it > 0 } ?: 1
         val height = core.surfaceHeight().takeIf { it > 0 } ?: requestedHeight.takeIf { it > 0 } ?: 1
-        sky.setSpec(spec.sky)
+        sky.setSpec(spec)
+        sky.setQuality(quality)
         val phase = phaseProvider().let { if (it.isFinite()) it else 0f }
         val tilt = tiltProvider()
         sky.draw(width, height, phase, tilt.x, tilt.y)

@@ -1,0 +1,150 @@
+package com.xinghou.core.renderer
+
+/**
+ * 地形/山脊 GLSL 片段（terrain.frag）：有界哈希噪声 + 分层山脊剖面，
+ * 覆盖高海拔雪山、火星沙丘、月面陨坑、气态云海与通用远山五种模式，
+ * 通过 uTilt 深度视差与 uPhase 漂移形成透视感；由 GlesShaders 拼入天空片元着色器。
+ */
+internal object TerrainShader {
+    const val GLSL: String = """
+float tHash(vec2 p) {
+    vec3 p3 = fract(vec3(p.x, p.y, p.x) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+float tNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = tHash(i);
+    float b = tHash(i + vec2(1.0, 0.0));
+    float c = tHash(i + vec2(0.0, 1.0));
+    float d = tHash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+vec2 tWarp(vec2 p) {
+    return vec2(p.x * 1.6 - p.y * 1.2, p.x * 1.2 + p.y * 1.6);
+}
+
+float tFbm(vec2 p) {
+    float total = 0.0;
+    float amp = 0.5;
+    float norm = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (float(i) >= uDetail) break;
+        total += tNoise(p) * amp;
+        norm += amp;
+        p = tWarp(p);
+        amp *= 0.5;
+    }
+    return total / max(norm, 0.0001);
+}
+
+float tRidged(vec2 p) {
+    float total = 0.0;
+    float amp = 0.5;
+    float norm = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (float(i) >= uDetail) break;
+        float r = 1.0 - abs(tNoise(p) * 2.0 - 1.0);
+        total += r * r * amp;
+        norm += amp;
+        p = tWarp(p) * 1.04;
+        amp *= 0.5;
+    }
+    return total / max(norm, 0.0001);
+}
+
+float ridgeProfile(float x, float freq, float seed) {
+    float n1 = tNoise(vec2(x * freq + seed, seed * 1.7));
+    float n2 = tNoise(vec2(x * freq * 2.1 + seed * 2.9, seed * 0.6 + 4.1));
+    float n3 = 1.0 - abs(tNoise(vec2(x * freq * 4.3 + seed * 1.3, 9.2)) * 2.0 - 1.0);
+    return n1 * 0.62 + n2 * 0.26 + n3 * n3 * 0.12;
+}
+
+vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
+    if (uTerrainMode < 0.5) return col;
+    float layers = max(uDetail, 1.0);
+    float drift = uPhase * 0.6;
+    // 统一转为自上而下坐标（0 顶 1 底），避免与片元 vUv 方向混淆。
+    vec2 uvTop = vec2(uv.x, 1.0 - uv.y);
+    vec3 outCol = col;
+    if (uTerrainMode < 1.5) {
+        // 高海拔雪山：分层山脊 + 雪线 + 光照坡面
+        for (int i = 0; i < 3; i++) {
+            float fi = float(i);
+            if (fi >= layers) break;
+            float depth = 0.10 + fi * 0.15;
+            vec2 luv = uvTop + uTilt * (depth * uParallax * 3.0);
+            float freq = 2.2 + fi * 1.4;
+            float seed = 3.1 + fi * 7.3;
+            float ridge = ridgeProfile(luv.x * aspect + drift * (0.03 + fi * 0.05), freq, seed);
+            float horizon = uHorizonY - fi * 0.085 - ridge * (0.16 - fi * 0.025) * uRidgeStrength;
+            float mask = smoothstep(horizon - 0.006, horizon + 0.006, luv.y);
+            float topness = 1.0 - smoothstep(horizon + 0.005, horizon + 0.17, luv.y);
+            float snow = smoothstep(uSnowLine, uSnowLine + 0.26, ridge * 0.9 + topness * 0.55);
+            vec3 rock = mix(uBottom, uHazeColor, 0.25 + fi * 0.12) * (0.55 + 0.45 * (1.0 - fi * 0.2));
+            vec3 snowCol = mix(uHazeColor, uSunColor, 0.55) * (0.75 + 0.25 * uDaylight);
+            vec3 lcol = mix(rock, snowCol, snow * (0.30 + 0.70 * topness));
+            lcol += uSunColor * topness * 0.12 * uDaylight;
+            outCol = mix(outCol, lcol, mask * (1.0 - fi * 0.16));
+        }
+    } else if (uTerrainMode < 2.5) {
+        // 火星沙丘：远山剪影 + 域扭曲沙丘起伏
+        vec2 tuv = uvTop + uTilt * (uParallax * 0.6);
+        float farRidge = uHorizonY - 0.03 - 0.06 * tFbm(vec2(tuv.x * aspect * 4.2, 5.1));
+        outCol = mix(outCol, uBottom * mix(0.45, 0.70, uDaylight), smoothstep(farRidge, farRidge + 0.008, tuv.y));
+        float gDepth = max(tuv.y - uHorizonY + 0.004, 0.0012);
+        float gInv = min(1.0 / (gDepth * 3.0 + 0.02), 22.0);
+        vec2 gx = vec2((tuv.x - 0.5) * gInv * 0.85, gInv * 0.55 + drift * 0.25);
+        float relief = tFbm(gx * 1.7);
+        float fine = tFbm(gx * 4.2);
+        float dune = tRidged(gx * 2.2);
+        vec3 sand = uBottom * (0.52 + 0.58 * relief + 0.22 * fine + 0.20 * dune);
+        sand += uHazeColor * 0.14 * smoothstep(0.52, 0.88, tFbm(gx * 0.8)) * (0.3 + 0.7 * uDust);
+        sand = mix(sand, uBottom * 0.60, smoothstep(0.0, 0.05, gDepth) * 0.40);
+        float gMask = smoothstep(uHorizonY - 0.004, uHorizonY + 0.014, tuv.y);
+        outCol = mix(outCol, sand, gMask);
+    } else if (uTerrainMode < 3.5) {
+        // 月面/无大气：硬边地平线 + 陨坑环脊
+        vec2 tuv = uvTop + uTilt * (uParallax * 0.5);
+        float rim = tRidged(vec2(tuv.x * aspect * 5.0 + drift * 0.02, 2.3));
+        float hline = uHorizonY - 0.035 * rim * uRidgeStrength;
+        float mask = smoothstep(hline - 0.004, hline + 0.006, tuv.y);
+        float gDepth = max(tuv.y - hline + 0.004, 0.0012);
+        float gInv = min(1.0 / (gDepth * 3.2 + 0.02), 20.0);
+        vec2 gx = vec2((tuv.x - 0.5) * gInv * 0.9, gInv * 0.5);
+        float crater = tRidged(gx * 2.4);
+        float dustRelief = tFbm(gx * 3.6);
+        vec3 surface = uBottom * (0.42 + 0.46 * dustRelief + 0.34 * crater);
+        surface += uSunColor * smoothstep(0.30, 0.86, crater) * 0.12 * (0.3 + 0.7 * uDaylight);
+        surface = mix(surface, uBottom * 0.52, smoothstep(0.0, 0.06, gDepth) * 0.35);
+        outCol = mix(outCol, surface, mask);
+    } else if (uTerrainMode < 4.5) {
+        // 气态天体 1 bar 云海：分层条带 + 自阴影近似
+        vec2 tuv = uvTop + uTilt * (uParallax * 0.5);
+        float hline = uHorizonY + (tuv.y - uvTop.y) * 0.5;
+        float bands = tFbm(vec2(tuv.x * aspect * 1.3 + drift * 0.10, tuv.y * 5.0));
+        float detail = tFbm(vec2(tuv.x * aspect * 3.2 - drift * 0.06, tuv.y * 12.0));
+        float deckMask = smoothstep(hline - 0.02, hline + 0.10, tuv.y);
+        float shade = clamp(0.48 + 1.5 * (bands - 0.5) + 0.5 * (detail - 0.5), 0.16, 1.0);
+        vec3 deck = mix(uBottom * 0.55, mix(uMid, uSunColor, 0.35) * 1.25, shade);
+        float sunPath = exp(-abs((uvTop.x - uSunPos.x) * aspect) * 2.6);
+        deck += uSunColor * sunPath * smoothstep(hline, 0.95, tuv.y) * 0.30 * (0.35 + 0.65 * uDaylight);
+        deck += uHazeColor * 0.20 * smoothstep(0.55, 0.95, detail) * (0.4 + 0.6 * uHazeDensity);
+        outCol = mix(outCol, deck, deckMask);
+    } else {
+        // 通用远山剪影
+        vec2 tuv = uvTop + uTilt * (uParallax * 0.5);
+        float far = ridgeProfile(tuv.x * aspect + drift * 0.02, 2.4, 4.7);
+        float hline = uHorizonY - far * 0.10 * uRidgeStrength;
+        float mask = smoothstep(hline - 0.005, hline + 0.008, tuv.y);
+        vec3 farCol = mix(uBottom * 0.55, uHazeColor, 0.35);
+        outCol = mix(outCol, farCol, mask);
+    }
+    return outCol;
+}
+"""
+}
