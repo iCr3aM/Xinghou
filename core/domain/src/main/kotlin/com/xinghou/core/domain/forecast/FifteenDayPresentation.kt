@@ -104,7 +104,7 @@ fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float, shortScreen: Boo
         else -> 5.2f
     }
     val minColumn = when {
-        textScale >= 1.5f -> 140f
+        textScale >= 1.5f -> 132f
         textScale >= 1.3f -> 104f
         else -> 72f
     }
@@ -115,7 +115,7 @@ fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float, shortScreen: Boo
         textScale >= 1.35f -> 152f
         else -> 124f
     }
-    val curveStage = if (shortScreen) minOf(baseStage, 96f) else baseStage
+    val curveStage = if (shortScreen) minOf(baseStage, 72f) else baseStage
     return FifteenDayColumnPolicy(
         columnWidthDp = columnWidth,
         gapDp = gap,
@@ -123,6 +123,12 @@ fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float, shortScreen: Boo
         curveStageHeightDp = curveStage,
         targetVisibleColumns = targetVisible,
     )
+}
+
+fun extrapolateSeriesEdgeY(previousY: Float, edgeY: Float, previousX: Float, edgeX: Float, targetX: Float): Float {
+    val span = edgeX - previousX
+    if (span == 0f) return edgeY
+    return edgeY + (edgeY - previousY) / span * (targetX - edgeX)
 }
 
 data class CurveColumnPoints(

@@ -130,18 +130,18 @@ class FifteenDayPresentationTest {
         val large = fifteenDayColumnPolicy(353f, 2f)
         assertEquals(2.7f, large.targetVisibleColumns, 0.001f)
         assertTrue(large.targetVisibleColumns < 3f)
-        assertTrue(large.columnWidthDp >= 140f)
+        assertTrue(large.columnWidthDp >= 132f)
         assertEquals(168f, large.curveStageHeightDp, 0.001f)
         assertEquals(12f, large.innerPaddingDp, 0.001f)
 
         val medium = fifteenDayColumnPolicy(353f, 1.5f)
         assertEquals(2.7f, medium.targetVisibleColumns, 0.001f)
         assertEquals(168f, medium.curveStageHeightDp, 0.001f)
-        assertTrue(medium.columnWidthDp >= 140f)
+        assertTrue(medium.columnWidthDp >= 132f)
 
         val nonlinear = fifteenDayColumnPolicy(280f, 1.6f)
         assertEquals(2.7f, nonlinear.targetVisibleColumns, 0.001f)
-        assertEquals(140f, nonlinear.columnWidthDp, 0.001f)
+        assertEquals(132f, nonlinear.columnWidthDp, 0.001f)
         assertEquals(168f, nonlinear.curveStageHeightDp, 0.001f)
 
         val largeAt150 = fifteenDayColumnPolicy(353f, 1.35f)
@@ -155,7 +155,7 @@ class FifteenDayPresentationTest {
             for (width in listOf(240f, 280f, 353f, 420f, 600f)) {
                 val p = fifteenDayColumnPolicy(width, scale)
                 val expectedMin = when {
-                    scale >= 1.5f -> 140f
+                    scale >= 1.5f -> 132f
                     scale >= 1.3f -> 104f
                     else -> 72f
                 }
@@ -225,7 +225,7 @@ class FifteenDayPresentationTest {
     @Test
     fun columnPolicyWidensForLargeTextToKeepWindOnOneLine() {
         val largeNarrow = fifteenDayColumnPolicy(280f, 1.6f)
-        assertTrue(largeNarrow.columnWidthDp >= 140f)
+        assertTrue(largeNarrow.columnWidthDp >= 132f)
         assertEquals(8f, largeNarrow.gapDp, 0.001f)
         assertEquals(12f, largeNarrow.innerPaddingDp, 0.001f)
         assertEquals(168f, largeNarrow.curveStageHeightDp, 0.001f)
@@ -272,15 +272,22 @@ class FifteenDayPresentationTest {
     }
 
     @Test
+    fun edgeExtrapolationUsesAdjacentSlopeAndHandlesZeroWidth() {
+        assertEquals(25f, extrapolateSeriesEdgeY(10f, 20f, 1f, 0f, -0.5f), 0.001f)
+        assertEquals(15f, extrapolateSeriesEdgeY(10f, 20f, 1f, 0f, 0.5f), 0.001f)
+        assertEquals(20f, extrapolateSeriesEdgeY(10f, 20f, 0f, 0f, -0.5f), 0.001f)
+    }
+
+    @Test
     fun shortScreenCapsCurveStageWhileKeepingColumnWidthPolicy() {
         val normal = fifteenDayColumnPolicy(353f, 1.0f)
         val short = fifteenDayColumnPolicy(353f, 1.0f, shortScreen = true)
         assertEquals(124f, normal.curveStageHeightDp)
-        assertEquals(96f, short.curveStageHeightDp)
+        assertEquals(72f, short.curveStageHeightDp)
         assertEquals(normal.columnWidthDp, short.columnWidthDp)
         assertEquals(124f, fifteenDayColumnPolicy(353f, 1.0f, shortScreen = false).curveStageHeightDp)
-        // 大字号档短屏同样封顶 96dp，不抬高列宽
-        assertEquals(96f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).curveStageHeightDp)
-        assertEquals(140f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).columnWidthDp)
+        // 大字号档短屏同样封顶 72dp，不抬高列宽
+        assertEquals(72f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).curveStageHeightDp)
+        assertEquals(132f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).columnWidthDp)
     }
 }

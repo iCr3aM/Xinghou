@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -61,6 +62,7 @@ import com.xinghou.core.domain.forecast.DailyForecastRow
 import com.xinghou.core.domain.forecast.FifteenDayColumnPolicy
 import com.xinghou.core.domain.forecast.fifteenDayColumnPolicy
 import com.xinghou.core.domain.forecast.fifteenDayRowsFor
+import com.xinghou.core.domain.forecast.extrapolateSeriesEdgeY
 import com.xinghou.core.domain.forecast.layoutCurveLabels
 import com.xinghou.core.domain.forecast.stripNightPrefix
 import com.xinghou.core.model.CelestialBody
@@ -191,22 +193,37 @@ private fun FifteenDayColumnStrip(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(columnHeight)
+                .clipToBounds()
                 .drawBehind {
                     if (curvePoints.size < 2) return@drawBehind
                     val baseX = -(listState.firstVisibleItemIndex * stepPx + listState.firstVisibleItemScrollOffset)
                     fun xAt(i: Int): Float = baseX + i * stepPx + colPx * 0.5f
                     fun highYAt(i: Int): Float = stageTopPx + curvePoints[i].lineHighY
                     fun lowYAt(i: Int): Float = stageTopPx + curvePoints[i].lineLowY
+                    val visibleStart = ((-baseX - colPx * 0.5f) / stepPx).toInt().coerceIn(0, curvePoints.lastIndex - 1)
+                    val visibleEnd = ((size.width - baseX + colPx * 0.5f) / stepPx).toInt().coerceIn(visibleStart + 1, curvePoints.lastIndex)
                     fun drawSeries(yAt: (Int) -> Float, color: Color, dashed: Boolean) {
                         val path = Path().apply {
-                            moveTo(xAt(0), yAt(0))
-                            for (i in 1 until curvePoints.size) {
+                            val firstY = stageTopPx + extrapolateSeriesEdgeY(
+                                previousY = yAt(visibleStart + 1), edgeY = yAt(visibleStart),
+                                previousX = xAt(visibleStart + 1), edgeX = xAt(visibleStart),
+                                targetX = baseX,
+                            )
+                            val lastY = stageTopPx + extrapolateSeriesEdgeY(
+                                previousY = yAt(visibleEnd - 1), edgeY = yAt(visibleEnd),
+                                previousX = xAt(visibleEnd - 1), edgeX = xAt(visibleEnd),
+                                targetX = size.width - baseX,
+                            )
+                            moveTo(baseX, firstY)
+                            lineTo(xAt(visibleStart), yAt(visibleStart))
+                            for (i in visibleStart + 1..visibleEnd) {
                                 val px = xAt(i - 1)
                                 val py = yAt(i - 1)
                                 val cx = xAt(i)
                                 val cy = yAt(i)
                                 cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
                             }
+                            lineTo(size.width - baseX, lastY)
                         }
                         drawPath(
                             path = path,
@@ -217,7 +234,7 @@ private fun FifteenDayColumnStrip(
                                 pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 6f)) else null,
                             ),
                         )
-                        for (i in 0 until curvePoints.size) {
+                        for (i in visibleStart..visibleEnd) {
                             drawCircle(color, radius = 2.2.dp.toPx(), center = Offset(xAt(i), yAt(i)))
                         }
                     }
@@ -225,7 +242,7 @@ private fun FifteenDayColumnStrip(
                     drawSeries({ i -> lowYAt(i) }, lowLineColor, dashed = true)
                     val connectorThreshold = 4.dp.toPx()
                     val connectorWidth = 1.dp.toPx()
-                    for (i in 0 until curvePoints.size) {
+                    for (i in visibleStart..visibleEnd) {
                         val p = curvePoints[i]
                         val x = xAt(i)
                         if (abs(p.highLabelY - p.lineHighY) > connectorThreshold) {
