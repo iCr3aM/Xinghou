@@ -143,3 +143,7 @@ python scripts/capture_c13_acceptance.py --archive-dir docs/screenshots/c13_2026
 - `docs/archive/screenshots_v33_20261225/`：v3.3 时期静态矩阵 23 张与 `scene_paths_log.txt`，已被 C13 矩阵 `c13_20261225/` 取代，仅作历史追溯。
 - `docs/archive/screenshots_legacy_20261225/`：2026-12-25 之前的 6 个截图目录（`audit_20261223/`、`v3_final/`、`v3_work/`、`verify_20261224/`、`verify_20261224_current/`、`verify_20261224_scenes/`，共 80 个文件）已整体归档，仅作历史追溯。
 - 更早的 2026-12-23 截图在 `docs/archive/screenshots_legacy_20261223/`。
+
+## v3.10（2026-12-26）
+
+H1–H8 代码与守卫已完成，离线全量验证通过；当前环境无连接实机，v3.10 实机截图矩阵（15 日一致性、珠峰第一视角、管理页卡片同步、生活建议图标、天体位置与低端质量档）待连机后运行 `python scripts/capture_c13_acceptance.py` 补采并归档至 `docs/screenshots/v310_20261226/`。
