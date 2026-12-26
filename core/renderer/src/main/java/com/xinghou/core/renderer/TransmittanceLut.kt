@@ -20,6 +20,10 @@ object TransmittanceLut {
     private const val BETA_G = 0.0135
     private const val BETA_B = 0.0331
     private const val BETA_MIE = 0.0040
+    private val lutCache: ByteArray by lazy { generate() }
+
+    /** 进程内缓存的 LUT（只读共享，避免每个 GL 上下文重复计算）。 */
+    fun lutData(): ByteArray = lutCache
 
     /** 生成 RGBA8 字节数组（行主序；y=0 为海平面，y=HEIGHT-1 为大气顶；x 映射 cos 天顶角 -1..1）。 */
     fun generate(): ByteArray {

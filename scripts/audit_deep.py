@@ -2293,6 +2293,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     particle_program, particle_test = src["particle_program"], src["particle_test"]
     post_model, post_shaders, post_program = src["post_model"], src["post_shaders"], src["post_program"]
     post_test, spec = src["post_test"], src["spec"]
+    diag = src["diagnostics"]
     results: list[tuple[str, bool, str]] = []
 
     module_checks = {
@@ -2362,7 +2363,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "exp(-",
         )),
         "C1 天空程序上传 LUT 并释放": all(tok in sky_program for tok in (
-            "TransmittanceLut.generate()",
+            "TransmittanceLut.lutData()",
             "glTexImage2D(",
             "GL_LINEAR",
             "GL_CLAMP_TO_EDGE",
@@ -2529,6 +2530,18 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
         )) and "const val EXTRA_GLES30: String = \"xinghou.gles30\"" in runtime
             and "var forceGles30: Boolean = false" in runtime
             and "RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true" in main_activity,
+        "C6 冷启动预热与初始化诊断": all(tok in runtime for tok in (
+            "fun warmUp()",
+            "CloudNoise.shapeData()",
+            "CloudNoise.detailData()",
+            "TransmittanceLut.lutData()",
+        )) and "private val lutCache: ByteArray by lazy { generate() }" in lut
+            and "fun lutData(): ByteArray = lutCache" in lut
+            and "fun logInit(ms: Long)" in diag
+            and "RendererRuntime.backendFor(this).isGles" in main_activity
+            and "RendererRuntime.warmUp()" in main_activity
+            and "RendererDiagnostics.logInit(" in thread
+            and "val firstDrawn = drawFrame(0f)" in thread,
         "C5 后期参数与场景主题对接": all(tok in post_model for tok in (
             "data class PostParams",
             "fun postParamsFor(",
@@ -2618,8 +2631,8 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "if (paused) {" in thread
             and "choreographer?.removeFrameCallback(frameCallback)" in thread
             and "scheduleNextFrame()" in thread,
-        "暂停或关闭动效时仍绘制静态首帧": "drawFrame(0f)" in thread
-            and "if (drawFrame(0f) && !paused) c.postFrameCallback(cb)" in thread
+        "暂停或关闭动效时仍绘制静态首帧": "val firstDrawn = drawFrame(0f)" in thread
+            and "if (firstDrawn && !paused) c.postFrameCallback(cb)" in thread
             and "runCatching { drawFrame(0f) }" in thread,
         "释放与错误处理不崩进程": "finally {" in thread
             and "callbacks.onError(t)" in thread

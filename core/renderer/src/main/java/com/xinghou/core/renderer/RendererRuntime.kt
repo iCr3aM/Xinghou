@@ -36,6 +36,13 @@ object RendererRuntime {
     fun backendFor(context: Context): RendererBackend =
         resolveBackend(RendererCapabilities.probe(context), glesEnabled)
 
+    /** 后台预热 3D 云噪声与透射率 LUT（不创建 EGL/线程），缩短 GL 首帧初始化耗时。 */
+    fun warmUp() {
+        CloudNoise.shapeData()
+        CloudNoise.detailData()
+        TransmittanceLut.lutData()
+    }
+
     fun reset() {
         glesEnabled = false
         forceGles30 = false

@@ -2506,8 +2506,9 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "fun parseQuality(raw: String?): SceneQuality? = null\n"
             "fun resolveBackend(capabilities: RendererCapabilities, glesEnabled: Boolean): RendererBackend =\n"
             "    if (glesEnabled) capabilities.select() else RendererBackend.AGSL\n"
+            "fun warmUp() {\n    CloudNoise.shapeData()\n    CloudNoise.detailData()\n    TransmittanceLut.lutData()\n}\n"
         ),
-        "diagnostics": "object RendererDiagnostics { fun logFallback(backend: RendererBackend, error: Throwable) {} }\n",
+        "diagnostics": "object RendererDiagnostics { fun logFallback(backend: RendererBackend, error: Throwable) {}\n    fun logInit(ms: Long) {} }\n",
         "spec": (
             "data class SceneRenderSpec(val topArgb: Int) {\n"
             "    companion object {\n"
@@ -2552,7 +2553,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "EGL14.eglTerminate(display)\n"
         ),
         "program": (
-            "TransmittanceLut.generate()\nglTexImage2D(\nGL_LINEAR\nGL_CLAMP_TO_EDGE\n"
+            "TransmittanceLut.lutData()\nglTexImage2D(\nGL_LINEAR\nGL_CLAMP_TO_EDGE\n"
             "glUniform1i(uTransmittanceLut, 0)\nglDeleteTextures\nglDeleteProgram\n"
             "uTerrainMode\nuFogDensity\n"
             "uCloudNoise\nGLES30.glTexImage3D(\nGLES30.GL_R8\nGLES30.GL_RG8\nGLES30.GL_RED\nGLES30.GL_RG\nGL_TEXTURE_3D\n"
@@ -2707,6 +2708,8 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "lut": (
             "const val WIDTH = 128\nconst val HEIGHT = 64\n"
             "const val BETA_R = 0.0058\nconst val BETA_G = 0.0135\nconst val BETA_B = 0.0331\nconst val BETA_MIE = 0.0040\n"
+            "private val lutCache: ByteArray by lazy { generate() }\n"
+            "fun lutData(): ByteArray = lutCache\n"
             "fun generate(): ByteArray { return exp(-tau) }\n"
         ),
         "sky_model_test": (
@@ -2729,7 +2732,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "Looper.prepare()\nChoreographer.getInstance()\nc.postFrameCallback(cb)\nc.removeFrameCallback(cb)\n"
             "core.swapBuffers()\nLooper.loop()\nt.join(JOIN_TIMEOUT_MS)\n"
             "if (released.get() || paused) return\nif (paused) {\nchoreographer?.removeFrameCallback(frameCallback)\n"
-            "scheduleNextFrame()\nrunCatching { drawFrame(0f) }\n}\ndrawFrame(0f)\nif (drawFrame(0f) && !paused) c.postFrameCallback(cb)\n"
+            "scheduleNextFrame()\nrunCatching { drawFrame(0f) }\n}\nval firstDrawn = drawFrame(0f)\nif (firstDrawn) RendererDiagnostics.logInit(\nif (firstDrawn && !paused) c.postFrameCallback(cb)\n"
             "} finally {\ncallbacks.onError(t)\nreleased.get() || !surface.isValid\n"
             "Looper.myLooper()?.quitSafely()\nif (quality != SceneQuality.LOW)\nskipFrame = !skipFrame\n"
             "val core = EglCore(preferGles31 = !RendererRuntime.forceGles30)\n"
@@ -2775,6 +2778,9 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "    RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true\n"
             "    RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true\n"
             "    RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))\n"
+            "}\n"
+            "if (RendererRuntime.backendFor(this).isGles) {\n"
+            "    kotlin.concurrent.thread(name = \"gles-warmup\", isDaemon = true) { RendererRuntime.warmUp() }\n"
             "}\n"
         ),
         "weather_gradle": 'implementation(project(":core:renderer"))\n',
@@ -2824,7 +2830,7 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("sky_model", good["sky_model"].replace("fun skyFramePalette(", "fun framePalette("), "渲染层模块边界"),
             ("lut", good["lut"].replace("const val WIDTH = 128", "const val WIDTH = 64"), "渲染层模块边界"),
             ("lut", good["lut"].replace("const val BETA_B = 0.0331", "const val BETA_B = 0.0001"), "渲染层模块边界"),
-            ("program", good["program"].replace("TransmittanceLut.generate()", "emptyLut()"), "渲染层模块边界"),
+            ("program", good["program"].replace("TransmittanceLut.lutData()", "emptyLut()"), "渲染层模块边界"),
             ("sky_model_test", good["sky_model_test"].replace("skyPeriodForClassifiesFourKeyframes", "removedTest"), "渲染层模块边界"),
             ("lut_test", good["lut_test"].replace("transmittanceLutRedPassesMoreThanBlue", "removedTest"), "渲染层模块边界"),
             ("terrain_model", good["terrain_model"].replace("fun terrainModeFor(", "fun modeFor("), "渲染层模块边界"),
@@ -2905,6 +2911,8 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("egl", good["egl"].replace("GLES30.glGetIntegerv(GLES30.GL_MAJOR_VERSION, major, 0)\n", ""), "渲染层模块边界"),
             ("egl", good["egl"].replace("preferGles31", "prefer"), "渲染层模块边界"),
             ("runtime", good["runtime"].replace('const val EXTRA_GLES30: String = "xinghou.gles30"\n', ""), "渲染层模块边界"),
+            ("runtime", good["runtime"].replace("fun warmUp()", "fun prewarm()"), "渲染层模块边界"),
+            ("main", good["main"].replace("RendererRuntime.warmUp()", "noop()"), "渲染层模块边界"),
             ("main", good["main"].replace(
                 "RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true\n",
                 "",
@@ -2934,6 +2942,12 @@ class RendererStaticGuardTest(unittest.TestCase):
                 "GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneFbo)",
             ), "渲染层模块边界"),
             ("post_program", good["post_program"].replace("failed = true", "failed = false"), "渲染层模块边界"),
+            ("lut", good["lut"].replace("fun lutData(): ByteArray = lutCache", "fun lut(): ByteArray = lutCache"), "渲染层模块边界"),
+            ("lut", good["lut"].replace("by lazy { generate() }", "get() = generate()"), "渲染层模块边界"),
+            ("diagnostics", good["diagnostics"].replace("fun logInit(ms: Long) {}", ""), "渲染层模块边界"),
+            ("runtime", good["runtime"].replace("TransmittanceLut.lutData()", "TransmittanceLut.generate()"), "渲染层模块边界"),
+            ("main", good["main"].replace("RendererRuntime.backendFor(this).isGles", "RendererRuntime.glesEnabled"), "渲染层模块边界"),
+            ("thread", good["thread"].replace("if (firstDrawn) RendererDiagnostics.logInit(\n", ""), "渲染层模块边界"),
             ("post_test", good["post_test"].replace("postAndBloomEnableFlagsMatchTiers", "removedTest"), "渲染层模块边界"),
             ("spec", good["spec"].replace("daylightOverride = theme?.daylight", "daylightOverride = null"), "渲染层模块边界"),
             ("sky_model", good["sky_model"].replace("dustOverride: Float? = null", ""), "渲染层模块边界"),
@@ -2951,7 +2965,8 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("thread", good["thread"].replace("if (released.get() || paused) return\n", ""), "EGL 生命周期"),
             ("thread", good["thread"].replace("skipFrame = !skipFrame\n", ""), "EGL 生命周期"),
             ("thread", good["thread"].replace("runCatching { drawFrame(0f) }", "runCatching { noop() }"), "EGL 生命周期"),
-            ("thread", good["thread"].replace("if (drawFrame(0f) && !paused) c.postFrameCallback(cb)", "if (!paused) c.postFrameCallback(cb)"), "EGL 生命周期"),
+            ("thread", good["thread"].replace("if (firstDrawn && !paused) c.postFrameCallback(cb)", "if (!paused) c.postFrameCallback(cb)"), "EGL 生命周期"),
+            ("thread", good["thread"].replace("val firstDrawn = drawFrame(0f)", "drawFrame(0f)"), "EGL 生命周期"),
             ("surface", good["surface"].replace(
                 "if (!backend.isGles || failed || quality == SceneQuality.STATIC)",
                 "if (!backend.isGles)",

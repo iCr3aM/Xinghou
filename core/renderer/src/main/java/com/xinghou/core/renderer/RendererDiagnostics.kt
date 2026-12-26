@@ -88,4 +88,8 @@ object RendererDiagnostics {
         lastFallback = key
         Log.w(TAG, "post=disabled reason=$key")
     }
+
+    fun logInit(ms: Long) {
+        Log.i(TAG, "glInit ms=$ms")
+    }
 }

@@ -136,6 +136,7 @@ class GlesRenderThread(
     }
 
     private fun runLoop() {
+        val initStartNanos = System.nanoTime()
         Looper.prepare()
         val looper = Looper.myLooper()!!
         val h = Handler(looper)
@@ -179,7 +180,9 @@ class GlesRenderThread(
             frameCallback = cb
             if (released.get()) return
             // 暂停或关闭动效时也先绘制一帧静态画面，避免表面空白（对齐旧 AGSL 静态帧行为）。
-            if (drawFrame(0f) && !paused) c.postFrameCallback(cb)
+            val firstDrawn = drawFrame(0f)
+            if (firstDrawn) RendererDiagnostics.logInit((System.nanoTime() - initStartNanos) / 1_000_000L)
+            if (firstDrawn && !paused) c.postFrameCallback(cb)
             Looper.loop()
         } catch (t: Throwable) {
             failure = t

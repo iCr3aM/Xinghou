@@ -84,6 +84,10 @@ class MainActivity : ComponentActivity() {
         Handler(Looper.getMainLooper()).postDelayed({
             kotlin.concurrent.thread(name = "scene-shader-warmup", isDaemon = true) { warmUpSceneShaders() }
         }, 1500L)
+        // GLES 路径：后台线程预热 3D 噪声与 LUT，避免首个 GL 帧等待噪声生成
+        if (RendererRuntime.backendFor(this).isGles) {
+            kotlin.concurrent.thread(name = "gles-warmup", isDaemon = true) { RendererRuntime.warmUp() }
+        }
     }
 
     private fun readAnimatorScale(): Boolean = runCatching {
