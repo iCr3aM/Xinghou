@@ -253,11 +253,11 @@ private fun SkyShaderScene(
     val brush = remember(shader) { ShaderBrush(shader) }
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     val moonPhase = remember(body.id, body.condition, body.solarElevationDeg, body.solarAzimuthDeg) {
-        MoonPhasePolicy.phaseFor(System.currentTimeMillis())
+        MoonPhasePolicy.phaseFor(SceneTime.nowMillis())
     }
     val earthshine = MoonPhasePolicy.earthshine(moonPhase)
     val spin = remember(body.scene.kind, body.solarElevationDeg, body.solarAzimuthDeg) {
-        AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis())
+        AstronomyLighting.rotationPhase(body.scene.kind, SceneTime.nowMillis())
     }
     val look = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg, palette, moonPhase) {
         sceneLookFor(body, palette, moonPhase, earthshine, spin)
@@ -277,6 +277,7 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uCloudColor", look.cloudColor.red, look.cloudColor.green, look.cloudColor.blue)
         shader.setFloatUniform("uSunColor", look.sunColor.red, look.sunColor.green, look.sunColor.blue)
         shader.setFloatUniform("uSunPos", look.sunPos.x, look.sunPos.y)
+        shader.setFloatUniform("uMoonPos", look.moonPos.x, look.moonPos.y)
         shader.setFloatUniform("uNight", look.night)
         shader.setFloatUniform("uDaylight", look.daylight)
         shader.setFloatUniform("uMoonPhase", look.moonPhase)
@@ -313,7 +314,7 @@ private fun CloudDeckShaderScene(
     val detail = layers.cloudSteps.coerceAtLeast(1).toFloat()
     val deck = remember(body.scene.kind) { cloudDeckLook(body.scene.kind) ?: cloudDeckLook(SceneKind.JUPITER_BANDS)!! }
     val spin = remember(body.scene.kind, body.solarElevationDeg, body.solarAzimuthDeg) {
-        AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis())
+        AstronomyLighting.rotationPhase(body.scene.kind, SceneTime.nowMillis())
     }
     val lighting = remember(body.solarElevationDeg) {
         AstronomyLighting.sunLighting(body.scene.kind, body.solarElevationDeg, body.solarAzimuthDeg)
@@ -431,6 +432,7 @@ uniform float3 uBot;
 uniform float3 uCloudColor;
 uniform float3 uSunColor;
 uniform float2 uSunPos;
+uniform float2 uMoonPos;
 uniform float uNight;
 uniform float uDaylight;
 uniform float uMoonPhase;
@@ -489,7 +491,7 @@ half4 main(float2 fragCoord) {
     } else if (uMode < 1.5) {
         // 地球夜间云层 + 月光 + 雨雪
         col += float3(0.80, 0.88, 1.0) * starfield(p * 150.0, t, 0.988) * 0.9 * (1.0 - smoothstep(0.4, 0.85, uv.y)) * uNight;
-        float2 md = float2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
+        float2 md = float2((uv.x - uMoonPos.x) * aspect, uv.y - uMoonPos.y);
         float md2 = length(md);
         col += uSunColor * exp(-md2 * 4.2) * mix(0.10, 0.55, uDaylight);
         col = mix(col, uSunColor, smoothstep(0.075, 0.022, md2) * mix(0.18, 0.52, uDaylight));
@@ -703,7 +705,7 @@ half4 main(float2 fragCoord) {
             float dustBand = fbm(p * float2(3.0, 6.0) + float2(t * 0.02, 0.0));
             col += float3(0.34, 0.40, 0.62) * band * dustBand * 0.36;
             // 月球：真实月相 + 地球反照微光
-            float2 md = float2((uv.x - 0.78) * aspect, uv.y - 0.20);
+            float2 md = float2((uv.x - 0.82) * aspect, uv.y - 0.46);
             float mdist = length(md);
             float3 mL = float3(sin(uMoonPhase * 6.2831853), 0.0, cos(uMoonPhase * 6.2831853));
             float2 mn = md / max(mdist, 0.0001);

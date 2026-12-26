@@ -113,6 +113,17 @@ class SkyModelTest {
     }
 
     @Test
+    fun earthNightSkyPaletteHasIndependentSafeMoonPosition() {
+        val p = skyFramePalette(SceneKind.EARTH_NIGHT_CLOUD, "晴", 20.0, 0.0, palette())
+        assertEquals(0.82f, p.moonX, 1e-6f)
+        assertEquals(0.46f, p.moonY, 1e-6f)
+        assertTrue(p.moonX != p.sunX || p.moonY != p.sunY)
+        val moon = skyFramePalette(SceneKind.MOON_NIGHT, "晴", 20.0, 0.0, palette())
+        assertEquals(moon.sunX, moon.moonX, 1e-6f)
+        assertEquals(moon.sunY, moon.moonY, 1e-6f)
+    }
+
+    @Test
     fun skySunPositionAndColorMatchSceneComposition() {
         val (earthX, earthY) = skySunPosition(SceneKind.EARTH_NIGHT_CLOUD)
         assertEquals(0.78f, earthX, 1e-6f)

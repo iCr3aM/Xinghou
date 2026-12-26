@@ -41,6 +41,8 @@ data class SkyFramePalette(
     val lightZ: Float = 0.86f,
     val exposure: Float = 1f,
     val spin: Float = 0f,
+    val moonX: Float = sunX,
+    val moonY: Float = sunY,
     val phenomena: com.xinghou.core.scene.ScenePhenomena = com.xinghou.core.scene.ScenePhenomena(),
     val deckStyle: Int = 0,
 ) {
@@ -237,6 +239,8 @@ fun skyFramePalette(
         solarAzimuthDeg = solarAzimuthDeg,
         alpine = false,
     )
+    val moonX = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.82f else lighting.screenX
+    val moonY = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.46f else lighting.screenY
     return SkyFramePalette(
         topArgb = key.topArgb,
         midArgb = key.midArgb,
@@ -258,6 +262,8 @@ fun skyFramePalette(
         lightZ = lighting.dirZ,
         exposure = lighting.exposure,
         spin = spin,
+        moonX = moonX,
+        moonY = moonY,
         phenomena = com.xinghou.core.scene.scenePhenomenaFor(kind, condition, solarElevationDeg),
         deckStyle = com.xinghou.core.scene.cloudDeckLook(kind)?.style?.toInt() ?: 0,
     )

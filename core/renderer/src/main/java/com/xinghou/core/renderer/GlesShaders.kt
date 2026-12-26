@@ -22,6 +22,7 @@ uniform vec3 uBottom;
 uniform vec3 uSunColor;
 uniform vec3 uHazeColor;
 uniform vec2 uSunPos;
+uniform vec2 uMoonPos;
 uniform vec3 uLightDir;
 uniform float uExposure;
 uniform float uSpin;
@@ -172,7 +173,7 @@ void main() {
 
     // 月盘：无大气场景按真实月相显示晨昏线与地照暗面
     if (uMode > 0.5 && uMode < 1.5) {
-        vec2 md = vec2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
+        vec2 md = vec2((uv.x - uMoonPos.x) * aspect, uv.y - uMoonPos.y);
         float mdist = length(md);
         float theta = uMoonPhase * 6.2831853;
         vec3 moonL = vec3(sin(theta), 0.0, cos(theta));

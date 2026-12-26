@@ -30,6 +30,7 @@ data class SceneLook(
     val cloudColor: Color,
     val sunColor: Color,
     val sunPos: Offset,
+    val moonPos: Offset = sunPos,
     val top: Color,
     val mid: Color,
     val bottom: Color,
@@ -70,7 +71,7 @@ fun sceneStormFor(condition: String): Float = when {
 fun sceneLookFor(
     body: CelestialBody,
     palette: HeroPalette,
-    moonPhase: Float = MoonPhasePolicy.phaseFor(System.currentTimeMillis()),
+    moonPhase: Float = MoonPhasePolicy.phaseFor(SceneTime.nowMillis()),
     earthshine: Float = MoonPhasePolicy.earthshine(moonPhase),
     spin: Float = 0f,
 ): SceneLook {
@@ -176,6 +177,11 @@ fun sceneLookFor(
     val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
     val deck = cloudDeckLook(kind)
     val lighting = AstronomyLighting.sunLighting(kind, body.solarElevationDeg, body.solarAzimuthDeg, alpine)
+    val moonPos = if (kind == SceneKind.EARTH_NIGHT_CLOUD) {
+        Offset(0.82f, 0.46f)
+    } else {
+        Offset(lighting.screenX, lighting.screenY)
+    }
     return SceneLook(
         mode = mode,
         cloud = cloud,
@@ -183,6 +189,7 @@ fun sceneLookFor(
         cloudColor = cloudColor,
         sunColor = sunColor,
         sunPos = Offset(lighting.screenX, lighting.screenY),
+        moonPos = moonPos,
         top = palette.top,
         mid = palette.mid,
         bottom = palette.bottom,

@@ -242,7 +242,7 @@ class GlesRenderThread(
             RendererDiagnostics.logPostFallback(GlesInitException("post target unavailable"))
         }
         val phase = phaseProvider().let { if (it.isFinite()) it else 0f }
-        val moonPhase = com.xinghou.core.scene.MoonPhasePolicy.phaseFor(System.currentTimeMillis())
+        val moonPhase = com.xinghou.core.scene.MoonPhasePolicy.phaseFor(com.xinghou.core.scene.SceneTime.nowMillis())
         val earthshine = com.xinghou.core.scene.MoonPhasePolicy.earthshine(moonPhase)
         sky.draw(width, height, phase, moonPhase, earthshine)
         particles?.let { renderer ->

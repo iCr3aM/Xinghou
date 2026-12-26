@@ -84,6 +84,23 @@ class SceneModelTest {
     }
 
     @Test
+    fun earthNightMoonStaysIndependentFromSunAndOutsideTextZones() {
+        val night = body(SceneKind.EARTH_NIGHT_CLOUD)
+        val look = sceneLookFor(night, heroPalette(night), moonPhase = 0.5f, earthshine = 0.2f)
+        val sun = AstronomyLighting.sunLighting(SceneKind.EARTH_NIGHT_CLOUD, night.solarElevationDeg, night.solarAzimuthDeg)
+        assertEquals(sun.screenX, look.sunPos.x, 1e-6f)
+        assertEquals(sun.screenY, look.sunPos.y, 1e-6f)
+        // 地球夜月独立于太阳位置（可同时在画面中），且避开标题/温度/状态文字区
+        assertTrue(look.moonPos != look.sunPos)
+        assertTrue(look.moonPos.y >= 0.38f && look.moonPos.y <= 0.86f)
+        assertTrue(look.moonPos.x >= 0.54f || look.moonPos.y <= 0.50f)
+        // 月球场景主天体仍使用自身光照位置
+        val moon = body(SceneKind.MOON_NIGHT)
+        val moonLook = sceneLookFor(moon, heroPalette(moon), moonPhase = 0.25f, earthshine = 0.3f)
+        assertEquals(moonLook.sunPos, moonLook.moonPos)
+    }
+
+    @Test
     fun qualityChangesOnlySamplingStepsAndLayersNotComposition() {
         val b = body(SceneKind.EARTH_NIGHT_CLOUD, elevationM = 5200.0)
         val palette = heroPalette(b)

@@ -158,8 +158,10 @@ private class Ctx(
             1 -> {
                 // 地球：星野 + 月光 + 云层 + 雨雪
                 addIn(col, floatArrayOf(0.80f, 0.88f, 1f), SceneNoise.starfield(px * 150f, py * 150f, t, 0.988f) * 0.9f * (1f - ss(0.4f, 0.85f, v)) * night)
-                val mdx = (u - sunX) * aspect
-                val mdy = v - sunY
+                val moonX = look.moonPos.x
+                val moonY = look.moonPos.y
+                val mdx = (u - moonX) * aspect
+                val mdy = v - moonY
                 val md2 = sqrt(mdx * mdx + mdy * mdy)
                 addIn(col, sunC, exp(-md2 * 4.2f) * mix(0.10f, 0.55f, daylight))
                 col = mixc(col, sunC, ss(0.075f, 0.022f, md2) * mix(0.18f, 0.52f, daylight))

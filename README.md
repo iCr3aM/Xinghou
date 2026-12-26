@@ -56,7 +56,7 @@ python -m unittest discover -s scripts\tests -v
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（androidTest 汇总复用最近一次 connected 结果 XML）
 ```
 
-最新全量结果（v3.10 H6 核心，2026-12-26）：Python 71/71；静态守卫 152/152、172/172、14/14、17/17、9/9 与 Mars24 2/2；JVM 281/281；assembleDebug 与 androidTest 编译通过；失败 0。androidTest 汇总沿用最近一次实机结果（10 项：7 项行为通过、3 项按 assumption 跳过），新增 H1 行为测试待 H9 实机矩阵运行。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（已同步 v3.10 H1 翻页立即打开 15 日场景）。
+最新全量结果（v3.10 H6，2026-12-26）：Python 71/71；静态守卫 152/152、172/172、14/14、17/17、9/9 与 Mars24 2/2；JVM 283/283；assembleDebug 与 androidTest 编译通过；失败 0。androidTest 汇总沿用最近一次实机结果（10 项：7 项行为通过、3 项按 assumption 跳过），新增 H1 行为测试待 H9 实机矩阵运行。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（已同步 v3.10 H1 翻页立即打开 15 日场景）。
 
 APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 

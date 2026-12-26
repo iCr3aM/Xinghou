@@ -31,7 +31,7 @@ data class SceneRenderSpec(
                     twilightOverride = theme?.twilight,
                     dustOverride = theme?.dustLevel,
                     solarAzimuthDeg = body.solarAzimuthDeg,
-                    spin = com.xinghou.core.scene.AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis()),
+                    spin = com.xinghou.core.scene.AstronomyLighting.rotationPhase(body.scene.kind, com.xinghou.core.scene.SceneTime.nowMillis()),
                 ),
                 gpu = sceneGpuParamsFor(body.scene.kind, body.condition, elevationM, dust, quality),
             )
