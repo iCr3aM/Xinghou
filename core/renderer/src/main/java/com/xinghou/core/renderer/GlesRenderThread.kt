@@ -6,7 +6,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Choreographer
 import android.view.Surface
-import androidx.compose.ui.geometry.Offset
 import com.xinghou.core.scene.SceneQuality
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -20,7 +19,6 @@ class GlesRenderThread(
     initialQuality: SceneQuality,
     initialPaused: Boolean,
     private val phaseProvider: () -> Float,
-    private val tiltProvider: () -> Offset,
     private val callbacks: Callbacks,
 ) : WeatherRenderer {
 
@@ -244,8 +242,7 @@ class GlesRenderThread(
             RendererDiagnostics.logPostFallback(GlesInitException("post target unavailable"))
         }
         val phase = phaseProvider().let { if (it.isFinite()) it else 0f }
-        val tilt = tiltProvider()
-        sky.draw(width, height, phase, tilt.x, tilt.y)
+        sky.draw(width, height, phase)
         particles?.let { renderer ->
             val params = currentSpec.gpu.particle
             renderer.update(dt, elapsedSeconds, params)

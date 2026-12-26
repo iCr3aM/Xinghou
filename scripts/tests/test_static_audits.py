@@ -2361,11 +2361,10 @@ def _good_task14_guard_files() -> dict[str, str]:
         ),
         P["gauges"]: "@Composable fun InstrumentGauges(value: Float, modifier: Modifier = Modifier) { Canvas(modifier) { drawArc() } }\n",
         P["home_hero"]: (
-            "val sceneTiltProvider: () -> Offset = { if (sceneMotion) tilt.value else Offset.Zero }\n"
             "val scenePhaseProvider: () -> Float = { if (sceneQuality == SceneQuality.STATIC) 0f else phase.value }\n"
-            "SceneState(phase = 0f, tilt = Offset.Zero)\n"
-            "SceneHost(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider)\n"
-            "WeatherVeil(phase = 0f, tilt = Offset.Zero, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider)\n"
+            "SceneState(phase = 0f)\n"
+            "SceneHost(state = sceneState, phaseProvider = scenePhaseProvider)\n"
+            "WeatherVeil(phase = 0f, phaseProvider = scenePhaseProvider)\n"
             "MotionAnimatedContent(targetState = temperatureText, label = \"heroTemperature\") { text -> XinghouText(text = text, maxLines = 1) }\n"
         ),
         P["home_screen"]: (
@@ -2410,13 +2409,12 @@ def _good_task14_guard_files() -> dict[str, str]:
         P["fifteen_sheet"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
         P["life_sheet"]: "val advicePhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.advicePeriodMs, enabled = LocalMotionEnabled.current)\nAdviceGlyph(icon = icon, phase = advicePhase)\n",
         P["scene_runtime"]: (
-            "interface SceneRenderer { fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier, phaseProvider: (() -> Float)? = null, tiltProvider: (() -> Offset)? = null) }\n"
-            "@Composable fun SceneHost(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier = Modifier, phaseProvider: (() -> Float)? = null, tiltProvider: (() -> Offset)? = null) {}\n"
+            "interface SceneRenderer { fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier, phaseProvider: (() -> Float)? = null) }\n"
+            "@Composable fun SceneHost(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier = Modifier, phaseProvider: (() -> Float)? = null) {}\n"
         ),
         P["shader_scene"]: (
-            "@Composable fun WeatherVeil(body: CelestialBody, phase: Float, modifier: Modifier = Modifier, tilt: Offset = Offset.Zero, quality: SceneQuality, paused: Boolean, phaseProvider: (() -> Float)? = null, tiltProvider: (() -> Offset)? = null) {\n"
+            "@Composable fun WeatherVeil(body: CelestialBody, phase: Float, modifier: Modifier = Modifier, quality: SceneQuality, paused: Boolean, phaseProvider: (() -> Float)? = null) {\n"
             "    val effectivePhase = phaseProvider?.invoke() ?: phase\n"
-            "    val effectiveTilt = tiltProvider?.invoke() ?: tilt\n"
             "}\n"
         ),
         P["scene_fallback"]: (
@@ -2694,7 +2692,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "terrain_shader": (
             "vec2 tWarp(vec2 p) { return p; }\n"
             "float ridgeProfile(float x, float freq, float seed) {}\n"
-            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop + uTilt * uParallax; float d = uPhase; float s = uSnowLine; }\n"
+            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop; float d = uPhase; float s = uSnowLine; }\n"
         ),
         "fog_shader": (
             "vec3 applyFog(vec3 col, vec2 uv, float aspect) { float fy = 1.0 - uv.y; float heightFog = tFbm(uv); float d = uPhase * uFogDrift; }\n"
@@ -2818,8 +2816,8 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "var sceneQuality by remember(context) { mutableStateOf(RendererRuntime.qualityOverride ?: qualitySelector.initialQuality()) }\n"
             "if (!sceneMotion || RendererRuntime.qualityOverride != null) return@LaunchedEffect\n"
             "if (glesBackend.isGles) {\n"
-            "    GlesWeatherSurface(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider, fallback = {\n"
-            "        SceneHost(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider)\n"
+            "    GlesWeatherSurface(state = sceneState, phaseProvider = scenePhaseProvider, fallback = {\n"
+            "        SceneHost(state = sceneState, phaseProvider = scenePhaseProvider)\n"
             "    })\n"
             "}\n"
         ),
@@ -2889,7 +2887,7 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("terrain_shader", good["terrain_shader"].replace("vec2 uvTop = vec2(uv.x, 1.0 - uv.y)", "vec2 uvTop = uv"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("float fy = 1.0 - uv.y", "float fy = uv.y"), "渲染层模块边界"),
             ("terrain_shader", good["terrain_shader"].replace("float ridgeProfile(", "float ridge("), "渲染层模块边界"),
-            ("terrain_shader", good["terrain_shader"].replace("uTilt * uParallax", "uv"), "渲染层模块边界"),
+            ("terrain_shader", good["terrain_shader"].replace("vec2 tuv = uvTop;", "vec2 tuv = uvTop + vec2(0.1);"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("heightFog", "fogAmount"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("uFogDrift", "uDrift"), "渲染层模块边界"),
             ("terrain_test", good["terrain_test"].replace("fogParamsDensityRespondsToSceneAndDust", "removedTest"), "渲染层模块边界"),

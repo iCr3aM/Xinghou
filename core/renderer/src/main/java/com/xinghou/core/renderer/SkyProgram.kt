@@ -16,7 +16,6 @@ internal class SkyProgram {
     private var cloudDetailTexture = 0
     private var uResolution = -1
     private var uPhase = -1
-    private var uTilt = -1
     private var uTop = -1
     private var uMid = -1
     private var uBottom = -1
@@ -97,7 +96,6 @@ internal class SkyProgram {
         program = created
         uResolution = GLES20.glGetUniformLocation(program, "uResolution")
         uPhase = GLES20.glGetUniformLocation(program, "uPhase")
-        uTilt = GLES20.glGetUniformLocation(program, "uTilt")
         uTop = GLES20.glGetUniformLocation(program, "uTop")
         uMid = GLES20.glGetUniformLocation(program, "uMid")
         uBottom = GLES20.glGetUniformLocation(program, "uBottom")
@@ -228,7 +226,7 @@ internal class SkyProgram {
         detailLayers = quality.tier().layerCount.coerceAtLeast(1)
     }
 
-    fun draw(width: Int, height: Int, phase: Float, tiltX: Float, tiltY: Float) {
+    fun draw(width: Int, height: Int, phase: Float) {
         if (program == 0) return
         val sky = spec.sky
         val terrain = spec.gpu.terrain
@@ -242,7 +240,6 @@ internal class SkyProgram {
         GLES20.glUseProgram(program)
         if (uResolution >= 0) GLES20.glUniform2f(uResolution, width.toFloat(), height.toFloat())
         if (uPhase >= 0) GLES20.glUniform1f(uPhase, phase)
-        if (uTilt >= 0) GLES20.glUniform2f(uTilt, tiltX, tiltY)
         if (uTop >= 0) setColor(uTop, sky.topArgb)
         if (uMid >= 0) setColor(uMid, sky.midArgb)
         if (uBottom >= 0) setColor(uBottom, sky.bottomArgb)

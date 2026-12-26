@@ -50,8 +50,8 @@ vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
     if (y > horizon + 0.02) return col;
     float vy = max(horizon - y, 0.0);
     vec3 rd = normalize(vec3(
-        (uv.x - 0.5) * aspect * 0.82 + uTilt.x * 0.03,
-        vy * 1.55 + uTilt.y * 0.03 + 0.012,
+        (uv.x - 0.5) * aspect * 0.82,
+        vy * 1.55 + 0.012,
         0.55
     ));
     if (rd.y < 0.014) return col;

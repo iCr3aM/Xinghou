@@ -14,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
@@ -97,7 +96,6 @@ fun GlesWeatherSurface(
     paused: Boolean,
     modifier: Modifier = Modifier,
     phaseProvider: (() -> Float)? = null,
-    tiltProvider: (() -> Offset)? = null,
     fallback: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -114,7 +112,6 @@ fun GlesWeatherSurface(
     }
     val controller = remember { GlesSurfaceController(spec, quality, paused) }
     val latestPhase = rememberUpdatedState(phaseProvider)
-    val latestTilt = rememberUpdatedState(tiltProvider)
     LaunchedEffect(paused) { controller.setPaused(paused) }
     LaunchedEffect(quality) { controller.setQuality(quality) }
     LaunchedEffect(spec) { controller.setScene(spec) }
@@ -147,7 +144,6 @@ fun GlesWeatherSurface(
                         initialQuality = controller.quality,
                         initialPaused = controller.paused,
                         phaseProvider = { latestPhase.value?.invoke() ?: 0f },
-                        tiltProvider = { latestTilt.value?.invoke() ?: Offset.Zero },
                         callbacks = object : GlesRenderThread.Callbacks {
                             override fun onReady(glVersion: String, glRenderer: String) {
                                 RendererDiagnostics.logGlReady(glVersion, glRenderer)

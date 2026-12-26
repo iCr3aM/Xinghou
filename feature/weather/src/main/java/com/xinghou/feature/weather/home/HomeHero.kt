@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -76,7 +74,6 @@ internal fun HomeHero(
     contentInset: Dp = LayoutTokens.pageHorizontalPadding,
     maxTempOverride: Float? = null,
     unit: TemperatureUnit,
-    tilt: State<Offset>,
     paused: Boolean,
     onTitleClick: () -> Unit,
     onToggleUnit: () -> Unit,
@@ -117,8 +114,7 @@ internal fun HomeHero(
     }
     val drift = remember { Animatable(0f) }
     val phase = remember { Animatable(0f) }
-    // 相位与 tilt 仅在绘制阶段经 provider 读取，避免每帧组合期解包触发 Hero 重组。
-    val sceneTiltProvider: () -> Offset = { if (sceneMotion) tilt.value else Offset.Zero }
+    // 相位仅在绘制阶段经 provider 读取，避免每帧组合期解包触发 Hero 重组。
     val scenePhaseProvider: () -> Float = { if (sceneQuality == SceneQuality.STATIC) 0f else phase.value }
     LaunchedEffect(sceneMotion) {
         if (sceneMotion) {
@@ -159,13 +155,10 @@ internal fun HomeHero(
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.72f, endFraction = 1f)
                 .graphicsLayer {
-                    val t = sceneTiltProvider()
-                    translationX = drift.value * 10f + t.x * 8f
-                    translationY = drift.value * 5f + t.y * 6f
-                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(t.x) * 0.010f
-                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(t.y) * 0.010f
-                    rotationX = -t.y * 1.2f
-                    rotationY = t.x * 1.2f
+                    translationX = drift.value * 10f
+                    translationY = drift.value * 5f
+                    scaleX = 1f + drift.value * 0.012f
+                    scaleY = 1f + drift.value * 0.012f
                 },
         ) {
             val sceneState = SceneState(
@@ -173,7 +166,6 @@ internal fun HomeHero(
                 sceneKind = body.scene.kind,
                 theme = scene,
                 phase = 0f,
-                tilt = Offset.Zero,
                 daylight = scene.daylight,
             )
             if (glesBackend.isGles) {
@@ -183,7 +175,6 @@ internal fun HomeHero(
                     paused = !motionEnabled,
                     modifier = Modifier.matchParentSize(),
                     phaseProvider = scenePhaseProvider,
-                    tiltProvider = sceneTiltProvider,
                     fallback = {
                         SceneHost(
                             state = sceneState,
@@ -191,7 +182,6 @@ internal fun HomeHero(
                             paused = !motionEnabled,
                             modifier = Modifier.matchParentSize(),
                             phaseProvider = scenePhaseProvider,
-                            tiltProvider = sceneTiltProvider,
                         )
                     },
                 )
@@ -202,7 +192,6 @@ internal fun HomeHero(
                     paused = !motionEnabled,
                     modifier = Modifier.matchParentSize(),
                     phaseProvider = scenePhaseProvider,
-                    tiltProvider = sceneTiltProvider,
                 )
             }
         }
@@ -257,12 +246,7 @@ internal fun HomeHero(
                     .fillMaxWidth()
                     .fillMaxHeight()
                     .padding(horizontal = contentInset)
-                    .padding(top = 8.dp, bottom = 12.dp)
-                    .graphicsLayer {
-                        val t = sceneTiltProvider()
-                        translationX = t.x * 5f
-                        translationY = t.y * 3f
-                    },
+                    .padding(top = 8.dp, bottom = 12.dp),
             ) {
                 Row(
                     modifier = Modifier
@@ -363,11 +347,9 @@ internal fun HomeHero(
             modifier = Modifier
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.76f, endFraction = 0.98f),
-            tilt = Offset.Zero,
             quality = renderQuality,
             paused = !motionEnabled,
             phaseProvider = scenePhaseProvider,
-            tiltProvider = sceneTiltProvider,
         )
     }
 }

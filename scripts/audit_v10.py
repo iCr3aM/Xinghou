@@ -557,9 +557,10 @@ def main() -> int:
     check("SectionHeader(" in home and "HomeSection(" in home
           and "01 " not in home and "02 " not in home and "03 " not in home
           and "val pagePaused = paused || pagerState.currentPage != pageIndex" in home
-          and "tiltEnabled = motionEnabled && foreground && !pagePaused" in home,
-          "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器视差受前台/暂停/非当前页门控",
-          "SectionHeader + 无编号")
+          and "tiltEnabled" not in home and "rememberTiltParallax" not in home
+          and "sceneTiltProvider" not in home_hero and "tiltProvider" not in home_hero,
+          "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器倾斜视差已移除",
+          "SectionHeader + 无编号 + 无传感器视差")
     for needle in ["SceneHost", "SceneState", "WeatherVeil", "XinghouText", "onToggleUnit", "LifecycleEventEffect",
                    "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph",
                    "paused = !motionEnabled", "quality = renderQuality", "val renderQuality = remember(sceneQuality, paused)"]:
@@ -567,7 +568,6 @@ def main() -> int:
     section_files = [
         "home/HomeHero.kt", "home/WeatherAlertCard.kt", "home/ThreeDaySection.kt", "home/HourlySection.kt",
         "home/InstrumentGrid.kt", "home/ProcessCard.kt", "home/LifeAdviceSection.kt", "home/FooterNote.kt",
-        "home/TiltParallax.kt",
     ]
     missing_sections = [s for s in section_files if not (ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather" / s).is_file()]
     check(not missing_sections, "R2 首页组件拆分齐全",

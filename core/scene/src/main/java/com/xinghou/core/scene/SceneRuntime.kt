@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LightingState
 import com.xinghou.core.model.SceneKind
@@ -22,7 +21,6 @@ data class SceneState(
     val theme: SceneThemeSpec? = null,
     val weather: String = body.condition,
     val phase: Float = 0f,
-    val tilt: Offset = Offset.Zero,
     val daylight: Float = theme?.daylight ?: 1f,
     val dustTau: Double? = body.metrics.dustTau,
     val elevationM: Double = body.climateSpec?.elevationM ?: 0.0,
@@ -180,7 +178,6 @@ interface SceneRenderer {
         paused: Boolean,
         modifier: Modifier,
         phaseProvider: (() -> Float)? = null,
-        tiltProvider: (() -> Offset)? = null,
     )
 
     fun attach(host: SceneHostHandle) = Unit
@@ -205,17 +202,14 @@ object AgslSceneRenderer : SceneRenderer {
         paused: Boolean,
         modifier: Modifier,
         phaseProvider: (() -> Float)?,
-        tiltProvider: (() -> Offset)?,
     ) {
         HeroScene(
             body = state.body,
             phase = state.phase,
             modifier = modifier.fillMaxSize(),
-            tilt = state.tilt,
             quality = quality,
             paused = paused,
             phaseProvider = phaseProvider,
-            tiltProvider = tiltProvider,
         )
     }
 }
@@ -235,10 +229,9 @@ object FilamentSceneRenderer : SceneRenderer {
         paused: Boolean,
         modifier: Modifier,
         phaseProvider: (() -> Float)?,
-        tiltProvider: (() -> Offset)?,
     ) {
         // 回退到 AGSL / 写实路径，保证任何设备都不出现黑屏。
-        AgslSceneRenderer.Render(state, quality, paused, modifier, phaseProvider, tiltProvider)
+        AgslSceneRenderer.Render(state, quality, paused, modifier, phaseProvider)
     }
 }
 
@@ -329,7 +322,6 @@ fun SceneHost(
     modifier: Modifier = Modifier,
     preferFilament: Boolean = false,
     phaseProvider: (() -> Float)? = null,
-    tiltProvider: (() -> Offset)? = null,
 ) {
     val renderer = remember(quality, preferFilament) {
         if (preferFilament && quality == SceneQuality.HIGH && FilamentSceneRenderer.available) {
@@ -338,5 +330,5 @@ fun SceneHost(
             AgslSceneRenderer
         }
     }
-    renderer.Render(state, quality, paused, modifier, phaseProvider, tiltProvider)
+    renderer.Render(state, quality, paused, modifier, phaseProvider)
 }

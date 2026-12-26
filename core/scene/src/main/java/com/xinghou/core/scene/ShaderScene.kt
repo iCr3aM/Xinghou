@@ -56,18 +56,15 @@ fun warmUpSceneShaders() {
  * 写实风格 Hero 场景：API 33+ 且着色器可用时走 AGSL 程序化渲染；
  * API 26–32、AGSL 创建设备失败或 STATIC 档走 SceneFallback（参考底图 / 柔光程序化），
  * 不再出现折线山脊或椭圆星球等低多边形回退。
- * 传感器 tilt 通过 uTilt 进入 shader，与 graphicsLayer 一起形成多层透视/视差。
  */
 @Composable
 fun HeroScene(
     body: CelestialBody,
     phase: Float,
     modifier: Modifier = Modifier,
-    tilt: Offset = Offset.Zero,
     quality: SceneQuality = SceneQuality.HIGH,
     paused: Boolean = false,
     phaseProvider: (() -> Float)? = null,
-    tiltProvider: (() -> Offset)? = null,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val sdkInt = Build.VERSION.SDK_INT
@@ -97,13 +94,13 @@ fun HeroScene(
         if (path == ScenePath.AGSL && shader != null) {
             when (shaderKind) {
                 ShaderKind.SUN -> SunShaderScene(
-                    body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality, scenePhaseProvider, tiltProvider,
+                    body, shader, scenePhase, Modifier.fillMaxSize(), quality, scenePhaseProvider,
                 )
                 ShaderKind.DECK -> CloudDeckShaderScene(
-                    body, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality, scenePhaseProvider, tiltProvider,
+                    body, shader, scenePhase, Modifier.fillMaxSize(), quality, scenePhaseProvider,
                 )
                 ShaderKind.SKY -> SkyShaderScene(
-                    body, palette, shader, scenePhase, Modifier.fillMaxSize(), tilt, quality, scenePhaseProvider, tiltProvider,
+                    body, palette, shader, scenePhase, Modifier.fillMaxSize(), quality, scenePhaseProvider,
                 )
             }
         } else {
@@ -193,11 +190,9 @@ fun WeatherVeil(
     body: CelestialBody,
     phase: Float,
     modifier: Modifier = Modifier,
-    tilt: Offset = Offset.Zero,
     quality: SceneQuality = SceneQuality.HIGH,
     paused: Boolean = false,
     phaseProvider: (() -> Float)? = null,
-    tiltProvider: (() -> Offset)? = null,
 ) {
     val palette = remember(body.condition, body.scene) { heroPalette(body) }
     val look = weatherVeilLook(body, palette) ?: return
@@ -231,13 +226,11 @@ fun WeatherVeil(
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = if (quality == SceneQuality.STATIC) 0f else (phaseProvider?.invoke() ?: phase)
-        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uDust", look.strength)
         shader.setFloatUniform("uColor", veil.red, veil.green, veil.blue)
-        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         drawRect(brush = brush)
     }
 }
@@ -249,10 +242,8 @@ private fun SkyShaderScene(
     shader: RuntimeShader,
     phase: Float,
     modifier: Modifier,
-    tilt: Offset,
     quality: SceneQuality,
     phaseProvider: (() -> Float)? = null,
-    tiltProvider: (() -> Offset)? = null,
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
@@ -357,7 +348,6 @@ private fun SkyShaderScene(
     val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
-        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
@@ -371,7 +361,6 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uCloudColor", cloudColor.red, cloudColor.green, cloudColor.blue)
         shader.setFloatUniform("uSunColor", sunColor.red, sunColor.green, sunColor.blue)
         shader.setFloatUniform("uSunPos", sunPos.x, sunPos.y)
-        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         shader.setFloatUniform("uNight", 1f - dayFactor)
         shader.setFloatUniform("uDaylight", dayFactor)
         drawRect(brush = brush)
@@ -384,10 +373,8 @@ private fun CloudDeckShaderScene(
     shader: RuntimeShader,
     phase: Float,
     modifier: Modifier,
-    tilt: Offset,
     quality: SceneQuality,
     phaseProvider: (() -> Float)? = null,
-    tiltProvider: (() -> Offset)? = null,
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val layers = remember(body.scene.kind, body.condition, quality) {
@@ -397,7 +384,6 @@ private fun CloudDeckShaderScene(
     val deck = remember(body.scene.kind) { cloudDeckStyle(body.scene.kind) }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
-        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
@@ -409,7 +395,6 @@ private fun CloudDeckShaderScene(
         shader.setFloatUniform("uCloudLight", deck.cloudLight.red, deck.cloudLight.green, deck.cloudLight.blue)
         shader.setFloatUniform("uCloudDark", deck.cloudDark.red, deck.cloudDark.green, deck.cloudDark.blue)
         shader.setFloatUniform("uGlow", deck.glow.red, deck.glow.green, deck.glow.blue)
-        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         drawRect(brush = brush)
     }
 }
@@ -489,20 +474,16 @@ private fun SunShaderScene(
     shader: RuntimeShader,
     phase: Float,
     modifier: Modifier,
-    tilt: Offset,
     quality: SceneQuality,
     phaseProvider: (() -> Float)? = null,
-    tiltProvider: (() -> Offset)? = null,
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
-        val effectiveTilt = tiltProvider?.invoke() ?: tilt
         shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
-        shader.setFloatUniform("uTilt", effectiveTilt.x, effectiveTilt.y)
         drawRect(brush = brush)
     }
 }
@@ -549,9 +530,6 @@ float starfield(float2 p, float t, float thresh) {
     float d = smoothstep(0.36, 0.0, length(f));
     return on * tw * d;
 }
-float2 parallax(float2 uv, float depth) {
-    return uv + uTilt * depth;
-}
 float ridged(float2 p) {
     float total = 0.0;
     float amp = 0.5;
@@ -584,7 +562,6 @@ uniform float3 uSunColor;
 uniform float2 uSunPos;
 uniform float uNight;
 uniform float uDaylight;
-uniform float2 uTilt;
 $NOISE_COMMON
 // 高海拔雪山山脊剖面：大尺度山体轮廓为主、中尺度脊线为辅；detail 控制细节权重，峰值柔和无锯齿。
 float alpineRidge(float x, float freq, float seed, float detail) {
@@ -609,7 +586,7 @@ half4 main(float2 fragCoord) {
         col += uSunColor * exp(-sd2 * 6.0) * (0.55 - 0.42 * uDust);
         col = mix(col, uSunColor, smoothstep(0.075, 0.015, sd2) * (1.0 - 0.88 * uDust));
         float flow = t * 2.4;
-        float2 q = parallax(p, 0.12) * float2(1.7, 2.5);
+        float2 q = p * float2(1.7, 2.5);
         float w = fbm(q * 0.7 + float2(flow * 0.35, 0.0));
         float n1 = fbm(q + float2(flow, 0.0) + float2(w, -w) * 1.4);
         float n2 = fbm(q * 2.6 + float2(flow * 1.7, 1.7));
@@ -620,7 +597,7 @@ half4 main(float2 fragCoord) {
         float streaks = pow(vnoise(float2(p.x * 3.4 - t * 8.0, p.y * 24.0 + t * 1.5)), 6.0);
         col += uCloudColor * streaks * 0.30 * uDust * smoothstep(0.34, 0.66, uv.y);
         col += float3(0.82, 0.88, 1.0) * starfield(p * 150.0, t, 0.992) * 0.55 * uNight * (1.0 - smoothstep(0.45, 0.78, uv.y));
-        float2 groundUV = parallax(uv, 0.45);
+        float2 groundUV = uv;
         float hline = 0.73 + (groundUV.y - uv.y) * 0.5 + 0.026 * sin(groundUV.x * 4.2 + 0.6) + 0.012 * sin(groundUV.x * 10.0 + 2.1);
         // 远山剪影 + 近景透视沙丘：用域扭曲 fBm 表现起伏，不再是一块平色地面
         float farRidge = hline - 0.028 - 0.052 * fbm(float2(groundUV.x * 4.4, 5.1));
@@ -644,7 +621,7 @@ half4 main(float2 fragCoord) {
         col = mix(col, uSunColor, smoothstep(0.075, 0.022, md2) * mix(0.18, 0.52, uDaylight));
         col += float3(1.0, 0.72, 0.32) * uDaylight * exp(-md2 * 2.2) * 0.22;
         float flow = t * 1.8;
-        float2 q = parallax(p, 0.10) * float2(1.6, 2.3);
+        float2 q = p * float2(1.6, 2.3);
         float c1 = fbm(q + float2(flow, 0.0));
         float c2 = fbm(q * 2.5 + float2(flow * 1.6, 0.8));
         float cov = smoothstep(0.54 - 0.16 * uCloud, 0.80, c1 * 0.76 + c2 * 0.32);
@@ -695,7 +672,7 @@ half4 main(float2 fragCoord) {
         float msdist = length(msd);
         col += float3(1.0, 0.96, 0.86) * exp(-msdist * mix(4.0, 16.0, uDaylight)) * mix(0.15, 0.65, uDaylight);
         col = mix(col, float3(1.0, 0.98, 0.92), smoothstep(0.035, 0.015, msdist) * mix(0.45, 0.95, uDaylight));
-        float2 groundUV = parallax(uv, 0.42);
+        float2 groundUV = uv;
         float hline = 0.72 + (groundUV.y - uv.y) * 0.5 + 0.022 * sin(groundUV.x * 4.6 + 1.1) + 0.010 * sin(groundUV.x * 11.0 + 0.4);
         float farRidge = hline - 0.032 - 0.048 * fbm(float2(groundUV.x * 4.0, 2.4));
         col = mix(col, uBot * mix(0.34, 0.56, uDaylight), smoothstep(farRidge, farRidge + 0.007, groundUV.y));
@@ -762,7 +739,7 @@ half4 main(float2 fragCoord) {
         float pulse = 0.92 + 0.08 * sin(t * 6.2832);
         col += uSunColor * exp(-d * 5.0) * 0.65 * pulse;
         col = mix(col, uSunColor, smoothstep(0.16 * pulse, 0.09 * pulse, d));
-        float hline = 0.75 + 0.02 * sin(parallax(uv, 0.40).x * 4.8 + 2.1);
+        float hline = 0.75 + 0.02 * sin(uv.x * 4.8 + 2.1);
         col = mix(col, uBot * 0.75, smoothstep(hline, hline + 0.075, uv.y));
     } else if (uMode < 7.5) {
         // 系外岩石行星：红矮星微光 + 晨昏带薄云
@@ -813,7 +790,7 @@ half4 main(float2 fragCoord) {
             * smoothstep(horizon - 0.30, horizon - 0.05, uv.y) * (1.0 - smoothstep(horizon - 0.02, horizon + 0.06, uv.y));
         // 远层：低对比雾蓝山体
         {
-            float2 pv = parallax(uv, 0.10);
+            float2 pv = uv;
             float rx = pv.x * aspect;
             float r = alpineRidge(rx, 1.7, 1.7, detail);
             float ridgeY = horizon - 0.04 - 0.14 * r;
@@ -825,7 +802,7 @@ half4 main(float2 fragCoord) {
         }
         // 中层：主体雪峰；用低频二维高度场求梯度，得到平滑受光面与雪岩分布（不用导数函数、不产生竖向条纹）
         {
-            float2 pv = parallax(uv, 0.22);
+            float2 pv = uv;
             float rx = pv.x * aspect;
             float r = alpineRidge(rx, 2.4, 4.3, detail);
             float ridgeY = horizon + 0.02 - 0.26 * r;
@@ -854,7 +831,7 @@ half4 main(float2 fragCoord) {
         }
         // 近层：前景暗色山麓，压住画面底部形成纵深
         {
-            float2 pv = parallax(uv, 0.40);
+            float2 pv = uv;
             float rx = pv.x * aspect;
             float r = alpineRidge(rx, 3.4, 9.1, detail);
             float ridgeY = horizon + 0.18 - 0.13 * r;
@@ -914,7 +891,7 @@ half4 main(float2 fragCoord) {
         col += float3(0.6, 0.8, 1.0) * exp(-abs(dist - 0.085) * 60.0) * 0.9;
     } else if (uMode < 12.5) {
         // 土卫六：橙色浓霾、低角度微光与甲烷湖海地平线
-        float2 titanPv = parallax(uv, 0.20);
+        float2 titanPv = uv;
         float hline = 0.64 + (titanPv.y - uv.y) * 0.5 + 0.012 * sin(titanPv.x * 3.0 + t * 6.2832);
         col = mix(uTop * 0.7, uMid, smoothstep(0.0, hline, uv.y));
         col += uSunColor * exp(-abs(uv.y - hline) * 9.0) * 0.45;
@@ -926,7 +903,7 @@ half4 main(float2 fragCoord) {
         col += float3(0.55, 0.38, 0.18) * lake * 0.35;
     } else if (uMode < 13.5) {
         // 木卫一：硫磺平原与火山羽流
-        float2 ioPv = parallax(uv, 0.30);
+        float2 ioPv = uv;
         float hline = 0.68 + (ioPv.y - uv.y) * 0.5 + 0.02 * sin(ioPv.x * 4.0);
         col = mix(uTop, uMid, smoothstep(0.0, hline, uv.y));
         col += uSunColor * exp(-abs(uv.y - hline) * 10.0) * 0.25;
@@ -938,7 +915,7 @@ half4 main(float2 fragCoord) {
         col += float3(1.0, 0.62, 0.18) * plume * 0.9;
     } else if (uMode < 14.5) {
         // 土卫二：冰壳与南极喷泉
-        float2 enceladusPv = parallax(uv, 0.35);
+        float2 enceladusPv = uv;
         float hline = 0.70 + (enceladusPv.y - uv.y) * 0.5 + 0.015 * sin(enceladusPv.x * 3.0);
         col = mix(uTop, uMid, smoothstep(0.0, hline, uv.y));
         float3 ice = mix(float3(0.55, 0.68, 0.78), float3(0.90, 0.95, 1.0), fbm(float2(uv.x * 7.0, uv.y * 8.0)));
@@ -950,7 +927,7 @@ half4 main(float2 fragCoord) {
         }
     } else if (uMode < 15.5) {
         // 熔岩行星：岩浆海与暗壳
-        float2 lavaPv = parallax(uv, 0.40);
+        float2 lavaPv = uv;
         float hline = 0.60 + (lavaPv.y - uv.y) * 0.5 + 0.025 * sin(lavaPv.x * 3.5 + t * 6.2832);
         col = mix(uTop, uMid, smoothstep(0.0, hline, uv.y));
         col += float3(1.0, 0.42, 0.10) * exp(-abs(uv.y - hline) * 7.0) * 0.55;
@@ -994,7 +971,6 @@ uniform float3 uSkyLow;
 uniform float3 uCloudLight;
 uniform float3 uCloudDark;
 uniform float3 uGlow;
-uniform float2 uTilt;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
@@ -1031,7 +1007,7 @@ half4 main(float2 fragCoord) {
     }
     // 云海：透视铺开的多层云顶、自阴影与云隙深度（随 uDetail 控制层数）
     if (uv.y > horizon - 0.03) {
-        float2 cloudUV = parallax(uv, 0.22);
+        float2 cloudUV = uv;
         float below = max(uv.y - horizon + 0.03, 0.0008);
         float z = 1.0 / (below + 0.042);
         float stormWarp = uStorm * sin(z * 0.22 + t * 3.0) * 0.18;
@@ -1116,14 +1092,13 @@ private val SUN_AGSL = """
 uniform float2 iResolution;
 uniform float iPhase;
 uniform float uDetail;
-uniform float2 uTilt;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
     float2 uv = fragCoord / iResolution;
     float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
-    float horizon = 0.60 + 0.016 * sin(parallax(uv, 0.10).x * 3.0 + t * 3.1416);
+    float horizon = 0.60 + 0.016 * sin(uv.x * 3.0 + t * 3.1416);
     // 光球层观测平台：上方为暗红日冕，靠近地平线转为炽亮金色辉光
     float skyT = smoothstep(horizon, 0.0, uv.y);
     float3 col = mix(float3(0.42, 0.14, 0.035), float3(0.045, 0.014, 0.008), skyT);
@@ -1171,7 +1146,6 @@ uniform float iPhase;
 uniform float uDetail;
 uniform float uDust;
 uniform float3 uColor;
-uniform float2 uTilt;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
     if (uDust <= 0.01) {
@@ -1182,7 +1156,7 @@ half4 main(float2 fragCoord) {
     float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
     float flow = t * 2.2;
-    float2 q = parallax(p, 0.10) * float2(1.5, 2.8);
+    float2 q = p * float2(1.5, 2.8);
     float w = fbm(q * 0.7 + float2(flow * 0.4, 0.0));
     float n = fbm(q + float2(flow, 0.0) + float2(w, -w) * 1.3);
     float n2 = fbm(q * 2.6 + float2(flow * 1.6, 1.2));
@@ -1190,7 +1164,7 @@ half4 main(float2 fragCoord) {
     float lower = smoothstep(0.10, 0.46, uv.y);
     float streak = pow(vnoise(float2(p.x * 3.2 - t * 8.0, p.y * 20.0 + t * 2.0)), 5.0);
     // 第二层更近的雾团：视差更强，随天气强度抬升，形成"近景遮蔽 + 远景透出"的层次
-    float2 qNear = parallax(p, 0.30) * float2(2.4, 3.6);
+    float2 qNear = p * float2(2.4, 3.6);
     float nearN = fbm(qNear + float2(flow * 1.4, 0.0) + float2(w, -w) * 1.1);
     float nearCloud = smoothstep(0.36, 0.72, nearN);
     float nearLower = smoothstep(0.18, 0.62, uv.y);

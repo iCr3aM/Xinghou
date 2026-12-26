@@ -3,7 +3,7 @@ package com.xinghou.core.renderer
 /**
  * 地形/山脊 GLSL 片段（terrain.frag）：有界哈希噪声 + 分层山脊剖面，
  * 覆盖高海拔雪山、火星沙丘、月面陨坑、气态云海与通用远山五种模式，
- * 通过 uTilt 深度视差与 uPhase 漂移形成透视感；由 GlesShaders 拼入天空片元着色器。
+ * 通过 uPhase 漂移形成动态感；由 GlesShaders 拼入天空片元着色器。
  */
 internal object TerrainShader {
     const val GLSL: String = """
@@ -77,7 +77,7 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
             float fi = float(i);
             if (fi >= layers) break;
             float depth = 0.10 + fi * 0.15;
-            vec2 luv = uvTop + uTilt * (depth * uParallax * 3.0);
+            vec2 luv = uvTop;
             float freq = 2.2 + fi * 1.4;
             float seed = 3.1 + fi * 7.3;
             float ridge = ridgeProfile(luv.x * aspect + drift * (0.03 + fi * 0.05), freq, seed);
@@ -93,7 +93,7 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
         }
     } else if (uTerrainMode < 2.5) {
         // 火星沙丘：远山剪影 + 域扭曲沙丘起伏
-        vec2 tuv = uvTop + uTilt * (uParallax * 0.6);
+        vec2 tuv = uvTop;
         float farRidge = uHorizonY - 0.03 - 0.06 * tFbm(vec2(tuv.x * aspect * 4.2, 5.1));
         outCol = mix(outCol, uBottom * mix(0.45, 0.70, uDaylight), smoothstep(farRidge, farRidge + 0.008, tuv.y));
         float gDepth = max(tuv.y - uHorizonY + 0.004, 0.0012);
@@ -109,7 +109,7 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
         outCol = mix(outCol, sand, gMask);
     } else if (uTerrainMode < 3.5) {
         // 月面/无大气：硬边地平线 + 陨坑环脊
-        vec2 tuv = uvTop + uTilt * (uParallax * 0.5);
+        vec2 tuv = uvTop;
         float rim = tRidged(vec2(tuv.x * aspect * 5.0 + drift * 0.02, 2.3));
         float hline = uHorizonY - 0.035 * rim * uRidgeStrength;
         float mask = smoothstep(hline - 0.004, hline + 0.006, tuv.y);
@@ -124,7 +124,7 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
         outCol = mix(outCol, surface, mask);
     } else if (uTerrainMode < 4.5) {
         // 气态天体 1 bar 云海：分层条带 + 自阴影近似
-        vec2 tuv = uvTop + uTilt * (uParallax * 0.5);
+        vec2 tuv = uvTop;
         float hline = uHorizonY + (tuv.y - uvTop.y) * 0.5;
         float bands = tFbm(vec2(tuv.x * aspect * 1.3 + drift * 0.10, tuv.y * 5.0));
         float detail = tFbm(vec2(tuv.x * aspect * 3.2 - drift * 0.06, tuv.y * 12.0));
@@ -137,7 +137,7 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
         outCol = mix(outCol, deck, deckMask);
     } else {
         // 通用远山剪影
-        vec2 tuv = uvTop + uTilt * (uParallax * 0.5);
+        vec2 tuv = uvTop;
         float far = ridgeProfile(tuv.x * aspect + drift * 0.02, 2.4, 4.7);
         float hline = uHorizonY - far * 0.10 * uRidgeStrength;
         float mask = smoothstep(hline - 0.005, hline + 0.008, tuv.y);

@@ -16,7 +16,6 @@ precision highp float;
 in vec2 vUv;
 uniform vec2 uResolution;
 uniform float uPhase;
-uniform vec2 uTilt;
 uniform vec3 uTop;
 uniform vec3 uMid;
 uniform vec3 uBottom;
@@ -84,7 +83,7 @@ ${CloudShader.GLSL}
 ${FogShader.GLSL}
 
 void main() {
-    vec2 uv = clamp(vUv + uTilt * 0.02, 0.0, 1.0);
+    vec2 uv = clamp(vUv, 0.0, 1.0);
     float y = 1.0 - uv.y;
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec3 col = y < 0.52 ? mix(uTop, uMid, y / 0.52) : mix(uMid, uBottom, (y - 0.52) / 0.48);
@@ -116,7 +115,7 @@ void main() {
 
     // 夜空星点（有界哈希，随相位闪烁；位于地形之后、被地形遮挡）
     float starMask = 1.0 - smoothstep(0.42, 0.88, y);
-    float stars = starfield(vec2(uv.x * aspect, y) * 150.0 + uTilt * 4.0, uPhase, 0.988);
+    float stars = starfield(vec2(uv.x * aspect, y) * 150.0, uPhase, 0.988);
     float starBoost = atmosphere > 0.5 ? 0.55 : 0.9;
     col += vec3(0.82, 0.89, 1.0) * stars * uStarIntensity * starMask * starBoost;
 

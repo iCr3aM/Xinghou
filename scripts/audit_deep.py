@@ -119,20 +119,20 @@ def audit_logic_guards() -> None:
           and "nestedScroll(overscrollConnection)" in alert_nested_src,
           "逐时与轮播守卫：内容坐标绘制 + 仅真实内容边界延伸 + 裁剪、吸附目标钳制在可滚动范围内、内层横滑越界不泄漏外层分页",
           "HourlySection + HorizontalOverscroll + AlertCarousel")
-    tilt_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/TiltParallax.kt")
+    tilt_file = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/TiltParallax.kt"
     hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
+    feature_src = "\n".join(read(p) for p in sorted((ROOT / "feature").rglob("*.kt")))
     check("float3 p3 = fract(float3(p.x, p.y, p.x) * 0.1031)" in shader_src
           and "alpineRidge(" in shader_src and "1.4 / iResolution.y" in shader_src
           and "fwidth(" not in shader_src and "dFdx(" not in shader_src and "dFdy(" not in shader_src
-          and "parallax(uv, 0.10)" in shader_src and "parallax(uv, 0.22)" in shader_src
-          and "parallax(uv, 0.40)" in shader_src
+          and "parallax(" not in shader_src and "uTilt" not in shader_src
           and "abs(sin(uv.x * 11.0" not in shader_src
-          and "atan2(upX, upY)" in tilt_src and "atan2(-upZ, upY)" in tilt_src
-          and "atan2(ax, ay)" in tilt_src and "atan2(-az, ay)" in tilt_src
-          and "coerceIn(-0.55f, 0.55f)" in tilt_src and "o[2]" not in tilt_src
+          and not tilt_file.exists()
+          and "SensorManager" not in feature_src and "TYPE_ROTATION_VECTOR" not in feature_src
+          and "sceneTiltProvider" not in hero_src and "tiltProvider" not in hero_src
           and "cameraDistance = 14f" not in hero_src,
-          "场景与传感器守卫：有界哈希消除精度接缝、三层山脊 + 像素级抗锯齿 + 雪岩材质光照（无 AGSL 不支持的导数函数）、重力相对双轴倾角",
-          "ShaderScene + TiltParallax + HomeHero")
+          "场景与传感器守卫：有界哈希消除精度接缝、三层山脊 + 像素级抗锯齿 + 雪岩材质光照（无 AGSL 不支持的导数函数）、传感器倾斜视差已移除",
+          "ShaderScene + HomeHero")
     home_perf_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     check("val settledAccentArgb = remember(pagerState.settledPage, pageAccents)" in home_perf_src
           and "interpolatePagerAccent(" not in home_perf_src
@@ -439,7 +439,7 @@ def audit_logic_guards() -> None:
           and "quality = renderQuality" in home_hero_src
           and "val renderQuality = remember(sceneQuality, paused)" in home_hero_src
           and "resetHysteresis()" in home_hero_src
-          and "sceneTiltProvider" in home_hero_src and "scenePhaseProvider" in home_hero_src
+          and "scenePhaseProvider" in home_hero_src and "sceneTiltProvider" not in home_hero_src
           and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3
           and "detectHorizontalDragGestures" not in home_hero_src
           and "onSelectNext" not in home_hero_src and "drag *" not in home_hero_src,
@@ -835,9 +835,9 @@ def audit_scene_plate_units_tokens() -> None:
     """
     plate_src = read("core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt")
     shader_src = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
-    check("uTilt" in shader_src and "ScenePlateLayer(" not in shader_src
-          and "parallax(" in shader_src and "ContentScale.Crop" in plate_src,
-          "B1 场景守卫：真实底图仅作参考，运行时统一走程序化 shader + 传感器视差",
+    check("uTilt" not in shader_src and "parallax(" not in shader_src and "ScenePlateLayer(" not in shader_src
+          and "ContentScale.Crop" in plate_src,
+          "B1 场景守卫：真实底图仅作参考，运行时统一走程序化 shader（已移除传感器倾斜视差）",
           "ShaderScene.HeroScene 分流")
 
     # body.id 精确覆盖的最低集；SceneKind 共用底图按 manifest 的 sceneKind 对齐
@@ -2110,18 +2110,17 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
     ))
 
     hero_checks = {
-        "组合期不再解包 tilt 与 phase": "val activeTilt = if (sceneMotion) tilt.value else Offset.Zero" not in home_hero
+        "组合期不再解包 phase 且无 tilt": "val activeTilt" not in home_hero
             and "val scenePhase = " not in home_hero
-            and "sceneTiltProvider" in home_hero and "scenePhaseProvider" in home_hero
-            and "SceneState(" in home_hero and "phase = 0f" in home_hero and "tilt = Offset.Zero" in home_hero,
-        "SceneHost 与 WeatherVeil 传 provider": home_hero.count("phaseProvider = scenePhaseProvider") >= 2
-            and home_hero.count("tiltProvider = sceneTiltProvider") >= 2,
+            and "sceneTiltProvider" not in home_hero and "tiltProvider" not in home_hero
+            and "scenePhaseProvider" in home_hero
+            and "SceneState(" in home_hero and "phase = 0f" in home_hero and "tilt = Offset.Zero" not in home_hero,
+        "SceneHost 与 WeatherVeil 传 provider": home_hero.count("phaseProvider = scenePhaseProvider") >= 2,
         "场景绘制末端读取 provider": "phaseProvider: (() -> Float)? = null" in scene_runtime
-            and "tiltProvider: (() -> Offset)? = null" in scene_runtime
+            and "tiltProvider" not in scene_runtime
             and "phaseProvider: (() -> Float)? = null" in shader_scene
-            and "tiltProvider: (() -> Offset)? = null" in shader_scene
+            and "tiltProvider" not in shader_scene
             and "phaseProvider?.invoke()" in shader_scene
-            and "tiltProvider?.invoke()" in shader_scene
             and "phaseProvider?.invoke()" in scene_fallback
             and "phaseProvider?.invoke()" in scene_plate,
         "温度切换走 Motion 封装": "MotionAnimatedContent(" in home_hero
@@ -2129,7 +2128,7 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "maxLines = 1" in home_hero,
     }
     results.append((
-        "Task 14 守卫：HomeHero 相位与 tilt 下沉到绘制阶段",
+        "Task 14 守卫：HomeHero 相位下沉到绘制阶段（无传感器 tilt）",
         all(hero_checks.values()),
         "缺项: " + ", ".join(k for k, v in hero_checks.items() if not v) if not all(hero_checks.values()) else "provider 下沉与温度过渡满足",
     ))
@@ -2412,11 +2411,10 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "float ridgeProfile(",
             "vec3 applyTerrain(",
             "vec2 uvTop = vec2(uv.x, 1.0 - uv.y)",
-            "uTilt *",
+            "vec2 tuv = uvTop;",
             "uPhase",
             "uSnowLine",
-            "uParallax",
-        )) and all(tok in fog_shader for tok in (
+        )) and "uTilt" not in terrain_shader and "uParallax" not in terrain_shader and all(tok in fog_shader for tok in (
             "vec3 applyFog(",
             "float fy = 1.0 - uv.y",
             "heightFog",
@@ -2713,7 +2711,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
         "HomeHero 接入并保留 SceneHost 回退": "GlesWeatherSurface(" in hero and "fallback = {" in hero
             and "SceneHost(" in hero and "if (glesBackend.isGles)" in hero
             and "RendererRuntime.backendFor(context)" in hero
-            and "phaseProvider = scenePhaseProvider" in hero and "tiltProvider = sceneTiltProvider" in hero,
+            and "phaseProvider = scenePhaseProvider" in hero and "tiltProvider" not in hero,
     }
     results.append((
         "v3.7 C0 守卫：GLES 表面、回退链与 HomeHero 接入",
