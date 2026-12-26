@@ -48,7 +48,9 @@ fun WeatherGlyph(
                 spinDeg = p * 360f,
                 glow = 0.16f + 0.04f * turn,
             )
-            WeatherGlyphKind.MOON -> drawMoon(glowAlpha = 0.18f + 0.04f * turn)
+            WeatherGlyphKind.MOON -> withTransform({ translate(left = 0f, top = turn * 0.5f) }) {
+                drawMoon(glowAlpha = 0.18f + 0.05f * turn)
+            }
             WeatherGlyphKind.CLOUD -> withTransform({ translate(left = drift, top = 0f) }) {
                 drawCloud(Offset(12f, 12.6f), 15f)
             }
@@ -72,11 +74,12 @@ fun WeatherGlyph(
                 }
                 repeat(3) { index ->
                     val x = 7.6f + index * 4.2f
-                    val fall = (sin(TAU * p + index * 0.9f) - sin(index * 0.9f)) * 1.1f
+                    val t = (p + index * 0.33f) % 1f
+                    val fall = t * 3.6f
                     drawLine(
-                        color = RainColor,
-                        start = Offset(x + 0.8f, 16.2f + fall),
-                        end = Offset(x - 0.6f, 20.4f + fall),
+                        color = RainColor.copy(alpha = 1f - 0.45f * t),
+                        start = Offset(x + 0.8f, 15.8f + fall),
+                        end = Offset(x - 0.6f, 19.0f + fall),
                         strokeWidth = GlyphSpec.StrokePrimary,
                         cap = StrokeCap.Round,
                     )
@@ -87,11 +90,12 @@ fun WeatherGlyph(
                     drawCloud(Offset(12f, 9.4f), 13f)
                 }
                 repeat(3) { index ->
-                    val cx = 7.8f + index * 4.2f
-                    val bob = (sin(TAU * p + index * 1.3f) - sin(index * 1.3f)) * 0.8f
-                    val cy = 18.2f + (index % 2) * 1.6f + bob
-                    drawLine(CloudColor, Offset(cx - 1.4f, cy), Offset(cx + 1.4f, cy), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
-                    drawLine(CloudColor, Offset(cx, cy - 1.4f), Offset(cx, cy + 1.4f), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
+                    val t = (p + index * 0.37f) % 1f
+                    val cx = 7.8f + index * 4.2f + sin(TAU * (p + index * 0.2f)) * 0.4f
+                    val cy = 16.2f + (index % 2) * 1.4f + t * 2.4f
+                    val flakeColor = CloudColor.copy(alpha = 1f - 0.5f * t)
+                    drawLine(flakeColor, Offset(cx - 1.4f, cy), Offset(cx + 1.4f, cy), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
+                    drawLine(flakeColor, Offset(cx, cy - 1.4f), Offset(cx, cy + 1.4f), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                 }
             }
             WeatherGlyphKind.FLARE -> drawFlare(spinDeg = p * 360f, glow = 0.30f + 0.06f * turn)
@@ -106,12 +110,12 @@ fun WeatherGlyph(
                 )
                 repeat(4) { index ->
                     val x = 5.8f + index * 3.6f
-                    val fall = (sin(TAU * p + index * 1.1f) - sin(index * 1.1f)) * 1.0f
-                    val y = 13.4f + (index % 2) * 2.8f + fall
+                    val t = (p + index * 0.27f) % 1f
+                    val y = 12.6f + (index % 2) * 2.2f + t * 3.2f
                     drawLine(
-                        color = DustColor,
+                        color = DustColor.copy(alpha = 1f - 0.45f * t),
                         start = Offset(x, y),
-                        end = Offset(x - 1.0f, y + 3.4f),
+                        end = Offset(x - 1.0f, y + 3.0f),
                         strokeWidth = GlyphSpec.StrokePrimary,
                         cap = StrokeCap.Round,
                     )
@@ -122,11 +126,11 @@ fun WeatherGlyph(
                     drawCloud(Offset(12f, 9.2f), 13f, color = GlyphTokens.MetricDust)
                 }
                 repeat(2) { index ->
-                    val bob = (sin(TAU * p + index * 1.4f) - sin(index * 1.4f)) * 0.8f
+                    val t = (p + index * 0.5f) % 1f
                     drawCircle(
-                        color = GlyphTokens.MetricDust,
+                        color = GlyphTokens.MetricDust.copy(alpha = 1f - 0.5f * t),
                         radius = 1.5f,
-                        center = Offset(9.4f + index * 5.2f, 18.6f - index * 1.2f + bob),
+                        center = Offset(9.4f + index * 5.2f, 19.6f - index * 1.2f - t * 3.4f),
                     )
                 }
             }

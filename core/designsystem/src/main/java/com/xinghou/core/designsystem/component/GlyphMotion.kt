@@ -8,7 +8,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 
-/** 页面不在前台、滚动中或 Sheet 打开时暂停图标循环；暂停时相位归零保持静态完整外观。 */
+/** 页面不在前台、滚动中或 Sheet 打开时暂停图标循环；暂停时冻结当前相位，不跳回静止位。 */
 val LocalGlyphMotionPaused = staticCompositionLocalOf { false }
 
 /**
@@ -23,20 +23,24 @@ fun glyphPhaseOffset(base: Float, ordinal: Int): Float {
 
 /**
  * 单协程图标相位源：每个展示区块只创建一个实例，所有图标共享并在 draw 阶段读取。
- * 关闭动效 / 暂停时协程停止且返回 0f，图标退化为静态完整外观。
+ * 关闭动效（enabled=false）时相位归零并保持静态完整外观；
+ * 仅暂停（滚动 / Sheet / 非当前页）时冻结当前相位，恢复后从冻结值继续，避免点击时图标跳一下。
  */
 @Composable
 fun rememberGlyphPhaseSource(periodMillis: Int, enabled: Boolean = true): () -> Float {
     val paused = LocalGlyphMotionPaused.current
     val active = enabled && !paused && periodMillis > 0
     val activeState = rememberUpdatedState(active)
+    val enabledState = rememberUpdatedState(enabled && periodMillis > 0)
     val periodState = rememberUpdatedState(periodMillis.coerceAtLeast(1))
     val phaseState = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(active, periodMillis) {
-        if (!active) {
+    LaunchedEffect(enabled, periodMillis) {
+        if (!enabled || periodMillis <= 0) {
             phaseState.floatValue = 0f
-            return@LaunchedEffect
         }
+    }
+    LaunchedEffect(active, periodMillis) {
+        if (!active) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameMillis { now ->
@@ -46,5 +50,5 @@ fun rememberGlyphPhaseSource(periodMillis: Int, enabled: Boolean = true): () -> 
             }
         }
     }
-    return remember { { if (activeState.value) phaseState.floatValue else 0f } }
+    return remember { { if (enabledState.value) phaseState.floatValue else 0f } }
 }

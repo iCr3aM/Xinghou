@@ -2094,7 +2094,13 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "fun rememberGlyphPhaseSource(" in glyph_motion
             and "withFrameMillis" in glyph_motion
             and "glyphPhaseOffset(" in glyph_motion
-            and "if (activeState.value) phaseState.floatValue else 0f" in glyph_motion,
+            and "if (enabledState.value) phaseState.floatValue else 0f" in glyph_motion
+            and "if (!active) return@LaunchedEffect" in glyph_motion
+            and "phaseState.floatValue = 0f" in glyph_motion,
+        "暂停冻结相位不跳回静止": "val enabledState = rememberUpdatedState(enabled && periodMillis > 0)" in glyph_motion
+            and "LaunchedEffect(enabled, periodMillis)" in glyph_motion
+            and "LaunchedEffect(active, periodMillis)" in glyph_motion
+            and "phaseState.floatValue = 0f" in glyph_motion.split("LaunchedEffect(active, periodMillis)")[0],
         "WeatherGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), kind.ordinal)" in weather_glyph
             and "sin(" in weather_glyph and "rotate(" in weather_glyph
             and "translate(" in weather_glyph and "scale(" in weather_glyph,

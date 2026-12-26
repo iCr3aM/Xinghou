@@ -2230,10 +2230,15 @@ def _good_task14_guard_files() -> dict[str, str]:
             "val LocalGlyphMotionPaused = staticCompositionLocalOf { false }\n"
             "fun glyphPhaseOffset(base: Float, ordinal: Int): Float = if (base <= 0f) 0f else (base + ordinal * 0.113f) % 1f\n"
             "@Composable fun rememberGlyphPhaseSource(periodMillis: Int, enabled: Boolean = true): () -> Float {\n"
-            "    val activeState = rememberUpdatedState(enabled)\n"
+            "    val active = enabled && !paused && periodMillis > 0\n"
+            "    val enabledState = rememberUpdatedState(enabled && periodMillis > 0)\n"
             "    val phaseState = remember { mutableFloatStateOf(0f) }\n"
-            "    LaunchedEffect(enabled, periodMillis) { while (true) { withFrameMillis { now -> phaseState.floatValue = (phaseState.floatValue + 0.01f) % 1f } } }\n"
-            "    return remember { { if (activeState.value) phaseState.floatValue else 0f } }\n"
+            "    LaunchedEffect(enabled, periodMillis) { if (!enabled || periodMillis <= 0) { phaseState.floatValue = 0f } }\n"
+            "    LaunchedEffect(active, periodMillis) {\n"
+            "        if (!active) return@LaunchedEffect\n"
+            "        while (true) { withFrameMillis { now -> phaseState.floatValue = (phaseState.floatValue + 0.01f) % 1f } }\n"
+            "    }\n"
+            "    return remember { { if (enabledState.value) phaseState.floatValue else 0f } }\n"
             "}\n"
         ),
         P["motion_tokens"]: (
@@ -2429,6 +2434,8 @@ class Task14StaticGuardTest(unittest.TestCase):
             ("shader_scene", good[P["shader_scene"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
             ("scene_fallback", good[P["scene_fallback"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
             ("scene_plate", good[P["scene_plate"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
+            ("glyph_motion", good[P["glyph_motion"]].replace("if (enabledState.value) phaseState.floatValue else 0f", "if (activeState.value) phaseState.floatValue else 0f"), "U19"),
+            ("glyph_motion", good[P["glyph_motion"]].replace("if (!active) return@LaunchedEffect", "if (!active) { phaseState.floatValue = 0f; return@LaunchedEffect }"), "U19"),
             ("weather_glyph", good[P["weather_glyph"]].replace("glyphPhaseOffset(phase(), kind.ordinal)", "0f"), "U19"),
             ("advice_glyph", good[P["advice_glyph"]].replace("glyphPhaseOffset(phase(), icon.ordinal)", "0f"), "U19"),
             ("metric_glyph", good[P["metric_glyph"]].replace("glyphPhaseOffset(phase(), kind.ordinal)", "0f"), "U19"),
