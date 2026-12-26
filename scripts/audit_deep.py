@@ -107,12 +107,17 @@ def audit_logic_guards() -> None:
     check("rememberHorizontalOverscrollConnection()" in hourly_nested_src
           and "nestedScroll(overscrollConnection)" in hourly_nested_src
           and "calculateSnapOffset(" in hourly_nested_src and "coerceIn(0f, maxScroll)" in hourly_nested_src
-          and "moveTo(0f, leftY)" in hourly_nested_src and "firstY - slope * firstX" in hourly_nested_src
-          and "size.width, rightY" in hourly_nested_src
+          and "val contentWidth = temps.size * colPx" in hourly_nested_src
+          and "val leftSlope = (yAt(temps[1]) - firstY) / (xAt(1) - firstX)" in hourly_nested_src
+          and "(firstY - leftSlope * firstX)" in hourly_nested_src
+          and "clipRect(left = 0f, top = 0f, right = size.width, bottom = size.height)" in hourly_nested_src
+          and "translate(left = -scrollPx)" in hourly_nested_src
+          and "size.width, rightY" not in hourly_nested_src
+          and "firstY - slope * firstX" not in hourly_nested_src
           and "class HorizontalOverscrollConnection : NestedScrollConnection" in overscroll_src
           and "override fun onPostScroll(" in overscroll_src and "override suspend fun onPostFling(" in overscroll_src
           and "nestedScroll(overscrollConnection)" in alert_nested_src,
-          "逐时与轮播守卫：首末曲线延伸至视口边缘、吸附目标钳制在可滚动范围内、内层横滑越界不泄漏外层分页",
+          "逐时与轮播守卫：内容坐标绘制 + 仅真实内容边界延伸 + 裁剪、吸附目标钳制在可滚动范围内、内层横滑越界不泄漏外层分页",
           "HourlySection + HorizontalOverscroll + AlertCarousel")
     tilt_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/TiltParallax.kt")
     hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")

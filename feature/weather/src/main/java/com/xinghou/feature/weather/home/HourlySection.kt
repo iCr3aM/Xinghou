@@ -30,6 +30,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -137,8 +139,9 @@ internal fun HourlySection(
                     val scrollIndex = listState.firstVisibleItemIndex
                     val scrollOffset = listState.firstVisibleItemScrollOffset
                     val step = colPx + gapPx
-                    val baseX = -(scrollIndex * step + scrollOffset)
-                    fun xAt(i: Int) = baseX + i * step + colPx * 0.5f
+                    val scrollPx = scrollIndex * step + scrollOffset
+                    val contentWidth = temps.size * colPx + (temps.size - 1).coerceAtLeast(0) * gapPx
+                    fun xAt(i: Int) = i * step + colPx * 0.5f
                     fun yAt(v: Double): Float {
                         val t = ((v - minV) / span).toFloat()
                         return bandTop + bandHeight * (0.82f - t * 0.64f)
@@ -148,14 +151,14 @@ internal fun HourlySection(
                     val firstY = yAt(temps[0])
                     val lastX = xAt(lastIndex)
                     val lastY = yAt(temps[lastIndex])
-                    // 首末点按相邻线段斜率外推到视口左右边缘，曲线不再在首末列中心断开。
+                    // 仅在真实内容边界（x=0 与 x=contentWidth）按相邻线段斜率延伸；滚动后内容边界在视口外自然裁剪，不再出现视口边缘漂浮段。
                     val leftY = if (temps.size >= 2) {
-                        val slope = (firstY - yAt(temps[1])) / (xAt(1) - firstX)
-                        (firstY - slope * firstX).coerceIn(bandTop, bandTop + bandHeight)
+                        val leftSlope = (yAt(temps[1]) - firstY) / (xAt(1) - firstX)
+                        (firstY - leftSlope * firstX).coerceIn(bandTop, bandTop + bandHeight)
                     } else firstY
                     val rightY = if (temps.size >= 2) {
-                        val slope = (lastY - yAt(temps[lastIndex - 1])) / (lastX - xAt(lastIndex - 1))
-                        (lastY + slope * (size.width - lastX)).coerceIn(bandTop, bandTop + bandHeight)
+                        val rightSlope = (lastY - yAt(temps[lastIndex - 1])) / (lastX - xAt(lastIndex - 1))
+                        (lastY + rightSlope * (contentWidth - lastX)).coerceIn(bandTop, bandTop + bandHeight)
                     } else lastY
                     val path = Path().apply {
                         moveTo(0f, leftY)
@@ -167,12 +170,16 @@ internal fun HourlySection(
                             val cy = yAt(temps[i])
                             cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
                         }
-                        val edgeMidX = (lastX + size.width) / 2f
-                        cubicTo(edgeMidX, lastY, edgeMidX, rightY, size.width, rightY)
+                        val edgeMidX = (lastX + contentWidth) / 2f
+                        cubicTo(edgeMidX, lastY, edgeMidX, rightY, contentWidth, rightY)
                     }
-                    drawPath(path, colors.accent.copy(alpha = 0.78f), style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round))
-                    temps.forEachIndexed { i, v ->
-                        drawCircle(colors.dataRangeHot.copy(alpha = 0.9f), radius = 2.dp.toPx(), center = Offset(xAt(i), yAt(v)))
+                    clipRect(left = 0f, top = 0f, right = size.width, bottom = size.height) {
+                        translate(left = -scrollPx) {
+                            drawPath(path, colors.accent.copy(alpha = 0.78f), style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round))
+                            temps.forEachIndexed { i, v ->
+                                drawCircle(colors.dataRangeHot.copy(alpha = 0.9f), radius = 2.dp.toPx(), center = Offset(xAt(i), yAt(v)))
+                            }
+                        }
                     }
                 }
                 .semantics { contentDescription = "24 小时逐时天气，横向滑动查看" },
