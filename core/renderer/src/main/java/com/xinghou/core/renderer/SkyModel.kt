@@ -36,6 +36,11 @@ data class SkyFramePalette(
     val hazeDensity: Float,
     val dust: Float,
     val mode: Int,
+    val lightX: Float = 0f,
+    val lightY: Float = -0.5f,
+    val lightZ: Float = 0.86f,
+    val exposure: Float = 1f,
+    val spin: Float = 0f,
 ) {
     companion object {
         const val MODE_ATMOSPHERE = 0
@@ -102,26 +107,9 @@ fun skyModeFor(kind: SceneKind): Int = when (kind) {
 fun isAlpineScene(kind: SceneKind, elevationM: Double): Boolean =
     kind == SceneKind.EARTH_NIGHT_CLOUD && elevationM >= 3500.0
 
-/** 太阳/月亮屏幕位置（0..1），沿用各场景既有的构图位。 */
-fun skySunPosition(kind: SceneKind, alpine: Boolean = false): Pair<Float, Float> = when (kind) {
-    SceneKind.MARS_TWILIGHT -> 0.80f to 0.26f
-    SceneKind.EARTH_NIGHT_CLOUD -> if (alpine) 0.22f to 0.18f else 0.78f to 0.16f
-    SceneKind.VENUS_CLOUD -> 0.68f to 0.16f
-    SceneKind.MOON_NIGHT -> 0.82f to 0.26f
-    SceneKind.PLUTO_ICE -> 0.80f to 0.22f
-    SceneKind.MERCURY_SOLAR -> 0.72f to 0.28f
-    SceneKind.EXO_ROCKY -> 0.16f to 0.30f
-    SceneKind.DEEP_SEA -> 0.50f to 0.00f
-    SceneKind.BLACK_HOLE -> 0.56f to 0.42f
-    SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR -> 0.50f to 0.44f
-    SceneKind.MAGNETAR -> 0.50f to 0.42f
-    SceneKind.TITAN -> 0.72f to 0.24f
-    SceneKind.IO -> 0.76f to 0.28f
-    SceneKind.ENCELADUS -> 0.50f to 0.28f
-    SceneKind.LAVA_PLANET -> 0.50f to 0.36f
-    SceneKind.GALAXY -> 0.72f to 0.30f
-    else -> 0.80f to 0.25f
-}
+/** 太阳/月亮屏幕位置（0..1），沿用各场景既有的构图基位；实际画面位置由 AstronomyLighting 按方位/高度驱动。 */
+fun skySunPosition(kind: SceneKind, alpine: Boolean = false): Pair<Float, Float> =
+    com.xinghou.core.scene.AstronomyLighting.defaultSunPos(kind, alpine)
 
 /** 各场景主光源色（太阳/月亮/辉光），与 AGSL 既有构图一致。 */
 fun skySunColor(kind: SceneKind, alpine: Boolean = false): Int = when (kind) {
@@ -209,6 +197,8 @@ fun skyFramePalette(
     daylightOverride: Float? = null,
     twilightOverride: Float? = null,
     dustOverride: Float? = null,
+    solarAzimuthDeg: Double = 180.0,
+    spin: Float = 0f,
 ): SkyFramePalette {
     val rawPeriod = skyPeriodFor(solarElevationDeg)
     // 火星场景按晨昏构图：太阳落到夜档时仍保留暮光色板，避免丢失火星标志性的暖红暮色。
@@ -236,15 +226,20 @@ fun skyFramePalette(
         SkyFramePalette.MODE_DECK -> key.starIntensity * 0.35f
         else -> (key.starIntensity * (0.35f + 0.65f * night)).coerceIn(0f, 1f)
     }
-    val (sunX, sunY) = skySunPosition(kind, alpine)
+    val lighting = com.xinghou.core.scene.AstronomyLighting.sunLighting(
+        kind = kind,
+        solarElevationDeg = solarElevationDeg,
+        solarAzimuthDeg = solarAzimuthDeg,
+        alpine = alpine,
+    )
     return SkyFramePalette(
         topArgb = key.topArgb,
         midArgb = key.midArgb,
         bottomArgb = key.bottomArgb,
         sunArgb = key.sunArgb,
         hazeArgb = key.hazeArgb,
-        sunX = sunX,
-        sunY = sunY,
+        sunX = lighting.screenX,
+        sunY = lighting.screenY,
         sunElevationDeg = solarElevationDeg.toFloat(),
         daylight = daylight,
         twilight = twilight,
@@ -253,14 +248,21 @@ fun skyFramePalette(
         hazeDensity = hazeDensity,
         dust = dust,
         mode = mode,
+        lightX = lighting.dirX,
+        lightY = lighting.dirY,
+        lightZ = lighting.dirZ,
+        exposure = lighting.exposure,
+        spin = spin,
     )
 }
 
-/** 天体入口：从 CelestialBody 读取场景类型、天气、太阳高度与海拔后委托纯函数。 */
+/** 天体入口：从 CelestialBody 读取场景类型、天气、太阳高度/方位与海拔后委托纯函数。 */
 fun skyFramePalette(body: CelestialBody, palette: HeroPalette): SkyFramePalette = skyFramePalette(
     kind = body.scene.kind,
     condition = body.condition,
     solarElevationDeg = body.solarElevationDeg,
     elevationM = body.climateSpec?.elevationM ?: 0.0,
     palette = palette,
+    solarAzimuthDeg = body.solarAzimuthDeg,
+    spin = com.xinghou.core.scene.AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis()),
 )

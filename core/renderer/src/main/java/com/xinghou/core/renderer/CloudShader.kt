@@ -64,12 +64,8 @@ vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
     int shadowSteps = int(uCloudShadowSteps + 0.5);
     float stepLen = (t1 - t0) / float(steps);
     float wind = uPhase * uCloudWind;
-    float sunYTop = 1.0 - uSunPos.y;
-    vec3 sunDir = normalize(vec3(
-        (uSunPos.x - 0.5) * aspect * 0.82,
-        max(horizon - sunYTop, 0.0) * 1.55 + 0.35,
-        0.55
-    ));
+    // 朝太阳自阴影方向与天空/地形共用统一光照方向（片元 uv 自底向上，翻转 y）
+    vec3 sunDir = normalize(vec3(uLightDir.x, -uLightDir.y, uLightDir.z));
     float cosTheta = dot(rd, sunDir);
     float phase = mix(cloudHG(cosTheta, 0.62), cloudHG(cosTheta, -0.25), 0.30) * 4.4;
     vec3 sunLight = uSunColor * mix(0.16, 1.12, uDaylight);

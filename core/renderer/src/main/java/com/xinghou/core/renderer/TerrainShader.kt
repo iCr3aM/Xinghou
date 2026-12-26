@@ -79,8 +79,8 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
     vec2 uvTop = vec2(uv.x, 1.0 - uv.y);
     vec3 outCol = col;
     if (uTerrainMode < 1.5) {
-        // 高海拔雪山：三层山体轮廓固定，质量档只降噪声倍频（uDetail 仅用于 tFbm/tRidged），不改轮廓与材质分布
-        vec3 lightDir = normalize(vec3(sign(uSunPos.x - 0.5) * 0.62, -0.42, 0.66));
+        // 高海拔雪山：三层山体轮廓固定，质量档只降噪声倍频（uDetail 仅用于 tFbm/tRidged），不改轮廓与材质分布；光照方向由 AstronomyLighting 统一驱动
+        vec3 lightDir = normalize(uLightDir);
         for (int i = 0; i < 3; i++) {
             float fi = float(i);
             float freq = 2.2 + fi * 1.4;

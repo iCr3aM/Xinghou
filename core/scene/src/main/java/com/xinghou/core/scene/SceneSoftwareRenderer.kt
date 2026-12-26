@@ -89,10 +89,13 @@ private class Ctx(
             look.deck != null -> deckPixel(u, v, look.deck)
             else -> skyPixel(u, v)
         }
-        // 与 AGSL 相同的收尾压暗，保证边缘与构图一致
-        col[0] *= mix(0.70f, 1f, ss(0f, 0.62f, u)) * mix(0.80f, 1f, ss(0f, 0.10f, v))
-        col[1] *= mix(0.70f, 1f, ss(0f, 0.62f, u)) * mix(0.80f, 1f, ss(0f, 0.10f, v))
-        col[2] *= mix(0.70f, 1f, ss(0f, 0.62f, u)) * mix(0.80f, 1f, ss(0f, 0.10f, v))
+        // 与 AGSL 相同的收尾压暗与昼夜曝光，保证边缘与构图一致
+        val exp = if (look.isSun) 1f else look.exposure
+        val kx = mix(0.70f, 1f, ss(0f, 0.62f, u)) * exp
+        val ky = mix(0.80f, 1f, ss(0f, 0.10f, v)) * exp
+        col[0] *= kx * ky
+        col[1] *= kx * ky
+        col[2] *= kx * ky
         return col
     }
 
@@ -372,10 +375,10 @@ private class Ctx(
                 val rockShade = mixc(floatArrayOf(0.11f, 0.13f, 0.17f), floatArrayOf(0.04f, 0.05f, 0.08f), night)
                 val haze = mixc(skyLow, skyHigh, 0.22f)
                 val aa = max(1.4f / 900f, 0.0012f)
-                val lightLen = sqrt(AlpineModel.LIT_DIR_X * AlpineModel.LIT_DIR_X + AlpineModel.LIT_DIR_Y * AlpineModel.LIT_DIR_Y + AlpineModel.LIT_DIR_Z * AlpineModel.LIT_DIR_Z)
-                val ldx = sunSide * AlpineModel.LIT_DIR_X / lightLen
-                val ldy = AlpineModel.LIT_DIR_Y / lightLen
-                val ldz = AlpineModel.LIT_DIR_Z / lightLen
+                val lightLen = sqrt(look.lightX * look.lightX + look.lightY * look.lightY + look.lightZ * look.lightZ)
+                val ldx = look.lightX / lightLen
+                val ldy = look.lightY / lightLen
+                val ldz = look.lightZ / lightLen
                 val wisp = n(u * 2.4f + t * 0.04f, v * 10f)
                 addIn(col, mixc(floatArrayOf(0.85f, 0.90f, 0.97f), floatArrayOf(0.20f, 0.24f, 0.34f), night), ss(0.62f, 0.92f, wisp) * 0.10f * ss(horizon - 0.30f, horizon - 0.05f, v) * (1f - ss(horizon - 0.02f, horizon + 0.06f, v)))
                 for (i in 0 until AlpineModel.LAYER_COUNT) {
@@ -589,7 +592,7 @@ private class Ctx(
             val below = max(v - horizon + 0.03f, 0.0008f)
             val z = 1f / (below + 0.042f)
             val stormWarp = storm * sin(z * 0.22f + t * 3f) * 0.18f
-            val q1x = (u - 0.5f) * z * 0.55f + t * 0.15f + stormWarp
+            val q1x = (u - 0.5f) * z * 0.55f + t * 0.15f + stormWarp + look.spin * 6.2832f
             val q1y = z * 0.30f
             val n1 = fbm(q1x * 0.9f, q1y * 0.9f)
             val w = fbm(q1x * 0.55f + t * 0.08f, q1y * 0.55f + 2.7f)

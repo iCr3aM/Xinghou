@@ -227,6 +227,7 @@ data class CelestialBody(
     val forecastKind: String = "NORMAL",
     val specialSpec: SpecialSpec? = null,
     val solarElevationDeg: Double = 35.0,
+    val solarAzimuthDeg: Double = 180.0,
     val metrics: AtmosphericMetrics = AtmosphericMetrics(),
     val wind: WindInfo? = null,
     val yesterday: DayActual? = null,

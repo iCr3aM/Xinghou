@@ -248,8 +248,9 @@ private fun SkyShaderScene(
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
     val moonPhase = remember { MoonPhasePolicy.phaseFor(System.currentTimeMillis()) }
     val earthshine = MoonPhasePolicy.earthshine(moonPhase)
-    val look = remember(body.condition, body.scene, body.solarElevationDeg, palette, moonPhase) {
-        sceneLookFor(body, palette, moonPhase, earthshine)
+    val spin = remember(body.scene.kind) { AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis()) }
+    val look = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg, palette, moonPhase) {
+        sceneLookFor(body, palette, moonPhase, earthshine, spin)
     }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
@@ -270,6 +271,9 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uDaylight", look.daylight)
         shader.setFloatUniform("uMoonPhase", look.moonPhase)
         shader.setFloatUniform("uEarthshine", look.earthshine)
+        shader.setFloatUniform("uLightDir", look.lightX, look.lightY, look.lightZ)
+        shader.setFloatUniform("uExposure", look.exposure)
+        shader.setFloatUniform("uAmbient", look.ambient)
         drawRect(brush = brush)
     }
 }
@@ -289,6 +293,10 @@ private fun CloudDeckShaderScene(
     }
     val detail = layers.cloudSteps.coerceAtLeast(1).toFloat()
     val deck = remember(body.scene.kind) { cloudDeckLook(body.scene.kind) ?: cloudDeckLook(SceneKind.JUPITER_BANDS)!! }
+    val spin = remember(body.scene.kind) { AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis()) }
+    val lighting = remember(body.solarElevationDeg) {
+        AstronomyLighting.sunLighting(body.scene.kind, body.solarElevationDeg, body.solarAzimuthDeg)
+    }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
         shader.setFloatUniform("iResolution", widthPx, heightPx)
@@ -297,6 +305,8 @@ private fun CloudDeckShaderScene(
         shader.setFloatUniform("uStyle", deck.style)
         shader.setFloatUniform("uCloud", layers.cloudCover)
         shader.setFloatUniform("uStorm", layers.storm)
+        shader.setFloatUniform("uSpin", spin)
+        shader.setFloatUniform("uExposure", lighting.exposure)
         shader.setFloatUniform("uSkyHigh", deck.skyHigh.red, deck.skyHigh.green, deck.skyHigh.blue)
         shader.setFloatUniform("uSkyLow", deck.skyLow.red, deck.skyLow.green, deck.skyLow.blue)
         shader.setFloatUniform("uCloudLight", deck.cloudLight.red, deck.cloudLight.green, deck.cloudLight.blue)
@@ -402,6 +412,9 @@ uniform float uNight;
 uniform float uDaylight;
 uniform float uMoonPhase;
 uniform float uEarthshine;
+uniform float3 uLightDir;
+uniform float uExposure;
+uniform float uAmbient;
 $NOISE_COMMON
 // 高海拔雪山山脊剖面：大尺度山体轮廓为主、中尺度脊线为辅；轮廓权重与质量档无关（只降倍频）。
 float alpineRidge(float x, float freq, float seed) {
@@ -649,7 +662,7 @@ half4 main(float2 fragCoord) {
         float3 rockShade = mix(float3(0.11, 0.13, 0.17), float3(0.04, 0.05, 0.08), night);
         float3 haze = mix(skyLow, skyHigh, 0.22);
         float aa = max(1.4 / iResolution.y, 0.0012);
-        float3 lightDir = normalize(float3(sunSide * 0.62, -0.42, 0.66));
+        float3 lightDir = normalize(uLightDir);
         // 高层薄云丝
         float wisp = vnoise(float2(uv.x * 2.4 + t * 0.04, uv.y * 10.0));
         col += mix(float3(0.85, 0.90, 0.97), float3(0.20, 0.24, 0.34), night) * smoothstep(0.62, 0.92, wisp) * 0.10
@@ -802,6 +815,7 @@ half4 main(float2 fragCoord) {
     }
     col *= mix(0.70, 1.0, smoothstep(0.0, 0.62, uv.x));
     col *= mix(0.80, 1.0, smoothstep(0.0, 0.10, uv.y));
+    col *= uExposure;
     return half4(col, 1.0);
 }
 """
@@ -813,6 +827,8 @@ uniform float uDetail;
 uniform float uStyle;
 uniform float uCloud;
 uniform float uStorm;
+uniform float uSpin;
+uniform float uExposure;
 uniform float3 uSkyHigh;
 uniform float3 uSkyLow;
 uniform float3 uCloudLight;
@@ -858,7 +874,7 @@ half4 main(float2 fragCoord) {
         float below = max(uv.y - horizon + 0.03, 0.0008);
         float z = 1.0 / (below + 0.042);
         float stormWarp = uStorm * sin(z * 0.22 + t * 3.0) * 0.18;
-        float2 q1 = float2((cloudUV.x - 0.5) * z * 0.55 + t * 0.15 + stormWarp, z * 0.30);
+        float2 q1 = float2((cloudUV.x - 0.5) * z * 0.55 + t * 0.15 + stormWarp + uSpin * 6.2832, z * 0.30);
         float n1 = fbm(q1 * 0.9);
         float w = fbm(q1 * 0.55 + float2(t * 0.08, 2.7));
         float bands = 0.5 + 0.5 * sin(z * 0.82 + n1 * 6.0 + w * 2.4 + t * 0.42);
@@ -931,6 +947,7 @@ half4 main(float2 fragCoord) {
     col = mix(col, uSkyLow * 0.45, smoothstep(0.88, 1.0, uv.y) * 0.5);
     col *= mix(0.62, 1.0, smoothstep(0.0, 0.62, uv.x));
     col *= mix(0.78, 1.0, smoothstep(0.0, 0.14, uv.y));
+    col *= uExposure;
     return half4(col, 1.0);
 }
 """

@@ -22,6 +22,9 @@ internal class SkyProgram {
     private var uSunColor = -1
     private var uHazeColor = -1
     private var uSunPos = -1
+    private var uLightDir = -1
+    private var uExposure = -1
+    private var uSpin = -1
     private var uDaylight = -1
     private var uMoonPhase = -1
     private var uEarthshine = -1
@@ -104,6 +107,9 @@ internal class SkyProgram {
         uSunColor = GLES20.glGetUniformLocation(program, "uSunColor")
         uHazeColor = GLES20.glGetUniformLocation(program, "uHazeColor")
         uSunPos = GLES20.glGetUniformLocation(program, "uSunPos")
+        uLightDir = GLES20.glGetUniformLocation(program, "uLightDir")
+        uExposure = GLES20.glGetUniformLocation(program, "uExposure")
+        uSpin = GLES20.glGetUniformLocation(program, "uSpin")
         uDaylight = GLES20.glGetUniformLocation(program, "uDaylight")
         uMoonPhase = GLES20.glGetUniformLocation(program, "uMoonPhase")
         uEarthshine = GLES20.glGetUniformLocation(program, "uEarthshine")
@@ -251,6 +257,9 @@ internal class SkyProgram {
         if (uHazeColor >= 0) setColor(uHazeColor, sky.hazeArgb)
         // 色板 sunY 为自顶向下坐标，片元 uv.y 自底向上，上传前翻转保证太阳/月亮与 AGSL 构图一致
         if (uSunPos >= 0) GLES20.glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)
+        if (uLightDir >= 0) GLES20.glUniform3f(uLightDir, sky.lightX, sky.lightY, sky.lightZ)
+        if (uExposure >= 0) GLES20.glUniform1f(uExposure, sky.exposure)
+        if (uSpin >= 0) GLES20.glUniform1f(uSpin, sky.spin)
         if (uDaylight >= 0) GLES20.glUniform1f(uDaylight, sky.daylight)
         if (uMoonPhase >= 0) GLES20.glUniform1f(uMoonPhase, moonPhase)
         if (uEarthshine >= 0) GLES20.glUniform1f(uEarthshine, earthshine)

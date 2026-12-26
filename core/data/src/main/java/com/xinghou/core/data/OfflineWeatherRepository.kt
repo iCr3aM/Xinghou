@@ -220,6 +220,7 @@ class OfflineWeatherRepository(
             details = details,
             advice = advice,
             solarElevationDeg = 90.0 - snapshot.astronomy.solarZenithDeg,
+            solarAzimuthDeg = snapshot.astronomy.solarAzimuthDeg,
             metrics = snapshot.metrics,
             wind = snapshot.wind ?: WindInfo.parse(snapshot.forecast.firstOrNull()?.windText),
             yesterday = snapshot.yesterday,

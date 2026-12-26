@@ -150,6 +150,7 @@ REQUIRED_FILES = [
     "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneModel.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/AstronomyLighting.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneMask.kt",
     "core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt",
@@ -619,6 +620,27 @@ def main() -> int:
           and "object SceneSoftwareRenderer" in software_src and "AlpineModel.SNOW_LO" in software_src,
           "D3 质量档守卫：山体层数/几何频率/雪线权重不随 uDetail 变化，AGSL/GLES/回退共用同一场景模型",
           "TerrainShader/SunShader/ShaderScene/SceneModel/SceneSoftwareRenderer")
+    astro_light_src = read(scene_dir / "AstronomyLighting.kt")
+    cloud_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
+    gles_shaders_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
+    sky_program_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt")
+    sky_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
+    celestial_model_src = read(ROOT / "core/model/src/main/kotlin/com/xinghou/core/model/CelestialBody.kt")
+    repo_src = read(ROOT / "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt")
+    check("data class SunLighting" in astro_light_src and "data class BodyRotation" in astro_light_src
+          and "fun sunLighting(" in astro_light_src and "fun bodyRotation(" in astro_light_src
+          and "fun rotationPhase(" in astro_light_src and "fun defaultSunPos(" in astro_light_src
+          and "AstronomyLighting.sunLighting(" in shader_src
+          and "uLightDir" in shader_src and "uExposure" in shader_src
+          and "normalize(float3(sunSide * 0.62" not in shader_src
+          and "normalize(uLightDir)" in terrain_shader_src
+          and "uLightDir" in cloud_shader_src and "uniform vec3 uLightDir;" in gles_shaders_src
+          and "uExposure" in gles_shaders_src and "uSpin" in gles_shaders_src
+          and "uLightDir" in sky_program_src and "uExposure" in sky_program_src and "uSpin" in sky_program_src
+          and "AstronomyLighting.sunLighting(" in sky_model_src and "AstronomyLighting.defaultSunPos(" in sky_model_src
+          and "solarAzimuthDeg" in celestial_model_src and "solarAzimuthDeg = snapshot.astronomy.solarAzimuthDeg" in repo_src,
+          "D6 天文光照守卫：太阳方位/高度→屏幕位置与统一光照方向/曝光/自转相位，AGSL/GLES/回退共用",
+          "AstronomyLighting + ShaderScene + TerrainShader + CloudShader + SkyModel/SkyProgram")
     for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL",
                    "starfield", "fbm", "uDetail", "ScaledShaderCanvas"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")

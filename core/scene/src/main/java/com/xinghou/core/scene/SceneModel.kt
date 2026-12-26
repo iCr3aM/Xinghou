@@ -42,6 +42,12 @@ data class SceneLook(
     val deckCover: Float = 0.68f,
     val deckStorm: Float = 0.22f,
     val isSun: Boolean = false,
+    val lightX: Float = 0f,
+    val lightY: Float = -0.5f,
+    val lightZ: Float = 0.86f,
+    val exposure: Float = 1f,
+    val ambient: Float = 1f,
+    val spin: Float = 0f,
 )
 
 /** 天气 → 云量/风暴强度（与质量档无关，AGSL/GLES/回退共用）。 */
@@ -65,6 +71,7 @@ fun sceneLookFor(
     palette: HeroPalette,
     moonPhase: Float = MoonPhasePolicy.phaseFor(System.currentTimeMillis()),
     earthshine: Float = MoonPhasePolicy.earthshine(moonPhase),
+    spin: Float = 0f,
 ): SceneLook {
     val cond = body.condition
     val kind = body.scene.kind
@@ -163,13 +170,14 @@ fun sceneLookFor(
     }
     val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
     val deck = cloudDeckLook(kind)
+    val lighting = AstronomyLighting.sunLighting(kind, body.solarElevationDeg, body.solarAzimuthDeg, alpine)
     return SceneLook(
         mode = mode,
         cloud = cloud,
         precip = precip,
         cloudColor = cloudColor,
         sunColor = sunColor,
-        sunPos = sunPos,
+        sunPos = Offset(lighting.screenX, lighting.screenY),
         top = palette.top,
         mid = palette.mid,
         bottom = palette.bottom,
@@ -182,6 +190,12 @@ fun sceneLookFor(
         deckCover = sceneCloudCoverFor(cond),
         deckStorm = sceneStormFor(cond),
         isSun = kind == SceneKind.SUN_PHOTOSPHERE,
+        lightX = lighting.dirX,
+        lightY = lighting.dirY,
+        lightZ = lighting.dirZ,
+        exposure = lighting.exposure,
+        ambient = lighting.ambient,
+        spin = spin,
     )
 }
 

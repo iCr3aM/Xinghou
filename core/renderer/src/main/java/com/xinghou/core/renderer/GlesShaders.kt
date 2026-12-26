@@ -22,6 +22,9 @@ uniform vec3 uBottom;
 uniform vec3 uSunColor;
 uniform vec3 uHazeColor;
 uniform vec2 uSunPos;
+uniform vec3 uLightDir;
+uniform float uExposure;
+uniform float uSpin;
 uniform float uDaylight;
 uniform float uMoonPhase;
 uniform float uEarthshine;
@@ -147,7 +150,8 @@ void main() {
     col = applyTerrain(col, uv, aspect);
     col = applyFog(col, uv, aspect);
 
-    // 4×4 有序抖动抑制渐变色带
+    // 4×4 有序抖动抑制渐变色带，并应用昼夜曝光
+    col *= uExposure;
     col += dither(gl_FragCoord.xy) / 255.0;
 
     float fade = 1.0 - smoothstep(0.72, 1.0, y);
