@@ -386,9 +386,9 @@ def audit_logic_guards() -> None:
           and "textAlign = TextAlign.Center" in day_card_body
           and "TextAlign.Start" not in day_card_body
           and "padding(horizontal = 4.dp" in day_card_body
-          and "maxLines = Int.MAX_VALUE" in day_card_body
+          and "life_day_advice_" in day_card_body and "life_day_summary_" not in day_card_body
           and "RoundedCornerShape" not in life_src and "RoundedCornerShape" not in life_sheet_src,
-          "U09 守卫：生活建议首页 tile 与 Sheet 三日列内容居中、无卡片、正文不截断",
+          "U09 守卫：生活建议首页 tile 与 Sheet 三日列内容居中、无卡片、仅短标签无口号摘要",
           "LifeAdviceSection + LifeAdviceSheet")
     check("sheetContentBottomPadding" in sheet_src and "navigationBarsPadding" in sheet_src
           and "navigationBarsPadding" not in life_sheet_src
@@ -1139,13 +1139,14 @@ def check_sheet_and_probability_guards(files: dict[str, str]) -> list[tuple[str,
 
     life_checks = {
         "调用 dailyAdviceFor(": "dailyAdviceFor(" in life_sheet,
-        "渲染 daily.summary": "daily.summary" in life_sheet,
+        "不再渲染口号摘要": "daily.summary" not in life_sheet and "life_day_summary_" not in life_sheet,
+        "渲染建议标签 tag": "life_day_advice_" in life_sheet,
         "旧轮换 dayAdviceLabel 已移除": "dayAdviceLabel" not in life_sheet,
     }
     results.append((
-        "Task 2 守卫：LifeAdviceSheet 使用 dailyAdviceFor 渲染差异化正文",
+        "Task 2 守卫：LifeAdviceSheet 仅渲染建议标签与图标、无口号短句摘要",
         all(life_checks.values()),
-        "缺项: " + ", ".join(k for k, v in life_checks.items() if not v) if not all(life_checks.values()) else "三日正文接入满足",
+        "缺项: " + ", ".join(k for k, v in life_checks.items() if not v) if not all(life_checks.values()) else "三日标签接入满足",
     ))
 
     ds_ok = ":core:domain" not in design_gradle and "com.xinghou.core.domain" not in sheet

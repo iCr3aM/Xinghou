@@ -348,7 +348,7 @@ class XinghouUiBehaviorTest {
         rule.onNodeWithTag("advice_tile_0").performClick()
         rule.waitForIdle()
 
-        val summaries = mutableListOf<String>()
+        val adviceLabels = mutableListOf<String>()
         for (i in 0 until 3) {
             val column = rule.onNodeWithTag("life_day_col_$i", useUnmergedTree = true).getUnclippedBoundsInRoot()
             val label = rule.onNodeWithTag("life_day_label_$i", useUnmergedTree = true).getUnclippedBoundsInRoot()
@@ -356,9 +356,10 @@ class XinghouUiBehaviorTest {
                 "Sheet 第 $i 列文字中心应居中，偏差 ${abs(column.centerX() - label.centerX())}dp",
                 abs(column.centerX() - label.centerX()) <= 2f,
             )
-            summaries += rule.onNodeWithTag("life_day_summary_$i", useUnmergedTree = true).textValue()
+            adviceLabels += rule.onNodeWithTag("life_day_advice_$i", useUnmergedTree = true).textValue()
         }
-        assertEquals("三日建议正文应互不相同", 3, summaries.toSet().size)
+        assertEquals("三日建议标签应齐全", 3, adviceLabels.size)
+        assertTrue("三日建议标签不得为空", adviceLabels.all { it.isNotBlank() })
     }
 
     @Test

@@ -152,7 +152,7 @@ private fun DayAdviceCard(
     val highText = TemperatureFormatter.formatDayHigh(day, unit)
     val lowText = TemperatureFormatter.formatDayLow(day, unit)
     val tempText = if (largeText) "高 $highText\n低 $lowText" else "$highText / $lowText"
-    val daily = dailyAdviceFor(day, advice, unit, special, dayIndex = index)
+    val daily = dailyAdviceFor(day, advice, special)
     Column(
         modifier = modifier
             .testTag("life_day_col_$index")
@@ -200,18 +200,8 @@ private fun DayAdviceCard(
             role = AdaptiveTextTokens.Condition,
             color = colors.inkPrimary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("life_day_advice_$index"),
             maxLines = 2,
-            lineBreak = LineBreak.Paragraph,
-        )
-        Spacer(Modifier.height(LayoutTokens.rowGap))
-        XinghouText(
-            text = daily.summary,
-            role = AdaptiveTextTokens.Caption,
-            color = colors.inkSecondary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().testTag("life_day_summary_$index"),
-            maxLines = Int.MAX_VALUE,
             lineBreak = LineBreak.Paragraph,
         )
     }

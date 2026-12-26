@@ -957,9 +957,9 @@ def _good_task2_guard_files() -> dict[str, str]:
             "}\n"
         ),
         "life_sheet": (
-            "val daily = dailyAdviceFor(day, advice, unit, special)\n"
+            "val daily = dailyAdviceFor(day, advice, special)\n"
             "Text(text = daily.label)\n"
-            "Text(text = daily.summary)\n"
+            'modifier = Modifier.fillMaxWidth().testTag("life_day_advice_$index")\n'
         ),
         "design_gradle": 'implementation(project(":core:model"))\n',
     }
@@ -1079,6 +1079,7 @@ class Task2StaticGuardTest(unittest.TestCase):
             ("process_policy", 'val c = "云量 ${m.precipProbabilityPct}%"', "过程摘要"),
             ("instrument", 'val p = body.forecast.firstOrNull()?.probability\ninstrumentCardsFor(body, unit)', "InstrumentGrid"),
             ("life_sheet", "val daily = dailyAdviceFor(day, advice, unit, special)\nText(daily.label)\ndayAdviceLabel(day)\n", "LifeAdviceSheet"),
+            ("life_sheet", good["life_sheet"] + "Text(text = daily.summary)\n", "LifeAdviceSheet"),
             ("design_gradle", good["design_gradle"] + 'implementation(project(":core:domain"))\n', "designsystem"),
         ]
         for key, value, keyword in other_mutations:
