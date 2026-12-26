@@ -239,16 +239,14 @@ def audit_logic_guards() -> None:
         "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
     ]:
         check("statusBarsPadding()" in read(screen), "UI 守卫：二级页状态栏留白", screen)
-    thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
-    thumbs = list(thumb_dir.glob("body_*.webp")) if thumb_dir.is_dir() else []
-    stray_png = list(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
-    thumb_total = sum(f.stat().st_size for f in thumbs)
-    check(len(thumbs) == 128 and not stray_png
-          and all(f.stat().st_size <= 40 * 1024 for f in thumbs) and thumb_total <= 4 * 1024 * 1024
-          and "offline/thumbs/body_" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
+    thumb_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
+    check(not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
+          and not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
+          and "BitmapFactory" not in thumb_src and "assets.open(" not in thumb_src and "offline/thumbs" not in thumb_src
+          and "Canvas(" in thumb_src and "SceneKind." in thumb_src and "when (kind)" in thumb_src
           and "SceneThumbnail(" in manage_src,
-          "管理页守卫：预烘焙 640x204 WebP 缩略图 128 张、单张 ≤40KB、总量 ≤4MB 且缺图渐变回退",
-          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB / 残留 PNG {len(stray_png)}")
+          "D2 管理页守卫：零真实图片，SceneThumbnail 全程序化绘制且管理页接入",
+          "offline/scenes 与 offline/thumbs 已删除，缩略图 Canvas 程序化")
     life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
     check("XinghouSheet(" in life_src and "XinghouSheetHeader(" in life_src
           and "LayoutTokens.pageHorizontalPadding" in life_src
@@ -270,46 +268,25 @@ def audit_logic_guards() -> None:
     rt = read(scene_dir / "SceneRuntime.kt")
     check(not (scene_dir / "WeatherScene.kt").exists()
           and "LegacyHeroScene" not in scene_all and "LegacyWeatherVeil" not in scene_all
-          and "lineTo(" not in scene_all and "relativeLineTo(" not in scene_all
-          and "drawOval(" not in scene_all and "addOval(" not in scene_all and "Path()" not in scene_all
+          and "drawOval(" not in scene_all and "addOval(" not in scene_all and "ScenePlate" not in scene_all
           and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
-          "动效守卫：AGSL 写实场景 + 写实回退，旧低多边形回退已移除", "ShaderScene + SceneFallback")
+          "动效守卫：AGSL 写实场景 + 程序化写实回退（零真实图片），旧低多边形与底图实现已移除", "ShaderScene + SceneFallback")
     check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
           and "plasma" in sh and "float horizon = 0.60" in sh,
           "场景守卫：气态天体 1 bar 云海 + 太阳光球层第一人称，旧太空球视角已移除", "")
     check("fun SceneFallback" in fb and "fun SoftSkyScene" in fb and "fun SoftWeatherVeil" in fb
+          and "drawSoftSceneFeature(" in fb and "ScenePlateLayer(" not in fb
           and "float fbm(float2 p)" in sh and "float(i) >= uDetail" in sh
           and "data class SceneTier" in rt and "fun resolveScenePath(" in rt
-          and "SceneFallback(" in sh and "ScenePlateLayer(" not in sh,
-          "场景守卫：API<33/失败走参考底图或柔光写实回退，质量档分档与云步进生效", "SceneFallback + SceneTier")
-    # 场景底图守卫：manifest 必须覆盖全部 SceneKind（地球城市保留 AGSL，珠峰走 body.id 覆盖），
-    # 且 APK 内 WebP 单张 ≤250KB、总量 ≤5MB；运行时映射与 manifest 同源由脚本生成。
+          and "SceneFallback(" in sh and "ScenePlate" not in sh,
+          "场景守卫：API<33/失败走程序化写实回退（零真实图片），质量档分档与云步进生效", "SceneFallback + SceneTier")
     scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
-    try:
-        smanifest = json.loads(read(scenes_dir / "manifest.json"))
-        covered_kinds = {p.get("sceneKind") for p in smanifest.get("plates", [])}
-        required_kinds = {
-            "MARS_TWILIGHT", "MOON_NIGHT", "MERCURY_SOLAR", "VENUS_CLOUD", "JUPITER_BANDS",
-            "SATURN_RINGS", "URANUS_BANDS", "NEPTUNE_BANDS", "PLUTO_ICE", "SUN_PHOTOSPHERE",
-            "DEEP_SEA", "EXO_ROCKY", "EXO_HOT_JUPITER", "EXO_SUB_NEPTUNE", "BLACK_HOLE",
-            "SUPERNOVA_REMNANT", "SUPERNOVA_PROGENITOR", "MAGNETAR", "TITAN", "IO",
-            "ENCELADUS", "HOT_JUPITER", "LAVA_PLANET", "GALAXY",
-        }
-        missing_kinds = sorted(required_kinds - covered_kinds)
-        webp_files = sorted(scenes_dir.glob("*.webp"))
-        oversize = [f.name for f in webp_files if f.stat().st_size > 250 * 1024]
-        total_kb = sum(f.stat().st_size for f in webp_files) // 1024
-        ok_plates = not missing_kinds and not oversize and total_kb <= 5 * 1024
-        detail = (f"缺失 {missing_kinds}; 超限 {oversize}; 总量 {total_kb} KB"
-                  if not ok_plates else f"{len(webp_files)} 张, {total_kb} KB, 全 SceneKind 覆盖")
-    except Exception as exc:  # noqa: BLE001
-        ok_plates = False
-        detail = repr(exc)
-    check(ok_plates, "场景守卫：SceneKind 底图全覆盖且 WebP 体积合规", detail)
-    plate_src = read("core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt")
-    check("byBodyId[body.id] ?: bySceneKind[body.scene.kind]" in plate_src
-          and "SceneKind.MARS_TWILIGHT to " in plate_src and "SceneKind.GALAXY to " in plate_src,
-          "场景守卫：底图解析为 body.id 精确覆盖 + SceneKind 共用底图两级映射", "ScenePlates.resolve")
+    thumbs_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
+    plate_file = scene_dir / "ScenePlate.kt"
+    check(not scenes_dir.exists() and not thumbs_dir.exists() and not plate_file.exists()
+          and "ScenePlate" not in scene_all and "FALLBACK_PLATE" not in rt and "STATIC_PLATE" not in rt,
+          "D2 场景守卫：真实图片资产与 ScenePlate 已彻底移除，场景与回退全程序化",
+          "offline/scenes、offline/thumbs、ScenePlate.kt 均不存在")
     all_src = "\n".join(t for _, t in kotlin_sources())
     check("星候知识" not in all_src and "ExploreBar" not in all_src and "KnowledgeRoute" not in all_src,
           "产品守卫：星候知识已彻底移除", "普通天气 App，无科普入口")
@@ -489,9 +466,10 @@ def audit_logic_guards() -> None:
           and "地球参考" not in settings_src
           and "[REQUIRED]" in attr_src and "[PUBLIC]" in attr_src and "[OTHER]" in attr_src
           and "SIL Open Font License 1.1" in attr_src
+          and "CC BY" not in attr_src and "场景素材" not in attr_src
           and "气候态参考值" not in attr_src and "系统权限" not in attr_src
           and chr(0xB7) not in attr_src,
-          "C10 守卫：设置页单位优先、数据来源≤2 行、分组署名资源（必署/公有领域/其他）无间隔号",
+          "C10/D2 守卫：设置页单位优先、数据来源≤2 行、分组署名仅保留字体与数据来源、无真实场景素材署名",
           "SettingsScreen + attribution")
     check("frameRect()" in gauges_src and "PressureTrack(" in gauges_src
           and "StrokeWidth = 2.4.dp" in gauges_src and "CursorRadius = 3.dp" in gauges_src
@@ -826,72 +804,16 @@ def _strip_kotlin_comments(text: str) -> str:
 
 
 def audit_scene_plate_units_tokens() -> None:
-    """B1/B2/B3 守卫：ScenePlate 真实底图体系、建议引擎禁词与单位口径、15日/24h/吸顶 token。
-
-    B1b 扩展更多真实底图时的接法：同时更新
-    core/data/src/main/assets/offline/scenes/manifest.json 与
-    ScenePlate.kt 的 ScenePlates.resolve 映射（manifest → 映射一致性由本守卫强制），
-    并把新增 plate id 追加进 REQUIRED_SCENE_PLATES。
-    """
-    plate_src = read("core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt")
+    """B1/B2/B3/D2 守卫：零真实图片、建议引擎禁词与单位口径、15日/24h/吸顶 token。"""
     shader_src = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
-    check("uTilt" not in shader_src and "parallax(" not in shader_src and "ScenePlateLayer(" not in shader_src
-          and "ContentScale.Crop" in plate_src,
-          "B1 场景守卫：真实底图仅作参考，运行时统一走程序化 shader（已移除传感器倾斜视差）",
-          "ShaderScene.HeroScene 分流")
-
-    # body.id 精确覆盖的最低集；SceneKind 共用底图按 manifest 的 sceneKind 对齐
-    required_body_plates = ["earth_everest", "bh_sgr_a", "bh_m87"]
+    scene_dir = ROOT / "core/scene/src/main/java/com/xinghou/core/scene"
     scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
-    webp_files = sorted(scenes_dir.glob("*.webp")) if scenes_dir.is_dir() else []
-    unmapped_required = [p for p in required_body_plates if f'"{p}" to ' not in plate_src]
-    try:
-        manifest = json.loads(read("core/data/src/main/assets/offline/scenes/manifest.json"))
-        plates = manifest.get("plates", [])
-        unmapped_registered = []
-        for p in plates:
-            if p.get("bodyIds"):
-                if not all(f'"{bid}" to ' in plate_src for bid in p["bodyIds"]):
-                    unmapped_registered.append(p["id"])
-            elif f'SceneKind.{p.get("sceneKind")} to ' not in plate_src:
-                unmapped_registered.append(p["id"])
-        check(not unmapped_required and not unmapped_registered and len(plates) >= len(required_body_plates),
-              "B1 场景守卫：ScenePlate 映射覆盖主要场景且与 manifest 登记一致",
-              "; ".join(unmapped_required + unmapped_registered) if unmapped_required or unmapped_registered
-              else f"{len(required_body_plates)} 组必需 + manifest {len(plates)} 组全部接入 resolve")
-        scene_problems: list[str] = []
-        bad_hash = []
-        for p in plates:
-            source = p.get("source", {})
-            for key in ("url", "license", "licenseUrl", "credit"):
-                if not source.get(key):
-                    scene_problems.append(f"{p['id']} 缺 {key}")
-            for variant in p.get("variants", []):
-                f = scenes_dir / variant.get("file", "")
-                if not f.is_file():
-                    scene_problems.append(f"{p['id']} 缺文件 {variant.get('file')}")
-                    continue
-                if variant.get("bytes") != f.stat().st_size:
-                    scene_problems.append(f"{variant['file']} bytes 不符")
-                if not variant.get("sha256"):
-                    scene_problems.append(f"{variant['file']} 缺 sha256")
-                elif hashlib.sha256(f.read_bytes()).hexdigest() != variant["sha256"]:
-                    bad_hash.append(variant["file"])
-        check(not scene_problems and not bad_hash,
-              "B1 场景守卫：manifest license/credit/sha256 齐全且与资产实测一致",
-              "; ".join(scene_problems + [f"{x} sha256 不符" for x in bad_hash][:4])
-              if scene_problems or bad_hash
-              else f"{sum(len(p.get('variants', [])) for p in plates)} 个变体全部通过")
-    except Exception as exc:  # noqa: BLE001
-        check(False, "B1 场景守卫：场景 manifest 解析", repr(exc))
-
-    total_bytes = sum(f.stat().st_size for f in webp_files)
-    check(webp_files and total_bytes <= 5 * 1024 * 1024,
-          "B1 场景守卫：场景资产总量 ≤5MB",
-          f"{len(webp_files)} 张共 {total_bytes} B" if webp_files else "scenes 目录为空")
-    oversized = [f"{f.name} {f.stat().st_size}B" for f in webp_files if f.stat().st_size > 250 * 1024]
-    check(not oversized, "B1 场景守卫：单张场景资产 ≤250KB",
-          "; ".join(oversized[:5]) if oversized else "全部达标")
+    thumbs_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
+    check("uTilt" not in shader_src and "parallax(" not in shader_src and "ScenePlate" not in shader_src
+          and not (scene_dir / "ScenePlate.kt").exists()
+          and not scenes_dir.exists() and not thumbs_dir.exists(),
+          "B1/D2 场景守卫：真实底图资产与 ScenePlate 已移除，运行时统一程序化 shader（无传感器视差）",
+          "ScenePlate.kt / offline/scenes / offline/thumbs 均不存在")
 
     advice_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/advice/AdviceEngine.kt")
     special_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt")
@@ -1269,55 +1191,25 @@ def audit_task3_guards() -> None:
 
 TASK5_GUARD_PATHS = {
     "thumb": "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt",
-    "script": "scripts/build_scene_thumbnails.py",
-    "lru": "core/designsystem/src/main/java/com/xinghou/core/designsystem/util/LruMemoryCache.kt",
 }
 
 
 def check_task5_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
-    """Task 5 纯静态守卫：缩略图解码缓存、重烘焙脚本与 LRU 纯缓存。"""
+    """Task 5 / D2 纯静态守卫：SceneThumbnail 全程序化，不读取任何图片资产。"""
     src = {key: _guard_source(files, key, TASK5_GUARD_PATHS) for key in TASK5_GUARD_PATHS}
-    thumb, script, lru = src["thumb"], src["script"], src["lru"]
+    thumb = src["thumb"]
     results: list[tuple[str, bool, str]] = []
-
     thumb_checks = {
-        "使用 FilterQuality.High": "FilterQuality.High" in thumb,
-        "解码并发 Semaphore(4)": "Semaphore(4)" in thumb and "withPermit" in thumb,
-        "读取 .webp 资源": ".webp" in thumb,
-        "使用 LruMemoryCache 上限 24": "LruMemoryCache" in thumb and "THUMB_CACHE_MAX_ENTRIES = 24" in thumb,
-        "旧无界 HashMap 已移除": "HashMap<String, ImageBitmap?>" not in thumb,
+        "Canvas 程序化绘制": "Canvas(" in thumb and "drawRect(" in thumb and "Brush.verticalGradient" in thumb,
+        "按 SceneKind 绘制专属形态": "SceneKind." in thumb and "when (kind)" in thumb,
+        "零图片资产与解码": "BitmapFactory" not in thumb and "assets.open(" not in thumb
+            and "ImageBitmap" not in thumb and "LruMemoryCache" not in thumb
+            and "produceState" not in thumb and ".webp" not in thumb,
     }
     results.append((
-        "Task 5 守卫：SceneThumbnail 使用 WebP 高质滤波、并发限制与有界 LRU",
+        "Task 5 / D2 守卫：SceneThumbnail 全程序化（零真实图片资产）",
         all(thumb_checks.values()),
-        "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "解码缓存条件满足",
-    ))
-
-    script_checks = {
-        "尺寸常量 640x204": "W, H = 640, 204" in script,
-        "2x 超采样 1280x408": "1280" in script and "408" in script,
-        "LANCZOS 下采样": "LANCZOS" in script,
-        "WebP 输出": "WEBP" in script,
-        "已移除 4 级量化": "& 0xFC" not in script,
-        "体积硬上限 40KB/4MB": "MAX_SINGLE = 40 * 1024" in script and "MAX_TOTAL = 4 * 1024 * 1024" in script,
-        "清理旧 PNG 与失效 WebP": "unlink" in script and ".png" in script,
-    }
-    results.append((
-        "Task 5 守卫：缩略图重烘焙脚本 640x204 抗锯齿 WebP 且硬性控体积",
-        all(script_checks.values()),
-        "缺项: " + ", ".join(k for k, v in script_checks.items() if not v) if not all(script_checks.values()) else "烘焙脚本条件满足",
-    ))
-
-    lru_checks = {
-        "LruMemoryCache 类": "class LruMemoryCache" in lru,
-        "访问序 LinkedHashMap": "LinkedHashMap" in lru and "0.75f, true" in lru,
-        "同步保护": "synchronized" in lru,
-        "非正容量抛异常": "IllegalArgumentException" in lru,
-    }
-    results.append((
-        "Task 5 守卫：LruMemoryCache 纯 Kotlin 有界线程安全 LRU",
-        all(lru_checks.values()),
-        "缺项: " + ", ".join(k for k, v in lru_checks.items() if not v) if not all(lru_checks.values()) else "LRU 条件满足",
+        "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "程序化缩略图条件满足",
     ))
     return results
 
@@ -1741,17 +1633,14 @@ def check_task11_guards(files: dict[str, str], run_check: bool = False) -> list[
     required = _section_lines(attr, "REQUIRED")
     public = _section_lines(attr, "PUBLIC")
     other = _section_lines(attr, "OTHER")
-    cc_by = [line for line in required if "CC BY" in line]
     script_checks = {
         "三段头生成": "[REQUIRED]" in script and "[PUBLIC]" in script and "[OTHER]" in script,
         "支持 --check 幂等校验": "--check" in script and "不一致" in script,
-        "许可 URL 与版本校验": "licenseUrl" in script and "creativecommons.org/licenses/by/" in script,
         "字体 OFL 校验": "OFL_FILE" in script and "SIL Open Font License 1.1" in script,
-        "修改说明与无间隔号": "已裁切、调色与压缩" in script and "\\u00b7" in script,
-        "必署 10 行（9 CC BY + 字体）": len(required) == 10 and len(cc_by) == 9
-            and all("http" in line and "已" in line for line in cc_by)
+        "无真实场景素材署名": "CC BY" not in script and "ScenePlate" not in script and "manifest" not in script,
+        "必署 1 行（字体）": len(required) == 1
             and any("SIL Open Font License 1.1" in line for line in required),
-        "公有领域 17 行与其他 2 行": len(public) == 17 and len(other) == 2,
+        "公有领域为空与其他 2 行": len(public) == 0 and len(other) == 2,
         "署名资源无禁用间隔号": chr(0xB7) not in attr and "气候态参考值" not in attr and "系统权限" not in attr,
     }
     if run_check and script:
@@ -1997,7 +1886,6 @@ TASK14_GUARD_PATHS = {
     "scene_runtime": "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
     "shader_scene": "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
     "scene_fallback": "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
-    "scene_plate": "core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt",
     "motion_policy_test": "core/designsystem/src/test/kotlin/com/xinghou/core/designsystem/theme/MotionPolicyTest.kt",
 }
 
@@ -2069,7 +1957,7 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
     main_activity, navhost = src["main"], src["navhost"]
     hourly, three_day, instrument_grid, life_advice = src["hourly"], src["three_day"], src["instrument_grid"], src["life_advice"]
     fifteen_sheet, life_sheet = src["fifteen_sheet"], src["life_sheet"]
-    scene_runtime, shader_scene, scene_fallback, scene_plate = src["scene_runtime"], src["shader_scene"], src["scene_fallback"], src["scene_plate"]
+    scene_runtime, shader_scene, scene_fallback = src["scene_runtime"], src["shader_scene"], src["scene_fallback"]
     motion_test = src["motion_policy_test"]
     results: list[tuple[str, bool, str]] = []
 
@@ -2121,8 +2009,7 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "phaseProvider: (() -> Float)? = null" in shader_scene
             and "tiltProvider" not in shader_scene
             and "phaseProvider?.invoke()" in shader_scene
-            and "phaseProvider?.invoke()" in scene_fallback
-            and "phaseProvider?.invoke()" in scene_plate,
+            and "phaseProvider?.invoke()" in scene_fallback,
         "温度切换走 Motion 封装": "MotionAnimatedContent(" in home_hero
             and "animateFloatAsState" not in home_hero
             and "maxLines = 1" in home_hero,

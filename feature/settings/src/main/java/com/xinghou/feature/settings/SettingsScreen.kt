@@ -144,7 +144,7 @@ fun SettingsRoute(
                     }
                 }
                 item(key = "credits") {
-                    EditorialGroup(title = "场景素材与许可") {
+                    EditorialGroup(title = "字体与数据许可") {
                         SettingRow(
                             label = "素材与许可",
                             value = "查看署名与许可",

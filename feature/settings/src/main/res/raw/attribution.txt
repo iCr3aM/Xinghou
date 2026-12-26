@@ -1,32 +1,6 @@
 [REQUIRED]
-earth_everest（Vyacheslav Argenberg，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/
-bh_sgr_a（EHT Collaboration / ESO，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/
-bh_m87（EHT Collaboration / ESO (eso1907a)，CC BY 3.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/3.0/
-venus_venera13（Lunar and Planetary Institute (Venera 13 lander panorama)，CC BY 2.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/2.0/
-exo_hot_jupiter_eso（ESO/M. Kornmesser (eso2213a)，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/
-sn_progenitor_sn1987a（NASA, ESA, CSA, M. Matsuura (Cardiff University) et al. (Webb NIRCam)，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/
-magnetar_eso（ESA/Webb, NASA & CSA (heic2504a magnetar artist's impression)，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/
-hot_jupiter_eso（ESO/M. Kornmesser (eso2213a)，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/
-galaxy_milkyway（Steve Jurvetson，CC BY 2.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/2.0/
 界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。
 [PUBLIC]
-mars_jezero（NASA/JPL-Caltech/ASU/MSSS (PIA23727)，Public domain）：来源 https://images.nasa.gov/details/PIA23727
-moon_apollo_surface（Neil Armstrong / NASA (AS11-40-5903)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg
-mercury_messenger（NASA/Johns Hopkins APL/Carnegie Institution of Washington，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg
-jupiter_juno（NASA/JPL-Caltech/SwRI/MSSS (PIA23803)，Public domain）：来源 https://images.nasa.gov/details/PIA23803
-saturn_equinox（NASA/JPL/Space Science Institute (Cassini equinox mosaic)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg
-uranus_voyager（NASA/JPL (Voyager 2)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Uranus2.jpg
-neptune_voyager（NASA (Voyager 2)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg
-pluto_newhorizons（NASA/Johns Hopkins APL/Southwest Research Institute (New Horizons)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.jpg
-sun_sdo_aia（NASA/SDO (AIA 193 & 304 composite)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg
-deepsea_noaa（NOAA Office of Ocean Exploration and Research，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Deep_sea_corals,_Wagner_Seamount.jpg
-exo_rocky_kepler452b（NASA Ames/JPL-Caltech/T. Pyle，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Kepler-452b_artist_concept.jpg
-exo_subneptune_k218b（Illustration: NASA, ESA, CSA, Joseph Olmsted (STScI)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Exoplanet_K2-18_b_(Illustration).jpg
-sn_remnant_crab（NASA, ESA, J. Hester and A. Loll (Arizona State University)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg
-titan_methane_lake（NASA/JPL/ESA/University of Arizona (Titan atmospheric methane-lake view)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Titan_surface.jpg
-io_galileo（NASA/JPL/University of Arizona (Galileo)，Public domain）：来源 https://commons.wikimedia.org/wiki/File:Io_highest_resolution_true_color.jpg
-enceladus_cassini（NASA/JPL-Caltech/Space Science Institute (PIA17202)，Public domain）：来源 https://images.nasa.gov/details/PIA17202
-lava_55cance（NASA/JPL-Caltech (PIA22069, 55 Cancri e artist's concept)，Public domain）：来源 https://images.nasa.gov/details/PIA22069
 [OTHER]
 气候数据：星候离线气候数据 v2.0
 基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构

@@ -8,16 +8,12 @@ import org.junit.Test
 class SceneRuntimeTest {
 
     @Test
-    fun legacyApiRoutesToRealisticFallbackInsteadOfStatic() {
+    fun legacyApiRoutesToProgrammaticFallbackInsteadOfStatic() {
         val selector = SceneQualitySelector(isLowRam = false, sdkInt = 30)
         assertEquals(SceneQuality.MEDIUM, selector.initialQuality())
         assertEquals(
-            ScenePath.FALLBACK_PLATE,
-            resolveScenePath(SceneQuality.MEDIUM, sdkInt = 30, agslReady = false, hasPlate = true),
-        )
-        assertEquals(
             ScenePath.FALLBACK_SOFT,
-            resolveScenePath(SceneQuality.MEDIUM, sdkInt = 30, agslReady = false, hasPlate = false),
+            resolveScenePath(SceneQuality.MEDIUM, sdkInt = 30, agslReady = false),
         )
     }
 
@@ -35,14 +31,10 @@ class SceneRuntimeTest {
     }
 
     @Test
-    fun staticAlwaysRoutesToStaticFrameEvenWithAgs() {
-        assertEquals(
-            ScenePath.STATIC_PLATE,
-            resolveScenePath(SceneQuality.STATIC, sdkInt = 35, agslReady = true, hasPlate = true),
-        )
+    fun staticAlwaysRoutesToProgrammaticStaticFrameEvenWithAgs() {
         assertEquals(
             ScenePath.STATIC_SOFT,
-            resolveScenePath(SceneQuality.STATIC, sdkInt = 35, agslReady = true, hasPlate = false),
+            resolveScenePath(SceneQuality.STATIC, sdkInt = 35, agslReady = true),
         )
     }
 
@@ -50,15 +42,15 @@ class SceneRuntimeTest {
     fun agsOnlyWhenApi33AndShaderReady() {
         assertEquals(
             ScenePath.AGSL,
-            resolveScenePath(SceneQuality.HIGH, sdkInt = 33, agslReady = true, hasPlate = true),
-        )
-        assertEquals(
-            ScenePath.FALLBACK_PLATE,
-            resolveScenePath(SceneQuality.HIGH, sdkInt = 33, agslReady = false, hasPlate = true),
+            resolveScenePath(SceneQuality.HIGH, sdkInt = 33, agslReady = true),
         )
         assertEquals(
             ScenePath.FALLBACK_SOFT,
-            resolveScenePath(SceneQuality.MEDIUM, sdkInt = 32, agslReady = true, hasPlate = false),
+            resolveScenePath(SceneQuality.HIGH, sdkInt = 33, agslReady = false),
+        )
+        assertEquals(
+            ScenePath.FALLBACK_SOFT,
+            resolveScenePath(SceneQuality.MEDIUM, sdkInt = 32, agslReady = true),
         )
     }
 

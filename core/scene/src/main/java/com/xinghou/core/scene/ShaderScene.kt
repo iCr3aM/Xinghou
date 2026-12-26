@@ -78,8 +78,7 @@ fun HeroScene(
                 .getOrNull()
         }
     }
-    val hasPlate = remember(body.id, body.scene.kind) { ScenePlates.resolve(body) != null }
-    val path = resolveScenePath(quality, sdkInt, shader != null, hasPlate)
+    val path = resolveScenePath(quality, sdkInt, shader != null)
     remember(path, quality, paused, sdkInt, body.scene.kind, shaderKind) {
         SceneDiagnostics.logPath(path, quality, sdkInt, body.scene.kind, shaderKind.label)
     }
@@ -206,7 +205,7 @@ fun WeatherVeil(
                 .getOrNull()
         }
     }
-    val path = resolveScenePath(quality, sdkInt, shader != null, hasPlate = true)
+    val path = resolveScenePath(quality, sdkInt, shader != null)
     remember(path, quality, paused, sdkInt, body.scene.kind) {
         SceneDiagnostics.logPath(path, quality, sdkInt, body.scene.kind, "veil")
     }

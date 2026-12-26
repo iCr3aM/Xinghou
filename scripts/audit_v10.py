@@ -169,7 +169,6 @@ REQUIRED_FILES = [
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt",
     "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
     "feature/settings/src/main/res/raw/attribution.txt",
-    "scripts/build_scene_thumbnails.py",
     "scripts/build_attribution.py",
     "feature/settings/build.gradle.kts",
     "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
@@ -530,17 +529,6 @@ def main() -> int:
                    "fifteenDaySheetHeightFraction = 0.94f", "pageHorizontalPadding = 20.dp",
                    "cardSpacing = 24.dp", "topBlurBarHeight = 56.dp"]:
         check(needle in layout_tokens, "LayoutTokens 含 " + needle.split(" = ")[0], needle)
-    thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
-    thumbs = sorted(thumb_dir.glob("body_*.webp")) if thumb_dir.is_dir() else []
-    stray_png = sorted(thumb_dir.glob("body_*.png")) if thumb_dir.is_dir() else []
-    thumb_total = sum(f.stat().st_size for f in thumbs)
-    thumb_oversize = [f.name for f in thumbs if f.stat().st_size > 40 * 1024]
-    bad_dims = [f.name for f in thumbs if webp_dimensions(f) != (640, 204)]
-    check(len(thumbs) == 128 and not stray_png and not thumb_oversize and not bad_dims
-          and thumb_total <= 4 * 1024 * 1024,
-          "离线场景缩略图 128 张 640x204 WebP 齐全且体积合规",
-          f"{len(thumbs)} 张 / {thumb_total // 1024} KiB / 残留 PNG {len(stray_png)} / 尺寸异常 {len(bad_dims)}"
-          + (" / 超限: " + ", ".join(thumb_oversize[:5]) if thumb_oversize else ""))
     font_dir = ROOT / "core/designsystem/src/main/res/font"
     font_files = ["sarasa_ui_sc_light.ttf", "sarasa_ui_sc_regular.ttf", "sarasa_ui_sc_semibold.ttf"]
     check(all((font_dir / f).is_file() and (font_dir / f).stat().st_size > 200_000 for f in font_files)
@@ -574,6 +562,16 @@ def main() -> int:
           "缺失: " + ", ".join(missing_sections) if missing_sections else f"{len(section_files)} 个 section 文件齐全")
     scene_dir = ROOT / "core/scene/src/main/java/com/xinghou/core/scene"
     scene_all = "\n".join(read(p) for p in sorted(scene_dir.rglob("*.kt")))
+    scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
+    thumbs_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
+    scene_plate = scene_dir / "ScenePlate.kt"
+    design_all = "\n".join(read(p) for p in sorted((ROOT / "core/designsystem/src/main/java").rglob("*.kt")))
+    check(not scenes_dir.exists() and not thumbs_dir.exists() and not scene_plate.exists()
+          and "offline/scenes" not in scene_all and "offline/thumbs" not in design_all
+          and "ScenePlate" not in scene_all and "ScenePlate" not in design_all
+          and "BitmapFactory" not in design_all and "assets.open(" not in design_all,
+          "D2 零真实图片守卫：offline/scenes、offline/thumbs、ScenePlate 与资源解码已全部移除",
+          "scenes/thumbs 目录与 ScenePlate 均不存在，场景与缩略图全程序化")
     fallback_src = read(scene_dir / "SceneFallback.kt")
     shader_src = read(scene_dir / "ShaderScene.kt")
     scene_runtime = read(scene_dir / "SceneRuntime.kt")
@@ -588,22 +586,26 @@ def main() -> int:
     )
     check(not (scene_dir / "WeatherScene.kt").exists()
           and "LegacyHeroScene" not in scene_all and "LegacyWeatherVeil" not in scene_all
-          and "lineTo(" not in scene_all and "relativeLineTo(" not in scene_all
-          and "drawOval(" not in scene_all and "addOval(" not in scene_all and "Path()" not in scene_all,
-          "场景回退守卫：低多边形 Legacy 折线/椭圆实现已移除且不再可达",
-          "无 WeatherScene.kt / lineTo / drawOval / Path")
+          and "drawOval(" not in scene_all and "addOval(" not in scene_all
+          and "ScenePlateLayer(" not in scene_all,
+          "场景回退守卫：旧低多边形 Legacy 与真实底图实现已移除且不再可达",
+          "无 WeatherScene.kt / drawOval / ScenePlateLayer")
     check(u_detail_ready,
           "场景守卫：四份 AGSL 均在噪声库前声明 uDetail，云步进可用",
           "sky / deck / sun / veil")
     check("fun SceneFallback" in fallback_src and "fun SoftSkyScene" in fallback_src
-          and "fun SoftWeatherVeil" in fallback_src and "ScenePlateLayer(" in fallback_src,
-          "场景写实回退：参考底图 + 柔光程序化天空 + 柔和天气 veil", "SceneFallback.kt")
+          and "fun SoftWeatherVeil" in fallback_src and "ScenePlateLayer(" not in fallback_src
+          and "drawSoftSceneFeature(" in fallback_src,
+          "场景写实回退：天体专属程序化地貌 + 柔光云海 + 柔和天气 veil（零真实图片）", "SceneFallback.kt")
     for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL",
                    "starfield", "fbm", "uDetail", "ScaledShaderCanvas"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")
     for needle in ["data class SceneTier", "fun SceneQuality.tier()", "enum class ScenePath",
-                   "fun resolveScenePath(", "object SceneDiagnostics", "FALLBACK_PLATE", "STATIC_PLATE"]:
+                   "fun resolveScenePath(", "object SceneDiagnostics", "FALLBACK_SOFT", "STATIC_SOFT"]:
         check(needle in scene_runtime, "场景分档/诊断：" + needle, "")
+    check("FALLBACK_PLATE" not in scene_runtime and "STATIC_PLATE" not in scene_runtime
+          and "hasPlate" not in scene_runtime and "hasPlate" not in shader_src,
+          "D2 场景路径守卫：真实底图分支已移除，仅 AGSL 与程序化回退", "ScenePath")
     scene_palette = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePalette.kt")
     for needle in ["interface SceneRenderer", "data class SceneState", "enum class SceneQuality",
                    "object AgslSceneRenderer", "object FilamentSceneRenderer", "class SceneQualitySelector",

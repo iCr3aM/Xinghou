@@ -119,20 +119,18 @@ fun sceneLayerConfig(kind: SceneKind, condition: String, quality: SceneQuality):
 }
 
 /**
- * 渲染路径：AGSL（API 33+ 且着色器可用）、API<33/着色器失败的写实回退（随包参考底图或柔光程序化），
- * STATIC 走参考底图/单帧合成。低多边形折线回退已彻底移除。
+ * 渲染路径：AGSL（API 33+ 且着色器可用）、API<33/着色器失败的程序化写实回退（无真实图片资产），
+ * STATIC 走程序化单帧合成。低多边形折线回退已彻底移除。
  */
-enum class ScenePath { AGSL, FALLBACK_PLATE, FALLBACK_SOFT, STATIC_PLATE, STATIC_SOFT }
+enum class ScenePath { AGSL, FALLBACK_SOFT, STATIC_SOFT }
 
 fun resolveScenePath(
     quality: SceneQuality,
     sdkInt: Int,
     agslReady: Boolean,
-    hasPlate: Boolean,
 ): ScenePath = when {
-    quality == SceneQuality.STATIC -> if (hasPlate) ScenePath.STATIC_PLATE else ScenePath.STATIC_SOFT
+    quality == SceneQuality.STATIC -> ScenePath.STATIC_SOFT
     sdkInt >= Build.VERSION_CODES.TIRAMISU && agslReady -> ScenePath.AGSL
-    hasPlate -> ScenePath.FALLBACK_PLATE
     else -> ScenePath.FALLBACK_SOFT
 }
 

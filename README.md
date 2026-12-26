@@ -7,7 +7,7 @@
 - °C / °F / K 与科学计数、全目录中英文别名词条搜索、上限 10 个目的地
 - 多预警横向轮播与分组详情、15 日横向日列共享曲线、环境折算、许可分组折叠与长按复制
 - 推荐分层随机、搜索索引防抖与结果实时预览、全应用语义动效与图标循环、无障碍状态描述
-- API 33+ AGSL 分层写实场景；低版本或不可用时自动回退参考底图/柔光路径
+- API 33+ AGSL 分层写实场景；低版本或不可用时自动回退程序化写实场景（程序内不含任何真实图片）
 - 无网络权限、无账号、无广告、无遥测
 
 <p>
@@ -91,7 +91,7 @@ scripts/              # 数据/资产生成、回测、审计与验收采集脚�
 
 ## 合规与署名
 
-- 本仓库不申请网络权限；离线气候数据、场景素材、字体与公开资料署名见设置页「素材与许可」及 [attribution.txt](feature/settings/src/main/res/raw/attribution.txt)。
-- 场景参考底图来自 NASA/JPL/USGS/ESO 等公开许可资料，许可与 SHA-256 登记在 `core/data/src/main/assets/offline/scenes/manifest.json` 与 `data/sources_manifest.csv`。
+- 本仓库不申请网络权限；离线气候数据、字体与公开资料署名见设置页「素材与许可」及 [attribution.txt](feature/settings/src/main/res/raw/attribution.txt)。
+- 程序内不含任何真实图片：场景底图与缩略图已全部移除，场景与缩略图均为程序化绘制（`SceneFallback` 与 `SceneThumbnail`）。
 - `docs/ui_reference/` 仅保留说明，参考截图不随公开仓库分发；`docs/ui_concept/` 历史概念大图不打包进 APK。
 - 界面字体为 Sarasa UI SC 子集（SIL OFL 1.1）；应用图标为本地原创绘制。

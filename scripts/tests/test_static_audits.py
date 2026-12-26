@@ -1257,26 +1257,9 @@ class Task3StaticGuardTest(unittest.TestCase):
 def _good_task5_guard_files() -> dict[str, str]:
     return {
         "thumb": (
-            "private object ThumbCache { val cache = LruMemoryCache<String, ImageBitmap>(THUMB_CACHE_MAX_ENTRIES) }\n"
-            "private const val THUMB_CACHE_MAX_ENTRIES = 24\n"
-            "private val thumbDecodeSemaphore = Semaphore(4)\n"
-            "thumbDecodeSemaphore.withPermit { load(context, key) }\n"
-            'context.assets.open("offline/thumbs/body_$key.webp")\n'
-            "Image(bitmap = bmp, filterQuality = FilterQuality.High)\n"
-        ),
-        "script": (
-            "W, H = 640, 204\n"
-            "W_HI, H_HI = 1280, 408\n"
-            "img.resize((W, H), Image.Resampling.LANCZOS)\n"
-            'img.save(path, format="WEBP", quality=84, method=6)\n'
-            "MAX_SINGLE = 40 * 1024\nMAX_TOTAL = 4 * 1024 * 1024\n"
-            'for p in OUT.glob("body_*.png"): p.unlink()\n'
-        ),
-        "lru": (
-            "class LruMemoryCache<K, V>(private val maxEntries: Int) {\n"
-            "    private val map = LinkedHashMap<K, V>(maxEntries, 0.75f, true)\n"
-            "    init { if (maxEntries <= 0) throw IllegalArgumentException(\"maxEntries must be positive\") }\n"
-            "    fun get(key: K): V? = synchronized(lock) { map[key] }\n"
+            "Canvas(Modifier.matchParentSize()) {\n"
+            "    drawRect(Brush.verticalGradient(colors))\n"
+            "    when (kind) { SceneKind.EARTH_NIGHT_CLOUD -> drawPath(ridge, brush) }\n"
             "}\n"
         ),
     }
@@ -1302,34 +1285,21 @@ class Task5StaticGuardTest(unittest.TestCase):
         good_results = fn(good)
         bad = [(n, d) for n, ok, d in good_results if not ok]
         self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
-        self.assertEqual(len(good_results), 3)
+        self.assertEqual(len(good_results), 1)
 
         old = {
             "thumb": (
-                "private object ThumbCache { private val cache = HashMap<String, ImageBitmap?>() }\n"
-                'context.assets.open("offline/thumbs/body_$bodyId.png")\n'
+                "private object ThumbCache { private val cache = LruMemoryCache<String, ImageBitmap>(24) }\n"
+                'context.assets.open("offline/thumbs/body_$bodyId.webp")\n'
                 "Image(bitmap = bmp)\n"
             ),
-            "script": (
-                "W, H = 192, 128\nMAX_SINGLE = 40 * 1024\nMAX_TOTAL = 2 * 1024 * 1024\n"
-                "return max(0, min(255, int(v))) & 0xFC\n"
-            ),
-            "lru": "",
         }
-        old_results = fn(old)
-        for keyword in ("SceneThumbnail", "重烘焙脚本", "LruMemoryCache"):
-            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+        self.assertFalse(self.find_ok(fn(old), "SceneThumbnail"), "旧图片缩略图实现应 FAIL")
 
         mutations = [
-            ("thumb", good["thumb"].replace("FilterQuality.High", "FilterQuality.Low"), "SceneThumbnail"),
-            ("thumb", good["thumb"].replace("Semaphore(4)", "Semaphore(16)"), "SceneThumbnail"),
-            ("thumb", good["thumb"].replace(".webp", ".png"), "SceneThumbnail"),
-            ("thumb", good["thumb"] + "val old = HashMap<String, ImageBitmap?>()\n", "SceneThumbnail"),
-            ("script", good["script"].replace("W, H = 640, 204", "W, H = 192, 128"), "重烘焙脚本"),
-            ("script", good["script"] + "val q = v & 0xFC\n", "重烘焙脚本"),
-            ("script", good["script"].replace("MAX_TOTAL = 4 * 1024 * 1024", "MAX_TOTAL = 2 * 1024 * 1024"), "重烘焙脚本"),
-            ("lru", good["lru"].replace("0.75f, true", "0.75f, false"), "LruMemoryCache"),
-            ("lru", good["lru"].replace("synchronized(lock)", "map"), "LruMemoryCache"),
+            ("thumb", good["thumb"] + "val old = BitmapFactory.decodeStream(stream)\n", "SceneThumbnail"),
+            ("thumb", good["thumb"].replace("when (kind)", "when (0)"), "SceneThumbnail"),
+            ("thumb", good["thumb"].replace("Canvas(", "Box("), "SceneThumbnail"),
         ]
         for key, value, keyword in mutations:
             mutated = dict(good)
@@ -1348,17 +1318,10 @@ class Task5StaticGuardTest(unittest.TestCase):
 
 
 class WebpDimensionsTest(unittest.TestCase):
-    def test_all_baked_thumbnails_are_640x204_webp_and_no_png_left(self):
-        thumb_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
-        webps = sorted(thumb_dir.glob("body_*.webp"))
-        pngs = sorted(thumb_dir.glob("body_*.png"))
-        self.assertEqual(128, len(webps))
-        self.assertEqual([], pngs)
-        wrong = [(f.name, audit_v10.webp_dimensions(f)) for f in webps if audit_v10.webp_dimensions(f) != (640, 204)]
-        self.assertEqual([], wrong)
-        total = sum(f.stat().st_size for f in webps)
-        self.assertLessEqual(total, 4 * 1024 * 1024)
-        self.assertLessEqual(max(f.stat().st_size for f in webps), 40 * 1024)
+    def test_real_scene_and_thumbnail_assets_removed(self):
+        self.assertFalse((ROOT / "core/data/src/main/assets/offline/scenes").exists())
+        self.assertFalse((ROOT / "core/data/src/main/assets/offline/thumbs").exists())
+        self.assertFalse((ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt").exists())
 
 
 def _good_task7_guard_files() -> dict[str, str]:
@@ -1913,22 +1876,16 @@ class Task10StaticGuardTest(unittest.TestCase):
 
 
 def _good_task11_guard_files() -> dict[str, str]:
-    required_lines = [
-        f"scene_{i}（Author {i}，CC BY 4.0）：已裁切、调色与压缩；许可 https://creativecommons.org/licenses/by/4.0/"
-        for i in range(9)
-    ] + ["界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。"]
-    public_lines = [f"public_{i}（Agency {i}，Public domain）：来源 https://example.org/{i}" for i in range(17)]
+    required_lines = ["界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。"]
+    public_lines: list[str] = []
     other_lines = ["气候数据：星候离线气候数据 v2.0", "基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构"]
     attr = "\n".join(["[REQUIRED]", *required_lines, "[PUBLIC]", *public_lines, "[OTHER]", *other_lines]) + "\n"
     return {
         "script": (
             '"""生成 [REQUIRED] [PUBLIC] [OTHER] 分组署名。"""\n'
-            'MODIFICATION_NOTE = "已裁切、调色与压缩"\n'
             'OFL_FILE = "app/src/main/assets/licenses/SarasaGothic-OFL.txt"\n'
             'FONT_LINE = "界面字体 Sarasa UI SC（SIL Open Font License 1.1）"\n'
             'if "--check" in args:\n    print("不一致")\n'
-            'license_url = str(source.get("licenseUrl", ""))\n'
-            'license_url.startswith("https://creativecommons.org/licenses/by/")\n'
             'if "\\u00b7" in joined:\n    problems.append("dot")\n'
         ),
         "attribution": attr,
@@ -1991,8 +1948,8 @@ class Task11StaticGuardTest(unittest.TestCase):
 
         mutations = [
             ("script", good["script"].replace("--check", "--verify"), "署名资源"),
-            ("script", good["script"].replace("已裁切、调色与压缩", "已处理"), "署名资源"),
-            ("attribution", good["attribution"].replace("public_16（Agency 16，Public domain）：来源 https://example.org/16\n", ""), "署名资源"),
+            ("script", good["script"] + "CC BY 4.0\n", "署名资源"),
+            ("attribution", good["attribution"].replace("基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构\n", ""), "署名资源"),
             ("attribution", good["attribution"].replace("climate", "climate") + "x\u00b7y\n", "署名资源"),
             ("settings", good["settings"].replace("SelectionContainer { ", ""), "许可 Sheet"),
             ("settings", good["settings"].replace("publicExpanded", "expanded"), "许可 Sheet"),
@@ -2422,11 +2379,6 @@ def _good_task14_guard_files() -> dict[str, str]:
             "    val p = phaseProvider?.invoke() ?: phase\n"
             "}\n"
         ),
-        P["scene_plate"]: (
-            "@Composable fun ScenePlateLayer(body: CelestialBody, phase: Float, modifier: Modifier, layers: SceneLayers, phaseProvider: (() -> Float)? = null) {\n"
-            "    val p = phaseProvider?.invoke() ?: phase\n"
-            "}\n"
-        ),
         P["motion_policy_test"]: (
             "class MotionPolicyTest {\n"
             "    @Test fun motionSpecDisabledReturnsSnapAndEnabledKeepsActiveSpec() { val active = tween<Float>(300); val disabled = motionSpec(false, active) }\n"
@@ -2485,7 +2437,6 @@ class Task14StaticGuardTest(unittest.TestCase):
             ("home_hero", good[P["home_hero"]].replace("MotionAnimatedContent(", "AnimatedContent("), "HomeHero"),
             ("shader_scene", good[P["shader_scene"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
             ("scene_fallback", good[P["scene_fallback"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
-            ("scene_plate", good[P["scene_plate"]].replace("phaseProvider?.invoke()", "phase"), "HomeHero"),
             ("glyph_motion", good[P["glyph_motion"]].replace("if (enabledState.value) phaseState.floatValue else 0f", "if (activeState.value) phaseState.floatValue else 0f"), "U19"),
             ("glyph_motion", good[P["glyph_motion"]].replace("if (!active) return@LaunchedEffect", "if (!active) { phaseState.floatValue = 0f; return@LaunchedEffect }"), "U19"),
             ("weather_glyph", good[P["weather_glyph"]].replace("glyphPhaseOffset(phase(), kind.ordinal)", "0f"), "U19"),
