@@ -69,7 +69,7 @@ import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
-import com.xinghou.core.designsystem.theme.tokens.heroMinHeightDp
+import com.xinghou.core.designsystem.theme.tokens.heroHeightDp
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
@@ -340,23 +340,18 @@ private fun HomePageContent(
     val compact = config.screenWidthDp < 360
     val wide = config.screenWidthDp >= 600
     val landscape = config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val heroFraction = when {
-        wide || landscape -> LayoutTokens.heroHeightFractionLandscape
-        compact -> LayoutTokens.heroHeightFractionCompact
-        else -> LayoutTokens.heroHeightFraction
-    }
     val statusBarInset = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
     val textScale = with(LocalDensity.current) {
         AdaptiveTextTokens.RowLabel.base.lineHeight.toDp()
     }.value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
-    val heroMinHeight = if (landscape) {
-        heroMinHeightDp(compact, landscape = true, textScale = textScale) + statusBarInset
-    } else {
-        heroMinHeightDp(compact, landscape = false, textScale = textScale)
-    }
-    val heroHeight: Dp = (screenHeightDp * heroFraction)
-        .coerceAtLeast(heroMinHeight)
-        .coerceAtMost(560.dp)
+    val heroHeight: Dp = heroHeightDp(
+        screenHeightDp = screenHeightDp.value,
+        compact = compact,
+        wide = wide,
+        landscape = landscape,
+        textScale = textScale,
+        statusBarInsetDp = statusBarInset.value,
+    )
     val pagePadding = when {
         wide -> LayoutTokens.pageHorizontalPaddingWide
         compact -> LayoutTokens.pageHorizontalPaddingCompact

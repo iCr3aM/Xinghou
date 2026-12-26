@@ -173,9 +173,37 @@ fun heroTemperatureFontHeightDp(
     fontMetricRatio: Float = 1.25f,
 ): Float = if (availableHeightDp <= 0f) 0f else availableHeightDp * fillFraction / fontMetricRatio
 
-/** Hero 最小高度：窄屏大字号时抬高，避免温度与状态行被压缩。 */
-fun heroMinHeightDp(compact: Boolean, landscape: Boolean, textScale: Float): Dp = when {
+/** Hero 最小高度：窄屏或横屏/宽屏大字号时抬高，避免温度与状态行被压缩。 */
+fun heroMinHeightDp(
+    compact: Boolean,
+    landscape: Boolean,
+    textScale: Float,
+    wide: Boolean = false,
+): Dp = when {
+    (landscape || wide) && textScale >= 1.5f -> 240.dp
     landscape -> 176.dp
     compact && textScale >= 1.5f -> 280.dp
     else -> 220.dp
+}
+
+/** Hero 高度策略：按屏高比例与最小高度取整，并限制在 560dp 内。 */
+fun heroHeightDp(
+    screenHeightDp: Float,
+    compact: Boolean,
+    wide: Boolean,
+    landscape: Boolean,
+    textScale: Float,
+    statusBarInsetDp: Float = 0f,
+): Dp {
+    val fraction = when {
+        wide || landscape -> LayoutTokens.heroHeightFractionLandscape
+        compact -> LayoutTokens.heroHeightFractionCompact
+        else -> LayoutTokens.heroHeightFraction
+    }
+    val minHeight = if (landscape) {
+        heroMinHeightDp(compact, landscape = true, textScale = textScale, wide = wide) + statusBarInsetDp.dp
+    } else {
+        heroMinHeightDp(compact, landscape = false, textScale = textScale, wide = wide)
+    }
+    return (screenHeightDp.dp * fraction).coerceAtLeast(minHeight).coerceAtMost(560.dp)
 }

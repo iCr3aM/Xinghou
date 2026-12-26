@@ -117,12 +117,64 @@ class AdaptiveLayoutPolicyTest {
         assertEquals(220.dp, heroMinHeightDp(compact = true, landscape = false, textScale = 1.3f))
         assertEquals(220.dp, heroMinHeightDp(compact = false, landscape = false, textScale = 1.6f))
         assertEquals(220.dp, heroMinHeightDp(compact = false, landscape = false, textScale = 2f))
-        assertEquals(176.dp, heroMinHeightDp(compact = true, landscape = true, textScale = 1.6f))
+        assertEquals(240.dp, heroMinHeightDp(compact = false, landscape = true, textScale = 1.6f))
+        assertEquals(176.dp, heroMinHeightDp(compact = false, landscape = true, textScale = 1.0f))
 
         // 温度字身高度按剩余区域收口：70dp 区域最多约 53.2dp 字身，0dp 回退为 0
         assertEquals(53.2f, heroTemperatureFontHeightDp(70f), 0.01f)
         assertEquals(77.52f, heroTemperatureFontHeightDp(102f), 0.01f)
         assertEquals(0f, heroTemperatureFontHeightDp(0f), 0.001f)
         assertTrue(heroTemperatureFontHeightDp(70f) < 78f)
+    }
+
+    @Test
+    fun landscapeHeroHeightCovers2340x1080LargeTextWithoutChangingNormal() {
+        // 2340×1080@440：screenHeightDp≈392
+        val normal = heroHeightDp(
+            screenHeightDp = 392f,
+            compact = false,
+            wide = true,
+            landscape = true,
+            textScale = 1.0f,
+        )
+        assertEquals(176f, normal.value, 0.01f)
+        val normalWithInset = heroHeightDp(
+            screenHeightDp = 392f,
+            compact = false,
+            wide = true,
+            landscape = true,
+            textScale = 1.0f,
+            statusBarInsetDp = 24f,
+        )
+        assertEquals(200f, normalWithInset.value, 0.01f)
+
+        for (scale in listOf(1.6f, 2.0f)) {
+            val large = heroHeightDp(
+                screenHeightDp = 392f,
+                compact = false,
+                wide = true,
+                landscape = true,
+                textScale = scale,
+            )
+            assertEquals("scale=$scale", 240f, large.value, 0.01f)
+            val largeWithInset = heroHeightDp(
+                screenHeightDp = 392f,
+                compact = false,
+                wide = true,
+                landscape = true,
+                textScale = scale,
+                statusBarInsetDp = 24f,
+            )
+            assertEquals("scale=$scale", 264f, largeWithInset.value, 0.01f)
+        }
+        // 竖屏窄屏 320dp+200% 仍为 280dp
+        val compactLarge = heroHeightDp(
+            screenHeightDp = 693f,
+            compact = true,
+            wide = false,
+            landscape = false,
+            textScale = 1.6f,
+        )
+        assertEquals(280f, compactLarge.value, 0.01f)
     }
 }

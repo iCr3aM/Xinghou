@@ -220,7 +220,9 @@ private fun DecimalInput(
             },
             singleLine = true,
             textStyle = XinghouTypeScale.Body.copy(color = colors.inkPrimary),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (allowNegative) KeyboardType.Text else KeyboardType.Decimal,
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = LayoutTokens.touchTargetMin)
