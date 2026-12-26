@@ -44,6 +44,22 @@ class MotionPolicyTest {
     }
 
     @Test
+    fun navigationTransitionTimingsFollowEnterSlowExitFastAndHighDampingExit() {
+        val pageIn = MotionTokens.Transition.pageIn
+        val pageOut = MotionTokens.Transition.pageOut
+        // 进入慢、退出快；不照搬外部参考的 600ms 长淡入
+        assertTrue("进入应慢于退出", pageIn.durationMillis > pageOut.durationMillis)
+        assertTrue("进入时长应落在 200–400ms: ${pageIn.durationMillis}", pageIn.durationMillis in 200..400)
+        assertTrue("退出时长应落在 150–300ms: ${pageOut.durationMillis}", pageOut.durationMillis in 150..300)
+        // 退出弹簧高阻尼短响应：阻尼更大、刚度更高
+        val sheetIn = MotionTokens.Transition.sheetIn
+        val sheetOut = MotionTokens.Transition.sheetOut
+        assertTrue("退出阻尼不低于进入", sheetOut.dampingRatio >= sheetIn.dampingRatio)
+        assertTrue("退出刚度高于进入", sheetOut.stiffness > sheetIn.stiffness)
+        assertTrue("退出弹簧阻尼应接近临界阻尼", sheetOut.dampingRatio in 0.9f..1.05f)
+    }
+
+    @Test
     fun glyphPhaseOffsetIsZeroWhenStatic() {
         for (ordinal in 0..32) {
             assertEquals(0f, glyphPhaseOffset(0f, ordinal), 0f)

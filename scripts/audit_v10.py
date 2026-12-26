@@ -138,6 +138,8 @@ REQUIRED_FILES = [
     "core/data/src/main/assets/offline/catalog_v10.json",
     "core/designsystem/build.gradle.kts",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SharedElement.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PredictiveBack.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/TempRangeBar.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt",
@@ -726,6 +728,31 @@ def main() -> int:
     check("settingsRepository = container.settingsRepository" in read(
         ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt"),
           "设置路由已注入 SettingsRepository", "")
+    shared_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SharedElement.kt")
+    predictive_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PredictiveBack.kt")
+    manage_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
+    add_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
+    hero_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
+    settings_page_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
+    motion_tokens_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/MotionTokens.kt")
+    check("SharedTransitionLayout" in nav_src and "LocalSharedTransitionScope provides sharedScope" in nav_src
+          and "LocalNavAnimatedVisibilityScope provides navVisibility" in nav_src
+          and "navigateHomeClearingStack()" in nav_src and "popUpTo(Routes.HOME)" in nav_src
+          and "launchSingleTop = true" in nav_src and "onAdded = { navController.navigateHomeClearingStack() }" in nav_src
+          and "fun Modifier.sharedCityElement(" in shared_src and "fun sharedCityKey(" in shared_src
+          and "sharedCityElement(body.id)" in hero_src and "sharedCityElement(body.id)" in manage_src
+          and "selectionFeedbackDelayMillis(motionEnabled)" in manage_src and "onAdded(body.id)" in add_src
+          and "selectBody(body.id)" in add_src,
+          "E1 交互衔接守卫：首页城市入口↔管理页卡片共享元素、选城返回 180ms 反馈直达首页、搜索添加直达首页与路由去重清栈",
+          "XinghouNavHost + SharedElement + HomeHero + ManageDestinations + AddDestination")
+    check("fun Modifier.predictiveBackPage(" in predictive_src and "PredictiveBackHandler(" in predictive_src
+          and "event.progress" in predictive_src and "predictiveBackPage(" in manage_src
+          and "predictiveBackPage(" in add_src and "predictiveBackPage(" in settings_page_src
+          and "tween<Float>(320" in motion_tokens_src and "tween<Float>(240" in motion_tokens_src
+          and "spring<Float>(dampingRatio = 0.88f, stiffness = 360f)" in motion_tokens_src
+          and "spring<Float>(dampingRatio = 1f, stiffness = 460f)" in motion_tokens_src,
+          "E2 转场守卫：进入慢/退出快与高阻尼短响应弹簧参数核对，管理/添加/设置页预测返回手势进度跟手",
+          "PredictiveBack + MotionTokens + 三页接入")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
     check("hazeChild" in header and "HazeStyle" in header and "HazeState" in header

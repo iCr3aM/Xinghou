@@ -39,6 +39,7 @@ import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
+import com.xinghou.core.designsystem.component.predictiveBackPage
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.MotionAnimatedContent
@@ -77,7 +78,8 @@ fun SettingsRoute(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.canvas),
+            .background(colors.canvas)
+            .predictiveBackPage(enabled = !showCredits, onBack = onBack),
     ) {
         Column(
             modifier = Modifier

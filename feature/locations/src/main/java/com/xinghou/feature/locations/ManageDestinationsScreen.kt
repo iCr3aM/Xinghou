@@ -71,6 +71,8 @@ import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.SceneThumbnail
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
+import com.xinghou.core.designsystem.component.predictiveBackPage
+import com.xinghou.core.designsystem.component.sharedCityElement
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
@@ -176,7 +178,12 @@ fun LocationsRoute(
         notice = SavedDestinations.noticeAfterMutation(notice, savedIdsChanged = true)
     }
 
-    Box(modifier = modifier.fillMaxSize().background(pageBg)) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(pageBg)
+            .predictiveBackPage(enabled = !showResetConfirm, onBack = onBack),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -313,8 +320,10 @@ fun LocationsRoute(
                                             if (!isSaved) {
                                                 if (savedIds.size >= SavedDestinations.MaxCount) {
                                                     notice = "最多添加 ${SavedDestinations.MaxCount} 个目的地，请先删除一个"
-                                                } else {
+                                                } else if (selectionGate.tryStart()) {
+                                                    pendingSelectId = body.id
                                                     scope.launch {
+                                                        delay(selectionFeedbackDelayMillis(motionEnabled))
                                                         weatherRepository.addSavedBody(body.id)
                                                         weatherRepository.selectBody(body.id)
                                                         onSelected()
@@ -346,7 +355,9 @@ fun LocationsRoute(
                                         onCannotRemove = {
                                             notice = "至少保留 1 个目的地"
                                         },
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .then(if (selected?.id == body.id) Modifier.sharedCityElement(body.id) else Modifier),
                                     )
                                 }
                             }

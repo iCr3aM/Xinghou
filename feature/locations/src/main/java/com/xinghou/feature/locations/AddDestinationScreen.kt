@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.XinghouText
+import com.xinghou.core.designsystem.component.predictiveBackPage
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
@@ -66,6 +67,7 @@ fun AddLocationsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     recommendationSession: RecommendationSession = RecommendationSession(0L),
+    onAdded: (String) -> Unit = {},
 ) {
     val allBodies by weatherRepository.observeBodies().collectAsStateWithLifecycle(initialValue = emptyList())
     val savedIds by weatherRepository.observeSavedBodyIds().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -100,6 +102,7 @@ fun AddLocationsRoute(
         modifier = modifier
             .fillMaxSize()
             .background(colors.canvas)
+            .predictiveBackPage(onBack = onBack)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
@@ -200,6 +203,8 @@ fun AddLocationsRoute(
                                     notice = "已添加 ${body.displayTitle}"
                                     scope.launch {
                                         weatherRepository.addSavedBody(body.id)
+                                        weatherRepository.selectBody(body.id)
+                                        onAdded(body.id)
                                     }
                                 }
                             }

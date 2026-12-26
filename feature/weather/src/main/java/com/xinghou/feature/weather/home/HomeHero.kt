@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
+import com.xinghou.core.designsystem.component.sharedCityElement
 import com.xinghou.core.designsystem.component.adaptiveMinLineHeightDp
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
@@ -250,6 +251,7 @@ internal fun HomeHero(
             ) {
                 Row(
                     modifier = Modifier
+                        .sharedCityElement(body.id)
                         .heightIn(min = ComponentTokens.Hero.titleRowHeight)
                         .xinghouClickable(onClick = onTitleClick, pressedScale = 0.97f, contentDescription = "目的地管理"),
                     verticalAlignment = Alignment.CenterVertically,
