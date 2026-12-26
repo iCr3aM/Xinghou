@@ -3,7 +3,7 @@
 > 版本：v1.0（2026-12-23 重写，核对至当时代码实际功能；旧版方案见 [archive 索引](archive/README.md)）
 >
 > **历史口径说明**：本文是 v1.0 详细方案底稿，其中 48% Hero、112dp 缩略图、旧模块/知识 feature、旧守卫数量与验证命令等描述已被 v3 观测台方案与后续批次取代；现行视觉、架构、验证基线以 [03 动态天空与主题规范](03_动态天空与主题规范.md)、[10 工程架构](10_v10_工程架构与骨架说明.md)、[14 全量交叉审计与下一步待办](14_v10_全量交叉审计与下一步待办.md) 与 [19 Xinghou v3.5 工作流切换交接文档](19_v35_工作流切换交接文档.md) 为准。  
-> **当前状态（2026-12-26，C13 收口）**：Task 1–16 全部完成，9 个 Gradle 模块（`:app`、`:core:model`、`:core:domain`、`:core:data`、`:core:scene`、`:core:designsystem`、`:feature:weather`、`:feature:locations`、`:feature:settings`）；U09–U19、C5 多预警轮播、C7 动效系统、C9 推荐随机与搜索防抖、C10 许可分组、C11 环境折算、C12 特殊天体校准与 C13 全量验收均已落地。实机截图与性能/TalkBack 证据见 [docs/screenshots/c13_20261225](screenshots/README.md)，现行交接见 [docs/19](19_v35_工作流切换交接文档.md)；本地 `main` 将 fast-forward 合并到本分支最终提交（不 push），`origin/main` 仍为 `39302ac`。  
+> **当前状态（2026-12-26，C13 收口）**：Task 1–16 全部完成，9 个 Gradle 模块（`:app`、`:core:model`、`:core:domain`、`:core:data`、`:core:scene`、`:core:designsystem`、`:feature:weather`、`:feature:locations`、`:feature:settings`）；U09–U19、C5 多预警轮播、C7 动效系统、C9 推荐随机与搜索防抖、C10 许可分组、C11 环境折算、C12 特殊天体校准与 C13 全量验收均已落地。实机截图与性能/TalkBack 证据见 [docs/screenshots/c13_20261225](screenshots/README.md)，现行交接见 [docs/19](19_v35_工作流切换交接文档.md)；本地 `main` 已 fast-forward 合并到本分支最终提交（2026-12-26，不 push），`origin/main` 仍为 `39302ac`。  
 > 关联文档：[01 建模规格](01_行星温度与气候建模规格.md)、[02 数据抓取与校对](02_数据抓取与校对报告.md)、[03 动态天空与主题规范](03_动态天空与主题规范.md)、[04 气候模型与回测](04_v06_气候模型与回测报告.md)、[08 离线数据包与 UI 文案](08_v10_离线数据包与极简天气UI方案.md)、[10 工程架构](10_v10_工程架构与骨架说明.md)、[14 下一步待办与批次台账](14_v10_全量交叉审计与下一步待办.md)、[19 工作流切换交接](19_v35_工作流切换交接文档.md)、[v3.4 至 C13 执行计划](superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
 
 ---

@@ -19,7 +19,7 @@
 
 ## 当前状态
 
-- 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；当前 `feat/v34-to-c13` 分支已完成 Task 1–16 与 C13 全量验收，本地 `main` 将 fast-forward 合并到该分支最终提交（不 push）。
+- 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；`feat/v34-to-c13` 分支已完成 Task 1–16 与 C13 全量验收，本地 `main` 已于 2026-12-26 fast-forward 合并到该分支最终提交（不 push）。
 - 实机截图：2026-12-26 最新 C13 矩阵 77 张与 77 份 bounds、连续帧、性能与 TalkBack 证据，见 [docs/screenshots/README.md](docs/screenshots/README.md)；旧 v3.3 矩阵与更早截图已归档至 [docs/archive/README.md](docs/archive/README.md)。
 - 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（Task 1–16 完成状态、已拍板覆盖、延期登记与验证基线；0A/0B 历史底稿已迁入 [归档底稿](docs/archive/14_v10_历史审计与旧待办底稿.md)；参考截图仅本地内部评审，不随仓库分发）。
 - 批准规格与执行计划：[v3.4 至 C13 批准规格](docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)、[v3.4 至 C13 执行计划](docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
