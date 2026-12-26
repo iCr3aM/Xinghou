@@ -43,7 +43,7 @@ vec3 sunPhotosphere(vec2 uv, float aspect, float t) {
         vec2 sp = p / discR;
         float rn = length(sp);
         float mu = sqrt(max(1.0 - rn * rn, 0.0));
-        vec2 gq = sp * (5.5 + 0.6 * clamp(uDetail, 1.0, 4.0));
+        vec2 gq = sp * 8.0;
         float g1 = sunFbm(gq + vec2(t * 0.05, 0.0));
         float g2 = sunFbm(gq * 2.3 + vec2(1.7, 0.6) - vec2(0.0, t * 0.04));
         float granule = smoothstep(0.34, 0.66, g1 * 0.62 + g2 * 0.38);

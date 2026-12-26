@@ -74,17 +74,15 @@ float tAlpineHeight(vec2 q) {
 
 vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
     if (uTerrainMode < 0.5) return col;
-    float layers = max(uDetail, 1.0);
     float drift = uPhase * 0.6;
     // 统一转为自上而下坐标（0 顶 1 底），避免与片元 vUv 方向混淆。
     vec2 uvTop = vec2(uv.x, 1.0 - uv.y);
     vec3 outCol = col;
     if (uTerrainMode < 1.5) {
-        // 高海拔雪山：轮廓由一维山脊给出，内部用二维高度场梯度求坡面法线、日照与雪线（海拔/坡度/朝向/2D 噪声）
+        // 高海拔雪山：三层山体轮廓固定，质量档只降噪声倍频（uDetail 仅用于 tFbm/tRidged），不改轮廓与材质分布
         vec3 lightDir = normalize(vec3(sign(uSunPos.x - 0.5) * 0.62, -0.42, 0.66));
         for (int i = 0; i < 3; i++) {
             float fi = float(i);
-            if (fi >= layers) break;
             float freq = 2.2 + fi * 1.4;
             float seed = 3.1 + fi * 7.3;
             float ridge = ridgeProfile(uvTop.x * aspect + drift * (0.03 + fi * 0.05), freq, seed);

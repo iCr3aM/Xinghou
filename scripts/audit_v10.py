@@ -148,6 +148,8 @@ REQUIRED_FILES = [
     "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/SceneModel.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneMask.kt",
     "core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt",
@@ -595,8 +597,28 @@ def main() -> int:
           "sky / deck / sun / veil")
     check("fun SceneFallback" in fallback_src and "fun SoftSkyScene" in fallback_src
           and "fun SoftWeatherVeil" in fallback_src and "ScenePlateLayer(" not in fallback_src
-          and "drawSoftSceneFeature(" in fallback_src,
-          "场景写实回退：天体专属程序化地貌 + 柔光云海 + 柔和天气 veil（零真实图片）", "SceneFallback.kt")
+          and "SceneSoftwareRenderer.render(" in fallback_src and "sceneLookFor(" in fallback_src
+          and "FALLBACK_OCTAVES" in fallback_src,
+          "D3 场景写实回退：与 AGSL/GLES 共用 SceneLook/SceneNoise 同轮廓同材质，仅降采样/倍频/云层（零真实图片）", "SceneFallback.kt")
+    terrain_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt")
+    sun_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SunShader.kt")
+    scene_model_src = read(scene_dir / "SceneModel.kt")
+    software_src = read(scene_dir / "SceneSoftwareRenderer.kt")
+    check("float layers = max(uDetail" not in terrain_shader_src
+          and "if (fi >= layers) break;" not in terrain_shader_src
+          and "clamp(uDetail" not in sun_shader_src
+          and "vec2 gq = sp * 8.0;" in sun_shader_src
+          and "alpineRidge(float x, float freq, float seed)" in shader_src
+          and "alpineRidge(rx, freq, seed, detail)" not in shader_src
+          and "alpineHeight(float2 q)" in shader_src
+          and "alpineHeight(q, detail)" not in shader_src
+          and "sp * (5.5 + 0.6 * clamp(uDetail" not in shader_src
+          and "sceneLookFor(" in shader_src and "cloudDeckLook(" in shader_src
+          and "data class SceneLook" in scene_model_src and "object SceneNoise" in scene_model_src
+          and "object AlpineModel" in scene_model_src and "fun sceneLookFor(" in scene_model_src
+          and "object SceneSoftwareRenderer" in software_src and "AlpineModel.SNOW_LO" in software_src,
+          "D3 质量档守卫：山体层数/几何频率/雪线权重不随 uDetail 变化，AGSL/GLES/回退共用同一场景模型",
+          "TerrainShader/SunShader/ShaderScene/SceneModel/SceneSoftwareRenderer")
     for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL",
                    "starfield", "fbm", "uDetail", "ScaledShaderCanvas"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")

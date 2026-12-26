@@ -246,126 +246,30 @@ private fun SkyShaderScene(
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
-    val cond = body.condition
-    val kind = body.scene.kind
-    val alpine = kind == SceneKind.EARTH_NIGHT_CLOUD && (body.climateSpec?.elevationM ?: 0.0) >= 3500.0
-    val mode: Float
-    val cloud: Float
-    val precip: Float
-    val cloudColor: Color
-    val sunColor: Color
-    val sunPos: Offset
-    when (kind) {
-        SceneKind.MARS_TWILIGHT -> {
-            mode = 0f; cloud = 0f; precip = 0f
-            cloudColor = Color(0xFFD2A066); sunColor = Color(0xFFF4C98E); sunPos = Offset(0.80f, 0.26f)
-        }
-        SceneKind.EARTH_NIGHT_CLOUD -> {
-            if (alpine) {
-                mode = 8f
-                cloud = 0f
-                precip = 0f
-                cloudColor = Color(0xFFDCE6F5)
-                sunColor = Color(0xFFF2F6FF)
-                sunPos = Offset(0.22f, 0.18f)
-            } else {
-                mode = 1f
-                cloud = if (cond == "晴" || cond.startsWith("晴 ")) 0.32f else 0.72f
-                precip = when {
-                    cond.contains("雨") || cond.contains("雷") -> 1f
-                    cond.contains("雪") -> 2f
-                    else -> 0f
-                }
-                cloudColor = if (precip > 1.5f) Color(0xFFC4D0E8) else Color(0xFF7C8DB8)
-                sunColor = Color(0xFFB7C6E2); sunPos = Offset(0.78f, 0.16f)
-            }
-        }
-        SceneKind.VENUS_CLOUD -> {
-            mode = 2f; cloud = 0.85f; precip = 0f
-            cloudColor = Color(0xFFE8B368); sunColor = Color(0xFFF2D6A0); sunPos = Offset(0.68f, 0.16f)
-        }
-        SceneKind.MOON_NIGHT -> {
-            mode = 3f; cloud = 0f; precip = 0f
-            cloudColor = Color.White; sunColor = Color(0xFFFFF5E0); sunPos = Offset(0.82f, 0.26f)
-        }
-        SceneKind.PLUTO_ICE -> {
-            mode = 4f; cloud = 0f; precip = 0f
-            cloudColor = Color(0xFFB9D8F0); sunColor = Color(0xFFF8D692); sunPos = Offset(0.80f, 0.22f)
-        }
-        SceneKind.DEEP_SEA -> {
-            mode = 5f; cloud = 0f; precip = 0f
-            cloudColor = Color(0xFF8FC4E8); sunColor = Color(0xFF8FC4E8); sunPos = Offset(0.5f, 0.0f)
-        }
-        SceneKind.MERCURY_SOLAR -> {
-            mode = 6f; cloud = 0f; precip = 0f
-            cloudColor = Color(0xFFFFF1D0); sunColor = Color(0xFFFFF5E0); sunPos = Offset(0.72f, 0.28f)
-        }
-        SceneKind.EXO_ROCKY -> {
-            mode = 7f; cloud = 0.35f; precip = 0f
-            cloudColor = palette.accentStart; sunColor = Color(0xFFF0965E); sunPos = Offset(0.16f, 0.30f)
-        }
-        SceneKind.BLACK_HOLE -> {
-            mode = 9f; cloud = 1f; precip = 0f
-            cloudColor = Color(0xFFFFB15A); sunColor = Color(0xFFFFD9A0); sunPos = Offset(0.56f, 0.42f)
-        }
-        SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR -> {
-            mode = 10f; cloud = 0.8f; precip = 0f
-            cloudColor = Color(0xFFFF9A50); sunColor = Color(0xFFFFE8C0); sunPos = Offset(0.5f, 0.44f)
-        }
-        SceneKind.MAGNETAR -> {
-            mode = 11f; cloud = 0.7f; precip = 0f
-            cloudColor = Color(0xFFBFE6FF); sunColor = Color(0xFFE8F6FF); sunPos = Offset(0.5f, 0.42f)
-        }
-        SceneKind.TITAN -> {
-            mode = 12f; cloud = 0.6f; precip = 0f
-            cloudColor = Color(0xFFFFC878); sunColor = Color(0xFFFFD28A); sunPos = Offset(0.72f, 0.24f)
-        }
-        SceneKind.IO -> {
-            mode = 13f; cloud = 0.5f; precip = 0f
-            cloudColor = Color(0xFFFFB347); sunColor = Color(0xFFFFD27A); sunPos = Offset(0.76f, 0.28f)
-        }
-        SceneKind.ENCELADUS -> {
-            mode = 14f; cloud = 0.6f; precip = 0f
-            cloudColor = Color(0xFFDCEAF4); sunColor = Color(0xFFEAF6FF); sunPos = Offset(0.5f, 0.28f)
-        }
-        SceneKind.LAVA_PLANET -> {
-            mode = 15f; cloud = 0.6f; precip = 0f
-            cloudColor = Color(0xFFFF7A2E); sunColor = Color(0xFFFFB15A); sunPos = Offset(0.5f, 0.36f)
-        }
-        SceneKind.GALAXY -> {
-            mode = 16f; cloud = 0.9f; precip = 0f
-            cloudColor = Color(0xFFCDE2FF); sunColor = Color(0xFFFFF2C8); sunPos = Offset(0.72f, 0.30f)
-        }
-        else -> {
-            mode = 3f; cloud = 0f; precip = 0f
-            cloudColor = Color.White; sunColor = Color.White; sunPos = Offset(0.8f, 0.25f)
-        }
-    }
-    val top = palette.top
-    val mid = palette.mid
-    val bottom = palette.bottom
-    val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
     val moonPhase = remember { MoonPhasePolicy.phaseFor(System.currentTimeMillis()) }
     val earthshine = MoonPhasePolicy.earthshine(moonPhase)
+    val look = remember(body.condition, body.scene, body.solarElevationDeg, palette, moonPhase) {
+        sceneLookFor(body, palette, moonPhase, earthshine)
+    }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
         shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
-        shader.setFloatUniform("uMode", mode)
-        shader.setFloatUniform("uDust", palette.dustLevel)
-        shader.setFloatUniform("uCloud", cloud)
-        shader.setFloatUniform("uPrecip", precip)
-        shader.setFloatUniform("uTop", top.red, top.green, top.blue)
-        shader.setFloatUniform("uMid", mid.red, mid.green, mid.blue)
-        shader.setFloatUniform("uBot", bottom.red, bottom.green, bottom.blue)
-        shader.setFloatUniform("uCloudColor", cloudColor.red, cloudColor.green, cloudColor.blue)
-        shader.setFloatUniform("uSunColor", sunColor.red, sunColor.green, sunColor.blue)
-        shader.setFloatUniform("uSunPos", sunPos.x, sunPos.y)
-        shader.setFloatUniform("uNight", 1f - dayFactor)
-        shader.setFloatUniform("uDaylight", dayFactor)
-        shader.setFloatUniform("uMoonPhase", moonPhase)
-        shader.setFloatUniform("uEarthshine", earthshine)
+        shader.setFloatUniform("uMode", look.mode)
+        shader.setFloatUniform("uDust", look.dust)
+        shader.setFloatUniform("uCloud", look.cloud)
+        shader.setFloatUniform("uPrecip", look.precip)
+        shader.setFloatUniform("uTop", look.top.red, look.top.green, look.top.blue)
+        shader.setFloatUniform("uMid", look.mid.red, look.mid.green, look.mid.blue)
+        shader.setFloatUniform("uBot", look.bottom.red, look.bottom.green, look.bottom.blue)
+        shader.setFloatUniform("uCloudColor", look.cloudColor.red, look.cloudColor.green, look.cloudColor.blue)
+        shader.setFloatUniform("uSunColor", look.sunColor.red, look.sunColor.green, look.sunColor.blue)
+        shader.setFloatUniform("uSunPos", look.sunPos.x, look.sunPos.y)
+        shader.setFloatUniform("uNight", look.night)
+        shader.setFloatUniform("uDaylight", look.daylight)
+        shader.setFloatUniform("uMoonPhase", look.moonPhase)
+        shader.setFloatUniform("uEarthshine", look.earthshine)
         drawRect(brush = brush)
     }
 }
@@ -384,7 +288,7 @@ private fun CloudDeckShaderScene(
         sceneLayerConfig(body.scene.kind, body.condition, quality)
     }
     val detail = layers.cloudSteps.coerceAtLeast(1).toFloat()
-    val deck = remember(body.scene.kind) { cloudDeckStyle(body.scene.kind) }
+    val deck = remember(body.scene.kind) { cloudDeckLook(body.scene.kind) ?: cloudDeckLook(SceneKind.JUPITER_BANDS)!! }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
         shader.setFloatUniform("iResolution", widthPx, heightPx)
@@ -400,75 +304,6 @@ private fun CloudDeckShaderScene(
         shader.setFloatUniform("uGlow", deck.glow.red, deck.glow.green, deck.glow.blue)
         drawRect(brush = brush)
     }
-}
-
-private data class CloudDeckLook(
-    val style: Float,
-    val skyHigh: Color,
-    val skyLow: Color,
-    val cloudLight: Color,
-    val cloudDark: Color,
-    val glow: Color,
-)
-
-/** 1 bar 云层高度第一人称配色：每种气态天体独立云海色系。 */
-private fun cloudDeckStyle(kind: SceneKind): CloudDeckLook = when (kind) {
-    SceneKind.SATURN_RINGS -> CloudDeckLook(
-        style = 1f,
-        skyHigh = Color(0xFF2C2210),
-        skyLow = Color(0xFFA98752),
-        cloudLight = Color(0xFFEFD9A6),
-        cloudDark = Color(0xFF876B3B),
-        glow = Color(0xFFFFE3A8),
-    )
-    SceneKind.URANUS_BANDS -> CloudDeckLook(
-        style = 2f,
-        skyHigh = Color(0xFF082027),
-        skyLow = Color(0xFF3C7B84),
-        cloudLight = Color(0xFFC3E7E8),
-        cloudDark = Color(0xFF4B8D96),
-        glow = Color(0xFFD9F6F2),
-    )
-    SceneKind.NEPTUNE_BANDS -> CloudDeckLook(
-        style = 3f,
-        skyHigh = Color(0xFF07142E),
-        skyLow = Color(0xFF295092),
-        cloudLight = Color(0xFFA6CBF5),
-        cloudDark = Color(0xFF284A93),
-        glow = Color(0xFFD2E5FF),
-    )
-    SceneKind.EXO_HOT_JUPITER -> CloudDeckLook(
-        style = 4f,
-        skyHigh = Color(0xFF1B0A17),
-        skyLow = Color(0xFF7D2A45),
-        cloudLight = Color(0xFFF4B1A2),
-        cloudDark = Color(0xFF5C1D34),
-        glow = Color(0xFFFFB27A),
-    )
-    SceneKind.EXO_SUB_NEPTUNE -> CloudDeckLook(
-        style = 5f,
-        skyHigh = Color(0xFF0A1626),
-        skyLow = Color(0xFF36617D),
-        cloudLight = Color(0xFFCBE3EC),
-        cloudDark = Color(0xFF3C6B84),
-        glow = Color(0xFFDCEFF8),
-    )
-    SceneKind.HOT_JUPITER -> CloudDeckLook(
-        style = 6f,
-        skyHigh = Color(0xFF160B0B),
-        skyLow = Color(0xFF8A4A2A),
-        cloudLight = Color(0xFFFFC48A),
-        cloudDark = Color(0xFF6B3018),
-        glow = Color(0xFFFFD9A0),
-    )
-    else -> CloudDeckLook(
-        style = 0f,
-        skyHigh = Color(0xFF2A1A11),
-        skyLow = Color(0xFF7E4C24),
-        cloudLight = Color(0xFFF5DFBB),
-        cloudDark = Color(0xFF9A5C30),
-        glow = Color(0xFFD9A060),
-    )
 }
 
 @Composable
@@ -568,21 +403,19 @@ uniform float uDaylight;
 uniform float uMoonPhase;
 uniform float uEarthshine;
 $NOISE_COMMON
-// 高海拔雪山山脊剖面：大尺度山体轮廓为主、中尺度脊线为辅；detail 控制细节权重，峰值柔和无锯齿。
-float alpineRidge(float x, float freq, float seed, float detail) {
+// 高海拔雪山山脊剖面：大尺度山体轮廓为主、中尺度脊线为辅；轮廓权重与质量档无关（只降倍频）。
+float alpineRidge(float x, float freq, float seed) {
     float n1 = vnoise(float2(x * freq + seed, seed * 1.7));
     float n2 = vnoise(float2(x * freq * 2.1 + seed * 2.9, seed * 0.6 + 4.1));
     float n3 = 1.0 - abs(vnoise(float2(x * freq * 4.3 + seed * 1.3, 9.2)) * 2.0 - 1.0);
-    float detailW = clamp(detail / 4.0, 0.0, 1.0);
-    return n1 * 0.64 + n2 * 0.26 + n3 * n3 * 0.10 * detailW + 0.02;
+    return n1 * 0.64 + n2 * 0.26 + n3 * n3 * 0.10 + 0.02;
 }
-// 二维坡面高度场：横向与纵向同时变化，求梯度得到真实受光/背光坡面，避免竖向条纹。
-float alpineHeight(float2 q, float detail) {
+// 二维坡面高度场：横向与纵向同时变化，求梯度得到真实受光/背光坡面，避免竖向条纹；材质混合权重与质量档无关。
+float alpineHeight(float2 q) {
     float w = fbm(q * 0.85 + float2(1.7, 0.3));
     float h = fbm(q * 2.0 + float2(w * 1.3, -w * 0.7));
     float r = ridged(q * 1.25 + float2(0.0, w * 0.45));
-    float detailW = clamp(detail / 4.0, 0.0, 1.0);
-    return mix(h, r, 0.30 + 0.18 * detailW);
+    return mix(h, r, 0.48);
 }
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
@@ -809,7 +642,6 @@ half4 main(float2 fragCoord) {
             col += uSunColor * exp(-sdLen * 3.6) * 0.42;
             col = mix(col, uSunColor, smoothstep(0.055, 0.018, sdLen) * 0.72);
         }
-        float detail = clamp(uDetail, 1.0, 4.0);
         float sunSide = sign(uSunPos.x - 0.5);
         float3 snowLit = mix(float3(0.95, 0.965, 0.99), float3(0.40, 0.48, 0.64), night);
         float3 snowShade = mix(float3(0.56, 0.65, 0.78), float3(0.14, 0.19, 0.30), night);
@@ -828,7 +660,7 @@ half4 main(float2 fragCoord) {
             float freq = 1.7 + fi * 0.85;
             float seed = 1.7 + fi * 3.7;
             float rx = uv.x * aspect;
-            float r = alpineRidge(rx, freq, seed, detail);
+            float r = alpineRidge(rx, freq, seed);
             float baseOffset = i == 0 ? -0.05 : (i == 1 ? 0.02 : 0.18);
             float amp = i == 0 ? 0.14 : (i == 1 ? 0.26 : 0.13);
             float edgeN = vnoise(float2(rx * 4.6 + seed, uv.y * 3.2 + seed * 0.9));
@@ -839,9 +671,9 @@ half4 main(float2 fragCoord) {
                 float alt01 = 1.0 - clamp((uv.y - ridgeY) / span, 0.0, 1.0);
                 float2 q = float2(rx * (3.4 + fi * 1.2) + seed * 0.8, uv.y * (4.2 + fi * 1.0) + seed * 1.1);
                 float e = 0.035;
-                float h0 = alpineHeight(q, detail);
-                float hx = alpineHeight(q + float2(e, 0.0), detail);
-                float hy = alpineHeight(q + float2(0.0, e), detail);
+                float h0 = alpineHeight(q);
+                float hx = alpineHeight(q + float2(e, 0.0));
+                float hy = alpineHeight(q + float2(0.0, e));
                 float2 grad = float2(hx - h0, hy - h0) / e;
                 float3 n = normalize(float3(-grad.x * 0.55, -grad.y * 0.55, 1.0));
                 float lit = clamp(dot(n, lightDir), 0.0, 1.0);
@@ -1137,8 +969,8 @@ half4 main(float2 fragCoord) {
         float2 sp = p / discR;
         float rn = length(sp);
         float mu = sqrt(max(1.0 - rn * rn, 0.0));
-        // 米粒组织 granule：两级蜂窝状对流颗粒，亮颗粒中心 + 暗间纹
-        float2 gq = sp * (5.5 + 0.6 * clamp(uDetail, 1.0, 4.0));
+        // 米粒组织 granule：两级蜂窝状对流颗粒，亮颗粒中心 + 暗间纹（频率与质量档无关）
+        float2 gq = sp * 8.0;
         float g1 = fbm(gq + float2(t * 0.05, 0.0));
         float g2 = fbm(gq * 2.3 + float2(1.7, 0.6) - float2(0.0, t * 0.04));
         float granule = smoothstep(0.34, 0.66, g1 * 0.62 + g2 * 0.38);

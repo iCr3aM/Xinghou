@@ -59,18 +59,8 @@ data class SceneLayerConfig(
 
 fun sceneLayerConfig(kind: SceneKind, condition: String, quality: SceneQuality): SceneLayerConfig {
     val steps = quality.tier().cloudSteps
-    val storm = when {
-        condition.contains("强风") || condition.contains("雷") || condition.contains("铁雨") ||
-            condition.contains("熔岩") || condition.contains("尘暴") -> 0.82f
-        condition.contains("云") || condition.contains("霾") -> 0.38f
-        else -> 0.22f
-    }
-    val cover = when {
-        condition.contains("尘暴") -> 1f
-        condition.contains("晴") -> 0.45f
-        condition.contains("云") || condition.contains("霾") || condition.contains("风") -> 0.86f
-        else -> 0.68f
-    }
+    val storm = sceneStormFor(condition)
+    val cover = sceneCloudCoverFor(condition)
     val skyModel = when (kind) {
         SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS,
         SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE,

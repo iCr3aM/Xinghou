@@ -287,7 +287,7 @@ def audit_logic_guards() -> None:
           "D5 太阳守卫：AGSL/GLES 专属光球（米粒/临边昏暗/黑子本影半影/日珥日冕）与 MODE_SUN/TERRAIN_NONE 路由",
           "ShaderScene SUN_AGSL + SunShader + SkyModel/TerrainModel")
     check("fun SceneFallback" in fb and "fun SoftSkyScene" in fb and "fun SoftWeatherVeil" in fb
-          and "drawSoftSceneFeature(" in fb and "ScenePlateLayer(" not in fb
+          and "SceneSoftwareRenderer.render(" in fb and "sceneLookFor(" in fb and "ScenePlateLayer(" not in fb
           and "float fbm(float2 p)" in sh and "float(i) >= uDetail" in sh
           and "data class SceneTier" in rt and "fun resolveScenePath(" in rt
           and "SceneFallback(" in sh and "ScenePlate" not in sh,
