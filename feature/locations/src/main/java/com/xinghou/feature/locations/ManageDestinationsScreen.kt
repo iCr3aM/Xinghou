@@ -58,6 +58,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -125,6 +126,10 @@ fun LocationsRoute(
     var pendingSelectId by remember { mutableStateOf<String?>(null) }
     val selectionGate = remember { SelectionGate() }
     val motionEnabled = LocalMotionEnabled.current
+    val density = LocalDensity.current
+    val compactLargeHeader = LocalConfiguration.current.screenWidthDp < 360 && with(density) {
+        AdaptiveTextTokens.RowLabel.base.lineHeight.toDp().value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
+    } >= 1.5f
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val baseColors = LocalXinghouColors.current
@@ -201,11 +206,13 @@ fun LocationsRoute(
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                     )
-                    Text(
-                        text = "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",
-                        color = colors.inkSecondary,
-                        style = XinghouTypeScale.Caption,
-                    )
+                    if (!compactLargeHeader) {
+                        Text(
+                            text = "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",
+                            color = colors.inkSecondary,
+                            style = XinghouTypeScale.Caption,
+                        )
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -215,6 +222,14 @@ fun LocationsRoute(
                 ) {
                     Text(text = "恢复默认", color = colors.inkPrimary, style = XinghouTypeScale.Button)
                 }
+            }
+            if (compactLargeHeader) {
+                Text(
+                    text = "已添加 ${savedIds.size} / ${SavedDestinations.MaxCount}",
+                    color = colors.inkSecondary,
+                    style = XinghouTypeScale.Caption,
+                    modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 4.dp),
+                )
             }
             DestinationSearchField(
                 query = query,

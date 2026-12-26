@@ -1,32 +1,17 @@
 package com.xinghou.core.domain.env
 
 import com.xinghou.core.model.CelestialBody
-import com.xinghou.core.model.TemperatureUnit
 import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
 data class EnvironmentGroup(val title: String, val rows: List<Pair<String, String>>)
 
-/** 把天体的真实环境字段转成四组展示行；整组无数据时省略。 */
+/** 把天体的真实环境字段转成四组展示行；温度与气压组只承载输入换算，整组无数据时省略。 */
 fun buildEnvironmentGroups(body: CelestialBody): List<EnvironmentGroup> {
     val groups = mutableListOf<EnvironmentGroup>()
 
-    val currentC = body.temperatureC.toDouble()
-    val temperatureRows = mutableListOf<Pair<String, String>>()
-    temperatureRows += "当前温度（摄氏）" to EnvironmentConverter.formatConvertedTemperatureC(currentC, TemperatureUnit.CELSIUS)
-    temperatureRows += "当前温度（华氏）" to EnvironmentConverter.formatConvertedTemperatureC(currentC, TemperatureUnit.FAHRENHEIT)
-    temperatureRows += "当前温度（开尔文）" to EnvironmentConverter.formatConvertedTemperatureC(currentC, TemperatureUnit.KELVIN)
-    val pressureHpa = body.metrics.pressureHpa
-    if (pressureHpa != null) {
-        temperatureRows += "当前气压" to "${formatValue(pressureHpa, 1)} hPa"
-        temperatureRows += "气压换算" to listOf(
-            "${formatValue(EnvironmentConverter.hpaToKpa(pressureHpa), 1)} kPa",
-            "${formatValue(EnvironmentConverter.hpaToBar(pressureHpa), 2)} bar",
-            "${formatValue(EnvironmentConverter.hpaToAtm(pressureHpa), 3)} atm",
-        ).joinToString(" / ")
-    }
-    groups += EnvironmentGroup("温度与气压", temperatureRows)
+    groups += EnvironmentGroup("温度与气压", emptyList())
 
     val gravity = body.surfaceGravityMps2
     if (gravity != null && gravity > 0.0) {

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -21,7 +20,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,10 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.AlertGlyph
 import com.xinghou.core.designsystem.component.XinghouSheet
@@ -62,14 +63,19 @@ internal fun WeatherAlertCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
+    fillHeight: Boolean = false,
 ) {
     val colors = LocalXinghouColors.current
     val severityColor = AlertTokens.colorFor(alert.severity, colors)
     val container = AlertTokens.containerFor(alert.severity, colors)
+    val sizeModifier = if (fillHeight) {
+        Modifier.fillMaxWidth().fillMaxHeight()
+    } else {
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+    }
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
+            .then(sizeModifier)
             .background(container)
             .then(
                 if (highlighted) {
@@ -174,31 +180,60 @@ internal fun AlertCarousel(
     modifier: Modifier = Modifier,
 ) {
     if (alerts.isEmpty()) return
+    if (alerts.size == 1) {
+        WeatherAlertCard(
+            alert = alerts.first(),
+            nowMillis = nowMillis,
+            onClick = { onAlertClick(0) },
+            modifier = modifier.fillMaxWidth(),
+        )
+        return
+    }
     val colors = LocalXinghouColors.current
     val pagerState = rememberPagerState(pageCount = { alerts.size })
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val cardWidth = (maxWidth - 48.dp).coerceAtLeast(240.dp).coerceAtMost(maxWidth)
-        Column(modifier = Modifier.fillMaxWidth()) {
-            HorizontalPager(
-                state = pagerState,
-                pageSize = PageSize.Fixed(cardWidth),
-                pageSpacing = 12.dp,
-                beyondViewportPageCount = 1,
-                userScrollEnabled = alerts.size > 1,
-                modifier = Modifier.fillMaxWidth().testTag("alert_carousel"),
-            ) { page ->
-                val alert = alerts[page]
+    val density = LocalDensity.current
+    SubcomposeLayout(modifier = modifier.fillMaxWidth()) { constraints ->
+        val width = constraints.maxWidth
+        val measureConstraints = Constraints(minWidth = width, maxWidth = width)
+        // 先以相同宽度测量全部卡片内容，取最大高度作为统一卡高，避免各卡随正文行数高低不一。
+        val measured = alerts.mapIndexed { index, alert ->
+            subcompose("measure_$index") {
                 WeatherAlertCard(
                     alert = alert,
                     nowMillis = nowMillis,
-                    onClick = { onAlertClick(page) },
-                    modifier = Modifier
-                        .width(cardWidth)
-                        .testTag("alert_card_${alert.id}")
-                        .semantics { stateDescription = "第 ${page + 1} 条，共 ${alerts.size} 条" },
+                    onClick = {},
+                    modifier = Modifier.fillMaxWidth(),
                 )
-            }
-            if (alerts.size > 1) {
+            }.map { it.measure(measureConstraints) }
+        }
+        val cardHeight = measured.maxOfOrNull { list -> list.maxOfOrNull { it.height } ?: 0 } ?: 0
+        val cardHeightDp = with(density) { cardHeight.toDp() }
+        val content = subcompose("carousel") {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                HorizontalPager(
+                    state = pagerState,
+                    pageSize = PageSize.Fill,
+                    pageSpacing = 12.dp,
+                    beyondViewportPageCount = 1,
+                    userScrollEnabled = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(cardHeightDp)
+                        .testTag("alert_carousel"),
+                ) { page ->
+                    val alert = alerts[page]
+                    WeatherAlertCard(
+                        alert = alert,
+                        nowMillis = nowMillis,
+                        onClick = { onAlertClick(page) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight()
+                            .testTag("alert_card_${alert.id}")
+                            .semantics { stateDescription = "第 ${page + 1} 条，共 ${alerts.size} 条" },
+                        fillHeight = true,
+                    )
+                }
                 val position = pagerState.currentPage + pagerState.currentPageOffsetFraction
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -218,6 +253,10 @@ internal fun AlertCarousel(
                     }
                 }
             }
+        }.map { it.measure(constraints) }
+        val totalHeight = content.maxOfOrNull { it.height } ?: 0
+        layout(width, totalHeight) {
+            content.forEach { it.place(0, 0) }
         }
     }
 }

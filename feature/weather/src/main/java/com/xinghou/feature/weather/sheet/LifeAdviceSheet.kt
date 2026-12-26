@@ -19,8 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.AdviceGlyph
@@ -143,7 +145,13 @@ private fun DayAdviceCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
-    val tempText = "${TemperatureFormatter.formatDayHigh(day, unit)} / ${TemperatureFormatter.formatDayLow(day, unit)}"
+    val density = LocalDensity.current
+    val largeText = with(density) {
+        AdaptiveTextTokens.RowLabel.base.lineHeight.toDp().value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
+    } >= 1.5f
+    val highText = TemperatureFormatter.formatDayHigh(day, unit)
+    val lowText = TemperatureFormatter.formatDayLow(day, unit)
+    val tempText = if (largeText) "高 $highText\n低 $lowText" else "$highText / $lowText"
     val daily = dailyAdviceFor(day, advice, unit, special, dayIndex = index)
     Column(
         modifier = modifier
@@ -194,6 +202,7 @@ private fun DayAdviceCard(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
             maxLines = 2,
+            lineBreak = LineBreak.Paragraph,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
@@ -203,6 +212,7 @@ private fun DayAdviceCard(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().testTag("life_day_summary_$index"),
             maxLines = Int.MAX_VALUE,
+            lineBreak = LineBreak.Paragraph,
         )
     }
 }

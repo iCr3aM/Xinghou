@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -49,6 +50,7 @@ fun XinghouText(
     minLines: Int = 1,
     maxSp: Float? = null,
     overflow: TextOverflow = TextOverflow.Clip,
+    lineBreak: LineBreak? = null,
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -81,6 +83,7 @@ fun XinghouText(
         lineHeight = lineHeight,
         fontWeight = fontWeight ?: base.fontWeight,
         textAlign = textAlign ?: base.textAlign,
+        lineBreak = lineBreak ?: base.lineBreak,
     )
     Text(
         text = text,

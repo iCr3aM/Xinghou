@@ -95,8 +95,8 @@ data class FifteenDayColumnPolicy(
     val targetVisibleColumns: Float,
 )
 
-/** 15 日横向日列尺寸策略：按可用宽度与系统字号离散断点给出列宽、间距与曲线舞台高度。 */
-fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float): FifteenDayColumnPolicy {
+/** 15 日横向日列尺寸策略：按可用宽度、系统字号与短屏断点给出列宽、间距与曲线舞台高度。 */
+fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float, shortScreen: Boolean = false): FifteenDayColumnPolicy {
     val targetVisible = when {
         textScale >= 1.5f -> 2.7f
         maxWidthDp < 340f -> 3.2f
@@ -110,11 +110,12 @@ fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float): FifteenDayColum
     }
     val gap = 8f
     val columnWidth = max(minColumn, maxWidthDp / targetVisible - gap)
-    val curveStage = when {
+    val baseStage = when {
         textScale >= 1.5f -> 168f
         textScale >= 1.35f -> 152f
         else -> 124f
     }
+    val curveStage = if (shortScreen) minOf(baseStage, 96f) else baseStage
     return FifteenDayColumnPolicy(
         columnWidthDp = columnWidth,
         gapDp = gap,

@@ -123,11 +123,14 @@ def audit_logic_guards() -> None:
           and "fifteenDayColumnPolicy(" in sheet and "layoutCurveLabels(" in sheet
           and "LazyRow(" in sheet and "drawBehind" in sheet
           and "today_fifteen_capsule" in sheet and "today_fifteen_content" in sheet
-          and "最高温实线" in sheet and "DailyForecastDetail(" in sheet
-          and "selectedIndex" in sheet and "fifteenDayColumnPolicy(" in presentation
+          and "最高温实线" not in sheet and "DailyForecastDetail(" not in sheet
+          and "selectedIndex" not in sheet and "selected = " not in sheet
+          and "hasAnyNightGlyph" in sheet and "hasAnyNightText" in sheet and "nightGlyphSlot" in sheet
+          and "rowProbabilityText(" in sheet and "shortScreen" in sheet
+          and "fifteenDayColumnPolicy(" in presentation and "shortScreen: Boolean = false" in presentation
           and "layoutCurveLabels(" in presentation and "CurveColumnPoints" in presentation,
-          "UI 守卫 U10-A：15 日横向日列 + 跨列共享曲线 + 今日整列胶囊 + 常驻详情",
-          "LazyRow + layoutCurveLabels + today_fifteen_capsule")
+          "UI 守卫 U10-A：15 日横向日列 + 跨列共享曲线 + 今日整列胶囊 + 固定槽位（无图例/无重复详情）",
+          "LazyRow + layoutCurveLabels + today_fifteen_capsule + fixed slots")
     check("DayRowItem" not in sheet and "trendHeight" not in sheet and "FlowRow" not in sheet
           and "fifteenDayRows(" not in sheet and "horizontalScroll" not in sheet
           and "fillHeight = false" in sheet and "rememberSaveable" in sheet
@@ -352,8 +355,9 @@ def audit_logic_guards() -> None:
           and "AdaptiveTextTokens.RowTitle" in fifteen_src and "RowTitle" in adaptive_tokens_src
           and "AdaptiveTextTokens.RowTitle" in three_src and "maxWidth = labelWidth" in three_src
           and "align(Alignment.TopEnd)" not in fifteen_src
-          and "contentAlignment = Alignment.CenterEnd" in fifteen_src,
-          "排版 U10-A 守卫：15 日横向日列使用 RowTitle/RowLabel 角色且不再有旧 72/80 固定列宽；3 日标签单行收口、图例一行收口",
+          and "contentAlignment = Alignment.CenterEnd" not in fifteen_src
+          and "hasAnyNightGlyph" in fifteen_src and "最高温实线" not in fifteen_src,
+          "排版 U10-A 守卫：15 日横向日列使用 RowTitle/RowLabel 角色且不再有旧 72/80 固定列宽；3 日标签单行收口、15 日无图例与重复详情",
           "FifteenDaySheet + ThreeDaySection")
     spacing_hits = []
     spacing_pattern = re.compile(
@@ -452,8 +456,11 @@ def audit_logic_guards() -> None:
           and "maxLines = 6" not in add_d_src,
           "批次 D 守卫：添加胶囊统一 72dp 高度，第一行地点名/第二行所属位置且不重复父天体",
           "AddDestinationScreen")
-    check('"最高温实线 / 最低温虚线"' in fifteen_src and "最高 $highText / 最低 $lowText" in fifteen_src,
-          "U10-A 守卫：15 日图例一行收口（最高温实线 / 最低温虚线）与详情高低温标签", "FifteenDaySheet")
+    check('"最高温实线' not in fifteen_src and "最低温虚线" not in fifteen_src
+          and "DailyForecastDetail" not in fifteen_src and "fifteen_day_detail" not in fifteen_src
+          and "hasAnyNightGlyph" in fifteen_src and "hasAnyNightText" in fifteen_src
+          and "hasAnyProbability" in fifteen_src and "rowProbabilityText" in fifteen_src,
+          "U10-A 守卫：15 日删除图例与重复选中详情区，夜间/风速/概率改固定槽位对齐", "FifteenDaySheet")
     catalog_blob = read("core/data/src/main/assets/offline/catalog_v10.json") + read("core/data/src/main/assets/offline/catalog_special_v11.json")
     banned_meta = ["按天体周期相位推演", "参考需实验确认", "温度口径", "推断口径", "裸岩模型", "温室假设", "气候态参考值"]
     meta_hits = [w for w in banned_meta if w in catalog_blob or w in settings_src or w in attr_src or w in instr_src]
@@ -1523,7 +1530,11 @@ def check_task9_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
 
     card_checks = {
         "AlertCarousel 轮播": "internal fun AlertCarousel(" in alert and "HorizontalPager(" in alert
-            and "currentPageOffsetFraction" in alert and "PageSize.Fixed(" in alert,
+            and "currentPageOffsetFraction" in alert and "PageSize.Fill" in alert
+            and "SubcomposeLayout(" in alert and "PageSize.Fixed(" not in alert,
+        "单条全宽与等高统一": "alerts.size == 1" in alert and "fillHeight = true" in alert
+            and "fillHeight: Boolean = false" in alert and "cardHeightDp" in alert
+            and "IntrinsicSize.Min" in alert,
         "跟手指示与语义": "stateDescription" in alert and "条，共" in alert,
         "详情 Sheet 分组与定位": "internal fun AlertDetailSheet(" in alert
             and "alerts: List<WeatherAlert>" in alert and "initialIndex: Int?" in alert
@@ -1789,6 +1800,8 @@ def check_task12_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "ObservatoryIcon.CHEVRON_DOWN" in home and "data object Environment" in overlay
             and "heightIn(min = LayoutTokens.touchTargetMin)" in home and "xinghouClickable(" in home,
         "通信时延口径": "通信时延" in snapshot and all("通信延迟" not in text for text in new_texts),
+        "重复静态当前值已移除": "当前温度（摄氏）" not in snapshot and "当前气压" not in snapshot
+            and "气压换算" not in snapshot and 'EnvironmentGroup("温度与气压", emptyList())' in snapshot,
         "新文件无禁词与间隔号": all(
             chr(0xB7) not in text and all(term not in text for term in TASK12_BANNED)
             for text in new_texts

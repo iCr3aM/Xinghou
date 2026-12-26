@@ -966,12 +966,12 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
             time.sleep(0.8)
             capture(
                 dev, ctx, "04_15day_open",
-                expected_texts=["15 日预报", "最高温实线 / 最低温虚线"],
-                expected_tags=["today_fifteen_capsule", "today_fifteen_content", "fifteen_day_detail"],
+                expected_texts=["15 日预报"],
+                expected_tags=["today_fifteen_capsule", "today_fifteen_content"],
                 metrics=("fifteen-today-padding", "text-overlap"),
                 settle=0.7,
             )
-            # 横滑到后部日期并选中
+            # 横滑到后部日期（列已无选中详情区，仅核对列存在与图例/详情已移除）
             nodes = parse_nodes(dev.dump_ui())
             strip_y = None
             for n in nodes:
@@ -987,17 +987,10 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
                 time.sleep(0.8)
             nodes = parse_nodes(dev.dump_ui())
             cols = [n for n in find_all(nodes, tag_prefix="fifteen_day_col_") if n["bounds"]]
-            target = cols[len(cols) // 2] if cols else None
-            detail_before = find_node(nodes, tag="fifteen_day_detail")
-            if target is not None:
-                dev.tap(*node_center(target))
-                time.sleep(0.8)
-            nodes = parse_nodes(dev.dump_ui())
-            detail_after = find_node(nodes, tag="fifteen_day_detail")
-            capture(dev, ctx, "05_15day_scrolled_selected", expected_texts=["15 日预报"], expected_tags=["fifteen_day_detail"], settle=0.7)
-            ctx.scenario.setdefault("fifteen_day", {})["selected_detail_changed"] = (
-                detail_before is not None and detail_after is not None
-            )
+            capture(dev, ctx, "05_15day_scrolled_selected", expected_texts=["15 日预报"], expected_tags=[], settle=0.7)
+            ctx.scenario.setdefault("fifteen_day", {})["columns_visible_after_scroll"] = len(cols)
+            ctx.scenario["fifteen_day"]["detail_removed"] = find_node(nodes, tag="fifteen_day_detail") is None
+            ctx.scenario["fifteen_day"]["legend_removed"] = all("最高温实线" not in n["text"] for n in nodes)
             # 关闭
             nodes = parse_nodes(dev.dump_ui())
             close = find_node(nodes, desc="关闭 15 日预报")

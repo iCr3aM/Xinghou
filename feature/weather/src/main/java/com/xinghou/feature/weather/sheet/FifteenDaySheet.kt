@@ -23,11 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,28 +35,26 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
-import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
-import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.domain.climate.calibratedProbability
 import com.xinghou.core.domain.forecast.CurveColumnPoints
 import com.xinghou.core.domain.forecast.DailyForecastRow
@@ -75,7 +70,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * 15 日预报（U10-A）：横向可滑日列 + 跨列共享高低温双曲线 + 今日整列胶囊 + 下方选中日常驻详情。
+ * 15 日预报（U10-A）：横向可滑日列 + 跨列共享高低温双曲线 + 今日整列胶囊；
+ * 列内已含日期、天气、高低温、夜间与风速，不另设重复的选中详情区。
  */
 @Composable
 fun FifteenDaySheet(
@@ -84,12 +80,9 @@ fun FifteenDaySheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalXinghouColors.current
     val rowsModel = remember(body.id, body.forecast15, body.yesterday) { fifteenDayRowsFor(body) }
     val rows = rowsModel.rows
     val todayIndex = rowsModel.todayIndex
-    var selectedIndex by rememberSaveable(body.id) { mutableIntStateOf(todayIndex) }
-    val safeSelected = selectedIndex.coerceIn(0, (rows.lastIndex).coerceAtLeast(0))
     val special = body.forecastKind != "NORMAL"
     val weatherPhase = rememberGlyphPhaseSource(
         MotionTokens.IconLoop.weatherPeriodMs,
@@ -112,48 +105,28 @@ fun FifteenDaySheet(
                 onClose = dismiss,
                 closeDescription = "关闭 15 日预报",
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = LayoutTokens.pageHorizontalPadding),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                XinghouText(
-                    text = "最高温实线 / 最低温虚线",
-                    role = AdaptiveTextTokens.Caption,
-                    color = colors.inkSecondary,
-                    maxLines = 1,
-                )
-            }
             Spacer(Modifier.height(8.dp))
             FifteenDayColumnStrip(
                 rows = rows,
                 todayIndex = todayIndex,
-                selectedIndex = safeSelected,
                 unit = unit,
+                special = special,
                 stateKey = body.id,
                 phase = weatherPhase,
-                onSelect = { selectedIndex = it },
             )
-            Spacer(Modifier.height(16.dp))
-            Hairline(
-                color = colors.divider,
-                modifier = Modifier.padding(horizontal = LayoutTokens.pageHorizontalPadding),
-            )
-            rows.getOrNull(safeSelected)?.let { row ->
-                DailyForecastDetail(
-                    row = row,
-                    unit = unit,
-                    special = special,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("fifteen_day_detail")
-                        .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 12.dp),
-                )
-            }
             Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+private val NightGlyphSlot = 18.dp
+
+private fun rowHasNight(row: DailyForecastRow): Boolean =
+    stripNightPrefix(row.condition, row.nightCondition).isNotBlank() || row.nightGlyph != row.glyph
+
+private fun rowProbabilityText(row: DailyForecastRow, special: Boolean): String? {
+    val prob = calibratedProbability(row.probability, row.probabilityCalibrated) ?: return null
+    return if (special) "24 小时活动概率 $prob%" else "概率 $prob%"
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -161,14 +134,14 @@ fun FifteenDaySheet(
 private fun FifteenDayColumnStrip(
     rows: List<DailyForecastRow>,
     todayIndex: Int,
-    selectedIndex: Int,
     unit: TemperatureUnit,
+    special: Boolean,
     stateKey: String,
     phase: () -> Float = { 0f },
-    onSelect: (Int) -> Unit,
 ) {
     val colors = LocalXinghouColors.current
     val density = LocalDensity.current
+    val shortScreen = LocalConfiguration.current.screenHeightDp < 420
     val textScale = (with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() }.value /
         AdaptiveTextTokens.RowLabel.base.lineHeight.value).coerceAtLeast(0.5f)
     val labelLine = with(density) { AdaptiveTextTokens.RowTitle.base.lineHeight.toDp() }
@@ -177,13 +150,22 @@ private fun FifteenDayColumnStrip(
     val metaLine = with(density) { AdaptiveTextTokens.Caption.base.lineHeight.toDp() }
     val valueLine = with(density) { AdaptiveTextTokens.RowValue.base.lineHeight.toDp() }
     val topBlockHeight = labelLine + dateLine + 28.dp + condLine * 2f + 12.dp
-    val bottomBlockHeight = 18.dp + 2.dp + metaLine * 2f + 4.dp + metaLine * 2f + 12.dp
+    // 底部固定槽位：任一列存在夜间图标/夜间文案/风速/概率时，所有列统一预留等高槽位，保证风速基线一致。
+    val hasAnyNightGlyph = rows.any { rowHasNight(it) }
+    val hasAnyNightText = rows.any { stripNightPrefix(it.condition, it.nightCondition).isNotBlank() }
+    val hasAnyWind = rows.any { it.wind?.shortText().orEmpty().isNotBlank() }
+    val hasAnyProbability = rows.any { rowProbabilityText(it, special) != null }
+    val nightGlyphSlot = if (hasAnyNightGlyph) NightGlyphSlot else 0.dp
+    val nightTextSlot = if (hasAnyNightText) 2.dp + metaLine * 2f else 0.dp
+    val windSlot = if (hasAnyWind) 4.dp + metaLine * 2f else 0.dp
+    val probabilitySlot = if (hasAnyProbability) 2.dp + metaLine else 0.dp
+    val bottomBlockHeight = nightGlyphSlot + nightTextSlot + windSlot + probabilitySlot + 12.dp
     val labelGapPx = with(density) { (valueLine + 4.dp).toPx() }
     val labelHalfPx = with(density) { (AdaptiveTextTokens.RowValue.base.lineHeight.toDp() / 2f).toPx() }
     val stageTopPx = with(density) { (12.dp + topBlockHeight).toPx() }
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = LayoutTokens.pageHorizontalPadding)) {
-        val policy = remember(maxWidth, textScale) { fifteenDayColumnPolicy(maxWidth.value, textScale) }
+        val policy = remember(maxWidth, textScale, shortScreen) { fifteenDayColumnPolicy(maxWidth.value, textScale, shortScreen) }
         val listState = rememberSaveable(stateKey, saver = LazyListState.Saver) {
             LazyListState(firstVisibleItemIndex = (todayIndex - 1).coerceAtLeast(0))
         }
@@ -273,16 +255,20 @@ private fun FifteenDayColumnStrip(
                     row = row,
                     index = index,
                     isToday = index == todayIndex,
-                    isSelected = index == selectedIndex,
                     unit = unit,
+                    special = special,
                     policy = policy,
                     points = curvePoints.getOrNull(index),
                     topBlockHeight = topBlockHeight,
                     bottomBlockHeight = bottomBlockHeight,
                     columnHeight = columnHeight,
                     labelHalfPx = labelHalfPx,
+                    hasAnyNightGlyph = hasAnyNightGlyph,
+                    hasAnyNightText = hasAnyNightText,
+                    hasAnyWind = hasAnyWind,
+                    hasAnyProbability = hasAnyProbability,
+                    captionLine = metaLine,
                     phase = phase,
-                    onClick = { onSelect(index) },
                 )
             }
         }
@@ -294,16 +280,20 @@ private fun FifteenDayColumn(
     row: DailyForecastRow,
     index: Int,
     isToday: Boolean,
-    isSelected: Boolean,
     unit: TemperatureUnit,
+    special: Boolean,
     policy: FifteenDayColumnPolicy,
     points: CurveColumnPoints?,
-    topBlockHeight: androidx.compose.ui.unit.Dp,
-    bottomBlockHeight: androidx.compose.ui.unit.Dp,
-    columnHeight: androidx.compose.ui.unit.Dp,
+    topBlockHeight: Dp,
+    bottomBlockHeight: Dp,
+    columnHeight: Dp,
     labelHalfPx: Float,
+    hasAnyNightGlyph: Boolean,
+    hasAnyNightText: Boolean,
+    hasAnyWind: Boolean,
+    hasAnyProbability: Boolean,
+    captionLine: Dp,
     phase: () -> Float = { 0f },
-    onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
     val alpha = if (row.isYesterday) 0.60f else 1f
@@ -311,8 +301,9 @@ private fun FifteenDayColumn(
     val highText = TemperatureFormatter.formatDayHigh(row.highK, row.highC, unit)
     val lowText = TemperatureFormatter.formatDayLow(row.lowK, row.lowC, unit)
     val nightText = stripNightPrefix(row.condition, row.nightCondition)
-    val hasNight = nightText.isNotBlank() || row.nightGlyph != row.glyph
+    val hasNight = rowHasNight(row)
     val windText = row.wind?.shortText().orEmpty()
+    val probabilityText = rowProbabilityText(row, special)
 
     Box(
         modifier = Modifier
@@ -328,13 +319,7 @@ private fun FifteenDayColumn(
                 } else {
                     Modifier.testTag("fifteen_day_col_$index")
                 },
-            )
-            .xinghouClickable(
-                onClick = onClick,
-                pressedScale = 0.98f,
-                contentDescription = "${row.label} ${row.dateText} ${row.condition} ${highText} 到 ${lowText}，点击查看详情",
-            )
-            .semantics { selected = isSelected },
+            ),
     ) {
         Box(modifier = Modifier.fillMaxSize().padding(12.dp)) {
             Column(
@@ -417,10 +402,16 @@ private fun FifteenDayColumn(
                     modifier = Modifier.fillMaxWidth().height(bottomBlockHeight),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (hasNight) {
-                        WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(18.dp), phase = phase)
+                    if (hasAnyNightGlyph) {
+                        if (hasNight) {
+                            WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(NightGlyphSlot), phase = phase)
+                        } else {
+                            Spacer(Modifier.height(NightGlyphSlot))
+                        }
+                    }
+                    if (hasAnyNightText) {
+                        Spacer(Modifier.height(2.dp))
                         if (nightText.isNotBlank()) {
-                            Spacer(Modifier.height(2.dp))
                             XinghouText(
                                 text = nightText,
                                 role = AdaptiveTextTokens.Caption,
@@ -430,90 +421,45 @@ private fun FifteenDayColumn(
                                 maxLines = 2,
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                        } else {
+                            Spacer(Modifier.height(captionLine * 2f))
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    if (windText.isNotBlank()) {
-                        XinghouText(
-                            text = windText,
-                            role = AdaptiveTextTokens.Caption,
-                            color = colors.inkSecondary.copy(alpha = alpha),
-                            textAlign = TextAlign.Center,
-                            maxWidth = innerWidth,
-                            maxLines = 2,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    if (hasAnyWind) {
+                        Spacer(Modifier.height(4.dp))
+                        if (windText.isNotBlank()) {
+                            XinghouText(
+                                text = windText,
+                                role = AdaptiveTextTokens.Caption,
+                                color = colors.inkSecondary.copy(alpha = alpha),
+                                textAlign = TextAlign.Center,
+                                maxWidth = innerWidth,
+                                maxLines = 2,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else {
+                            Spacer(Modifier.height(captionLine * 2f))
+                        }
+                    }
+                    if (hasAnyProbability) {
+                        Spacer(Modifier.height(2.dp))
+                        if (probabilityText != null) {
+                            XinghouText(
+                                text = probabilityText,
+                                role = AdaptiveTextTokens.Caption,
+                                color = colors.inkSecondary.copy(alpha = alpha),
+                                textAlign = TextAlign.Center,
+                                maxWidth = innerWidth,
+                                maxLines = 1,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else {
+                            Spacer(Modifier.height(captionLine))
+                        }
                     }
                     Spacer(Modifier.weight(1f))
-                    if (isSelected && !isToday) {
-                        Box(
-                            modifier = Modifier
-                                .width(24.dp)
-                                .height(3.dp)
-                                .clip(ShapeTokens.Full)
-                                .background(colors.accentFunctional),
-                        )
-                    }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DailyForecastDetail(
-    row: DailyForecastRow,
-    unit: TemperatureUnit,
-    special: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LocalXinghouColors.current
-    val highText = TemperatureFormatter.formatDayHigh(row.highK, row.highC, unit)
-    val lowText = TemperatureFormatter.formatDayLow(row.lowK, row.lowC, unit)
-    val nightText = stripNightPrefix(row.condition, row.nightCondition)
-    val prob = calibratedProbability(row.probability, row.probabilityCalibrated)
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LayoutTokens.rowGap)) {
-        XinghouText(
-            text = if (row.dateText.isNotBlank()) "${row.label} / ${row.dateText}" else row.label,
-            role = AdaptiveTextTokens.ItemTitle,
-            color = colors.inkPrimary,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-        )
-        XinghouText(
-            text = "最高 $highText / 最低 $lowText",
-            role = AdaptiveTextTokens.Condition,
-            color = colors.inkPrimary,
-            maxLines = 2,
-        )
-        XinghouText(
-            text = if (nightText.isNotBlank()) "${row.condition}，夜间 ${nightText}" else row.condition,
-            role = AdaptiveTextTokens.Condition,
-            color = colors.inkSecondary,
-            maxLines = 3,
-        )
-        row.wind?.let { wind ->
-            XinghouText(
-                text = wind.displayText(),
-                role = AdaptiveTextTokens.Caption,
-                color = colors.inkSecondary,
-                maxLines = 2,
-            )
-        }
-        if (prob != null) {
-            XinghouText(
-                text = if (special) "24 小时活动概率 $prob%" else "概率 $prob%",
-                role = AdaptiveTextTokens.Caption,
-                color = colors.inkSecondary,
-                maxLines = 1,
-            )
-        } else if (special) {
-            XinghouText(
-                text = "活动监测中",
-                role = AdaptiveTextTokens.Caption,
-                color = colors.inkSecondary,
-                maxLines = 1,
-            )
         }
     }
 }

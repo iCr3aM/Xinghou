@@ -1621,11 +1621,16 @@ def _good_task9_guard_files() -> dict[str, str]:
             "WeatherAlertCard(alert = persistentAlerts.first(), onClick = { onOpenAlerts(null) })\n"
         ),
         "alert": (
-            "internal fun WeatherAlertCard(alert: WeatherAlert, nowMillis: Long, onClick: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false)\n"
+            "internal fun WeatherAlertCard(alert: WeatherAlert, nowMillis: Long, onClick: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false, fillHeight: Boolean = false)\n"
+            "private val sizeModifier = if (fillHeight) Modifier.fillMaxHeight() else Modifier.height(IntrinsicSize.Min)\n"
             "internal fun AlertCarousel(alerts: List<WeatherAlert>, nowMillis: Long, onAlertClick: (Int) -> Unit, modifier: Modifier = Modifier) {\n"
-            "    HorizontalPager(state = pagerState, pageSize = PageSize.Fixed(cardWidth), pageSpacing = 12.dp) { page ->\n"
-            "        val position = pagerState.currentPage + pagerState.currentPageOffsetFraction\n"
-            "        WeatherAlertCard(alert = alerts[page], modifier = Modifier.semantics { stateDescription = \"第 ${page + 1} 条，共 ${alerts.size} 条\" })\n"
+            "    if (alerts.size == 1) { WeatherAlertCard(alert = alerts.first(), onClick = { onAlertClick(0) }, modifier = modifier.fillMaxWidth()); return }\n"
+            "    val cardHeightDp = with(density) { cardHeight.toDp() }\n"
+            "    SubcomposeLayout(modifier = modifier.fillMaxWidth()) { constraints ->\n"
+            "        HorizontalPager(state = pagerState, pageSize = PageSize.Fill, pageSpacing = 12.dp, modifier = Modifier.height(cardHeightDp)) { page ->\n"
+            "            val position = pagerState.currentPage + pagerState.currentPageOffsetFraction\n"
+            "            WeatherAlertCard(alert = alerts[page], fillHeight = true, modifier = Modifier.semantics { stateDescription = \"第 ${page + 1} 条，共 ${alerts.size} 条\" })\n"
+            "        }\n"
             "    }\n"
             "}\n"
             "internal fun AlertDetailSheet(alerts: List<WeatherAlert>, initialIndex: Int?, nowMillis: Long, onDismiss: () -> Unit) {\n"
@@ -1699,7 +1704,9 @@ class Task9StaticGuardTest(unittest.TestCase):
             ("home", good["home"] + "val old = body.alerts.firstOrNull { !it.persistent }\n", "首页活跃预警"),
             ("home", good["home"].replace("filter { it.persistent }", "filter { false }"), "首页活跃预警"),
             ("home", good["home"] + "val legacy = \"查看全部 N 条\"\n", "首页活跃预警"),
-            ("alert", good["alert"].replace("PageSize.Fixed(cardWidth)", "PageSize.Fill"), "预警卡"),
+            ("alert", good["alert"].replace("PageSize.Fill", "PageSize.Fixed(cardWidth)"), "预警卡"),
+            ("alert", good["alert"].replace("if (alerts.size == 1)", "if (false)"), "预警卡"),
+            ("alert", good["alert"].replace("fillHeight = true", "fillHeight = false"), "预警卡"),
             ("alert", good["alert"].replace("heightFraction = 0.90f", "heightFraction = 0.62f"), "预警卡"),
             ("alert", good["alert"].replace("requester.bringIntoView()", "Unit"), "预警卡"),
             ("alert", good["alert"].replace("maxLines = 4", "maxLines = 1"), "预警卡"),
@@ -1969,6 +1976,7 @@ def _good_task12_guard_files() -> dict[str, str]:
         ),
         "snapshot": (
             "fun buildEnvironmentGroups(body: CelestialBody): List<EnvironmentGroup> {\n"
+            "    groups += EnvironmentGroup(\"温度与气压\", emptyList())\n"
             '    val title = "通信时延"\n'
             "    return emptyList()\n"
             "}\n"
