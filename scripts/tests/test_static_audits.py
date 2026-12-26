@@ -813,7 +813,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("161 项", d10)
         self.assertIn("11 项", d10)
         self.assertIn("17 项", d10)
-        self.assertIn("共 255 项", d10)
+        self.assertIn("共 258 项", d10)
         self.assertIn("docs/screenshots/c13_20261225", d10)
         self.assertIn("19_v35_工作流切换交接文档.md", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
@@ -2508,7 +2508,18 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "    if (glesEnabled) capabilities.select() else RendererBackend.AGSL\n"
         ),
         "diagnostics": "object RendererDiagnostics { fun logFallback(backend: RendererBackend, error: Throwable) {} }\n",
-        "spec": "data class SceneRenderSpec(val topArgb: Int) { companion object { fun fromPalette(palette: HeroPalette) {} } }\n",
+        "spec": (
+            "data class SceneRenderSpec(val topArgb: Int) {\n"
+            "    companion object {\n"
+            "        fun from(body: CelestialBody, palette: HeroPalette, quality: SceneQuality, theme: SceneThemeSpec? = null) {\n"
+            "            val a = theme?.daylight\n"
+            "            daylightOverride = theme?.daylight\n"
+            "            twilightOverride = theme?.twilight\n"
+            "            dustOverride = theme?.dustLevel\n"
+            "        }\n"
+            "    }\n"
+            "}\n"
+        ),
         "shaders": (
             "#version 300 es\ngl_VertexID\nout vec4 fragColor\nuniform sampler2D uTransmittanceLut\n"
             "uniform float uTerrainMode\nuniform float uFogDensity\n"
@@ -2596,6 +2607,39 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "    @Test fun particleParamsNoneForClearWeather() {}\n"
             "}\n"
         ),
+        "post_model": (
+            "data class PostParams(val exposure: Float, val bloomStrength: Float)\n"
+            "fun postParamsFor(quality: SceneQuality): PostParams\n"
+            "fun postEnabled(quality: SceneQuality): Boolean\n"
+            "fun bloomEnabled(quality: SceneQuality): Boolean\n"
+        ),
+        "post_shaders": (
+            "vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }\n"
+            "float w = smoothstep(uThreshold, uThreshold + 0.28, lum);\n"
+            "uniform vec2 uDirection;\nuniform float uBloomStrength;\n"
+            "outRgb += dither(gl_FragCoord.xy) * uDither * alpha / 255.0;\n"
+            "vec3 outRgb = mapped * alpha;\n"
+        ),
+        "post_program": (
+            "fun beginScene(w: Int, h: Int): Boolean\n"
+            "GLES20.glGenFramebuffers(1, framebuffers, 0)\n"
+            "GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, texture, 0)\n"
+            "if (status != GLES20.GL_FRAMEBUFFER_COMPLETE)\n"
+            "GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneFbo)\n"
+            "GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)\n"
+            "GLES20.glViewport(0, 0, bloomWidth, bloomHeight)\n"
+            "blurPass(bloomTexA, bloomFboB, params.bloomRadius / bloomWidth, 0f)\n"
+            "blurPass(bloomTexB, bloomFboA, 0f, params.bloomRadius / bloomHeight)\n"
+            "failed = true\n"
+            "bloomWidth = maxOf(w / 2, 1)\n"
+            "GLES20.glDeleteFramebuffers(1, intArrayOf(sceneFbo), 0)\nGLES20.glDeleteTextures(1, intArrayOf(sceneTex), 0)\n"
+        ),
+        "post_test": (
+            "class PostModelTest {\n"
+            "    @Test fun postParamsFollowQualityTiers() {}\n"
+            "    @Test fun postAndBloomEnableFlagsMatchTiers() {}\n"
+            "}\n"
+        ),
         "terrain_shader": (
             "vec2 tWarp(vec2 p) { return p; }\n"
             "float ridgeProfile(float x, float freq, float seed) {}\n"
@@ -2658,7 +2702,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "fun skySunPosition(kind: SceneKind): Pair<Float, Float>\n"
             "fun skySunColor(kind: SceneKind): Int\n"
             "fun skyKeyframeFor(period: SkyPeriod, palette: HeroPalette, sunArgb: Int): SkyKeyframe\n"
-            "fun skyFramePalette(kind: SceneKind, condition: String, solarElevationDeg: Double, elevationM: Double, palette: HeroPalette): SkyFramePalette\n"
+            "fun skyFramePalette(kind: SceneKind, condition: String, solarElevationDeg: Double, elevationM: Double, palette: HeroPalette, daylightOverride: Float? = null, twilightOverride: Float? = null, dustOverride: Float? = null): SkyFramePalette\n"
         ),
         "lut": (
             "const val WIDTH = 128\nconst val HEIGHT = 64\n"
@@ -2671,6 +2715,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "    @Test fun skyFramePaletteDayAndNightSwapStarAndDaylight() {}\n"
             "    @Test fun skyFramePaletteTwilightWarmsHorizonAndAirlessKeepsStars() {}\n"
             "    @Test fun skyKeyframeNightDarkensAndTwilightWarmsBasePalette() {}\n"
+            "    @Test fun skyFramePaletteThemeOverridesMatchResolver() {}\n"
             "}\n"
         ),
         "lut_test": (
@@ -2692,6 +2737,10 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "RendererDiagnostics.logParticleMode(particleRenderer.mode)\n"
             "particles?.release()\nrenderer.update(dt, elapsedSeconds, params)\n"
             "renderer.draw(width, height, elapsedSeconds, params)\nelapsedSeconds += dt\ndrawFrame(0f)\n"
+            "PostProgram()\npostEnabled(currentQuality)\npostRenderer.beginScene(width, height)\n"
+            "postRenderer.endSceneAndPresent(width, height, postParams)\npostParamsFor(currentQuality)\n"
+            "post?.release()\nRendererDiagnostics.logPostMode(\nbloomEnabled(currentQuality)\n"
+            "RendererDiagnostics.logPostFallback(GlesInitException(\"post target unavailable\"))\n"
         ),
         "surface": (
             "AndroidEmbeddedExternalSurface(\nisOpaque = false\nonSurface { surface, width, height ->\n"
@@ -2699,7 +2748,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "controller.detach(thread)\nthread.release()\ncontroller.isActive(thread)\n"
             "if (!backend.isGles || failed || quality == SceneQuality.STATIC)\nfallback()\n"
             "RendererDiagnostics.logFallback(backend, error)\nglesSurfaceSize(widthPx, heightPx, quality)\n"
-            "SceneRenderSpec.from(state.body, palette, quality)\n"
+            "SceneRenderSpec.from(state.body, palette, quality, state.theme)\n"
         ),
         "renderer_test": (
             "class RendererCapabilitiesTest {\n"
@@ -2864,6 +2913,35 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("thread", good["thread"].replace("ParticleProgram(core.gles31)\n", ""), "EGL 生命周期"),
             ("thread", good["thread"].replace("renderer.update(dt, elapsedSeconds, params)\n", ""), "EGL 生命周期"),
             ("thread", good["thread"].replace("particles?.release()\n", ""), "EGL 生命周期"),
+            ("thread", good["thread"].replace("postRenderer.beginScene(width, height)\n", ""), "EGL 生命周期"),
+            ("thread", good["thread"].replace("post?.release()\n", ""), "EGL 生命周期"),
+            ("post_model", good["post_model"].replace("fun postEnabled(", "fun enabled("), "渲染层模块边界"),
+            ("post_model", good["post_model"].replace("fun bloomEnabled(", "fun bloom("), "渲染层模块边界"),
+            ("post_shaders", good["post_shaders"].replace("vec3 aces(vec3 x)", "vec3 tone(vec3 x)"), "渲染层模块边界"),
+            ("post_shaders", good["post_shaders"].replace("2.51 * x + 0.03", "x"), "渲染层模块边界"),
+            ("post_shaders", good["post_shaders"].replace("uniform vec2 uDirection;", ""), "渲染层模块边界"),
+            ("post_shaders", good["post_shaders"].replace("vec3 outRgb = mapped * alpha;", "vec3 outRgb = mapped;"), "渲染层模块边界"),
+            ("post_program", good["post_program"].replace("GLES20.glFramebufferTexture2D(", "glFramebufferTexture("), "渲染层模块边界"),
+            ("post_program", good["post_program"].replace("GLES20.GL_FRAMEBUFFER_COMPLETE", "0"), "渲染层模块边界"),
+            ("post_program", good["post_program"].replace("maxOf(w / 2, 1)", "w"), "渲染层模块边界"),
+            ("post_program", good["post_program"].replace("GLES20.glDeleteFramebuffers(", "glDeleteFb("), "渲染层模块边界"),
+            ("post_program", good["post_program"].replace(
+                "blurPass(bloomTexA, bloomFboB, params.bloomRadius / bloomWidth, 0f)",
+                "blurPass(bloomTexA, bloomFboA, params.bloomRadius / bloomWidth, 0f)",
+            ), "渲染层模块边界"),
+            ("post_program", good["post_program"].replace(
+                "GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)",
+                "GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneFbo)",
+            ), "渲染层模块边界"),
+            ("post_program", good["post_program"].replace("failed = true", "failed = false"), "渲染层模块边界"),
+            ("post_test", good["post_test"].replace("postAndBloomEnableFlagsMatchTiers", "removedTest"), "渲染层模块边界"),
+            ("spec", good["spec"].replace("daylightOverride = theme?.daylight", "daylightOverride = null"), "渲染层模块边界"),
+            ("sky_model", good["sky_model"].replace("dustOverride: Float? = null", ""), "渲染层模块边界"),
+            ("sky_model_test", good["sky_model_test"].replace("skyFramePaletteThemeOverridesMatchResolver", "removedTest"), "渲染层模块边界"),
+            ("surface", good["surface"].replace(
+                "SceneRenderSpec.from(state.body, palette, quality, state.theme)",
+                "SceneRenderSpec.from(state.body, palette, quality)",
+            ), "渲染层模块边界"),
             ("egl", good["egl"].replace("EGL14.eglReleaseThread()\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace("EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace(

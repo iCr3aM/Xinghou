@@ -25,6 +25,9 @@ object RendererDiagnostics {
     @Volatile
     private var lastParticleMode: String? = null
 
+    @Volatile
+    private var lastPostMode: String? = null
+
     fun logBackend(backend: RendererBackend) {
         val key = backend.label
         if (key == lastBackend) return
@@ -71,5 +74,18 @@ object RendererDiagnostics {
         if (key == lastFallback) return
         lastFallback = key
         Log.w(TAG, "particles=disabled reason=$key")
+    }
+
+    fun logPostMode(mode: String) {
+        if (mode == lastPostMode) return
+        lastPostMode = mode
+        Log.i(TAG, "post=$mode")
+    }
+
+    fun logPostFallback(error: Throwable) {
+        val key = "post:${error.javaClass.simpleName}:${error.message}"
+        if (key == lastFallback) return
+        lastFallback = key
+        Log.w(TAG, "post=disabled reason=$key")
     }
 }

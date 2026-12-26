@@ -194,25 +194,31 @@ fun skyKeyframeFor(period: SkyPeriod, palette: HeroPalette, sunArgb: Int): SkyKe
     }
 }
 
-/** 天空输入纯函数：色板 + 太阳高度角 + 场景类型 → 4 帧时段调色板与大气参数。 */
+/**
+ * 天空输入纯函数：色板 + 太阳高度角 + 场景类型 → 4 帧时段调色板与大气参数。
+ * [daylightOverride]/[twilightOverride]/[dustOverride] 来自 `SceneThemeResolver` 的主题规格，缺省按太阳高度角与色板推导。
+ */
 fun skyFramePalette(
     kind: SceneKind,
     condition: String,
     solarElevationDeg: Double,
     elevationM: Double,
     palette: HeroPalette,
+    daylightOverride: Float? = null,
+    twilightOverride: Float? = null,
+    dustOverride: Float? = null,
 ): SkyFramePalette {
     val rawPeriod = skyPeriodFor(solarElevationDeg)
     // 火星场景按晨昏构图：太阳落到夜档时仍保留暮光色板，避免丢失火星标志性的暖红暮色。
     val period = if (kind == SceneKind.MARS_TWILIGHT && rawPeriod == SkyPeriod.NIGHT) SkyPeriod.TWILIGHT else rawPeriod
-    val daylight = skyDaylightFor(solarElevationDeg)
-    val twilight = skyTwilightFor(solarElevationDeg)
+    val daylight = (daylightOverride ?: skyDaylightFor(solarElevationDeg)).coerceIn(0f, 1f)
+    val twilight = (twilightOverride ?: skyTwilightFor(solarElevationDeg)).coerceIn(0f, 1f)
     val night = 1f - daylight
     val alpine = isAlpineScene(kind, elevationM)
     val sunColor = skySunColor(kind, alpine)
     val key = skyKeyframeFor(period, palette, sunColor)
     val mode = skyModeFor(kind)
-    val dust = palette.dustLevel.coerceIn(0f, 1f)
+    val dust = (dustOverride ?: palette.dustLevel).coerceIn(0f, 1f)
     val weatherHaze = when {
         condition.contains("尘暴") || condition.contains("高尘") || condition.contains("扬尘") -> 0.75f
         condition.contains("霾") || condition.contains("云") || condition.contains("雾") -> 0.55f

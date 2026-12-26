@@ -109,7 +109,9 @@ fun GlesWeatherSurface(
         return
     }
     val palette = remember(state.body.condition, state.body.scene) { heroPalette(state.body) }
-    val spec = remember(state.body, palette, quality) { SceneRenderSpec.from(state.body, palette, quality) }
+    val spec = remember(state.body, palette, quality, state.theme) {
+        SceneRenderSpec.from(state.body, palette, quality, state.theme)
+    }
     val controller = remember { GlesSurfaceController(spec, quality, paused) }
     val latestPhase = rememberUpdatedState(phaseProvider)
     val latestTilt = rememberUpdatedState(tiltProvider)

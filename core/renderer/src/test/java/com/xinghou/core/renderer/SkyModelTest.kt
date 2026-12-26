@@ -140,6 +140,23 @@ class SkyModelTest {
         assertEquals(0xFFFFFFFF.toInt(), mixArgb(0xFF000000.toInt(), 0xFFFFFFFF.toInt(), 2f))
     }
 
+    @Test
+    fun skyFramePaletteThemeOverridesMatchResolver() {
+        val base = palette()
+        val default = skyFramePalette(SceneKind.EARTH_NIGHT_CLOUD, "晴", 35.0, 30.0, base)
+        val forced = skyFramePalette(
+            SceneKind.EARTH_NIGHT_CLOUD, "晴", 35.0, 30.0, base,
+            daylightOverride = 0.25f,
+            twilightOverride = 0.8f,
+            dustOverride = 0.4f,
+        )
+        assertEquals(0.25f, forced.daylight, 1e-6f)
+        assertEquals(0.75f, forced.night, 1e-6f)
+        assertEquals(0.4f, forced.dust, 1e-6f)
+        assertTrue(forced.twilight > 0f)
+        assertTrue(forced.hazeDensity > default.hazeDensity)
+    }
+
     private fun redOf(argb: Int): Int = (argb shr 16) and 0xFF
     private fun blueOf(argb: Int): Int = argb and 0xFF
 }

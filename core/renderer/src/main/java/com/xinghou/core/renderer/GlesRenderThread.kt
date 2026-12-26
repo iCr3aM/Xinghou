@@ -56,6 +56,7 @@ class GlesRenderThread(
     private var egl: EglCore? = null
     private var program: SkyProgram? = null
     private var particles: ParticleProgram? = null
+    private var post: PostProgram? = null
     private var elapsedSeconds = 0f
     private var lastFrameNanos = 0L
     private var skipFrame = false
@@ -160,6 +161,15 @@ class GlesRenderThread(
                 particles = null
                 RendererDiagnostics.logParticleFallback(t)
             }
+            val postRenderer = PostProgram()
+            try {
+                postRenderer.create()
+                post = postRenderer
+            } catch (t: Throwable) {
+                postRenderer.release()
+                post = null
+                RendererDiagnostics.logPostFallback(t)
+            }
             val glVersion = GLES20.glGetString(GLES20.GL_VERSION) ?: "unknown"
             val glRenderer = GLES20.glGetString(GLES20.GL_RENDERER) ?: "unknown"
             runCatching { callbacks.onReady(glVersion, glRenderer) }
@@ -177,6 +187,8 @@ class GlesRenderThread(
             choreographer?.removeFrameCallback(frameCallback)
             frameCallback = null
             choreographer = null
+            post?.release()
+            post = null
             particles?.release()
             particles = null
             program?.release()
@@ -218,8 +230,16 @@ class GlesRenderThread(
         val width = core.surfaceWidth().takeIf { it > 0 } ?: requestedWidth.takeIf { it > 0 } ?: 1
         val height = core.surfaceHeight().takeIf { it > 0 } ?: requestedHeight.takeIf { it > 0 } ?: 1
         val currentSpec = spec
+        val currentQuality = quality
         sky.setSpec(currentSpec)
-        sky.setQuality(quality)
+        sky.setQuality(currentQuality)
+        val postParams = postParamsFor(currentQuality)
+        val postRenderer = post
+        val postStarted = postRenderer != null && postEnabled(currentQuality) &&
+            postRenderer.beginScene(width, height)
+        if (postRenderer != null && postEnabled(currentQuality) && !postStarted) {
+            RendererDiagnostics.logPostFallback(GlesInitException("post target unavailable"))
+        }
         val phase = phaseProvider().let { if (it.isFinite()) it else 0f }
         val tilt = tiltProvider()
         sky.draw(width, height, phase, tilt.x, tilt.y)
@@ -227,6 +247,10 @@ class GlesRenderThread(
             val params = currentSpec.gpu.particle
             renderer.update(dt, elapsedSeconds, params)
             renderer.draw(width, height, elapsedSeconds, params)
+        }
+        if (postStarted) {
+            postRenderer.endSceneAndPresent(width, height, postParams)
+            RendererDiagnostics.logPostMode(if (bloomEnabled(currentQuality)) "bloom+aces" else "aces")
         }
         if (!core.swapBuffers()) {
             val error = EGL14.eglGetError()

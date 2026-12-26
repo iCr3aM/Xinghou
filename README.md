@@ -55,7 +55,7 @@ python -m unittest discover -s scripts\tests -v
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（androidTest 汇总复用最近一次 connected 结果 XML）
 ```
 
-最新全量结果（v3.7 C4，2026-12-26）：Python 66/66；静态守卫 146/146、173/173、14/14、17/17、9/9 与 Mars24 2/2；JVM 255/255；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0；全量耗时 253.79s。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（15 日段已同步 v3.6 口径）。
+最新全量结果（v3.7 C5，2026-12-26）：Python 66/66；静态守卫 146/146、173/173、14/14、17/17、9/9 与 Mars24 2/2；JVM 258/258；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0；全量耗时 307.42s。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（15 日段已同步 v3.6 口径）。
 
 APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 

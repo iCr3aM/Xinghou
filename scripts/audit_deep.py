@@ -2244,6 +2244,9 @@ RENDERER_GUARD_PATHS = {
     "particle_model": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt",
     "particle_shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleShaders.kt",
     "particle_program": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleProgram.kt",
+    "post_model": "core/renderer/src/main/java/com/xinghou/core/renderer/PostModel.kt",
+    "post_shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/PostShaders.kt",
+    "post_program": "core/renderer/src/main/java/com/xinghou/core/renderer/PostProgram.kt",
     "lut": "core/renderer/src/main/java/com/xinghou/core/renderer/TransmittanceLut.kt",
     "thread": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesRenderThread.kt",
     "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
@@ -2253,6 +2256,7 @@ RENDERER_GUARD_PATHS = {
     "cloud_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudModelTest.kt",
     "cloud_noise_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudNoiseTest.kt",
     "particle_test": "core/renderer/src/test/java/com/xinghou/core/renderer/ParticleModelTest.kt",
+    "post_test": "core/renderer/src/test/java/com/xinghou/core/renderer/PostModelTest.kt",
     "lut_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TransmittanceLutTest.kt",
     "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
     "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
@@ -2287,6 +2291,8 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     cloud_model_test, cloud_noise_test = src["cloud_model_test"], src["cloud_noise_test"]
     particle_model, particle_shaders = src["particle_model"], src["particle_shaders"]
     particle_program, particle_test = src["particle_program"], src["particle_test"]
+    post_model, post_shaders, post_program = src["post_model"], src["post_shaders"], src["post_program"]
+    post_test, spec = src["post_test"], src["spec"]
     results: list[tuple[str, bool, str]] = []
 
     module_checks = {
@@ -2523,6 +2529,48 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
         )) and "const val EXTRA_GLES30: String = \"xinghou.gles30\"" in runtime
             and "var forceGles30: Boolean = false" in runtime
             and "RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true" in main_activity,
+        "C5 后期参数与场景主题对接": all(tok in post_model for tok in (
+            "data class PostParams",
+            "fun postParamsFor(",
+            "fun postEnabled(",
+            "fun bloomEnabled(",
+        )) and all(name in post_test for name in (
+            "postParamsFollowQualityTiers",
+            "postAndBloomEnableFlagsMatchTiers",
+        )) and all(tok in spec for tok in (
+            "theme: SceneThemeSpec? = null",
+            "daylightOverride = theme?.daylight",
+            "twilightOverride = theme?.twilight",
+            "dustOverride = theme?.dustLevel",
+        )) and all(tok in sky_model for tok in (
+            "daylightOverride: Float? = null",
+            "twilightOverride: Float? = null",
+            "dustOverride: Float? = null",
+        )) and "skyFramePaletteThemeOverridesMatchResolver" in sky_model_test
+            and "SceneRenderSpec.from(state.body, palette, quality, state.theme)" in surface,
+        "C5 后期着色器与 FBO/bloom 程序": all(tok in post_shaders for tok in (
+            "vec3 aces(vec3 x)",
+            "2.51 * x + 0.03",
+            "smoothstep(uThreshold, uThreshold + 0.28, lum)",
+            "uDirection",
+            "dither(gl_FragCoord.xy)",
+            "uBloomStrength",
+            "vec3 outRgb = mapped * alpha",
+        )) and all(tok in post_program for tok in (
+            "fun beginScene(w: Int, h: Int): Boolean",
+            "glGenFramebuffers",
+            "glFramebufferTexture2D",
+            "GL_FRAMEBUFFER_COMPLETE",
+            "glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneFbo)",
+            "GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)",
+            "GLES20.glViewport(0, 0, bloomWidth, bloomHeight)",
+            "blurPass(bloomTexA, bloomFboB, params.bloomRadius / bloomWidth, 0f)",
+            "blurPass(bloomTexB, bloomFboA, 0f, params.bloomRadius / bloomHeight)",
+            "failed = true",
+            "maxOf(w / 2, 1)",
+            "glDeleteFramebuffers",
+            "glDeleteTextures",
+        )),
     }
     results.append((
         "v3.7 C0 守卫：渲染层模块边界、能力回落链与默认关闭开关",
@@ -2589,6 +2637,17 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "elapsedSeconds += dt",
             "drawFrame(0f)",
         )),
+        "C5 后期接入渲染线程（离屏场景/合成/释放）": all(tok in thread for tok in (
+            "PostProgram()",
+            "postEnabled(currentQuality)",
+            "postRenderer.beginScene(width, height)",
+            "postRenderer.endSceneAndPresent(width, height, postParams)",
+            "postParamsFor(currentQuality)",
+            "post?.release()",
+            "RendererDiagnostics.logPostMode(",
+            "bloomEnabled(currentQuality)",
+            "RendererDiagnostics.logPostFallback(GlesInitException(\"post target unavailable\"))",
+        )),
     }
     results.append((
         "v3.7 C0 守卫：EGL 生命周期与独立渲染线程",
@@ -2610,7 +2669,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "fallback()" in surface
             and "RendererDiagnostics.logFallback(backend, error)" in surface
             and "glesSurfaceSize(widthPx, heightPx, quality)" in surface
-            and "SceneRenderSpec.from(state.body, palette, quality)" in surface,
+            and "SceneRenderSpec.from(state.body, palette, quality, state.theme)" in surface,
         "GLSL ES 3.00 天空着色器（LUT/星空/抖动/预乘淡出）": "#version 300 es" in shaders
             and "gl_VertexID" in shaders
             and "out vec4 fragColor" in shaders

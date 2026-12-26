@@ -1,6 +1,6 @@
 # 22 星候 v3.7 自研轻量 OpenGL ES 渲染层：调研与实施排期
 
-> **状态头**：调研完成；C0–C4 已落地（C0 渲染层骨架/EGL 线程/回退链；C1 4 帧时段天空调色板、透射率 LUT、天空着色器；C2 地形/山脊五模式 GLSL、气雾高度雾/Mie/漂移与深度合成、质量档细节层数；C3 体积云：64³ R8 形状 + 32³ RG8 细节 3D 噪声、云层 ray-march/自阴影/Beer-Lambert/HG 相函数/银边与暗边、HIGH 12/MEDIUM 8/LOW 4 步与 3/2/1 自阴影步、空域跳过与提前退出、debuggable 限定 `xinghou.quality` 档位开关；C4 粒子与天气：GLES31 compute + SSBO 状态机（45 步预热）+ GLES30 无状态顶点回退、雨/雪/尘三型粒子与预乘 alpha 合成、GLES31 上下文探测与 `xinghou.gles30` 回退开关；珠峰/火星/木星/月球/太阳与 WASP-76b 铁雨/土卫六霾截图通过，AVD 帧耗时 HIGH/MEDIUM 16.6ms、LOW 33.3ms/30fps、2 核默认档 16.7ms/60fps，AGSL 旧路径无回归；`verify_all` JVM 255/255）。C0–C3 提交 `879bbbe` / `7e60af7` / `90665b6` / `2fbb8e4`（本地 `main`，未 push），C5 起继续按批次落地。  
+> **状态头**：调研完成；C0–C5 已落地（C0 渲染层骨架/EGL 线程/回退链；C1 4 帧时段天空调色板、透射率 LUT、天空着色器；C2 地形/山脊五模式 GLSL、气雾高度雾/Mie/漂移与深度合成、质量档细节层数；C3 体积云；C4 粒子与天气：GLES31 compute + SSBO 状态机（45 步预热）+ GLES30 无状态顶点回退、雨/雪/尘三型粒子与预乘 alpha 合成、GLES31 上下文探测与 `xinghou.gles30` 回退开关；C5 后期与光照：离屏场景 FBO、HIGH 半分辨率亮度提取 + 两趟高斯 bloom、三档统一 ACES 合成 + HIGH/MEDIUM dither、SceneThemeResolver 的 daylight/twilight/dustLevel 覆盖对接；WASP-76b 铁雨、土卫六霾、珠峰昼、月球夜、火星晨昏与传感器倾斜截图通过，AVD 帧耗时 HIGH/MEDIUM 16.6ms、LOW 33.3ms/30fps、2 核默认档 16.7ms/60fps，AGSL 旧路径无回归；`verify_all` JVM 258/258）。C0–C4 提交 `879bbbe` / `7e60af7` / `90665b6` / `2fbb8e4` / `097f1ba`（本地 `main`，未 push），C6 起继续按批次落地。  
 > **目标**：按用户拍板的方案 B，为星候新增自研轻量 OpenGL ES 3.x 渲染层（`core:renderer`），承接体积云、气雾、视差、光照角度与 3D 效果；保留 AGSL 与静态回落链；不引入第三方引擎、不新增权限、保持离线与低端基准。  
 > **前置**：[docs/21](21_v37_视觉特效落地与小米天气APK参考分析.md)（小米天气拆解、特效方案与引擎选型评估）。
 
@@ -102,9 +102,9 @@ Compose (AndroidEmbeddedExternalSurface.onInit)
 
 | 档位 | 表面分辨率 | 云步进 | 自阴影步 | 地形层 | 粒子 | 后期 |
 |---|---|---|---|---|---|---|
-| HIGH | 1.0× | 12 | 3 | 3 | compute/instancing | bloom + dither |
-| MEDIUM | 0.75× | 8 | 2 | 2 | 减半 | dither |
-| LOW | 0.5× | 4 | 1 | 1 | 屏幕空间 | 无 |
+| HIGH | 1.0× | 12 | 3 | 3 | compute/instancing | bloom + ACES + dither |
+| MEDIUM | 0.75× | 8 | 2 | 2 | 减半 | ACES + dither |
+| LOW | 0.5× | 4 | 1 | 1 | 屏幕空间 | ACES（无 bloom/dither，避免暂停/降档色差） |
 | STATIC | 静态图 | 0 | 0 | 0 | 无 | 无 |
 
 - 预算：正常 AVD 稳态 P95 ≤ 24ms；2 核低端切换 P50 ≤ 133ms / P95 ≤ 600ms（v3.6 基线不劣化）；冷启动 ~600ms 不劣化（GL 初始化放在首帧后/空闲，与 v3.6 的延迟预热一致）；包体增量 ≤ 300 KB（纯 Kotlin，无大资产）；显存增量 ≤ 20 MB（3D 噪声 + LUT + FBO）。
@@ -129,6 +129,8 @@ Compose (AndroidEmbeddedExternalSurface.onInit)
 **C3 落地记录**：`CloudNoise.kt`（64³ R8 形状 + 32³ RG8 细节，进程内缓存，可平铺）、`CloudModel.kt`（云型/云量/密度/高度厚度/步进 12-8-4 与自阴影 3-2-1）、`CloudShader.kt`（云层 ray-march + 朝太阳自阴影 + Beer-Lambert + HG 相函数 + 银边/暗边 + 空域跳过）、`SkyProgram.kt`（`GL_TEXTURE_3D` 上传与纹理单元 1/2 绑定）、`GlesShaders.kt`（云在地形之前合成）；新增仅 debuggable 生效的 `xinghou.quality` 档位开关用于三档对照；`uSunPos.y` 上传翻转为底向上坐标系，使太阳/月亮位置与云光照方向同 AGSL 构图一致。模拟器实测：AVD HIGH 16.64ms、MEDIUM 16.66ms、LOW 33.33ms/30fps（0.5× 表面）；2 核 AVD 默认档 16.67ms/60fps；珠峰/火星/木星/月球/太阳截图无回退、无 FATAL；AGSL 旧路径无回归；`verify_all` JVM 251/251、耗时 116.5s。
 
 **C4 落地记录**：`ParticleModel.kt`（雨/雪/尘类型判定与质量档数量 HIGH 720·MEDIUM 60%·LOW 32%·STATIC 0）、`ParticleShaders.kt`（`#version 310 es` compute + SSBO 顶点、`#version 300 es` 无状态回退顶点、共享片元按版本头拼装）、`ParticleProgram.kt`（SSBO 状态机、45 步预热、dispatch + 屏障、预乘混合与点精灵，compute 编译失败自动降级 instanced）；`EglCore.kt` 优先创建 GLES 3.1 上下文并以 `GL_MAJOR/MINOR_VERSION` 复核，失败回退 3.0；`GlesRenderThread.kt` 接入 dt/elapsed 推进、静态帧 dt=0、暂停时切换场景补绘、释放；新增仅 debuggable 生效的 `xinghou.gles30` 强制回退开关。模拟器实测：WASP-76b「铁雨 傍晚」与土卫六「橙色霾」为当日真实数据，`particles=compute` 渲染铁雨/尘粒且两帧位置变化；`xinghou.gles30` 启动日志 `particles=instanced` 画面正常；HIGH 帧耗时 16.57ms/60fps；无回退、无 FATAL。雪型当日无真实目的地（地球全为晴/多云/阴），由 `ParticleModelTest` 4 项与共享粒子管线覆盖。
+
+**C5 落地记录**：`PostModel.kt`（HIGH bloom+ACES+dither / MEDIUM ACES+dither / LOW ACES / STATIC 无后期）、`PostShaders.kt`（亮度提取、可分离高斯、非预乘还原 + ACES 近似 + dither + 预乘输出）、`PostProgram.kt`（场景 FBO + 半分辨率 bloom 乒乓 + 合成，尺寸变化重建、创建失败禁用并回退直出）；`SceneRenderSpec.from` 接入 `SceneThemeSpec` 的 daylight/twilight/dustLevel，`SkyModel` 支持覆盖参数并与 `SceneThemeResolver` 同源。模拟器实测：HIGH `post=bloom+aces` 16.6ms/60fps、MEDIUM `post=aces` 16.6ms/60fps、LOW `post=aces` 33.2ms/30fps（0.5× 表面，与 HIGH/MEDIUM 色调一致）；地球昼、月球夜、土卫六霾、WASP-76b 铁雨与传感器倾斜（左/中/右 13.8 万像素差异）截图正常，无回退、无 FATAL。交叉审计建议项（LOW/HIGH 色调跳变、目标创建失败逐帧重试、守卫乒乓/恢复顺序）已修复。
 
 **每批次纪律**：独立提交（不 push）；先写/更新守卫与单测再改实现；模拟器真实数据截图；2 核低端性能对比；独立子代理交叉审计；发现旧 BUG 回归立即修复后再进下一批。
 
