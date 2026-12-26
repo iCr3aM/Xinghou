@@ -23,6 +23,17 @@ data class ScenePhenomena(
     val ring: Float = 0f,
     val vortex: Float = 0f,
     val hazeLayers: Int = 0,
+    val dustGrading: Float = 0f,
+    val venusSuperRotation: Float = 0f,
+    val mercurySodiumTail: Float = 0f,
+    val saturnRingGap: Float = 0f,
+    val plutoHeart: Float = 0f,
+    val solarActivity: Float = 0f,
+    val blackHoleBeaming: Float = 0f,
+    val supernovaFilaments: Float = 0f,
+    val magnetarArcs: Float = 0f,
+    val galaxyArms: Float = 0f,
+    val deepSeaSnow: Float = 0f,
 )
 
 fun scenePhenomenaFor(
@@ -62,5 +73,22 @@ fun scenePhenomenaFor(
             SceneKind.EARTH_NIGHT_CLOUD -> 1
             else -> 0
         },
+        dustGrading = if (kind == SceneKind.MARS_TWILIGHT) when {
+            condition.contains("尘暴") || condition.contains("风暴") -> 1f
+            condition.contains("扬尘") || condition.contains("高尘") || condition.contains("沙") -> 0.65f
+            else -> 0.25f
+        } else 0f,
+        venusSuperRotation = if (kind == SceneKind.VENUS_CLOUD) 1f else 0f,
+        mercurySodiumTail = if (kind == SceneKind.MERCURY_SOLAR) (1f - 0.45f * daylight).coerceIn(0.35f, 1f) else 0f,
+        saturnRingGap = if (kind == SceneKind.SATURN_RINGS) 1f else 0f,
+        plutoHeart = if (kind == SceneKind.PLUTO_ICE) 1f else 0f,
+        solarActivity = if (kind == SceneKind.SUN_PHOTOSPHERE) {
+            if (condition.contains("耀斑") || condition.contains("活动")) 1f else 0.55f
+        } else 0f,
+        blackHoleBeaming = if (kind == SceneKind.BLACK_HOLE) 1f else 0f,
+        supernovaFilaments = if (kind == SceneKind.SUPERNOVA_REMNANT || kind == SceneKind.SUPERNOVA_PROGENITOR) 1f else 0f,
+        magnetarArcs = if (kind == SceneKind.MAGNETAR) 1f else 0f,
+        galaxyArms = if (kind == SceneKind.GALAXY) 1f else 0f,
+        deepSeaSnow = if (kind == SceneKind.DEEP_SEA) 1f else 0f,
     )
 }

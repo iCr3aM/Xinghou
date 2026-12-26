@@ -28,6 +28,11 @@ uniform float uExposure;
 uniform float uSpin;
 uniform vec4 uPhenomena;
 uniform vec4 uPhenomena2;
+uniform vec4 uPhenomena3;
+uniform vec4 uPhenomena4;
+uniform vec4 uPhenomena5;
+uniform vec4 uPhenomena6;
+uniform float uDeepSeaSnow;
 uniform float uDeckStyle;
 uniform float uHazeLayers;
 uniform float uDaylight;
@@ -183,6 +188,45 @@ void main() {
         float moonDisc = smoothstep(0.034, 0.030, mdist);
         col = mix(col, mix(vec3(0.035, 0.045, 0.075), vec3(1.0, 0.98, 0.92), smoothstep(0.02, 0.85, moonLit)), moonDisc);
     }
+
+    // 霜花/雨滴屏幕贴附（地球天气）
+    if (uPhenomena3.x > 0.01) {
+        vec2 fg = vec2(uv.x * aspect, y) * 36.0;
+        vec2 fc = floor(fg);
+        vec2 ff = fract(fg) - 0.5;
+        float fh = hash21(fc + 4.7);
+        float edge = smoothstep(0.55, 1.0, y) + smoothstep(0.35, 0.0, min(uv.x, 1.0 - uv.x));
+        float crystal = smoothstep(0.30, 0.0, length(ff - (vec2(hash21(fc + 1.1), hash21(fc + 8.3)) - 0.5) * 0.5)) * step(0.82, fh);
+        col += vec3(0.86, 0.94, 1.0) * crystal * edge * 0.30 * uPhenomena3.x;
+    }
+    if (uPhenomena3.y > 0.01) {
+        vec2 dg = vec2(uv.x * aspect, y) * 26.0;
+        vec2 dc = floor(dg);
+        vec2 df = fract(dg) - 0.5;
+        float dh = hash21(dc + 3.3);
+        vec2 doff = (vec2(hash21(dc + 1.9), hash21(dc + 6.1)) - 0.5) * 0.4;
+        float drop = smoothstep(0.11, 0.03, length((df - doff) * vec2(1.0, 1.25))) * step(0.72, dh);
+        col += vec3(0.72, 0.86, 1.0) * drop * 0.22 * uPhenomena3.y;
+    }
+    // 天体标志现象：金星超旋/硫酸云、火星尘暴分级、土卫六/土卫二/木卫一、冥王星心形冰原、水星钠尾、土星环缝/环影
+    col *= 1.0 + 0.08 * uPhenomena4.w * smoothstep(0.55, 0.95, y) * (0.5 + 0.5 * sin(uv.x * 18.0 + uPhase * 4.0));
+    col += vec3(0.98, 0.82, 0.52) * uPhenomena5.x * 0.10 * exp(-abs((uv.x - uSunPos.x) * aspect) * 1.4) * smoothstep(0.35, 0.9, y);
+    col = mix(col, vec3(0.94, 0.96, 1.0), uPhenomena5.z * 0.14 * smoothstep(0.42, 0.05, length(vec2((uv.x - 0.62) * aspect, (y - 0.78) * 1.6))));
+    col *= 1.0 - 0.18 * uPhenomena5.y * smoothstep(0.04, 0.0, abs(y - 0.35));
+    col *= mix(1.0, 0.86, uPhenomena2.y * smoothstep(0.30, 0.70, y));
+    col *= mix(1.0, 0.78, uPhenomena2.z * smoothstep(0.55, 0.95, y));
+    col *= 1.0 + 0.10 * uPhenomena2.w * smoothstep(0.5, 0.9, y);
+    col += vec3(0.78, 0.90, 1.0) * uPhenomena3.w * 0.12 * exp(-abs(uv.x - 0.5) * 18.0) * smoothstep(0.75, 0.35, y);
+    col += vec3(1.0, 0.62, 0.18) * uPhenomena4.x * 0.10 * exp(-abs(uv.x - 0.34) * 24.0) * smoothstep(0.55, 0.25, y);
+    col += vec3(0.55, 0.38, 0.18) * uPhenomena3.z * 0.10 * smoothstep(0.60, 0.72, y);
+    col *= 0.88 + 0.12 * uDeepSeaSnow;
+    col += vec3(0.36, 0.62, 0.95) * uPhenomena6.y * 0.10 * smoothstep(0.35, 0.85, y);
+    col += vec3(0.55, 0.78, 1.0) * uPhenomena6.z * 0.10 * smoothstep(0.55, 0.20, y);
+    col *= 1.0 + 0.08 * uPhenomena6.w * smoothstep(0.4, 0.9, y);
+    col *= 1.0 + 0.10 * uPhenomena6.x * smoothstep(0.2, 0.8, uv.x);
+    col *= 1.0 + 0.06 * uPhenomena4.z * smoothstep(0.25, 0.7, y);
+    col += vec3(1.0, 0.72, 0.38) * 0.08 * uPhenomena5.w * smoothstep(0.55, 0.25, y);
+    col *= 1.0 - 0.04 * uHazeLayers * smoothstep(0.35, 0.10, y);
 
     // 晨昏暖光
     col += vec3(1.0, 0.55, 0.28) * uTwilight * horizon * sunSide * 0.35 * atmosphere;

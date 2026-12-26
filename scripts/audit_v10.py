@@ -654,6 +654,32 @@ def main() -> int:
               "sulfuric", "methaneLake", "icePlain", "geyser", "plume", "ring", "vortex", "hazeLayers",
           ))
           and "uPhenomena" in shader_src and "uPhenomena2" in shader_src and "uHazeLayers" in shader_src
+          and all(field in shader_src for field in (
+              "uPhenomena3", "uPhenomena4", "uPhenomena5", "uPhenomena6", "uDeepSeaSnow",
+              "frost", "raindrop", "methaneLake", "geyser", "plume", "ring", "dustGrading",
+              "venusSuperRotation", "mercurySodiumTail", "saturnRingGap", "plutoHeart",
+              "solarActivity", "blackHoleBeaming", "supernovaFilaments", "magnetarArcs",
+              "galaxyArms", "deepSeaSnow",
+          ))
+          and all(field in gles_shaders_src for field in (
+              "uPhenomena3", "uPhenomena4", "uPhenomena5", "uPhenomena6", "uDeepSeaSnow",
+              "uPhenomena5.x", "uPhenomena5.y", "uPhenomena5.z", "uPhenomena5.w", "uHazeLayers",
+          ))
+          and all(field in sky_program_src for field in (
+              "uPhenomena3", "uPhenomena4", "uPhenomena5", "uPhenomena6", "uDeepSeaSnow",
+              "ph.frost", "ph.raindrop", "ph.methaneLake", "ph.geyser", "ph.plume", "ph.ring",
+              "ph.dustGrading", "ph.venusSuperRotation", "ph.mercurySodiumTail", "ph.saturnRingGap",
+              "ph.plutoHeart", "ph.solarActivity", "ph.blackHoleBeaming", "ph.supernovaFilaments",
+              "ph.magnetarArcs", "ph.galaxyArms", "ph.deepSeaSnow",
+          ))
+          and all(field in software_src for field in (
+              "phenomena.frost", "phenomena.raindrop", "phenomena.methaneLake", "phenomena.geyser",
+              "phenomena.plume", "phenomena.ring", "phenomena.dustGrading", "phenomena.venusSuperRotation",
+              "phenomena.mercurySodiumTail", "phenomena.saturnRingGap", "phenomena.plutoHeart",
+              "phenomena.solarActivity", "phenomena.blackHoleBeaming", "phenomena.supernovaFilaments",
+              "phenomena.magnetarArcs", "phenomena.galaxyArms", "phenomena.deepSeaSnow",
+          ))
+          and "particleParamsFor(" in particle_model_src and "kind == SceneKind.VENUS_CLOUD" in particle_model_src
           and "uVeilMode" in shader_src and "ScenePhenomena" in scene_model_src
           and "MODE_BLACK_HOLE" in sky_model_src and "MODE_DEEP_SEA" in sky_model_src and "MODE_GALAXY" in sky_model_src
           and "deepSpaceScene(" in gles_shaders_src and "object DeepSpaceShader" in deep_space_src
@@ -705,6 +731,8 @@ def main() -> int:
           and "float horizon = 0.60 + 0.012 * sin(uv.x * 2.6 + 0.4);" in shader_src
           and "float halo = smoothstep(0.012, 0.0, abs(sdLen - 0.30))" in shader_src
           and "float flagY = horizon - 0.16" in shader_src
+          and "float lentY = horizon - 0.26" in shader_src
+          and "bokeh" in shader_src and "bokeh" in software_src
           and "float below = uv.y - horizon;" in shader_src
           and "山脊" not in shader_src,
           "v3.10 H3 场景口径：气态天体 1 bar 云海、D5 太阳专属光球与高海拔第一视角天空基线（日晕/幻日/旗云/云海/月相，无地形）",

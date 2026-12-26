@@ -28,6 +28,11 @@ internal class SkyProgram {
     private var uSpin = -1
     private var uPhenomena = -1
     private var uPhenomena2 = -1
+    private var uPhenomena3 = -1
+    private var uPhenomena4 = -1
+    private var uPhenomena5 = -1
+    private var uPhenomena6 = -1
+    private var uDeepSeaSnow = -1
     private var uDeckStyle = -1
     private var uHazeLayers = -1
     private var uDaylight = -1
@@ -118,6 +123,11 @@ internal class SkyProgram {
         uSpin = GLES20.glGetUniformLocation(program, "uSpin")
         uPhenomena = GLES20.glGetUniformLocation(program, "uPhenomena")
         uPhenomena2 = GLES20.glGetUniformLocation(program, "uPhenomena2")
+        uPhenomena3 = GLES20.glGetUniformLocation(program, "uPhenomena3")
+        uPhenomena4 = GLES20.glGetUniformLocation(program, "uPhenomena4")
+        uPhenomena5 = GLES20.glGetUniformLocation(program, "uPhenomena5")
+        uPhenomena6 = GLES20.glGetUniformLocation(program, "uPhenomena6")
+        uDeepSeaSnow = GLES20.glGetUniformLocation(program, "uDeepSeaSnow")
         uDeckStyle = GLES20.glGetUniformLocation(program, "uDeckStyle")
         uHazeLayers = GLES20.glGetUniformLocation(program, "uHazeLayers")
         uDaylight = GLES20.glGetUniformLocation(program, "uDaylight")
@@ -274,6 +284,11 @@ internal class SkyProgram {
         val ph = sky.phenomena
         if (uPhenomena >= 0) GLES20.glUniform4f(uPhenomena, ph.blueSunset, ph.methaneRain, ph.ironRain, ph.rockRain)
         if (uPhenomena2 >= 0) GLES20.glUniform4f(uPhenomena2, ph.lightning, ph.sulfuric, ph.icePlain, ph.vortex)
+        if (uPhenomena3 >= 0) GLES20.glUniform4f(uPhenomena3, ph.frost, ph.raindrop, ph.methaneLake, ph.geyser)
+        if (uPhenomena4 >= 0) GLES20.glUniform4f(uPhenomena4, ph.plume, ph.ring, ph.dustGrading, ph.venusSuperRotation)
+        if (uPhenomena5 >= 0) GLES20.glUniform4f(uPhenomena5, ph.mercurySodiumTail, ph.saturnRingGap, ph.plutoHeart, ph.solarActivity)
+        if (uPhenomena6 >= 0) GLES20.glUniform4f(uPhenomena6, ph.blackHoleBeaming, ph.supernovaFilaments, ph.magnetarArcs, ph.galaxyArms)
+        if (uDeepSeaSnow >= 0) GLES20.glUniform1f(uDeepSeaSnow, ph.deepSeaSnow)
         if (uDeckStyle >= 0) GLES20.glUniform1f(uDeckStyle, sky.deckStyle.toFloat())
         if (uHazeLayers >= 0) GLES20.glUniform1f(uHazeLayers, ph.hazeLayers.toFloat())
         if (uDaylight >= 0) GLES20.glUniform1f(uDaylight, sky.daylight)

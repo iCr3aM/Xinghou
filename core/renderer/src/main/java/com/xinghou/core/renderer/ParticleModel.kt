@@ -44,6 +44,10 @@ fun particleCountFor(type: Int, quality: SceneQuality): Int {
 
 /** 场景/天气/质量档 → 粒子参数纯函数；无粒子或 STATIC 时数量为 0，渲染器直接跳过。 */
 fun particleParamsFor(kind: SceneKind, condition: String, quality: SceneQuality): ParticleParams {
+    // 金星硫酸云大气无降水粒子（酸雨条件也不生成雨滴）
+    if (kind == SceneKind.VENUS_CLOUD) {
+        return ParticleParams(ParticleParams.TYPE_NONE, 0, 0f, 0f, 0f, 0f, 0xFFFFFFFF.toInt())
+    }
     val type = particleTypeFor(condition)
     val count = particleCountFor(type, quality)
     if (type == ParticleParams.TYPE_NONE || count <= 0) {

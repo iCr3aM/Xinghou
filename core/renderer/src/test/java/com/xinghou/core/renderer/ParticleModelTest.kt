@@ -82,5 +82,9 @@ class ParticleModelTest {
         val moon = particleParamsFor(SceneKind.MOON_NIGHT, "晴 无大气", SceneQuality.HIGH)
         assertEquals(ParticleParams.TYPE_NONE, moon.type)
         assertEquals(0, moon.count)
+        // 金星硫酸云无降水粒子（即使条件含“酸雨”）
+        val venus = particleParamsFor(SceneKind.VENUS_CLOUD, "硫酸云 酸雨", SceneQuality.HIGH)
+        assertEquals(ParticleParams.TYPE_NONE, venus.type)
+        assertEquals(0, venus.count)
     }
 }
