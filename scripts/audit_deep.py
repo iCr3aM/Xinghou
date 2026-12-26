@@ -107,7 +107,7 @@ def audit_logic_guards() -> None:
     check("rememberHorizontalOverscrollConnection()" in hourly_nested_src
           and "nestedScroll(overscrollConnection)" in hourly_nested_src
           and "calculateSnapOffset(" in hourly_nested_src and "coerceIn(0f, maxScroll)" in hourly_nested_src
-          and "moveTo(0f, leftY)" in hourly_nested_src
+          and "moveTo(0f, leftY)" in hourly_nested_src and "firstY - slope * firstX" in hourly_nested_src
           and "size.width, rightY" in hourly_nested_src
           and "class HorizontalOverscrollConnection : NestedScrollConnection" in overscroll_src
           and "override fun onPostScroll(" in overscroll_src and "override suspend fun onPostFling(" in overscroll_src
@@ -134,15 +134,13 @@ def audit_logic_guards() -> None:
           and "alpha = 1f - 0.45f * distance" not in home_perf_src
           and "val pagePaused = paused || pagerState.currentPage != pageIndex || pagerScrolling" in home_perf_src
           and "val pagerScrolling = pagerState.isScrollInProgress" in home_perf_src
-          and "object RuntimeShaderCache" in shader_src
-          and "ConcurrentHashMap<String, RuntimeShader>" in shader_src
-          and 'RuntimeShaderCache.obtain("sky:' in shader_src
-          and 'RuntimeShaderCache.obtain("veil"' in shader_src
+          and "RuntimeShaderCache" not in shader_src
           and "fun warmUpSceneShaders()" in shader_src
+          and "listOf(SKY_AGSL, DECK_AGSL, SUN_AGSL, VEIL_AGSL)" in shader_src
           and "warmUpSceneShaders()" in read("app/src/main/java/com/xinghou/weather/MainActivity.kt")
           and "val renderQuality = remember(sceneQuality, paused)" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
           and "SceneQuality.HIGH || sceneQuality == SceneQuality.MEDIUM -> SceneQuality.LOW" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt"),
-          "地点切换性能守卫：主题色仅停稳页切换、去整页 alpha 离屏层、滑动期暂停并半分辨率绘制场景与图标、共享 RuntimeShader 缓存与延迟预热",
+          "地点切换性能守卫：主题色仅停稳页切换、去整页 alpha 离屏层、滑动期暂停并半分辨率绘制场景与图标、每场景独立 RuntimeShader 与延迟预热",
           "HomeScreen + HomeHero + ShaderScene + MainActivity")
     check("step(0.982, hash21(floor(g)))" not in shader_src
           and "smoothstep(size, 0.0, dist)" in shader_src,

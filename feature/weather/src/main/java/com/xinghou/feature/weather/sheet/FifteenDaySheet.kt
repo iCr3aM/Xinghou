@@ -319,7 +319,8 @@ private fun FifteenDayColumn(
                 } else {
                     Modifier.testTag("fifteen_day_col_$index")
                 },
-            ),
+            )
+            .semantics(mergeDescendants = true) { },
     ) {
         Box(modifier = Modifier.fillMaxSize().padding(12.dp)) {
             Column(
@@ -419,6 +420,7 @@ private fun FifteenDayColumn(
                                 textAlign = TextAlign.Center,
                                 maxWidth = innerWidth,
                                 maxLines = 2,
+                                minLines = 2,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         } else {
@@ -435,6 +437,7 @@ private fun FifteenDayColumn(
                                 textAlign = TextAlign.Center,
                                 maxWidth = innerWidth,
                                 maxLines = 2,
+                                minLines = 2,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         } else {

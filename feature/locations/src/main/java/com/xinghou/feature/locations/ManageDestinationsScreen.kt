@@ -709,7 +709,11 @@ internal fun ManagedDestinationCard(
                         maxLines = 1,
                     )
                     Spacer(Modifier.height(4.dp))
-                    val range = "${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}"
+                    val range = if (textPolicy.rangeMaxLines >= 2) {
+                        "高 ${TemperatureFormatter.formatBodyHigh(body, unit)}\n低 ${TemperatureFormatter.formatBodyLow(body, unit)}"
+                    } else {
+                        "${TemperatureFormatter.formatBodyHigh(body, unit)} / ${TemperatureFormatter.formatBodyLow(body, unit)}"
+                    }
                     XinghouText(
                         text = range,
                         role = AdaptiveTextTokens.RowLabel,

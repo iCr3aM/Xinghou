@@ -40,7 +40,7 @@
 
 - `docs/archive/screenshots_legacy_20261223/`：2026-12-23 早期 14 张正式截图与 `_tmp_new_*` 问题截图；被后续 b8cdee6、bd34ca7、450039a 与 2026-12-24 多轮实现取代。现行截图基线见 `docs/screenshots/`。
 - `docs/archive/screenshots_legacy_20261225/`：2026-12-25 前的 6 个截图目录（`audit_20261223/`、`v3_final/`、`v3_work/`、`verify_20261224/`、`verify_20261224_current/`、`verify_20261224_scenes/`，共 80 个文件）；已被后续截图矩阵取代。
-- `docs/archive/screenshots_v33_20261225/`：v3.3 时期静态矩阵 23 张与 `scene_paths_log.txt`；已被 C13 实机矩阵 `docs/screenshots/c13_20261225/` 取代。
+- `docs/archive/screenshots_v33_20261225/`：v3.3 时期静态矩阵 23 张与 `scene_paths_log.txt`；已被 C13 实机矩阵 `docs/screenshots/c13_20261225/` 取代（C13 矩阵保留在 docs/screenshots/，v3.6 回归矩阵另见 `docs/screenshots/v36_20261226/`）。
 
 ## 现行文档
 
@@ -48,6 +48,7 @@
 - [01_行星温度与气候建模规格.md](../01_行星温度与气候建模规格.md)
 - [02_数据抓取与校对报告.md](../02_数据抓取与校对报告.md)
 - [03_动态天空与主题规范.md](../03_动态天空与主题规范.md)
+- [20_v36_体验修复与场景性能审计方案.md](../20_v36_体验修复与场景性能审计方案.md)
 - [04_v06_气候模型与回测报告.md](../04_v06_气候模型与回测报告.md)
 - [08_v10_离线数据包与极简天气UI方案.md](../08_v10_离线数据包与极简天气UI方案.md)
 - [10_v10_工程架构与骨架说明.md](../10_v10_工程架构与骨架说明.md)

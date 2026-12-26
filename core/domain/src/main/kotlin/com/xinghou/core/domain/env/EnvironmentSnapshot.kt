@@ -7,7 +7,7 @@ import kotlin.math.roundToInt
 
 data class EnvironmentGroup(val title: String, val rows: List<Pair<String, String>>)
 
-/** 把天体的真实环境字段转成四组展示行；温度与气压组只承载输入换算，整组无数据时省略。 */
+/** 把天体的真实环境字段转成四组展示行；温度与气压组只承载输入换算（无静态行），其余组整组无数据时省略。 */
 fun buildEnvironmentGroups(body: CelestialBody): List<EnvironmentGroup> {
     val groups = mutableListOf<EnvironmentGroup>()
 

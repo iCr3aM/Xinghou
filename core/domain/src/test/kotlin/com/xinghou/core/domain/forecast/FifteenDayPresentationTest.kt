@@ -270,4 +270,17 @@ class FifteenDayPresentationTest {
         assertTrue(abs(extreme[2].lineLowY - 344f) < 1f)
         assertEquals(0, layoutCurveLabels(emptyList(), emptyList(), 400f, 40f).size)
     }
+
+    @Test
+    fun shortScreenCapsCurveStageWhileKeepingColumnWidthPolicy() {
+        val normal = fifteenDayColumnPolicy(353f, 1.0f)
+        val short = fifteenDayColumnPolicy(353f, 1.0f, shortScreen = true)
+        assertEquals(124f, normal.curveStageHeightDp)
+        assertEquals(96f, short.curveStageHeightDp)
+        assertEquals(normal.columnWidthDp, short.columnWidthDp)
+        assertEquals(124f, fifteenDayColumnPolicy(353f, 1.0f, shortScreen = false).curveStageHeightDp)
+        // 大字号档短屏同样封顶 96dp，不抬高列宽
+        assertEquals(96f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).curveStageHeightDp)
+        assertEquals(140f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).columnWidthDp)
+    }
 }

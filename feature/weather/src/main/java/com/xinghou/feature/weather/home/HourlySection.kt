@@ -151,7 +151,7 @@ internal fun HourlySection(
                     // 首末点按相邻线段斜率外推到视口左右边缘，曲线不再在首末列中心断开。
                     val leftY = if (temps.size >= 2) {
                         val slope = (firstY - yAt(temps[1])) / (xAt(1) - firstX)
-                        (firstY + slope * firstX).coerceIn(bandTop, bandTop + bandHeight)
+                        (firstY - slope * firstX).coerceIn(bandTop, bandTop + bandHeight)
                     } else firstY
                     val rightY = if (temps.size >= 2) {
                         val slope = (lastY - yAt(temps[lastIndex - 1])) / (lastX - xAt(lastIndex - 1))

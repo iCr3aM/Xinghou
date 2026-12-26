@@ -41,27 +41,15 @@ private fun shaderSourceFor(shaderKind: ShaderKind): String = when (shaderKind) 
     ShaderKind.SUN -> SUN_AGSL
 }
 
-/** AGSL RuntimeShader 进程级缓存：同一份源码只编译一次，相邻分页复用，避免切换目的地时重复编译。 */
-private object RuntimeShaderCache {
-    private val shaders = java.util.concurrent.ConcurrentHashMap<String, RuntimeShader>()
-
-    fun obtain(key: String, source: String, onFailure: (Throwable) -> Unit): RuntimeShader? {
-        shaders[key]?.let { return it }
-        val created = runCatching { RuntimeShader(source) }
-            .onFailure(onFailure)
-            .getOrNull() ?: return null
-        shaders[key] = created
-        return created
-    }
-}
-
-/** 预热四份 AGSL 源码：在后台线程完成首次编译，避免首次切到气态/云层/太阳天体时在滑动中编译造成长帧。 */
+/**
+ * 预热四份 AGSL 源码：在后台线程完成首次 SkSL 编译与驱动缓存预热后丢弃实例；
+ * 实际绘制仍由每个场景实例持有独立 RuntimeShader，避免相邻两页共用可变 uniform 造成串色。
+ */
 fun warmUpSceneShaders() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-    RuntimeShaderCache.obtain("sky:sky", SKY_AGSL) { SceneDiagnostics.logShaderFailure("sky", it) }
-    RuntimeShaderCache.obtain("sky:deck", DECK_AGSL) { SceneDiagnostics.logShaderFailure("deck", it) }
-    RuntimeShaderCache.obtain("sky:sun", SUN_AGSL) { SceneDiagnostics.logShaderFailure("sun", it) }
-    RuntimeShaderCache.obtain("veil", VEIL_AGSL) { SceneDiagnostics.logShaderFailure("veil", it) }
+    listOf(SKY_AGSL, DECK_AGSL, SUN_AGSL, VEIL_AGSL).forEach { source ->
+        runCatching { RuntimeShader(source) }
+    }
 }
 
 /**
@@ -88,9 +76,9 @@ fun HeroScene(
         if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
             null
         } else {
-            RuntimeShaderCache.obtain("sky:${shaderKind.label}", shaderSourceFor(shaderKind)) {
-                SceneDiagnostics.logShaderFailure(shaderKind.label, it)
-            }
+            runCatching { RuntimeShader(shaderSourceFor(shaderKind)) }
+                .onFailure { SceneDiagnostics.logShaderFailure(shaderKind.label, it) }
+                .getOrNull()
         }
     }
     val hasPlate = remember(body.id, body.scene.kind) { ScenePlates.resolve(body) != null }
@@ -218,9 +206,9 @@ fun WeatherVeil(
         if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
             null
         } else {
-            RuntimeShaderCache.obtain("veil", VEIL_AGSL) {
-                SceneDiagnostics.logShaderFailure("veil", it)
-            }
+            runCatching { RuntimeShader(VEIL_AGSL) }
+                .onFailure { SceneDiagnostics.logShaderFailure("veil", it) }
+                .getOrNull()
         }
     }
     val path = resolveScenePath(quality, sdkInt, shader != null, hasPlate = true)

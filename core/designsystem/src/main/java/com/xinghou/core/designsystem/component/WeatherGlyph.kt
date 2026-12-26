@@ -77,7 +77,7 @@ fun WeatherGlyph(
                     val t = (p + index * 0.33f) % 1f
                     val fall = t * 3.6f
                     drawLine(
-                        color = RainColor.copy(alpha = 1f - 0.45f * t),
+                        color = RainColor.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t)),
                         start = Offset(x + 0.8f, 15.8f + fall),
                         end = Offset(x - 0.6f, 19.0f + fall),
                         strokeWidth = GlyphSpec.StrokePrimary,
@@ -93,7 +93,7 @@ fun WeatherGlyph(
                     val t = (p + index * 0.37f) % 1f
                     val cx = 7.8f + index * 4.2f + sin(TAU * (p + index * 0.2f)) * 0.4f
                     val cy = 16.2f + (index % 2) * 1.4f + t * 2.4f
-                    val flakeColor = CloudColor.copy(alpha = 1f - 0.5f * t)
+                    val flakeColor = CloudColor.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t))
                     drawLine(flakeColor, Offset(cx - 1.4f, cy), Offset(cx + 1.4f, cy), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                     drawLine(flakeColor, Offset(cx, cy - 1.4f), Offset(cx, cy + 1.4f), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                 }
@@ -113,7 +113,7 @@ fun WeatherGlyph(
                     val t = (p + index * 0.27f) % 1f
                     val y = 12.6f + (index % 2) * 2.2f + t * 3.2f
                     drawLine(
-                        color = DustColor.copy(alpha = 1f - 0.45f * t),
+                        color = DustColor.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t)),
                         start = Offset(x, y),
                         end = Offset(x - 1.0f, y + 3.0f),
                         strokeWidth = GlyphSpec.StrokePrimary,
@@ -128,7 +128,7 @@ fun WeatherGlyph(
                 repeat(2) { index ->
                     val t = (p + index * 0.5f) % 1f
                     drawCircle(
-                        color = GlyphTokens.MetricDust.copy(alpha = 1f - 0.5f * t),
+                        color = GlyphTokens.MetricDust.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t)),
                         radius = 1.5f,
                         center = Offset(9.4f + index * 5.2f, 19.6f - index * 1.2f - t * 3.4f),
                     )

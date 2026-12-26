@@ -389,11 +389,9 @@ class XinghouUiBehaviorTest {
         assertTrue("今日胶囊右内边距应 ≥11.5dp，实测 $rightPadding", rightPadding >= 11.5f)
         assertTrue("今日胶囊下内边距应 ≥11.5dp，实测 $bottomPadding", bottomPadding >= 11.5f)
 
-        rule.onNodeWithTag("fifteen_day_detail", useUnmergedTree = true).assertExists()
-        rule.onNodeWithTag("fifteen_day_col_2").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText("明天 / 12/26").assertExists()
-        rule.onNodeWithText("最高 12° / 最低 2°").assertExists()
+        rule.onAllNodesWithTag("fifteen_day_detail").assertCountEquals(0)
+        rule.onAllNodesWithText("最高温实线 / 最低温虚线").assertCountEquals(0)
+        rule.onAllNodesWithTag("fifteen_day_col_2").assertCountEquals(1)
     }
 
     @Test

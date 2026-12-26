@@ -112,6 +112,7 @@ internal fun WeatherAlertCard(
 private fun AlertContent(
     alert: WeatherAlert,
     nowMillis: Long,
+    hideLabel: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -128,13 +129,15 @@ private fun AlertContent(
                 severity = alert.severity,
                 persistent = alert.persistent,
             )
-            XinghouText(
-                text = alertLabelText(labelKind),
-                role = AdaptiveTextTokens.RowMeta,
-                color = colors.inkSecondary,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
+            if (!hideLabel) {
+                XinghouText(
+                    text = alertLabelText(labelKind),
+                    role = AdaptiveTextTokens.RowMeta,
+                    color = colors.inkSecondary,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         XinghouText(
@@ -323,6 +326,7 @@ internal fun AlertDetailSheet(
                         nowMillis = nowMillis,
                         targetId = targetId,
                         requester = requester,
+                        hideLabel = true,
                     )
                 }
             }
@@ -339,6 +343,7 @@ private fun AlertGroup(
     nowMillis: Long,
     targetId: String?,
     requester: BringIntoViewRequester,
+    hideLabel: Boolean = false,
 ) {
     val colors = LocalXinghouColors.current
     Text(
@@ -353,6 +358,7 @@ private fun AlertGroup(
             alert = alert,
             nowMillis = nowMillis,
             highlighted = highlighted,
+            hideLabel = hideLabel,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (highlighted) Modifier.testTag("alert_detail_highlighted") else Modifier)
@@ -367,6 +373,7 @@ private fun AlertDetailItem(
     alert: WeatherAlert,
     nowMillis: Long,
     highlighted: Boolean,
+    hideLabel: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -393,6 +400,7 @@ private fun AlertDetailItem(
         AlertContent(
             alert = alert,
             nowMillis = nowMillis,
+            hideLabel = hideLabel,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),

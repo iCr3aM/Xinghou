@@ -46,7 +46,7 @@ private enum class DockIcon { LIST, PLUS }
 
 private const val MaxVisibleDots = 7
 
-/** 底部控制层三件套：管理、圆点分页、添加；分页指示在绘制期读取页码与跟手偏移，避免拖动逐帧重组。 */
+/** 底部控制层三件套：管理、圆点分页、添加；分页指示的跟手偏移在绘制期读取（拖动不重组），页码变化仅重组指示条。 */
 @Composable
 fun FloatingDock(
     pageCount: Int,

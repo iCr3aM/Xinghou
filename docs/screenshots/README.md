@@ -1,8 +1,60 @@
 # 实机验收截图
 
+> **当前基线（2026-12-26）**：v3.6 回归矩阵 `v36_20261226/` 为最新 UI/交互基线；C13 全量矩阵 `c13_20261225/`（77 张 PNG + bounds + 连续帧 + 性能/低端/monkey/TalkBack 证据）保留在本目录作为全量历史基线；更早截图在 `docs/archive/screenshots_legacy_20261225/` 与 `docs/archive/screenshots_legacy_20261223/`。v3.6 审计与方案见 [docs/20](../20_v36_体验修复与场景性能审计方案.md)，交接见 [docs/19](../19_v35_工作流切换交接文档.md)，唯一待办见 [docs/14](../14_v10_全量交叉审计与下一步待办.md)。
+
+## v3.6 回归矩阵 `v36_20261226/`
+
+### 采集环境与口径
+
+- 设备：AVD `xinghou_test`（API 35，Pixel 5 形态，默认 1080×2340 @440dpi / 393dp），参数 `-avd xinghou_test -no-window -no-audio -no-boot-anim -gpu host -no-snapshot -memory 2048`；每次测量前 `pm clear` 冷启。
+- 数据来源：全程使用真实离线目录与引擎计算，不填充假数据。
+- 15 张 PNG + `report.json`（节点 bounds 与文本断言）+ `05_fifteen.xml`（15 日列风速对齐取证）：
+
+| 截图 | 覆盖内容 |
+|---|---|
+| `01_home_everest.png` | 珠峰首页：单条全宽预警卡（多条轮播统一卡宽 55–1025px、卡高 1043–1517px）、限时风险「已生效 / 至 HH:mm」、新雪山场景 |
+| `02_home_everest_alert2.png` | 轮播第二张「严寒风险」：长期风险标签、仅「HH:mm 更新」、卡片等宽等高 |
+| `03_alert_detail.png` | 预警详情 Sheet：预警与风险（限时 + 长期风险）与环境提示分组 |
+| `04_hourly_end.png` | 逐时滑到最右：页面未切换、末列齐右、曲线延伸至左右视口边缘 |
+| `05_fifteen.png` / `05_fifteen.xml` | 15 日 Sheet：无图例、无选中详情、全部列风速基线一致（y=2043px）、今日胶囊锚点 |
+| `06_fifteen_end.png` | 15 日横滑到末端：末端列齐右、风速对齐、无半字 peek |
+| `07_environment.png` | 环境折算 Sheet：仅输入框 + 实时换算，已移除重复静态当前值 |
+| `08_advice_home.png` / `08b_advice_open_mid.png` / `09_advice_sheet.png` | 生活建议：新极简图标与循环微动效、点击打开 Sheet 期间图标不跳回静止位、三日列排版 |
+| `10_home_moon.png` | 月球纯常驻入口：单卡全宽、仅「HH:mm 更新」 |
+| `11_advice_393_200.png` | 393dp + 200%：生活建议三日列温度显式两行「高/低」、摘要均衡换行 |
+| `12_manage_393_200.png` | 393dp + 200%：管理页头部 |
+| `13_manage_320_200.png` | 320dp + 200%：管理页副标题「已添加 4 / 10」独立整行不换行 |
+
+### 关键取证（`report.json`）
+
+- 多条预警卡：`alert_card_earth:earth_uv:2026-12-26:WARN` 与 `alert_card_earth:earth_cold:long:NOTICE` 均为 `[55,1043][1025,1517]`；最后一张继续左滑后仍为「第 2 个目的地」（不泄漏切页）。
+- 长期风险：`严寒风险` 标签「长期风险」，meta「12:09 更新」；限时 `强紫外线风险` meta「12:09 更新 / 已生效 / 至 18:09」。
+- 逐时末端：连续 7 次左滑后仍为「第 2 个目的地」；末列 `11:00` bounds `[891,1333][984,1377]` 齐右；各列风速 top=1669 一致。
+- 15 日：`fifteen_has_legend=false`、`fifteen_has_detail=false`、5 列风速 top 均为 2043。
+- 环境折算：`env_has_static_rows=false`，输入默认当前值并实时换算。
+- 管理页 320dp + 200%：标题 `[230,163][664,467]`、恢复默认 `[664,252][1012,378]`、副标题 `[68,508][562,616]` 单行。
+- 无崩溃（crash buffer 无 xinghou）；场景路径 `AGSL quality=HIGH`（静止）/ `AGSL quality=LOW`（滑动暂停期），无 `unavailable`。
+
+### 性能实测（新启 AVD，`pm clear` 冷启）
+
+| 场景 | 帧数 | P50 | P90 | P95 | P99 | Janky |
+|---|---|---|---|---|---|---|
+| 冷启动 `am start -W`（3 次） | — | 598ms 中位（608/579/598） | — | — | — | — |
+| 地点切换 第 1 次（正常 AVD） | 122 | 19ms | 31ms | 46ms | 85ms | 5.74% |
+| 地点切换 返回（正常 AVD） | 125 | 17ms | 32ms | 48ms | 48ms | 2.40% |
+| 地点切换 第 2 次（正常 AVD） | 128 | 19ms | 28ms | 32ms | 48ms | 1.56% |
+| 地点切换 返回（正常 AVD） | 128 | 19ms | 32ms | 34ms | 46ms | 0.78% |
+| 地点切换（限 2 逻辑核 + BelowNormal）第 1 次 | 34 | 133ms | 250ms | 400ms | 500ms | 58.82% |
+| 地点切换（低端）返回 | 34 | 117ms | 200ms | 600ms | 650ms | 79.41% |
+| 地点切换（低端）第 2 次 | 33 | 89ms | 300ms | 350ms | 350ms | 84.85% |
+
+对比 v3.6 优化前基线：正常 AVD P50 20 / P90 48 / P95 65 / P99 150ms、janky 9.89%；低端 2 核 P50 450 / P90 950 / P95 1050 / P99 1600ms、janky 90.77%。冷启动与 C13 基线（597ms）持平。
+
+## C13 全量验收矩阵（保留基线）
+
 > **当前基线（2026-12-26，C13 全量验收矩阵 `c13_20261225/`）**：本目录只保留最新实机矩阵 `c13_20261225/`；旧 `v33_20261225/` 已迁入 `docs/archive/screenshots_v33_20261225/`，更早截图归档在 `docs/archive/screenshots_legacy_20261225/` 与 `docs/archive/screenshots_legacy_20261223/`。现行交接见 [docs/19](../19_v35_工作流切换交接文档.md)，唯一待办与台账见 [docs/14](../14_v10_全量交叉审计与下一步待办.md)，归档索引见 [docs/archive/README.md](../archive/README.md)。
 
-## 当前实机矩阵 `c13_20261225/`
+### C13 采集环境与 77 张矩阵
 
 ### 采集环境与口径
 
