@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.WeatherGlyph
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
+import com.xinghou.core.designsystem.component.rememberHorizontalOverscrollConnection
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
@@ -63,16 +65,7 @@ internal fun HourlySection(
 ) {
     val colors = LocalXinghouColors.current
     val listState = rememberSaveable(body.id, saver = LazyListState.Saver) { LazyListState() }
-    val snapBehavior = remember(listState) {
-        snapFlingBehavior(
-            snapLayoutInfoProvider = SnapLayoutInfoProvider(listState, SnapPosition.Start),
-            decayAnimationSpec = exponentialDecay<Float>(),
-            snapAnimationSpec = spring<Float>(
-                dampingRatio = 0.82f,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
-        )
-    }
+    val overscrollConnection = rememberHorizontalOverscrollConnection()
     val hasWind = body.hourly.any { it.wind != null }
     val weatherPhase = rememberGlyphPhaseSource(
         MotionTokens.IconLoop.weatherPeriodMs,
@@ -105,6 +98,31 @@ internal fun HourlySection(
         val span = (maxV - minV).coerceAtLeast(0.0001)
         val bandTop = with(density) { (timeRowHeight + 2.dp).toPx() }
         val bandHeight = with(density) { ComponentTokens.Hourly.curveBandHeight.toPx() }
+        val snapBehavior = remember(listState, temps.size, colPx, gapPx) {
+            val baseProvider = SnapLayoutInfoProvider(listState, SnapPosition.Start)
+            val clampedProvider = object : SnapLayoutInfoProvider {
+                override fun calculateSnapOffset(velocity: Float): Float {
+                    val raw = baseProvider.calculateSnapOffset(velocity)
+                    val viewport = listState.layoutInfo.viewportSize.width
+                    val total = temps.size * colPx + (temps.size - 1).coerceAtLeast(0) * gapPx
+                    val maxScroll = (total - viewport).coerceAtLeast(0f)
+                    val current = listState.firstVisibleItemIndex * (colPx + gapPx) + listState.firstVisibleItemScrollOffset
+                    val target = (current + raw).coerceIn(0f, maxScroll)
+                    return target - current
+                }
+
+                override fun calculateApproachOffset(velocity: Float, decayOffset: Float): Float =
+                    baseProvider.calculateApproachOffset(velocity, decayOffset)
+            }
+            snapFlingBehavior(
+                snapLayoutInfoProvider = clampedProvider,
+                decayAnimationSpec = exponentialDecay<Float>(),
+                snapAnimationSpec = spring<Float>(
+                    dampingRatio = 0.82f,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            )
+        }
 
         LazyRow(
             state = listState,
@@ -113,8 +131,9 @@ internal fun HourlySection(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(rowHeight)
+                .nestedScroll(overscrollConnection)
                 .drawBehind {
-                    if (temps.size < 2) return@drawBehind
+                    if (temps.isEmpty()) return@drawBehind
                     val scrollIndex = listState.firstVisibleItemIndex
                     val scrollOffset = listState.firstVisibleItemScrollOffset
                     val step = colPx + gapPx
@@ -124,15 +143,32 @@ internal fun HourlySection(
                         val t = ((v - minV) / span).toFloat()
                         return bandTop + bandHeight * (0.82f - t * 0.64f)
                     }
+                    val lastIndex = temps.lastIndex
+                    val firstX = xAt(0)
+                    val firstY = yAt(temps[0])
+                    val lastX = xAt(lastIndex)
+                    val lastY = yAt(temps[lastIndex])
+                    // 首末点按相邻线段斜率外推到视口左右边缘，曲线不再在首末列中心断开。
+                    val leftY = if (temps.size >= 2) {
+                        val slope = (firstY - yAt(temps[1])) / (xAt(1) - firstX)
+                        (firstY + slope * firstX).coerceIn(bandTop, bandTop + bandHeight)
+                    } else firstY
+                    val rightY = if (temps.size >= 2) {
+                        val slope = (lastY - yAt(temps[lastIndex - 1])) / (lastX - xAt(lastIndex - 1))
+                        (lastY + slope * (size.width - lastX)).coerceIn(bandTop, bandTop + bandHeight)
+                    } else lastY
                     val path = Path().apply {
-                        moveTo(xAt(0), yAt(temps[0]))
-                        for (i in 1 until temps.size) {
+                        moveTo(0f, leftY)
+                        cubicTo(firstX * 0.5f, leftY, firstX * 0.5f, firstY, firstX, firstY)
+                        for (i in 1..lastIndex) {
                             val px = xAt(i - 1)
                             val py = yAt(temps[i - 1])
                             val cx = xAt(i)
                             val cy = yAt(temps[i])
                             cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
                         }
+                        val edgeMidX = (lastX + size.width) / 2f
+                        cubicTo(edgeMidX, lastY, edgeMidX, rightY, size.width, rightY)
                     }
                     drawPath(path, colors.accent.copy(alpha = 0.78f), style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round))
                     temps.forEachIndexed { i, v ->

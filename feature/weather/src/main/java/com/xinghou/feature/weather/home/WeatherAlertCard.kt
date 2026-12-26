@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -41,6 +42,7 @@ import com.xinghou.core.designsystem.component.AlertGlyph
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
+import com.xinghou.core.designsystem.component.rememberHorizontalOverscrollConnection
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.AlertTokens
@@ -191,6 +193,7 @@ internal fun AlertCarousel(
     }
     val colors = LocalXinghouColors.current
     val pagerState = rememberPagerState(pageCount = { alerts.size })
+    val overscrollConnection = rememberHorizontalOverscrollConnection()
     val density = LocalDensity.current
     SubcomposeLayout(modifier = modifier.fillMaxWidth()) { constraints ->
         val width = constraints.maxWidth
@@ -219,6 +222,7 @@ internal fun AlertCarousel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(cardHeightDp)
+                        .nestedScroll(overscrollConnection)
                         .testTag("alert_carousel"),
                 ) { page ->
                     val alert = alerts[page]

@@ -101,6 +101,19 @@ def audit_rules_and_outline() -> None:
 
 def audit_logic_guards() -> None:
     shader_src = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
+    hourly_nested_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
+    overscroll_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/HorizontalOverscroll.kt")
+    alert_nested_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
+    check("rememberHorizontalOverscrollConnection()" in hourly_nested_src
+          and "nestedScroll(overscrollConnection)" in hourly_nested_src
+          and "calculateSnapOffset(" in hourly_nested_src and "coerceIn(0f, maxScroll)" in hourly_nested_src
+          and "moveTo(0f, leftY)" in hourly_nested_src
+          and "size.width, rightY" in hourly_nested_src
+          and "class HorizontalOverscrollConnection : NestedScrollConnection" in overscroll_src
+          and "override fun onPostScroll(" in overscroll_src and "override suspend fun onPostFling(" in overscroll_src
+          and "nestedScroll(overscrollConnection)" in alert_nested_src,
+          "逐时与轮播守卫：首末曲线延伸至视口边缘、吸附目标钳制在可滚动范围内、内层横滑越界不泄漏外层分页",
+          "HourlySection + HorizontalOverscroll + AlertCarousel")
     check("step(0.982, hash21(floor(g)))" not in shader_src
           and "smoothstep(size, 0.0, dist)" in shader_src,
           "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
