@@ -612,17 +612,17 @@ def main() -> int:
           and "if (fi >= layers) break;" not in terrain_shader_src
           and "clamp(uDetail" not in sun_shader_src
           and "vec2 gq = sp * 8.0;" in sun_shader_src
-          and "alpineRidge(float x, float freq, float seed)" in shader_src
-          and "alpineRidge(rx, freq, seed, detail)" not in shader_src
-          and "alpineHeight(float2 q)" in shader_src
-          and "alpineHeight(q, detail)" not in shader_src
+          and "alpineRidge" not in shader_src and "alpineHeight" not in shader_src
+          and "AlpineModel" not in shader_src and "AlpineModel" not in scene_model_src
+          and "AlpineModel" not in software_src and "tAlpineHeight" not in terrain_shader_src
+          and "TERRAIN_ALPINE" not in read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt")
           and "sp * (5.5 + 0.6 * clamp(uDetail" not in shader_src
           and "sceneLookFor(" in shader_src and "cloudDeckLook(" in shader_src
           and "data class SceneLook" in scene_model_src and "object SceneNoise" in scene_model_src
-          and "object AlpineModel" in scene_model_src and "fun sceneLookFor(" in scene_model_src
-          and "object SceneSoftwareRenderer" in software_src and "AlpineModel.SNOW_LO" in software_src,
-          "D3 质量档守卫：山体层数/几何频率/雪线权重不随 uDetail 变化，AGSL/GLES/回退共用同一场景模型",
-          "TerrainShader/SunShader/ShaderScene/SceneModel/SceneSoftwareRenderer")
+          and "fun sceneLookFor(" in scene_model_src
+          and "object SceneSoftwareRenderer" in software_src and "高海拔第一视角" in shader_src,
+          "v3.10 H3 守卫：高海拔第一视角已删除山体/雪线/AplineModel，AGSL/GLES/回退共用同一无地形天空基线",
+          "TerrainShader/SunShader/ShaderScene/SceneModel/SceneSoftwareRenderer + 第一视角基线")
     astro_light_src = read(scene_dir / "AstronomyLighting.kt")
     cloud_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
     gles_shaders_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
@@ -636,7 +636,7 @@ def main() -> int:
           and "AstronomyLighting.sunLighting(" in shader_src
           and "uLightDir" in shader_src and "uExposure" in shader_src
           and "normalize(float3(sunSide * 0.62" not in shader_src
-          and "normalize(uLightDir)" in terrain_shader_src
+          and "normalize(uLightDir)" in shader_src
           and "uLightDir" in cloud_shader_src and "uniform vec3 uLightDir;" in gles_shaders_src
           and "uExposure" in gles_shaders_src and "uSpin" in gles_shaders_src
           and "uLightDir" in sky_program_src and "uExposure" in sky_program_src and "uSpin" in sky_program_src
@@ -701,11 +701,14 @@ def main() -> int:
           and "plasma" in shader_src and "float granule" in shader_src and "limbDarkening" in shader_src
           and "umbra" in shader_src and "penumbra" in shader_src and "prominence" in shader_src
           and "光球层观测平台" not in shader_src
-          and "高海拔雪山" in shader_src
-          and "float alpineHeight(" in shader_src and "float snowField =" in shader_src
-          and "snowLine = (1.0 - smoothstep(0.02, 0.20, below))" not in shader_src,
-          "场景口径：气态天体 1 bar 云海、D5 太阳专属光球（米粒/临边昏暗/黑子/日珥）与 D1 高海拔雪山二维高度场坡面光照",
-          "DECK_AGSL / SUN_AGSL / ALPINE")
+          and "高海拔第一视角" in shader_src
+          and "float horizon = 0.60 + 0.012 * sin(uv.x * 2.6 + 0.4);" in shader_src
+          and "float halo = smoothstep(0.012, 0.0, abs(sdLen - 0.30))" in shader_src
+          and "float flagY = horizon - 0.16" in shader_src
+          and "float below = uv.y - horizon;" in shader_src
+          and "山脊" not in shader_src,
+          "v3.10 H3 场景口径：气态天体 1 bar 云海、D5 太阳专属光球与高海拔第一视角天空基线（日晕/幻日/旗云/云海/月相，无地形）",
+          "DECK_AGSL / SUN_AGSL / FIRST_PERSON")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
           and settings_src.count('InfoRow("') <= 3,

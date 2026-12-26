@@ -113,22 +113,19 @@ fun skyModeFor(kind: SceneKind): Int = when (kind) {
     else -> SkyFramePalette.MODE_ATMOSPHERE
 }
 
-fun isAlpineScene(kind: SceneKind, elevationM: Double): Boolean =
-    kind == SceneKind.EARTH_NIGHT_CLOUD && elevationM >= 3500.0
-
 /** 太阳/月亮屏幕位置（0..1），沿用各场景既有的构图基位；实际画面位置由 AstronomyLighting 按方位/高度驱动。 */
-fun skySunPosition(kind: SceneKind, alpine: Boolean = false): Pair<Float, Float> =
-    com.xinghou.core.scene.AstronomyLighting.defaultSunPos(kind, alpine)
+fun skySunPosition(kind: SceneKind): Pair<Float, Float> =
+    com.xinghou.core.scene.AstronomyLighting.defaultSunPos(kind, false)
 
 /** 各场景主光源色（太阳/月亮/辉光），与 AGSL 既有构图一致。 */
-fun skySunColor(kind: SceneKind, alpine: Boolean = false): Int = when (kind) {
+fun skySunColor(kind: SceneKind): Int = when (kind) {
     SceneKind.MARS_TWILIGHT -> 0xFFF4C98E.toInt()
     SceneKind.JUPITER_BANDS, SceneKind.HOT_JUPITER, SceneKind.EXO_HOT_JUPITER -> 0xFFFFD9A0.toInt()
     SceneKind.SATURN_RINGS -> 0xFFFFE8B8.toInt()
     SceneKind.URANUS_BANDS -> 0xFFBFE8F0.toInt()
     SceneKind.NEPTUNE_BANDS, SceneKind.EXO_SUB_NEPTUNE -> 0xFF9CC8F0.toInt()
     SceneKind.SUN_PHOTOSPHERE -> 0xFFFFF1D6.toInt()
-    SceneKind.EARTH_NIGHT_CLOUD -> if (alpine) 0xFFF2F6FF.toInt() else 0xFFB7C6E2.toInt()
+    SceneKind.EARTH_NIGHT_CLOUD -> 0xFFB7C6E2.toInt()
     SceneKind.VENUS_CLOUD -> 0xFFF2D6A0.toInt()
     SceneKind.MOON_NIGHT -> 0xFFFFF5E0.toInt()
     SceneKind.PLUTO_ICE -> 0xFFF8D692.toInt()
@@ -215,8 +212,7 @@ fun skyFramePalette(
     val daylight = (daylightOverride ?: skyDaylightFor(solarElevationDeg)).coerceIn(0f, 1f)
     val twilight = (twilightOverride ?: skyTwilightFor(solarElevationDeg)).coerceIn(0f, 1f)
     val night = 1f - daylight
-    val alpine = isAlpineScene(kind, elevationM)
-    val sunColor = skySunColor(kind, alpine)
+    val sunColor = skySunColor(kind)
     val key = skyKeyframeFor(period, palette, sunColor)
     val mode = skyModeFor(kind)
     val dust = (dustOverride ?: palette.dustLevel).coerceIn(0f, 1f)
@@ -239,7 +235,7 @@ fun skyFramePalette(
         kind = kind,
         solarElevationDeg = solarElevationDeg,
         solarAzimuthDeg = solarAzimuthDeg,
-        alpine = alpine,
+        alpine = false,
     )
     return SkyFramePalette(
         topArgb = key.topArgb,

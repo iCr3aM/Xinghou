@@ -17,7 +17,7 @@ import kotlin.math.sqrt
 
 /**
  * 程序化回退的软件场景求值器（D3）：与 AGSL `SKY_AGSL` / `DECK_AGSL` / `SUN_AGSL` 使用同一套
- * 场景模型（[SceneLook]）、同一组地形/噪声公式（[SceneNoise] / [AlpineModel]），
+ * 场景模型（[SceneLook]）、同一组噪声与现象公式（[SceneNoise]），
  * 仅降低内部分辨率、噪声倍频与云层数；质量档不改变轮廓、太阳位置与材质分布。
  */
 internal object SceneSoftwareRenderer {
@@ -61,6 +61,7 @@ private class Ctx(
     private fun ss(a: Float, b: Float, x: Float) = SceneNoise.smoothstep(a, b, x)
     private fun mix(a: Float, b: Float, k: Float) = a + (b - a) * k
     private fun cl(x: Float, a: Float, b: Float) = x.coerceIn(a, b)
+    private fun cl0(x: Float, a: Float, b: Float) = x.coerceIn(a, b)
 
     private val top = look.top.rgb()
     private val mid = look.mid.rgb()
@@ -398,88 +399,69 @@ private class Ctx(
                 col = mixc(col, mul(bot, 0.85f), ss(hline, hline + 0.08f, v))
             }
             8 -> {
-                // 高海拔雪山：与 SKY_AGSL 同式（二维高度场坡面法线 + 雪线 + 空气透视）
-                val horizon = 0.60f + 0.018f * sin(u * 3.1f + 0.6f)
-                val skyHigh = mixc(floatArrayOf(0.13f, 0.30f, 0.58f), floatArrayOf(0.018f, 0.032f, 0.085f), night)
-                val skyLow = mixc(floatArrayOf(0.62f, 0.76f, 0.90f), floatArrayOf(0.10f, 0.15f, 0.26f), night)
+                // 高海拔第一视角：与 SKY_AGSL 同口径（稀薄天空 + 日晕/幻日 + 云海 + 旗云 + 星空/月相，无地形）
+                val horizon = 0.60f + 0.012f * sin(u * 2.6f + 0.4f)
+                val skyHigh = mixc(floatArrayOf(0.10f, 0.26f, 0.54f), floatArrayOf(0.015f, 0.030f, 0.082f), night)
+                val skyLow = mixc(floatArrayOf(0.56f, 0.74f, 0.92f), floatArrayOf(0.09f, 0.15f, 0.27f), night)
                 col = mixc(skyHigh, skyLow, ss(0f, horizon, v))
+                addIn(col, floatArrayOf(0.95f, 0.45f, 0.22f), exp(-abs(v - horizon) * 12f) * 0.35f * daylight * (1f - daylight))
                 if (night > 0.5f) {
                     addIn(col, floatArrayOf(0.85f, 0.90f, 1f), SceneNoise.starfield(px * 140f, py * 140f, t, 0.984f) * 0.95f * (1f - ss(0.34f, 0.70f, v)))
                     val bd = (v - 0.30f - 0.10f * sin(u * 3f + 0.8f)) * 4.6f
-                    val band = exp(-(bd * bd))
                     val dustBand = fbm(px * 3f, py * 6f + t * 0.02f)
-                    addIn(col, floatArrayOf(0.34f, 0.40f, 0.62f), band * dustBand * 0.36f)
-                    val mdx = (u - 0.22f) * aspect
-                    val mdy = v - 0.18f
-                    addIn(col, floatArrayOf(0.65f, 0.75f, 0.95f), exp(-sqrt(mdx * mdx + mdy * mdy) * 7f) * 0.18f)
+                    addIn(col, floatArrayOf(0.34f, 0.40f, 0.62f), exp(-(bd * bd)) * dustBand * 0.36f)
+                    val mdx = (u - 0.78f) * aspect
+                    val mdy = v - 0.20f
+                    val mdist = sqrt(mdx * mdx + mdy * mdy)
+                    val mTheta = look.moonPhase * 6.2831853f
+                    val tx = if (mdist > 0.0001f) mdx / mdist else 0f
+                    val ty = if (mdist > 0.0001f) mdy / mdist else 0f
+                    val mz = sqrt(max(1f - (mdist * mdist) / (0.032f * 0.032f), 0f))
+                    val mLit = cl0((mdx / 0.032f) * sin(mTheta) + mz * cos(mTheta), 0f, 1f)
+                    addIn(col, floatArrayOf(1f, 0.96f, 0.86f), exp(-mdist * 14f) * 0.22f * (0.25f + 0.75f * mLit))
+                    val mDisc = ss(0.034f, 0.030f, mdist)
+                    val moonBody = mixc(floatArrayOf(0.035f, 0.045f, 0.075f), floatArrayOf(1f, 0.98f, 0.92f), ss(0.02f, 0.85f, mLit))
+                    col = mixc(col, moonBody, mDisc)
+                    addIn(col, floatArrayOf(0.10f, 0.15f, 0.26f), look.earthshine * exp(-mdist * 6f) * 0.35f)
                 } else {
                     val sdx = (u - sunX) * aspect
                     val sdy = v - sunY
                     val sdLen = sqrt(sdx * sdx + sdy * sdy)
                     addIn(col, sunC, exp(-sdLen * 3.6f) * 0.42f)
-                    col = mixc(col, sunC, ss(0.055f, 0.018f, sdLen) * 0.72f)
+                    col = mixc(col, sunC, ss(0.055f, 0.018f, sdLen) * 0.80f)
+                    val halo = ss(0.012f, 0f, abs(sdLen - 0.30f)) * 0.32f
+                    val phx = abs(sdx) - 0.32f
+                    val phLen = sqrt(phx * phx + (sdy * 1.4f) * (sdy * 1.4f))
+                    val parhelia = ss(0.022f, 0f, phLen) * 0.42f
+                    addIn(col, sunC, (halo * 0.5f + parhelia * 0.7f) * (0.35f + 0.65f * cloud))
                 }
-                val sunSide = sign(sunX - 0.5f)
-                val snowLit = mixc(floatArrayOf(0.95f, 0.965f, 0.99f), floatArrayOf(0.40f, 0.48f, 0.64f), night)
-                val snowShade = mixc(floatArrayOf(0.56f, 0.65f, 0.78f), floatArrayOf(0.14f, 0.19f, 0.30f), night)
-                val rockLit = mixc(floatArrayOf(0.31f, 0.30f, 0.31f), floatArrayOf(0.13f, 0.15f, 0.20f), night)
-                val rockShade = mixc(floatArrayOf(0.11f, 0.13f, 0.17f), floatArrayOf(0.04f, 0.05f, 0.08f), night)
-                val haze = mixc(skyLow, skyHigh, 0.22f)
-                val aa = max(1.4f / 900f, 0.0012f)
-                val lightLen = sqrt(look.lightX * look.lightX + look.lightY * look.lightY + look.lightZ * look.lightZ)
-                val ldx = look.lightX / lightLen
-                val ldy = look.lightY / lightLen
-                val ldz = look.lightZ / lightLen
-                val wisp = n(u * 2.4f + t * 0.04f, v * 10f)
-                addIn(col, mixc(floatArrayOf(0.85f, 0.90f, 0.97f), floatArrayOf(0.20f, 0.24f, 0.34f), night), ss(0.62f, 0.92f, wisp) * 0.10f * ss(horizon - 0.30f, horizon - 0.05f, v) * (1f - ss(horizon - 0.02f, horizon + 0.06f, v)))
-                for (i in 0 until AlpineModel.LAYER_COUNT) {
-                    val fi = i.toFloat()
-                    val freq = AlpineModel.freq(i)
-                    val seed = AlpineModel.seed(i)
-                    val rx = u * aspect
-                    val r = SceneNoise.alpineRidge(rx, freq, seed)
-                    val baseOffset = AlpineModel.baseOffset(i)
-                    val amp = AlpineModel.amp(i)
-                    val edgeN = n(rx * 4.6f + seed, v * 3.2f + seed * 0.9f)
-                    val ridgeY = horizon + baseOffset - amp * r + (edgeN - 0.5f) * 0.016f
-                    val mask = ss(ridgeY - aa, ridgeY + aa, v)
-                    if (mask > 0.001f) {
-                        val span = AlpineModel.span(i)
-                        val alt01 = 1f - cl((v - ridgeY) / span, 0f, 1f)
-                        val qx = rx * (3.4f + fi * 1.2f) + seed * 0.8f
-                        val qy = v * (4.2f + fi * 1.0f) + seed * 1.1f
-                        val e = 0.035f
-                        val h0 = SceneNoise.alpineHeight(qx, qy, octaves)
-                        val hx = SceneNoise.alpineHeight(qx + e, qy, octaves)
-                        val hy = SceneNoise.alpineHeight(qx, qy + e, octaves)
-                        val gdx = (hx - h0) / e
-                        val gdy = (hy - h0) / e
-                        val nx0 = -gdx * 0.55f
-                        val ny0 = -gdy * 0.55f
-                        val nLen = sqrt(nx0 * nx0 + ny0 * ny0 + 1f)
-                        val nX = nx0 / nLen
-                        val nY = ny0 / nLen
-                        val nZ = 1f / nLen
-                        val lit = cl(nX * ldx + nY * ldy + nZ * ldz, 0f, 1f)
-                        val slope = cl(sqrt(gdx * gdx + gdy * gdy) * 0.34f, 0f, 1f)
-                        val snowNoise = n(rx * 8f + 2.3f, v * 10f + 4.7f)
-                        val snowField = alt01 * AlpineModel.SNOW_ALT_WEIGHT + (1f - slope) * AlpineModel.SNOW_SLOPE_WEIGHT + (snowNoise - 0.5f) * AlpineModel.SNOW_NOISE_WEIGHT - (nX * sunSide) * AlpineModel.SNOW_FACING_WEIGHT
-                        val snow = ss(AlpineModel.SNOW_LO, AlpineModel.SNOW_HI, snowField)
-                        val rockTex = 0.80f + 0.40f * n(rx * 16f + seed, v * 20f + 3.1f)
-                        val rockCol = mul(mixc(mul(rockShade, rockTex), mul(rockLit, rockTex), lit), 1f)
-                        val snowCol = mixc(snowShade, snowLit, lit)
-                        val mat = mixc(rockCol, snowCol, snow)
-                        addIn(mat, sunC, ss(0.028f, 0f, v - ridgeY) * (1f - night) * 0.16f)
-                        val clarity = AlpineModel.clarity(i)
-                        val layerCol = mixc(haze, mat, clarity)
-                        col = mixc(col, layerCol, mask * AlpineModel.layerMix(i))
-                    }
+                // 高层卷云 / 荚状云丝
+                val wisp = fbm(u * 2.4f + t * 0.04f, v * 9f + 2f)
+                val wispMask = ss(0.56f, 0.90f, wisp) * ss(horizon - 0.34f, horizon - 0.08f, v) * (1f - ss(horizon - 0.02f, horizon + 0.06f, v))
+                addIn(col, mixc(floatArrayOf(0.86f, 0.91f, 0.98f), floatArrayOf(0.20f, 0.24f, 0.34f), night), wispMask * 0.14f * (0.5f + 0.5f * cloud))
+                // 旗云：高海拔强风标志性长条对流云
+                val flagY = horizon - 0.16f + 0.035f * sin(u * 5f + t * 0.8f)
+                val flagBand = exp(-abs(v - flagY) * 26f) * ss(0.35f, 0.95f, u) * (1f - ss(0.92f, 1.02f, u))
+                val flagN = fbm(u * 6f - t * 0.35f, v * 12f + 1.7f)
+                addIn(col, mixc(floatArrayOf(0.88f, 0.92f, 0.98f), floatArrayOf(0.22f, 0.26f, 0.36f), night), flagBand * ss(0.30f, 0.72f, flagN) * 0.34f * cloud)
+                // 云海：地平线以下俯视云顶 + 冰雾
+                val below = v - horizon
+                if (below > 0f) {
+                    val z = 1f / (below + 0.05f)
+                    val cqx = (u - 0.5f) * z * 0.62f + t * 0.14f
+                    val cqy = z * 0.34f
+                    val cn1 = fbm(cqx * 0.9f, cqy * 0.9f)
+                    val cn2 = fbm(cqx * 0.55f + t * 0.08f, cqy * 0.55f + 2.7f)
+                    val bands = 0.5f + 0.5f * sin(z * 0.85f + cn1 * 6f + cn2 * 2.4f + t * 0.42f)
+                    val mixv = cl0(bands * 0.5f + cn1 * 0.46f, 0f, 1f)
+                    val seaDark = mixc(floatArrayOf(0.46f, 0.58f, 0.76f), floatArrayOf(0.05f, 0.08f, 0.14f), night)
+                    val seaLight = mixc(floatArrayOf(0.92f, 0.96f, 1f), floatArrayOf(0.22f, 0.28f, 0.42f), night)
+                    var sea = mixc(seaDark, seaLight, mixv)
+                    val lit = cl0(0.46f + (cn1 - fbm((cqx + 0.14f) * 0.9f, (cqy + 0.10f) * 0.9f)) * 3.4f, 0.12f, 1.15f)
+                    sea = mul(sea, 0.66f + 0.46f * lit)
+                    col = mixc(col, sea, ss(horizon - 0.02f, horizon + 0.04f, v) * (0.35f + 0.65f * cloud))
+                    col = mixc(col, seaLight, exp(-abs(below) * 26f) * 0.22f * (0.4f + 0.6f * cloud))
                 }
-                val mistN = n(u * 2.6f - t * 0.30f, v * 12f)
-                val mistN2 = n(u * 5.1f - t * 0.45f, v * 21f + 4f)
-                val mist = mistN * 0.68f + mistN2 * 0.32f
-                val mistBand = ss(horizon - 0.14f, horizon + 0.02f, v) * (1f - ss(horizon + 0.14f, horizon + 0.34f, v))
-                addIn(col, haze, ss(0.56f, 0.90f, mist) * 0.10f * mistBand)
             }
             9 -> {
                 // 黑洞：事件视界阴影 + 光子环 + 吸积盘

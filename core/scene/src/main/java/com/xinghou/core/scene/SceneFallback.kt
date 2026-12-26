@@ -26,7 +26,7 @@ import kotlin.math.sin
 
 /**
  * 程序化写实回退：API<33、AGSL 着色器不可用或 STATIC 档使用。
- * D3 起与 AGSL/GLES 共用 [SceneLook] 场景模型与 [SceneNoise]/[AlpineModel] 地形噪声：
+ * D3 起与 AGSL/GLES 共用 [SceneLook] 场景模型与 [SceneNoise] 噪声/现象公式：
  * 同一轮廓、太阳位置与材质分布，仅降低内部分辨率、噪声倍频与云层数（质量档不改变画面风格）。
  */
 @Composable

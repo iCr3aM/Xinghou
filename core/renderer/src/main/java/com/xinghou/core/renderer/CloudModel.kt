@@ -71,7 +71,7 @@ fun cloudParamsFor(
         else -> 0.58f + storm * 0.18f
     }.coerceIn(0f, 1f)
     val altitude = when (type) {
-        CloudParams.TYPE_CUMULUS -> if (isAlpineScene(kind, elevationM)) 0.10f else 0.12f
+        CloudParams.TYPE_CUMULUS -> 0.12f
         CloudParams.TYPE_DUST -> 0.13f
         else -> 0.08f
     }

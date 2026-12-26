@@ -64,60 +64,13 @@ float ridgeProfile(float x, float freq, float seed) {
     return n1 * 0.62 + n2 * 0.26 + n3 * n3 * 0.12;
 }
 
-// 二维坡面高度场：横向与纵向同时变化，梯度用于坡面法线光照与雪线分布，避免竖向条纹。
-float tAlpineHeight(vec2 q) {
-    float w = tFbm(q * 0.85 + vec2(1.7, 0.3));
-    float h = tFbm(q * 2.0 + vec2(w * 1.3, -w * 0.7));
-    float r = tRidged(q * 1.25 + vec2(0.0, w * 0.45));
-    return mix(h, r, 0.36);
-}
-
 vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
     if (uTerrainMode < 0.5) return col;
     float drift = uPhase * 0.6;
     // 统一转为自上而下坐标（0 顶 1 底），避免与片元 vUv 方向混淆。
     vec2 uvTop = vec2(uv.x, 1.0 - uv.y);
     vec3 outCol = col;
-    if (uTerrainMode < 1.5) {
-        // 高海拔雪山：三层山体轮廓固定，质量档只降噪声倍频（uDetail 仅用于 tFbm/tRidged），不改轮廓与材质分布；光照方向由 AstronomyLighting 统一驱动
-        vec3 lightDir = normalize(uLightDir);
-        for (int i = 0; i < 3; i++) {
-            float fi = float(i);
-            float freq = 2.2 + fi * 1.4;
-            float seed = 3.1 + fi * 7.3;
-            float ridge = ridgeProfile(uvTop.x * aspect + drift * (0.03 + fi * 0.05), freq, seed);
-            float baseY = i == 0 ? uHorizonY + 0.02 : (i == 1 ? uHorizonY - 0.085 : uHorizonY - 0.17);
-            float amp = i == 0 ? 0.16 : (i == 1 ? 0.22 : 0.13);
-            float edgeN = tNoise(vec2(uvTop.x * aspect * 4.6 + seed, uvTop.y * 3.2 + seed * 0.9));
-            float ridgeY = baseY - ridge * amp * uRidgeStrength + (edgeN - 0.5) * 0.016;
-            float mask = smoothstep(ridgeY - 0.006, ridgeY + 0.006, uvTop.y);
-            if (mask > 0.001) {
-                float span = 0.24 + fi * 0.12;
-                float alt01 = 1.0 - clamp((uvTop.y - ridgeY) / span, 0.0, 1.0);
-                vec2 q = vec2(uvTop.x * aspect * (3.4 + fi * 1.2) + seed * 0.8, uvTop.y * (4.2 + fi * 1.0) + seed * 1.1);
-                float e = 0.035;
-                float h0 = tAlpineHeight(q);
-                float hx = tAlpineHeight(q + vec2(e, 0.0));
-                float hy = tAlpineHeight(q + vec2(0.0, e));
-                vec2 grad = vec2(hx - h0, hy - h0) / e;
-                vec3 n = normalize(vec3(-grad.x * 0.55, -grad.y * 0.55, 1.0));
-                float lit = clamp(dot(n, lightDir), 0.0, 1.0);
-                float slope = clamp(length(grad) * 0.34, 0.0, 1.0);
-                float snowNoise = tNoise(vec2(uvTop.x * aspect * 8.0 + 2.3, uvTop.y * 10.0 + 4.7));
-                float snowField = alt01 * 0.62 + (1.0 - slope) * 0.26 + (snowNoise - 0.5) * 0.30;
-                float snow = smoothstep(uSnowLine - 0.12, uSnowLine + 0.14, snowField);
-                float rockTex = 0.80 + 0.40 * tNoise(vec2(uvTop.x * aspect * 16.0 + seed, uvTop.y * 20.0 + 3.1));
-                vec3 rockBase = mix(uBottom, uHazeColor, 0.18 + fi * 0.10) * (0.62 + 0.18 * fi);
-                vec3 rockCol = mix(rockBase * 0.45, rockBase, lit) * rockTex;
-                vec3 snowLit = mix(uHazeColor, uSunColor, 0.55) * (0.72 + 0.28 * uDaylight);
-                vec3 snowCol = mix(rockBase * 0.55, snowLit, lit);
-                vec3 mat = mix(rockCol, snowCol, snow);
-                mat += uSunColor * smoothstep(0.028, 0.0, uvTop.y - ridgeY) * uDaylight * 0.16;
-                float clarity = i == 0 ? 0.50 : (i == 1 ? 0.86 : 0.97);
-                outCol = mix(outCol, mix(uHazeColor, mat, clarity), mask * (1.0 - fi * 0.16));
-            }
-        }
-    } else if (uTerrainMode < 2.5) {
+    if (uTerrainMode < 2.5) {
         // 火星沙丘：远山剪影 + 域扭曲沙丘起伏
         vec2 tuv = uvTop;
         float farRidge = uHorizonY - 0.03 - 0.06 * tFbm(vec2(tuv.x * aspect * 4.2, 5.1));

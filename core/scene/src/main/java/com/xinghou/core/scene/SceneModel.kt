@@ -91,8 +91,12 @@ fun sceneLookFor(
         SceneKind.EARTH_NIGHT_CLOUD -> {
             if (alpine) {
                 mode = 8f
-                cloud = 0f
-                precip = 0f
+                cloud = if (cond == "晴" || cond.startsWith("晴 ")) 0.38f else 0.78f
+                precip = when {
+                    cond.contains("雨") || cond.contains("雷") -> 1f
+                    cond.contains("雪") -> 2f
+                    else -> 0f
+                }
                 cloudColor = Color(0xFFDCE6F5)
                 sunColor = Color(0xFFF2F6FF)
                 sunPos = Offset(0.22f, 0.18f)
@@ -263,33 +267,8 @@ fun cloudDeckLook(kind: SceneKind): CloudDeckLook? = when (kind) {
 }
 
 /**
- * 高海拔雪山共享模型（D3）：三层山体参数与雪线阈值同时驱动 AGSL、GLES 与回退，
- * 质量档只降噪声倍频/采样分辨率，不得裁剪山体层数或改轮廓权重。
- */
-object AlpineModel {
-    const val LAYER_COUNT = 3
-    const val SNOW_LO = 0.44f
-    const val SNOW_HI = 0.72f
-    const val SNOW_ALT_WEIGHT = 0.62f
-    const val SNOW_SLOPE_WEIGHT = 0.26f
-    const val SNOW_NOISE_WEIGHT = 0.30f
-    const val SNOW_FACING_WEIGHT = 0.06f
-    const val LIT_DIR_X = 0.62f
-    const val LIT_DIR_Y = -0.42f
-    const val LIT_DIR_Z = 0.66f
-
-    fun freq(i: Int): Float = 1.7f + i * 0.85f
-    fun seed(i: Int): Float = 1.7f + i * 3.7f
-    fun baseOffset(i: Int): Float = when (i) { 0 -> -0.05f; 1 -> 0.02f; else -> 0.18f }
-    fun amp(i: Int): Float = when (i) { 0 -> 0.14f; 1 -> 0.26f; else -> 0.13f }
-    fun span(i: Int): Float = 0.24f + i * 0.12f
-    fun clarity(i: Int): Float = when (i) { 0 -> 0.50f; 1 -> 0.86f; else -> 0.97f }
-    fun layerMix(i: Int): Float = when (i) { 0 -> 0.80f; 1 -> 0.96f; else -> 1.0f }
-}
-
-/**
- * 与 AGSL/GLSL 完全同式的值噪声与地形函数（D3 回退共享模型）：
- * 同一组系数保证回退路径与着色器路径的轮廓与材质分布一致。
+ * 与 AGSL/GLSL 完全同式的值噪声函数（D3 回退共享模型）：
+ * 同一组系数保证回退路径与着色器路径的构图与材质一致。
  */
 object SceneNoise {
     fun fract(x: Float): Float = x - floor(x)
@@ -379,20 +358,4 @@ object SceneNoise {
     }
 
     fun mix(a: Float, b: Float, t: Float): Float = a + (b - a) * t
-
-    /** 高海拔山脊剖面（与 SKY_AGSL alpineRidge 同式，已去除 detail 权重分叉）。 */
-    fun alpineRidge(x: Float, freq: Float, seed: Float): Float {
-        val n1 = vnoise(x * freq + seed, seed * 1.7f)
-        val n2 = vnoise(x * freq * 2.1f + seed * 2.9f, seed * 0.6f + 4.1f)
-        val n3 = 1f - kotlin.math.abs(vnoise(x * freq * 4.3f + seed * 1.3f, 9.2f) * 2f - 1f)
-        return n1 * 0.64f + n2 * 0.26f + n3 * n3 * 0.10f + 0.02f
-    }
-
-    /** 二维坡面高度场（与 SKY_AGSL alpineHeight 同式，已去除 detail 权重分叉）。 */
-    fun alpineHeight(qx: Float, qy: Float, octaves: Int): Float {
-        val w = fbm(qx * 0.85f + 1.7f, qy * 0.85f + 0.3f, octaves)
-        val h = fbm(qx * 2f + w * 1.3f, qy * 2f - w * 0.7f, octaves)
-        val r = ridged(qx * 1.25f, qy * 1.25f + w * 0.45f, octaves)
-        return mix(h, r, 0.48f)
-    }
 }

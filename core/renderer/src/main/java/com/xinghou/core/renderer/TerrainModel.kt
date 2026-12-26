@@ -30,7 +30,6 @@ data class SceneGpuParams(
 ) {
     companion object {
         const val TERRAIN_NONE = 0
-        const val TERRAIN_ALPINE = 1
         const val TERRAIN_MARS_DUNE = 2
         const val TERRAIN_AIRLESS_CRATER = 3
         const val TERRAIN_CLOUD_DECK = 4
@@ -42,10 +41,10 @@ data class SceneGpuParams(
     }
 }
 
-/** 场景 → 地形模式：高海拔雪山 / 火星沙丘 / 无大气陨坑 / 气态云海 / 通用远山 / 冰原 / 熔岩 / 硫磺羽流 / 甲烷湖 / 无地形。 */
+/** 场景 → 地形模式：高海拔地球无地形第一视角 / 火星沙丘 / 无大气陨坑 / 气态云海 / 通用远山 / 冰原 / 熔岩 / 硫磺羽流 / 甲烷湖 / 无地形。 */
 fun terrainModeFor(kind: SceneKind, elevationM: Double): Int = when (kind) {
     SceneKind.EARTH_NIGHT_CLOUD ->
-        if (elevationM >= 3500.0) SceneGpuParams.TERRAIN_ALPINE else SceneGpuParams.TERRAIN_GENERIC_RIDGE
+        if (elevationM >= 3500.0) SceneGpuParams.TERRAIN_NONE else SceneGpuParams.TERRAIN_GENERIC_RIDGE
     SceneKind.MARS_TWILIGHT -> SceneGpuParams.TERRAIN_MARS_DUNE
     SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR -> SceneGpuParams.TERRAIN_AIRLESS_CRATER
     SceneKind.PLUTO_ICE, SceneKind.ENCELADUS -> SceneGpuParams.TERRAIN_ICE_PLAIN
@@ -67,8 +66,6 @@ fun terrainParamsFor(kind: SceneKind, condition: String, elevationM: Double): Te
         else -> 0.25f
     }
     return when (mode) {
-        SceneGpuParams.TERRAIN_ALPINE ->
-            TerrainParams(mode, ridgeStrength = 1.0f, horizonY = 0.60f, parallax = 0.30f, snowLine = 0.55f)
         SceneGpuParams.TERRAIN_MARS_DUNE ->
             TerrainParams(mode, ridgeStrength = 0.85f + storm * 0.15f, horizonY = 0.70f, parallax = 0.45f, snowLine = 0f)
         SceneGpuParams.TERRAIN_AIRLESS_CRATER ->
@@ -103,7 +100,6 @@ fun fogParamsFor(kind: SceneKind, condition: String, dust: Float, elevationM: Do
         SceneGpuParams.TERRAIN_ICE_PLAIN -> (0.12f + weather * 0.18f).coerceIn(0f, 1f)
         SceneGpuParams.TERRAIN_LAVA -> (0.35f + weather * 0.25f).coerceIn(0f, 1f)
         SceneGpuParams.TERRAIN_TITAN_LAKE -> (0.45f + weather * 0.35f).coerceIn(0f, 1f)
-        SceneGpuParams.TERRAIN_ALPINE -> (0.28f + weather * 0.45f).coerceIn(0f, 1f)
         SceneGpuParams.TERRAIN_CLOUD_DECK -> (0.20f + weather * 0.35f).coerceIn(0f, 1f)
         else -> (0.22f + dust * 0.50f + weather * 0.35f).coerceIn(0f, 1f)
     }

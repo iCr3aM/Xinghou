@@ -2565,7 +2565,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "data class TerrainParams(val mode: Int)\n"
             "data class FogParams(val density: Float)\n"
             "data class SceneGpuParams(val terrain: TerrainParams, val fog: FogParams, val detailLayers: Int)\n"
-            "const val TERRAIN_NONE = 0\nconst val TERRAIN_ALPINE = 1\nconst val TERRAIN_MARS_DUNE = 2\n"
+            "const val TERRAIN_NONE = 0\nconst val TERRAIN_MARS_DUNE = 2\n"
             "const val TERRAIN_AIRLESS_CRATER = 3\nconst val TERRAIN_CLOUD_DECK = 4\nconst val TERRAIN_GENERIC_RIDGE = 5\n"
             "fun terrainModeFor(kind: SceneKind, elevationM: Double): Int\n"
             "fun terrainParamsFor(kind: SceneKind, condition: String, elevationM: Double): TerrainParams\n"
@@ -2644,7 +2644,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "terrain_shader": (
             "vec2 tWarp(vec2 p) { return p; }\n"
             "float ridgeProfile(float x, float freq, float seed) {}\n"
-            "float tAlpineHeight(vec2 q) { return 0.5; }\n"
+
             "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop; vec3 n = vec3(0.0); vec3 lightDir = vec3(0.0); float lit = dot(n, lightDir); float snowField = 0.5; float mariaField = 0.5; float craterFloor = 0.5; float d = uPhase; float s = uSnowLine; float e = uEarthshine + uMoonPhase; }\n"
         ),
         "fog_shader": (
@@ -2841,7 +2841,7 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("terrain_shader", good["terrain_shader"].replace("vec2 uvTop = vec2(uv.x, 1.0 - uv.y)", "vec2 uvTop = uv"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("float fy = 1.0 - uv.y", "float fy = uv.y"), "渲染层模块边界"),
             ("terrain_shader", good["terrain_shader"].replace("float ridgeProfile(", "float ridge("), "渲染层模块边界"),
-            ("terrain_shader", good["terrain_shader"].replace("float tAlpineHeight(vec2 q)", "float tAlpineH(vec2 q)"), "渲染层模块边界"),
+            ("terrain_shader", good["terrain_shader"].replace("uSnowLine", "uSnow"), "渲染层模块边界"),
             ("terrain_shader", good["terrain_shader"].replace("vec2 tuv = uvTop;", "vec2 tuv = uvTop + vec2(0.1);"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("heightFog", "fogAmount"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("uFogDrift", "uDrift"), "渲染层模块边界"),

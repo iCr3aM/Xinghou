@@ -123,7 +123,7 @@ def audit_logic_guards() -> None:
     hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     feature_src = "\n".join(read(p) for p in sorted((ROOT / "feature").rglob("*.kt")))
     check("float3 p3 = fract(float3(p.x, p.y, p.x) * 0.1031)" in shader_src
-          and "alpineRidge(" in shader_src and "1.4 / iResolution.y" in shader_src
+          and "高海拔第一视角" in shader_src and "1.4 / iResolution.y" not in shader_src
           and "fwidth(" not in shader_src and "dFdx(" not in shader_src and "dFdy(" not in shader_src
           and "parallax(" not in shader_src and "uTilt" not in shader_src
           and "abs(sin(uv.x * 11.0" not in shader_src
@@ -131,7 +131,7 @@ def audit_logic_guards() -> None:
           and "SensorManager" not in feature_src and "TYPE_ROTATION_VECTOR" not in feature_src
           and "sceneTiltProvider" not in hero_src and "tiltProvider" not in hero_src
           and "cameraDistance = 14f" not in hero_src,
-          "场景与传感器守卫：有界哈希消除精度接缝、三层山脊 + 像素级抗锯齿 + 雪岩材质光照（无 AGSL 不支持的导数函数）、传感器倾斜视差已移除",
+          "场景与传感器守卫：有界哈希消除精度接缝、高海拔第一视角天空基线（无山体/雪线，无 AGSL 不支持的导数函数）、传感器倾斜视差已移除",
           "ShaderScene + HomeHero")
     home_perf_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     check("val settledAccentArgb = remember(pagerState.settledPage, pageAccents)" in home_perf_src
@@ -2308,12 +2308,11 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "cloud = cloudParamsFor(",
             "particle = particleParamsFor(",
             "TERRAIN_NONE",
-            "TERRAIN_ALPINE",
             "TERRAIN_MARS_DUNE",
             "TERRAIN_AIRLESS_CRATER",
             "TERRAIN_CLOUD_DECK",
             "TERRAIN_GENERIC_RIDGE",
-        )) and all(name in terrain_test for name in (
+        )) and "TERRAIN_ALPINE" not in terrain_model and all(name in terrain_test for name in (
             "terrainModeForCoversRepresentativeScenes",
             "terrainParamsAlpineAndAirless",
             "fogParamsDensityRespondsToSceneAndDust",
@@ -2322,12 +2321,9 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
         "C2 地形与气雾着色器片段": all(tok in terrain_shader for tok in (
             "vec2 tWarp(vec2 p)",
             "float ridgeProfile(",
-            "float tAlpineHeight(vec2 q)",
             "vec3 applyTerrain(",
             "vec2 uvTop = vec2(uv.x, 1.0 - uv.y)",
             "vec2 tuv = uvTop;",
-            "dot(n, lightDir)",
-            "float snowField =",
             "float mariaField =",
             "float craterFloor =",
             "uEarthshine",
@@ -2349,7 +2345,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "uFogDensity",
             "setQuality(quality: SceneQuality)",
             "tier().layerCount",
-        )),
+        )) and "TERRAIN_ALPINE" not in terrain_model and "tAlpineHeight" not in terrain_shader,
         "C3 体积云参数与 3D 噪声生成器": all(tok in cloud_model for tok in (
             "data class CloudParams",
             "fun cloudTypeFor(",

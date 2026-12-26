@@ -102,18 +102,20 @@ class SceneModelTest {
     }
 
     @Test
-    fun alpineContourAndSnowThresholdsAreQualityIndependentConstants() {
-        assertEquals(3, AlpineModel.LAYER_COUNT)
-        assertEquals(0.44f, AlpineModel.SNOW_LO)
-        assertEquals(0.72f, AlpineModel.SNOW_HI)
-        // 轮廓函数无质量档参数，同一坐标输出恒定
+    fun highAltitudeUsesFirstPersonSkyBaselineWithoutTerrain() {
+        val high = body(SceneKind.EARTH_NIGHT_CLOUD, elevationM = 5200.0, condition = "小雪")
+        val look = sceneLookFor(high, heroPalette(high))
+        assertEquals(8f, look.mode)
+        assertEquals(2f, look.precip)
+        assertTrue("高海拔天气云量应随天气变化", look.cloud > 0.5f)
+        // 共享噪声模型不再包含山脊/高度场地形函数，避免旧地形路径复活
         assertEquals(
-            SceneNoise.alpineRidge(1.234f, 1.7f, 1.7f),
-            SceneNoise.alpineRidge(1.234f, 1.7f, 1.7f),
+            SceneNoise.vnoise(1.234f, 2.345f),
+            SceneNoise.vnoise(1.234f, 2.345f),
         )
-        val lo = SceneNoise.alpineHeight(1.1f, 2.2f, 2)
-        val hi = SceneNoise.alpineHeight(1.1f, 2.2f, 5)
-        assertTrue("higher octaves only add detail", kotlin.math.abs(lo - hi) < 0.25f)
+        val fbm2 = SceneNoise.fbm(1.1f, 2.2f, 2)
+        val fbm5 = SceneNoise.fbm(1.1f, 2.2f, 5)
+        assertTrue("higher octaves only add detail", kotlin.math.abs(fbm2 - fbm5) < 0.25f)
     }
 
     @Test

@@ -117,10 +117,6 @@ class SkyModelTest {
         val (earthX, earthY) = skySunPosition(SceneKind.EARTH_NIGHT_CLOUD)
         assertEquals(0.78f, earthX, 1e-6f)
         assertEquals(0.16f, earthY, 1e-6f)
-        val (alpineX, alpineY) = skySunPosition(SceneKind.EARTH_NIGHT_CLOUD, alpine = true)
-        assertEquals(0.22f, alpineX, 1e-6f)
-        assertEquals(0.18f, alpineY, 1e-6f)
-        assertNotEquals(skySunColor(SceneKind.EARTH_NIGHT_CLOUD), skySunColor(SceneKind.EARTH_NIGHT_CLOUD, alpine = true))
         assertEquals(0xFFF4C98E.toInt(), skySunColor(SceneKind.MARS_TWILIGHT))
         assertEquals(0xFFFFF5E0.toInt(), skySunColor(SceneKind.MOON_NIGHT))
     }
