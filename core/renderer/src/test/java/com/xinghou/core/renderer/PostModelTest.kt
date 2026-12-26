@@ -15,12 +15,11 @@ class PostModelTest {
         val low = postParamsFor(SceneQuality.LOW)
         val stat = postParamsFor(SceneQuality.STATIC)
 
+        // 动画档位共用同一套后期参数，避免切档/暂停降采样时亮度与色调跳变
+        assertEquals(high, medium)
+        assertEquals(high, low)
         assertTrue(high.bloomStrength > 0f)
-        assertEquals(0f, medium.bloomStrength, 1e-6f)
         assertTrue(high.dither && high.aces)
-        assertTrue(medium.dither && medium.aces)
-        assertFalse(low.dither)
-        assertTrue(low.aces)
         assertFalse(stat.dither)
         assertFalse(stat.aces)
         assertTrue(high.bloomRadius >= 1f)
@@ -35,8 +34,8 @@ class PostModelTest {
         assertTrue(postEnabled(SceneQuality.LOW))
         assertFalse(postEnabled(SceneQuality.STATIC))
         assertTrue(bloomEnabled(SceneQuality.HIGH))
-        assertFalse(bloomEnabled(SceneQuality.MEDIUM))
-        assertFalse(bloomEnabled(SceneQuality.LOW))
+        assertTrue(bloomEnabled(SceneQuality.MEDIUM))
+        assertTrue(bloomEnabled(SceneQuality.LOW))
         assertFalse(bloomEnabled(SceneQuality.STATIC))
     }
 }

@@ -73,20 +73,29 @@ internal fun DrawScope.drawSoftGlow(
 /** 回退固定按 LOW 档噪声倍频（2 倍频）求值，与 AGSL LOW 同口径，只降采样与倍频。 */
 internal const val FALLBACK_OCTAVES = 2
 
-/** 回退帧缓存：低内部分辨率 + 相位分桶，避免低端设备每帧全量重算。 */
+/** 回退帧缓存：低内部分辨率 + 相位分桶，复用位图避免每帧分配，降低低端设备抖动。 */
 private class SoftwareFrame {
     private var pixels = IntArray(0)
+    private var bitmap: Bitmap? = null
     private var image: ImageBitmap? = null
     private var key: String? = null
 
     fun frame(look: SceneLook, viewW: Int, viewH: Int, phase: Float, layers: Int): ImageBitmap {
-        val fw = 64
+        val fw = 72
         val fh = ((fw * viewH) / viewW.toFloat()).roundToInt().coerceIn(48, 160)
-        val bucket = (phase * 48f).toInt()
+        val bucket = (phase * FRAME_BUCKETS).toLong()
         val newKey = "${look.hashCode()}|$fw|$fh|$layers|$bucket"
         val cached = image
         if (cached != null && newKey == key) return cached
         if (pixels.size != fw * fh) pixels = IntArray(fw * fh)
+        val target = bitmap?.takeIf { it.width == fw && it.height == fh } ?: Bitmap.createBitmap(
+            fw,
+            fh,
+            Bitmap.Config.ARGB_8888,
+        ).also {
+            bitmap = it
+            image = it.asImageBitmap()
+        }
         SceneSoftwareRenderer.render(
             look = look,
             width = fw,
@@ -96,11 +105,13 @@ private class SoftwareFrame {
             cloudLayers = layers,
             out = pixels,
         )
-        val bmp = Bitmap.createBitmap(pixels, fw, fh, Bitmap.Config.ARGB_8888)
-        val next = bmp.asImageBitmap()
-        image = next
+        target.setPixels(pixels, 0, fw, 0, 0, fw, fh)
         key = newKey
-        return next
+        return image ?: target.asImageBitmap().also { image = it }
+    }
+
+    private companion object {
+        const val FRAME_BUCKETS = 72f
     }
 }
 
@@ -116,8 +127,10 @@ private fun SoftSkyScene(
     layers: Int = 2,
     phaseProvider: (() -> Float)? = null,
 ) {
-    val palette = remember(body.condition, body.scene) { heroPalette(body) }
-    val look = remember(body.condition, body.scene, body.solarElevationDeg, palette) {
+    val palette = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg) {
+        heroPalette(body)
+    }
+    val look = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg, palette) {
         sceneLookFor(body, palette)
     }
     val frame = remember { SoftwareFrame() }

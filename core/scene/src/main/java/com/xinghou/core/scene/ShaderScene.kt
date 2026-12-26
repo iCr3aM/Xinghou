@@ -42,14 +42,25 @@ private fun shaderSourceFor(shaderKind: ShaderKind): String = when (shaderKind) 
 }
 
 /**
- * 预热四份 AGSL 源码：在后台线程完成首次 SkSL 编译与驱动缓存预热后丢弃实例；
- * 实际绘制仍由每个场景实例持有独立 RuntimeShader，避免相邻两页共用可变 uniform 造成串色。
+ * 预热四份 AGSL 源码：在后台线程完成首次 SkSL 编译并通过实例池保留可用实例，
+ * 首个组合实例直接复用预热结果；相邻页同时绘制时各自持有独立 RuntimeShader，避免可变 uniform 串色。
  */
+private val warmedShaderPool = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.ConcurrentLinkedQueue<RuntimeShader>>()
+
 fun warmUpSceneShaders() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-    listOf(SKY_AGSL, DECK_AGSL, SUN_AGSL, VEIL_AGSL).forEach { source ->
-        runCatching { RuntimeShader(source) }
+    listOf("sky" to SKY_AGSL, "deck" to DECK_AGSL, "sun" to SUN_AGSL, "veil" to VEIL_AGSL).forEach { (label, source) ->
+        runCatching { RuntimeShader(source) }.getOrNull()?.let { shader ->
+            warmedShaderPool.getOrPut(label) { java.util.concurrent.ConcurrentLinkedQueue() }.offer(shader)
+        }
     }
+}
+
+private fun takeShader(label: String, source: String): RuntimeShader? {
+    warmedShaderPool[label]?.poll()?.let { return it }
+    return runCatching { RuntimeShader(source) }
+        .onFailure { SceneDiagnostics.logShaderFailure(label, it) }
+        .getOrNull()
 }
 
 /**
@@ -66,29 +77,21 @@ fun HeroScene(
     paused: Boolean = false,
     phaseProvider: (() -> Float)? = null,
 ) {
-    val palette = remember(body.condition, body.scene) { heroPalette(body) }
+    val palette = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg) {
+        heroPalette(body)
+    }
     val sdkInt = Build.VERSION.SDK_INT
     val shaderKind = remember(body.scene.kind) { shaderKindFor(body.scene.kind) }
     val shader = remember(shaderKind, sdkInt) {
-        if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
-            null
-        } else {
-            runCatching { RuntimeShader(shaderSourceFor(shaderKind)) }
-                .onFailure { SceneDiagnostics.logShaderFailure(shaderKind.label, it) }
-                .getOrNull()
-        }
+        if (sdkInt < Build.VERSION_CODES.TIRAMISU) null else takeShader(shaderKind.label, shaderSourceFor(shaderKind))
     }
     val path = resolveScenePath(quality, sdkInt, shader != null)
     remember(path, quality, paused, sdkInt, body.scene.kind, shaderKind) {
         SceneDiagnostics.logPath(path, quality, sdkInt, body.scene.kind, shaderKind.label)
     }
     val tier = quality.tier()
-    val scenePhase = if (quality == SceneQuality.STATIC) 0f else phase
-    val scenePhaseProvider: (() -> Float)? = when {
-        phaseProvider == null -> null
-        quality == SceneQuality.STATIC -> { { 0f } }
-        else -> phaseProvider
-    }
+    val scenePhase = phase
+    val scenePhaseProvider: (() -> Float)? = phaseProvider
     Box(modifier = modifier.fillMaxSize()) {
         if (path == ScenePath.AGSL && shader != null) {
             when (shaderKind) {
@@ -193,17 +196,13 @@ fun WeatherVeil(
     paused: Boolean = false,
     phaseProvider: (() -> Float)? = null,
 ) {
-    val palette = remember(body.condition, body.scene) { heroPalette(body) }
+    val palette = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg) {
+        heroPalette(body)
+    }
     val look = weatherVeilLook(body, palette) ?: return
     val sdkInt = Build.VERSION.SDK_INT
     val shader = remember(sdkInt) {
-        if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
-            null
-        } else {
-            runCatching { RuntimeShader(VEIL_AGSL) }
-                .onFailure { SceneDiagnostics.logShaderFailure("veil", it) }
-                .getOrNull()
-        }
+        if (sdkInt < Build.VERSION_CODES.TIRAMISU) null else takeShader("veil", VEIL_AGSL)
     }
     val path = resolveScenePath(quality, sdkInt, shader != null)
     remember(path, quality, paused, sdkInt, body.scene.kind) {
@@ -213,7 +212,7 @@ fun WeatherVeil(
         SoftWeatherVeil(
             color = look.color,
             strength = look.strength,
-            phase = if (quality == SceneQuality.STATIC) 0f else phase,
+            phase = phase,
             modifier = modifier,
             layers = quality.tier().layerCount.coerceAtLeast(1),
             phaseProvider = phaseProvider,
@@ -230,7 +229,7 @@ fun WeatherVeil(
         else -> 0f
     }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
-        val effectivePhase = if (quality == SceneQuality.STATIC) 0f else (phaseProvider?.invoke() ?: phase)
+        val effectivePhase = phaseProvider?.invoke() ?: phase
         shader.setFloatUniform("iResolution", widthPx, heightPx)
         shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)

@@ -23,15 +23,14 @@ import com.xinghou.core.scene.heroPalette
 import com.xinghou.core.scene.tier
 import kotlinx.coroutines.awaitCancellation
 
-/** 质量档位对应的 GL 表面分辨率：只降采样缓冲，不改变画面风格；STATIC 不走 GL。 */
+/**
+ * GL 表面尺寸：动画档位共用稳定的全尺寸表面，避免质量档切换触发 Surface 重建/黑帧；
+ * 质量档只影响内部帧预算，STATIC 不走 GL 返回 Zero。
+ */
 fun glesSurfaceSize(widthPx: Int, heightPx: Int, quality: SceneQuality): IntSize {
     if (widthPx <= 0 || heightPx <= 0) return IntSize.Zero
-    val scale = quality.tier().resolutionScale
-    if (scale <= 0f) return IntSize.Zero
-    return IntSize(
-        (widthPx * scale).toInt().coerceAtLeast(1),
-        (heightPx * scale).toInt().coerceAtLeast(1),
-    )
+    if (quality == SceneQuality.STATIC) return IntSize.Zero
+    return IntSize(widthPx, heightPx)
 }
 
 private class GlesSurfaceController(
@@ -106,7 +105,9 @@ fun GlesWeatherSurface(
         fallback()
         return
     }
-    val palette = remember(state.body.condition, state.body.scene) { heroPalette(state.body) }
+    val palette = remember(state.body.condition, state.body.scene, state.body.solarElevationDeg, state.body.solarAzimuthDeg) {
+        heroPalette(state.body)
+    }
     val spec = remember(state.body, palette, quality, state.theme) {
         SceneRenderSpec.from(state.body, palette, quality, state.theme)
     }

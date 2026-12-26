@@ -141,7 +141,8 @@ def audit_logic_guards() -> None:
           and "val pagerScrolling = pagerState.isScrollInProgress" in home_perf_src
           and "RuntimeShaderCache" not in shader_src
           and "fun warmUpSceneShaders()" in shader_src
-          and "listOf(SKY_AGSL, DECK_AGSL, SUN_AGSL, VEIL_AGSL)" in shader_src
+          and "listOf(\"sky\" to SKY_AGSL, \"deck\" to DECK_AGSL, \"sun\" to SUN_AGSL, \"veil\" to VEIL_AGSL)" in shader_src
+          and "warmedShaderPool" in shader_src and "private fun takeShader(" in shader_src
           and "warmUpSceneShaders()" in read("app/src/main/java/com/xinghou/weather/MainActivity.kt")
           and "val renderQuality = remember(sceneQuality, paused)" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
           and "SceneQuality.HIGH || sceneQuality == SceneQuality.MEDIUM -> SceneQuality.LOW" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt"),
@@ -429,7 +430,8 @@ def audit_logic_guards() -> None:
           and "val renderQuality = remember(sceneQuality, paused)" in home_hero_src
           and "resetHysteresis()" in home_hero_src
           and "scenePhaseProvider" in home_hero_src and "sceneTiltProvider" not in home_hero_src
-          and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3
+          and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 2
+          and "LaunchedEffect(qualityMonitoring)" in home_hero_src
           and "detectHorizontalDragGestures" not in home_hero_src
           and "onSelectNext" not in home_hero_src and "drag *" not in home_hero_src,
           "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 暂停/STATIC 停帧复位，不再自行阈值翻页", "HomeHero")
@@ -2410,7 +2412,8 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "fun parseQuality(raw: String?): SceneQuality?" in runtime
             and "RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))" in main_activity
             and "RendererRuntime.qualityOverride ?: qualitySelector.initialQuality()" in hero
-            and "!sceneMotion || RendererRuntime.qualityOverride != null" in hero,
+            and "val qualityMonitoring = motionEnabled && RendererRuntime.qualityOverride == null" in hero
+            and "LaunchedEffect(qualityMonitoring)" in hero,
         "C4 粒子参数与质量档数量": all(tok in particle_model for tok in (
             "data class ParticleParams",
             "fun particleTypeFor(",
@@ -2735,6 +2738,95 @@ def audit_h1_guards() -> None:
         check(ok, name, detail)
 
 
+H2_GUARD_PATHS = {
+    "hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
+    "shader": "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
+    "fallback": "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
+    "runtime": "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
+    "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
+    "post": "core/renderer/src/main/java/com/xinghou/core/renderer/PostModel.kt",
+    "particle": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt",
+    "cloud": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudModel.kt",
+}
+
+
+def check_h2_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """v3.10 H2 纯静态守卫：相位连续、档位只降采样、色板时间键、GL 表面稳定与回退复用。"""
+    src = {key: _guard_source(files, key, H2_GUARD_PATHS) for key in H2_GUARD_PATHS}
+    hero, shader, fallback = src["hero"], src["shader"], src["fallback"]
+    runtime, surface, post = src["runtime"], src["surface"], src["post"]
+    particle, cloud = src["particle"], src["cloud"]
+    results: list[tuple[str, bool, str]] = []
+
+    phase_checks = {
+        "相位单调连续无回零": "phase.snapTo(0f)" not in hero
+            and "floor(phase.value) + 1f" in hero
+            and "val scenePhaseProvider: () -> Float = { phase.value }" in hero
+            and "if (sceneQuality == SceneQuality.STATIC) 0f" not in hero
+            and "SceneQuality.STATIC -> { { 0f } }" not in shader
+            and "if (quality == SceneQuality.STATIC) 0f else phase" not in shader,
+        "质量监测与动画解耦且 STATIC 可恢复": "val qualityMonitoring = motionEnabled && RendererRuntime.qualityOverride == null" in hero
+            and "LaunchedEffect(qualityMonitoring)" in hero
+            and "DOWNGRADE_COOLDOWN_MS" in runtime
+            and "upgradeCooldownMs" in runtime,
+        "预热实例池可复用": "warmedShaderPool" in shader and "private fun takeShader(" in shader
+            and "takeShader(shaderKind.label, shaderSourceFor(shaderKind))" in shader,
+    }
+    results.append((
+        "v3.10 H2 守卫：相位连续/质量监测解耦/预热复用",
+        all(phase_checks.values()),
+        "缺项: " + ", ".join(k for k, v in phase_checks.items() if not v) if not all(phase_checks.values()) else "相位与档位恢复满足",
+    ))
+
+    palette_checks = {
+        "ShaderScene 色板含太阳高度/方位键": "remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg)" in shader
+            and "remember(body.condition, body.scene) { heroPalette(body) }" not in shader,
+        "GLES 表面色板含太阳高度/方位键": "remember(state.body.condition, state.body.scene, state.body.solarElevationDeg, state.body.solarAzimuthDeg)" in surface
+            and "remember(state.body.condition, state.body.scene) { heroPalette(state.body) }" not in surface,
+        "回退色板含太阳高度/方位键": "remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg)" in fallback
+            and "remember(body.condition, body.scene) { heroPalette(body) }" not in fallback,
+    }
+    results.append((
+        "v3.10 H2 守卫：三路径色板缓存键包含太阳高度与方位",
+        all(palette_checks.values()),
+        "缺项: " + ", ".join(k for k, v in palette_checks.items() if not v) if not all(palette_checks.values()) else "色板时间键满足",
+    ))
+
+    quality_checks = {
+        "SceneTier 档位只降分辨率": "VISUAL_CLOUD_STEPS: Int = 5" in runtime
+            and "VISUAL_LAYER_COUNT: Int = 2" in runtime
+            and "SceneTier(animate = true, resolutionScale = 0.75f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)" in runtime
+            and "SceneTier(animate = true, resolutionScale = 0.5f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)" in runtime,
+        "后期/bloom 不随档位切换": "fun bloomEnabled(quality: SceneQuality): Boolean = postEnabled(quality)" in post
+            and "SceneQuality.MEDIUM -> PostParams(" not in post,
+        "粒子密度不随档位缩放": "if (quality == SceneQuality.STATIC) return 0" in particle
+            and "SceneQuality.MEDIUM -> 0.6f" not in particle,
+        "云步进/自阴影不随档位变化": "if (quality == SceneQuality.STATIC) 0 else 12" in cloud
+            and "SceneQuality.LOW -> 4" not in cloud,
+        "GLES 表面尺寸稳定": "if (quality == SceneQuality.STATIC) return IntSize.Zero" in surface
+            and "return IntSize(widthPx, heightPx)" in surface
+            and "widthPx * scale" not in surface,
+        "回退复用位图并提升分桶": "target.setPixels(" in fallback and "FRAME_BUCKETS = 72f" in fallback
+            and "bitmap?.takeIf" in fallback and "val fw = 72" in fallback
+            and "Bitmap.createBitmap(pixels, fw, fh" not in fallback,
+    }
+    results.append((
+        "v3.10 H2 守卫：质量档只降采样不改细节/密度/bloom，GLES 表面稳定与回退复用",
+        all(quality_checks.values()),
+        "缺项: " + ", ".join(k for k, v in quality_checks.items() if not v) if not all(quality_checks.values()) else "质量档视觉一致性满足",
+    ))
+    return results
+
+
+def audit_h2_guards() -> None:
+    files = {}
+    for key, rel in H2_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_h2_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -2750,6 +2842,7 @@ def main() -> int:
     audit_task13_guards()
     audit_task14_guards()
     audit_h1_guards()
+    audit_h2_guards()
     audit_renderer_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()

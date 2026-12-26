@@ -31,7 +31,10 @@ data class SceneState(
 
 enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 
-/** 质量档对应的真实渲染参数：低档只降采样 / 步进 / 层数，不改变画面风格。 */
+/**
+ * 质量档对应的真实渲染参数：仅降采样与帧预算，不改噪声倍频/云层数/粒子数/构图/后期开关，
+ * 避免切档或暂停降采样时画面细节、密度与亮度突变。
+ */
 data class SceneTier(
     val animate: Boolean,
     val resolutionScale: Float,
@@ -40,11 +43,15 @@ data class SceneTier(
 )
 
 fun SceneQuality.tier(): SceneTier = when (this) {
-    SceneQuality.HIGH -> SceneTier(animate = true, resolutionScale = 1f, cloudSteps = 5, layerCount = 3)
-    SceneQuality.MEDIUM -> SceneTier(animate = true, resolutionScale = 0.75f, cloudSteps = 3, layerCount = 2)
-    SceneQuality.LOW -> SceneTier(animate = true, resolutionScale = 0.5f, cloudSteps = 2, layerCount = 1)
-    SceneQuality.STATIC -> SceneTier(animate = false, resolutionScale = 0f, cloudSteps = 0, layerCount = 0)
+    SceneQuality.HIGH -> SceneTier(animate = true, resolutionScale = 1f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)
+    SceneQuality.MEDIUM -> SceneTier(animate = true, resolutionScale = 0.75f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)
+    SceneQuality.LOW -> SceneTier(animate = true, resolutionScale = 0.5f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)
+    SceneQuality.STATIC -> SceneTier(animate = false, resolutionScale = 0f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)
 }
+
+/** 所有档位共用的视觉求值预算：质量档只改变分辨率，不改变外观细节预算。 */
+const val VISUAL_CLOUD_STEPS: Int = 5
+const val VISUAL_LAYER_COUNT: Int = 2
 
 /** 分层场景配置：按天体类型与当前天气选择天空/云/地形/遮蔽模型，质量档只降压步进不改风格。 */
 data class SceneLayerConfig(
@@ -230,6 +237,7 @@ class SceneQualitySelector(
 ) {
     private var lowFramesMs = 0L
     private var highFramesMs = 0L
+    private var upgradeCooldownMs = 0L
 
     /**
      * 首档：API<33 走写实回退但仍连续渲染（MEDIUM/LOW），不再直接 STATIC；
@@ -245,6 +253,7 @@ class SceneQualitySelector(
     fun resetHysteresis() {
         lowFramesMs = 0L
         highFramesMs = 0L
+        upgradeCooldownMs = 0L
     }
 
     fun onFrame(current: SceneQuality, frameMs: Long, targetFps: Int = 60): SceneQuality {
@@ -258,16 +267,23 @@ class SceneQualitySelector(
                 highFramesMs = 0L
                 if (lowFramesMs >= 1000L) {
                     lowFramesMs = 0L
+                    upgradeCooldownMs = DOWNGRADE_COOLDOWN_MS
                     downgrade(current)
                 } else current
             }
             frameMs <= goodLimit -> {
-                highFramesMs += frameMs
+                when {
+                    upgradeCooldownMs > 0L -> upgradeCooldownMs = (upgradeCooldownMs - frameMs).coerceAtLeast(0L)
+                    else -> {
+                        highFramesMs += frameMs
+                        if (highFramesMs >= 3000L) {
+                            highFramesMs = 0L
+                            return upgrade(current)
+                        }
+                    }
+                }
                 lowFramesMs = 0L
-                if (highFramesMs >= 3000L) {
-                    highFramesMs = 0L
-                    upgrade(current)
-                } else current
+                current
             }
             else -> {
                 // 介于容差与 2 倍预算之间的帧打断“连续”窗口，避免旧累计误触发降/升档
@@ -292,6 +308,9 @@ class SceneQualitySelector(
     }
 
     companion object {
+        /** 降档后先稳定观察 6 秒再允许升档，避免 HIGH/MEDIUM/LOW 间来回振荡造成视觉跳变。 */
+        const val DOWNGRADE_COOLDOWN_MS: Long = 6_000L
+
         fun forContext(context: Context): SceneQualitySelector {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
             return SceneQualitySelector(am?.isLowRamDevice == true, Build.VERSION.SDK_INT)

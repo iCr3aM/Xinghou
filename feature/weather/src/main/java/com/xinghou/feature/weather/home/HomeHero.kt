@@ -93,6 +93,8 @@ internal fun HomeHero(
         mutableStateOf(RendererRuntime.qualityOverride ?: qualitySelector.initialQuality())
     }
     val sceneMotion = motionEnabled && sceneQuality.tier().animate
+    // 质量监测与场景动画解耦：即使降到 STATIC 停帧，仍持续观测帧耗时以便低延迟恢复。
+    val qualityMonitoring = motionEnabled && RendererRuntime.qualityOverride == null
     // 滑动/暂停期间以半分辨率绘制场景（片段开销降为 1/4，风格不变），避免两页全屏着色器逐帧执行拖慢切换。
     val renderQuality = remember(sceneQuality, paused) {
         when {
@@ -101,9 +103,9 @@ internal fun HomeHero(
             else -> sceneQuality
         }
     }
-    LaunchedEffect(sceneMotion) {
+    LaunchedEffect(qualityMonitoring) {
         qualitySelector.resetHysteresis()
-        if (!sceneMotion || RendererRuntime.qualityOverride != null) return@LaunchedEffect
+        if (!qualityMonitoring) return@LaunchedEffect
         var last = androidx.compose.runtime.withFrameNanos { it }
         while (isActive) {
             val now = androidx.compose.runtime.withFrameNanos { it }
@@ -116,7 +118,8 @@ internal fun HomeHero(
     val drift = remember { Animatable(0f) }
     val phase = remember { Animatable(0f) }
     // 相位仅在绘制阶段经 provider 读取，避免每帧组合期解包触发 Hero 重组。
-    val scenePhaseProvider: () -> Float = { if (sceneQuality == SceneQuality.STATIC) 0f else phase.value }
+    // 相位为单调递增的连续周期计数（不回到 0），暂停或 STATIC 时停在当前相位，恢复后无缝续播。
+    val scenePhaseProvider: () -> Float = { phase.value }
     LaunchedEffect(sceneMotion) {
         if (sceneMotion) {
             while (isActive) {
@@ -128,21 +131,18 @@ internal fun HomeHero(
     LaunchedEffect(sceneMotion) {
         if (sceneMotion) {
             while (isActive) {
-                // 从当前相位续播剩余时长，避免暂停恢复/降档回升时硬跳回 0
-                val remaining = (1f - phase.value).coerceIn(0f, 1f)
+                // 连续推进到下一个整周期：26 秒/周期，跨周期不重置相位，避免云/雨/流场跳变
+                val nextCycle = kotlin.math.floor(phase.value) + 1f
+                val remaining = (nextCycle - phase.value).coerceIn(0f, 1f)
                 phase.animateTo(
-                    targetValue = 1f,
+                    targetValue = nextCycle,
                     animationSpec = tween(
                         durationMillis = (remaining * 26_000f).toInt().coerceAtLeast(1),
                         easing = LinearEasing,
                     ),
                 )
-                phase.snapTo(0f)
             }
         }
-    }
-    LaunchedEffect(sceneQuality) {
-        if (sceneQuality == SceneQuality.STATIC) phase.snapTo(0f)
     }
     val density = LocalDensity.current
 

@@ -48,28 +48,26 @@ class CloudModelTest {
 
     @Test
     fun cloudStepsFollowQualityTiers() {
+        // 动画档位共用完全相同的步进与自阴影预算，质量档只降分辨率；STATIC 不走 GL 云
         assertEquals(12, cloudStepsFor(SceneQuality.HIGH))
-        assertEquals(8, cloudStepsFor(SceneQuality.MEDIUM))
-        assertEquals(4, cloudStepsFor(SceneQuality.LOW))
+        assertEquals(12, cloudStepsFor(SceneQuality.MEDIUM))
+        assertEquals(12, cloudStepsFor(SceneQuality.LOW))
         assertEquals(0, cloudStepsFor(SceneQuality.STATIC))
         assertEquals(3, cloudShadowStepsFor(SceneQuality.HIGH))
-        assertEquals(2, cloudShadowStepsFor(SceneQuality.MEDIUM))
-        assertEquals(1, cloudShadowStepsFor(SceneQuality.LOW))
+        assertEquals(3, cloudShadowStepsFor(SceneQuality.MEDIUM))
+        assertEquals(3, cloudShadowStepsFor(SceneQuality.LOW))
         assertEquals(0, cloudShadowStepsFor(SceneQuality.STATIC))
-        assertTrue(cloudStepsFor(SceneQuality.HIGH) > cloudStepsFor(SceneQuality.MEDIUM))
-        assertTrue(cloudStepsFor(SceneQuality.MEDIUM) > cloudStepsFor(SceneQuality.LOW))
 
         val high = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", 0f, 5200.0, SceneQuality.HIGH)
         val medium = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", 0f, 5200.0, SceneQuality.MEDIUM)
         val low = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", 0f, 5200.0, SceneQuality.LOW)
         val stat = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", 0f, 5200.0, SceneQuality.STATIC)
         assertEquals(12, high.steps)
-        assertEquals(8, medium.steps)
-        assertEquals(4, low.steps)
+        assertEquals(high.steps, medium.steps)
+        assertEquals(high.steps, low.steps)
         assertEquals(0, stat.steps)
         assertEquals(3, high.shadowSteps)
-        assertEquals(1, low.shadowSteps)
-        // 档位只降步数，不改变云量/密度等风格参数
+        assertEquals(high.shadowSteps, low.shadowSteps)
         assertEquals(high.coverage, low.coverage, 1e-6f)
         assertEquals(high.density, low.density, 1e-6f)
     }

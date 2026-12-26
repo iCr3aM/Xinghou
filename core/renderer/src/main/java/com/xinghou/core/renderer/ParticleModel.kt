@@ -30,7 +30,7 @@ fun particleTypeFor(condition: String): Int = when {
     else -> ParticleParams.TYPE_NONE
 }
 
-/** 质量档 → 粒子数量：HIGH 全额，MEDIUM 60%，LOW 32%，STATIC 0。 */
+/** 粒子数量：动画档位共用完整密度（风格一致，低档只降采样），STATIC 为 0。 */
 fun particleCountFor(type: Int, quality: SceneQuality): Int {
     if (type == ParticleParams.TYPE_NONE) return 0
     val base = when (type) {
@@ -38,13 +38,8 @@ fun particleCountFor(type: Int, quality: SceneQuality): Int {
         ParticleParams.TYPE_SNOW -> 520
         else -> 360
     }
-    val scale = when (quality) {
-        SceneQuality.HIGH -> 1f
-        SceneQuality.MEDIUM -> 0.6f
-        SceneQuality.LOW -> 0.32f
-        SceneQuality.STATIC -> 0f
-    }
-    return (base * scale).toInt()
+    if (quality == SceneQuality.STATIC) return 0
+    return base
 }
 
 /** 场景/天气/质量档 → 粒子参数纯函数；无粒子或 STATIC 时数量为 0，渲染器直接跳过。 */

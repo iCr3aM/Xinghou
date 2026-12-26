@@ -32,21 +32,11 @@ fun cloudTypeFor(kind: SceneKind): Int = when (kind) {
     else -> CloudParams.TYPE_NONE
 }
 
-/** 质量档 → 云层步进数：HIGH 12 / MEDIUM 8 / LOW 4 / STATIC 0。 */
-fun cloudStepsFor(quality: SceneQuality): Int = when (quality) {
-    SceneQuality.HIGH -> 12
-    SceneQuality.MEDIUM -> 8
-    SceneQuality.LOW -> 4
-    SceneQuality.STATIC -> 0
-}
+/** 云层步进数：动画档位共用同一预算（风格/层数不变），STATIC 为 0。 */
+fun cloudStepsFor(quality: SceneQuality): Int = if (quality == SceneQuality.STATIC) 0 else 12
 
-/** 质量档 → 朝太阳自阴影步数：HIGH 3 / MEDIUM 2 / LOW 1 / STATIC 0。 */
-fun cloudShadowStepsFor(quality: SceneQuality): Int = when (quality) {
-    SceneQuality.HIGH -> 3
-    SceneQuality.MEDIUM -> 2
-    SceneQuality.LOW -> 1
-    SceneQuality.STATIC -> 0
-}
+/** 朝太阳自阴影步数：动画档位共用同一预算，STATIC 为 0。 */
+fun cloudShadowStepsFor(quality: SceneQuality): Int = if (quality == SceneQuality.STATIC) 0 else 3
 
 /** 场景/天气/尘量/海拔/质量档 → 体积云参数纯函数；无云场景预算为 0，着色器直接跳过。 */
 fun cloudParamsFor(

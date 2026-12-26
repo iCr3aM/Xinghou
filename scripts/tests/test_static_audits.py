@@ -2767,7 +2767,8 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "home_hero": (
             "val glesBackend = remember(context) { RendererRuntime.backendFor(context) }\n"
             "var sceneQuality by remember(context) { mutableStateOf(RendererRuntime.qualityOverride ?: qualitySelector.initialQuality()) }\n"
-            "if (!sceneMotion || RendererRuntime.qualityOverride != null) return@LaunchedEffect\n"
+            "val qualityMonitoring = motionEnabled && RendererRuntime.qualityOverride == null\n"
+            "LaunchedEffect(qualityMonitoring) { }\n"
             "if (glesBackend.isGles) {\n"
             "    GlesWeatherSurface(state = sceneState, phaseProvider = scenePhaseProvider, fallback = {\n"
             "        SceneHost(state = sceneState, phaseProvider = scenePhaseProvider)\n"
@@ -2879,7 +2880,7 @@ class RendererStaticGuardTest(unittest.TestCase):
                 "RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))\n",
                 "",
             ), "渲染层模块边界"),
-            ("home_hero", good["home_hero"].replace("!sceneMotion || RendererRuntime.qualityOverride != null", "!sceneMotion"), "渲染层模块边界"),
+            ("home_hero", good["home_hero"].replace("LaunchedEffect(qualityMonitoring)", "LaunchedEffect(sceneMotion)"), "渲染层模块边界"),
             ("particle_model", good["particle_model"].replace("fun particleTypeFor(", "fun typeFor("), "渲染层模块边界"),
             ("particle_model", good["particle_model"].replace("TYPE_DUST", "DUST"), "渲染层模块边界"),
             ("particle_shaders", good["particle_shaders"].replace("#version 310 es", "#version 300 es"), "渲染层模块边界"),
@@ -3119,6 +3120,119 @@ class H1StaticGuardTest(unittest.TestCase):
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 H1 静态守卫未全过:\n" + "\n".join(failures))
         self.assertEqual(results, fn(files), "H1 守卫应幂等")
+
+
+def _good_h2_guard_files() -> dict[str, str]:
+    return {
+        "hero": (
+            "val qualityMonitoring = motionEnabled && RendererRuntime.qualityOverride == null\n"
+            "LaunchedEffect(qualityMonitoring) { }\n"
+            "val scenePhaseProvider: () -> Float = { phase.value }\n"
+            "val nextCycle = kotlin.math.floor(phase.value) + 1f\n"
+            "phase.animateTo(targetValue = nextCycle, animationSpec = tween())\n"
+        ),
+        "shader": (
+            "val warmedShaderPool = ConcurrentHashMap<String, ConcurrentLinkedQueue<RuntimeShader>>()\n"
+            "private fun takeShader(label: String, source: String): RuntimeShader? = null\n"
+            "val palette = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg) { heroPalette(body) }\n"
+            "val shader = remember(shaderKind, sdkInt) { takeShader(shaderKind.label, shaderSourceFor(shaderKind)) }\n"
+        ),
+        "fallback": (
+            "val palette = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg) { heroPalette(body) }\n"
+            "const val FRAME_BUCKETS = 72f\n"
+            "val fw = 72\n"
+            "val target = bitmap?.takeIf { it.width == fw && it.height == fh } ?: Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888)\n"
+            "target.setPixels(pixels, 0, fw, 0, 0, fw, fh)\n"
+        ),
+        "runtime": (
+            "const val VISUAL_CLOUD_STEPS: Int = 5\n"
+            "const val VISUAL_LAYER_COUNT: Int = 2\n"
+            "SceneTier(animate = true, resolutionScale = 0.75f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)\n"
+            "SceneTier(animate = true, resolutionScale = 0.5f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)\n"
+            "const val DOWNGRADE_COOLDOWN_MS: Long = 6_000L\n"
+            "private var upgradeCooldownMs = 0L\n"
+        ),
+        "surface": (
+            "val palette = remember(state.body.condition, state.body.scene, state.body.solarElevationDeg, state.body.solarAzimuthDeg) { heroPalette(state.body) }\n"
+            "if (quality == SceneQuality.STATIC) return IntSize.Zero\n"
+            "return IntSize(widthPx, heightPx)\n"
+        ),
+        "post": "fun bloomEnabled(quality: SceneQuality): Boolean = postEnabled(quality)\n",
+        "particle": "if (quality == SceneQuality.STATIC) return 0\n",
+        "cloud": "fun cloudStepsFor(quality: SceneQuality): Int = if (quality == SceneQuality.STATIC) 0 else 12\n",
+    }
+
+
+class H2StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_h2_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_h2_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_h2_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 3)
+
+        old = {
+            "hero": (
+                "val scenePhaseProvider: () -> Float = { if (sceneQuality == SceneQuality.STATIC) 0f else phase.value }\n"
+                "phase.snapTo(0f)\n"
+                "LaunchedEffect(sceneMotion) { scoreQuality.onFrame(sceneQuality, frameMs, 60) }\n"
+            ),
+            "shader": "val palette = remember(body.condition, body.scene) { heroPalette(body) }\n",
+            "fallback": "val palette = remember(body.condition, body.scene) { heroPalette(body) }\nval bmp = Bitmap.createBitmap(pixels, fw, fh, Bitmap.Config.ARGB_8888)\n",
+            "runtime": "SceneTier(animate = true, resolutionScale = 0.75f, cloudSteps = 3, layerCount = 2)\n",
+            "surface": "val scale = quality.tier().resolutionScale\nreturn IntSize((widthPx * scale).toInt(), (heightPx * scale).toInt())\n",
+            "post": "fun bloomEnabled(quality: SceneQuality): Boolean = quality == SceneQuality.HIGH\n",
+            "particle": "SceneQuality.MEDIUM -> 0.6f\n",
+            "cloud": "SceneQuality.LOW -> 4\n",
+        }
+        old_results = fn(old)
+        for keyword in ("相位连续", "色板缓存键", "质量档只降采样"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("hero", good["hero"].replace("floor(phase.value) + 1f", "1f"), "相位连续"),
+            ("hero", good["hero"] + "phase.snapTo(0f)\n", "相位连续"),
+            ("hero", good["hero"].replace("LaunchedEffect(qualityMonitoring)", "LaunchedEffect(sceneMotion)"), "相位连续"),
+            ("shader", good["shader"].replace("private fun takeShader(", "private fun makeShader("), "相位连续"),
+            ("shader", good["shader"].replace("body.solarElevationDeg, body.solarAzimuthDeg", "body.scene"), "色板缓存键"),
+            ("surface", good["surface"].replace("state.body.solarElevationDeg, state.body.solarAzimuthDeg", "state.body.scene"), "色板缓存键"),
+            ("fallback", good["fallback"].replace("body.solarElevationDeg, body.solarAzimuthDeg", "body.scene"), "色板缓存键"),
+            ("runtime", good["runtime"].replace("VISUAL_CLOUD_STEPS: Int = 5", "VISUAL_CLOUD_STEPS: Int = 3"), "质量档只降采样"),
+            ("post", good["post"].replace("= postEnabled(quality)", "= quality == SceneQuality.HIGH"), "质量档只降采样"),
+            ("particle", good["particle"] + "SceneQuality.MEDIUM -> 0.6f\n", "质量档只降采样"),
+            ("cloud", good["cloud"] + "SceneQuality.LOW -> 4\n", "质量档只降采样"),
+            ("surface", good["surface"].replace("return IntSize(widthPx, heightPx)", "return IntSize((widthPx * scale).toInt(), heightPx)"), "质量档只降采样"),
+            ("fallback", good["fallback"].replace("val target = bitmap?.takeIf { it.width == fw && it.height == fh } ?: Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888)", "val target = Bitmap.createBitmap(pixels, fw, fh, Bitmap.Config.ARGB_8888)"), "质量档只降采样"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_h2_guards(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for key, rel in audit_deep.H2_GUARD_PATHS.items():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 H2 静态守卫未全过:\n" + "\n".join(failures))
+        self.assertEqual(results, fn(files), "H2 守卫应幂等")
 
 
 if __name__ == "__main__":

@@ -63,10 +63,11 @@ class TerrainModelTest {
         val medium = sceneGpuParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 5200.0, 0f, SceneQuality.MEDIUM)
         val low = sceneGpuParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 5200.0, 0f, SceneQuality.LOW)
         val stat = sceneGpuParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 5200.0, 0f, SceneQuality.STATIC)
-        assertEquals(3, high.detailLayers)
-        assertEquals(2, medium.detailLayers)
-        assertEquals(1, low.detailLayers)
-        assertEquals(1, stat.detailLayers)
+        // 质量档只降分辨率：层数预算在各档位一致，避免切档构图/细节跳变
+        assertEquals(com.xinghou.core.scene.VISUAL_LAYER_COUNT, high.detailLayers)
+        assertEquals(high.detailLayers, medium.detailLayers)
+        assertEquals(high.detailLayers, low.detailLayers)
+        assertEquals(high.detailLayers, stat.detailLayers)
         assertEquals(SceneGpuParams.TERRAIN_ALPINE, high.terrain.mode)
     }
 }

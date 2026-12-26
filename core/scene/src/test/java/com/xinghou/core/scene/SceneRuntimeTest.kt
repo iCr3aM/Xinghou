@@ -70,17 +70,16 @@ class SceneRuntimeTest {
         assertTrue(low.resolutionScale > static.resolutionScale)
         assertEquals(0f, static.resolutionScale)
 
-        assertEquals(5, high.cloudSteps)
-        assertEquals(3, medium.cloudSteps)
-        assertEquals(2, low.cloudSteps)
-        assertEquals(0, static.cloudSteps)
-        assertTrue(high.cloudSteps > medium.cloudSteps && medium.cloudSteps > low.cloudSteps && low.cloudSteps > static.cloudSteps)
+        // 质量档只降采样与帧预算：倍频/层数/光照细节预算不随档位变化
+        assertEquals(VISUAL_CLOUD_STEPS, high.cloudSteps)
+        assertEquals(VISUAL_CLOUD_STEPS, medium.cloudSteps)
+        assertEquals(VISUAL_CLOUD_STEPS, low.cloudSteps)
+        assertEquals(VISUAL_CLOUD_STEPS, static.cloudSteps)
 
-        assertEquals(3, high.layerCount)
-        assertEquals(2, medium.layerCount)
-        assertEquals(1, low.layerCount)
-        assertEquals(0, static.layerCount)
-        assertTrue(high.layerCount > medium.layerCount && medium.layerCount > low.layerCount && low.layerCount > static.layerCount)
+        assertEquals(VISUAL_LAYER_COUNT, high.layerCount)
+        assertEquals(VISUAL_LAYER_COUNT, medium.layerCount)
+        assertEquals(VISUAL_LAYER_COUNT, low.layerCount)
+        assertEquals(VISUAL_LAYER_COUNT, static.layerCount)
     }
 
     @Test
@@ -140,7 +139,33 @@ class SceneRuntimeTest {
         assertEquals("airless_space", lowMoon.skyModel)
         assertEquals("perspective_relief_craters", lowMoon.terrainModel)
         assertEquals("none", lowMoon.cloudModel)
-        assertEquals(2, lowMoon.cloudSteps)
+        assertEquals(VISUAL_CLOUD_STEPS, lowMoon.cloudSteps)
+    }
+
+    @Test
+    fun downgradeCooldownPreventsQualityOscillation() {
+        val selector = SceneQualitySelector(isLowRam = false, sdkInt = 35)
+        var quality = SceneQuality.HIGH
+        repeat(20) { quality = selector.onFrame(quality, frameMs = 50L) }
+        assertEquals(SceneQuality.MEDIUM, quality)
+        // 降档冷却期内即使持续好帧也不立即升档
+        repeat(800) { quality = selector.onFrame(quality, frameMs = 10L) }
+        assertEquals(SceneQuality.MEDIUM, quality)
+        repeat(100) { quality = selector.onFrame(quality, frameMs = 10L) }
+        assertEquals(SceneQuality.HIGH, quality)
+    }
+
+    @Test
+    fun staticCanRecoverToLowWhenFramesAreHealthyAgain() {
+        val selector = SceneQualitySelector(isLowRam = false, sdkInt = 35)
+        var quality = SceneQuality.LOW
+        repeat(20) { quality = selector.onFrame(quality, frameMs = 50L) }
+        assertEquals(SceneQuality.STATIC, quality)
+        // 6s 降档冷却 + 3s 连续好帧后恢复 LOW，不再卡死在 STATIC
+        repeat(899) { quality = selector.onFrame(quality, frameMs = 10L) }
+        assertEquals(SceneQuality.STATIC, quality)
+        quality = selector.onFrame(quality, frameMs = 10L)
+        assertEquals(SceneQuality.LOW, quality)
     }
 
     @Test

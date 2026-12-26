@@ -61,11 +61,13 @@ class ParticleModelTest {
         val medium = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.MEDIUM)
         val low = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.LOW)
         val stat = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.STATIC)
-        assertTrue(high.count > medium.count && medium.count > low.count && low.count > 0)
+        // 动画档位共用完整密度（低档只降采样），STATIC 不走 GL 粒子
+        assertEquals(high.count, medium.count)
+        assertEquals(high.count, low.count)
+        assertTrue(low.count > 0)
         assertEquals(0, stat.count)
         assertEquals(0f, stat.opacity, 1e-6f)
         assertEquals(720, high.count)
-        // 档位只降数量与采样预算，不改变粒子风格
         assertEquals(high.type, low.type)
         assertEquals(high.colorArgb, low.colorArgb)
         assertEquals(high.size, low.size, 1e-6f)

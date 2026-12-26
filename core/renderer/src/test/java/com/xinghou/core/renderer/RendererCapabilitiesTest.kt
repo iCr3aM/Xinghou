@@ -80,8 +80,9 @@ class RendererCapabilitiesTest {
     @Test
     fun surfaceSizeScalesByQualityTierAndStaticHasNoGlSurface() {
         assertEquals(IntSize(1000, 500), glesSurfaceSize(1000, 500, SceneQuality.HIGH))
-        assertEquals(IntSize(750, 375), glesSurfaceSize(1000, 500, SceneQuality.MEDIUM))
-        assertEquals(IntSize(500, 250), glesSurfaceSize(1000, 500, SceneQuality.LOW))
+        // 表面尺寸不随质量档缩放，避免切换档位触发 Surface 重建/黑帧
+        assertEquals(IntSize(1000, 500), glesSurfaceSize(1000, 500, SceneQuality.MEDIUM))
+        assertEquals(IntSize(1000, 500), glesSurfaceSize(1000, 500, SceneQuality.LOW))
         assertEquals(IntSize.Zero, glesSurfaceSize(1000, 500, SceneQuality.STATIC))
         assertEquals(IntSize.Zero, glesSurfaceSize(0, 500, SceneQuality.HIGH))
         assertEquals(IntSize.Zero, glesSurfaceSize(1000, 0, SceneQuality.LOW))
