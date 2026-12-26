@@ -21,6 +21,7 @@ include(
     ":core:domain",
     ":core:data",
     ":core:scene",
+    ":core:renderer",
     ":core:designsystem",
     ":feature:weather",
     ":feature:locations",

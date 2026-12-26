@@ -44,6 +44,8 @@ import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.adaptiveMinLineHeightDp
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.renderer.GlesWeatherSurface
+import com.xinghou.core.renderer.RendererRuntime
 import com.xinghou.core.scene.SceneHost
 import com.xinghou.core.scene.SceneQuality
 import com.xinghou.core.scene.SceneQualitySelector
@@ -87,6 +89,7 @@ internal fun HomeHero(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { foreground = false }
     val motionEnabled = LocalMotionEnabled.current && foreground && !paused
     val context = androidx.compose.ui.platform.LocalContext.current
+    val glesBackend = remember(context) { RendererRuntime.backendFor(context) }
     val qualitySelector = remember(context) { SceneQualitySelector.forContext(context) }
     var sceneQuality by remember(context) { mutableStateOf(qualitySelector.initialQuality()) }
     val sceneMotion = motionEnabled && sceneQuality.tier().animate
@@ -171,14 +174,35 @@ internal fun HomeHero(
                 tilt = Offset.Zero,
                 daylight = scene.daylight,
             )
-            SceneHost(
-                state = sceneState,
-                quality = renderQuality,
-                paused = !motionEnabled,
-                modifier = Modifier.matchParentSize(),
-                phaseProvider = scenePhaseProvider,
-                tiltProvider = sceneTiltProvider,
-            )
+            if (glesBackend.isGles) {
+                GlesWeatherSurface(
+                    state = sceneState,
+                    quality = renderQuality,
+                    paused = !motionEnabled,
+                    modifier = Modifier.matchParentSize(),
+                    phaseProvider = scenePhaseProvider,
+                    tiltProvider = sceneTiltProvider,
+                    fallback = {
+                        SceneHost(
+                            state = sceneState,
+                            quality = renderQuality,
+                            paused = !motionEnabled,
+                            modifier = Modifier.matchParentSize(),
+                            phaseProvider = scenePhaseProvider,
+                            tiltProvider = sceneTiltProvider,
+                        )
+                    },
+                )
+            } else {
+                SceneHost(
+                    state = sceneState,
+                    quality = renderQuality,
+                    paused = !motionEnabled,
+                    modifier = Modifier.matchParentSize(),
+                    phaseProvider = scenePhaseProvider,
+                    tiltProvider = sceneTiltProvider,
+                )
+            }
         }
 
         val widthDp = contentWidthDp

@@ -28,7 +28,7 @@
 ## 技术栈
 
 - Kotlin 2.0.21、Jetpack Compose（BOM 2024.09.00）、Material 3
-- 多模块 Gradle（9 个模块）：`app` / `core:model` / `core:domain` / `core:data` / `core:scene` / `core:designsystem` / `feature:weather` / `feature:locations` / `feature:settings`
+- 多模块 Gradle（10 个模块）：`app` / `core:model` / `core:domain` / `core:data` / `core:scene` / `core:renderer` / `core:designsystem` / `feature:weather` / `feature:locations` / `feature:settings`
 - minSdk 26、targetSdk / compileSdk 35、JDK 17、Gradle Wrapper 8.9、AGP 8.7.3
 - 离线气候与天文引擎、AGSL RuntimeShader、Compose Canvas 仪表与排版 token
 
@@ -39,14 +39,14 @@
 ```powershell
 $env:JAVA_HOME='C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2'
 $env:ANDROID_HOME='F:\Cr3aM\Desktop\temperatureAPP\.android-sdk'
-.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:data:testDebugUnitTest :core:scene:testDebugUnitTest :core:designsystem:testDebugUnitTest :feature:weather:testDebugUnitTest :feature:locations:testDebugUnitTest :feature:settings:testDebugUnitTest --offline --no-daemon --console=plain
+.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:data:testDebugUnitTest :core:scene:testDebugUnitTest :core:renderer:testDebugUnitTest :core:designsystem:testDebugUnitTest :feature:weather:testDebugUnitTest :feature:locations:testDebugUnitTest :feature:settings:testDebugUnitTest --offline --no-daemon --console=plain
 ```
 
 静态守卫与全量验证（Python 3.12，全部离线）：
 
 ```powershell
 python scripts\audit_v10.py          # 静态、物理与版本守卫（146 项）
-python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（170 项）
+python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（173 项）
 python scripts\audit_metrics.py      # 比例/排版 token 真实断言（默认 14 项；支持 --bounds/--expect/--require-measurement）
 python scripts\audit_contrast.py     # 语义色对比度（17 项）
 python scripts\audit_data_depth.py --strict
@@ -55,7 +55,7 @@ python -m unittest discover -s scripts\tests -v
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（androidTest 汇总复用最近一次 connected 结果 XML）
 ```
 
-最新全量结果（v3.6，2026-12-26）：Python 64/64；静态守卫 146/146、170/170、14/14、17/17、9/9 与 Mars24 2/2；JVM 217/217；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0；全量耗时 112.19s。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（15 日段已同步 v3.6 口径）。
+最新全量结果（v3.7 C0，2026-12-26）：Python 66/66；静态守卫 146/146、173/173、14/14、17/17、9/9 与 Mars24 2/2；JVM 227/227；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0；全量耗时 115.82s。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（15 日段已同步 v3.6 口径）。
 
 APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 
@@ -85,7 +85,7 @@ scripts/              # 数据/资产生成、回测、审计与验收采集脚�
 | [19 Xinghou v3.5 工作流切换交接文档](docs/19_v35_工作流切换交接文档.md) | 当前交接（C13 收口版）：完成批次与提交哈希、验证数字、截图与性能/TalkBack 证据、延期项与唯一推荐后续顺序 |
 | [14 下一步待办与批次台账](docs/14_v10_全量交叉审计与下一步待办.md) | 唯一待办入口：Task 1–16 完成状态、已拍板覆盖、延期登记与验证基线 |
 | [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 现行视觉、排版、场景、动效、断点与文案规范 |
-| [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 9 模块职责、依赖方向、数据流与测试覆盖 |
+| [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 10 模块职责、依赖方向、数据流与测试覆盖 |
 | [截图索引](docs/screenshots/README.md) | 当前 C13 实机截图矩阵、连续帧、性能与 TalkBack 证据及归档说明 |
 | [归档索引](docs/archive/README.md) | 旧文档与旧截图归档清单 |
 

@@ -1,0 +1,48 @@
+package com.xinghou.core.renderer
+
+import android.util.Log
+
+/** 渲染层诊断：后端选择 / GL 上下文信息 / 回退原因仅记录一次，供 `adb logcat -s XinghouRenderer` 核对。 */
+object RendererDiagnostics {
+    private const val TAG = "XinghouRenderer"
+
+    @Volatile
+    private var lastBackend: String? = null
+
+    @Volatile
+    private var lastGlInfo: String? = null
+
+    @Volatile
+    private var lastFallback: String? = null
+
+    @Volatile
+    private var lastPaused: String? = null
+
+    fun logBackend(backend: RendererBackend) {
+        val key = backend.label
+        if (key == lastBackend) return
+        lastBackend = key
+        Log.i(TAG, "backend=$key")
+    }
+
+    fun logGlReady(glVersion: String, glRenderer: String) {
+        val key = "$glVersion|$glRenderer"
+        if (key == lastGlInfo) return
+        lastGlInfo = key
+        Log.i(TAG, "glReady version=$glVersion renderer=$glRenderer")
+    }
+
+    fun logFallback(backend: RendererBackend, error: Throwable) {
+        val key = "${backend.label}:${error.javaClass.simpleName}:${error.message}"
+        if (key == lastFallback) return
+        lastFallback = key
+        Log.w(TAG, "fallback from=${backend.label} reason=$key")
+    }
+
+    fun logPaused(paused: Boolean) {
+        val key = paused.toString()
+        if (key == lastPaused) return
+        lastPaused = key
+        Log.i(TAG, "paused=$key")
+    }
+}

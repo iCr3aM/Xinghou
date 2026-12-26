@@ -1,5 +1,6 @@
 package com.xinghou.weather
 
+import android.content.pm.ApplicationInfo
 import android.database.ContentObserver
 import android.os.Build
 import android.os.Bundle
@@ -25,12 +26,17 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.view.WindowCompat
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.XinghouTheme
+import com.xinghou.core.renderer.RendererRuntime
 import com.xinghou.core.scene.warmUpSceneShaders
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 调试构建可通过 `am start --ez xinghou.gles true` 开启 GLES 渲染层做验证；正式构建忽略该开关。
+        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),

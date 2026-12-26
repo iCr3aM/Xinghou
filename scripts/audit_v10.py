@@ -45,6 +45,7 @@ EXPECTED_MODULES = [
     ":core:domain",
     ":core:data",
     ":core:scene",
+    ":core:renderer",
     ":core:designsystem",
     ":feature:weather",
     ":feature:locations",
@@ -277,7 +278,7 @@ def main() -> int:
     included = parse_included_modules(settings)
     expected_sorted = sorted(EXPECTED_MODULES)
     check(sorted(included) == expected_sorted and len(included) == len(EXPECTED_MODULES),
-          "settings 精确包含 9 个模块（含 core:scene，无 knowledge）",
+          "settings 精确包含 10 个模块（含 core:scene 与 core:renderer，无 knowledge）",
           "模块集合精确匹配" if sorted(included) == expected_sorted and len(included) == len(EXPECTED_MODULES)
           else f"实测 {len(included)} 项: {', '.join(sorted(included))}")
     toml = read(ROOT / "gradle/libs.versions.toml")

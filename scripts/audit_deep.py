@@ -2224,6 +2224,183 @@ def audit_task14_guards() -> None:
         check(ok, name, detail)
 
 
+RENDERER_GUARD_PATHS = {
+    "settings": "settings.gradle.kts",
+    "renderer_gradle": "core/renderer/build.gradle.kts",
+    "capabilities": "core/renderer/src/main/java/com/xinghou/core/renderer/RendererCapabilities.kt",
+    "runtime": "core/renderer/src/main/java/com/xinghou/core/renderer/RendererRuntime.kt",
+    "diagnostics": "core/renderer/src/main/java/com/xinghou/core/renderer/RendererDiagnostics.kt",
+    "spec": "core/renderer/src/main/java/com/xinghou/core/renderer/SceneRenderSpec.kt",
+    "shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt",
+    "egl": "core/renderer/src/main/java/com/xinghou/core/renderer/EglCore.kt",
+    "program": "core/renderer/src/main/java/com/xinghou/core/renderer/GradientProgram.kt",
+    "thread": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesRenderThread.kt",
+    "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
+    "renderer_test": "core/renderer/src/test/java/com/xinghou/core/renderer/RendererCapabilitiesTest.kt",
+    "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
+    "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
+    "weather_gradle": "feature/weather/build.gradle.kts",
+    "app_gradle": "app/build.gradle.kts",
+}
+
+
+def _renderer_source(files: dict[str, str], key: str) -> str:
+    rel = RENDERER_GUARD_PATHS[key]
+    if key in files:
+        return files[key]
+    for name, text in files.items():
+        norm = name.replace("\\", "/")
+        if norm == rel or norm.endswith("/" + rel):
+            return text
+    return ""
+
+
+def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """v3.7 C0 守卫：自研 GLES 渲染层模块边界、能力回落链、EGL 生命周期与默认关闭开关。"""
+    src = {key: _renderer_source(files, key) for key in RENDERER_GUARD_PATHS}
+    settings, gradle = src["settings"], src["renderer_gradle"]
+    caps, runtime, thread, egl = src["capabilities"], src["runtime"], src["thread"], src["egl"]
+    surface, shaders, hero, main_activity = src["surface"], src["shaders"], src["home_hero"], src["main"]
+    weather_gradle, app_gradle, tests = src["weather_gradle"], src["app_gradle"], src["renderer_test"]
+    results: list[tuple[str, bool, str]] = []
+
+    module_checks = {
+        "模块纳入 settings 与首页/应用依赖": '":core:renderer"' in settings
+            and 'implementation(project(":core:renderer"))' in weather_gradle
+            and 'implementation(project(":core:renderer"))' in app_gradle,
+        "纯 Kotlin 无 NDK/CMake": "namespace = \"com.xinghou.core.renderer\"" in gradle
+            and "minSdk = 26" in gradle
+            and "externalNativeBuild" not in gradle and "cmake" not in gradle and "ndk {" not in gradle,
+        "能力选择纯函数四段回落链": "const val GLES_3_0: Int = 0x30000" in caps
+            and "const val GLES_3_1: Int = 0x30001" in caps
+            and "const val API_OREO: Int = 26" in caps
+            and "const val API_TIRAMISU: Int = 33" in caps
+            and "fun select(glVersion: Int, hasCompute: Boolean, sdkInt: Int): RendererBackend" in caps
+            and "sdkInt < API_OREO -> RendererBackend.STATIC" in caps
+            and "glVersion >= GLES_3_1 && hasCompute -> RendererBackend.GLES31" in caps
+            and "glVersion >= GLES_3_0 -> RendererBackend.GLES30" in caps
+            and "sdkInt >= API_TIRAMISU -> RendererBackend.AGSL" in caps
+            and "else -> RendererBackend.STATIC" in caps
+            and "deviceConfigurationInfo?.reqGlEsVersion" in caps,
+        "运行时开关默认关闭且仅调试构建可开启": "var glesEnabled: Boolean = false" in runtime
+            and 'const val EXTRA_GLES: String = "xinghou.gles"' in runtime
+            and "if (glesEnabled) capabilities.select() else RendererBackend.AGSL" in runtime
+            and "ApplicationInfo.FLAG_DEBUGGABLE" in main_activity
+            and "RendererRuntime.EXTRA_GLES" in main_activity
+            and "RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true" in main_activity,
+        "能力与档位单测存在": all(name in tests for name in (
+            "gles31WithComputeSelectsGles31Backend",
+            "gles31WithoutComputeFallsBackToGles30",
+            "preGles3FallsBackToAgsOnApi33AndStaticOnLegacy",
+            "belowMinSdkAlwaysStaticEvenWithGles31",
+            "runtimeSwitchDefaultsOffAndRoutesToLegacyPath",
+            "surfaceSizeScalesByQualityTierAndStaticHasNoGlSurface",
+        )),
+    }
+    results.append((
+        "v3.7 C0 守卫：渲染层模块边界、能力回落链与默认关闭开关",
+        all(module_checks.values()),
+        "缺项: " + ", ".join(k for k, v in module_checks.items() if not v) if not all(module_checks.values()) else "模块 / 回落链 / 开关 / 单测满足",
+    ))
+
+    egl_tokens = [
+        "EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)",
+        "EGL14.eglInitialize(display, version, 0, version, 1)",
+        "EGL14.eglChooseConfig(display, configAttrs, 0, configs, 0, 1, numConfigs, 0)",
+        "const val EGL_OPENGL_ES3_BIT_KHR = 0x0040",
+        "EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT",
+        "EGL14.EGL_CONTEXT_CLIENT_VERSION, 3",
+        "EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, contextAttrs, 0)",
+        "EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttrs, 0)",
+        "EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)",
+        "EGL14.eglSwapInterval(display, 1)",
+    ]
+    release_tokens = [
+        "EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)",
+        "EGL14.eglDestroySurface(display, windowSurface)",
+        "EGL14.eglDestroyContext(display, context)",
+        "EGL14.eglReleaseThread()",
+        "EGL14.eglTerminate(display)",
+    ]
+    egl_ok = all(tok in egl for tok in egl_tokens)
+    release_ok = all(tok in egl for tok in release_tokens)
+    if release_ok:
+        positions = [egl.index(tok) for tok in release_tokens]
+        release_ok = positions == sorted(positions)
+    thread_checks = {
+        "EGL 上下文与窗口 Surface 创建": egl_ok,
+        "释放顺序按 Grafika（解绑→销毁 Surface→Context→ReleaseThread→Terminate）": release_ok,
+        "渲染线程 Looper + Choreographer 帧循环": all(tok in thread for tok in (
+            "Looper.prepare()",
+            "Choreographer.getInstance()",
+            "c.postFrameCallback(cb)",
+            "c.removeFrameCallback(cb)",
+            "core.swapBuffers()",
+            "Looper.loop()",
+            "t.join(JOIN_TIMEOUT_MS)",
+        )),
+        "暂停停帧保留上下文、恢复重新排帧": "if (released.get() || paused) return" in thread
+            and "if (paused) {" in thread
+            and "choreographer?.removeFrameCallback(frameCallback)" in thread
+            and "scheduleNextFrame()" in thread,
+        "暂停或关闭动效时仍绘制静态首帧": "drawFrame()" in thread
+            and "if (drawFrame() && !paused) c.postFrameCallback(cb)" in thread
+            and "runCatching { drawFrame() }" in thread,
+        "释放与错误处理不崩进程": "finally {" in thread
+            and "callbacks.onError(t)" in thread
+            and "released.get() || !surface.isValid" in thread
+            and "Looper.myLooper()?.quitSafely()" in thread
+            and "if (quality != SceneQuality.LOW)" in thread
+            and "skipFrame = !skipFrame" in thread,
+    }
+    results.append((
+        "v3.7 C0 守卫：EGL 生命周期与独立渲染线程",
+        all(thread_checks.values()),
+        "缺项: " + ", ".join(k for k, v in thread_checks.items() if not v) if not all(thread_checks.values()) else "EGL 创建/释放顺序、帧循环与暂停恢复满足",
+    ))
+
+    surface_checks = {
+        "Compose 嵌入表面 + 协程取消释放": "AndroidEmbeddedExternalSurface(" in surface
+            and "isOpaque = false" in surface
+            and "onSurface { surface, width, height ->" in surface
+            and "awaitCancellation()" in surface
+            and "finally {" in surface
+            and "controller.detach(thread)" in surface
+            and "thread.release()" in surface
+            and "threadRef = thread" in surface
+            and "controller.isActive(thread)" in surface,
+        "回退链与 STATIC 不走 GL": "if (!backend.isGles || failed || quality == SceneQuality.STATIC)" in surface
+            and "fallback()" in surface
+            and "RendererDiagnostics.logFallback(backend, error)" in surface
+            and "glesSurfaceSize(widthPx, heightPx, quality)" in surface
+            and "SceneRenderSpec.fromPalette(palette)" in surface,
+        "GLSL ES 3.00 全屏三角形与预乘底部淡出": "#version 300 es" in shaders
+            and "gl_VertexID" in shaders
+            and "out vec4 fragColor" in shaders
+            and "smoothstep(0.72, 1.0, y)" in shaders
+            and "vec4(col * fade, fade)" in shaders,
+        "HomeHero 接入并保留 SceneHost 回退": "GlesWeatherSurface(" in hero and "fallback = {" in hero
+            and "SceneHost(" in hero and "if (glesBackend.isGles)" in hero
+            and "RendererRuntime.backendFor(context)" in hero
+            and "phaseProvider = scenePhaseProvider" in hero and "tiltProvider = sceneTiltProvider" in hero,
+    }
+    results.append((
+        "v3.7 C0 守卫：GLES 表面、回退链与 HomeHero 接入",
+        all(surface_checks.values()),
+        "缺项: " + ", ".join(k for k, v in surface_checks.items() if not v) if not all(surface_checks.values()) else "表面生命周期、回退与接入满足",
+    ))
+    return results
+
+
+def audit_renderer_guards() -> None:
+    files = {}
+    for key, rel in RENDERER_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[key] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_renderer_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -2238,6 +2415,7 @@ def main() -> int:
     audit_task12_guards()
     audit_task13_guards()
     audit_task14_guards()
+    audit_renderer_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

@@ -25,6 +25,7 @@ EXPECTED_MODULES = [
     ":core:domain",
     ":core:data",
     ":core:scene",
+    ":core:renderer",
     ":core:designsystem",
     ":feature:weather",
     ":feature:locations",
@@ -295,7 +296,7 @@ class StaticAuditTruthTest(unittest.TestCase):
         finally:
             settings_path.write_bytes(original)
         self.assertNotEqual(p.returncode, 0, p.stdout[-2000:])
-        self.assertIn("[FAIL] settings 精确包含 9 个模块（含 core:scene，无 knowledge）", p.stdout)
+        self.assertIn("[FAIL] settings 精确包含 10 个模块（含 core:scene 与 core:renderer，无 knowledge）", p.stdout)
 
     def test_audit_v10_c1_skips_android_test_sources(self):
         probes = [
@@ -793,7 +794,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("C13", archive_readme)
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8-sig")
-        self.assertIn("9 个模块", readme)
+        self.assertIn("10 个模块", readme)
         self.assertIn("19_v35_工作流切换交接文档.md", readme)
         self.assertIn("docs/screenshots/c13_20261225/", readme)
         metrics_line = next((l for l in readme.splitlines() if "audit_metrics.py" in l), "")
@@ -808,11 +809,11 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             self.assertIn(needle, shots_readme)
 
         d10 = (ROOT / "docs/10_v10_工程架构与骨架说明.md").read_text(encoding="utf-8-sig")
-        self.assertIn("9 个 Gradle 模块", d10)
-        self.assertIn("157 项", d10)
+        self.assertIn("10 个 Gradle 模块", d10)
+        self.assertIn("161 项", d10)
         self.assertIn("11 项", d10)
-        self.assertIn("16 项", d10)
-        self.assertIn("共 212 项", d10)
+        self.assertIn("17 项", d10)
+        self.assertIn("共 227 项", d10)
         self.assertIn("docs/screenshots/c13_20261225", d10)
         self.assertIn("19_v35_工作流切换交接文档.md", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
@@ -2475,6 +2476,170 @@ class Task14StaticGuardTest(unittest.TestCase):
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码 Task 14 静态守卫未全过:\n" + "\n".join(failures))
         self.assertEqual(results, fn(files, run_check=True), "Task 14 守卫应幂等")
+
+
+def _good_renderer_guard_files() -> dict[str, str]:
+    return {
+        "settings": 'include(":app", ":core:renderer")\n',
+        "renderer_gradle": 'namespace = "com.xinghou.core.renderer"\nminSdk = 26\n',
+        "capabilities": (
+            "const val GLES_3_0: Int = 0x30000\n"
+            "const val GLES_3_1: Int = 0x30001\n"
+            "const val API_OREO: Int = 26\n"
+            "const val API_TIRAMISU: Int = 33\n"
+            "fun select(glVersion: Int, hasCompute: Boolean, sdkInt: Int): RendererBackend = when {\n"
+            "    sdkInt < API_OREO -> RendererBackend.STATIC\n"
+            "    glVersion >= GLES_3_1 && hasCompute -> RendererBackend.GLES31\n"
+            "    glVersion >= GLES_3_0 -> RendererBackend.GLES30\n"
+            "    sdkInt >= API_TIRAMISU -> RendererBackend.AGSL\n"
+            "    else -> RendererBackend.STATIC\n"
+            "}\n"
+            "val glVersion = am?.deviceConfigurationInfo?.reqGlEsVersion ?: 0\n"
+        ),
+        "runtime": (
+            'const val EXTRA_GLES: String = "xinghou.gles"\n'
+            "var glesEnabled: Boolean = false\n"
+            "fun resolveBackend(capabilities: RendererCapabilities, glesEnabled: Boolean): RendererBackend =\n"
+            "    if (glesEnabled) capabilities.select() else RendererBackend.AGSL\n"
+        ),
+        "diagnostics": "object RendererDiagnostics { fun logFallback(backend: RendererBackend, error: Throwable) {} }\n",
+        "spec": "data class SceneRenderSpec(val topArgb: Int) { companion object { fun fromPalette(palette: HeroPalette) {} } }\n",
+        "shaders": "#version 300 es\ngl_VertexID\nout vec4 fragColor\nfloat fade = 1.0 - smoothstep(0.72, 1.0, y);\nfragColor = vec4(col * fade, fade);\n",
+        "egl": (
+            "EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)\n"
+            "EGL14.eglInitialize(display, version, 0, version, 1)\n"
+            "EGL14.eglChooseConfig(display, configAttrs, 0, configs, 0, 1, numConfigs, 0)\n"
+            "const val EGL_OPENGL_ES3_BIT_KHR = 0x0040\n"
+            "EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n"
+            "EGL14.EGL_CONTEXT_CLIENT_VERSION, 3\n"
+            "EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, contextAttrs, 0)\n"
+            "EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttrs, 0)\n"
+            "EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)\n"
+            "EGL14.eglSwapInterval(display, 1)\n"
+            "EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)\n"
+            "EGL14.eglDestroySurface(display, windowSurface)\n"
+            "EGL14.eglDestroyContext(display, context)\n"
+            "EGL14.eglReleaseThread()\n"
+            "EGL14.eglTerminate(display)\n"
+        ),
+        "program": "class GradientProgram { fun draw() {} }\n",
+        "thread": (
+            "Looper.prepare()\nChoreographer.getInstance()\nc.postFrameCallback(cb)\nc.removeFrameCallback(cb)\n"
+            "core.swapBuffers()\nLooper.loop()\nt.join(JOIN_TIMEOUT_MS)\n"
+            "if (released.get() || paused) return\nif (paused) {\nchoreographer?.removeFrameCallback(frameCallback)\n"
+            "scheduleNextFrame()\nrunCatching { drawFrame() }\n}\ndrawFrame()\nif (drawFrame() && !paused) c.postFrameCallback(cb)\n"
+            "} finally {\ncallbacks.onError(t)\nreleased.get() || !surface.isValid\n"
+            "Looper.myLooper()?.quitSafely()\nif (quality != SceneQuality.LOW)\nskipFrame = !skipFrame\n"
+        ),
+        "surface": (
+            "AndroidEmbeddedExternalSurface(\nisOpaque = false\nonSurface { surface, width, height ->\n"
+            "threadRef = thread\ncontroller.attach(thread)\nawaitCancellation()\n} finally {\n"
+            "controller.detach(thread)\nthread.release()\ncontroller.isActive(thread)\n"
+            "if (!backend.isGles || failed || quality == SceneQuality.STATIC)\nfallback()\n"
+            "RendererDiagnostics.logFallback(backend, error)\nglesSurfaceSize(widthPx, heightPx, quality)\n"
+            "SceneRenderSpec.fromPalette(palette)\n"
+        ),
+        "renderer_test": (
+            "class RendererCapabilitiesTest {\n"
+            "    @Test fun gles31WithComputeSelectsGles31Backend() {}\n"
+            "    @Test fun gles31WithoutComputeFallsBackToGles30() {}\n"
+            "    @Test fun preGles3FallsBackToAgsOnApi33AndStaticOnLegacy() {}\n"
+            "    @Test fun belowMinSdkAlwaysStaticEvenWithGles31() {}\n"
+            "    @Test fun runtimeSwitchDefaultsOffAndRoutesToLegacyPath() {}\n"
+            "    @Test fun surfaceSizeScalesByQualityTierAndStaticHasNoGlSurface() {}\n"
+            "}\n"
+        ),
+        "home_hero": (
+            "val glesBackend = remember(context) { RendererRuntime.backendFor(context) }\n"
+            "if (glesBackend.isGles) {\n"
+            "    GlesWeatherSurface(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider, fallback = {\n"
+            "        SceneHost(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider)\n"
+            "    })\n"
+            "}\n"
+        ),
+        "main": (
+            "if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {\n"
+            "    RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true\n"
+            "}\n"
+        ),
+        "weather_gradle": 'implementation(project(":core:renderer"))\n',
+        "app_gradle": 'implementation(project(":core:renderer"))\n',
+    }
+
+
+class RendererStaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_renderer_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_renderer_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_renderer_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 3)
+
+        old = {key: "" for key in good}
+        old_results = fn(old)
+        for keyword in ("渲染层模块边界", "EGL 生命周期", "GLES 表面"):
+            self.assertFalse(self.find_ok(old_results, keyword), f"空实现应使 {keyword} 守卫 FAIL")
+
+        mutations = [
+            ("settings", good["settings"].replace(":core:renderer", ":core:extra"), "渲染层模块边界"),
+            ("renderer_gradle", good["renderer_gradle"] + "externalNativeBuild { cmake { path = \"CMakeLists.txt\" } }\n", "渲染层模块边界"),
+            ("capabilities", good["capabilities"].replace(
+                "glVersion >= GLES_3_1 && hasCompute -> RendererBackend.GLES31",
+                "glVersion >= GLES_3_1 && hasCompute -> RendererBackend.GLES30",
+            ), "渲染层模块边界"),
+            ("runtime", good["runtime"].replace("var glesEnabled: Boolean = false", "var glesEnabled: Boolean = true"), "渲染层模块边界"),
+            ("main", good["main"].replace("FLAG_DEBUGGABLE", "FLAG_SYSTEM"), "渲染层模块边界"),
+            ("renderer_test", good["renderer_test"].replace("belowMinSdkAlwaysStaticEvenWithGles31", "removedTest"), "渲染层模块边界"),
+            ("weather_gradle", "", "渲染层模块边界"),
+            ("egl", good["egl"].replace("EGL14.eglReleaseThread()\n", ""), "EGL 生命周期"),
+            ("egl", good["egl"].replace("EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n", ""), "EGL 生命周期"),
+            ("egl", good["egl"].replace(
+                "EGL14.eglDestroyContext(display, context)\nEGL14.eglReleaseThread()",
+                "EGL14.eglReleaseThread()\nEGL14.eglDestroyContext(display, context)",
+            ), "EGL 生命周期"),
+            ("thread", good["thread"].replace("if (released.get() || paused) return\n", ""), "EGL 生命周期"),
+            ("thread", good["thread"].replace("skipFrame = !skipFrame\n", ""), "EGL 生命周期"),
+            ("thread", good["thread"].replace("runCatching { drawFrame() }", "runCatching { noop() }"), "EGL 生命周期"),
+            ("thread", good["thread"].replace("if (drawFrame() && !paused) c.postFrameCallback(cb)", "if (!paused) c.postFrameCallback(cb)"), "EGL 生命周期"),
+            ("surface", good["surface"].replace(
+                "if (!backend.isGles || failed || quality == SceneQuality.STATIC)",
+                "if (!backend.isGles)",
+            ), "GLES 表面"),
+            ("surface", good["surface"].replace("isOpaque = false", "isOpaque = true"), "GLES 表面"),
+            ("shaders", good["shaders"].replace("smoothstep(0.72, 1.0, y)", "1.0"), "GLES 表面"),
+            ("shaders", good["shaders"].replace("vec4(col * fade, fade)", "vec4(col, fade)"), "GLES 表面"),
+            ("home_hero", good["home_hero"].replace("fallback = {", "extra = {"), "GLES 表面"),
+            ("home_hero", good["home_hero"].replace("SceneHost(", "OtherHost("), "GLES 表面"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_renderer_guards_and_check_is_idempotent(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for key, rel in audit_deep.RENDERER_GUARD_PATHS.items():
+            p = ROOT / rel
+            files[key] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码渲染层静态守卫未全过:\n" + "\n".join(failures))
+        self.assertEqual(results, fn(files), "渲染层守卫应幂等")
 
 
 if __name__ == "__main__":
