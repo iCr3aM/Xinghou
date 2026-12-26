@@ -20,7 +20,7 @@ import kotlin.math.sqrt
  * 场景模型（[SceneLook]）、同一组噪声与现象公式（[SceneNoise]），
  * 仅降低内部分辨率、噪声倍频与云层数；质量档不改变轮廓、太阳位置与材质分布。
  */
-internal object SceneSoftwareRenderer {
+object SceneSoftwareRenderer {
 
     fun render(
         look: SceneLook,

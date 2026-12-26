@@ -1257,10 +1257,12 @@ class Task3StaticGuardTest(unittest.TestCase):
 def _good_task5_guard_files() -> dict[str, str]:
     return {
         "thumb": (
-            "Canvas(Modifier.matchParentSize()) {\n"
-            "    drawRect(Brush.verticalGradient(colors))\n"
-            "    when (kind) { SceneKind.EARTH_NIGHT_CLOUD -> drawPath(ridge, brush) }\n"
+            "val cacheKey = remember(body, nowMillis) { ScenePreview.key(body, nowMillis) }\n"
+            "val image by produceState<ImageBitmap?>(initialValue = ScenePreviewCache.peek(cacheKey), cacheKey) {\n"
+            "    value = withContext(Dispatchers.Default) { ScenePreviewCache.load(cacheKey, body, nowMillis) }\n"
             "}\n"
+            "ScenePreview.renderPixels(body, epochMillis, pixels, width, height)\n"
+            "android.util.LruCache<String, ImageBitmap>(ScenePreview.MAX_CACHE)\n"
         ),
     }
 
@@ -1289,17 +1291,16 @@ class Task5StaticGuardTest(unittest.TestCase):
 
         old = {
             "thumb": (
-                "private object ThumbCache { private val cache = LruMemoryCache<String, ImageBitmap>(24) }\n"
                 'context.assets.open("offline/thumbs/body_$bodyId.webp")\n'
-                "Image(bitmap = bmp)\n"
+                "when (kind) { SceneKind.EARTH_NIGHT_CLOUD -> drawPath(ridge, brush) }\n"
             ),
         }
         self.assertFalse(self.find_ok(fn(old), "SceneThumbnail"), "旧图片缩略图实现应 FAIL")
 
         mutations = [
             ("thumb", good["thumb"] + "val old = BitmapFactory.decodeStream(stream)\n", "SceneThumbnail"),
-            ("thumb", good["thumb"].replace("when (kind)", "when (0)"), "SceneThumbnail"),
-            ("thumb", good["thumb"].replace("Canvas(", "Box("), "SceneThumbnail"),
+            ("thumb", good["thumb"] + "when (kind) { SceneKind.EARTH_NIGHT_CLOUD -> drawPath(ridge, brush) }\n", "SceneThumbnail"),
+            ("thumb", good["thumb"].replace("withContext(Dispatchers.Default)", "runBlocking"), "SceneThumbnail"),
         ]
         for key, value, keyword in mutations:
             mutated = dict(good)

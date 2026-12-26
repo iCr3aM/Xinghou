@@ -244,10 +244,12 @@ def audit_logic_guards() -> None:
     check(not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
           and not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
           and "BitmapFactory" not in thumb_src and "assets.open(" not in thumb_src and "offline/thumbs" not in thumb_src
-          and "Canvas(" in thumb_src and "SceneKind." in thumb_src and "when (kind)" in thumb_src
+          and "ScenePreview.key(" in thumb_src and "ScenePreview.renderPixels(" in thumb_src
+          and "LruCache" in thumb_src and "withContext(Dispatchers.Default)" in thumb_src
+          and "when (kind)" not in thumb_src and "SceneKind." not in thumb_src
           and "SceneThumbnail(" in manage_src,
-          "D2 管理页守卫：零真实图片，SceneThumbnail 全程序化绘制且管理页接入",
-          "offline/scenes 与 offline/thumbs 已删除，缩略图 Canvas 程序化")
+          "v3.10 H4 管理页守卫：卡片预览复用共享 SceneLook/SceneSoftwareRenderer 模型，后台 LRU 缓存且不再维护独立 SceneKind 分支",
+          "ScenePreview + SceneThumbnail + ManageDestinationsScreen")
     life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
     check("XinghouSheet(" in life_src and "XinghouSheetHeader(" in life_src
           and "LayoutTokens.pageHorizontalPadding" in life_src
@@ -1223,14 +1225,13 @@ def check_task5_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     thumb = src["thumb"]
     results: list[tuple[str, bool, str]] = []
     thumb_checks = {
-        "Canvas 程序化绘制": "Canvas(" in thumb and "drawRect(" in thumb and "Brush.verticalGradient" in thumb,
-        "按 SceneKind 绘制专属形态": "SceneKind." in thumb and "when (kind)" in thumb,
-        "零图片资产与解码": "BitmapFactory" not in thumb and "assets.open(" not in thumb
-            and "ImageBitmap" not in thumb and "LruMemoryCache" not in thumb
-            and "produceState" not in thumb and ".webp" not in thumb,
+        "共享场景模型静态帧": "ScenePreview.key(" in thumb and "ScenePreview.renderPixels(" in thumb
+            and "produceState" in thumb and "Dispatchers.Default" in thumb and "LruCache" in thumb,
+        "无独立 SceneKind 视觉分支": "SceneKind." not in thumb and "when (kind)" not in thumb,
+        "零图片资产与解码": "BitmapFactory" not in thumb and "assets.open(" not in thumb and ".webp" not in thumb,
     }
     results.append((
-        "Task 5 / D2 守卫：SceneThumbnail 全程序化（零真实图片资产）",
+        "v3.10 H4 守卫：SceneThumbnail 复用共享场景模型后台静态帧（零真实图片资产）",
         all(thumb_checks.values()),
         "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "程序化缩略图条件满足",
     ))
