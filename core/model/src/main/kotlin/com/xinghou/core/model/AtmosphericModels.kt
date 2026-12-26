@@ -160,6 +160,8 @@ data class WeatherAlert(
     val category: HazardCategory = HazardCategory.ENVIRONMENT,
     val certainty: AlertCertainty? = null,
     val persistent: Boolean = false,
+    /** 温度等阈值持续满足的长期风险：无结束时间，不计入环境提示。 */
+    val longTerm: Boolean = false,
     val probabilityCalibrated: Boolean = false,
 )
 

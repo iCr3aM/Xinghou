@@ -3,6 +3,8 @@ package com.xinghou.core.domain.alerts.rules
 import com.xinghou.core.domain.alerts.HazardContext
 import com.xinghou.core.domain.alerts.HazardResult
 import com.xinghou.core.domain.alerts.HazardRule
+import com.xinghou.core.domain.alerts.persistsAbove
+import com.xinghou.core.domain.alerts.persistsBelow
 import com.xinghou.core.model.AlertCertainty
 import com.xinghou.core.model.AlertSeverity
 import com.xinghou.core.model.HazardCategory
@@ -18,7 +20,7 @@ object EarthRules : HazardRule {
         if (!ctx.isEarth) return emptyList()
         val out = mutableListOf<HazardResult>()
 
-        // 高温：连续三天>=35 黄色；24h 内>=37 橙色；>=40 红色
+        // 高温：连续三天>=35 黄色；24h 内>=37 橙色；>=40 红色；预报区间持续满足则归为长期风险
         val next3 = ctx.forecastHighsC.take(3)
         when {
             ctx.highC >= 40 -> out += HazardResult(
@@ -28,6 +30,7 @@ object EarthRules : HazardRule {
                 body = "今日最高气温 ${ctx.highC}°，午后体感酷热，户外活动需格外注意。",
                 action = "避开正午时段，及时补水并减少户外停留。",
                 onsetHours = 2, durationHours = 8, ongoing = true,
+                longTerm = ctx.persistsAbove(ctx.forecastHighsC, 40),
             )
             ctx.highC >= 37 -> out += HazardResult(
                 rule = "earth_heat", kind = HazardKind.WARNING, category = HazardCategory.THERMAL,
@@ -36,6 +39,7 @@ object EarthRules : HazardRule {
                 body = "今日最高气温 ${ctx.highC}°，午后体感炎热。",
                 action = "避开正午时段，及时补水。",
                 onsetHours = 2, durationHours = 8, ongoing = true,
+                longTerm = ctx.persistsAbove(ctx.forecastHighsC, 37),
             )
             next3.size >= 3 && next3.all { it >= 35 } -> out += HazardResult(
                 rule = "earth_heat", kind = HazardKind.WARNING, category = HazardCategory.THERMAL,
@@ -44,6 +48,7 @@ object EarthRules : HazardRule {
                 body = "未来三天最高气温持续在 35° 以上，午后体感闷热。",
                 action = "减少午间户外活动，注意补水。",
                 onsetHours = 2, durationHours = 24,
+                longTerm = ctx.persistsAbove(ctx.forecastHighsC, 35),
             )
             ctx.highC >= 35 -> out += HazardResult(
                 rule = "earth_heat", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
@@ -52,6 +57,7 @@ object EarthRules : HazardRule {
                 body = "今日最高气温约 ${ctx.highC}°，午后体感偏热。",
                 action = "减少午间长时间户外停留，及时补水。",
                 onsetHours = 1, durationHours = 8, ongoing = true,
+                longTerm = ctx.persistsAbove(ctx.forecastHighsC, 35),
             )
         }
 
@@ -79,6 +85,7 @@ object EarthRules : HazardRule {
                     body = "今日最低气温约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
                     action = "添衣保暖，缩短夜间户外停留。",
                     onsetHours = 1, durationHours = 10, ongoing = true,
+                    longTerm = ctx.persistsBelow(lows, -25),
                 )
                 ctx.lowC <= 0 -> out += HazardResult(
                     rule = "earth_cold", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
@@ -88,6 +95,7 @@ object EarthRules : HazardRule {
                     body = "今日最低气温 ${ctx.lowC}°，早晚体感偏冷。",
                     action = "添衣保暖，减少夜间外出。",
                     onsetHours = 3, durationHours = 12, ongoing = true,
+                    longTerm = ctx.persistsBelow(lows, 0),
                 )
             }
         }

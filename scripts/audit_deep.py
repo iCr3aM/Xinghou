@@ -461,9 +461,24 @@ def audit_logic_guards() -> None:
           ", ".join(meta_hits) if meta_hits else "0 命中")
     alert_engine_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertEngine.kt")
     hazard_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HazardModels.kt")
-    check("val ongoing: Boolean" in hazard_src and "已生效，约" in alert_engine_src
+    alert_presentation_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertPresentation.kt")
+    model_src = read("core/model/src/main/kotlin/com/xinghou/core/model/AtmosphericModels.kt")
+    earth_rules_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/EarthRules.kt")
+    airless_rules_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/AirlessRules.kt")
+    mars_rules_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/MarsRules.kt")
+    check("val ongoing: Boolean" in hazard_src and '"已生效"' in alert_engine_src
+          and "已生效，约" not in alert_engine_src
           and '"预计 ${res.onsetHours} 小时后影响"' in alert_engine_src,
-          "批次 D 守卫：已生效天气显示结束时间，未来天气才显示预计影响时间", "AlertEngine + HazardModels")
+          "批次 D 守卫：已生效天气显示「已生效」，未来天气才显示预计影响时间，不再与结束时间重复表述",
+          "AlertEngine + HazardModels")
+    check("val longTerm: Boolean = false" in hazard_src and "val longTerm: Boolean = false" in model_src
+          and 'res.longTerm -> "${input.bodyId}:${res.rule}:long"' in alert_engine_src
+          and "res.persistent || res.longTerm -> null" in alert_engine_src
+          and "LONG_TERM" in alert_presentation_src and '"长期风险"' in alert_presentation_src
+          and "persistsAbove(" in earth_rules_src and "persistsBelow(" in earth_rules_src
+          and "longTerm = true" in airless_rules_src and "longTerm = true" in mars_rules_src,
+          "长期风险守卫：阈值持续满足的温度风险标记 longTerm、无结束时间、标签「长期风险」且跨日去重键稳定",
+          "WeatherAlert.longTerm + AlertEngine + Earth/Airless/MarsRules")
     ce_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt")
     check("todayForecast.highC" in ce_src and "todayForecast.lowC" in ce_src
           and "hourLabel(k, epochMillis)" in ce_src and ".atZone(ZoneId.systemDefault())" in ce_src,

@@ -7,23 +7,23 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-enum class AlertLabelKind { WARNING, RISK, WATCH, ENVIRONMENT }
+enum class AlertLabelKind { WARNING, RISK, WATCH, LONG_TERM, ENVIRONMENT }
 
-fun alertLabelKind(alert: WeatherAlert): AlertLabelKind =
-    if (alert.persistent) {
-        AlertLabelKind.ENVIRONMENT
-    } else {
-        when (alert.kind) {
-            HazardKind.WARNING -> AlertLabelKind.WARNING
-            HazardKind.RISK -> AlertLabelKind.RISK
-            HazardKind.WATCH -> AlertLabelKind.WATCH
-        }
+fun alertLabelKind(alert: WeatherAlert): AlertLabelKind = when {
+    alert.persistent -> AlertLabelKind.ENVIRONMENT
+    alert.longTerm -> AlertLabelKind.LONG_TERM
+    else -> when (alert.kind) {
+        HazardKind.WARNING -> AlertLabelKind.WARNING
+        HazardKind.RISK -> AlertLabelKind.RISK
+        HazardKind.WATCH -> AlertLabelKind.WATCH
     }
+}
 
 fun alertLabelText(kind: AlertLabelKind): String = when (kind) {
     AlertLabelKind.WARNING -> "预警"
     AlertLabelKind.RISK -> "风险提示"
     AlertLabelKind.WATCH -> "监测"
+    AlertLabelKind.LONG_TERM -> "长期风险"
     AlertLabelKind.ENVIRONMENT -> "环境提示"
 }
 

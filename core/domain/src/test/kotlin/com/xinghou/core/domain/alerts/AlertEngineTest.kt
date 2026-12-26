@@ -10,6 +10,7 @@ import com.xinghou.core.model.WindUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -113,7 +114,7 @@ class AlertEngineTest {
         val alert = first.first()
         assertEquals(now, alert.validFromMillis)
         assertEquals(now + 8 * 3_600_000L, alert.expiresAtMillis)
-        assertEquals("已生效，约 8 小时后结束", alert.onsetText)
+        assertEquals("已生效", alert.onsetText)
 
         val changed = AlertEngine.generate(input.copy(lowC = -120), now + 120_000L, previous = first.associateBy { it.dedupeKey })
         assertTrue(changed.any { it.title == "严寒风险" && it.updatedAtMillis == now + 120_000L })
@@ -147,7 +148,7 @@ class AlertEngineTest {
             now,
         )
         val rain = iron.first { it.title == "铁雨风险" }
-        assertEquals("已生效，约 8 小时后结束", rain.onsetText)
+        assertEquals("已生效", rain.onsetText)
 
         val cold = AlertEngine.generate(base("moon", "moon").copy(model = "MOON", lowC = -180, highC = 110), now)
         assertTrue(cold.filter { it.title == "夜间严寒风险" }.all { it.onsetText?.contains("已生效") == true })
@@ -160,6 +161,63 @@ class AlertEngineTest {
             now,
         )
         assertTrue(alerts.none { it.title.contains("高温橙色预警") || it.title.contains("高温红色预警") })
+    }
+
+    @Test
+    fun `thermal risks become long term only when forecast keeps meeting threshold`() {
+        val everest = base("earth_everest", "earth").copy(
+            condition = "晴", highC = -28, lowC = -42,
+            forecastHighsC = List(15) { -27 }, forecastLowsC = List(15) { -41 },
+            elevationM = 8849.0,
+        )
+        val alerts = AlertEngine.generate(everest, now)
+        val cold = alerts.first { it.title == "严寒风险" }
+        assertTrue(cold.longTerm)
+        assertFalse(cold.persistent)
+        assertNull(cold.expiresAtMillis)
+        assertNull(cold.onsetText)
+        assertEquals("earth_everest:earth_cold:long:${AlertSeverity.NOTICE.name}", cold.id)
+        assertEquals("长期风险", alertLabelText(alertLabelKind(cold)))
+
+        val warming = everest.copy(forecastLowsC = listOf(-41, -41, -10, -5))
+        val timed = AlertEngine.generate(warming, now).first { it.title == "严寒风险" }
+        assertFalse(timed.longTerm)
+        assertEquals(now + 10 * 3_600_000L, timed.expiresAtMillis)
+        assertEquals("已生效", timed.onsetText)
+
+        val missingForecast = everest.copy(forecastLowsC = emptyList())
+        assertFalse(AlertEngine.generate(missingForecast, now).first { it.title == "严寒风险" }.longTerm)
+    }
+
+    @Test
+    fun `moon and mars persistent thermal thresholds and long term dedupe are stable across days`() {
+        val moon = base("moon_017", "moon").copy(
+            model = "MOON", highC = 112, lowC = -184, diurnalRangeK = 266.0, radiationLevel = "辐射 强",
+            forecastHighsC = List(15) { 111 }, forecastLowsC = List(15) { -183 },
+        )
+        val moonAlerts = AlertEngine.generate(moon, now)
+        assertTrue(moonAlerts.first { it.title == "昼间高温风险" }.longTerm)
+        assertTrue(moonAlerts.first { it.title == "极端昼夜温差风险" }.longTerm)
+        assertTrue(moonAlerts.first { it.title == "夜间严寒风险" }.longTerm)
+        assertTrue(moonAlerts.first { it.title == "强辐射风险" }.persistent)
+        assertTrue(moonAlerts.first { it.title == "无大气环境提示" }.persistent)
+        // 限时风险排在长期风险之前，环境提示最后
+        val order = moonAlerts.map { when { it.persistent -> 2; it.longTerm -> 1; else -> 0 } }
+        assertEquals(order.sorted(), order)
+
+        val nextDay = AlertEngine.generate(moon, now + 86_400_000L, previous = moonAlerts.associateBy { it.dedupeKey })
+        val before = moonAlerts.first { it.title == "昼间高温风险" }
+        val after = nextDay.first { it.title == "昼间高温风险" }
+        assertEquals(before.dedupeKey, after.dedupeKey)
+        assertEquals(before.updatedAtMillis, after.updatedAtMillis)
+
+        val mars = base("mars_029", "mars").copy(
+            highC = -20, lowC = -95, diurnalRangeK = 75.0,
+            forecastHighsC = List(15) { -20 }, forecastLowsC = List(15) { -95 },
+        )
+        val marsAlerts = AlertEngine.generate(mars, now)
+        assertTrue(marsAlerts.first { it.title == "严寒风险" }.longTerm)
+        assertTrue(marsAlerts.first { it.title == "昼夜温差风险" }.longTerm)
     }
 
     @Test

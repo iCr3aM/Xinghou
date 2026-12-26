@@ -105,7 +105,9 @@ data class HazardResult(
     val durationHours: Int? = null,
     val probabilityPct: Int? = null,
     val persistent: Boolean = false,
-    /** 已生效的持续型风险：显示“已生效 / 约 x 小时后结束”，而不是“预计 x 小时后影响”。 */
+    /** 温度等阈值持续满足的长期风险：无结束时间与生效时长。 */
+    val longTerm: Boolean = false,
+    /** 已生效的持续型风险：显示“已生效”，而不是“预计 x 小时后影响”。 */
     val ongoing: Boolean = false,
 )
 
@@ -113,6 +115,14 @@ interface HazardRule {
     val id: String
     fun evaluate(ctx: HazardContext): List<HazardResult>
 }
+
+/** 预报区间内全部高于等于阈值时才判定为长期风险；预报缺失时退回限时提示。 */
+internal fun HazardContext.persistsAbove(values: List<Int>, threshold: Int): Boolean =
+    values.isNotEmpty() && values.all { it >= threshold }
+
+/** 预报区间内全部低于等于阈值时才判定为长期风险；预报缺失时退回限时提示。 */
+internal fun HazardContext.persistsBelow(values: List<Int>, threshold: Int): Boolean =
+    values.isNotEmpty() && values.all { it <= threshold }
 
 internal fun AlertSeverity.raised(levels: Int = 1): AlertSeverity =
     AlertSeverity.values()[(ordinal + levels).coerceIn(0, AlertSeverity.values().lastIndex)]

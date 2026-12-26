@@ -4,6 +4,7 @@ import com.xinghou.core.domain.alerts.HazardContext
 import com.xinghou.core.domain.alerts.HazardResult
 import com.xinghou.core.domain.alerts.HazardRule
 import com.xinghou.core.domain.alerts.formatVisibility
+import com.xinghou.core.domain.alerts.persistsBelow
 import com.xinghou.core.domain.alerts.raised
 import com.xinghou.core.model.AlertCertainty
 import com.xinghou.core.model.AlertSeverity
@@ -53,6 +54,7 @@ object MarsRules : HazardRule {
                 body = "夜间最低气温约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
                 action = "添衣保暖，缩短夜间停留。",
                 onsetHours = 1, durationHours = 10, ongoing = true,
+                longTerm = ctx.persistsBelow(ctx.forecastLowsC, -100),
             )
             ctx.lowC <= -80 -> out += HazardResult(
                 rule = "mars_cold", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
@@ -61,6 +63,7 @@ object MarsRules : HazardRule {
                 body = "夜间最低气温约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
                 action = "添衣保暖，缩短夜间停留。",
                 onsetHours = 1, durationHours = 10, ongoing = true,
+                longTerm = ctx.persistsBelow(ctx.forecastLowsC, -80),
             )
         }
 
@@ -73,6 +76,7 @@ object MarsRules : HazardRule {
                 body = "昼夜温差约 ${rangeK.toInt()} K，午后与夜间体感差异很大。",
                 action = "随身增减衣物，夜间注意保暖。",
                 onsetHours = 2, durationHours = 12, ongoing = true,
+                longTerm = true,
             )
             rangeK >= 60.0 -> out += HazardResult(
                 rule = "mars_diurnal", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
@@ -81,6 +85,7 @@ object MarsRules : HazardRule {
                 body = "昼夜温差约 ${rangeK.toInt()} K，午后与夜间体感差异明显。",
                 action = "随身增减衣物，夜间注意保暖。",
                 onsetHours = 2, durationHours = 12, ongoing = true,
+                longTerm = true,
             )
         }
 

@@ -26,6 +26,7 @@ class AlertPresentationTest {
         id: String,
         kind: HazardKind = HazardKind.WARNING,
         persistent: Boolean = false,
+        longTerm: Boolean = false,
         probabilityPct: Int? = null,
         calibrated: Boolean = false,
         updatedAtMillis: Long = 1_767_196_800_000L,
@@ -45,6 +46,7 @@ class AlertPresentationTest {
         kind = kind,
         category = HazardCategory.WIND,
         persistent = persistent,
+        longTerm = longTerm,
         probabilityCalibrated = calibrated,
     )
 
@@ -74,13 +76,26 @@ class AlertPresentationTest {
     @Test
     fun labelKindPrefersEnvironmentForPersistentAndMapsAllKinds() {
         assertEquals(AlertLabelKind.ENVIRONMENT, alertLabelKind(alert("a", kind = HazardKind.WARNING, persistent = true)))
+        assertEquals(AlertLabelKind.LONG_TERM, alertLabelKind(alert("lt", kind = HazardKind.RISK, longTerm = true)))
+        assertEquals(AlertLabelKind.ENVIRONMENT, alertLabelKind(alert("pe", kind = HazardKind.RISK, persistent = true, longTerm = true)))
         assertEquals(AlertLabelKind.WARNING, alertLabelKind(alert("b", kind = HazardKind.WARNING)))
         assertEquals(AlertLabelKind.RISK, alertLabelKind(alert("c", kind = HazardKind.RISK)))
         assertEquals(AlertLabelKind.WATCH, alertLabelKind(alert("d", kind = HazardKind.WATCH)))
         assertEquals("预警", alertLabelText(AlertLabelKind.WARNING))
         assertEquals("风险提示", alertLabelText(AlertLabelKind.RISK))
         assertEquals("监测", alertLabelText(AlertLabelKind.WATCH))
+        assertEquals("长期风险", alertLabelText(AlertLabelKind.LONG_TERM))
         assertEquals("环境提示", alertLabelText(AlertLabelKind.ENVIRONMENT))
+    }
+
+    @Test
+    fun longTermAlertMetaKeepsOnlyUpdateTime() {
+        val now = Instant.parse("2026-01-01T10:00:00Z").toEpochMilli()
+        val lt = alert("lt", kind = HazardKind.RISK, longTerm = true)
+        val parts = alertMetaParts(lt, now)
+        assertEquals(1, parts.size)
+        assertTrue(parts.single().endsWith("更新"))
+        assertFalse(parts.joinToString(" / ").contains("结束"))
     }
 
     @Test

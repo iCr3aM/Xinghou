@@ -43,22 +43,22 @@ object AlertEngine {
             .distinctBy { it.rule }
 
         val fresh = results.map { res ->
-            val baseKey = if (res.persistent) {
-                "${input.bodyId}:${res.rule}:env"
-            } else {
-                "${input.bodyId}:${res.rule}:$localDate"
+            val baseKey = when {
+                res.persistent -> "${input.bodyId}:${res.rule}:env"
+                res.longTerm -> "${input.bodyId}:${res.rule}:long"
+                else -> "${input.bodyId}:${res.rule}:$localDate"
             }
             val from = when {
-                res.ongoing -> nowMillis
+                res.persistent || res.longTerm || res.ongoing -> nowMillis
                 else -> res.onsetHours?.let { nowMillis + it * 3_600_000L }
             }
-            val until = res.durationHours?.let { duration ->
+            val until = if (res.persistent || res.longTerm) null else res.durationHours?.let { duration ->
                 val startOffset = if (res.ongoing) 0 else (res.onsetHours ?: 0)
                 nowMillis + (startOffset + duration) * 3_600_000L
             }
             val onsetText = when {
-                res.persistent -> null
-                res.ongoing -> res.durationHours?.let { "已生效，约 $it 小时后结束" } ?: "当前生效中"
+                res.persistent || res.longTerm -> null
+                res.ongoing -> "已生效"
                 res.onsetHours != null -> "预计 ${res.onsetHours} 小时后影响"
                 else -> null
             }
@@ -78,6 +78,7 @@ object AlertEngine {
                 category = res.category,
                 certainty = res.certainty,
                 persistent = res.persistent,
+                longTerm = res.longTerm,
             )
         }
         return sort(stabilize(fresh, previous))
@@ -106,7 +107,7 @@ object AlertEngine {
     private fun contentSignature(a: WeatherAlert): String = listOf(
         a.title, a.body, a.action.orEmpty(), a.severity.name, a.kind.name,
         a.category.name, a.certainty?.name.orEmpty(), a.probabilityPct?.toString().orEmpty(),
-        a.persistent.toString(), a.onsetText.orEmpty(),
+        a.persistent.toString(), a.longTerm.toString(), a.onsetText.orEmpty(),
     ).joinToString("|")
 
     private fun sort(alerts: List<WeatherAlert>): List<WeatherAlert> {
@@ -118,7 +119,13 @@ object AlertEngine {
         )
         val kindRank = mapOf(HazardKind.WARNING to 0, HazardKind.RISK to 1, HazardKind.WATCH to 2)
         return alerts.sortedWith(
-            compareBy<WeatherAlert> { if (it.persistent) 1 else 0 }
+            compareBy<WeatherAlert> {
+                when {
+                    it.persistent -> 2
+                    it.longTerm -> 1
+                    else -> 0
+                }
+            }
                 .thenBy { -it.severity.ordinal }
                 .thenBy { certaintyRank[it.certainty] ?: 9 }
                 .thenBy { kindRank[it.kind] ?: 9 }
