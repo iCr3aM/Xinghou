@@ -3,6 +3,7 @@ package com.xinghou.core.designsystem.theme
 import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
+import com.xinghou.core.designsystem.component.PHASE_OFFSET_FADE_CYCLES
 import com.xinghou.core.designsystem.component.glyphPhaseOffset
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import org.junit.Assert.assertEquals
@@ -65,6 +66,15 @@ class MotionPolicyTest {
             assertEquals(0f, glyphPhaseOffset(0f, ordinal), 0f)
         }
         assertEquals(0f, glyphPhaseOffset(-0.2f, 4), 0f)
+    }
+
+    @Test
+    fun glyphPhaseOffsetFadesInFromZeroWithoutStep() {
+        // 从静止开启时错峰从 0 连续淡入，不在开启瞬间跳到 ordinal 偏移
+        val tiny = glyphPhaseOffset(0.001f, 12)
+        assertTrue("开启瞬间应接近 0，实测 $tiny", tiny in 0f..0.003f)
+        val mid = glyphPhaseOffset(PHASE_OFFSET_FADE_CYCLES, 12)
+        assertEquals((PHASE_OFFSET_FADE_CYCLES + 12 * 0.113f) % 1f, mid, 1e-3f)
     }
 
     @Test

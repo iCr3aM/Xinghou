@@ -942,10 +942,10 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
         else:
             capture(dev, ctx, "17_life_advice_sheet", expected_texts=["生活建议", "关闭"], expected_tags=["life_day_col_0", "life_day_col_1", "life_day_col_2"], settle=0.8)
             nodes = parse_nodes(dev.dump_ui())
-            labels = [n["text"] for n in find_all(nodes, tag_prefix="life_day_advice_") if n["text"]]
-            ctx.scenario.setdefault("life_advice_sheet", {})["mars_day_labels"] = labels
-            if len(labels) < 3:
-                ctx.failures.append(f"default: 生活建议三日列缺失: {labels}")
+            icons = [n["tag"] for n in find_all(nodes, tag_prefix="life_day_icon_")]
+            ctx.scenario.setdefault("life_advice_sheet", {})["mars_day_icons"] = icons
+            if len(icons) < 3:
+                ctx.failures.append(f"default: 生活建议三日图标缺失: {icons}")
             dev.tap(*node_center(find_node(nodes, desc="关闭生活建议")))
             wait_gone(dev, "关闭生活建议")
             time.sleep(0.6)
@@ -1104,10 +1104,10 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
                 capture(dev, ctx, "17b_life_advice_sheet_everest", expected_texts=["生活建议"],
                         expected_tags=["life_day_col_0", "life_day_col_1", "life_day_col_2"], settle=0.8)
                 nodes = parse_nodes(dev.dump_ui())
-                labels = [n["text"] for n in find_all(nodes, tag_prefix="life_day_advice_") if n["text"]]
-                ctx.scenario.setdefault("life_advice_sheet", {})["everest_day_labels"] = labels
-                if len(labels) < 3:
-                    ctx.failures.append(f"default: 珠峰生活建议三日标签缺失: {labels}")
+                icons = [n["tag"] for n in find_all(nodes, tag_prefix="life_day_icon_")]
+                ctx.scenario.setdefault("life_advice_sheet", {})["everest_day_icons"] = icons
+                if len(icons) < 3:
+                    ctx.failures.append(f"default: 珠峰生活建议三日图标缺失: {icons}")
                 close = find_node(nodes, desc="关闭生活建议")
                 if close is not None:
                     dev.tap(*node_center(close))
@@ -3176,20 +3176,20 @@ def stage_life(dev: Device, ctx: CaptureContext) -> None:
         capture(dev, ctx, target["name"], expected_texts=["生活建议"],
                 expected_tags=["life_day_col_0", "life_day_col_1", "life_day_col_2"], settle=0.8)
         nodes = parse_nodes(dev.dump_ui())
-        labels = [n["text"] for n in find_all(nodes, tag_prefix="life_day_advice_") if n["text"]]
-        if len(labels) < 3:
-            # 大字号下标签区在首屏下方：在 Sheet 内向上滚动后读取
+        icons = [n["tag"] for n in find_all(nodes, tag_prefix="life_day_icon_")]
+        if len(icons) < 3:
+            # 大字号下图标区在首屏下方：在 Sheet 内向上滚动后读取
             w_, h_ = screen_wh(dev)
             for _ in range(3):
                 dev.swipe(w_ // 2, int(h_ * 0.78), w_ // 2, int(h_ * 0.38), 400)
                 time.sleep(0.6)
                 nodes = parse_nodes(dev.dump_ui())
-                labels = [n["text"] for n in find_all(nodes, tag_prefix="life_day_advice_") if n["text"]]
-                if len(labels) >= 3:
+                icons = [n["tag"] for n in find_all(nodes, tag_prefix="life_day_icon_")]
+                if len(icons) >= 3:
                     break
-        ctx.scenario.setdefault("life_advice_sheet", {})[f"{target['key']}_day_labels"] = labels
-        if len(labels) < 3:
-            ctx.failures.append(f"life {target['key']}: 三日标签缺失 {labels}")
+        ctx.scenario.setdefault("life_advice_sheet", {})[f"{target['key']}_day_icons"] = icons
+        if len(icons) < 3:
+            ctx.failures.append(f"life {target['key']}: 三日图标缺失 {icons}")
         dev.key("KEYCODE_BACK")
         if not wait_gone(dev, "关闭生活建议", timeout=6):
             nodes = parse_nodes(dev.dump_ui())

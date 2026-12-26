@@ -12,14 +12,19 @@ import androidx.compose.runtime.withFrameMillis
 val LocalGlyphMotionPaused = staticCompositionLocalOf { false }
 
 /**
- * 图标相位偏移合成：仅当基准相位大于 0 时按序号错开，静态 0 保持完整对齐。
- * 返回值为 [0f, 1f) 区间。
+ * 图标相位偏移合成：静态 0 保持完整对齐；动效从 0 开启时在首 0.08 周期内平滑淡入错峰，
+ * 避免关闭→开启瞬间从全对齐跳到错峰；返回值为 [0f, 1f) 区间。
  */
 fun glyphPhaseOffset(base: Float, ordinal: Int): Float {
     if (base <= 0f) return 0f
-    val shifted = (base + ordinal * 0.113f) % 1f
+    val t = (base / PHASE_OFFSET_FADE_CYCLES).coerceIn(0f, 1f)
+    val fade = t * t
+    val shifted = (base + ordinal * 0.113f * fade) % 1f
     return if (shifted < 0f) shifted + 1f else shifted
 }
+
+/** 错峰偏移从 0 平滑进入的周期窗口（6.4s 周期 ≈ 0.51s）。 */
+const val PHASE_OFFSET_FADE_CYCLES: Float = 0.08f
 
 /**
  * 单协程图标相位源：每个展示区块只创建一个实例，所有图标共享并在 draw 阶段读取。

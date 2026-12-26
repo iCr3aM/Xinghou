@@ -31,9 +31,10 @@ fun AdviceGlyph(
     modifier: Modifier = Modifier,
     color: Color = GlyphTokens.TextPrimary.copy(alpha = 0.90f),
     phase: () -> Float = { 0f },
+    phaseOrdinal: Int = icon.ordinal,
 ) {
     GlyphCanvas(modifier = modifier) {
-        val localPhase = { glyphPhaseOffset(phase(), icon.ordinal) }
+        val localPhase = { glyphPhaseOffset(phase(), phaseOrdinal) }
         val p = localPhase()
         val wave = sin(AdviceTau * p)
         val bob = wave * 0.45f
@@ -58,6 +59,14 @@ private fun DrawScope.drawAdviceGlyph(icon: AdviceIcon, color: Color, wave: Floa
                 quadraticTo(17.2f, 12.8f, 17.8f, 19.4f)
             }
             drawPath(shoulders, color, style = stroke)
+            // 拉链/门襟随呼吸微移，让正装图标在循环中可感知但不抖动
+            drawLine(
+                color = color.copy(alpha = 0.55f),
+                start = Offset(12f, 13.6f + 0.25f * wave),
+                end = Offset(12f, 18.6f + 0.25f * wave),
+                strokeWidth = GlyphSpec.StrokePrimary,
+                cap = StrokeCap.Round,
+            )
         }
         AdviceIcon.SHIELD -> {
             val shield = Path().apply {
@@ -102,6 +111,15 @@ private fun DrawScope.drawAdviceGlyph(icon: AdviceIcon, color: Color, wave: Floa
                 style = stroke,
             )
             drawCircle(color, radius = 3.2f, center = Offset(12f, 17.8f), style = stroke)
+            // 水银柱随周期轻微升降，温度语义更直观
+            val levelTop = 8.2f - 2.2f * wave
+            drawLine(
+                color = color.copy(alpha = 0.78f),
+                start = Offset(12f, 15.4f),
+                end = Offset(12f, levelTop),
+                strokeWidth = GlyphSpec.StrokeEmphasis,
+                cap = StrokeCap.Round,
+            )
         }
         AdviceIcon.WIND -> {
             listOf(8.6f, 12f, 15.4f).forEachIndexed { index, y ->
@@ -261,7 +279,11 @@ private fun DrawScope.drawAdviceGlyph(icon: AdviceIcon, color: Color, wave: Floa
                 lineTo(12.4f, 10.8f)
                 close()
             }
-            drawPath(bolt, color, style = stroke)
+            withTransform({
+                translate(left = 0.18f * wave, top = 0.30f * wave)
+            }) {
+                drawPath(bolt, color, style = stroke)
+            }
         }
     }
 }

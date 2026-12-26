@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.AdviceGlyph
@@ -38,7 +37,6 @@ import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
-import com.xinghou.core.domain.advice.dailyAdviceFor
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.LifeAdvice
@@ -120,7 +118,6 @@ fun LifeAdviceSheet(
                                 index = index,
                                 advice = advice,
                                 unit = unit,
-                                special = body.extremeTemperatureK != null,
                                 phase = advicePhase,
                                 modifier = Modifier.weight(1f),
                             )
@@ -140,7 +137,6 @@ private fun DayAdviceCard(
     index: Int,
     advice: LifeAdvice,
     unit: TemperatureUnit,
-    special: Boolean,
     phase: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
@@ -152,7 +148,6 @@ private fun DayAdviceCard(
     val highText = TemperatureFormatter.formatDayHigh(day, unit)
     val lowText = TemperatureFormatter.formatDayLow(day, unit)
     val tempText = if (largeText) "高 $highText\n低 $lowText" else "$highText / $lowText"
-    val daily = dailyAdviceFor(day, advice, special)
     Column(
         modifier = modifier
             .testTag("life_day_col_$index")
@@ -189,20 +184,13 @@ private fun DayAdviceCard(
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
         AdviceGlyph(
-            icon = daily.icon,
-            modifier = Modifier.size(ComponentTokens.Advice.iconSize),
+            icon = advice.icon,
+            modifier = Modifier
+                .size(ComponentTokens.Advice.iconSize)
+                .testTag("life_day_icon_$index"),
             color = colors.inkSecondary,
             phase = phase,
-        )
-        Spacer(Modifier.height(LayoutTokens.rowGap))
-        XinghouText(
-            text = daily.label,
-            role = AdaptiveTextTokens.Condition,
-            color = colors.inkPrimary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().testTag("life_day_advice_$index"),
-            maxLines = 2,
-            lineBreak = LineBreak.Paragraph,
+            phaseOrdinal = advice.icon.ordinal + index * 5,
         )
     }
 }

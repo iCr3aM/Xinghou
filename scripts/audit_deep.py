@@ -378,9 +378,9 @@ def audit_logic_guards() -> None:
           and "textAlign = TextAlign.Center" in day_card_body
           and "TextAlign.Start" not in day_card_body
           and "padding(horizontal = 4.dp" in day_card_body
-          and "life_day_advice_" in day_card_body and "life_day_summary_" not in day_card_body
+          and "life_day_icon_" in day_card_body and "life_day_advice_" not in day_card_body and "life_day_summary_" not in day_card_body
           and "RoundedCornerShape" not in life_src and "RoundedCornerShape" not in life_sheet_src,
-          "U09 守卫：生活建议首页 tile 与 Sheet 三日列内容居中、无卡片、仅短标签无口号摘要",
+          "U09 守卫：生活建议首页 tile 与 Sheet 三日列内容居中、无卡片、仅图标无重复文案/口号摘要",
           "LifeAdviceSection + LifeAdviceSheet")
     check("sheetContentBottomPadding" in sheet_src and "navigationBarsPadding" in sheet_src
           and "navigationBarsPadding" not in life_sheet_src
@@ -1085,15 +1085,16 @@ def check_sheet_and_probability_guards(files: dict[str, str]) -> list[tuple[str,
     ))
 
     life_checks = {
-        "调用 dailyAdviceFor(": "dailyAdviceFor(" in life_sheet,
-        "不再渲染口号摘要": "daily.summary" not in life_sheet and "life_day_summary_" not in life_sheet,
-        "渲染建议标签 tag": "life_day_advice_" in life_sheet,
+        "删除 dailyAdviceFor 标签策略": "dailyAdviceFor(" not in life_sheet and "DayAdvicePolicy" not in life_sheet,
+        "不再渲染口号摘要/重复标签": "daily.summary" not in life_sheet and "life_day_summary_" not in life_sheet
+            and "life_day_advice_" not in life_sheet and "daily.label" not in life_sheet,
+        "三日列按图标渲染并错峰": "life_day_icon_" in life_sheet and "advice.icon.ordinal + index * 5" in life_sheet,
         "旧轮换 dayAdviceLabel 已移除": "dayAdviceLabel" not in life_sheet,
     }
     results.append((
-        "Task 2 守卫：LifeAdviceSheet 仅渲染建议标签与图标、无口号短句摘要",
+        "v3.10 H5 守卫：LifeAdviceSheet 仅渲染图标与温度日期、无底部重复标签与口号摘要",
         all(life_checks.values()),
-        "缺项: " + ", ".join(k for k, v in life_checks.items() if not v) if not all(life_checks.values()) else "三日标签接入满足",
+        "缺项: " + ", ".join(k for k, v in life_checks.items() if not v) if not all(life_checks.values()) else "三日图标接入满足",
     ))
 
     ds_ok = ":core:domain" not in design_gradle and "com.xinghou.core.domain" not in sheet
@@ -2061,8 +2062,10 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
         "WeatherGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), kind.ordinal)" in weather_glyph
             and "sin(" in weather_glyph and "rotate(" in weather_glyph
             and "translate(" in weather_glyph and "scale(" in weather_glyph,
-        "AdviceGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), icon.ordinal)" in advice_glyph
-            and "sin(" in advice_glyph and "translate(" in advice_glyph and "scale(" in advice_glyph,
+        "AdviceGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), phaseOrdinal)" in advice_glyph
+            and "phaseOrdinal: Int = icon.ordinal" in advice_glyph
+            and "sin(" in advice_glyph and "translate(" in advice_glyph and "scale(" in advice_glyph
+            and "PHASE_OFFSET_FADE_CYCLES" in glyph_motion,
         "MetricGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), kind.ordinal)" in metric_glyph
             and "sin(" in metric_glyph and "translate(" in metric_glyph and "scale(" in metric_glyph,
         "ObservatoryGlyph 与仪表不循环": "rememberInfiniteTransition" not in observatory_glyph
