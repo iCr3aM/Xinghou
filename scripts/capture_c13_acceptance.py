@@ -159,6 +159,9 @@ class Device:
         self.saved_a11y_enabled = ""
         self.saved_a11y_services = ""
         self.saved_ime = ""
+        self.saved_screen_off_timeout = ""
+        self.saved_stay_on = ""
+        self.saved_show_ime = ""
         self.original_time_ms = 0
 
     # ---- basic adb ----
@@ -183,6 +186,9 @@ class Device:
         self.saved_a11y_enabled = self.shell("settings get secure accessibility_enabled").strip()
         self.saved_a11y_services = self.shell("settings get secure enabled_accessibility_services").strip()
         self.saved_ime = self.shell("settings get secure default_input_method").strip()
+        self.saved_screen_off_timeout = self.shell("settings get system screen_off_timeout").strip()
+        self.saved_stay_on = self.shell("settings get global stay_on_while_plugged_in").strip()
+        self.saved_show_ime = self.shell("settings get secure show_ime_with_hard_keyboard").strip()
         try:
             self.original_time_ms = int(self.shell("date +%s").strip()) * 1000
         except ValueError:
@@ -231,8 +237,15 @@ class Device:
             self.shell(f"settings put secure accessibility_enabled {self.saved_a11y_enabled}")
         if self.saved_a11y_services and self.saved_a11y_services not in ("null", ""):
             self.shell(f"settings put secure enabled_accessibility_services {self.saved_a11y_services}")
-        self.shell("settings put secure default_input_method com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME")
+        if self.saved_ime and self.saved_ime not in ("null", ""):
+            self.shell(f"settings put secure default_input_method {self.saved_ime}")
         self.shell("ime reset")
+        if self.saved_screen_off_timeout and self.saved_screen_off_timeout not in ("null", ""):
+            self.shell(f"settings put system screen_off_timeout {self.saved_screen_off_timeout}")
+        if self.saved_stay_on and self.saved_stay_on not in ("null", ""):
+            self.shell(f"settings put global stay_on_while_plugged_in {self.saved_stay_on}")
+        if self.saved_show_ime and self.saved_show_ime not in ("null", ""):
+            self.shell(f"settings put secure show_ime_with_hard_keyboard {self.saved_show_ime}")
 
     def set_time(self, ms: int) -> None:
         out = self.shell(f"cmd alarm set-time {ms}")
@@ -418,8 +431,8 @@ def wait_title_centered(dev: Device, title: str, timeout: float = 8.0):
         if node is None or not node["bounds"]:
             return False
         l, t, r, b = node["bounds"]
-        cx = (l + r) / 2.0
-        return abs(cx - w / 2.0) <= w * 0.10 and l >= w * 0.05
+        # 标题左对齐：完整落在视口内（未被左右边缘裁切）且左缘位于页面左侧区域即视为该页已吸附
+        return l >= w * 0.02 and r <= w * 0.98 and l <= w * 0.35
 
     return wait_for(dev, pred, timeout=timeout)
 
@@ -489,7 +502,7 @@ def scroll_to_top(dev: Device, max_swipes: int = 12) -> list[dict]:
     for _ in range(max_swipes):
         nodes = parse_nodes(dev.dump_ui())
         node = find_node(nodes, text="预报", contains=False)
-        if node is not None and node["bounds"] and node["bounds"][1] < h * 0.45:
+        if node is not None and node["bounds"] and -8 <= node["bounds"][1] < h * 0.45:
             if find_node(nodes, text="15 日预报", contains=False) is not None:
                 return nodes
         scroll_up(dev)
@@ -1678,6 +1691,16 @@ def stage_daynight(dev: Device, ctx: CaptureContext) -> None:
         status = next((n["text"] for n in nodes if "最高" in n["text"] and "最低" in n["text"]), "")
         temp = next((n["text"] for n in nodes if n["text"].endswith("°")), "")
         records[label] = {"device_time": when.isoformat(), "status_line": status, "temp_text": temp, "png": f"{name}.png"}
+    if all(k in records for k in ("day", "dusk", "night")):
+        imgs = {k: Image.open(RAW / records[k]["png"]).convert("RGB") for k in ("day", "dusk", "night")}
+        diffs = {
+            "day_vs_dusk": region_diff(imgs["day"], imgs["dusk"], 0.0, 0.72),
+            "dusk_vs_night": region_diff(imgs["dusk"], imgs["night"], 0.0, 0.72),
+            "day_vs_night": region_diff(imgs["day"], imgs["night"], 0.0, 0.72),
+        }
+        records["scene_region_differences"] = diffs
+        if min(diffs.values()) < 1.5:
+            ctx.failures.append(f"daynight: 三态场景区域差异过小 {diffs}")
     ctx.scenario["day_night"] = records
     dev.set_time(epoch_ms(FIXED_TIME))
 
@@ -1935,8 +1958,9 @@ def stage_frames(dev: Device, ctx: CaptureContext) -> None:
                     d_open = region_diff(img, open_ref_img)
                     f["diff_home"] = d_home
                     f["diff_open"] = d_open
-                    f["ratio_open"] = round(d_home / (d_home + d_open + 1e-6), 3)
+                    f["openness"] = round(d_home / (d_home + d_open + 1e-6), 3)
                     f["sheet_present"] = d_open < d_home
+                    f["transitional"] = d_home > 2.0 and d_open > 2.0
                 del f["img"]
             manifest["sheet_open"] = {"panel_rgb": list(panel_rgb), "open_top_y": open_top, "frames": open_frames,
                                       "animator_duration_scale": 3.0}
@@ -1966,15 +1990,15 @@ def stage_frames(dev: Device, ctx: CaptureContext) -> None:
                     d_open = region_diff(img, open_ref_img)
                     f["diff_home"] = d_home
                     f["diff_open"] = d_open
-                    f["ratio_open"] = round(d_home / (d_home + d_open + 1e-6), 3)
+                    f["openness"] = round(d_home / (d_home + d_open + 1e-6), 3)
                     f["sheet_present"] = d_open < d_home
+                    f["transitional"] = d_home > 2.0 and d_open > 2.0
+                    f["closed"] = d_home <= 2.0
                 else:
                     f["sheet_present"] = f["sheet_top_y"] is not None
+                    f["closed"] = not f["sheet_present"]
                 del f["img"]
-            intermediate_frames = [
-                f for f in back_frames
-                if f.get("sheet_present") and 0.12 < f.get("ratio_open", 0.0) < 0.88
-            ]
+            intermediate_frames = [f for f in back_frames if f.get("transitional")]
             intermediate_tops = [
                 f["sheet_top_y"] for f in back_frames
                 if f["sheet_present"] and f["sheet_top_y"] is not None and open_top is not None
@@ -1984,19 +2008,20 @@ def stage_frames(dev: Device, ctx: CaptureContext) -> None:
                 "panel_rgb": list(panel_rgb),
                 "open_top_y": open_top,
                 "frames": back_frames,
-                "first_frame_sheet_present": bool(back_frames and back_frames[0]["sheet_present"]),
-                "last_frame_sheet_present": bool(back_frames and back_frames[-1]["sheet_present"]),
+                "first_frame_sheet_present": bool(back_frames and back_frames[0].get("sheet_present")),
+                "last_frame_sheet_present": bool(back_frames and not back_frames[-1].get("closed", False)),
                 "intermediate_top_ys": intermediate_tops,
                 "intermediate_ratio_frames": [
-                    {"file": f["file"], "t_ms": f["t_ms"], "ratio_open": f.get("ratio_open"), "sheet_top_y": f.get("sheet_top_y")}
+                    {"file": f["file"], "t_ms": f["t_ms"], "openness": f.get("openness"),
+                     "diff_home": f.get("diff_home"), "diff_open": f.get("diff_open"), "sheet_top_y": f.get("sheet_top_y")}
                     for f in intermediate_frames
                 ],
                 "animator_duration_scale": 3.0,
-                "note": "系统动画倍率 3.0 下放慢 Compose 弹簧；sheet_present/ratio_open 为与打开态/关闭态参考帧的下半屏区域差异比",
+                "note": "系统动画倍率 3.0 下放慢 Compose 弹簧；transitional = 与打开态/关闭态参考帧的下半屏区域差异均 >2，openness 为差异占比",
             }
-            if not back_frames or not back_frames[0]["sheet_present"]:
+            if not back_frames or not back_frames[0].get("sheet_present"):
                 ctx.failures.append("frames: 返回键后首帧 Sheet 已消失（疑似瞬切，退场动画未生效）")
-            if back_frames and back_frames[-1]["sheet_present"]:
+            if back_frames and not back_frames[-1].get("closed", False):
                 ctx.failures.append("frames: 返回键退场末帧 Sheet 仍未关闭")
             if not intermediate_frames and not intermediate_tops:
                 ctx.failures.append("frames: 返回键退场未捕捉到 translationY/alpha 中间帧")
@@ -2496,7 +2521,12 @@ def stage_talkback(dev: Device, ctx: CaptureContext) -> None:
 
     # 2) 15 日：首页 TAB 遍历后直接点击入口（TalkBack 开启状态），Sheet 内继续 TAB 遍历
     nodes = parse_nodes(dev.dump_ui())
-    action = find_node(nodes, text="15 日预报")
+    action = find_node(nodes, text="15 日预报") or find_node(nodes, text="15 日预报", contains=True) or find_node(nodes, desc="15 日预报", contains=True)
+    if action is None:
+        scroll_to_top(dev)
+        time.sleep(0.5)
+        nodes = parse_nodes(dev.dump_ui())
+        action = find_node(nodes, text="15 日预报") or find_node(nodes, text="15 日预报", contains=True) or find_node(nodes, desc="15 日预报", contains=True)
     if action is not None:
         dev.tap(*node_center(action))
         xml, _ = wait_desc(dev, "关闭 15 日预报", timeout=8)
@@ -2542,61 +2572,29 @@ def stage_talkback(dev: Device, ctx: CaptureContext) -> None:
                 ctx.failures.append("talkback: 环境折算 Sheet 返回未关闭")
             time.sleep(0.8)
 
-    # 5) 确保位于第 2 页（多预警），探针读取 stateDescription，再打开预警详情
-    scroll_to_top(dev)
-    time.sleep(0.6)
-
-    page_titles = ["火星 耶泽罗撞击坑", "地球 珠穆朗玛峰", "月球 第谷撞击坑", "木星 赤道带"]
-
-    def current_page_index() -> int:
-        w_, _ = screen_wh(dev)
-        nodes_ = parse_nodes(dev.dump_ui())
-        best = None
-        for idx_, title_ in enumerate(page_titles):
-            node_ = find_node(nodes_, text=title_, contains=True)
-            if node_ is not None and node_["bounds"]:
-                cx_ = (node_["bounds"][0] + node_["bounds"][2]) / 2.0
-                dist_ = abs(cx_ - w_ / 2.0)
-                if best is None or dist_ < best[0]:
-                    best = (dist_, idx_)
-        return best[1] if best else 0
-
-    def ensure_page_centered(target_idx: int, tries: int = 6) -> bool:
-        w_, h_ = screen_wh(dev)
-        title_ = page_titles[target_idx]
-        for _ in range(tries):
-            centered, _ = wait_title_centered(dev, title_, timeout=2)
-            if centered is not None:
-                return True
-            cur = current_page_index()
-            if cur < target_idx:
-                dev.swipe(int(w_ * 0.86), int(h_ * 0.36), int(w_ * 0.14), int(h_ * 0.36), 320)
-            else:
-                dev.swipe(int(w_ * 0.14), int(h_ * 0.36), int(w_ * 0.86), int(h_ * 0.36), 320)
-            time.sleep(0.9)
-        centered, _ = wait_title_centered(dev, title_, timeout=3)
-        return centered is not None
-
-    if not ensure_page_centered(1):
-        ctx.failures.append("talkback: 未能定位到地球 珠穆朗玛峰页")
+    # 5) 重新冷启到首页顶部（保持 TalkBack 开启），切到第 2 页地球（多预警）后读取 stateDescription 与预警详情
+    dev.pm_clear()
+    dev.launch()
+    xml_home, _ = wait_home(dev, timeout=25)
+    if xml_home is None:
+        ctx.failures.append("talkback: 重新冷启后首页未加载")
     else:
-        time.sleep(1.2)
-        # 探针：真实 AccessibilityNodeInfo 读取 stateDescription
-        dev.shell("logcat -c")
-        inst = dev.shell(
-            f"am instrument -w -e class com.xinghou.weather.AccessibilityProbeTest {TEST_PACKAGE}/androidx.test.runner.AndroidJUnitRunner",
-            timeout=90,
-        )
-        probe_log = dev.shell("logcat -d", timeout=30)
-        states = [line.split("A11Y_PROBE_STATES=", 1)[1].strip() for line in probe_log.splitlines() if "A11Y_PROBE_STATES=" in line]
-        visited = [line.split("A11Y_PROBE_VISITED=", 1)[1].strip() for line in probe_log.splitlines() if "A11Y_PROBE_VISITED=" in line]
-        ctx.talkback["carousel_state_descriptions"] = {
-            "visited": int(visited[-1]) if visited else None,
-            "states": states[-1] if states else "",
-            "instrument_ok": "OK (" in inst,
-        }
-        if not states or "第 " not in states[-1] or "共 " not in states[-1]:
-            ctx.failures.append("talkback: 未从真实无障碍节点树读到轮播 stateDescription「第 N 条，共 M 条」")
+        time.sleep(1.6)
+        w_, h_ = screen_wh(dev)
+        nodes = parse_nodes(dev.dump_ui())
+        indicator = find_node(nodes, tag="dock_indicator") or find_node(nodes, desc="个目的地", contains=True)
+        if indicator is not None:
+            dev.tap(*node_center(indicator))
+        else:
+            dev.swipe(int(w_ * 0.86), int(h_ * 0.36), int(w_ * 0.14), int(h_ * 0.36), 320)
+        xml2, _ = wait_text(dev, "地球 珠穆朗玛峰", timeout=8)
+        centered, _ = wait_title_centered(dev, "地球 珠穆朗玛峰", timeout=6)
+        if xml2 is None or centered is None:
+            dev.swipe(int(w_ * 0.86), int(h_ * 0.36), int(w_ * 0.14), int(h_ * 0.36), 320)
+            time.sleep(1.0)
+            centered, _ = wait_title_centered(dev, "地球 珠穆朗玛峰", timeout=5)
+        if centered is None:
+            ctx.failures.append("talkback: 未切换到地球 珠穆朗玛峰")
         time.sleep(0.8)
         nodes = parse_nodes(dev.dump_ui())
         card = find_node(nodes, text="强紫外线风险")
@@ -2774,12 +2772,51 @@ def stage_talkback(dev: Device, ctx: CaptureContext) -> None:
     ctx.talkback["banned_hits"] = hits
     if hits:
         ctx.failures.append(f"talkback: 焦点文本命中禁词: {hits[:5]}")
-    (RAW / "talkback_traversal.json").write_text(json.dumps(ctx.talkback, ensure_ascii=False, indent=2), encoding="utf-8")
+    non_empty_focus = [
+        s for s in ctx.talkback["steps"]
+        if s.get("key") in ("KEYCODE_TAB", "KEYCODE_DPAD_DOWN", "KEYCODE_DPAD_RIGHT", "KEYCODE_DPAD_CENTER")
+        and (s.get("focused_text") or s.get("focused_desc"))
+    ]
+    screens_covered = sorted({s.get("screen", "") for s in ctx.talkback["steps"] if s.get("screen")})
+    ctx.talkback["summary"] = {
+        "total_steps": len(ctx.talkback["steps"]),
+        "non_empty_focus_steps": len(non_empty_focus),
+        "screens_covered": screens_covered,
+        "sample_focus": [
+            {"screen": s.get("screen"), "text": s.get("focused_text"), "desc": s.get("focused_desc")}
+            for s in non_empty_focus[:12]
+        ],
+    }
+    if len(non_empty_focus) < 5:
+        ctx.failures.append(f"talkback: 非空焦点记录过少 ({len(non_empty_focus)})")
 
-    # 恢复无障碍设置
+    # 恢复无障碍设置后再运行无障碍节点探针（instrumentation 会重启被测进程，故放在遍历完成后）
     dev.shell("settings put secure accessibility_enabled 0")
     dev.shell("settings put secure enabled_accessibility_services ''")
     time.sleep(1.5)
+    # 清空 App 数据恢复默认 4 个目的地顺序（管理页撤销可能改变保存顺序），探针点击指示器切到第 2 页地球
+    dev.pm_clear()
+    dev.shell("logcat -c")
+    inst = dev.shell(
+        f"am instrument -w -e class com.xinghou.weather.AccessibilityProbeTest {TEST_PACKAGE}/androidx.test.runner.AndroidJUnitRunner",
+        timeout=120,
+    )
+    probe_log = dev.shell("logcat -d", timeout=30)
+    (RAW / "talkback_probe_output.txt").write_text(
+        inst + "\n--- logcat ---\n" + "\n".join(l for l in probe_log.splitlines() if "A11Y_PROBE" in l),
+        encoding="utf-8",
+    )
+    states = [line.split("A11Y_PROBE_STATES=", 1)[1].strip() for line in probe_log.splitlines() if "A11Y_PROBE_STATES=" in line]
+    visited = [line.split("A11Y_PROBE_VISITED=", 1)[1].strip() for line in probe_log.splitlines() if "A11Y_PROBE_VISITED=" in line]
+    ctx.talkback["carousel_state_descriptions"] = {
+        "visited": int(visited[-1]) if visited else None,
+        "states": states[-1] if states else "",
+        "instrument_ok": "OK (" in inst,
+        "instrument_output_tail": [line for line in inst.splitlines() if "OK (" in line or "FAILURES" in line or "Tests run" in line][:4],
+    }
+    if "OK (" not in inst:
+        ctx.failures.append("talkback: 无障碍节点探针未通过（stateDescription「第 N 条，共 M 条」缺失）")
+    (RAW / "talkback_traversal.json").write_text(json.dumps(ctx.talkback, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 # ---------------- Stage: extras（环境折算 Sheet、银核搜索、分页稳定帧重拍与场景清单修正） ----------------
@@ -2922,6 +2959,136 @@ def stage_extras(dev: Device, ctx: CaptureContext) -> None:
                 capture(dev, ctx, "12_home_jupiter", expected_texts=["木星 赤道带", "预报"], settle=0.7)
 
 
+# ---------------- Stage: probe（单独调试无障碍节点探针） ----------------
+
+def stage_probe(dev: Device, ctx: CaptureContext) -> None:
+    print("=== stage probe ===", flush=True)
+    dev.pm_clear()
+    dev.shell("logcat -c")
+    inst = dev.shell(
+        f"am instrument -w -e class com.xinghou.weather.AccessibilityProbeTest {TEST_PACKAGE}/androidx.test.runner.AndroidJUnitRunner",
+        timeout=120,
+    )
+    probe_log = dev.shell("logcat -d", timeout=30)
+    lines = [line for line in probe_log.splitlines() if "A11Y_PROBE" in line or "AccessibilityProbeTest" in line or "AssertionError" in line]
+    (RAW / "talkback_probe_output.txt").write_text(inst + "\n--- logcat ---\n" + "\n".join(lines), encoding="utf-8")
+    print(inst[-2000:], flush=True)
+    print("\n".join(lines[:12]), flush=True)
+    if "OK (" not in inst:
+        ctx.failures.append("probe: 探针未通过，见 talkback_probe_output.txt")
+
+
+# ---------------- Stage: followup（修复后定向补拍：27 恢复默认清提示、平板 200% 观测读数完整帧） ----------------
+
+def stage_followup(dev: Device, ctx: CaptureContext) -> None:
+    print("=== stage followup ===", flush=True)
+    dev.reset_display()
+    dev.set_time(epoch_ms(FIXED_TIME))
+    dev.pm_clear()
+    dev.launch()
+    xml, _ = wait_home(dev)
+    if xml is None:
+        ctx.failures.append("followup: 首页未加载")
+        return
+    time.sleep(1.2)
+
+    # 1) 管理页：删除到只剩 1 个 → 触发保底提示 → 恢复默认确认 → 断言提示消失并重拍 27
+    nodes = parse_nodes(dev.dump_ui())
+    manage_btn = find_node(nodes, tag="dock_manage")
+    if manage_btn is None:
+        ctx.failures.append("followup: 未找到 dock_manage")
+    else:
+        dev.tap(*node_center(manage_btn))
+        xml, _ = wait_text(dev, "目的地管理", timeout=10)
+        if xml is None:
+            ctx.failures.append("followup: 管理页未打开")
+        else:
+            time.sleep(1.4)
+            for expected_count, body_id in ((3, "earth_everest"), (2, "moon_017"), (1, "jupiter_044")):
+                deleted = False
+                for _ in range(3):
+                    nodes = parse_nodes(dev.dump_ui())
+                    card = find_node(nodes, tag=f"manage_card_{body_id}")
+                    if card is None or not card["bounds"]:
+                        time.sleep(0.6)
+                        continue
+                    l, t, r, b = card["bounds"]
+                    cy = (t + b) // 2
+                    dev.swipe(r - 80, cy, r - 300, cy, 600)
+                    time.sleep(1.0)
+                    nodes = parse_nodes(dev.dump_ui())
+                    delete_btn = find_node(nodes, tag=f"manage_delete_{body_id}")
+                    if delete_btn is None or not delete_btn["bounds"]:
+                        time.sleep(0.5)
+                        continue
+                    dev.tap(*node_center(delete_btn))
+                    xml, _ = wait_text(dev, f"已添加 {expected_count} / 10", timeout=8)
+                    if xml is not None:
+                        deleted = True
+                        break
+                if not deleted:
+                    ctx.failures.append(f"followup: 删除 {body_id} 未成功到 {expected_count} 个")
+                time.sleep(0.8)
+            nodes = parse_nodes(dev.dump_ui())
+            card = find_node(nodes, tag="manage_card_mars_029")
+            if card is not None and card["bounds"]:
+                l, t, r, b = card["bounds"]
+                cy = (t + b) // 2
+                dev.swipe(r - 80, cy, r - 340, cy, 700)
+                wait_text(dev, "至少保留 1 个目的地", timeout=6)
+                time.sleep(0.5)
+            nodes = parse_nodes(dev.dump_ui())
+            reset_btn = find_node(nodes, desc="恢复默认列表")
+            if reset_btn is None:
+                ctx.failures.append("followup: 未找到 恢复默认列表")
+            else:
+                dev.tap(*node_center(reset_btn))
+                xml, _ = wait_desc(dev, "确认恢复默认", timeout=8)
+                if xml is None:
+                    ctx.failures.append("followup: 恢复默认确认面板未打开")
+                else:
+                    time.sleep(0.6)
+                    nodes = parse_nodes(dev.dump_ui())
+                    confirm = find_node(nodes, desc="确认恢复默认")
+                    if confirm is not None:
+                        dev.tap(*node_center(confirm))
+                    xml2, _ = wait_text(dev, "已添加 4 / 10", timeout=8)
+                    if xml2 is None:
+                        ctx.failures.append("followup: 恢复默认后未回到 4 / 10")
+                    time.sleep(1.2)
+                    capture(dev, ctx, "27_manage_reset_done", expected_texts=["已添加 4 / 10"], settle=0.8)
+                    nodes = parse_nodes(dev.dump_ui())
+                    if find_node(nodes, text="至少保留 1 个目的地", contains=True) is not None:
+                        ctx.failures.append("followup: 恢复默认后仍残留「至少保留 1 个目的地」提示")
+                    back = find_node(nodes, desc="返回")
+                    if back is not None:
+                        dev.tap(*node_center(back))
+                    wait_home(dev)
+                    time.sleep(0.8)
+
+    # 2) 平板 200%：滚动到观测读数完整可见后补拍
+    dev.apply_display("1680x2520", 320, 2.0)
+    dev.pm_clear()
+    dev.launch()
+    xml, _ = wait_home(dev)
+    if xml is None:
+        ctx.failures.append("followup: 平板 200% 首页未加载")
+    else:
+        time.sleep(1.2)
+        w, h = screen_wh(dev)
+        for _ in range(10):
+            nodes = parse_nodes(dev.dump_ui())
+            node = find_node(nodes, text="05:38 / 18:22", contains=True)
+            if node is not None and node["bounds"] and node["bounds"][1] > h * 0.25 and node["bounds"][3] <= h * 0.86:
+                break
+            scroll_down(dev, 0.22)
+            time.sleep(0.5)
+        time.sleep(0.6)
+        capture(dev, ctx, "79b_home_tablet_200_observatory",
+                expected_texts=["05:38 / 18:22", "7.40 hPa", "辐射与紫外线"], settle=0.8)
+    dev.reset_display()
+
+
 # ---------------- Stage: life（生活建议三日差异化修复后重拍受影响截图） ----------------
 
 LIFE_TARGETS = [
@@ -3047,13 +3214,15 @@ def main(argv=None) -> int:
     try:
         session.start()
         dev.root()
-        dev.prepare()
         dev.snapshot_settings()
+        dev.prepare()
         dev.install()
         runners = {
             "default": stage_default,
             "life": stage_life,
             "extras": stage_extras,
+            "followup": stage_followup,
+            "probe": stage_probe,
             "forms": stage_forms,
             "daynight": stage_daynight,
             "frames": stage_frames,
