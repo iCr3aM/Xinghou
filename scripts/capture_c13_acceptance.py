@@ -221,8 +221,10 @@ class Device:
     def restore_settings(self) -> None:
         self.shell("wm size reset")
         self.shell("wm density reset")
-        self.shell("settings put system font_scale 1.0")
-        self.shell("settings put global animator_duration_scale 1.0")
+        restore_font = self.saved_font_scale if self.saved_font_scale not in ("", "null") else "1.0"
+        restore_animator = self.saved_animator if self.saved_animator not in ("", "null") else "1.0"
+        self.shell(f"settings put system font_scale {restore_font}")
+        self.shell(f"settings put global animator_duration_scale {restore_animator}")
         if self.saved_timezone:
             self.shell(f"cmd alarm set-timezone {self.saved_timezone}")
         if self.original_time_ms:
@@ -2816,6 +2818,8 @@ def stage_talkback(dev: Device, ctx: CaptureContext) -> None:
     }
     if "OK (" not in inst:
         ctx.failures.append("talkback: 无障碍节点探针未通过（stateDescription「第 N 条，共 M 条」缺失）")
+    if not states or "第 " not in states[-1] or "共 " not in states[-1]:
+        ctx.failures.append("talkback: 探针输出缺少 stateDescription「第 N 条，共 M 条」")
     (RAW / "talkback_traversal.json").write_text(json.dumps(ctx.talkback, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

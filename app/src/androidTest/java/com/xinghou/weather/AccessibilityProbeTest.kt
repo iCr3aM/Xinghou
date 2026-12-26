@@ -1,8 +1,6 @@
 package com.xinghou.weather
 
 import android.os.Build
-import android.os.SystemClock
-import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
