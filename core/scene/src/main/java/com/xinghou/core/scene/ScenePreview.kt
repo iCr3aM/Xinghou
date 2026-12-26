@@ -1,7 +1,7 @@
 package com.xinghou.core.scene
 
 import com.xinghou.core.model.CelestialBody
-import kotlin.math.roundToInt
+import kotlin.math.max
 
 /**
  * 目的地管理页卡片的共享场景静态帧：与首页 Hero 共用 [sceneLookFor] / [heroPalette] / [SceneSoftwareRenderer]，
@@ -21,6 +21,19 @@ object ScenePreview {
         val moonBucket = (MoonPhasePolicy.phaseFor(epochMillis) * 30f).roundToInt()
         val altitudeBucket = ((body.climateSpec?.elevationM ?: 0.0) / 250.0).roundToInt()
         return "${body.id}|${body.scene.kind}|${body.condition}|$elevationBucket|$azimuthBucket|$moonBucket|$altitudeBucket|${body.scene.hashCode()}"
+    }
+
+    fun centerCropRect(sourceWidth: Int, sourceHeight: Int, targetWidth: Int, targetHeight: Int): IntArray {
+        require(sourceWidth > 0 && sourceHeight > 0 && targetWidth > 0 && targetHeight > 0)
+        val sourceAspect = sourceWidth.toFloat() / sourceHeight
+        val targetAspect = targetWidth.toFloat() / targetHeight
+        return if (sourceAspect > targetAspect) {
+            val cropWidth = max(1, (sourceHeight * targetAspect).toInt())
+            intArrayOf((sourceWidth - cropWidth) / 2, 0, cropWidth, sourceHeight)
+        } else {
+            val cropHeight = max(1, (sourceWidth / targetAspect).toInt())
+            intArrayOf(0, (sourceHeight - cropHeight) / 2, sourceWidth, cropHeight)
+        }
     }
 
     fun renderPixels(

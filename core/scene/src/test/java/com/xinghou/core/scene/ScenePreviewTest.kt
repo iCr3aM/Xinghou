@@ -46,6 +46,14 @@ class ScenePreviewTest {
     )
 
     @Test
+    fun centerCropRectKeepsSourceAspectForWideAndTallTargets() {
+        val wideCrop = ScenePreview.centerCropRect(160, 96, 240, 100)
+        assertEquals(listOf(0, 15, 160, 66), wideCrop.toList())
+        val tallCrop = ScenePreview.centerCropRect(160, 96, 120, 100)
+        assertEquals(listOf(22, 0, 115, 96), tallCrop.toList())
+    }
+
+    @Test
     fun previewFramesAreOpaqueAndNonUniformForRepresentativeScenes() {
         val epoch = 1_767_196_800_000L
         val cases = listOf(

@@ -1,6 +1,7 @@
 package com.xinghou.core.designsystem.component
 
 import android.graphics.Bitmap
+import android.graphics.Rect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
@@ -10,11 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.nativeCanvas
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.xinghou.core.model.CelestialBody
@@ -46,11 +46,12 @@ fun SceneThumbnail(
             Canvas(Modifier.matchParentSize()) {
                 val w = size.width.toInt().coerceAtLeast(1)
                 val h = size.height.toInt().coerceAtLeast(1)
-                drawImage(
-                    image = frame,
-                    dstOffset = IntOffset.Zero,
-                    dstSize = IntSize(w, h),
-                    filterQuality = FilterQuality.Low,
+                val source = ScenePreview.centerCropRect(frame.width, frame.height, w, h)
+                drawContext.canvas.nativeCanvas.drawBitmap(
+                    frame.asAndroidBitmap(),
+                    Rect(source[0], source[1], source[0] + source[2], source[1] + source[3]),
+                    android.graphics.Rect(0, 0, w, h),
+                    android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG),
                 )
             }
         } else {
