@@ -443,7 +443,8 @@ def audit_logic_guards() -> None:
     check("HorizontalPager(" in home and "rememberPagerState(" in home
           and "beyondViewportPageCount = precomposeAhead" in home
           and "precomposeAhead = if (pages.size <= 4) pages.size - 1 else 2" in home
-          and "snapshotFlow { pagerState.settledPage }" in home
+          and "decidePagerSync(" in home and "PagerSyncDecision.ReportLocal" in home
+          and "snapshotFlow {" in home and "pagerState.settledPage" in home
           and "animateScrollToPage" in home and "scrollToPage" in home
           and "AnimatedContent(" not in home
           and "detectHorizontalDragGestures" not in home
@@ -1231,13 +1232,18 @@ def check_task3_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     ))
 
     pager_checks = {
-        "纯函数 resolvePagerTarget": "fun resolvePagerTarget(" in pager,
-        "首页调用纯函数": "resolvePagerTarget(" in home,
+        "纯函数 decidePagerSync 与决策类型": "fun decidePagerSync(" in pager
+            and "sealed interface PagerSyncDecision" in pager and "data class ReportLocal(" in pager
+            and "data object ClearPending" in pager and "data class ScrollTo(" in pager,
+        "首页调用纯函数并上报本地页": "decidePagerSync(" in home and "PagerSyncDecision.ReportLocal" in home
+            and "PagerSyncDecision.ClearPending" in home and "PagerSyncDecision.ScrollTo" in home,
         "监听滚动状态": "pagerState.isScrollInProgress" in home and "snapshotFlow" in home,
+        "旧双收集器竞态已移除": "snapshotFlow { pagerState.settledPage }" not in home
+            and "Triple(selectedId" not in home,
         "旧立即同步块已移除": "pagerState.settledPage != target && !pagerState.isScrollInProgress" not in home,
     }
     results.append((
-        "Task 3 守卫：C6 分页外部同步经纯函数且监听滚动",
+        "Task 3 守卫：C6 分页同步经本地来源抑制纯函数",
         all(pager_checks.values()),
         "缺项: " + ", ".join(k for k, v in pager_checks.items() if not v) if not all(pager_checks.values()) else "分页同步策略满足",
     ))

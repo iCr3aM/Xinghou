@@ -82,7 +82,8 @@ import com.xinghou.core.domain.alerts.bodyForOverlay
 import com.xinghou.core.domain.alerts.isVisible
 import com.xinghou.core.domain.alerts.resolveAlertInitialIndex
 import com.xinghou.core.domain.climate.processSummary
-import com.xinghou.core.domain.destinations.resolvePagerTarget
+import com.xinghou.core.domain.destinations.PagerSyncDecision
+import com.xinghou.core.domain.destinations.decidePagerSync
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -105,7 +106,13 @@ import com.xinghou.feature.weather.home.rememberTiltParallax
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
+
+private data class PagerSyncSnapshot(
+    val ids: List<String>,
+    val selectedId: String,
+    val settledPage: Int,
+    val scrolling: Boolean,
+)
 
 @Composable
 fun HomeRoute(
@@ -196,25 +203,52 @@ fun HomeScreen(
         val sharedColors = remember(animatedAccent) { xinghouColors(animatedAccent) }
         val selectedId by rememberUpdatedState(body.id)
 
-        // 分页停稳后写回当前目的地；drop(1) 避免页数变化重启收集时误写非选中页。
-        LaunchedEffect(pagerState, pages) {
-            snapshotFlow { pagerState.settledPage }
-                .drop(1)
-                .distinctUntilChanged()
-                .collect { page ->
-                    val id = pages.getOrNull(page)?.id ?: return@collect
-                    if (id != selectedId) onSelectBody(id)
-                }
-        }
-        // 外部切换（Dock 点击、管理页返回、删除当前页）时让分页跟到选中页；滚动中不抢方向。
         val pageIds = remember(pages) { pages.map { it.id } }
+        // 分页同步：本地停稳页是唯一来源，先上报本地页并抑制旧 selectedId 拉回；仅外部选中才滚动。
         LaunchedEffect(pagerState, pageIds, motionEnabled) {
-            snapshotFlow { Triple(selectedId, pageIds, pagerState.isScrollInProgress) }
+            var pendingLocalId: String? = null
+            var localBaseSelectedId: String? = null
+            var previousSettledId: String? = pageIds.getOrNull(pagerState.settledPage)
+            snapshotFlow {
+                PagerSyncSnapshot(
+                    ids = pageIds,
+                    selectedId = selectedId,
+                    settledPage = pagerState.settledPage,
+                    scrolling = pagerState.isScrollInProgress,
+                )
+            }
                 .distinctUntilChanged()
-                .collect { (targetId, ids, scrolling) ->
-                    val target = resolvePagerTarget(ids, targetId, pagerState.settledPage, scrolling)
-                    if (target != null) {
-                        if (motionEnabled) pagerState.animateScrollToPage(target) else pagerState.scrollToPage(target)
+                .collect { snap ->
+                    val settledId = snap.ids.getOrNull(snap.settledPage)
+                    when (val decision = decidePagerSync(
+                        ids = snap.ids,
+                        selectedId = snap.selectedId,
+                        settledPage = snap.settledPage,
+                        isScrollInProgress = snap.scrolling,
+                        pendingLocalId = pendingLocalId,
+                        localBaseSelectedId = localBaseSelectedId,
+                        previousSettledId = previousSettledId,
+                    )) {
+                        is PagerSyncDecision.ReportLocal -> {
+                            pendingLocalId = decision.pageId
+                            localBaseSelectedId = snap.selectedId
+                            previousSettledId = decision.pageId
+                            onSelectBody(decision.pageId)
+                        }
+                        PagerSyncDecision.ClearPending -> {
+                            pendingLocalId = null
+                            localBaseSelectedId = null
+                            previousSettledId = settledId
+                        }
+                        is PagerSyncDecision.ScrollTo -> {
+                            pendingLocalId = null
+                            localBaseSelectedId = null
+                            previousSettledId = settledId
+                            if (motionEnabled) pagerState.animateScrollToPage(decision.pageIndex) else pagerState.scrollToPage(decision.pageIndex)
+                        }
+                        PagerSyncDecision.None -> {
+                            previousSettledId = settledId
+                        }
                     }
                 }
         }

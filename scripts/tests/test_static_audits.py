@@ -1124,8 +1124,11 @@ def _good_task3_guard_files() -> dict[str, str]:
             'HomeSection(title = "生活建议")\n'
             'HomeSection(title = "预警提示")\n'
             "val pageIds = remember(pages) { pages.map { it.id } }\n"
-            "snapshotFlow { Triple(selectedId, pageIds, pagerState.isScrollInProgress) }\n"
-            "val target = resolvePagerTarget(ids, targetId, pagerState.settledPage, scrolling)\n"
+            "snapshotFlow { PagerSyncSnapshot(ids = pageIds, selectedId = selectedId, settledPage = pagerState.settledPage, scrolling = pagerState.isScrollInProgress) }\n"
+            "val decision = decidePagerSync(ids = snap.ids, selectedId = snap.selectedId, settledPage = snap.settledPage, isScrollInProgress = snap.scrolling)\n"
+            "is PagerSyncDecision.ReportLocal -> onSelectBody(decision.pageId)\n"
+            "PagerSyncDecision.ClearPending -> pendingLocalId = null\n"
+            "is PagerSyncDecision.ScrollTo -> pagerState.animateScrollToPage(decision.pageIndex)\n"
         ),
         "fifteen": 'title = "15 日预报"\ncloseDescription = "关闭 15 日预报"\n',
         "life_sheet": 'title = "生活建议"\ncloseDescription = "关闭生活建议"\n',
@@ -1148,7 +1151,13 @@ def _good_task3_guard_files() -> dict[str, str]:
             "fun destinationCardLabelFor(body: CelestialBody): Pair<String, String>\n"
             '"sun_core_center" to "太阳核心"\n"bh_cyg_x1" to "X-1"\n"nova_t_coronae_borealis" to "T CrB"\n'
         ),
-        "pager": "fun resolvePagerTarget(ids: List<String>, selectedId: String, settledPage: Int, isScrollInProgress: Boolean): Int?\n",
+        "pager": (
+            "sealed interface PagerSyncDecision\n"
+            "data class ReportLocal(val pageId: String) : PagerSyncDecision\n"
+            "data object ClearPending : PagerSyncDecision\n"
+            "data class ScrollTo(val pageIndex: Int) : PagerSyncDecision\n"
+            "fun decidePagerSync(ids: List<String>, selectedId: String, settledPage: Int, isScrollInProgress: Boolean): PagerSyncDecision\n"
+        ),
     }
 
 
@@ -1220,6 +1229,9 @@ class Task3StaticGuardTest(unittest.TestCase):
             ("labels", good["labels"].replace('"bh_cyg_x1" to "X-1"', '"bh_cyg_x1" to "X"'), "U11"),
             ("home", good["home"] + "pagerState.settledPage != target && !pagerState.isScrollInProgress\n", "C6"),
             ("home", good["home"].replace("pagerState.isScrollInProgress", "false"), "C6"),
+            ("home", good["home"] + "snapshotFlow { pagerState.settledPage }\n", "C6"),
+            ("home", good["home"].replace("decidePagerSync(", "resolvePagerTarget("), "C6"),
+            ("pager", good["pager"].replace("fun decidePagerSync(", "fun resolvePagerTarget("), "C6"),
         ]
         for key, value, keyword in mutations:
             mutated = dict(good)
