@@ -1474,7 +1474,9 @@ def check_task9_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
 
     overlay_checks = {
         "HomeOverlay sealed 分支": "sealed interface HomeOverlay" in overlay and "data object None" in overlay
-            and "data object FifteenDay" in overlay and "data class LifeAdvice" in overlay
+            and "data class FifteenDay(val bodyId: String)" in overlay
+            and "data class Environment(val bodyId: String)" in overlay
+            and re.search(r"data class LifeAdvice\(val advice: (?:com\.xinghou\.core\.model\.)?LifeAdvice, val bodyId: String\)", overlay) is not None
             and "data class Alerts(" in overlay,
         "可见性与 body 定位": "val HomeOverlay.isVisible" in overlay and "fun bodyForOverlay(" in overlay,
         "首页单一 overlay 状态": "HomeOverlay" in home and "overlay.isVisible" in home
@@ -1765,7 +1767,7 @@ def check_task12_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "rememberSaveable" in sheet and "±" not in sheet,
         "入口热区与互斥": "onOpenEnvironment" in home and "HomeOverlay.Environment" in home
             and "EnvironmentSheet(" in home and "环境折算" in home
-            and "ObservatoryIcon.CHEVRON_DOWN" in home and "data object Environment" in overlay
+            and "ObservatoryIcon.CHEVRON_DOWN" in home and "data class Environment(val bodyId: String)" in overlay
             and "heightIn(min = LayoutTokens.touchTargetMin)" in home and "xinghouClickable(" in home,
         "通信时延口径": "通信时延" in snapshot and all("通信延迟" not in text for text in new_texts),
         "重复静态当前值已移除": "当前温度（摄氏）" not in snapshot and "当前气压" not in snapshot
@@ -2649,6 +2651,90 @@ def audit_renderer_guards() -> None:
         check(ok, name, detail)
 
 
+H1_GUARD_PATHS = {
+    "overlay": "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HomeOverlay.kt",
+    "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+}
+
+H1_SHEET_RESOLUTIONS = (
+    (
+        "FifteenDaySheet",
+        r"is HomeOverlay\.FifteenDay -> FifteenDaySheet\(\s*body = bodyForOverlay\(pages, current, body\)",
+        r"FifteenDaySheet\(\s*body = body,",
+    ),
+    (
+        "EnvironmentSheet",
+        r"is HomeOverlay\.Environment -> EnvironmentSheet\(\s*body = bodyForOverlay\(pages, current, body\)",
+        r"EnvironmentSheet\(\s*body = body,",
+    ),
+    (
+        "LifeAdviceSheet",
+        r"is HomeOverlay\.LifeAdvice -> \{\s*val adviceBody = bodyForOverlay\(pages, current, body\)\s*"
+        r"LifeAdviceSheet\(\s*body = adviceBody,\s*advice = adviceForOverlay\(adviceBody, current\)",
+        r"LifeAdviceSheet\(\s*body = body,",
+    ),
+    (
+        "AlertDetailSheet",
+        r"val alertsBody = bodyForOverlay\(pages, current, body\)",
+        r"AlertDetailSheet\(\s*alerts = body\.alerts,",
+    ),
+)
+
+
+def check_h1_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
+    """v3.10 H1 纯静态守卫：页面级浮层携带 bodyId，四类 Sheet 均按解析后的目的地渲染。"""
+    src = {key: _guard_source(files, key, H1_GUARD_PATHS) for key in H1_GUARD_PATHS}
+    overlay, home = src["overlay"], src["home"]
+    results: list[tuple[str, bool, str]] = []
+
+    overlay_checks = {
+        "四类页面浮层携带 bodyId": "data class FifteenDay(val bodyId: String)" in overlay
+            and "data class Environment(val bodyId: String)" in overlay
+            and re.search(r"data class LifeAdvice\(val advice: (?:com\.xinghou\.core\.model\.)?LifeAdvice, val bodyId: String\)", overlay) is not None
+            and "data class Alerts(val initialAlertId: String?, val bodyId: String)" in overlay
+            and "data object FifteenDay" not in overlay and "data object Environment" not in overlay,
+        "bodyForOverlay 按 id 统一解析": "val HomeOverlay.bodyId: String?" in overlay
+            and "val bodyId = overlay.bodyId ?: return fallback" in overlay
+            and "pages.firstOrNull { it.id == bodyId } ?: fallback" in overlay,
+        "生活建议同源解析": "fun adviceForOverlay(" in overlay and "body.advice.firstOrNull" in overlay,
+    }
+    results.append((
+        "v3.10 H1 守卫：HomeOverlay 四类浮层携带 bodyId 并统一回退",
+        all(overlay_checks.values()),
+        "缺项: " + ", ".join(k for k, v in overlay_checks.items() if not v) if not all(overlay_checks.values()) else "overlay 数据源满足",
+    ))
+
+    sheet_checks = {
+        f"{name} 使用解析后的 body": re.search(resolved, home) is not None
+        and re.search(stale, home) is None
+        for name, resolved, stale in H1_SHEET_RESOLUTIONS
+    }
+    home_checks = {
+        "打开入口传入触发页 id": all(token in home for token in (
+            "HomeOverlay.FifteenDay(pageBody.id)",
+            "HomeOverlay.Environment(pageBody.id)",
+            "HomeOverlay.LifeAdvice(it, pageBody.id)",
+            "HomeOverlay.Alerts(initialId, pageBody.id)",
+        )),
+    }
+    home_checks.update(sheet_checks)
+    results.append((
+        "v3.10 H1 守卫：首页入口传 pageBody.id 且四类 Sheet 不再直用 selectedBody",
+        all(home_checks.values()),
+        "缺项: " + ", ".join(k for k, v in home_checks.items() if not v) if not all(home_checks.values()) else "Sheet 数据源满足",
+    ))
+    return results
+
+
+def audit_h1_guards() -> None:
+    files = {}
+    for key, rel in H1_GUARD_PATHS.items():
+        p = ROOT / rel
+        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
+    for name, ok, detail in check_h1_guards(files):
+        check(ok, name, detail)
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -2663,6 +2749,7 @@ def main() -> int:
     audit_task12_guards()
     audit_task13_guards()
     audit_task14_guards()
+    audit_h1_guards()
     audit_renderer_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()

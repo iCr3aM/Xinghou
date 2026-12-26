@@ -1,5 +1,6 @@
 package com.xinghou.core.domain.alerts
 
+import com.xinghou.core.model.AdviceIcon
 import com.xinghou.core.model.AlertSeverity
 import com.xinghou.core.model.BodyType
 import com.xinghou.core.model.CelestialBody
@@ -50,7 +51,7 @@ class AlertPresentationTest {
         probabilityCalibrated = calibrated,
     )
 
-    private fun body(id: String): CelestialBody = CelestialBody(
+    private fun body(id: String, advice: List<LifeAdvice> = emptyList()): CelestialBody = CelestialBody(
         id = id,
         parentBodyId = "earth",
         parentNameZh = "地球",
@@ -70,7 +71,7 @@ class AlertPresentationTest {
         forecast = emptyList(),
         hourly = emptyList(),
         details = emptyList(),
-        advice = emptyList(),
+        advice = advice,
     )
 
     @Test
@@ -157,14 +158,54 @@ class AlertPresentationTest {
     @Test
     fun homeOverlayVisibilityAndBodyResolution() {
         assertFalse(HomeOverlay.None.isVisible)
-        assertTrue(HomeOverlay.FifteenDay.isVisible)
-        assertTrue(HomeOverlay.Environment.isVisible)
-        assertTrue(HomeOverlay.LifeAdvice(LifeAdvice(label = "建议")).isVisible)
+        assertTrue(HomeOverlay.FifteenDay("p1").isVisible)
+        assertTrue(HomeOverlay.Environment("p1").isVisible)
+        assertTrue(HomeOverlay.LifeAdvice(LifeAdvice(label = "建议"), "p1").isVisible)
         val pages = listOf(body("p1"), body("p2"))
         val overlay = HomeOverlay.Alerts(initialAlertId = "a1", bodyId = "p2")
         assertTrue(overlay.isVisible)
         assertEquals("p2", bodyForOverlay(pages, overlay, pages[0]).id)
         assertEquals("p1", bodyForOverlay(pages, HomeOverlay.Alerts("a1", "gone"), pages[0]).id)
         assertEquals("p1", bodyForOverlay(pages, HomeOverlay.None, pages[0]).id)
+    }
+
+    @Test
+    fun homeOverlayResolvesEveryPageSheetByTriggerBody() {
+        val pages = listOf(body("p1"), body("p2"))
+        val selectedLagged = pages[0]
+        assertEquals("p2", bodyForOverlay(pages, HomeOverlay.FifteenDay("p2"), selectedLagged).id)
+        assertEquals("p2", bodyForOverlay(pages, HomeOverlay.Environment("p2"), selectedLagged).id)
+        assertEquals(
+            "p2",
+            bodyForOverlay(pages, HomeOverlay.LifeAdvice(LifeAdvice(label = "建议"), "p2"), selectedLagged).id,
+        )
+        assertEquals("p1", bodyForOverlay(pages, HomeOverlay.FifteenDay("gone"), selectedLagged).id)
+        assertEquals("p1", bodyForOverlay(pages, HomeOverlay.Environment("gone"), selectedLagged).id)
+        assertEquals(
+            "p1",
+            bodyForOverlay(pages, HomeOverlay.LifeAdvice(LifeAdvice(label = "建议"), "gone"), selectedLagged).id,
+        )
+    }
+
+    @Test
+    fun lifeAdviceOverlayKeepsAdviceAndBodySameSource() {
+        val adviceP1 = LifeAdvice(label = "防晒", icon = AdviceIcon.OBSERVE, reason = "P1")
+        val adviceP2 = LifeAdvice(label = "防晒", icon = AdviceIcon.OBSERVE, reason = "P2")
+        val pages = listOf(body("p1", listOf(adviceP1)), body("p2", listOf(adviceP2)))
+        val overlay = HomeOverlay.LifeAdvice(adviceP2, "p2")
+        val resolved = bodyForOverlay(pages, overlay, pages[0])
+        assertEquals("p2", resolved.id)
+        assertEquals(adviceP2, adviceForOverlay(resolved, overlay))
+
+        // 打开后目的地被移除：回退当前选中页，建议同步切到该页匹配项。
+        val stale = HomeOverlay.LifeAdvice(adviceP2, "gone")
+        val fallback = bodyForOverlay(pages, stale, pages[0])
+        assertEquals("p1", fallback.id)
+        assertEquals(adviceP1, adviceForOverlay(fallback, stale))
+
+        // 解析后的目的地没有可匹配建议时退回触发项，避免空建议。
+        val unmatchedAdvice = LifeAdvice(label = "补水", icon = AdviceIcon.WATER)
+        val unmatched = HomeOverlay.LifeAdvice(unmatchedAdvice, "p1")
+        assertEquals(unmatchedAdvice, adviceForOverlay(pages[0], unmatched))
     }
 }

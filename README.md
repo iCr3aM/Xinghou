@@ -47,7 +47,7 @@ $env:ANDROID_HOME='F:\Cr3aM\Desktop\XingHou\.android-sdk'
 
 ```powershell
 python scripts\audit_v10.py          # 静态、物理与版本守卫（152 项）
-python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（167 项）
+python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（169 项）
 python scripts\audit_metrics.py      # 比例/排版 token 真实断言（默认 14 项；支持 --bounds/--expect/--require-measurement）
 python scripts\audit_contrast.py     # 语义色对比度（17 项）
 python scripts\audit_data_depth.py --strict
@@ -56,7 +56,7 @@ python -m unittest discover -s scripts\tests -v
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（androidTest 汇总复用最近一次 connected 结果 XML）
 ```
 
-最新全量结果（v3.8 收口，2026-12-26）：Python 67/67；静态守卫 152/152、167/167、14/14、17/17、9/9 与 Mars24 2/2；JVM 277/277；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（已同步 v3.8 口径：许可页无公有领域折叠行时记录移除状态；翻页重试与更长等待）。
+最新全量结果（v3.10 H1，2026-12-26）：Python 69/69；静态守卫 152/152、169/169、14/14、17/17、9/9 与 Mars24 2/2；JVM 279/279；assembleDebug 与 androidTest 编译通过；失败 0。androidTest 汇总沿用最近一次实机结果（10 项：7 项行为通过、3 项按 assumption 跳过），新增 H1 行为测试待 H9 实机矩阵运行。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（已同步 v3.10 H1 翻页立即打开 15 日场景）。
 
 APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 

@@ -75,6 +75,7 @@ import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
 import com.xinghou.core.designsystem.theme.xinghouAnimateColorAsState
 import com.xinghou.core.domain.alerts.HomeOverlay
+import com.xinghou.core.domain.alerts.adviceForOverlay
 import com.xinghou.core.domain.alerts.bodyForOverlay
 import com.xinghou.core.domain.alerts.isVisible
 import com.xinghou.core.domain.alerts.resolveAlertInitialIndex
@@ -284,10 +285,10 @@ fun HomeScreen(
                             pagerScrolling = pagerScrolling,
                             onOpenManage = onOpenManage,
                             onToggleUnit = onToggleUnit,
-                            onOpen15Day = { overlay = HomeOverlay.FifteenDay },
-                            onOpenEnvironment = { overlay = HomeOverlay.Environment },
+                            onOpen15Day = { overlay = HomeOverlay.FifteenDay(pageBody.id) },
+                            onOpenEnvironment = { overlay = HomeOverlay.Environment(pageBody.id) },
                             onOpenSettings = onOpenSettings,
-                            onAdviceClick = { overlay = HomeOverlay.LifeAdvice(it) },
+                            onAdviceClick = { overlay = HomeOverlay.LifeAdvice(it, pageBody.id) },
                             onOpenAlerts = { initialId -> overlay = HomeOverlay.Alerts(initialId, pageBody.id) },
                         )
                     }
@@ -317,22 +318,25 @@ fun HomeScreen(
 
                 when (val current = overlay) {
                     HomeOverlay.None -> Unit
-                    HomeOverlay.FifteenDay -> FifteenDaySheet(
-                        body = body,
+                    is HomeOverlay.FifteenDay -> FifteenDaySheet(
+                        body = bodyForOverlay(pages, current, body),
                         unit = unit,
                         onDismiss = { overlay = HomeOverlay.None },
                     )
-                    HomeOverlay.Environment -> EnvironmentSheet(
-                        body = body,
+                    is HomeOverlay.Environment -> EnvironmentSheet(
+                        body = bodyForOverlay(pages, current, body),
                         unit = unit,
                         onDismiss = { overlay = HomeOverlay.None },
                     )
-                    is HomeOverlay.LifeAdvice -> LifeAdviceSheet(
-                        body = body,
-                        advice = current.advice,
-                        unit = unit,
-                        onDismiss = { overlay = HomeOverlay.None },
-                    )
+                    is HomeOverlay.LifeAdvice -> {
+                        val adviceBody = bodyForOverlay(pages, current, body)
+                        LifeAdviceSheet(
+                            body = adviceBody,
+                            advice = adviceForOverlay(adviceBody, current),
+                            unit = unit,
+                            onDismiss = { overlay = HomeOverlay.None },
+                        )
+                    }
                     is HomeOverlay.Alerts -> {
                         val alertsBody = bodyForOverlay(pages, current, body)
                         val allAlerts = alertsBody.alerts

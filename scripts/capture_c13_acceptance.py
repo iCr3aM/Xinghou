@@ -991,6 +991,9 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
             ctx.scenario.setdefault("fifteen_day", {})["columns_visible_after_scroll"] = len(cols)
             ctx.scenario["fifteen_day"]["detail_removed"] = find_node(nodes, tag="fifteen_day_detail") is None
             ctx.scenario["fifteen_day"]["legend_removed"] = all("最高温实线" not in n["text"] for n in nodes)
+            mars_capsule = find_node(nodes, tag="today_fifteen_content")
+            ctx.scenario["fifteen_day"]["mars_today_text"] = mars_capsule["text"] if mars_capsule else ""
+            ctx.scenario["fifteen_day"]["mars_sheet_texts"] = sorted({n["text"] for n in nodes if n["text"]})
             # 关闭
             nodes = parse_nodes(dev.dump_ui())
             close = find_node(nodes, desc="关闭 15 日预报")
@@ -1012,6 +1015,34 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
     if xml is None:
         ctx.failures.append("default: 未切换到地球 珠穆朗玛峰")
     else:
+        # H1：翻页刚停稳立刻打开 15 日预报，核对日期/今日内容与当前页一致而不是滞后选中项。
+        immediate_action = find_node(nodes, text="15 日预报")
+        if immediate_action is not None:
+            dev.tap(*node_center(immediate_action))
+            xml15, _ = wait_desc(dev, "关闭 15 日预报")
+            xml15cap, nodes15 = wait_tag(dev, "today_fifteen_capsule")
+            if xml15 is None or xml15cap is None:
+                ctx.failures.append("default: 翻页停稳后立即打开 15 日 Sheet 失败")
+            else:
+                time.sleep(0.6)
+                capture(
+                    dev, ctx, "07b_everest_15day_immediate",
+                    expected_texts=["15 日预报"],
+                    expected_tags=["today_fifteen_capsule", "today_fifteen_content"],
+                    settle=0.5,
+                )
+                everest_sheet_texts = sorted({n["text"] for n in nodes15 if n["text"]})
+                mars_sheet_texts = ctx.scenario.get("fifteen_day", {}).get("mars_sheet_texts", [])
+                ctx.scenario.setdefault("fifteen_day", {})["everest_sheet_texts"] = everest_sheet_texts
+                if not everest_sheet_texts or (mars_sheet_texts and everest_sheet_texts == mars_sheet_texts):
+                    ctx.failures.append(
+                        f"default: 翻页立即打开 15 日内容未体现当前页: {everest_sheet_texts[:6]!r}"
+                    )
+                close15 = find_node(nodes15, desc="关闭 15 日预报")
+                if close15 is not None:
+                    dev.tap(*node_center(close15))
+                wait_gone(dev, "关闭 15 日预报")
+                time.sleep(0.6)
         wait_title_centered(dev, "地球 珠穆朗玛峰", timeout=6)
         time.sleep(1.2)
         cap = capture(

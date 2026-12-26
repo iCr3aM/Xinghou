@@ -1619,8 +1619,9 @@ def _good_task9_guard_files() -> dict[str, str]:
         "overlay": (
             "sealed interface HomeOverlay {\n"
             "    data object None : HomeOverlay\n"
-            "    data object FifteenDay : HomeOverlay\n"
-            "    data class LifeAdvice(val advice: LifeAdvice) : HomeOverlay\n"
+            "    data class FifteenDay(val bodyId: String) : HomeOverlay\n"
+            "    data class Environment(val bodyId: String) : HomeOverlay\n"
+            "    data class LifeAdvice(val advice: LifeAdvice, val bodyId: String) : HomeOverlay\n"
             "    data class Alerts(val initialAlertId: String?, val bodyId: String) : HomeOverlay\n"
             "}\n"
             "val HomeOverlay.isVisible: Boolean get() = this != HomeOverlay.None\n"
@@ -2007,14 +2008,14 @@ def _good_task12_guard_files() -> dict[str, str]:
             "}\n"
         ),
         "home": (
-            "HomePageContent(onOpenEnvironment = { overlay = HomeOverlay.Environment })\n"
-            "HomeOverlay.Environment -> EnvironmentSheet(body = body, unit = unit)\n"
+            "HomePageContent(onOpenEnvironment = { overlay = HomeOverlay.Environment(pageBody.id) })\n"
+            "is HomeOverlay.Environment -> EnvironmentSheet(body = bodyForOverlay(pages, current, body), unit = unit)\n"
             "Row(Modifier.heightIn(min = LayoutTokens.touchTargetMin).xinghouClickable(onClick = onOpenEnvironment)) {\n"
             '    XinghouText("环境折算")\n'
             "    ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN)\n"
             "}\n"
         ),
-        "overlay": "sealed interface HomeOverlay {\n    data object Environment : HomeOverlay\n}\n",
+        "overlay": "sealed interface HomeOverlay {\n    data class Environment(val bodyId: String) : HomeOverlay\n}\n",
         "script": (
             "def orbit_delay_seconds(a, e):\n    return 0.0, 0.0\n"
             "def apply_environment_fields(catalog):\n    return catalog\n"
@@ -2083,7 +2084,7 @@ class Task12StaticGuardTest(unittest.TestCase):
             ("sheet", good["sheet"].replace("XinghouSheet(", "XinghouSheet(\n    val tip = \"模拟\""), "Sheet"),
             ("sheet", good["sheet"].replace("KeyboardType.Decimal", "KeyboardType.Text").replace("XinghouSheet(", "XinghouSheet(\n    val btn = \"±\""), "Sheet"),
             ("home", good["home"].replace("ObservatoryIcon.CHEVRON_DOWN", "ObservatoryIcon.LIST"), "Sheet"),
-            ("overlay", good["overlay"].replace("data object Environment : HomeOverlay", ""), "Sheet"),
+            ("overlay", good["overlay"].replace("data class Environment(val bodyId: String) : HomeOverlay", ""), "Sheet"),
         ]
         for key, value, keyword in mutations:
             mutated = dict(good)
@@ -2997,6 +2998,127 @@ class RendererStaticGuardTest(unittest.TestCase):
         failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
         self.assertEqual(failures, [], "仓库现行源码渲染层静态守卫未全过:\n" + "\n".join(failures))
         self.assertEqual(results, fn(files), "渲染层守卫应幂等")
+
+
+def _good_h1_guard_files() -> dict[str, str]:
+    return {
+        "overlay": (
+            "sealed interface HomeOverlay {\n"
+            "    data object None : HomeOverlay\n"
+            "    data class FifteenDay(val bodyId: String) : HomeOverlay\n"
+            "    data class Environment(val bodyId: String) : HomeOverlay\n"
+            "    data class LifeAdvice(val advice: LifeAdvice, val bodyId: String) : HomeOverlay\n"
+            "    data class Alerts(val initialAlertId: String?, val bodyId: String) : HomeOverlay\n"
+            "}\n"
+            "val HomeOverlay.bodyId: String?\n"
+            "fun bodyForOverlay(pages: List<CelestialBody>, overlay: HomeOverlay, fallback: CelestialBody): CelestialBody {\n"
+            "    val bodyId = overlay.bodyId ?: return fallback\n"
+            "    return pages.firstOrNull { it.id == bodyId } ?: fallback\n"
+            "}\n"
+            "fun adviceForOverlay(body: CelestialBody, overlay: HomeOverlay.LifeAdvice): LifeAdvice =\n"
+            "    body.advice.firstOrNull { it.label == overlay.advice.label } ?: overlay.advice\n"
+        ),
+        "home": (
+            "onOpen15Day = { overlay = HomeOverlay.FifteenDay(pageBody.id) }\n"
+            "onOpenEnvironment = { overlay = HomeOverlay.Environment(pageBody.id) }\n"
+            "onAdviceClick = { overlay = HomeOverlay.LifeAdvice(it, pageBody.id) }\n"
+            "onOpenAlerts = { initialId -> overlay = HomeOverlay.Alerts(initialId, pageBody.id) }\n"
+            "is HomeOverlay.FifteenDay -> FifteenDaySheet(\n"
+            "    body = bodyForOverlay(pages, current, body),\n"
+            "    unit = unit,\n"
+            ")\n"
+            "is HomeOverlay.Environment -> EnvironmentSheet(\n"
+            "    body = bodyForOverlay(pages, current, body),\n"
+            "    unit = unit,\n"
+            ")\n"
+            "is HomeOverlay.LifeAdvice -> {\n"
+            "    val adviceBody = bodyForOverlay(pages, current, body)\n"
+            "    LifeAdviceSheet(\n"
+            "        body = adviceBody,\n"
+            "        advice = adviceForOverlay(adviceBody, current),\n"
+            "        unit = unit,\n"
+            "    )\n"
+            "}\n"
+            "is HomeOverlay.Alerts -> {\n"
+            "    val alertsBody = bodyForOverlay(pages, current, body)\n"
+            "    AlertDetailSheet(alerts = alertsBody.alerts, initialIndex = initialIndex)\n"
+            "}\n"
+        ),
+    }
+
+
+class H1StaticGuardTest(unittest.TestCase):
+    def require_guard_fn(self):
+        fn = getattr(audit_deep, "check_h1_guards", None)
+        if not callable(fn):
+            self.fail("缺少纯函数接口 audit_deep.check_h1_guards")
+        return fn
+
+    @staticmethod
+    def find_ok(results, keyword):
+        matched = [row for row in results if keyword in row[0]]
+        if len(matched) != 1:
+            raise AssertionError(f"关键字 {keyword!r} 匹配到 {len(matched)} 条守卫: {results}")
+        return matched[0][1]
+
+    def test_guards_pass_good_and_reject_old_and_mutated(self):
+        fn = self.require_guard_fn()
+        good = _good_h1_guard_files()
+        good_results = fn(good)
+        bad = [(n, d) for n, ok, d in good_results if not ok]
+        self.assertEqual(bad, [], f"正对照应全部 PASS: {bad}")
+        self.assertEqual(len(good_results), 2)
+
+        old = {
+            "overlay": (
+                "sealed interface HomeOverlay {\n"
+                "    data object None : HomeOverlay\n"
+                "    data object FifteenDay : HomeOverlay\n"
+                "    data object Environment : HomeOverlay\n"
+                "    data class LifeAdvice(val advice: LifeAdvice) : HomeOverlay\n"
+                "}\n"
+                "fun bodyForOverlay(pages, overlay, fallback) = fallback\n"
+            ),
+            "home": (
+                "onOpen15Day = { overlay = HomeOverlay.FifteenDay }\n"
+                "HomeOverlay.FifteenDay -> FifteenDaySheet(body = body, unit = unit)\n"
+                "HomeOverlay.Environment -> EnvironmentSheet(body = body, unit = unit)\n"
+                "HomeOverlay.LifeAdvice -> LifeAdviceSheet(body = body, advice = current.advice, unit = unit)\n"
+            ),
+        }
+        old_results = fn(old)
+        self.assertFalse(self.find_ok(old_results, "HomeOverlay 四类浮层"), "旧 overlay 实现应 FAIL")
+        self.assertFalse(self.find_ok(old_results, "首页入口传 pageBody.id"), "旧 Sheet 直用 selectedBody 应 FAIL")
+
+        mutations = [
+            ("overlay", good["overlay"].replace("data class FifteenDay(val bodyId: String)", "data object FifteenDay"), "HomeOverlay 四类浮层"),
+            ("overlay", good["overlay"].replace("data class Environment(val bodyId: String)", "data object Environment"), "HomeOverlay 四类浮层"),
+            ("overlay", good["overlay"].replace("val bodyId = overlay.bodyId ?: return fallback", "val bodyId = fallback.id"), "HomeOverlay 四类浮层"),
+            ("overlay", good["overlay"].replace("body.advice.firstOrNull", "emptyList<LifeAdvice>().firstOrNull"), "HomeOverlay 四类浮层"),
+            ("home", good["home"].replace("HomeOverlay.FifteenDay(pageBody.id)", "HomeOverlay.FifteenDay(body.id)"), "首页入口传 pageBody.id"),
+            ("home", good["home"].replace("body = bodyForOverlay(pages, current, body)", "body = body", 1), "首页入口传 pageBody.id"),
+            ("home", good["home"].replace(
+                "EnvironmentSheet(\n    body = bodyForOverlay(pages, current, body)",
+                "EnvironmentSheet(\n    body = body",
+            ), "首页入口传 pageBody.id"),
+            ("home", good["home"].replace("advice = adviceForOverlay(adviceBody, current)", "advice = current.advice"), "首页入口传 pageBody.id"),
+            ("home", good["home"].replace("val alertsBody = bodyForOverlay(pages, current, body)", "val alertsBody = body"), "首页入口传 pageBody.id"),
+        ]
+        for key, value, keyword in mutations:
+            mutated = dict(good)
+            mutated[key] = value
+            self.assertFalse(self.find_ok(fn(mutated), keyword), f"{key} -> {keyword} 应 FAIL")
+
+    def test_repository_sources_pass_h1_guards(self):
+        fn = self.require_guard_fn()
+        files = {}
+        for key, rel in audit_deep.H1_GUARD_PATHS.items():
+            p = ROOT / rel
+            files[rel] = p.read_text(encoding="utf-8-sig") if p.is_file() else ""
+        results = fn(files)
+        failures = [f"{name} :: {detail}" for name, ok, detail in results if not ok]
+        self.assertEqual(failures, [], "仓库现行源码 H1 静态守卫未全过:\n" + "\n".join(failures))
+        self.assertEqual(results, fn(files), "H1 守卫应幂等")
 
 
 if __name__ == "__main__":

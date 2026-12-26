@@ -85,6 +85,7 @@ class XinghouUiBehaviorTest {
         val addCalls = mutableListOf<String>()
         val removeCalls = mutableListOf<String>()
         var resetCalls = 0
+        var holdSelection = false
 
         override fun observeBodies(): Flow<List<CelestialBody>> = bodiesFlow
         override fun observeSelectedBody(): Flow<CelestialBody?> = selectedFlow
@@ -92,6 +93,7 @@ class XinghouUiBehaviorTest {
 
         override suspend fun selectBody(bodyId: String) {
             selectCalls += bodyId
+            if (holdSelection) return
             bodiesFlow.value.firstOrNull { it.id == bodyId }?.let { selectedFlow.value = it }
         }
 
@@ -503,6 +505,65 @@ class XinghouUiBehaviorTest {
             rule.onAllNodesWithText("环境提示").fetchSemanticsNodes().isNotEmpty(),
         )
         rule.onAllNodesWithText("预警与风险").assertCountEquals(0)
+    }
+
+    @Test
+    fun pageSheetsResolveTriggerPageWhileSelectedBodyLags() {
+        val mars = testBody("mars_029", "火星")
+        val everestBase = testBody("earth_everest", "珠穆朗玛峰")
+        val everest = everestBase.copy(
+            condition = "雪",
+            forecast = everestBase.forecast.mapIndexed { i, day -> day.copy(label = "雪日$i", condition = "雪") },
+            forecast15 = everestBase.forecast15.mapIndexed { i, day ->
+                day.copy(dateText = "02/${(i + 1).toString().padStart(2, '0')}")
+            },
+            advice = listOf(
+                LifeAdvice("专属", "dot", AdviceIcon.OBSERVE, "珠峰站点原因", "珠峰站点详情"),
+            ),
+        )
+        val repo = FakeWeatherRepository(listOf(mars, everest), "mars_029", listOf("mars_029", "earth_everest"))
+        repo.holdSelection = true
+        composeHome(repo, FakeSettingsRepository())
+
+        // 外层分页滑到第二页，但选中项回写尚未到达，selectedBody 仍是第一页。
+        rule.onRoot().performTouchInput {
+            swipe(
+                start = Offset(width * 0.8f, height * 0.16f),
+                end = Offset(width * 0.2f, height * 0.16f),
+                durationMillis = 300,
+            )
+        }
+        rule.waitForIdle()
+        assertTrue("外层分页应触发第二页选中", repo.selectCalls.contains("earth_everest"))
+        assertEquals("mars_029", repo.selectedFlow.value?.id)
+
+        // 15 日 Sheet 展示触发页（珠峰）的日期，而不是滞后选中项（火星）的日期。
+        rule.onNodeWithContentDescription("15 日预报").performClick()
+        rule.waitForIdle()
+        assertTrue(
+            "15 日 Sheet 应显示当前页日期",
+            rule.onAllNodesWithText("02/01").fetchSemanticsNodes().isNotEmpty(),
+        )
+        assertTrue(
+            "15 日 Sheet 不应混入选中项滞后页面的日期",
+            rule.onAllNodesWithText("12/25").fetchSemanticsNodes().isEmpty(),
+        )
+        rule.onNodeWithContentDescription("关闭 15 日预报").performClick()
+        rule.waitForIdle()
+
+        // 生活建议 Sheet：点击建议与三日预报列来自同一目的地。
+        rule.onNode(hasTestTag("home_list") and hasAnyDescendant(hasText("珠穆朗玛峰")))
+            .performScrollToNode(hasText("生活建议"))
+        rule.waitForIdle()
+        rule.onNodeWithTag("advice_tile_0").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("珠峰站点原因").assertExists()
+        assertTrue(
+            "生活建议三日列应使用当前页预报",
+            rule.onAllNodesWithText("雪日0").fetchSemanticsNodes().isNotEmpty(),
+        )
+        rule.onNodeWithContentDescription("关闭生活建议").performClick()
+        rule.waitForIdle()
     }
 
     @Test
