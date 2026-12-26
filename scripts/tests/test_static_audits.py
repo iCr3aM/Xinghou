@@ -656,7 +656,13 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             self.assertNotIn(forbidden, text)
         self.assertGreater(path.stat().st_size, 2000)
         rows = []
+        in_plan_list = False
         for line in text.splitlines():
+            if line.startswith("## "):
+                in_plan_list = line.startswith("## 现行批次 Plan List")
+                continue
+            if not in_plan_list:
+                continue
             m = re.match(r"^\|\s*(\d+)\s*\|\s*([^|]+)\|\s*([^|]+)\|", line)
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
