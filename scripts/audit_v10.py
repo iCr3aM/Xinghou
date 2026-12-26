@@ -201,10 +201,10 @@ REQUIRED_FILES = [
     "docs/archive/screenshots_v33_20261225/01_home_mars_top.png",
     "docs/icon_preview.png",
     "README.md",
-    "docs/00_Android原生行星天气App详细方案.md",
-    "docs/03_动态天空与主题规范.md",
-    "docs/08_v10_离线数据包与极简天气UI方案.md",
-    "docs/10_v10_工程架构与骨架说明.md",
+    "docs/archive/00_Android原生行星天气App详细方案.md",
+    "docs/archive/03_动态天空与主题规范.md",
+    "docs/archive/08_v10_离线数据包与极简天气UI方案.md",
+    "docs/archive/10_v10_工程架构与骨架说明.md",
     "docs/archive/README.md",
     "docs/archive/00_v09_Android原生行星天气App详细方案.md",
     "docs/archive/03_v05_动态天空与主题规范.md",
@@ -339,13 +339,13 @@ def main() -> int:
     # 7. 现行文档无间隔号字符
     live_docs = [
         ROOT / "README.md",
-        DOCS / "00_Android原生行星天气App详细方案.md",
-        DOCS / "01_行星温度与气候建模规格.md",
-        DOCS / "02_数据抓取与校对报告.md",
-        DOCS / "03_动态天空与主题规范.md",
-        DOCS / "04_v06_气候模型与回测报告.md",
-        DOCS / "08_v10_离线数据包与极简天气UI方案.md",
-        DOCS / "10_v10_工程架构与骨架说明.md",
+        DOCS / "archive/00_Android原生行星天气App详细方案.md",
+        DOCS / "archive/01_行星温度与气候建模规格.md",
+        DOCS / "archive/02_数据抓取与校对报告.md",
+        DOCS / "archive/03_动态天空与主题规范.md",
+        DOCS / "archive/04_v06_气候模型与回测报告.md",
+        DOCS / "archive/08_v10_离线数据包与极简天气UI方案.md",
+        DOCS / "archive/10_v10_工程架构与骨架说明.md",
         DOCS / "14_v10_全量交叉审计与下一步待办.md",
         DOCS / "19_v35_工作流切换交接文档.md",
         DOCS / "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
@@ -661,10 +661,10 @@ def main() -> int:
         check(route in nav, "导航含 " + route, "")
 
     # 11. 文档关键口径
-    d03 = read(DOCS / "03_动态天空与主题规范.md")
+    d03 = read(DOCS / "archive/03_动态天空与主题规范.md")
     for needle in ["38%", "56dp", "20dp", "#7FE3D2", "Sarasa UI SC", "观测片", "风险提示", "WindowSizeClass"]:
         check(needle in d03, "docs/03 v3 含口径 " + needle, "")
-    d08 = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
+    d08 = read(DOCS / "archive/08_v10_离线数据包与极简天气UI方案.md")
     for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:
         check(needle in d08, "docs/08 含口径 " + needle, "")
     d14_path = DOCS / "14_v10_全量交叉审计与下一步待办.md"
@@ -673,7 +673,14 @@ def main() -> int:
           f"{d14_path.stat().st_size if d14_path.exists() else 0} B")
     archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md",
                       "15_工作流切换交接文档.md", "16_v31_工作流切换交接文档.md",
-                      "17_v33_工作流切换交接文档.md", "18_v34_工作流切换交接文档.md"]
+                      "17_v33_工作流切换交接文档.md", "18_v34_工作流切换交接文档.md",
+                      "00_Android原生行星天气App详细方案.md", "01_行星温度与气候建模规格.md",
+                      "02_数据抓取与校对报告.md", "03_动态天空与主题规范.md", "04_v06_气候模型与回测报告.md",
+                      "08_v10_离线数据包与极简天气UI方案.md", "10_v10_工程架构与骨架说明.md",
+                      "20_v36_体验修复与场景性能审计方案.md", "21_v37_视觉特效落地与小米天气APK参考分析.md",
+                      "22_v37_GLES渲染层调研与实施排期.md", "23_v38_真实感审计与渲染优化方案.md"]
+    root_docs_md = sorted(p.name for p in DOCS.glob("*.md"))
+    docs_root_ok = root_docs_md == ["14_v10_全量交叉审计与下一步待办.md", "19_v35_工作流切换交接文档.md"]
     still_live = [p for p in archived_paths if (DOCS / p).exists()]
     moved_archive_names = [
         "2026-12-25-v32-audit-implementation.md",
@@ -691,9 +698,20 @@ def main() -> int:
         "17_v33_工作流切换交接文档.md",
         "18_v34_工作流切换交接文档.md",
         "2026-12-24-visual-ui-3d-refactor-design.md",
+        "00_Android原生行星天气App详细方案.md",
+        "01_行星温度与气候建模规格.md",
+        "02_数据抓取与校对报告.md",
+        "03_动态天空与主题规范.md",
+        "04_v06_气候模型与回测报告.md",
+        "08_v10_离线数据包与极简天气UI方案.md",
+        "10_v10_工程架构与骨架说明.md",
+        "20_v36_体验修复与场景性能审计方案.md",
+        "21_v37_视觉特效落地与小米天气APK参考分析.md",
+        "22_v37_GLES渲染层调研与实施排期.md",
+        "23_v38_真实感审计与渲染优化方案.md",
     ]) and not (DOCS / "superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md").exists() \
         and all((DOCS / "archive" / name).is_file() for name in moved_archive_names) \
-        and not any(p.exists() for p in moved_old_paths)
+        and not any(p.exists() for p in moved_old_paths) and docs_root_ok
     c13_shots = DOCS / "screenshots/c13_20261225"
     screenshot_archive_ok = (
         c13_shots.is_dir()
@@ -719,8 +737,8 @@ def main() -> int:
     iconic_ids = ["everest", "mariana_trench"]
     iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
     earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
-    d00_text = read(ROOT / "docs/00_Android原生行星天气App详细方案.md")
-    d08_text = read(DOCS / "08_v10_离线数据包与极简天气UI方案.md")
+    d00_text = read(ROOT / "docs/archive/00_Android原生行星天气App详细方案.md")
+    d08_text = read(DOCS / "archive/08_v10_离线数据包与极简天气UI方案.md")
     check(all(i in earth_points_text for i in iconic_ids) and all(n in d00_text for n in iconic_names),
           "标志性地球极端点位仍在源数据与设计大纲中", "everest / mariana_trench")
     check("任何地方旅行" in d00_text and "全球精选目的地" in d00_text
@@ -736,7 +754,7 @@ def main() -> int:
         distinct_accents = len(accent_triples) >= 2 and len(set(accent_triples.values())) == len(accent_triples)
     except Exception:  # noqa: BLE001
         distinct_accents = False
-    d03_text = read(DOCS / "03_动态天空与主题规范.md")
+    d03_text = read(DOCS / "archive/03_动态天空与主题规范.md")
     check(distinct_accents and "15 日 Sheet 天气配色" in d03_text and "accentStartColor" in d03_text,
           "15 日 Sheet 与天体天气色板对齐", "每颗天体独立 accent 与配色规则")
     readme_text = read(ROOT / "README.md")

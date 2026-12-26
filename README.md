@@ -1,4 +1,4 @@
-# Xinghou (星候)
+﻿# Xinghou (星候)
 
 **Xinghou** 是一款 Android 原生、完全离线、零权限的行星与特殊天体天气 App。它把地球与太阳系、系外行星及硬科幻深空天体放进同一套日常天气界面里，用「观测台」编辑式排版和程序化 AGSL 场景呈现实时天气、预报与出行建议。
 
@@ -20,8 +20,8 @@
 ## 当前状态
 
 - 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；本地 `main` 已完成 Task 1–16、C13 收口、v3.6 体验修复/场景/性能批次 B1–B7 与 v3.7 自研轻量 GLES 渲染层 C0–C7（默认关闭，debuggable 启动开关 `xinghou.gles` 验证；提交未 push）。
-- 实机截图：2026-12-26 最新 v3.7 GLES 渲染矩阵 14 张见 [docs/screenshots/v37_20261226/README.md](docs/screenshots/v37_20261226/README.md)；v3.6 回归矩阵见 [docs/screenshots/README.md](docs/screenshots/README.md)；C13 全量矩阵保留于 [docs/screenshots/c13_20261225](docs/screenshots/c13_20261225/)，更早截图归档见 [docs/archive/README.md](docs/archive/README.md)。
-- 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（Task 1–16、v3.6 与 v3.7 台账、已拍板覆盖、延期登记与验证基线）；v3.7 GLES 渲染层排期与落地记录见 [docs/22_v37_GLES渲染层调研与实施排期.md](docs/22_v37_GLES渲染层调研与实施排期.md)；v3.6 审计与方案见 [docs/20_v36_体验修复与场景性能审计方案.md](docs/20_v36_体验修复与场景性能审计方案.md)。
+- 实机截图：2026-12-26 最新 v3.7 GLES 渲染矩阵 14 张见 [docs/screenshots/v37_20261226/README.md](docs/screenshots/v37_20261226/README.md)；v3.6 回归矩阵见 [docs/screenshots/README.md](docs/screenshots/README.md)；C13 全量矩阵保留于 [docs/screenshots/c13_20261225/](docs/screenshots/README.md)，更早截图归档见 [docs/archive/README.md](docs/archive/README.md)。
+- 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（Task 1–16、v3.6–v3.8 台账、D1–D8 与 E1–E2 待办、已拍板覆盖、延期登记与验证基线）；v3.7 GLES 渲染层排期与落地记录见 [docs/22_v37_GLES渲染层调研与实施排期.md](docs/archive/22_v37_GLES渲染层调研与实施排期.md)；v3.6 审计与方案见 [docs/20_v36_体验修复与场景性能审计方案.md](docs/archive/20_v36_体验修复与场景性能审计方案.md)。docs 根目录仅保留唯一交接文档与唯一待办文档，其余文档已归档至 [docs/archive](docs/archive/README.md)。
 - 批准规格与执行计划：[v3.4 至 C13 批准规格](docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)、[v3.4 至 C13 执行计划](docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
 - 交接文档：[docs/19_v35_工作流切换交接文档.md](docs/19_v35_工作流切换交接文档.md)（已补 v3.6 状态）；旧 `docs/18` 已归档至 [archive/18](docs/archive/18_v34_工作流切换交接文档.md)。
 
@@ -84,8 +84,8 @@ scripts/              # 数据/资产生成、回测、审计与验收采集脚�
 |---|---|
 | [19 Xinghou v3.5 工作流切换交接文档](docs/19_v35_工作流切换交接文档.md) | 当前交接（C13 收口版）：完成批次与提交哈希、验证数字、截图与性能/TalkBack 证据、延期项与唯一推荐后续顺序 |
 | [14 下一步待办与批次台账](docs/14_v10_全量交叉审计与下一步待办.md) | 唯一待办入口：Task 1–16 完成状态、已拍板覆盖、延期登记与验证基线 |
-| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 现行视觉、排版、场景、动效、断点与文案规范 |
-| [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 10 模块职责、依赖方向、数据流与测试覆盖 |
+| [03 动态天空与主题规范](docs/archive/03_动态天空与主题规范.md) | 视觉、排版、场景、动效、断点与文案规范（已归档，仅历史参考） |
+| [10 工程架构与骨架说明](docs/archive/10_v10_工程架构与骨架说明.md) | 10 模块职责、依赖方向、数据流与测试覆盖（已归档，仅历史参考） |
 | [截图索引](docs/screenshots/README.md) | 当前 C13 实机截图矩阵、连续帧、性能与 TalkBack 证据及归档说明 |
 | [归档索引](docs/archive/README.md) | 旧文档与旧截图归档清单 |
 

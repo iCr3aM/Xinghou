@@ -1,4 +1,4 @@
-# 星候视觉语言 v3「观测台 Observatory」与 UI / 代码 / 架构重构设计
+﻿# 星候视觉语言 v3「观测台 Observatory」与 UI / 代码 / 架构重构设计
 
 > **现行裁决优先级**：现行视觉裁决以 [v3.4 至 C13 批准规格](2026-12-25-v34-to-c13-approved-design.md) 为准，本文仅保留未被覆盖的设计史；下文中旧 Filament 优先、旧 15 日竖向方案、旧模块/测试数与指向 docs/14 历史章节的描述均已被覆盖或迁入归档底稿。
 >
@@ -1229,5 +1229,5 @@ enum class SceneQuality { HIGH, MEDIUM, LOW, STATIC }
 
 ### 14.5 通知与小组件排期
 
-已写入 [docs/03](../../03_动态天空与主题规范.md) 第 8 节：系统通知 N1（仅用户开启时请求 Android 13+ 通知权限、按预警级别分渠道、AlertEngine + WorkManager 本地触发、零网络零 INTERNET 权限）；桌面小组件 N2（Jetpack Glance 2×2 / 4×2、读取选中目的地与缓存快照、深色观测台排版、`tnum`、200% 字号验收）。两项均排在 v3.1 视觉稳定之后，不改变离线零权限定位。
+已写入 [docs/03](../../archive/03_动态天空与主题规范.md) 第 8 节：系统通知 N1（仅用户开启时请求 Android 13+ 通知权限、按预警级别分渠道、AlertEngine + WorkManager 本地触发、零网络零 INTERNET 权限）；桌面小组件 N2（Jetpack Glance 2×2 / 4×2、读取选中目的地与缓存快照、深色观测台排版、`tnum`、200% 字号验收）。两项均排在 v3.1 视觉稳定之后，不改变离线零权限定位。
 

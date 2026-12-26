@@ -715,15 +715,42 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
                      "scene_paths_log.txt", "perf/perf_results.json", "perf/lowend.json", "perf/monkey.json"):
             self.assertTrue((c13_dir / name).is_file(), name)
 
+    def test_docs_root_only_handover_and_todo(self):
+        root_md = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
+        self.assertEqual(root_md, [
+            "14_v10_全量交叉审计与下一步待办.md",
+            "19_v35_工作流切换交接文档.md",
+        ])
+        for name in (
+            "00_Android原生行星天气App详细方案.md",
+            "01_行星温度与气候建模规格.md",
+            "02_数据抓取与校对报告.md",
+            "03_动态天空与主题规范.md",
+            "04_v06_气候模型与回测报告.md",
+            "08_v10_离线数据包与极简天气UI方案.md",
+            "10_v10_工程架构与骨架说明.md",
+            "20_v36_体验修复与场景性能审计方案.md",
+            "21_v37_视觉特效落地与小米天气APK参考分析.md",
+            "22_v37_GLES渲染层调研与实施排期.md",
+            "23_v38_真实感审计与渲染优化方案.md",
+        ):
+            self.assertTrue((ROOT / "docs/archive" / name).is_file(), name)
+        d21 = (ROOT / "docs/archive/21_v37_视觉特效落地与小米天气APK参考分析.md").read_text(encoding="utf-8-sig")
+        for needle in ("## 10. 交互、过渡与页面切换动画专项审计", "HomeToCityListAnimationInfo", "alpha_enter", "spring_phy_default", "视觉样式清单"):
+            self.assertIn(needle, d21)
+        d14 = (ROOT / "docs/14_v10_全量交叉审计与下一步待办.md").read_text(encoding="utf-8-sig")
+        for needle in ("| E1 |", "| E2 |", "共享元素", "预测返回", "archive/21_v37_视觉特效落地与小米天气APK参考分析.md"):
+            self.assertIn(needle, d14)
+
     def test_live_doc_references_and_module_counts(self):
         rel_docs = [
             "README.md",
-            "docs/00_Android原生行星天气App详细方案.md",
-            "docs/01_行星温度与气候建模规格.md",
-            "docs/03_动态天空与主题规范.md",
-            "docs/04_v06_气候模型与回测报告.md",
-            "docs/08_v10_离线数据包与极简天气UI方案.md",
-            "docs/10_v10_工程架构与骨架说明.md",
+            "docs/archive/00_Android原生行星天气App详细方案.md",
+            "docs/archive/01_行星温度与气候建模规格.md",
+            "docs/archive/03_动态天空与主题规范.md",
+            "docs/archive/04_v06_气候模型与回测报告.md",
+            "docs/archive/08_v10_离线数据包与极简天气UI方案.md",
+            "docs/archive/10_v10_工程架构与骨架说明.md",
             "docs/19_v35_工作流切换交接文档.md",
             "docs/archive/18_v34_工作流切换交接文档.md",
             "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md",
@@ -744,7 +771,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             for old in old_paths:
                 self.assertNotIn(old, text, f"{rel} 仍引用 {old}")
 
-        for rel in ("README.md", "docs/03_动态天空与主题规范.md", "docs/08_v10_离线数据包与极简天气UI方案.md", "docs/19_v35_工作流切换交接文档.md", "docs/archive/18_v34_工作流切换交接文档.md", "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md"):
+        for rel in ("README.md", "docs/archive/03_动态天空与主题规范.md", "docs/archive/08_v10_离线数据包与极简天气UI方案.md", "docs/19_v35_工作流切换交接文档.md", "docs/archive/18_v34_工作流切换交接文档.md", "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md"):
             text = (ROOT / rel).read_text(encoding="utf-8-sig")
             self.assertNotIn("docs/14 0A", text, rel)
             self.assertNotIn("docs/14 0B", text, rel)
@@ -768,7 +795,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         d19 = (ROOT / "docs/19_v35_工作流切换交接文档.md").read_text(encoding="utf-8-sig")
         for needle in (
             "本交接文档所在提交",
-            "9 个 Gradle 模块",
+            "10 个 Gradle 模块",
             "](superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)",
             "docs/screenshots/c13_20261225",
             "145/145",
@@ -814,7 +841,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
                        "capture_c13_acceptance.py", "不向 UI 填充假数据"):
             self.assertIn(needle, shots_readme)
 
-        d10 = (ROOT / "docs/10_v10_工程架构与骨架说明.md").read_text(encoding="utf-8-sig")
+        d10 = (ROOT / "docs/archive/10_v10_工程架构与骨架说明.md").read_text(encoding="utf-8-sig")
         self.assertIn("10 个 Gradle 模块", d10)
         self.assertIn("161 项", d10)
         self.assertIn("11 项", d10)
