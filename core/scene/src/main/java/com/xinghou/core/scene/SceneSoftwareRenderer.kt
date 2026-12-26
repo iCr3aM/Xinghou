@@ -272,14 +272,14 @@ private class Ctx(
                 cloudLayer(0.8f, 0.4f, cloudC)
             }
             8 -> {
-                // 高海拔第一视角：天空 + 日晕/幻日 + 旗云/荚状云/吹雪 + 云海 + 星空/月相
-                val horizon = 0.60f + 0.012f * sin(u * 2.6f + 0.4f)
+                // ?????????????????????/????????
+                val skyVertical = ss(0f, 1f, v)
                 val skyHigh = mixc(floatArrayOf(0.10f, 0.26f, 0.54f), floatArrayOf(0.015f, 0.030f, 0.082f), night)
                 val skyLow = mixc(floatArrayOf(0.56f, 0.74f, 0.92f), floatArrayOf(0.09f, 0.15f, 0.27f), night)
-                col = mixc(skyHigh, skyLow, ss(0f, horizon, v))
-                addIn(col, floatArrayOf(0.95f, 0.45f, 0.22f), exp(-abs(v - horizon) * 12f) * 0.35f * daylight * (1f - daylight))
+                col = mixc(skyHigh, skyLow, skyVertical)
+                addIn(col, floatArrayOf(0.95f, 0.45f, 0.22f), exp(-abs(v - 0.52f) * 7f) * 0.18f * daylight * (1f - daylight))
                 if (night > 0.5f) {
-                    stars(0.984f, 0.95f, 0.70f)
+                    stars(0.984f, 0.95f, 1f)
                     moonDisc(0.82f, 0.46f, 0.032f, look.moonPhase, look.earthshine)
                 } else {
                     sunGlow(0.9f)
@@ -287,32 +287,31 @@ private class Ctx(
                     val sdLen = sqrt(sdx * sdx + sdy * sdy)
                     addIn(col, sunC, (ss(0.012f, 0f, abs(sdLen - 0.30f)) * 0.32f * 0.5f + ss(0.022f, 0f, sqrt((abs(sdx) - 0.32f).pow(2f) + (sdy * 1.4f).pow(2f))) * 0.42f * 0.7f) * (0.35f + 0.65f * cloud))
                 }
-                val wisp = fbm(u * 2.4f + t * 0.04f, v * 9f + 2f)
-                addIn(col, mixc(floatArrayOf(0.86f, 0.91f, 0.98f), floatArrayOf(0.20f, 0.24f, 0.34f), night), ss(0.56f, 0.90f, wisp) * ss(horizon - 0.34f, horizon - 0.08f, v) * (1f - ss(horizon - 0.02f, horizon + 0.06f, v)) * 0.14f * (0.5f + 0.5f * cloud))
-                val lentY = horizon - 0.26f + 0.025f * sin(u * 4f + t * 0.25f)
-                addIn(col, mixc(floatArrayOf(0.84f, 0.90f, 0.98f), floatArrayOf(0.22f, 0.26f, 0.36f), night), exp(-abs(v - lentY) * 34f) * ss(0.08f, 0.35f, u) * (1f - ss(0.62f, 0.92f, u)) * ss(0.34f, 0.76f, fbm(u * 4.2f - t * 0.12f, v * 18f)) * 0.26f * cloud)
+                val cloudUvX = u * 2.4f + t * 0.05f
+                val cloudUvY = v * 2.8f - t * 0.025f
+                val cloudLow = fbm(cloudUvX * 0.75f, cloudUvY * 0.75f + 0.7f)
+                val cloudMid = fbm(cloudUvX * 1.55f - t * 0.08f, cloudUvY * 1.55f + 1.9f)
+                val cloudHigh = fbm(cloudUvX * 3.1f + t * 0.13f, cloudUvY * 3.1f - 2.4f)
+                val cloudField = cl(cloudLow * 0.52f + cloudMid * 0.32f + cloudHigh * 0.16f, 0f, 1f)
+                val cloudMask = ss(0.30f - cloud * 0.12f, 0.80f, cloudField) * (0.46f + 0.54f * cloud)
+                val cloudShade = cl(0.38f + (cloudLow - fbm(cloudUvX * 0.75f + 0.12f, cloudUvY * 0.75f + 0.78f)) * 2.6f, 0.12f, 1f)
+                val cloudLight = mixc(floatArrayOf(0.94f, 0.98f, 1f), floatArrayOf(0.26f, 0.34f, 0.50f), night)
+                val cloudDark = mixc(floatArrayOf(0.42f, 0.54f, 0.72f), floatArrayOf(0.035f, 0.055f, 0.11f), night)
+                var volumeCloud = mixc(cloudDark, cloudLight, cloudShade)
+                val lightX = look.lightX
+                val lightY = -look.lightY
+                val lightLength = sqrt(lightX * lightX + lightY * lightY).coerceAtLeast(0.0001f)
+                val cloudRim = ss(0.18f, 0.90f, ((cloudMid - 0.5f) / lightLength) * lightX + ((cloudHigh - 0.5f) / lightLength) * lightY)
+                volumeCloud = mul(volumeCloud, mix(0.70f, 1.18f, cloudRim))
+                col = mixc(col, volumeCloud, cloudMask * 0.72f)
+                addIn(col, cloudLight, exp(-cloudField * 7f) * (0.05f + 0.16f * cloud))
                 if (precip > 1.5f) {
                     val bgx = u * 42f - t * 18f; val bgy = v * 26f + t * 3f
                     val bcx = floor(bgx); val bcy = floor(bgy)
                     val bfx = (bgx - bcx) - 0.5f; val bfy = (bgy - bcy) - 0.5f
-                    val ox = SceneNoise.hash21(bcx + 7.1f, bcy + 7.1f) * 0.4f; val oy = SceneNoise.hash21(bcx + 2.3f, bcy + 2.3f) * 0.3f
-                    val bd = sqrt(((bfx - ox) * 1.6f).pow(2f) + ((bfy - oy) * 0.5f).pow(2f))
-                    addIn(col, floatArrayOf(0.92f, 0.96f, 1f), ss(0.16f, 0.02f, bd) * (if (SceneNoise.hash21(bcx + 5.7f, bcy + 5.7f) >= 0.74f) 1f else 0f) * 0.34f * ss(horizon - 0.02f, horizon + 0.30f, v))
-                }
-                val below = v - horizon
-                if (below > 0f) {
-                    val z = 1f / (below + 0.05f)
-                    val cqx = (u - 0.5f) * z * 0.62f + t * 0.14f; val cqy = z * 0.34f
-                    val cn1 = fbm(cqx * 0.9f, cqy * 0.9f)
-                    val cn2 = fbm(cqx * 0.55f + t * 0.08f, cqy * 0.55f + 2.7f)
-                    val mixv = cl((0.5f + 0.5f * sin(z * 0.85f + cn1 * 6f + cn2 * 2.4f + t * 0.42f)) * 0.5f + cn1 * 0.46f, 0f, 1f)
-                    val seaDark = mixc(floatArrayOf(0.46f, 0.58f, 0.76f), floatArrayOf(0.05f, 0.08f, 0.14f), night)
-                    val seaLight = mixc(floatArrayOf(0.92f, 0.96f, 1f), floatArrayOf(0.22f, 0.28f, 0.42f), night)
-                    var sea = mixc(seaDark, seaLight, mixv)
-                    val lit = cl(0.46f + (cn1 - fbm((cqx + 0.14f) * 0.9f, (cqy + 0.10f) * 0.9f)) * 3.4f, 0.12f, 1.15f)
-                    sea = mul(sea, 0.66f + 0.46f * lit)
-                    col = mixc(col, sea, ss(horizon - 0.02f, horizon + 0.04f, v) * (0.35f + 0.65f * cloud))
-                    col = mixc(col, seaLight, exp(-abs(below) * 26f) * 0.22f * (0.4f + 0.6f * cloud))
+                    val bo = SceneNoise.hash21(bcx + 7.1f, bcy + 7.1f)
+                    val bd = sqrt(((bfx - bo * 0.4f) * 1.6f).pow(2f) + ((bfy - SceneNoise.hash21(bcx + 2.3f, bcy + 2.3f) * 0.3f) * 0.5f).pow(2f))
+                    addIn(col, floatArrayOf(0.92f, 0.96f, 1f), ss(0.16f, 0.02f, bd) * (if (SceneNoise.hash21(bcx + 5.7f, bcy + 5.7f) >= 0.74f) 1f else 0f) * 0.34f)
                 }
             }
             9 -> {
@@ -448,119 +447,68 @@ private class Ctx(
         val glow = deck.glow.rgb()
         val cloud = look.deckCover
         val storm = look.deckStorm
-        val horizon = 0.56f + 0.010f * sin(u * 2.2f + t * 6.2832f)
-        val sunPosX = if (style > 3.5f) 0.68f else 0.76f
-        val sunPosY = horizon - 0.06f
-        val sdx = (u - sunPosX) * aspect
-        val sdy = v - sunPosY
-        val sdist = sqrt(sdx * sdx + sdy * sdy)
-        val skyT = 1f - ss(0f, horizon + 0.06f, v)
-        var col = mixc(skyLow, skyHigh, cl(skyT, 0f, 1f).pow(0.72f))
-        addIn(col, glow, exp(-abs(v - horizon) * 10f) * 0.26f)
-        addIn(col, glow, exp(-sdist * (if (style > 3.5f) 3.2f else 2.6f)) * (if (style > 3.5f) 0.62f else 0.46f))
-        col = mixc(col, mul(glow, 1.08f), ss(0.075f, 0.018f, sdist) * (if (style > 3.5f) 0.55f else 0.40f))
-        val skyWisp = fbm(px * 2.2f + t * 0.20f, py * 7f + 1.3f)
-        val wispMask = ss(0.56f, 0.86f, skyWisp) * ss(horizon + 0.02f, horizon + 0.16f, v) * ss(0f, 0.10f, v - horizon)
-        addIn(col, cloudLight, wispMask * 0.14f * cloud * (1f - skyT))
+        val flow = t * (0.22f + 0.10f * storm) + look.spin * 6.2832f
+        val baseNoise = fbm(px * 1.8f + flow * 0.24f, py * 4.8f - flow * 0.08f)
+        val detailNoise = fbm(px * 4.4f - flow * 0.52f, py * 11f + flow * 0.18f)
+        val turbulence = fbm(px * 2.7f + detailNoise * 0.8f, py * 7.2f + baseNoise * 0.6f)
+        val bands = 0.5f + 0.5f * sin(py * 19f + baseNoise * 5.2f + turbulence * 2.2f + flow)
+        val gasField = cl(baseNoise * 0.48f + detailNoise * 0.22f + bands * 0.30f, 0f, 1f)
+        var col = mixc(skyHigh, skyLow, ss(0f, 1f, v))
+        var gas = mixc(cloudDark, cloudLight, gasField)
+        gas = mixc(gas, glow, ss(0.62f, 0.92f, turbulence) * 0.32f)
+        col = mixc(col, gas, (0.48f + 0.42f * cloud) * ss(0.12f, 0.92f, gasField))
+        addIn(col, cloudLight, ss(0.58f, 0.90f, detailNoise) * 0.08f * cloud)
         if (style > 0.5f && style < 1.5f) {
             val ringDist = abs((v - 0.25f) - 0.20f * (u - 0.5f) - 0.05f)
             val ring = ss(0.052f, 0f, ringDist) * (0.40f + 0.28f * sin(u * 9f))
             val ringGap = 1f - 0.65f * look.phenomena.saturnRingGap * ss(0.007f, 0f, abs(ringDist - 0.014f))
-            val ringShadow = 1f - 0.28f * look.phenomena.saturnRingGap * ss(0.04f, 0f, abs(v - (horizon + 0.10f)))
-            addIn(col, cloudLight, ring * ringGap * ringShadow * 0.40f * look.phenomena.ring * ss(0f, 0.22f, u) * (1f - ss(0.78f, 1f, u)))
+            addIn(col, cloudLight, ring * ringGap * 0.40f * look.phenomena.ring * ss(0f, 0.22f, u) * (1f - ss(0.78f, 1f, u)))
         }
         if (style > 1.5f && style < 2.5f) {
             val ringDist = abs((v - 0.23f) - 0.16f * (u - 0.5f))
             addIn(col, cloudLight, ss(0.022f, 0f, ringDist) * 0.14f)
         }
-        if (v > horizon - 0.03f) {
-            val below = max(v - horizon + 0.03f, 0.0008f)
-            val z = 1f / (below + 0.042f)
-            val stormWarp = storm * sin(z * 0.22f + t * 3f) * 0.18f
-            val q1x = (u - 0.5f) * z * 0.55f + t * 0.15f + stormWarp + look.spin * 6.2832f
-            val q1y = z * 0.30f
-            val n1 = fbm(q1x * 0.9f, q1y * 0.9f)
-            val w = fbm(q1x * 0.55f + t * 0.08f, q1y * 0.55f + 2.7f)
-            val bands = 0.5f + 0.5f * sin(z * 0.82f + n1 * 6f + w * 2.4f + t * 0.42f)
-            val baseMix = cl(bands * 0.52f + n1 * 0.46f, 0f, 1f)
-            var cloudCol = mixc(cloudDark, cloudLight, baseMix)
-            val n1b = fbm((q1x + 0.14f) * 0.9f, (q1y + 0.10f) * 0.9f)
-            val lit = cl(0.46f + (n1 - n1b) * 3.4f + (1f - below) * 0.18f, 0.14f, 1.18f)
-            cloudCol = mul(cloudCol, mix(0.62f, 1.12f, lit))
-            cloudCol = mixc(cloudCol, glow, lit.pow(3f) * 0.18f)
-            val detailSum = floatArrayOf(0f, 0f, 0f)
-            var detailWeight = 0f
-            for (i in 0 until min(cloudLayers, 3)) {
-                val fi = i.toFloat()
-                val shiftX = sin(z * 0.17f + fi) * storm * 0.12f
-                val shiftY = cos(z * 0.13f - fi) * storm * 0.12f
-                val qix = (u - 0.5f) * z * (0.86f + fi * 0.42f) + t * (0.14f + fi * 0.07f) + shiftX
-                val qiy = z * (0.38f + fi * 0.24f) + fi * 5.3f + shiftY
-                val ni = fbm(qix * (1.2f + fi * 0.38f), qiy * (1.2f + fi * 0.38f))
-                val niche = fbm(qix * 2.6f - t * 0.2f, qiy * 2.6f + fi)
-                val dens = ss(0.34f, 0.78f, ni * 0.68f + niche * 0.36f) * (0.48f + 0.52f * cloud)
-                val lightI = cl(0.34f + (ni - niche) * 1.8f + (1f - fi / 3f) * 0.24f, 0.10f, 1.18f)
-                var layerCol = mixc(cloudDark, cloudLight, lightI)
-                layerCol = mixc(layerCol, glow, lightI.pow(3f) * 0.24f)
-                addIn(detailSum, layerCol, dens)
-                detailWeight += dens
-            }
-            cloudCol = mixc(cloudCol, mul(detailSum, 1f / max(detailWeight, 0.001f)), cl(detailWeight * 0.48f, 0f, 0.82f))
-            cloudCol = mixc(cloudCol, mul(skyLow, 1.08f), (1f - ss(0f, 0.10f, below)) * 0.72f)
-            cloudCol = mul(cloudCol, 0.70f + 0.30f * ss(0f, 0.22f, below))
-            val deckMask = ss(horizon - 0.028f, horizon + 0.016f, v)
-            col = mixc(col, cloudCol, deckMask)
-            if (style < 0.5f) {
-                val vpx = (u - 0.62f) * aspect
-                val vpy = (v - (horizon + 0.13f)) * 2.4f
-                val vd = sqrt(vpx * vpx + vpy * vpy)
-                val swirl = fbm(atan2(vpy, vpx) * 2f + t * 0.6f, vd * 5f)
-                val vortex = ss(0.16f, 0.04f, vd) * (0.65f + 0.35f * swirl)
-                col = mixc(col, floatArrayOf(0.78f, 0.36f, 0.24f), vortex * 0.55f * max(look.phenomena.vortex, 0.2f))
-            } else if (style > 2.5f && style < 3.5f) {
-                val vpx = (u - 0.66f) * aspect
-                val vpy = (v - (horizon + 0.12f)) * 2.2f
-                col = mul(col, mix(1f, 0.55f, ss(0.14f, 0.04f, sqrt(vpx * vpx + vpy * vpy))))
-            } else if (style > 3.5f && style < 4.5f) {
-                val vpx = (u - 0.60f) * aspect
-                val vpy = (v - (horizon + 0.12f)) * 2.4f
-                val vd = sqrt(vpx * vpx + vpy * vpy)
-                val swirl = fbm(atan2(vpy, vpx) * 2f - t * 0.8f, vd * 4.5f)
-                col = mixc(col, glow, ss(0.13f, 0.035f, vd) * (0.36f + 0.26f * swirl))
-            }
-            if (style > 1.5f && style < 5.5f) {
-                val streak = fbm((u * 2.2f - t * 0.9f) * 2f, (v - horizon) * 16f)
-                val cirrus = ss(0.62f, 0.86f, streak) * (1f - ss(horizon + 0.02f, horizon + 0.25f, v)) * ss(0f, 0.04f, v - horizon)
-                addIn(col, cloudLight, cirrus * (if (style > 3.5f) 0.22f else 0.16f))
-            }
-            if (style > 5.5f) {
-                addIn(col, glow, 0.10f * (1f - ss(horizon, horizon + 0.36f, v)))
-            }
-            val ironRain = look.phenomena.ironRain
-            if (ironRain > 0.01f) {
-                val rgx = px * 66f
-                val rgy = py * 20f - t * 235f
-                val rcx = floor(rgx)
-                val rcy = floor(rgy)
-                val rfx = (rgx - rcx) - 0.5f
-                val rfy = (rgy - rcy) - 0.5f
-                val rox = (SceneNoise.hash21(rcx + 2.1f, rcy + 2.1f) - 0.5f) * 0.5f
-                val roy = (SceneNoise.hash21(rcx + 6.7f, rcy + 6.7f) - 0.5f) * 0.2f
-                val rdx = (rfx - rox) * 1.5f
-                val rdy = (rfy - roy) * 0.30f
-                val rd = sqrt(rdx * rdx + rdy * rdy)
-                val iron = (if (SceneNoise.hash21(rcx, rcy) >= 0.966f) 1f else 0f) * ss(0.15f, 0.02f, rd)
-                addIn(col, floatArrayOf(0.92f, 0.86f, 0.78f), iron * 0.55f * ironRain * ss(horizon, horizon + 0.36f, v))
-            }
-            if (style < 0.5f || (style > 3.5f && style < 4.5f) || storm > 0.72f) {
-                val flash = max(0f, sin(u * 17f + t * 6.2832f * 3f)).pow(18f) * ss(0.42f, 0.85f, fbm(u * 9f + t * 2f, v * 7f))
-                val flick = ss(0.86f, 1f, sin(t * 6.2832f * 7f + u * 12f))
-                addIn(col, floatArrayOf(0.86f, 0.92f, 1f), flash * flick * 0.78f * ss(horizon, horizon + 0.30f, v))
-            }
+        if (style < 0.5f) {
+            val vx = (u - 0.62f) * aspect
+            val vy = v - 0.46f
+            val vd = sqrt(vx * vx + vy * vy)
+            val swirl = fbm(atan2(vy, vx) * 2f + t * 0.6f, vd * 5f)
+            col = mixc(col, floatArrayOf(0.78f, 0.36f, 0.24f), ss(0.16f, 0.04f, vd) * (0.65f + 0.35f * swirl) * 0.55f * max(look.phenomena.vortex, 0.2f))
+        } else if (style > 2.5f && style < 3.5f) {
+            val vx = (u - 0.66f) * aspect
+            val vy = v - 0.44f
+            col = mul(col, mix(1f, 0.55f, ss(0.14f, 0.04f, sqrt(vx * vx + vy * vy))))
+        } else if (style > 3.5f && style < 4.5f) {
+            val vx = (u - 0.60f) * aspect
+            val vy = v - 0.43f
+            val vd = sqrt(vx * vx + vy * vy)
+            val swirl = fbm(atan2(vy, vx) * 2f - t * 0.8f, vd * 4.5f)
+            col = mixc(col, glow, ss(0.13f, 0.035f, vd) * (0.36f + 0.26f * swirl))
+        } else if (style > 5.5f) {
+            addIn(col, glow, 0.10f * ss(0.15f, 0.85f, gasField))
+        }
+        if (style > 1.5f && style < 5.5f) {
+            val cirrus = ss(0.62f, 0.86f, fbm((u * 2.2f - t * 0.9f) * 2f, v * 16f))
+            addIn(col, cloudLight, cirrus * (if (style > 3.5f) 0.22f else 0.16f) * cloud)
+        }
+        val ironRain = look.phenomena.ironRain
+        if (ironRain > 0.01f) {
+            val rgx = px * 66f; val rgy = py * 20f - t * 235f
+            val rcx = floor(rgx); val rcy = floor(rgy)
+            val rfx = (rgx - rcx) - 0.5f; val rfy = (rgy - rcy) - 0.5f
+            val rox = (SceneNoise.hash21(rcx + 2.1f, rcy + 2.1f) - 0.5f) * 0.5f
+            val roy = (SceneNoise.hash21(rcx + 6.7f, rcy + 6.7f) - 0.5f) * 0.2f
+            val iron = (if (SceneNoise.hash21(rcx, rcy) >= 0.966f) 1f else 0f) * ss(0.15f, 0.02f, sqrt(((rfx - rox) * 1.5f).pow(2f) + ((rfy - roy) * 0.30f).pow(2f)))
+            addIn(col, floatArrayOf(0.92f, 0.86f, 0.78f), iron * 0.55f * ironRain)
+        }
+        if (style < 0.5f || (style > 3.5f && style < 4.5f) || storm > 0.72f) {
+            val flash = max(0f, sin(u * 17f + t * 6.2832f * 3f)).pow(18f) * ss(0.42f, 0.85f, fbm(u * 9f + t * 2f, v * 7f))
+            val flick = ss(0.86f, 1f, sin(t * 6.2832f * 7f + u * 12f))
+            addIn(col, floatArrayOf(0.86f, 0.92f, 1f), flash * flick * 0.78f)
         }
         col = mixc(col, mul(skyLow, 0.45f), ss(0.88f, 1f, v) * 0.5f)
         col = mul(col, mix(0.62f, 1f, ss(0f, 0.62f, u)) * mix(0.78f, 1f, ss(0f, 0.14f, v)))
-        return col
+        return mul(col, look.exposure)
     }
 
     // ---------- SUN_AGSL 移植 ----------
@@ -573,18 +521,20 @@ private class Ctx(
         val inDisc = ss(discR, discR - 0.006f, r)
         var col = floatArrayOf(0.012f, 0.006f, 0.004f)
         val ang = atan2(pyy, pxx)
-        val streamer = 0.55f + 0.45f * sin(ang * 9f + t * 1.4f) * sin(ang * 4f - t * 0.8f)
-        val corona = exp(-max(r - discR, 0f) * 7.5f) * (0.55f + 0.45f * streamer)
+        val coronaNoise = 0.55f + 0.45f * sin(ang * 9f + t * 1.4f) * sin(ang * 4f - t * 0.8f)
+        val corona = exp(-max(r - discR, 0f) * 7.5f) * (0.55f + 0.45f * coronaNoise)
         addIn(col, floatArrayOf(1f, 0.72f, 0.38f), corona * 0.55f)
         addIn(col, floatArrayOf(1f, 0.92f, 0.76f), exp(-max(r - discR, 0f) * 26f) * 0.65f)
-        for (i in 0 until 4) {
+        // ???????????????????
+        for (i in 0 until 3) {
             val fi = i.toFloat()
-            val pa = -2.4f + fi * 1.25f + 0.35f * sin(t * 2f + fi * 1.7f)
-            val arcR = discR + 0.035f + 0.025f * sin(fi * 2.3f + t * 1.1f)
+            val pa = -2.35f + fi * 1.55f + 0.24f * sin(t * 1.8f + fi * 1.7f)
             val da = abs(atan2(sin(ang - pa), cos(ang - pa)))
-            val promRing = exp(-abs(r - arcR) * 90f) * (1f - ss(0.10f, 0.24f, da))
-            addIn(col, floatArrayOf(1f, 0.42f, 0.16f), promRing * 0.85f * (0.55f + 0.75f * look.phenomena.solarActivity))
-            addIn(col, floatArrayOf(1f, 0.68f, 0.30f), exp(-abs(r - arcR) * 34f) * (1f - ss(0.12f, 0.30f, da)) * 0.22f)
+            val arcRadius = discR + 0.030f + 0.018f * sin(fi * 2.1f + t * 1.1f)
+            val arch = exp(-abs(r - arcRadius) * 72f) * (1f - ss(0.08f, 0.25f, da))
+            val foot = exp(-abs(da) * 26f) * ss(discR + 0.005f, discR + 0.055f, r) * (1f - ss(0.07f, 0.14f, da))
+            addIn(col, floatArrayOf(1f, 0.42f, 0.16f), arch * 0.78f * (0.55f + 0.75f * look.phenomena.solarActivity))
+            addIn(col, floatArrayOf(1f, 0.68f, 0.30f), foot * 0.26f)
         }
         if (inDisc > 0.001f) {
             val spx = pxx / discR

@@ -1,11 +1,12 @@
-package com.xinghou.core.scene
+﻿package com.xinghou.core.scene
 
 import com.xinghou.core.model.CelestialBody
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
- * 目的地管理页卡片的共享场景静态帧：与首页 Hero 共用 [sceneLookFor] / [heroPalette] / [SceneSoftwareRenderer]，
- * 按 160×96 低分辨率生成，与条件、太阳高度/方位、月相与场景色板分桶缓存，不触发实时 GL/AGSL。
+ * 鐩殑鍦扮鐞嗛〉鍗＄墖鐨勫叡浜満鏅潤鎬佸抚锛氫笌棣栭〉 Hero 鍏辩敤 [sceneLookFor] / [heroPalette] / [SceneSoftwareRenderer]锛?
+ * 鎸?160脳96 浣庡垎杈ㄧ巼鐢熸垚锛屼笌鏉′欢銆佸お闃抽珮搴?鏂逛綅銆佹湀鐩镐笌鍦烘櫙鑹叉澘鍒嗘《缂撳瓨锛屼笉瑙﹀彂瀹炴椂 GL/AGSL銆?
  */
 object ScenePreview {
     const val WIDTH: Int = 160
@@ -14,7 +15,7 @@ object ScenePreview {
     const val OCTAVES: Int = 3
     const val CLOUD_LAYERS: Int = 2
 
-    /** 缓存键：目的地/场景/天气 + 太阳高度 2° 分桶 + 方位 5° 分桶 + 月相 1/30 分桶 + 海拔 250m 分桶。 */
+    /** 缂撳瓨閿細鐩殑鍦?鍦烘櫙/澶╂皵 + 澶槼楂樺害 2掳 鍒嗘《 + 鏂逛綅 5掳 鍒嗘《 + 鏈堢浉 1/30 鍒嗘《 + 娴锋嫈 250m 鍒嗘《銆?*/
     fun key(body: CelestialBody, epochMillis: Long): String {
         val elevationBucket = (body.solarElevationDeg / 2.0).roundToInt()
         val azimuthBucket = (body.solarAzimuthDeg / 5.0).roundToInt()

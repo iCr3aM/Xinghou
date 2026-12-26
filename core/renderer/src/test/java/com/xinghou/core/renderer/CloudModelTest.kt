@@ -42,8 +42,11 @@ class CloudModelTest {
         assertEquals(CloudParams.TYPE_BANDS, jupiterStorm.type)
 
         val alpine = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 0f, 5200.0, SceneQuality.HIGH)
-        assertEquals(0.12f, alpine.altitude, 1e-6f)
-        assertEquals(CloudParams.TYPE_CUMULUS, alpine.type)
+        assertEquals(0.0f, alpine.altitude, 1e-6f)
+        assertEquals(1.0f, alpine.thickness, 1e-6f)
+        assertEquals(CloudParams.TYPE_ALPINE, alpine.type)
+        val lowland = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "clear", 0f, 800.0, SceneQuality.HIGH)
+        assertEquals(CloudParams.TYPE_CUMULUS, lowland.type)
     }
 
     @Test

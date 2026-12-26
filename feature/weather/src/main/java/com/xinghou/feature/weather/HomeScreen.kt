@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
@@ -91,6 +92,7 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.SceneThemeSpec
 import com.xinghou.core.model.TemperatureUnit
+import com.xinghou.core.scene.heroPalette
 import com.xinghou.feature.weather.home.AlertCarousel
 import com.xinghou.feature.weather.home.AlertDetailSheet
 import com.xinghou.feature.weather.home.FooterNote
@@ -153,10 +155,13 @@ fun HomeScreen(
     val unit = state.temperatureUnit
     val body = state.selectedBody
     val motionEnabled = LocalMotionEnabled.current
+    val climateBrush = body?.let { heroPalette(it).let { palette ->
+        Brush.verticalGradient(listOf(palette.contentTop, palette.contentMid, palette.contentBottom))
+    } }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.canvas),
+            .then(if (climateBrush == null) Modifier.background(colors.canvas) else Modifier.background(climateBrush)),
     ) {
         if (body == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -299,7 +304,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .background(colors.canvas)
+                        .background(Brush.verticalGradient(listOf(heroPalette(body).contentBottom, colors.canvas)))
                         .navigationBarsPadding()
                         .height(LayoutTokens.dockOverlayHeight)
                         .testTag("dock_bounds_anchor"),
@@ -407,6 +412,10 @@ private fun HomePageContent(
         else -> LayoutTokens.pageHorizontalPadding
     }
     val contentWidthDp = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2
+    val climateBrush = remember(body) {
+        val palette = heroPalette(body)
+        Brush.verticalGradient(listOf(palette.contentTop, palette.contentMid, palette.contentBottom))
+    }
     val sectionModifier = Modifier
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
@@ -429,7 +438,7 @@ private fun HomePageContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.canvas),
+            .background(climateBrush),
     ) {
         LazyColumn(
             state = listState,
@@ -450,6 +459,7 @@ private fun HomePageContent(
                     maxTempOverride = if (landscape) 64f else null,
                     unit = unit,
                     paused = paused,
+                    heroSemanticsHidden = showHeader,
                     onTitleClick = onOpenManage,
                     onToggleUnit = onToggleUnit,
                 )

@@ -26,18 +26,20 @@ vec3 sunPhotosphere(vec2 uv, float aspect, float t) {
     float inDisc = smoothstep(discR, discR - 0.006, r);
     vec3 col = vec3(0.012, 0.006, 0.004);
     float ang = atan(p.y, p.x);
-    float streamer = 0.55 + 0.45 * sin(ang * 9.0 + t * 1.4) * sin(ang * 4.0 - t * 0.8);
-    float corona = exp(-max(r - discR, 0.0) * 7.5) * (0.55 + 0.45 * streamer);
+    float coronaNoise = 0.55 + 0.45 * sin(ang * 9.0 + t * 1.4) * sin(ang * 4.0 - t * 0.8);
+    float corona = exp(-max(r - discR, 0.0) * 7.5) * (0.55 + 0.45 * coronaNoise);
     col += vec3(1.0, 0.72, 0.38) * corona * 0.55;
     col += vec3(1.0, 0.92, 0.76) * exp(-max(r - discR, 0.0) * 26.0) * 0.65;
-    for (int i = 0; i < 4; i++) {
+    // ???????????????????
+    for (int i = 0; i < 3; i++) {
         float fi = float(i);
-        float pa = -2.4 + fi * 1.25 + 0.35 * sin(t * 2.0 + fi * 1.7);
-        float arcR = discR + 0.035 + 0.025 * sin(fi * 2.3 + t * 1.1);
+        float pa = -2.35 + fi * 1.55 + 0.24 * sin(t * 1.8 + fi * 1.7);
         float da = abs(atan(sin(ang - pa), cos(ang - pa)));
-        float promRing = exp(-abs(r - arcR) * 90.0) * (1.0 - smoothstep(0.10, 0.24, da));
-        col += vec3(1.0, 0.42, 0.16) * promRing * 0.85;
-        col += vec3(1.0, 0.68, 0.30) * exp(-abs(r - arcR) * 34.0) * (1.0 - smoothstep(0.12, 0.30, da)) * 0.22;
+        float arcRadius = discR + 0.030 + 0.018 * sin(fi * 2.1 + t * 1.1);
+        float arch = exp(-abs(r - arcRadius) * 72.0) * (1.0 - smoothstep(0.08, 0.25, da));
+        float foot = exp(-abs(da) * 26.0) * smoothstep(discR + 0.005, discR + 0.055, r) * (1.0 - smoothstep(0.07, 0.14, da));
+        col += vec3(1.0, 0.42, 0.16) * arch * 0.78;
+        col += vec3(1.0, 0.68, 0.30) * foot * 0.26;
     }
     if (inDisc > 0.001) {
         vec2 sp = p / discR;

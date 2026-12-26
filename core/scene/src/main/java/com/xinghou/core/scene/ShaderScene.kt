@@ -659,21 +659,18 @@ half4 main(float2 fragCoord) {
         float n = fbm(q + float2(t * 0.8, 0.0));
         col = mix(col, uCloudColor, smoothstep(0.54, 0.80, n) * 0.22 * (1.0 - smoothstep(0.58, 0.86, uv.y)));
     } else if (uMode < 8.5) {
-        // 高海拔第一视角：稀薄深蓝天空 + 日晕/幻日 + 云海 + 旗云/卷云 + 星空/月相/晨昏霞光（无山体地形）
-        float night = uNight;
-        float horizon = 0.60 + 0.012 * sin(uv.x * 2.6 + 0.4);
-        float3 skyHigh = mix(float3(0.10, 0.26, 0.54), float3(0.015, 0.030, 0.082), night);
-        float3 skyLow = mix(float3(0.56, 0.74, 0.92), float3(0.09, 0.15, 0.27), night);
-        col = mix(skyHigh, skyLow, smoothstep(0.0, horizon, uv.y));
-        // 晨昏霞光带
-        col += float3(0.95, 0.45, 0.22) * exp(-abs(uv.y - horizon) * 12.0) * 0.35 * uDaylight * (1.0 - uDaylight);
-        if (night > 0.5) {
-            col += float3(0.85, 0.90, 1.0) * starfield(p * 140.0, t, 0.984) * 0.95 * (1.0 - smoothstep(0.34, 0.70, uv.y));
+        // ?????????????????????/????????
+        float skyVertical = smoothstep(0.0, 1.0, uv.y);
+        float3 skyHigh = mix(float3(0.10, 0.26, 0.54), float3(0.015, 0.030, 0.082), uNight);
+        float3 skyLow = mix(float3(0.56, 0.74, 0.92), float3(0.09, 0.15, 0.27), uNight);
+        col = mix(skyHigh, skyLow, skyVertical);
+        col += float3(0.95, 0.45, 0.22) * exp(-abs(uv.y - 0.52) * 7.0) * 0.18 * uDaylight * (1.0 - uDaylight);
+        if (uNight > 0.5) {
+            col += float3(0.85, 0.90, 1.0) * starfield(p * 140.0, t, 0.984) * 0.95;
             float bd = (uv.y - 0.30 - 0.10 * sin(uv.x * 3.0 + 0.8)) * 4.6;
             float band = exp(-bd * bd);
             float dustBand = fbm(p * float2(3.0, 6.0) + float2(t * 0.02, 0.0));
             col += float3(0.34, 0.40, 0.62) * band * dustBand * 0.36;
-            // 月球：真实月相 + 地球反照微光
             float2 md = float2((uv.x - 0.82) * aspect, uv.y - 0.46);
             float mdist = length(md);
             float3 mL = float3(sin(uMoonPhase * 6.2831853), 0.0, cos(uMoonPhase * 6.2831853));
@@ -689,52 +686,33 @@ half4 main(float2 fragCoord) {
             float sdLen = length(sd);
             col += uSunColor * exp(-sdLen * 3.6) * 0.42;
             col = mix(col, uSunColor, smoothstep(0.055, 0.018, sdLen) * 0.80);
-            // 22° 冰晶日晕与左右幻日（高海拔卷云冰晶折射）
             float halo = smoothstep(0.012, 0.0, abs(sdLen - 0.30)) * 0.32;
             float parhelia = smoothstep(0.022, 0.0, length(float2(abs(sd.x) - 0.32, sd.y * 1.4))) * 0.42;
             col += uSunColor * (halo * 0.5 + parhelia * 0.7) * (0.35 + 0.65 * uCloud);
         }
-        // 高层卷云 / 荚状云丝
-        float wisp = fbm(float2(uv.x * 2.4 + t * 0.04, uv.y * 9.0 + 2.0));
-        float wispMask = smoothstep(0.56, 0.90, wisp) * smoothstep(horizon - 0.34, horizon - 0.08, uv.y)
-            * (1.0 - smoothstep(horizon - 0.02, horizon + 0.06, uv.y));
-        col += mix(float3(0.86, 0.91, 0.98), float3(0.20, 0.24, 0.34), night) * wispMask * 0.14 * (0.5 + 0.5 * uCloud);
-        // 旗云：自右侧主峰方向拖出的长条对流云（高海拔强风标志性天气）
-        float flagY = horizon - 0.16 + 0.035 * sin(uv.x * 5.0 + t * 0.8);
-        float flagBand = exp(-abs(uv.y - flagY) * 26.0) * smoothstep(0.35, 0.95, uv.x) * (1.0 - smoothstep(0.92, 1.02, uv.x));
-        float flagN = fbm(float2(uv.x * 6.0 - t * 0.35, uv.y * 12.0 + 1.7));
-        col += mix(float3(0.88, 0.92, 0.98), float3(0.22, 0.26, 0.36), night) * flagBand * smoothstep(0.30, 0.72, flagN) * 0.34 * uCloud;
-        // 荚状云：山地波形成的叠层透镜云带
-        float lentY = horizon - 0.26 + 0.025 * sin(uv.x * 4.0 + t * 0.25);
-        float lentBand = exp(-abs(uv.y - lentY) * 34.0) * smoothstep(0.08, 0.35, uv.x) * (1.0 - smoothstep(0.62, 0.92, uv.x));
-        float lentN = fbm(float2(uv.x * 4.2 - t * 0.12, uv.y * 18.0));
-        col += mix(float3(0.84, 0.90, 0.98), float3(0.22, 0.26, 0.36), night) * lentBand * smoothstep(0.34, 0.76, lentN) * 0.26 * uCloud;
-        // 吹雪：强风斜向雪粒（仅降雪天气）
+        // ?????????????????????????????????
+        float2 cloudUv = float2(uv.x * 2.4 + t * 0.05, uv.y * 2.8 - t * 0.025);
+        float cloudLow = fbm(cloudUv * 0.75 + float2(0.0, 0.7));
+        float cloudMid = fbm(cloudUv * 1.55 + float2(-t * 0.08, 1.9));
+        float cloudHigh = fbm(cloudUv * 3.1 + float2(t * 0.13, -2.4));
+        float cloudField = clamp(cloudLow * 0.52 + cloudMid * 0.32 + cloudHigh * 0.16, 0.0, 1.0);
+        float cloudMask = smoothstep(0.30 - uCloud * 0.12, 0.80, cloudField) * (0.46 + 0.54 * uCloud);
+        float cloudShade = clamp(0.38 + (cloudLow - fbm(cloudUv * 0.75 + float2(0.12, 0.78))) * 2.6, 0.12, 1.0);
+        float3 cloudLight = mix(float3(0.94, 0.98, 1.0), float3(0.26, 0.34, 0.50), uNight);
+        float3 cloudDark = mix(float3(0.42, 0.54, 0.72), float3(0.035, 0.055, 0.11), uNight);
+        float3 volumeCloud = mix(cloudDark, cloudLight, cloudShade);
+        float2 lightVector = normalize(float2(uLightDir.x, -uLightDir.y));
+        float cloudRim = smoothstep(0.18, 0.90, dot(normalize(float2(cloudMid - 0.5, cloudHigh - 0.5)), lightVector));
+        volumeCloud *= mix(0.70, 1.18, cloudRim);
+        col = mix(col, volumeCloud, cloudMask * 0.72);
+        col += cloudLight * exp(-cloudField * 7.0) * (0.05 + 0.16 * uCloud);
         if (uPrecip > 1.5) {
             float2 bg = float2(uv.x * 42.0 - t * 18.0, uv.y * 26.0 + t * 3.0);
             float2 bc = floor(bg);
             float2 bf = fract(bg) - 0.5;
             float bo = hash21(bc + 7.1);
             float bokeh = smoothstep(0.16, 0.02, length((bf - float2(bo * 0.4, hash21(bc + 2.3) * 0.3)) * float2(1.6, 0.5)));
-            col += float3(0.92, 0.96, 1.0) * bokeh * step(0.74, hash21(bc + 5.7)) * 0.34 * smoothstep(horizon - 0.02, horizon + 0.30, uv.y);
-        }
-        // 云海：地平线以下俯视云顶，自阴影与云隙深度
-        float below = uv.y - horizon;
-        if (below > 0.0) {
-            float z = 1.0 / (below + 0.05);
-            float2 cq = float2((uv.x - 0.5) * z * 0.62 + t * 0.14, z * 0.34);
-            float cn1 = fbm(cq * 0.9);
-            float cn2 = fbm(cq * 0.55 + float2(t * 0.08, 2.7));
-            float bands = 0.5 + 0.5 * sin(z * 0.85 + cn1 * 6.0 + cn2 * 2.4 + t * 0.42);
-            float mixv = clamp(bands * 0.5 + cn1 * 0.46, 0.0, 1.0);
-            float3 seaDark = mix(float3(0.46, 0.58, 0.76), float3(0.05, 0.08, 0.14), night);
-            float3 seaLight = mix(float3(0.92, 0.96, 1.0), float3(0.22, 0.28, 0.42), night);
-            float3 sea = mix(seaDark, seaLight, mixv);
-            float lit = clamp(0.46 + (cn1 - fbm((cq + float2(0.14, 0.10)) * 0.9)) * 3.4 + dot(normalize(uLightDir), normalize(float3(-0.35, -0.55, 0.75))) * 0.18, 0.12, 1.15);
-            sea *= mix(0.66, 1.12, lit);
-            col = mix(col, sea, smoothstep(horizon - 0.02, horizon + 0.04, uv.y) * (0.35 + 0.65 * uCloud));
-            // 冰雾贴附地平线
-            col = mix(col, seaLight, exp(-abs(below) * 26.0) * 0.22 * (0.4 + 0.6 * uCloud));
+            col += float3(0.92, 0.96, 1.0) * bokeh * step(0.74, hash21(bc + 5.7)) * 0.34;
         }
     } else if (uMode < 9.5) {
         // 黑洞：事件视界阴影、光子环、吸积盘透镜与轨道热斑
@@ -889,125 +867,64 @@ half4 main(float2 fragCoord) {
     float2 uv = fragCoord / iResolution;
     float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
-    float horizon = 0.56 + 0.010 * sin(uv.x * 2.2 + t * 6.2832);
-    float sunPosX = uStyle > 3.5 ? 0.68 : 0.76;
-    float2 sunPos = float2(sunPosX, horizon - 0.06);
-    float2 sd = float2((uv.x - sunPos.x) * aspect, uv.y - sunPos.y);
-    float sdist = length(sd);
-    // 1 bar 云层高度的天空：厚大气散射 + 临边霾 + 太阳辉光
-    float skyT = 1.0 - smoothstep(0.0, horizon + 0.06, uv.y);
-    float3 col = mix(uSkyLow, uSkyHigh, pow(clamp(skyT, 0.0, 1.0), 0.72));
-    col += uGlow * exp(-abs(uv.y - horizon) * 10.0) * 0.26;
-    col += uGlow * exp(-sdist * (uStyle > 3.5 ? 3.2 : 2.6)) * (uStyle > 3.5 ? 0.62 : 0.46);
-    col = mix(col, uGlow * 1.08, smoothstep(0.075, 0.018, sdist) * (uStyle > 3.5 ? 0.55 : 0.40));
-    // 高层薄云丝：随云量与天气扰动
-    float skyWisp = fbm(float2(p.x * 2.2 + t * 0.20, p.y * 7.0 + 1.3));
-    float wispMask = smoothstep(0.56, 0.86, skyWisp)
-        * smoothstep(horizon + 0.02, horizon + 0.16, uv.y)
-        * smoothstep(0.0, 0.10, uv.y - horizon);
-    col += uCloudLight * wispMask * 0.14 * uCloud * (1.0 - skyT);
-    // 土星：天空中淡淡的光环弧
+    float flow = t * (0.22 + 0.10 * uStorm) + uSpin * 6.2832;
+    float baseNoise = fbm(p * float2(1.8, 4.8) + float2(flow * 0.24, -flow * 0.08));
+    float detailNoise = fbm(p * float2(4.4, 11.0) + float2(-flow * 0.52, flow * 0.18));
+    float turbulence = fbm(p * float2(2.7, 7.2) + float2(detailNoise * 0.8, baseNoise * 0.6));
+    float bands = 0.5 + 0.5 * sin(uv.y * 19.0 + baseNoise * 5.2 + turbulence * 2.2 + flow);
+    float gasField = clamp(baseNoise * 0.48 + detailNoise * 0.22 + bands * 0.30, 0.0, 1.0);
+    float3 col = mix(uSkyHigh, uSkyLow, smoothstep(0.0, 1.0, uv.y));
+    float3 gas = mix(uCloudDark, uCloudLight, gasField);
+    gas = mix(gas, uGlow, smoothstep(0.62, 0.92, turbulence) * 0.32);
+    col = mix(col, gas, (0.48 + 0.42 * uCloud) * smoothstep(0.12, 0.92, gasField));
+    col += uCloudLight * smoothstep(0.58, 0.90, detailNoise) * 0.08 * uCloud;
     if (uStyle > 0.5 && uStyle < 1.5) {
         float ringDist = abs((uv.y - 0.25) - 0.20 * (uv.x - 0.5) - 0.05);
         float ring = smoothstep(0.052, 0.0, ringDist) * (0.40 + 0.28 * sin(uv.x * 9.0));
         float ringGap = 1.0 - 0.65 * uPhenomena5.y * smoothstep(0.007, 0.0, abs(ringDist - 0.014));
-        float ringShadow = 1.0 - 0.28 * uPhenomena5.y * smoothstep(0.04, 0.0, abs(uv.y - (horizon + 0.10)));
-        col += uCloudLight * ring * ringGap * ringShadow * 0.40 * uPhenomena4.y * smoothstep(0.0, 0.22, uv.x) * (1.0 - smoothstep(0.78, 1.0, uv.x));
+        col += uCloudLight * ring * ringGap * 0.40 * uPhenomena4.y * smoothstep(0.0, 0.22, uv.x) * (1.0 - smoothstep(0.78, 1.0, uv.x));
     }
-    // 天王星：极细暗环
     if (uStyle > 1.5 && uStyle < 2.5) {
         float ringDist = abs((uv.y - 0.23) - 0.16 * (uv.x - 0.5));
         col += uCloudLight * smoothstep(0.022, 0.0, ringDist) * 0.14;
     }
-    // 云海：透视铺开的多层云顶、自阴影与云隙深度（随 uDetail 控制层数）
-    if (uv.y > horizon - 0.03) {
-        float2 cloudUV = uv;
-        float below = max(uv.y - horizon + 0.03, 0.0008);
-        float z = 1.0 / (below + 0.042);
-        float stormWarp = uStorm * sin(z * 0.22 + t * 3.0) * 0.18;
-        float2 q1 = float2((cloudUV.x - 0.5) * z * 0.55 + t * 0.15 + stormWarp + uSpin * 6.2832, z * 0.30);
-        float n1 = fbm(q1 * 0.9);
-        float w = fbm(q1 * 0.55 + float2(t * 0.08, 2.7));
-        float bands = 0.5 + 0.5 * sin(z * 0.82 + n1 * 6.0 + w * 2.4 + t * 0.42);
-        float baseMix = clamp(bands * 0.52 + n1 * 0.46, 0.0, 1.0);
-        float3 cloud = mix(uCloudDark, uCloudLight, baseMix);
-        float n1b = fbm((q1 + float2(0.14, 0.10)) * 0.9);
-        float lit = clamp(0.46 + (n1 - n1b) * 3.4 + (1.0 - below) * 0.18, 0.14, 1.18);
-        cloud *= mix(0.62, 1.12, lit);
-        cloud = mix(cloud, uGlow, pow(lit, 3.0) * 0.18);
-        float3 detailSum = float3(0.0);
-        float detailWeight = 0.0;
-        for (int i = 0; i < 3; i++) {
-            if (float(i) >= uDetail) break;
-            float fi = float(i);
-            float2 stormShift = float2(sin(z * 0.17 + fi), cos(z * 0.13 - fi)) * uStorm * 0.12;
-            float2 qi = float2(
-                (cloudUV.x - 0.5) * z * (0.86 + fi * 0.42) + t * (0.14 + fi * 0.07) + stormShift.x,
-                z * (0.38 + fi * 0.24) + fi * 5.3 + stormShift.y
-            );
-            float ni = fbm(qi * (1.2 + fi * 0.38));
-            float niche = fbm(qi * 2.6 + float2(-t * 0.2, fi));
-            float dens = smoothstep(0.34, 0.78, ni * 0.68 + niche * 0.36) * (0.48 + 0.52 * uCloud);
-            float lightI = clamp(0.34 + (ni - niche) * 1.8 + (1.0 - fi / 3.0) * 0.24, 0.10, 1.18);
-            float3 layerCol = mix(uCloudDark, uCloudLight, lightI);
-            layerCol = mix(layerCol, uGlow, pow(lightI, 3.0) * 0.24);
-            detailSum += layerCol * dens;
-            detailWeight += dens;
-        }
-        cloud = mix(cloud, detailSum / max(detailWeight, 0.001), clamp(detailWeight * 0.48, 0.0, 0.82));
-        cloud = mix(cloud, uSkyLow * 1.08, (1.0 - smoothstep(0.0, 0.10, below)) * 0.72);
-        cloud *= 0.70 + 0.30 * smoothstep(0.0, 0.22, below);
-        float deckMask = smoothstep(horizon - 0.028, horizon + 0.016, uv.y);
-        col = mix(col, cloud, deckMask);
-        // 木星大红斑 / 海王星暗斑 / 热木星高温亮区
-        if (uStyle < 0.5) {
-            float2 vp = float2((uv.x - 0.62) * aspect, (uv.y - (horizon + 0.13)) * 2.4);
-            float vd = length(vp);
-            float swirl = fbm(float2(atan(vp.y, vp.x) * 2.0 + t * 0.6, vd * 5.0));
-            float vortex = smoothstep(0.16, 0.04, vd) * (0.65 + 0.35 * swirl);
-            col = mix(col, float3(0.78, 0.36, 0.24), vortex * 0.55 * max(uPhenomena2.w, 0.2));
-        } else if (uStyle > 2.5 && uStyle < 3.5) {
-            float2 vp = float2((uv.x - 0.66) * aspect, (uv.y - (horizon + 0.12)) * 2.2);
-            col *= mix(1.0, 0.55, smoothstep(0.14, 0.04, length(vp)));
-        } else if (uStyle > 3.5 && uStyle < 4.5) {
-            float2 vp = float2((uv.x - 0.60) * aspect, (uv.y - (horizon + 0.12)) * 2.4);
-            float vd = length(vp);
-            float swirl = fbm(float2(atan(vp.y, vp.x) * 2.0 - t * 0.8, vd * 4.5));
-            col = mix(col, uGlow, smoothstep(0.13, 0.035, vd) * (0.36 + 0.26 * swirl));
-        }
-        // 冰巨星与亚海王星：快速卷云带（style 6 热木星为高温岩云，不加冰晶卷云）
-        if (uStyle > 1.5 && uStyle < 5.5) {
-            float streak = fbm(float2((uv.x * 2.2 - t * 0.9) * 2.0, (uv.y - horizon) * 16.0));
-            float cirrus = smoothstep(0.62, 0.86, streak)
-                * (1.0 - smoothstep(horizon + 0.02, horizon + 0.25, uv.y))
-                * smoothstep(0.0, 0.04, uv.y - horizon);
-            col += uCloudLight * cirrus * (uStyle > 3.5 ? 0.22 : 0.16) * (0.4 + 0.6 * uPhenomena2.z + 0.6 * uPhenomena2.w);
-        }
-        // 热木星高温深层辉光
-        if (uStyle > 5.5) {
-            col += uGlow * 0.10 * (1.0 - smoothstep(horizon, horizon + 0.36, uv.y));
-        }
-        // 铁雨：热木星硅酸盐/铁质雨滴斜向坠落（仅铁雨条件）
-        if (uPhenomena.z > 0.01) {
-            float2 rg = float2(p.x * 66.0, p.y * 20.0 - t * 235.0);
-            float2 rc = floor(rg);
-            float2 rf = fract(rg) - 0.5;
-            float2 ro = (float2(hash21(rc + 2.1), hash21(rc + 6.7)) - 0.5) * float2(0.5, 0.2);
-            float rd = length((rf - ro) * float2(1.5, 0.30));
-            float iron = step(0.966, hash21(rc)) * smoothstep(0.15, 0.02, rd);
-            col += float3(0.92, 0.86, 0.78) * iron * 0.55 * uPhenomena.z * smoothstep(horizon, horizon + 0.36, uv.y);
-        }
-        // 木星与热木星：深云层闪电闪烁
-        if (uStyle < 0.5 || (uStyle > 3.5 && uStyle < 4.5) || uStorm > 0.72) {
-            float flash = pow(max(0.0, sin(uv.x * 17.0 + t * 6.2832 * 3.0)), 18.0)
-                * smoothstep(0.42, 0.85, fbm(float2(uv.x * 9.0 + t * 2.0, uv.y * 7.0)));
-            float flick = smoothstep(0.86, 1.0, sin(t * 6.2832 * 7.0 + uv.x * 12.0));
-            col += float3(0.86, 0.92, 1.0) * flash * flick * 0.78 * smoothstep(horizon, horizon + 0.30, uv.y);
-        }
+    if (uStyle < 0.5) {
+        float2 vp = float2((uv.x - 0.62) * aspect, uv.y - 0.46);
+        float vd = length(vp);
+        float swirl = fbm(float2(atan(vp.y, vp.x) * 2.0 + t * 0.6, vd * 5.0));
+        col = mix(col, float3(0.78, 0.36, 0.24), smoothstep(0.16, 0.04, vd) * (0.65 + 0.35 * swirl) * 0.55 * max(uPhenomena2.w, 0.2));
+    } else if (uStyle > 2.5 && uStyle < 3.5) {
+        float2 vp = float2((uv.x - 0.66) * aspect, uv.y - 0.44);
+        col *= mix(1.0, 0.55, smoothstep(0.14, 0.04, length(vp)));
+    } else if (uStyle > 3.5 && uStyle < 4.5) {
+        float2 vp = float2((uv.x - 0.60) * aspect, uv.y - 0.43);
+        float vd = length(vp);
+        float swirl = fbm(float2(atan(vp.y, vp.x) * 2.0 - t * 0.8, vd * 4.5));
+        col = mix(col, uGlow, smoothstep(0.13, 0.035, vd) * (0.36 + 0.26 * swirl));
+    } else if (uStyle > 5.5) {
+        col += uGlow * 0.10 * smoothstep(0.15, 0.85, gasField);
+    }
+    if (uStyle > 1.5 && uStyle < 5.5) {
+        float cirrus = smoothstep(0.62, 0.86, fbm(float2((uv.x * 2.2 - t * 0.9) * 2.0, uv.y * 16.0)));
+        col += uCloudLight * cirrus * (uStyle > 3.5 ? 0.22 : 0.16) * uCloud;
+    }
+    if (uPhenomena.z > 0.01) {
+        float2 rg = float2(p.x * 66.0, p.y * 20.0 - t * 235.0);
+        float2 rc = floor(rg);
+        float2 rf = fract(rg) - 0.5;
+        float2 ro = (float2(hash21(rc + 2.1), hash21(rc + 6.7)) - 0.5) * float2(0.5, 0.2);
+        float rd = length((rf - ro) * float2(1.5, 0.30));
+        float iron = step(0.966, hash21(rc)) * smoothstep(0.15, 0.02, rd);
+        col += float3(0.92, 0.86, 0.78) * iron * 0.55 * uPhenomena.z;
+    }
+    if (uStyle < 0.5 || (uStyle > 3.5 && uStyle < 4.5) || uStorm > 0.72) {
+        float flash = pow(max(0.0, sin(uv.x * 17.0 + t * 6.2832 * 3.0)), 18.0)
+            * smoothstep(0.42, 0.85, fbm(float2(uv.x * 9.0 + t * 2.0, uv.y * 7.0)));
+        float flick = smoothstep(0.86, 1.0, sin(t * 6.2832 * 7.0 + uv.x * 12.0));
+        col += float3(0.86, 0.92, 1.0) * flash * flick * 0.78;
     }
     col = mix(col, uSkyLow * 0.45, smoothstep(0.88, 1.0, uv.y) * 0.5);
-    col *= mix(0.62, 1.0, smoothstep(0.0, 0.62, uv.x));
-    col *= mix(0.78, 1.0, smoothstep(0.0, 0.14, uv.y));
+    col *= mix(0.62, 1.0, smoothstep(0.0, 0.62, uv.x)) * mix(0.78, 1.0, smoothstep(0.0, 0.14, uv.y));
     col *= uExposure;
     return half4(col, 1.0);
 }
@@ -1030,19 +947,20 @@ half4 main(float2 fragCoord) {
     // 深空底 + 日冕流带
     float3 col = float3(0.012, 0.006, 0.004);
     float ang = atan(p.y, p.x);
-    float streamer = 0.55 + 0.45 * sin(ang * 9.0 + t * 1.4) * sin(ang * 4.0 - t * 0.8);
-    float corona = exp(-max(r - discR, 0.0) * 7.5) * (0.55 + 0.45 * streamer);
+    float coronaNoise = 0.55 + 0.45 * sin(ang * 9.0 + t * 1.4) * sin(ang * 4.0 - t * 0.8);
+    float corona = exp(-max(r - discR, 0.0) * 7.5) * (0.55 + 0.45 * coronaNoise);
     col += float3(1.0, 0.72, 0.38) * corona * 0.55;
     col += float3(1.0, 0.92, 0.76) * exp(-max(r - discR, 0.0) * 26.0) * 0.65;
-    // 日珥 prominence：沿临边拱起的磁环
-    for (int i = 0; i < 4; i++) {
+    // ???????????????????
+    for (int i = 0; i < 3; i++) {
         float fi = float(i);
-        float pa = -2.4 + fi * 1.25 + 0.35 * sin(t * 2.0 + fi * 1.7);
-        float arcR = discR + 0.035 + 0.025 * sin(fi * 2.3 + t * 1.1);
+        float pa = -2.35 + fi * 1.55 + 0.24 * sin(t * 1.8 + fi * 1.7);
         float da = abs(atan(sin(ang - pa), cos(ang - pa)));
-        float promRing = exp(-abs(r - arcR) * 90.0) * (1.0 - smoothstep(0.10, 0.24, da));
-        col += float3(1.0, 0.42, 0.16) * promRing * 0.85 * (0.55 + 0.75 * uPhenomena5.w);
-        col += float3(1.0, 0.68, 0.30) * exp(-abs(r - arcR) * 34.0) * (1.0 - smoothstep(0.12, 0.30, da)) * 0.22;
+        float arcRadius = discR + 0.030 + 0.018 * sin(fi * 2.1 + t * 1.1);
+        float arch = exp(-abs(r - arcRadius) * 72.0) * (1.0 - smoothstep(0.08, 0.25, da));
+        float foot = exp(-abs(da) * 26.0) * smoothstep(discR + 0.005, discR + 0.055, r) * (1.0 - smoothstep(0.07, 0.14, da));
+        col += float3(1.0, 0.42, 0.16) * arch * 0.78 * (0.55 + 0.75 * uPhenomena5.w);
+        col += float3(1.0, 0.68, 0.30) * foot * 0.26;
     }
     if (inDisc > 0.001) {
         float2 sp = p / discR;

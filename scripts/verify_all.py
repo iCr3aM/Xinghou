@@ -64,9 +64,12 @@ def _base_env() -> dict[str, str]:
     return env
 
 
-def _gradle_cmd(*tasks: str) -> list[str]:
+def _gradle_cmd(*tasks: str, rerun_tests: bool = False) -> list[str]:
     wrapper = ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew")
-    return [str(wrapper), *tasks, "--offline", "--no-daemon", "--console=plain"]
+    command = [str(wrapper), *tasks]
+    if rerun_tests:
+        command.append("--rerun-tasks")
+    return [*command, "--offline", "--no-daemon", "--console=plain"]
 
 
 def _run_command(name: str, cmd: list[str], timeout: int = 900) -> dict:
@@ -165,7 +168,10 @@ def collect_jvm_tests() -> dict:
     total = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
     for module in JVM_TEST_MODULES:
         pattern = str(ROOT / module / "build/test-results/**/TEST-*.xml")
-        files = sorted(glob.glob(pattern, recursive=True))
+        files = sorted(
+            path for path in glob.glob(pattern, recursive=True)
+            if pathlib.Path(path).parent.name in {"test", "testDebugUnitTest"}
+        )
         agg = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0, "files": []}
         for rel in files:
             path = pathlib.Path(rel)
@@ -252,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
         commands.append(item)
 
     # 3. 离线 Gradle：全部 JVM 测试 + 构建
-    jvm_item = _run_command("gradle_jvm_tests", _gradle_cmd(*GRADLE_JVM_TASKS), timeout=args.timeout)
+    jvm_item = _run_command("gradle_jvm_tests", _gradle_cmd(*GRADLE_JVM_TASKS, rerun_tests=True), timeout=args.timeout)
     commands.append(jvm_item)
     debug_item = _run_command("gradle_assemble_debug", _gradle_cmd(":app:assembleDebug"), timeout=args.timeout)
     commands.append(debug_item)

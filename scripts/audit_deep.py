@@ -123,10 +123,12 @@ def audit_logic_guards() -> None:
     hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     feature_src = "\n".join(read(p) for p in sorted((ROOT / "feature").rglob("*.kt")))
     check("float3 p3 = fract(float3(p.x, p.y, p.x) * 0.1031)" in shader_src
-          and "高海拔第一视角" in shader_src and "1.4 / iResolution.y" not in shader_src
+          and "float cloudField" in shader_src and "1.4 / iResolution.y" not in shader_src
           and "fwidth(" not in shader_src and "dFdx(" not in shader_src and "dFdy(" not in shader_src
           and "parallax(" not in shader_src and "uTilt" not in shader_src
           and "abs(sin(uv.x * 11.0" not in shader_src
+          and "float cloudField" in shader_src and "volumeCloud" in shader_src
+          and "float horizon = 0.60" not in shader_src and "below = uv.y - horizon" not in shader_src
           and not tilt_file.exists()
           and "SensorManager" not in feature_src and "TYPE_ROTATION_VECTOR" not in feature_src
           and "sceneTiltProvider" not in hero_src and "tiltProvider" not in hero_src
@@ -280,10 +282,12 @@ def audit_logic_guards() -> None:
     terrain_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
     check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
           and "plasma" in sh and "float granule" in sh and "limbDarkening" in sh
-          and "umbra" in sh and "penumbra" in sh and "prominence" in sh
+          and "umbra" in sh and "penumbra" in sh and "arcRadius" in sh
+          and "promRing" not in sh and "prominence" not in sh
           and "光球层观测平台" not in sh
           and "sunPhotosphere(" in sun_shader and "float granule" in sun_shader
           and "limbDarkening" in sun_shader and "umbra" in sun_shader and "penumbra" in sun_shader
+          and "arcRadius" in sun_shader and "promRing" not in sun_shader
           and "${SunShader.GLSL}" in gles_shaders and "sunPhotosphere(uv, aspect, uPhase)" in gles_shaders
           and "MODE_SUN" in sky_model and "SceneKind.SUN_PHOTOSPHERE -> SkyFramePalette.MODE_SUN" in sky_model
           and "SceneKind.SUN_PHOTOSPHERE" in terrain_model and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists(),
@@ -464,14 +468,17 @@ def audit_logic_guards() -> None:
           and "MoonPhasePolicyTest" in read(moon_test),
           "D4 月球守卫：无月面地形，保留星空/月盘真实月相与地照纯函数/单测",
           "ShaderScene uMode 3 + MoonPhasePolicy + MoonPhasePolicyTest")
+    deck_start = shader_src.find("private val DECK_AGSL")
+    deck_end = shader_src.find("private val SUN_AGSL", deck_start)
+    deck_src = shader_src[deck_start:deck_end] if deck_start >= 0 and deck_end > deck_start else ""
     check("float ridged(" in shader_src and "craterFloor" not in shader_src
-          and "float3 detailSum" in shader_src and "uStorm" in shader_src
-          and "sceneLayerConfig(" in shader_src
+          and "gasField" in deck_src and "baseNoise" in deck_src and "uSpin" in deck_src
+          and "float horizon = 0.56" not in deck_src and "uv.y > horizon" not in deck_src
           and "data class SceneLayerConfig(" in runtime_src
           and "layered_cloud_deck" in runtime_src and "perspective_relief_craters" not in runtime_src
           and "layerConfigDescribesToxicDeckAndAirlessSurfaceByQuality" in scene_test_src,
-          "批次 C8 守卫：AGSL 写实分层（无地形、云海多层自阴影与天气扰动、SceneLayerConfig 质量档）",
-          "ShaderScene + SceneRuntime + SceneRuntimeTest")
+          "C8/R3 guard: full-screen gas field without deck horizon; SceneLayerConfig remains active",
+          "ShaderScene DECK_AGSL + SceneRuntime + SceneRuntimeTest")
     check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
           and "SnapLayoutInfoProvider(" in hourly_src and "spring<Float>" in hourly_src
           and "rememberSnapFlingBehavior" not in hourly_src
@@ -2331,6 +2338,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "TYPE_CUMULUS",
             "TYPE_DUST",
             "TYPE_BANDS",
+            "TYPE_ALPINE",
         )) and all(tok in cloud_noise for tok in (
             "object CloudNoise",
             "const val SHAPE_SIZE = 64",

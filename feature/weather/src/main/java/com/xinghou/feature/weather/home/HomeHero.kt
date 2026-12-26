@@ -27,8 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +49,7 @@ import com.xinghou.core.renderer.GlesWeatherSurface
 import com.xinghou.core.renderer.RendererRuntime
 import com.xinghou.core.scene.SceneHost
 import com.xinghou.core.scene.SceneQuality
+import com.xinghou.core.scene.heroPalette
 import com.xinghou.core.scene.SceneQualitySelector
 import com.xinghou.core.scene.SceneState
 import com.xinghou.core.scene.WeatherVeil
@@ -78,6 +81,7 @@ internal fun HomeHero(
     paused: Boolean,
     onTitleClick: () -> Unit,
     onToggleUnit: () -> Unit,
+    heroSemanticsHidden: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -149,7 +153,8 @@ internal fun HomeHero(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(heroHeight),
+            .height(heroHeight)
+            .then(if (heroSemanticsHidden) Modifier.clearAndSetSemantics {} else Modifier),
     ) {
         Box(
             modifier = Modifier
@@ -196,6 +201,20 @@ internal fun HomeHero(
                 )
             }
         }
+
+        val palette = remember(body) { heroPalette(body) }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to palette.contentTop.copy(alpha = 0.86f),
+                        0.28f to androidx.compose.ui.graphics.Color.Transparent,
+                        0.68f to androidx.compose.ui.graphics.Color.Transparent,
+                        1f to palette.contentBottom.copy(alpha = 0.92f),
+                    ),
+                ),
+        )
 
         val widthDp = contentWidthDp
         BoxWithConstraints(

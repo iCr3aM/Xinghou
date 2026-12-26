@@ -2645,7 +2645,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "cloud_model": (
             "data class CloudParams(val type: Int, val coverage: Float)\n"
-            "const val TYPE_NONE = 0\nconst val TYPE_CUMULUS = 1\nconst val TYPE_DUST = 2\nconst val TYPE_BANDS = 3\n"
+            "const val TYPE_NONE = 0\nconst val TYPE_CUMULUS = 1\nconst val TYPE_DUST = 2\nconst val TYPE_BANDS = 3\nconst val TYPE_ALPINE = 4\n"
             "fun cloudTypeFor(kind: SceneKind): Int\n"
             "fun cloudStepsFor(quality: SceneQuality): Int\n"
             "fun cloudShadowStepsFor(quality: SceneQuality): Int\n"

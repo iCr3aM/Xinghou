@@ -1,0 +1,13 @@
+
+com.xinghou.weather.AccessibilityProbeTest:.
+
+Time: 9.857
+
+OK (1 test)
+
+
+
+--- logcat ---
+12-26 12:07:36.282 32459 32473 I System.out: A11Y_PROBE_VISITED=45
+12-26 12:07:36.282 32459 32473 I System.out: A11Y_PROBE_STATES=text=|desc=|state=第 2 条，共 2 条 ;; text=|desc=|state=第 1 条，共 2 条
+12-26 12:07:36.283 32459 32473 I System.out: A11Y_PROBE_DEBUG=rootPkg=com.xinghou.weather|children=1|tap=540,2169

@@ -43,7 +43,44 @@ float cloudSample(vec3 p, vec3 rd, float t, float coverage, float wind, float y0
     return clamp(d * profile, 0.0, 1.0);
 }
 
+vec3 applyAlpineClouds(vec3 col, vec2 uv, float aspect) {
+    if (uCloudSteps < 0.5) return col;
+    float t = uPhase * uCloudWind;
+    vec2 q = vec2(uv.x * 2.4 + t * 0.05, uv.y * 2.8 - t * 0.025);
+    float low = texture(uCloudNoise, vec3(q * 0.32, 0.21)).r;
+    float mid = texture(uCloudNoise, vec3(q * 0.68 + vec2(-t * 0.08, 1.9), 0.47)).r;
+    float high = texture(uCloudDetail, vec3(q * 1.2 + vec2(t * 0.13, -2.4), 0.73)).r;
+    float field = clamp(low * 0.52 + mid * 0.32 + high * 0.16, 0.0, 1.0);
+    float mask = smoothstep(0.30 - uCloudCoverage * 0.12, 0.80, field) * (0.46 + 0.54 * uCloudCoverage);
+    vec3 light = mix(vec3(0.94, 0.98, 1.0), vec3(0.26, 0.34, 0.50), 1.0 - uDaylight);
+    vec3 dark = mix(vec3(0.42, 0.54, 0.72), vec3(0.035, 0.055, 0.11), 1.0 - uDaylight);
+    vec3 cloud = mix(dark, light, clamp(0.38 + (low - texture(uCloudNoise, vec3(q * 0.32 + vec2(0.12, 0.08), 0.31)).r) * 2.6, 0.12, 1.0));
+    vec2 sunward = normalize(vec2(uLightDir.x, -uLightDir.y));
+    float rim = smoothstep(0.18, 0.90, dot(normalize(vec2(mid - 0.5, high - 0.5)), sunward));
+    cloud *= mix(0.70, 1.18, rim);
+    col = mix(col, cloud, mask * 0.72);
+    col += light * exp(-field * 7.0) * (0.05 + 0.16 * uCloudCoverage);
+    return col;
+}
+
+vec3 applyGasBands(vec3 col, vec2 uv, float aspect) {
+    if (uCloudSteps < 0.5) return col;
+    float t = uPhase * uCloudWind + uSpin * 6.2832;
+    vec2 q = vec2(uv.x * 2.4 + t * 0.24, uv.y * 5.8 - t * 0.08);
+    float base = texture(uCloudNoise, vec3(q * vec2(0.42, 0.32), 0.19)).r;
+    float detail = texture(uCloudDetail, vec3(q * vec2(1.15, 1.4) + vec2(-t * 0.52, t * 0.18), 0.63)).r;
+    float turbulence = texture(uCloudNoise, vec3(q * vec2(0.72, 0.92) + vec2(detail, base), 0.81)).r;
+    float bands = 0.5 + 0.5 * sin(uv.y * 19.0 + base * 5.2 + turbulence * 2.2 + t);
+    float field = clamp(base * 0.48 + detail * 0.22 + bands * 0.30, 0.0, 1.0);
+    vec3 gas = mix(vec3(0.10, 0.12, 0.20), vec3(0.82, 0.68, 0.52), field);
+    gas = mix(gas, uSunColor, smoothstep(0.62, 0.92, turbulence) * 0.30);
+    col = mix(col, gas, (0.48 + 0.42 * uCloudCoverage) * smoothstep(0.12, 0.92, field));
+    return col;
+}
+
 vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
+    if (uCloudType > 3.5 && uCloudType < 4.5) return applyAlpineClouds(col, uv, aspect);
+    if (uCloudType > 2.5 && uCloudType < 3.5) return applyGasBands(col, uv, aspect);
     if (uCloudType < 0.5 || uCloudSteps < 0.5) return col;
     float y = 1.0 - uv.y;
     float horizon = uHorizonY;

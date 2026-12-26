@@ -623,7 +623,7 @@ def main() -> int:
           and "sceneLookFor(" in shader_src and "cloudDeckLook(" in shader_src
           and "data class SceneLook" in scene_model_src and "object SceneNoise" in scene_model_src
           and "fun sceneLookFor(" in scene_model_src
-          and "object SceneSoftwareRenderer" in software_src and "高海拔第一视角" in shader_src,
+          and "object SceneSoftwareRenderer" in software_src and "float cloudField" in shader_src,
           "v3.10 无地形守卫：TerrainModel/TerrainShader 已删除，AGSL/GLES/回退仅保留天空、日月/光源天体与天气气候特效",
           "TerrainModel/TerrainShader 不存在 + GlesShaders/ShaderScene/SceneSoftwareRenderer 天空-only")
     astro_light_src = read(scene_dir / "AstronomyLighting.kt")
@@ -639,14 +639,14 @@ def main() -> int:
           and "AstronomyLighting.sunLighting(" in shader_src
           and "uLightDir" in shader_src and "uExposure" in shader_src
           and "normalize(float3(sunSide * 0.62" not in shader_src
-          and "normalize(uLightDir)" in shader_src
+          and "normalize(float2(uLightDir.x, -uLightDir.y))" in shader_src
           and "uLightDir" in cloud_shader_src and "uniform vec3 uLightDir;" in gles_shaders_src
           and "uExposure" in gles_shaders_src and "uSpin" in gles_shaders_src
           and "uLightDir" in sky_program_src and "uExposure" in sky_program_src and "uSpin" in sky_program_src
           and "AstronomyLighting.sunLighting(" in sky_model_src and "AstronomyLighting.defaultSunPos(" in sky_model_src
           and "solarAzimuthDeg" in celestial_model_src and "solarAzimuthDeg = snapshot.astronomy.solarAzimuthDeg" in repo_src,
           "D6 天文光照守卫：太阳方位/高度→屏幕位置与统一光照方向/曝光/自转相位，AGSL/GLES/回退共用",
-          "AstronomyLighting + ShaderScene + TerrainShader + CloudShader + SkyModel/SkyProgram")
+          "AstronomyLighting + ShaderScene + AtmosphereModel + CloudShader + SkyModel/SkyProgram")
     phenomena_src = read(scene_dir / "ScenePhenomena.kt")
     deep_space_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/DeepSpaceShader.kt")
     particle_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt")
@@ -723,21 +723,28 @@ def main() -> int:
           and "quality: SceneQuality" in scene_runtime and "paused: Boolean" in scene_runtime
           and "available: Boolean = false" in scene_runtime,
           "场景降级守卫：Filament 原型不可用时回退 AGSL/写实回退，质量档与暂停已下发", "")
-    check("CloudDeckShaderScene" in shader_src and "DECK_AGSL" in shader_src
-          and "float horizon = 0.56" in shader_src
+    deck_start = shader_src.find("private val DECK_AGSL")
+    deck_end = shader_src.find("private val SUN_AGSL", deck_start)
+    deck_src = shader_src[deck_start:deck_end] if deck_start >= 0 and deck_end > deck_start else ""
+    alpine_gles = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
+    alpine_start = software_src.find("            8 -> {")
+    alpine_end = software_src.find("            9 -> {", alpine_start)
+    alpine_software = software_src[alpine_start:alpine_end] if alpine_start >= 0 and alpine_end > alpine_start else ""
+    check("CloudDeckShaderScene" in shader_src and "DECK_AGSL" in deck_src
+          and "gasField" in deck_src and "baseNoise" in deck_src and "uSpin" in deck_src
+          and "float horizon = 0.56" not in deck_src and "uv.y > horizon" not in deck_src
           and "plasma" in shader_src and "float granule" in shader_src and "limbDarkening" in shader_src
-          and "umbra" in shader_src and "penumbra" in shader_src and "prominence" in shader_src
-          and "光球层观测平台" not in shader_src
-          and "高海拔第一视角" in shader_src
-          and "float horizon = 0.60 + 0.012 * sin(uv.x * 2.6 + 0.4);" in shader_src
-          and "float halo = smoothstep(0.012, 0.0, abs(sdLen - 0.30))" in shader_src
-          and "float flagY = horizon - 0.16" in shader_src
-          and "float lentY = horizon - 0.26" in shader_src
-          and "val lentY = horizon - 0.26f" in software_src
-          and "float below = uv.y - horizon;" in shader_src
-          and "山脊" not in shader_src,
-          "v3.10 H3 场景口径：气态天体 1 bar 云海、D5 太阳专属光球与高海拔第一视角天空基线（日晕/幻日/旗云/云海/月相，无地形）",
-          "DECK_AGSL / SUN_AGSL / FIRST_PERSON")
+          and "umbra" in shader_src and "penumbra" in shader_src and "arcRadius" in shader_src
+          and "promRing" not in shader_src and "promRing" not in sun_shader_src
+          and "float cloudField" in shader_src and "volumeCloud" in shader_src
+          and "float horizon = 0.60" not in shader_src and "flagY" not in shader_src and "lentY" not in shader_src
+          and "below = uv.y - horizon" not in shader_src and "below = v - horizon" not in alpine_software
+          and "applyAlpineClouds" in alpine_gles and "applyGasBands" in alpine_gles
+          and "val cloudField" in alpine_software and "gasField" in software_src
+          and "heroPalette(body)" in home and "Brush.verticalGradient" in home
+          and "heroSemanticsHidden = showHeader" in home and "clearAndSetSemantics" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt"),
+          "v3.10 R1-R6 scene guard: full-screen alpine and gas clouds, discrete solar prominences, climate gradient, Hero semantics",
+          "AGSL / GLES / software fallback / HomeScreen / HomeHero")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
           and settings_src.count('InfoRow("') <= 3,
