@@ -2525,10 +2525,10 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "shaders": (
             "#version 300 es\ngl_VertexID\nout vec4 fragColor\nuniform sampler2D uTransmittanceLut\n"
-            "uniform float uTerrainMode\nuniform float uFogDensity\n"
+            "uniform float uFogDensity\n"
             "uniform highp sampler3D uCloudNoise\nuniform highp sampler3D uCloudDetail\nuniform float uCloudCoverage\n"
             "vec3 t = texture(uTransmittanceLut, uv).rgb;\nfloat s = starfield(p, t, 0.988);\n"
-            "col = applyClouds(col, uv, aspect);\ncol = applyTerrain(col, uv, aspect);\ncol = applyFog(col, uv, aspect);\n"
+            "col = applyClouds(col, uv, aspect);\ncol = applyFog(col, uv, aspect);\n"
             "col += dither(gl_FragCoord.xy) / 255.0;\n"
             "float fade = 1.0 - smoothstep(0.72, 1.0, y);\n"
             "fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);\n"
@@ -2557,24 +2557,21 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "program": (
             "TransmittanceLut.lutData()\nglTexImage2D(\nGL_LINEAR\nGL_CLAMP_TO_EDGE\n"
             "glUniform1i(uTransmittanceLut, 0)\nglDeleteTextures\nglDeleteProgram\n"
-            "uTerrainMode\nuFogDensity\n"
+            "uFogDensity\n"
             "uCloudNoise\nGLES30.glTexImage3D(\nGLES30.GL_R8\nGLES30.GL_RG8\nGLES30.GL_RED\nGLES30.GL_RG\nGL_TEXTURE_3D\n"
             "cloudNoiseTexture\ncloudDetailTexture\nCloudNoise.shapeData()\nCloudNoise.detailData()\n"
             "glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)\n"
             "fun setQuality(quality: SceneQuality) { detailLayers = quality.tier().layerCount.coerceAtLeast(1) }\n"
         ),
         "terrain_model": (
-            "data class TerrainParams(val mode: Int)\n"
             "data class FogParams(val density: Float)\n"
-            "data class SceneGpuParams(val terrain: TerrainParams, val fog: FogParams, val detailLayers: Int)\n"
-            "const val TERRAIN_NONE = 0\nconst val TERRAIN_MARS_DUNE = 2\n"
-            "const val TERRAIN_AIRLESS_CRATER = 3\nconst val TERRAIN_CLOUD_DECK = 4\nconst val TERRAIN_GENERIC_RIDGE = 5\n"
-            "fun terrainModeFor(kind: SceneKind, elevationM: Double): Int\n"
-            "fun terrainParamsFor(kind: SceneKind, condition: String, elevationM: Double): TerrainParams\n"
+            "data class SceneGpuParams(val fog: FogParams, val cloud: CloudParams, val detailLayers: Int)\n"
             "fun fogParamsFor(kind: SceneKind, condition: String, dust: Float, elevationM: Double): FogParams\n"
-            "fun sceneGpuParamsFor(kind: SceneKind, condition: String, elevationM: Double, dust: Float, quality: SceneQuality): SceneGpuParams\n"
-            "val gpu = sceneGpuParamsFor(kind, condition, elevationM, dust, quality)\ncloud = cloudParamsFor(kind, condition, dust, elevationM, quality)\n"
-            "particle = particleParamsFor(kind, condition, quality)\n"
+            "fun sceneGpuParamsFor(kind: SceneKind, condition: String, elevationM: Double, dust: Float, quality: SceneQuality): SceneGpuParams = SceneGpuParams(\n"
+            "    fog = fogParamsFor(kind, condition, dust, elevationM),\n"
+            "    cloud = cloudParamsFor(kind, condition, dust, elevationM, quality),\n"
+            "    particle = particleParamsFor(kind, condition, quality),\n"
+            ")\n"
         ),
         "particle_model": (
             "data class ParticleParams(val type: Int, val count: Int)\n"
@@ -2643,22 +2640,8 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "    @Test fun postAndBloomEnableFlagsMatchTiers() {}\n"
             "}\n"
         ),
-        "terrain_shader": (
-            "vec2 tWarp(vec2 p) { return p; }\n"
-            "float ridgeProfile(float x, float freq, float seed) {}\n"
-
-            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop; vec3 n = vec3(0.0); vec3 lightDir = vec3(0.0); float lit = dot(n, lightDir); float snowField = 0.5; float mariaField = 0.5; float craterFloor = 0.5; float d = uPhase; float s = uSnowLine; float e = uEarthshine + uMoonPhase; }\n"
-        ),
         "fog_shader": (
             "vec3 applyFog(vec3 col, vec2 uv, float aspect) { float fy = 1.0 - uv.y; float heightFog = tFbm(uv); float d = uPhase * uFogDrift; }\n"
-        ),
-        "terrain_test": (
-            "class TerrainModelTest {\n"
-            "    @Test fun terrainModeForCoversRepresentativeScenes() {}\n"
-            "    @Test fun terrainParamsAlpineAndAirless() {}\n"
-            "    @Test fun fogParamsDensityRespondsToSceneAndDust() {}\n"
-            "    @Test fun sceneGpuParamsDetailLayersFollowQuality() {}\n"
-            "}\n"
         ),
         "cloud_model": (
             "data class CloudParams(val type: Int, val coverage: Float)\n"
@@ -2837,18 +2820,12 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("program", good["program"].replace("TransmittanceLut.lutData()", "emptyLut()"), "渲染层模块边界"),
             ("sky_model_test", good["sky_model_test"].replace("skyPeriodForClassifiesFourKeyframes", "removedTest"), "渲染层模块边界"),
             ("lut_test", good["lut_test"].replace("transmittanceLutRedPassesMoreThanBlue", "removedTest"), "渲染层模块边界"),
-            ("terrain_model", good["terrain_model"].replace("fun terrainModeFor(", "fun modeFor("), "渲染层模块边界"),
-            ("terrain_model", good["terrain_model"].replace("const val TERRAIN_CLOUD_DECK = 4", "const val CLOUD_DECK = 4"), "渲染层模块边界"),
-            ("terrain_shader", good["terrain_shader"].replace("vec2 tWarp(vec2 p)", "float tWarp(vec2 p)"), "渲染层模块边界"),
-            ("terrain_shader", good["terrain_shader"].replace("vec2 uvTop = vec2(uv.x, 1.0 - uv.y)", "vec2 uvTop = uv"), "渲染层模块边界"),
+            ("terrain_model", good["terrain_model"].replace("fun fogParamsFor(", "fun fog("), "渲染层模块边界"),
+            ("terrain_model", good["terrain_model"].replace("data class FogParams", "data class Fog"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("float fy = 1.0 - uv.y", "float fy = uv.y"), "渲染层模块边界"),
-            ("terrain_shader", good["terrain_shader"].replace("float ridgeProfile(", "float ridge("), "渲染层模块边界"),
-            ("terrain_shader", good["terrain_shader"].replace("uSnowLine", "uSnow"), "渲染层模块边界"),
-            ("terrain_shader", good["terrain_shader"].replace("vec2 tuv = uvTop;", "vec2 tuv = uvTop + vec2(0.1);"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("heightFog", "fogAmount"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("uFogDrift", "uDrift"), "渲染层模块边界"),
-            ("terrain_test", good["terrain_test"].replace("fogParamsDensityRespondsToSceneAndDust", "removedTest"), "渲染层模块边界"),
-            ("program", good["program"].replace("uTerrainMode", "uMode2"), "渲染层模块边界"),
+            ("program", good["program"].replace("uFogDensity", "uFog2"), "渲染层模块边界"),
             ("program", good["program"].replace("tier().layerCount", "tier().cloudSteps"), "渲染层模块边界"),
             ("cloud_model", good["cloud_model"].replace("fun cloudTypeFor(", "fun typeFor("), "渲染层模块边界"),
             ("cloud_model", good["cloud_model"].replace("TYPE_BANDS", "BANDS"), "渲染层模块边界"),
@@ -2872,10 +2849,7 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("terrain_model", good["terrain_model"].replace("cloud = cloudParamsFor(", "cloud = defaultCloud("), "渲染层模块边界"),
             ("shaders", good["shaders"].replace("uniform highp sampler3D uCloudDetail\n", ""), "渲染层模块边界"),
             ("shaders", good["shaders"].replace("col = applyClouds(col, uv, aspect);\n", ""), "渲染层模块边界"),
-            ("shaders", good["shaders"].replace(
-                "col = applyClouds(col, uv, aspect);\ncol = applyTerrain(col, uv, aspect);",
-                "col = applyTerrain(col, uv, aspect);\ncol = applyClouds(col, uv, aspect);",
-            ), "渲染层模块边界"),
+            ("shaders", good["shaders"].replace("uniform float uCloudCoverage\n", ""), "渲染层模块边界"),
             ("shaders", good["shaders"].replace("uniform highp sampler3D uCloudNoise\n", ""), "渲染层模块边界"),
             ("runtime", good["runtime"].replace("var qualityOverride: SceneQuality? = null", "var qualityOverride: SceneQuality? = SceneQuality.HIGH"), "渲染层模块边界"),
             ("main", good["main"].replace(
@@ -2981,7 +2955,6 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("shaders", good["shaders"].replace("vec4(clamp(col, 0.0, 1.0) * fade, fade)", "vec4(col, fade)"), "GLES 表面"),
             ("shaders", good["shaders"].replace("uniform sampler2D uTransmittanceLut", "uniform sampler2D uLut"), "GLES 表面"),
             ("shaders", good["shaders"].replace("dither(gl_FragCoord.xy)", "0.0"), "GLES 表面"),
-            ("shaders", good["shaders"].replace("applyTerrain(col, uv, aspect)", "col"), "GLES 表面"),
             ("shaders", good["shaders"].replace("applyFog(col, uv, aspect)", "col"), "GLES 表面"),
             ("home_hero", good["home_hero"].replace("fallback = {", "extra = {"), "GLES 表面"),
             ("home_hero", good["home_hero"].replace("SceneHost(", "OtherHost("), "GLES 表面"),

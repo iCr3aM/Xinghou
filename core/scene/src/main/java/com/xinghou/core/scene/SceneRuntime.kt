@@ -53,11 +53,10 @@ fun SceneQuality.tier(): SceneTier = when (this) {
 const val VISUAL_CLOUD_STEPS: Int = 5
 const val VISUAL_LAYER_COUNT: Int = 2
 
-/** 分层场景配置：按天体类型与当前天气选择天空/云/地形/遮蔽模型，质量档只降压步进不改风格。 */
+/** 分层场景配置：按天体类型与当前天气选择天空/云/大气遮蔽模型，质量档只降压步进不改风格。 */
 data class SceneLayerConfig(
     val skyModel: String,
     val cloudModel: String,
-    val terrainModel: String,
     val veilModel: String,
     val cloudSteps: Int,
     val cloudCover: Float,
@@ -88,15 +87,6 @@ fun sceneLayerConfig(kind: SceneKind, condition: String, quality: SceneQuality):
         SceneKind.TITAN -> "methane_haze"
         else -> "none"
     }
-    val terrainModel = when (kind) {
-        SceneKind.MARS_TWILIGHT, SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR, SceneKind.PLUTO_ICE,
-        SceneKind.TITAN, SceneKind.IO, SceneKind.ENCELADUS, SceneKind.LAVA_PLANET,
-        SceneKind.EXO_ROCKY -> "perspective_relief_craters"
-        SceneKind.EARTH_NIGHT_CLOUD -> "alpine_ridges"
-        SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR,
-        SceneKind.BLACK_HOLE, SceneKind.MAGNETAR, SceneKind.GALAXY -> "non_surface"
-        else -> "cloud_deck"
-    }
     val veilModel = when {
         storm >= 0.7f -> "dust_storm"
         condition.contains("雨") -> "rain_scrim"
@@ -107,7 +97,6 @@ fun sceneLayerConfig(kind: SceneKind, condition: String, quality: SceneQuality):
     return SceneLayerConfig(
         skyModel = skyModel,
         cloudModel = cloudModel,
-        terrainModel = terrainModel,
         veilModel = veilModel,
         cloudSteps = steps,
         cloudCover = cover,

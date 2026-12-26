@@ -604,7 +604,7 @@ def main() -> int:
           and "SceneSoftwareRenderer.render(" in fallback_src and "sceneLookFor(" in fallback_src
           and "FALLBACK_OCTAVES" in fallback_src,
           "D3 场景写实回退：与 AGSL/GLES 共用 SceneLook/SceneNoise 同轮廓同材质，仅降采样/倍频/云层（零真实图片）", "SceneFallback.kt")
-    terrain_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt")
+    terrain_shader_src = ""
     sun_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SunShader.kt")
     scene_model_src = read(scene_dir / "SceneModel.kt")
     software_src = read(scene_dir / "SceneSoftwareRenderer.kt")
@@ -614,15 +614,18 @@ def main() -> int:
           and "vec2 gq = sp * 8.0;" in sun_shader_src
           and "alpineRidge" not in shader_src and "alpineHeight" not in shader_src
           and "AlpineModel" not in shader_src and "AlpineModel" not in scene_model_src
-          and "AlpineModel" not in software_src and "tAlpineHeight" not in terrain_shader_src
-          and "TERRAIN_ALPINE" not in read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt")
+          and "AlpineModel" not in software_src
+          and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists()
+          and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt").exists()
+          and "applyTerrain" not in read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
+          and "groundUV" not in shader_src and "albedo = mix(highland" not in shader_src
           and "sp * (5.5 + 0.6 * clamp(uDetail" not in shader_src
           and "sceneLookFor(" in shader_src and "cloudDeckLook(" in shader_src
           and "data class SceneLook" in scene_model_src and "object SceneNoise" in scene_model_src
           and "fun sceneLookFor(" in scene_model_src
           and "object SceneSoftwareRenderer" in software_src and "高海拔第一视角" in shader_src,
-          "v3.10 H3 守卫：高海拔第一视角已删除山体/雪线/AplineModel，AGSL/GLES/回退共用同一无地形天空基线",
-          "TerrainShader/SunShader/ShaderScene/SceneModel/SceneSoftwareRenderer + 第一视角基线")
+          "v3.10 无地形守卫：TerrainModel/TerrainShader 已删除，AGSL/GLES/回退仅保留天空、日月/光源天体与天气气候特效",
+          "TerrainModel/TerrainShader 不存在 + GlesShaders/ShaderScene/SceneSoftwareRenderer 天空-only")
     astro_light_src = read(scene_dir / "AstronomyLighting.kt")
     cloud_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
     gles_shaders_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
@@ -647,7 +650,7 @@ def main() -> int:
     phenomena_src = read(scene_dir / "ScenePhenomena.kt")
     deep_space_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/DeepSpaceShader.kt")
     particle_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt")
-    terrain_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt")
+    terrain_model_src = ""
     check("data class ScenePhenomena" in phenomena_src and "fun scenePhenomenaFor(" in phenomena_src
           and all(tok in phenomena_src for tok in (
               "blueSunset", "methaneRain", "ironRain", "rockRain", "lightning", "frost", "raindrop",
@@ -673,24 +676,22 @@ def main() -> int:
               "ph.magnetarArcs", "ph.galaxyArms", "ph.deepSeaSnow",
           ))
           and all(field in software_src for field in (
-              "phenomena.frost", "phenomena.raindrop", "phenomena.methaneLake", "phenomena.geyser",
-              "phenomena.plume", "phenomena.ring", "phenomena.dustGrading", "phenomena.venusSuperRotation",
-              "phenomena.mercurySodiumTail", "phenomena.saturnRingGap", "phenomena.plutoHeart",
-              "phenomena.solarActivity", "phenomena.blackHoleBeaming", "phenomena.supernovaFilaments",
-              "phenomena.magnetarArcs", "phenomena.galaxyArms", "phenomena.deepSeaSnow",
+              "ph.frost", "ph.raindrop", "ph.geyser", "ph.icePlain", "ph.plume", "ph.methaneRain",
+              "ph.dustGrading", "ph.venusSuperRotation", "ph.mercurySodiumTail", "ph.plutoHeart",
+              "ph.blackHoleBeaming", "ph.supernovaFilaments", "ph.magnetarArcs", "ph.galaxyArms",
+              "ph.deepSeaSnow", "look.phenomena.solarActivity", "look.phenomena.ring",
+              "look.phenomena.saturnRingGap", "look.phenomena.vortex",
           ))
           and "particleParamsFor(" in particle_model_src and "kind == SceneKind.VENUS_CLOUD" in particle_model_src
           and "uVeilMode" in shader_src and "ScenePhenomena" in scene_model_src
           and "MODE_BLACK_HOLE" in sky_model_src and "MODE_DEEP_SEA" in sky_model_src and "MODE_GALAXY" in sky_model_src
           and "deepSpaceScene(" in gles_shaders_src and "object DeepSpaceShader" in deep_space_src
           and "uPhenomena" in gles_shaders_src and "uDeckStyle" in gles_shaders_src and "uSpin" in cloud_shader_src
-          and all(tok in terrain_model_src for tok in (
-              "TERRAIN_ICE_PLAIN", "TERRAIN_LAVA", "TERRAIN_IO_SULFUR", "TERRAIN_TITAN_LAKE",
-          ))
-          and all(tok in terrain_shader_src for tok in ("冰原", "熔岩行星", "木卫一", "土卫六"))
+          and "TERRAIN_" not in read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt")
+          and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists()
           and "uPhenomena" in sky_program_src and "uDeckStyle" in sky_program_src
           and "0xFFE8C070" in particle_model_src and "ParticleParams.TYPE_RAIN" in particle_model_src,
-          "D7 全天体现象守卫：ScenePhenomena 条件映射 + AGSL/GLES/回退三路径（深空/深海专属模式、冰原/熔岩/硫磺/甲烷湖地形、土星环与涡旋、甲烷雨/铁雨/岩雨/闪电/霜/雨滴）",
+          "D7 全天体现象守卫：ScenePhenomena 条件映射 + AGSL/GLES/回退三路径（深空/深海专属模式、土星环与涡旋、甲烷雨/铁雨/岩雨/闪电/霜/雨滴；无地形模块）",
           "ScenePhenomena + DeepSpaceShader + TerrainShader + GlesShaders + ShaderScene")
     for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL",
                    "starfield", "fbm", "uDetail", "ScaledShaderCanvas"]:
@@ -732,7 +733,7 @@ def main() -> int:
           and "float halo = smoothstep(0.012, 0.0, abs(sdLen - 0.30))" in shader_src
           and "float flagY = horizon - 0.16" in shader_src
           and "float lentY = horizon - 0.26" in shader_src
-          and "bokeh" in shader_src and "bokeh" in software_src
+          and "val lentY = horizon - 0.26f" in software_src
           and "float below = uv.y - horizon;" in shader_src
           and "山脊" not in shader_src,
           "v3.10 H3 场景口径：气态天体 1 bar 云海、D5 太阳专属光球与高海拔第一视角天空基线（日晕/幻日/旗云/云海/月相，无地形）",

@@ -109,7 +109,7 @@ class SceneModelTest {
 
         val configs = SceneQuality.entries.map { sceneLayerConfig(SceneKind.EARTH_NIGHT_CLOUD, "强风 云层", it) }
         assertEquals(1, configs.map { it.storm to it.cloudCover }.distinct().size)
-        assertEquals(1, configs.map { it.skyModel to it.terrainModel to it.cloudModel }.distinct().size)
+        assertEquals(1, configs.map { it.skyModel to it.cloudModel }.distinct().size)
         // 质量档只改变分辨率；云步进/层数预算在所有档位保持一致，避免切档细节跳变
         assertEquals(1, configs.map { it.cloudSteps }.distinct().size)
         assertEquals(VISUAL_CLOUD_STEPS, configs.first().cloudSteps)

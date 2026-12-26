@@ -43,11 +43,6 @@ internal class SkyProgram {
     private var uHazeDensity = -1
     private var uDust = -1
     private var uMode = -1
-    private var uTerrainMode = -1
-    private var uRidgeStrength = -1
-    private var uHorizonY = -1
-    private var uParallax = -1
-    private var uSnowLine = -1
     private var uDetail = -1
     private var uFogDensity = -1
     private var uFogMie = -1
@@ -83,7 +78,6 @@ internal class SkyProgram {
             mode = SkyFramePalette.MODE_ATMOSPHERE,
         ),
         gpu = SceneGpuParams(
-            terrain = TerrainParams(SceneGpuParams.TERRAIN_NONE, 0f, 0.70f, 0f, 0f),
             fog = FogParams(density = 0f, mie = 0.55f, driftSpeed = 0.35f),
             cloud = CloudParams(CloudParams.TYPE_NONE, 0f, 0f, 0f, 0f, 0, 0, 0f),
             particle = ParticleParams(ParticleParams.TYPE_NONE, 0, 0f, 0f, 0f, 0f, 0xFFFFFFFF.toInt()),
@@ -138,11 +132,6 @@ internal class SkyProgram {
         uHazeDensity = GLES20.glGetUniformLocation(program, "uHazeDensity")
         uDust = GLES20.glGetUniformLocation(program, "uDust")
         uMode = GLES20.glGetUniformLocation(program, "uMode")
-        uTerrainMode = GLES20.glGetUniformLocation(program, "uTerrainMode")
-        uRidgeStrength = GLES20.glGetUniformLocation(program, "uRidgeStrength")
-        uHorizonY = GLES20.glGetUniformLocation(program, "uHorizonY")
-        uParallax = GLES20.glGetUniformLocation(program, "uParallax")
-        uSnowLine = GLES20.glGetUniformLocation(program, "uSnowLine")
         uDetail = GLES20.glGetUniformLocation(program, "uDetail")
         uFogDensity = GLES20.glGetUniformLocation(program, "uFogDensity")
         uFogMie = GLES20.glGetUniformLocation(program, "uFogMie")
@@ -259,7 +248,6 @@ internal class SkyProgram {
     fun draw(width: Int, height: Int, phase: Float, moonPhase: Float, earthshine: Float) {
         if (program == 0) return
         val sky = spec.sky
-        val terrain = spec.gpu.terrain
         val fog = spec.gpu.fog
         val cloud = spec.gpu.cloud
         GLES20.glViewport(0, 0, width, height)
@@ -299,11 +287,6 @@ internal class SkyProgram {
         if (uHazeDensity >= 0) GLES20.glUniform1f(uHazeDensity, sky.hazeDensity)
         if (uDust >= 0) GLES20.glUniform1f(uDust, sky.dust)
         if (uMode >= 0) GLES20.glUniform1f(uMode, sky.mode.toFloat())
-        if (uTerrainMode >= 0) GLES20.glUniform1f(uTerrainMode, terrain.mode.toFloat())
-        if (uRidgeStrength >= 0) GLES20.glUniform1f(uRidgeStrength, terrain.ridgeStrength)
-        if (uHorizonY >= 0) GLES20.glUniform1f(uHorizonY, terrain.horizonY)
-        if (uParallax >= 0) GLES20.glUniform1f(uParallax, terrain.parallax)
-        if (uSnowLine >= 0) GLES20.glUniform1f(uSnowLine, terrain.snowLine)
         if (uDetail >= 0) GLES20.glUniform1f(uDetail, detailLayers.toFloat())
         if (uFogDensity >= 0) GLES20.glUniform1f(uFogDensity, fog.density)
         if (uFogMie >= 0) GLES20.glUniform1f(uFogMie, fog.mie)

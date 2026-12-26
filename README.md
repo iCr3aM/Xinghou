@@ -20,7 +20,7 @@
 ## 当前状态
 
 - 版本：**0.1（正式发布版本）**（`versionName = "0.1"`，`versionCode = 1`）。
-- 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；本地 `main` 已完成 Task 1–16、C13 收口、v3.6 体验修复/场景/性能批次 B1–B7、v3.7 自研轻量 GLES 渲染层 C0–C7（默认关闭，debuggable 启动开关 `xinghou.gles` 验证）、v3.8 真实感与交互批次 D1–D8 与 E1–E2、v3.9 交互细节 F1–F5、v3.10 批次 H1–H8（提交未 push；H9 离线验证与文档收口完成，实机矩阵待连接设备补采）。
+- 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；本地 `main` 已完成 Task 1–16、C13 收口、v3.6 体验修复/场景/性能批次 B1–B7、v3.7 自研轻量 GLES 渲染层 C0–C7（默认关闭，debuggable 启动开关 `xinghou.gles` 验证）、v3.8 真实感与交互批次 D1–D8 与 E1–E2、v3.9 交互细节 F1–F5、v3.10 批次 H1–H8 与地形全量删除（提交未 push；仅保留太阳/光源天体展示与天气、气候、现象特效，无任何地表地形；H9 离线验证与文档收口完成，实机矩阵待连接设备补采）。
 - 实机截图：2026-12-26 v3.8 实机矩阵（默认流程、昼夜三态）见 [docs/screenshots/v38_20261226/README.md](docs/screenshots/v38_20261226/README.md)；v3.7 GLES 渲染矩阵见 [docs/screenshots/v37_20261226/README.md](docs/screenshots/v37_20261226/README.md)；v3.6 回归矩阵与 C13 全量矩阵保留于 [docs/screenshots/c13_20261225/](docs/screenshots/c13_20261225/01_home_mars_top.png)（说明见 [docs/screenshots/README.md](docs/screenshots/README.md)），更早截图归档见 [docs/archive/README.md](docs/archive/README.md)。
 - 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（Task 1–16、v3.6–v3.9 台账、D1–D8 与 E1–E2 已完成记录、已拍板覆盖、延期登记与验证基线）；v3.8 真实感审计方案见 [docs/23](docs/archive/23_v38_真实感审计与渲染优化方案.md)；v3.7 GLES 渲染层排期与落地记录见 [docs/22](docs/archive/22_v37_GLES渲染层调研与实施排期.md)；v3.6 审计与方案见 [docs/20](docs/archive/20_v36_体验修复与场景性能审计方案.md)。docs 根目录仅保留唯一交接文档与唯一待办文档，其余文档已归档至 [docs/archive](docs/archive/README.md)。
 - 批准规格与执行计划：[v3.4 至 C13 批准规格](docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)、[v3.4 至 C13 执行计划](docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
@@ -56,7 +56,7 @@ python -m unittest discover -s scripts\tests -v
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（androidTest 汇总复用最近一次 connected 结果 XML）
 ```
 
-最新全量结果（v3.10 H7/H8，2026-12-26）：Python 71/71；静态守卫 152/152、172/172、14/14、17/17、9/9 与 Mars24 2/2；JVM 284/284；assembleDebug 与 androidTest 编译通过；失败 0。androidTest 汇总沿用最近一次实机结果（10 项：7 项行为通过、3 项按 assumption 跳过），新增 H1 行为测试待 H9 实机矩阵运行。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（已同步 v3.10 H1 翻页立即打开 15 日场景）。
+最新全量结果（v3.10 地形全量删除，2026-12-26）：Python 71/71；静态守卫 152/152、172/172、14/14、17/17、9/9 与 Mars24 2/2；JVM 280/280；assembleDebug 与 androidTest 编译通过；失败 0。androidTest 汇总沿用最近一次实机结果（10 项：7 项行为通过、3 项按 assumption 跳过），新增 H1 行为测试待 H9 实机矩阵运行。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（已同步 v3.10 H1 翻页立即打开 15 日场景）。
 
 APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 

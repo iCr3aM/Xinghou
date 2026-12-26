@@ -137,7 +137,6 @@ class SceneRuntimeTest {
 
         val lowMoon = sceneLayerConfig(com.xinghou.core.model.SceneKind.MOON_NIGHT, "晴", SceneQuality.LOW)
         assertEquals("airless_space", lowMoon.skyModel)
-        assertEquals("perspective_relief_craters", lowMoon.terrainModel)
         assertEquals("none", lowMoon.cloudModel)
         assertEquals(VISUAL_CLOUD_STEPS, lowMoon.cloudSteps)
     }

@@ -43,11 +43,6 @@ uniform float uStarIntensity;
 uniform float uHazeDensity;
 uniform float uDust;
 uniform float uMode;
-uniform float uTerrainMode;
-uniform float uRidgeStrength;
-uniform float uHorizonY;
-uniform float uParallax;
-uniform float uSnowLine;
 uniform float uDetail;
 uniform float uFogDensity;
 uniform float uFogMie;
@@ -90,8 +85,6 @@ float dither(vec2 fragCoord) {
     vec2 p = mod(floor(fragCoord), 4.0);
     return (mod(p.x * 2.0 + p.y * 3.0, 4.0) + 0.5) / 4.0 - 0.5;
 }
-
-${TerrainShader.GLSL}
 
 ${CloudShader.GLSL}
 
@@ -252,7 +245,6 @@ void main() {
         float rainAmt = max(max(uPhenomena.y, uPhenomena.z), uPhenomena.w);
         col += rainCol * rain * 0.45 * rainAmt * smoothstep(0.12, 0.32, y);
     }
-    col = applyTerrain(col, uv, aspect);
     col = applyFog(col, uv, aspect);
 
     // 4×4 有序抖动抑制渐变色带，并应用昼夜曝光

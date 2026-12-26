@@ -277,7 +277,7 @@ def audit_logic_guards() -> None:
     sun_shader = read("core/renderer/src/main/java/com/xinghou/core/renderer/SunShader.kt")
     gles_shaders = read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
     sky_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
-    terrain_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt")
+    terrain_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
     check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
           and "plasma" in sh and "float granule" in sh and "limbDarkening" in sh
           and "umbra" in sh and "penumbra" in sh and "prominence" in sh
@@ -286,8 +286,8 @@ def audit_logic_guards() -> None:
           and "limbDarkening" in sun_shader and "umbra" in sun_shader and "penumbra" in sun_shader
           and "${SunShader.GLSL}" in gles_shaders and "sunPhotosphere(uv, aspect, uPhase)" in gles_shaders
           and "MODE_SUN" in sky_model and "SceneKind.SUN_PHOTOSPHERE -> SkyFramePalette.MODE_SUN" in sky_model
-          and "SceneKind.SUN_PHOTOSPHERE, SceneKind.BLACK_HOLE" in terrain_model,
-          "D5 太阳守卫：AGSL/GLES 专属光球（米粒/临边昏暗/黑子本影半影/日珥日冕）与 MODE_SUN/TERRAIN_NONE 路由",
+          and "SceneKind.SUN_PHOTOSPHERE" in terrain_model and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists(),
+          "D5 太阳守卫：AGSL/GLES 专属光球（米粒/临边昏暗/黑子本影半影/日珥日冕）与 MODE_SUN 路由（无地形模块）",
           "ShaderScene SUN_AGSL + SunShader + SkyModel/TerrainModel")
     check("fun SceneFallback" in fb and "fun SoftSkyScene" in fb and "fun SoftWeatherVeil" in fb
           and "SceneSoftwareRenderer.render(" in fb and "sceneLookFor(" in fb and "ScenePlateLayer(" not in fb
@@ -456,20 +456,21 @@ def audit_logic_guards() -> None:
     scene_test_src = read("core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt")
     moon_policy = read("core/scene/src/main/java/com/xinghou/core/scene/MoonPhasePolicy.kt")
     moon_test = ROOT / "core/scene/src/test/java/com/xinghou/core/scene/MoonPhasePolicyTest.kt"
-    check("float mariaField" in shader_src and "float craterFloor" in shader_src
+    check("moonDisc = smoothstep(0.034, 0.030, msdist)" in shader_src
+          and "mariaField" not in shader_src and "craterFloor" not in shader_src
           and "uEarthshine" in shader_src and "uMoonPhase" in shader_src
           and "object MoonPhasePolicy" in moon_policy and "fun phaseFor(" in moon_policy
           and "fun earthshine(" in moon_policy and moon_test.is_file()
           and "MoonPhasePolicyTest" in read(moon_test),
-          "D4 月球守卫：月海/高地、多尺度撞击坑、硬阴影、地照与真实月相纯函数/单测",
+          "D4 月球守卫：无月面地形，保留星空/月盘真实月相与地照纯函数/单测",
           "ShaderScene uMode 3 + MoonPhasePolicy + MoonPhasePolicyTest")
-    check("float ridged(" in shader_src and "float craterFloor" in shader_src
+    check("float ridged(" in shader_src and "craterFloor" not in shader_src
           and "float3 detailSum" in shader_src and "uStorm" in shader_src
           and "sceneLayerConfig(" in shader_src
           and "data class SceneLayerConfig(" in runtime_src
-          and "layered_cloud_deck" in runtime_src and "perspective_relief_craters" in runtime_src
+          and "layered_cloud_deck" in runtime_src and "perspective_relief_craters" not in runtime_src
           and "layerConfigDescribesToxicDeckAndAirlessSurfaceByQuality" in scene_test_src,
-          "批次 C8 守卫：AGSL 写实分层（月面透视地形/陨石坑、云海多层自阴影与天气扰动、SceneLayerConfig 质量档）",
+          "批次 C8 守卫：AGSL 写实分层（无地形、云海多层自阴影与天气扰动、SceneLayerConfig 质量档）",
           "ShaderScene + SceneRuntime + SceneRuntimeTest")
     check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
           and "SnapLayoutInfoProvider(" in hourly_src and "spring<Float>" in hourly_src
@@ -2164,8 +2165,7 @@ RENDERER_GUARD_PATHS = {
     "egl": "core/renderer/src/main/java/com/xinghou/core/renderer/EglCore.kt",
     "program": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt",
     "sky_model": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt",
-    "terrain_model": "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt",
-    "terrain_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt",
+    "terrain_model": "core/renderer/src/main/java/com/xinghou/core/renderer/AtmosphereModel.kt",
     "fog_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/FogShader.kt",
     "cloud_model": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudModel.kt",
     "cloud_noise": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudNoise.kt",
@@ -2181,7 +2181,6 @@ RENDERER_GUARD_PATHS = {
     "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
     "renderer_test": "core/renderer/src/test/java/com/xinghou/core/renderer/RendererCapabilitiesTest.kt",
     "sky_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/SkyModelTest.kt",
-    "terrain_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TerrainModelTest.kt",
     "cloud_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudModelTest.kt",
     "cloud_noise_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudNoiseTest.kt",
     "particle_test": "core/renderer/src/test/java/com/xinghou/core/renderer/ParticleModelTest.kt",
@@ -2214,8 +2213,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     weather_gradle, app_gradle, tests = src["weather_gradle"], src["app_gradle"], src["renderer_test"]
     sky_model, lut, sky_program = src["sky_model"], src["lut"], src["program"]
     sky_model_test, lut_test = src["sky_model_test"], src["lut_test"]
-    terrain_model, terrain_shader, fog_shader = src["terrain_model"], src["terrain_shader"], src["fog_shader"]
-    terrain_test = src["terrain_test"]
+    terrain_model, fog_shader = src["terrain_model"], src["fog_shader"]
     cloud_model, cloud_noise, cloud_shader = src["cloud_model"], src["cloud_noise"], src["cloud_shader"]
     cloud_model_test, cloud_noise_test = src["cloud_model_test"], src["cloud_noise_test"]
     particle_model, particle_shaders = src["particle_model"], src["particle_shaders"]
@@ -2301,55 +2299,28 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "glDeleteTextures",
             "glDeleteProgram",
         )),
-        "C2 地形/气雾参数纯函数": all(tok in terrain_model for tok in (
-            "data class TerrainParams",
+        "C2 大气/气雾参数纯函数（无地形）": all(tok in terrain_model for tok in (
             "data class FogParams",
             "data class SceneGpuParams",
-            "fun terrainModeFor(",
-            "fun terrainParamsFor(",
             "fun fogParamsFor(",
             "fun sceneGpuParamsFor(",
             "cloud = cloudParamsFor(",
             "particle = particleParamsFor(",
-            "TERRAIN_NONE",
-            "TERRAIN_MARS_DUNE",
-            "TERRAIN_AIRLESS_CRATER",
-            "TERRAIN_CLOUD_DECK",
-            "TERRAIN_GENERIC_RIDGE",
-        )) and "TERRAIN_ALPINE" not in terrain_model and all(name in terrain_test for name in (
-            "terrainModeForCoversRepresentativeScenes",
-            "terrainParamsAlpineAndAirless",
-            "fogParamsDensityRespondsToSceneAndDust",
-            "sceneGpuParamsDetailLayersFollowQuality",
-        )),
-        "C2 地形与气雾着色器片段": all(tok in terrain_shader for tok in (
-            "vec2 tWarp(vec2 p)",
-            "float ridgeProfile(",
-            "vec3 applyTerrain(",
-            "vec2 uvTop = vec2(uv.x, 1.0 - uv.y)",
-            "vec2 tuv = uvTop;",
-            "float mariaField =",
-            "float craterFloor =",
-            "uEarthshine",
-            "uPhase",
-            "uSnowLine",
-        )) and "uTilt" not in terrain_shader and "uParallax" not in terrain_shader \
-            and "ridge * 0.9 + topness" not in terrain_shader \
-            and "lcol = mix(rock, snowCol" not in terrain_shader \
-            and "float crater = tRidged(gx * 2.4)" not in terrain_shader \
-            and all(tok in fog_shader for tok in (
+        )) and "TerrainParams" not in terrain_model and "TERRAIN_" not in terrain_model
+            and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists()
+            and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt").exists(),
+        "C2 气雾着色器片段（无地形）": all(tok in fog_shader for tok in (
             "vec3 applyFog(",
             "float fy = 1.0 - uv.y",
             "heightFog",
             "uFogDrift",
             "tFbm(",
-        )),
-        "C2 场景程序下发地形/气雾与质量层数": all(tok in sky_program for tok in (
-            "uTerrainMode",
+        )) and "applyTerrain(" not in shaders and "uTerrainMode" not in shaders,
+        "C2 场景程序下发气雾与质量层数（无地形）": all(tok in sky_program for tok in (
             "uFogDensity",
             "setQuality(quality: SceneQuality)",
             "tier().layerCount",
-        )) and "TERRAIN_ALPINE" not in terrain_model and "tAlpineHeight" not in terrain_shader,
+        )) and "TERRAIN_" not in sky_program and "uTerrainMode" not in sky_program,
         "C3 体积云参数与 3D 噪声生成器": all(tok in cloud_model for tok in (
             "data class CloudParams",
             "fun cloudTypeFor(",
@@ -2405,8 +2376,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "uniform float uCloudCoverage",
             "applyClouds(col, uv, aspect)",
         )) and "applyClouds(col, uv, aspect)" in shaders
-            and "applyTerrain(col, uv, aspect)" in shaders
-            and shaders.index("applyClouds(col, uv, aspect)") < shaders.index("applyTerrain(col, uv, aspect)"),
+            and "applyTerrain(col, uv, aspect)" not in shaders,
         "C3 质量档位调试开关仅调试构建生效": "var qualityOverride: SceneQuality? = null" in runtime
             and "const val EXTRA_QUALITY: String = \"xinghou.quality\"" in runtime
             and "fun parseQuality(raw: String?): SceneQuality?" in runtime
@@ -2626,9 +2596,9 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "texture(uTransmittanceLut, uv)" in shaders
             and "starfield(" in shaders
             and "dither(gl_FragCoord.xy)" in shaders
-            and "applyTerrain(col, uv, aspect)" in shaders
+            and "applyTerrain(col, uv, aspect)" not in shaders
             and "applyFog(col, uv, aspect)" in shaders
-            and "uniform float uTerrainMode" in shaders
+            and "uniform float uTerrainMode" not in shaders
             and "uniform float uFogDensity" in shaders
             and "smoothstep(0.72, 1.0, y)" in shaders
             and "vec4(clamp(col, 0.0, 1.0) * fade, fade)" in shaders,
