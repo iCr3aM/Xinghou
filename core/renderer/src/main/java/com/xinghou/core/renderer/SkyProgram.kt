@@ -7,11 +7,13 @@ import com.xinghou.core.scene.tier
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** C1/C2 场景渲染器：编译天空+地形+气雾着色器、上传透射率 LUT 并逐帧下发调色板与地形/气雾参数。 */
+/** C1/C2/C3 场景渲染器：编译天空+地形+云+气雾着色器、上传透射率 LUT 与 3D 云噪声并逐帧下发参数。 */
 internal class SkyProgram {
     private var program = 0
     private var vao = 0
     private var lutTexture = 0
+    private var cloudNoiseTexture = 0
+    private var cloudDetailTexture = 0
     private var uResolution = -1
     private var uPhase = -1
     private var uTilt = -1
@@ -37,6 +39,16 @@ internal class SkyProgram {
     private var uFogMie = -1
     private var uFogDrift = -1
     private var uTransmittanceLut = -1
+    private var uCloudNoise = -1
+    private var uCloudDetail = -1
+    private var uCloudType = -1
+    private var uCloudCoverage = -1
+    private var uCloudDensity = -1
+    private var uCloudAltitude = -1
+    private var uCloudThickness = -1
+    private var uCloudSteps = -1
+    private var uCloudShadowSteps = -1
+    private var uCloudWind = -1
     private var detailLayers = 3
     private var spec = SceneRenderSpec(
         sky = SkyFramePalette(
@@ -59,6 +71,7 @@ internal class SkyProgram {
         gpu = SceneGpuParams(
             terrain = TerrainParams(SceneGpuParams.TERRAIN_NONE, 0f, 0.70f, 0f, 0f),
             fog = FogParams(density = 0f, mie = 0.55f, driftSpeed = 0.35f),
+            cloud = CloudParams(CloudParams.TYPE_NONE, 0f, 0f, 0f, 0f, 0, 0, 0f),
             detailLayers = 3,
         ),
     )
@@ -106,10 +119,61 @@ internal class SkyProgram {
         uFogMie = GLES20.glGetUniformLocation(program, "uFogMie")
         uFogDrift = GLES20.glGetUniformLocation(program, "uFogDrift")
         uTransmittanceLut = GLES20.glGetUniformLocation(program, "uTransmittanceLut")
+        uCloudNoise = GLES20.glGetUniformLocation(program, "uCloudNoise")
+        uCloudDetail = GLES20.glGetUniformLocation(program, "uCloudDetail")
+        uCloudType = GLES20.glGetUniformLocation(program, "uCloudType")
+        uCloudCoverage = GLES20.glGetUniformLocation(program, "uCloudCoverage")
+        uCloudDensity = GLES20.glGetUniformLocation(program, "uCloudDensity")
+        uCloudAltitude = GLES20.glGetUniformLocation(program, "uCloudAltitude")
+        uCloudThickness = GLES20.glGetUniformLocation(program, "uCloudThickness")
+        uCloudSteps = GLES20.glGetUniformLocation(program, "uCloudSteps")
+        uCloudShadowSteps = GLES20.glGetUniformLocation(program, "uCloudShadowSteps")
+        uCloudWind = GLES20.glGetUniformLocation(program, "uCloudWind")
         val arrays = IntArray(1)
         GLES30.glGenVertexArrays(1, arrays, 0)
         vao = arrays[0]
         lutTexture = createLutTexture()
+        cloudNoiseTexture = createCloudNoiseTexture(
+            bytes = CloudNoise.shapeData(),
+            size = CloudNoise.SHAPE_SIZE,
+            internalFormat = GLES30.GL_R8,
+            format = GLES30.GL_RED,
+        )
+        cloudDetailTexture = createCloudNoiseTexture(
+            bytes = CloudNoise.detailData(),
+            size = CloudNoise.DETAIL_SIZE,
+            internalFormat = GLES30.GL_RG8,
+            format = GLES30.GL_RG,
+        )
+    }
+
+    private fun createCloudNoiseTexture(bytes: ByteArray, size: Int, internalFormat: Int, format: Int): Int {
+        val textures = IntArray(1)
+        GLES20.glGenTextures(1, textures, 0)
+        val texture = textures[0]
+        GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, texture)
+        GLES20.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_REPEAT)
+        GLES20.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_REPEAT)
+        GLES20.glTexParameteri(GLES30.GL_TEXTURE_3D, GLES30.GL_TEXTURE_WRAP_R, GLES20.GL_REPEAT)
+        val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+        buffer.put(bytes)
+        buffer.position(0)
+        GLES30.glTexImage3D(
+            GLES30.GL_TEXTURE_3D,
+            0,
+            internalFormat,
+            size,
+            size,
+            size,
+            0,
+            format,
+            GLES20.GL_UNSIGNED_BYTE,
+            buffer,
+        )
+        GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, 0)
+        return texture
     }
 
     private fun createLutTexture(): Int {
@@ -168,6 +232,7 @@ internal class SkyProgram {
         val sky = spec.sky
         val terrain = spec.gpu.terrain
         val fog = spec.gpu.fog
+        val cloud = spec.gpu.cloud
         GLES20.glViewport(0, 0, width, height)
         GLES20.glDisable(GLES20.GL_DEPTH_TEST)
         GLES20.glDisable(GLES20.GL_BLEND)
@@ -182,7 +247,8 @@ internal class SkyProgram {
         if (uBottom >= 0) setColor(uBottom, sky.bottomArgb)
         if (uSunColor >= 0) setColor(uSunColor, sky.sunArgb)
         if (uHazeColor >= 0) setColor(uHazeColor, sky.hazeArgb)
-        if (uSunPos >= 0) GLES20.glUniform2f(uSunPos, sky.sunX, sky.sunY)
+        // 色板 sunY 为自顶向下坐标，片元 uv.y 自底向上，上传前翻转保证太阳/月亮与 AGSL 构图一致
+        if (uSunPos >= 0) GLES20.glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)
         if (uDaylight >= 0) GLES20.glUniform1f(uDaylight, sky.daylight)
         if (uTwilight >= 0) GLES20.glUniform1f(uTwilight, sky.twilight)
         if (uStarIntensity >= 0) GLES20.glUniform1f(uStarIntensity, sky.starIntensity)
@@ -198,12 +264,31 @@ internal class SkyProgram {
         if (uFogDensity >= 0) GLES20.glUniform1f(uFogDensity, fog.density)
         if (uFogMie >= 0) GLES20.glUniform1f(uFogMie, fog.mie)
         if (uFogDrift >= 0) GLES20.glUniform1f(uFogDrift, fog.driftSpeed)
+        if (uCloudType >= 0) GLES20.glUniform1f(uCloudType, cloud.type.toFloat())
+        if (uCloudCoverage >= 0) GLES20.glUniform1f(uCloudCoverage, cloud.coverage)
+        if (uCloudDensity >= 0) GLES20.glUniform1f(uCloudDensity, cloud.density)
+        if (uCloudAltitude >= 0) GLES20.glUniform1f(uCloudAltitude, cloud.altitude)
+        if (uCloudThickness >= 0) GLES20.glUniform1f(uCloudThickness, cloud.thickness)
+        if (uCloudSteps >= 0) GLES20.glUniform1f(uCloudSteps, cloud.steps.toFloat())
+        if (uCloudShadowSteps >= 0) GLES20.glUniform1f(uCloudShadowSteps, cloud.shadowSteps.toFloat())
+        if (uCloudWind >= 0) GLES20.glUniform1f(uCloudWind, cloud.wind)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
+        GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, cloudNoiseTexture)
+        if (uCloudNoise >= 0) GLES20.glUniform1i(uCloudNoise, 1)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE2)
+        GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, cloudDetailTexture)
+        if (uCloudDetail >= 0) GLES20.glUniform1i(uCloudDetail, 2)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, lutTexture)
         if (uTransmittanceLut >= 0) GLES20.glUniform1i(uTransmittanceLut, 0)
         GLES30.glBindVertexArray(vao)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3)
         GLES30.glBindVertexArray(0)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE2)
+        GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, 0)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
+        GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, 0)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
         GLES20.glUseProgram(0)
     }
@@ -216,6 +301,14 @@ internal class SkyProgram {
     }
 
     fun release() {
+        if (cloudDetailTexture != 0) {
+            GLES20.glDeleteTextures(1, intArrayOf(cloudDetailTexture), 0)
+            cloudDetailTexture = 0
+        }
+        if (cloudNoiseTexture != 0) {
+            GLES20.glDeleteTextures(1, intArrayOf(cloudNoiseTexture), 0)
+            cloudNoiseTexture = 0
+        }
         if (lutTexture != 0) {
             GLES20.glDeleteTextures(1, intArrayOf(lutTexture), 0)
             lutTexture = 0

@@ -1,16 +1,30 @@
 package com.xinghou.core.renderer
 
 import android.content.Context
+import com.xinghou.core.scene.SceneQuality
 
 /**
  * 渲染层运行时开关：默认关闭（沿用现有 AGSL/静态路径）；
- * 调试构建可通过启动 Intent extra [EXTRA_GLES] 开启 GLES 路径做验证。
+ * 调试构建可通过启动 Intent extra [EXTRA_GLES] 开启 GLES 路径做验证，
+ * 并通过 [EXTRA_QUALITY] 固定质量档位（用于档位对照验证，正式构建忽略）。
  */
 object RendererRuntime {
     const val EXTRA_GLES: String = "xinghou.gles"
+    const val EXTRA_QUALITY: String = "xinghou.quality"
 
     @Volatile
     var glesEnabled: Boolean = false
+
+    @Volatile
+    var qualityOverride: SceneQuality? = null
+
+    fun parseQuality(raw: String?): SceneQuality? = when (raw?.trim()?.uppercase()) {
+        "HIGH" -> SceneQuality.HIGH
+        "MEDIUM" -> SceneQuality.MEDIUM
+        "LOW" -> SceneQuality.LOW
+        "STATIC" -> SceneQuality.STATIC
+        else -> null
+    }
 
     fun resolveBackend(capabilities: RendererCapabilities, glesEnabled: Boolean): RendererBackend =
         if (glesEnabled) capabilities.select() else RendererBackend.AGSL
@@ -20,5 +34,6 @@ object RendererRuntime {
 
     fun reset() {
         glesEnabled = false
+        qualityOverride = null
     }
 }

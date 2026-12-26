@@ -20,10 +20,11 @@ data class FogParams(
     val driftSpeed: Float,
 )
 
-/** C2 GPU 场景参数：地形 + 气雾 + 质量档细节层数。 */
+/** C2/C3 GPU 场景参数：地形 + 气雾 + 体积云 + 质量档细节层数。 */
 data class SceneGpuParams(
     val terrain: TerrainParams,
     val fog: FogParams,
+    val cloud: CloudParams,
     val detailLayers: Int,
 ) {
     companion object {
@@ -100,5 +101,6 @@ fun sceneGpuParamsFor(
 ): SceneGpuParams = SceneGpuParams(
     terrain = terrainParamsFor(kind, condition, elevationM),
     fog = fogParamsFor(kind, condition, dust, elevationM),
+    cloud = cloudParamsFor(kind, condition, dust, elevationM, quality),
     detailLayers = quality.tier().layerCount.coerceAtLeast(1),
 )

@@ -813,7 +813,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("161 项", d10)
         self.assertIn("11 项", d10)
         self.assertIn("17 项", d10)
-        self.assertIn("共 243 项", d10)
+        self.assertIn("共 251 项", d10)
         self.assertIn("docs/screenshots/c13_20261225", d10)
         self.assertIn("19_v35_工作流切换交接文档.md", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
@@ -2498,7 +2498,10 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "runtime": (
             'const val EXTRA_GLES: String = "xinghou.gles"\n'
+            'const val EXTRA_QUALITY: String = "xinghou.quality"\n'
             "var glesEnabled: Boolean = false\n"
+            "var qualityOverride: SceneQuality? = null\n"
+            "fun parseQuality(raw: String?): SceneQuality? = null\n"
             "fun resolveBackend(capabilities: RendererCapabilities, glesEnabled: Boolean): RendererBackend =\n"
             "    if (glesEnabled) capabilities.select() else RendererBackend.AGSL\n"
         ),
@@ -2507,8 +2510,9 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "shaders": (
             "#version 300 es\ngl_VertexID\nout vec4 fragColor\nuniform sampler2D uTransmittanceLut\n"
             "uniform float uTerrainMode\nuniform float uFogDensity\n"
+            "uniform highp sampler3D uCloudNoise\nuniform highp sampler3D uCloudDetail\nuniform float uCloudCoverage\n"
             "vec3 t = texture(uTransmittanceLut, uv).rgb;\nfloat s = starfield(p, t, 0.988);\n"
-            "col = applyTerrain(col, uv, aspect);\ncol = applyFog(col, uv, aspect);\n"
+            "col = applyClouds(col, uv, aspect);\ncol = applyTerrain(col, uv, aspect);\ncol = applyFog(col, uv, aspect);\n"
             "col += dither(gl_FragCoord.xy) / 255.0;\n"
             "float fade = 1.0 - smoothstep(0.72, 1.0, y);\n"
             "fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);\n"
@@ -2534,6 +2538,9 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "TransmittanceLut.generate()\nglTexImage2D(\nGL_LINEAR\nGL_CLAMP_TO_EDGE\n"
             "glUniform1i(uTransmittanceLut, 0)\nglDeleteTextures\nglDeleteProgram\n"
             "uTerrainMode\nuFogDensity\n"
+            "uCloudNoise\nGLES30.glTexImage3D(\nGLES30.GL_R8\nGLES30.GL_RG8\nGLES30.GL_RED\nGLES30.GL_RG\nGL_TEXTURE_3D\n"
+            "cloudNoiseTexture\ncloudDetailTexture\nCloudNoise.shapeData()\nCloudNoise.detailData()\n"
+            "glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)\n"
             "fun setQuality(quality: SceneQuality) { detailLayers = quality.tier().layerCount.coerceAtLeast(1) }\n"
         ),
         "terrain_model": (
@@ -2546,6 +2553,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "fun terrainParamsFor(kind: SceneKind, condition: String, elevationM: Double): TerrainParams\n"
             "fun fogParamsFor(kind: SceneKind, condition: String, dust: Float, elevationM: Double): FogParams\n"
             "fun sceneGpuParamsFor(kind: SceneKind, condition: String, elevationM: Double, dust: Float, quality: SceneQuality): SceneGpuParams\n"
+            "val gpu = sceneGpuParamsFor(kind, condition, elevationM, dust, quality)\ncloud = cloudParamsFor(kind, condition, dust, elevationM, quality)\n"
         ),
         "terrain_shader": (
             "vec2 tWarp(vec2 p) { return p; }\n"
@@ -2561,6 +2569,42 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "    @Test fun terrainParamsAlpineAndAirless() {}\n"
             "    @Test fun fogParamsDensityRespondsToSceneAndDust() {}\n"
             "    @Test fun sceneGpuParamsDetailLayersFollowQuality() {}\n"
+            "}\n"
+        ),
+        "cloud_model": (
+            "data class CloudParams(val type: Int, val coverage: Float)\n"
+            "const val TYPE_NONE = 0\nconst val TYPE_CUMULUS = 1\nconst val TYPE_DUST = 2\nconst val TYPE_BANDS = 3\n"
+            "fun cloudTypeFor(kind: SceneKind): Int\n"
+            "fun cloudStepsFor(quality: SceneQuality): Int\n"
+            "fun cloudShadowStepsFor(quality: SceneQuality): Int\n"
+            "fun cloudParamsFor(kind: SceneKind, condition: String, dust: Float, elevationM: Double, quality: SceneQuality): CloudParams\n"
+        ),
+        "cloud_noise": (
+            "object CloudNoise {\n"
+            "    const val SHAPE_SIZE = 64\n    const val DETAIL_SIZE = 32\n"
+            "    fun generateShape(): ByteArray { return ByteArray(0) }\n"
+            "    fun generateDetail(): ByteArray { return ByteArray(0) }\n"
+            "}\n"
+        ),
+        "cloud_shader": (
+            "float cloudHG(float cosTheta, float g) { return 0.1; }\n"
+            "float cloudSample(vec3 p, float coverage, float wind, float y0, float y1) { return texture(uCloudNoise, p).r; }\n"
+            "vec3 applyClouds(vec3 col, vec2 uv, float aspect) { vec2 detail = texture(uCloudDetail, uv).rg; float s = uCloudSteps + uCloudShadowSteps + uCloudCoverage; return col; }\n"
+        ),
+        "cloud_model_test": (
+            "class CloudModelTest {\n"
+            "    @Test fun cloudTypeForCoversRepresentativeScenes() {}\n"
+            "    @Test fun cloudParamsCoverageRespondsToWeatherAndDust() {}\n"
+            "    @Test fun cloudStepsFollowQualityTiers() {}\n"
+            "    @Test fun cloudParamsNoneSceneHasZeroBudget() {}\n"
+            "}\n"
+        ),
+        "cloud_noise_test": (
+            "class CloudNoiseTest {\n"
+            "    @Test fun shapeAndDetailHaveExpectedSizeAndDeterminism() {}\n"
+            "    @Test fun noiseIsNonTrivialAndFullyNormalized() {}\n"
+            "    @Test fun shapeTilesSeamlesslyAcrossAxes() {}\n"
+            "    @Test fun detailChannelsDifferAndTile() {}\n"
             "}\n"
         ),
         "sky_model": (
@@ -2623,6 +2667,8 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "home_hero": (
             "val glesBackend = remember(context) { RendererRuntime.backendFor(context) }\n"
+            "var sceneQuality by remember(context) { mutableStateOf(RendererRuntime.qualityOverride ?: qualitySelector.initialQuality()) }\n"
+            "if (!sceneMotion || RendererRuntime.qualityOverride != null) return@LaunchedEffect\n"
             "if (glesBackend.isGles) {\n"
             "    GlesWeatherSurface(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider, fallback = {\n"
             "        SceneHost(state = sceneState, phaseProvider = scenePhaseProvider, tiltProvider = sceneTiltProvider)\n"
@@ -2632,6 +2678,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "main": (
             "if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {\n"
             "    RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true\n"
+            "    RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))\n"
             "}\n"
         ),
         "weather_gradle": 'implementation(project(":core:renderer"))\n',
@@ -2696,6 +2743,39 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("terrain_test", good["terrain_test"].replace("fogParamsDensityRespondsToSceneAndDust", "removedTest"), "渲染层模块边界"),
             ("program", good["program"].replace("uTerrainMode", "uMode2"), "渲染层模块边界"),
             ("program", good["program"].replace("tier().layerCount", "tier().cloudSteps"), "渲染层模块边界"),
+            ("cloud_model", good["cloud_model"].replace("fun cloudTypeFor(", "fun typeFor("), "渲染层模块边界"),
+            ("cloud_model", good["cloud_model"].replace("TYPE_BANDS", "BANDS"), "渲染层模块边界"),
+            ("cloud_model", good["cloud_model"].replace("fun cloudShadowStepsFor(", "fun shadowFor("), "渲染层模块边界"),
+            ("cloud_noise", good["cloud_noise"].replace("SHAPE_SIZE = 64", "SHAPE_SIZE = 32"), "渲染层模块边界"),
+            ("cloud_noise", good["cloud_noise"].replace("fun generateDetail(): ByteArray", "fun detail(): ByteArray"), "渲染层模块边界"),
+            ("cloud_shader", good["cloud_shader"].replace("vec3 applyClouds(", "vec3 clouds("), "渲染层模块边界"),
+            ("cloud_shader", good["cloud_shader"].replace("texture(uCloudNoise", "texture(uNoise"), "渲染层模块边界"),
+            ("cloud_shader", good["cloud_shader"].replace("uCloudShadowSteps", "uShadow"), "渲染层模块边界"),
+            ("cloud_model_test", good["cloud_model_test"].replace("cloudStepsFollowQualityTiers", "removedTest"), "渲染层模块边界"),
+            ("cloud_noise_test", good["cloud_noise_test"].replace("shapeTilesSeamlesslyAcrossAxes", "removedTest"), "渲染层模块边界"),
+            ("program", good["program"].replace("GLES30.glTexImage3D(", "glTexImage2D("), "渲染层模块边界"),
+            ("program", good["program"].replace("GLES30.GL_R8", "GL_RGBA"), "渲染层模块边界"),
+            ("program", good["program"].replace("GLES30.GL_RED", "GL_RGBA"), "渲染层模块边界"),
+            ("program", good["program"].replace("uCloudNoise", "uNoise"), "渲染层模块边界"),
+            ("program", good["program"].replace("CloudNoise.shapeData()", "CloudNoise.generateShape()"), "渲染层模块边界"),
+            ("program", good["program"].replace(
+                "glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)",
+                "glUniform2f(uSunPos, sky.sunX, sky.sunY)",
+            ), "渲染层模块边界"),
+            ("terrain_model", good["terrain_model"].replace("cloud = cloudParamsFor(", "cloud = defaultCloud("), "渲染层模块边界"),
+            ("shaders", good["shaders"].replace("uniform highp sampler3D uCloudDetail\n", ""), "渲染层模块边界"),
+            ("shaders", good["shaders"].replace("col = applyClouds(col, uv, aspect);\n", ""), "渲染层模块边界"),
+            ("shaders", good["shaders"].replace(
+                "col = applyClouds(col, uv, aspect);\ncol = applyTerrain(col, uv, aspect);",
+                "col = applyTerrain(col, uv, aspect);\ncol = applyClouds(col, uv, aspect);",
+            ), "渲染层模块边界"),
+            ("shaders", good["shaders"].replace("uniform highp sampler3D uCloudNoise\n", ""), "渲染层模块边界"),
+            ("runtime", good["runtime"].replace("var qualityOverride: SceneQuality? = null", "var qualityOverride: SceneQuality? = SceneQuality.HIGH"), "渲染层模块边界"),
+            ("main", good["main"].replace(
+                "RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))\n",
+                "",
+            ), "渲染层模块边界"),
+            ("home_hero", good["home_hero"].replace("!sceneMotion || RendererRuntime.qualityOverride != null", "!sceneMotion"), "渲染层模块边界"),
             ("egl", good["egl"].replace("EGL14.eglReleaseThread()\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace("EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace(

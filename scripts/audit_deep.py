@@ -2238,12 +2238,17 @@ RENDERER_GUARD_PATHS = {
     "terrain_model": "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt",
     "terrain_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt",
     "fog_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/FogShader.kt",
+    "cloud_model": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudModel.kt",
+    "cloud_noise": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudNoise.kt",
+    "cloud_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt",
     "lut": "core/renderer/src/main/java/com/xinghou/core/renderer/TransmittanceLut.kt",
     "thread": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesRenderThread.kt",
     "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
     "renderer_test": "core/renderer/src/test/java/com/xinghou/core/renderer/RendererCapabilitiesTest.kt",
     "sky_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/SkyModelTest.kt",
     "terrain_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TerrainModelTest.kt",
+    "cloud_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudModelTest.kt",
+    "cloud_noise_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudNoiseTest.kt",
     "lut_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TransmittanceLutTest.kt",
     "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
     "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
@@ -2274,6 +2279,8 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     sky_model_test, lut_test = src["sky_model_test"], src["lut_test"]
     terrain_model, terrain_shader, fog_shader = src["terrain_model"], src["terrain_shader"], src["fog_shader"]
     terrain_test = src["terrain_test"]
+    cloud_model, cloud_noise, cloud_shader = src["cloud_model"], src["cloud_noise"], src["cloud_shader"]
+    cloud_model_test, cloud_noise_test = src["cloud_model_test"], src["cloud_noise_test"]
     results: list[tuple[str, bool, str]] = []
 
     module_checks = {
@@ -2359,6 +2366,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "fun terrainParamsFor(",
             "fun fogParamsFor(",
             "fun sceneGpuParamsFor(",
+            "cloud = cloudParamsFor(",
             "TERRAIN_NONE",
             "TERRAIN_ALPINE",
             "TERRAIN_MARS_DUNE",
@@ -2393,6 +2401,69 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "setQuality(quality: SceneQuality)",
             "tier().layerCount",
         )),
+        "C3 体积云参数与 3D 噪声生成器": all(tok in cloud_model for tok in (
+            "data class CloudParams",
+            "fun cloudTypeFor(",
+            "fun cloudStepsFor(",
+            "fun cloudShadowStepsFor(",
+            "fun cloudParamsFor(",
+            "TYPE_NONE",
+            "TYPE_CUMULUS",
+            "TYPE_DUST",
+            "TYPE_BANDS",
+        )) and all(tok in cloud_noise for tok in (
+            "object CloudNoise",
+            "const val SHAPE_SIZE = 64",
+            "const val DETAIL_SIZE = 32",
+            "fun generateShape(): ByteArray",
+            "fun generateDetail(): ByteArray",
+        )) and all(name in cloud_model_test for name in (
+            "cloudTypeForCoversRepresentativeScenes",
+            "cloudParamsCoverageRespondsToWeatherAndDust",
+            "cloudStepsFollowQualityTiers",
+            "cloudParamsNoneSceneHasZeroBudget",
+        )) and all(name in cloud_noise_test for name in (
+            "shapeAndDetailHaveExpectedSizeAndDeterminism",
+            "noiseIsNonTrivialAndFullyNormalized",
+            "shapeTilesSeamlesslyAcrossAxes",
+            "detailChannelsDifferAndTile",
+        )),
+        "C3 体积云着色器与 3D 纹理上传": all(tok in cloud_shader for tok in (
+            "float cloudHG(",
+            "float cloudSample(",
+            "vec3 applyClouds(",
+            "texture(uCloudNoise",
+            "texture(uCloudDetail",
+            "uCloudSteps",
+            "uCloudShadowSteps",
+            "uCloudCoverage",
+        )) and all(tok in sky_program for tok in (
+            "uCloudNoise",
+            "GLES30.glTexImage3D(",
+            "GLES30.GL_R8",
+            "GLES30.GL_RG8",
+            "GLES30.GL_RED",
+            "GLES30.GL_RG",
+            "GL_TEXTURE_3D",
+            "cloudNoiseTexture",
+            "cloudDetailTexture",
+            "CloudNoise.shapeData()",
+            "CloudNoise.detailData()",
+            "glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)",
+        )) and all(tok in shaders for tok in (
+            "uniform highp sampler3D uCloudNoise",
+            "uniform highp sampler3D uCloudDetail",
+            "uniform float uCloudCoverage",
+            "applyClouds(col, uv, aspect)",
+        )) and "applyClouds(col, uv, aspect)" in shaders
+            and "applyTerrain(col, uv, aspect)" in shaders
+            and shaders.index("applyClouds(col, uv, aspect)") < shaders.index("applyTerrain(col, uv, aspect)"),
+        "C3 质量档位调试开关仅调试构建生效": "var qualityOverride: SceneQuality? = null" in runtime
+            and "const val EXTRA_QUALITY: String = \"xinghou.quality\"" in runtime
+            and "fun parseQuality(raw: String?): SceneQuality?" in runtime
+            and "RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))" in main_activity
+            and "RendererRuntime.qualityOverride ?: qualitySelector.initialQuality()" in hero
+            and "!sceneMotion || RendererRuntime.qualityOverride != null" in hero,
     }
     results.append((
         "v3.7 C0 守卫：渲染层模块边界、能力回落链与默认关闭开关",

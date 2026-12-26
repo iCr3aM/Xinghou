@@ -91,7 +91,9 @@ internal fun HomeHero(
     val context = androidx.compose.ui.platform.LocalContext.current
     val glesBackend = remember(context) { RendererRuntime.backendFor(context) }
     val qualitySelector = remember(context) { SceneQualitySelector.forContext(context) }
-    var sceneQuality by remember(context) { mutableStateOf(qualitySelector.initialQuality()) }
+    var sceneQuality by remember(context) {
+        mutableStateOf(RendererRuntime.qualityOverride ?: qualitySelector.initialQuality())
+    }
     val sceneMotion = motionEnabled && sceneQuality.tier().animate
     // 滑动/暂停期间以半分辨率绘制场景（片段开销降为 1/4，风格不变），避免两页全屏着色器逐帧执行拖慢切换。
     val renderQuality = remember(sceneQuality, paused) {
@@ -103,7 +105,7 @@ internal fun HomeHero(
     }
     LaunchedEffect(sceneMotion) {
         qualitySelector.resetHysteresis()
-        if (!sceneMotion) return@LaunchedEffect
+        if (!sceneMotion || RendererRuntime.qualityOverride != null) return@LaunchedEffect
         var last = androidx.compose.runtime.withFrameNanos { it }
         while (isActive) {
             val now = androidx.compose.runtime.withFrameNanos { it }

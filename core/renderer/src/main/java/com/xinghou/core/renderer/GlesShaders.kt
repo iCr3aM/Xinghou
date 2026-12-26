@@ -1,6 +1,6 @@
 package com.xinghou.core.renderer
 
-/** GLSL ES 3.00 场景着色器：透射率 LUT 采样 + 地形/山脊 + 气雾 + 星空/太阳 + 4×4 有序抖动。 */
+/** GLSL ES 3.00 场景着色器：透射率 LUT 采样 + 体积云 + 地形/山脊 + 气雾 + 星空/太阳 + 4×4 有序抖动。 */
 internal object GlesShaders {
     const val VERTEX_SKY: String = """#version 300 es
 out vec2 vUv;
@@ -39,6 +39,16 @@ uniform float uFogDensity;
 uniform float uFogMie;
 uniform float uFogDrift;
 uniform sampler2D uTransmittanceLut;
+uniform highp sampler3D uCloudNoise;
+uniform highp sampler3D uCloudDetail;
+uniform float uCloudType;
+uniform float uCloudCoverage;
+uniform float uCloudDensity;
+uniform float uCloudAltitude;
+uniform float uCloudThickness;
+uniform float uCloudSteps;
+uniform float uCloudShadowSteps;
+uniform float uCloudWind;
 out vec4 fragColor;
 
 float hash21(vec2 p) {
@@ -69,6 +79,8 @@ float dither(vec2 fragCoord) {
 
 ${TerrainShader.GLSL}
 
+${CloudShader.GLSL}
+
 ${FogShader.GLSL}
 
 void main() {
@@ -95,9 +107,9 @@ void main() {
     vec2 sd = vec2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
     float sd2 = dot(sd, sd);
     float sunVis = mix(0.45, 1.0, uDaylight) * (1.0 - 0.55 * uDust);
-    float halo = min(exp(-sd2 * 26.0) * 0.55 + exp(-sd2 * 7.0) * 0.16, 0.85);
+    float halo = min(exp(-sd2 * 26.0) * 0.40 + exp(-sd2 * 7.0) * 0.11, 0.58);
     col += uSunColor * halo * sunVis * mix(0.35, 1.0, atmosphere);
-    col = mix(col, uSunColor, smoothstep(0.0055, 0.0012, sd2) * sunVis * (1.0 - 0.5 * uDust));
+    col = mix(col, uSunColor, smoothstep(0.0055, 0.0012, sd2) * sunVis * (1.0 - 0.5 * uDust) * 0.88);
 
     // 晨昏暖光
     col += vec3(1.0, 0.55, 0.28) * uTwilight * horizon * sunSide * 0.35 * atmosphere;
@@ -108,7 +120,8 @@ void main() {
     float starBoost = atmosphere > 0.5 ? 0.55 : 0.9;
     col += vec3(0.82, 0.89, 1.0) * stars * uStarIntensity * starMask * starBoost;
 
-    // 地形/山脊与气雾分层合成（深度：天空/星 → 地形 → 气雾）
+    // 体积云、地形/山脊与气雾分层合成（深度：天空/星 → 体积云 → 地形 → 气雾）
+    col = applyClouds(col, uv, aspect);
     col = applyTerrain(col, uv, aspect);
     col = applyFog(col, uv, aspect);
 

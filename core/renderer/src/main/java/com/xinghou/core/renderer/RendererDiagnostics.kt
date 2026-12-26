@@ -1,6 +1,7 @@
 package com.xinghou.core.renderer
 
 import android.util.Log
+import com.xinghou.core.scene.SceneQuality
 
 /** 渲染层诊断：后端选择 / GL 上下文信息 / 回退原因仅记录一次，供 `adb logcat -s XinghouRenderer` 核对。 */
 object RendererDiagnostics {
@@ -17,6 +18,9 @@ object RendererDiagnostics {
 
     @Volatile
     private var lastPaused: String? = null
+
+    @Volatile
+    private var lastQuality: String? = null
 
     fun logBackend(backend: RendererBackend) {
         val key = backend.label
@@ -44,5 +48,12 @@ object RendererDiagnostics {
         if (key == lastPaused) return
         lastPaused = key
         Log.i(TAG, "paused=$key")
+    }
+
+    fun logQuality(quality: SceneQuality) {
+        val key = quality.name
+        if (key == lastQuality) return
+        lastQuality = key
+        Log.i(TAG, "quality=$key")
     }
 }

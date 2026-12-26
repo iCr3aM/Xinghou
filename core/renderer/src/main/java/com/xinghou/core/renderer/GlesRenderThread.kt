@@ -70,6 +70,7 @@ class GlesRenderThread(
     override fun setQuality(quality: SceneQuality) {
         val changed = this.quality != quality
         this.quality = quality
+        if (changed) RendererDiagnostics.logQuality(quality)
         if (changed && paused) {
             post {
                 if (paused && !released.get()) {
