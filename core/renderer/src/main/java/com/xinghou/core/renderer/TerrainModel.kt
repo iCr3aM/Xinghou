@@ -35,21 +35,27 @@ data class SceneGpuParams(
         const val TERRAIN_AIRLESS_CRATER = 3
         const val TERRAIN_CLOUD_DECK = 4
         const val TERRAIN_GENERIC_RIDGE = 5
+        const val TERRAIN_ICE_PLAIN = 6
+        const val TERRAIN_LAVA = 7
+        const val TERRAIN_IO_SULFUR = 8
+        const val TERRAIN_TITAN_LAKE = 9
     }
 }
 
-/** 场景 → 地形模式：高海拔雪山 / 火星沙丘 / 无大气陨坑 / 气态云海 / 通用远山 / 无地形。 */
+/** 场景 → 地形模式：高海拔雪山 / 火星沙丘 / 无大气陨坑 / 气态云海 / 通用远山 / 冰原 / 熔岩 / 硫磺羽流 / 甲烷湖 / 无地形。 */
 fun terrainModeFor(kind: SceneKind, elevationM: Double): Int = when (kind) {
     SceneKind.EARTH_NIGHT_CLOUD ->
         if (elevationM >= 3500.0) SceneGpuParams.TERRAIN_ALPINE else SceneGpuParams.TERRAIN_GENERIC_RIDGE
     SceneKind.MARS_TWILIGHT -> SceneGpuParams.TERRAIN_MARS_DUNE
-    SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR, SceneKind.PLUTO_ICE, SceneKind.ENCELADUS ->
-        SceneGpuParams.TERRAIN_AIRLESS_CRATER
+    SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR -> SceneGpuParams.TERRAIN_AIRLESS_CRATER
+    SceneKind.PLUTO_ICE, SceneKind.ENCELADUS -> SceneGpuParams.TERRAIN_ICE_PLAIN
+    SceneKind.LAVA_PLANET -> SceneGpuParams.TERRAIN_LAVA
+    SceneKind.IO -> SceneGpuParams.TERRAIN_IO_SULFUR
+    SceneKind.TITAN -> SceneGpuParams.TERRAIN_TITAN_LAKE
     SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS, SceneKind.NEPTUNE_BANDS,
-    SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE, SceneKind.HOT_JUPITER,
-    SceneKind.DEEP_SEA -> SceneGpuParams.TERRAIN_CLOUD_DECK
+    SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE, SceneKind.HOT_JUPITER -> SceneGpuParams.TERRAIN_CLOUD_DECK
     SceneKind.SUN_PHOTOSPHERE, SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR,
-    SceneKind.MAGNETAR, SceneKind.GALAXY -> SceneGpuParams.TERRAIN_NONE
+    SceneKind.MAGNETAR, SceneKind.GALAXY, SceneKind.DEEP_SEA -> SceneGpuParams.TERRAIN_NONE
     else -> SceneGpuParams.TERRAIN_GENERIC_RIDGE
 }
 
@@ -71,6 +77,14 @@ fun terrainParamsFor(kind: SceneKind, condition: String, elevationM: Double): Te
             TerrainParams(mode, ridgeStrength = 0.70f + storm * 0.30f, horizonY = 0.58f, parallax = 0.24f, snowLine = 0f)
         SceneGpuParams.TERRAIN_GENERIC_RIDGE ->
             TerrainParams(mode, ridgeStrength = 0.70f + storm * 0.20f, horizonY = 0.66f, parallax = 0.28f, snowLine = 0.35f)
+        SceneGpuParams.TERRAIN_ICE_PLAIN ->
+            TerrainParams(mode, ridgeStrength = 0.55f + storm * 0.15f, horizonY = 0.72f, parallax = 0.32f, snowLine = 0.50f)
+        SceneGpuParams.TERRAIN_LAVA ->
+            TerrainParams(mode, ridgeStrength = 0.80f + storm * 0.20f, horizonY = 0.62f, parallax = 0.38f, snowLine = 0f)
+        SceneGpuParams.TERRAIN_IO_SULFUR ->
+            TerrainParams(mode, ridgeStrength = 0.65f + storm * 0.15f, horizonY = 0.68f, parallax = 0.34f, snowLine = 0f)
+        SceneGpuParams.TERRAIN_TITAN_LAKE ->
+            TerrainParams(mode, ridgeStrength = 0.60f + storm * 0.10f, horizonY = 0.64f, parallax = 0.30f, snowLine = 0f)
         else -> TerrainParams(SceneGpuParams.TERRAIN_NONE, ridgeStrength = 0f, horizonY = 0.70f, parallax = 0f, snowLine = 0f)
     }
 }
@@ -86,6 +100,9 @@ fun fogParamsFor(kind: SceneKind, condition: String, dust: Float, elevationM: Do
     val density = when (mode) {
         SceneGpuParams.TERRAIN_NONE -> 0f
         SceneGpuParams.TERRAIN_AIRLESS_CRATER -> weather * 0.12f
+        SceneGpuParams.TERRAIN_ICE_PLAIN -> (0.12f + weather * 0.18f).coerceIn(0f, 1f)
+        SceneGpuParams.TERRAIN_LAVA -> (0.35f + weather * 0.25f).coerceIn(0f, 1f)
+        SceneGpuParams.TERRAIN_TITAN_LAKE -> (0.45f + weather * 0.35f).coerceIn(0f, 1f)
         SceneGpuParams.TERRAIN_ALPINE -> (0.28f + weather * 0.45f).coerceIn(0f, 1f)
         SceneGpuParams.TERRAIN_CLOUD_DECK -> (0.20f + weather * 0.35f).coerceIn(0f, 1f)
         else -> (0.22f + dust * 0.50f + weather * 0.35f).coerceIn(0f, 1f)

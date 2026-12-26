@@ -56,9 +56,16 @@ class SkyModelTest {
         assertEquals(SkyFramePalette.MODE_ATMOSPHERE, skyModeFor(SceneKind.EARTH_NIGHT_CLOUD))
         assertEquals(SkyFramePalette.MODE_ATMOSPHERE, skyModeFor(SceneKind.MARS_TWILIGHT))
         assertEquals(SkyFramePalette.MODE_AIRLESS, skyModeFor(SceneKind.MOON_NIGHT))
-        assertEquals(SkyFramePalette.MODE_AIRLESS, skyModeFor(SceneKind.GALAXY))
+        assertEquals(SkyFramePalette.MODE_AIRLESS, skyModeFor(SceneKind.PLUTO_ICE))
         assertEquals(SkyFramePalette.MODE_DECK, skyModeFor(SceneKind.JUPITER_BANDS))
         assertEquals(SkyFramePalette.MODE_SUN, skyModeFor(SceneKind.SUN_PHOTOSPHERE))
+        // D7 专属深空/深海模式（与 AGSL 同构图）
+        assertEquals(SkyFramePalette.MODE_BLACK_HOLE, skyModeFor(SceneKind.BLACK_HOLE))
+        assertEquals(SkyFramePalette.MODE_SUPERNOVA, skyModeFor(SceneKind.SUPERNOVA_REMNANT))
+        assertEquals(SkyFramePalette.MODE_SUPERNOVA, skyModeFor(SceneKind.SUPERNOVA_PROGENITOR))
+        assertEquals(SkyFramePalette.MODE_MAGNETAR, skyModeFor(SceneKind.MAGNETAR))
+        assertEquals(SkyFramePalette.MODE_GALAXY, skyModeFor(SceneKind.GALAXY))
+        assertEquals(SkyFramePalette.MODE_DEEP_SEA, skyModeFor(SceneKind.DEEP_SEA))
     }
 
     @Test

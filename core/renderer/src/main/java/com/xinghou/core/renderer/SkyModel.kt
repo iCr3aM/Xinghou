@@ -41,12 +41,19 @@ data class SkyFramePalette(
     val lightZ: Float = 0.86f,
     val exposure: Float = 1f,
     val spin: Float = 0f,
+    val phenomena: com.xinghou.core.scene.ScenePhenomena = com.xinghou.core.scene.ScenePhenomena(),
+    val deckStyle: Int = 0,
 ) {
     companion object {
         const val MODE_ATMOSPHERE = 0
         const val MODE_AIRLESS = 1
         const val MODE_DECK = 2
         const val MODE_SUN = 3
+        const val MODE_BLACK_HOLE = 4
+        const val MODE_SUPERNOVA = 5
+        const val MODE_MAGNETAR = 6
+        const val MODE_GALAXY = 7
+        const val MODE_DEEP_SEA = 8
     }
 }
 
@@ -92,15 +99,17 @@ fun skyTwilightFor(solarElevationDeg: Double): Float =
         0f
     }
 
-/** 大气模式：气态天体/光球/吸积盘走云海底图，无大气天体走硬边星空，其余走散射大气。 */
+/** 大气模式：气态天体/光球/吸积盘走云海底图，无大气天体走硬边星空，深空/深海走专属模式，其余走散射大气。 */
 fun skyModeFor(kind: SceneKind): Int = when (kind) {
     SceneKind.SUN_PHOTOSPHERE -> SkyFramePalette.MODE_SUN
     SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS, SceneKind.NEPTUNE_BANDS,
-    SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE, SceneKind.HOT_JUPITER,
-    SceneKind.DEEP_SEA -> SkyFramePalette.MODE_DECK
-    SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR, SceneKind.PLUTO_ICE, SceneKind.ENCELADUS,
-    SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR,
-    SceneKind.MAGNETAR, SceneKind.GALAXY -> SkyFramePalette.MODE_AIRLESS
+    SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE, SceneKind.HOT_JUPITER -> SkyFramePalette.MODE_DECK
+    SceneKind.BLACK_HOLE -> SkyFramePalette.MODE_BLACK_HOLE
+    SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR -> SkyFramePalette.MODE_SUPERNOVA
+    SceneKind.MAGNETAR -> SkyFramePalette.MODE_MAGNETAR
+    SceneKind.GALAXY -> SkyFramePalette.MODE_GALAXY
+    SceneKind.DEEP_SEA -> SkyFramePalette.MODE_DEEP_SEA
+    SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR, SceneKind.PLUTO_ICE, SceneKind.ENCELADUS -> SkyFramePalette.MODE_AIRLESS
     else -> SkyFramePalette.MODE_ATMOSPHERE
 }
 
@@ -253,6 +262,8 @@ fun skyFramePalette(
         lightZ = lighting.dirZ,
         exposure = lighting.exposure,
         spin = spin,
+        phenomena = com.xinghou.core.scene.scenePhenomenaFor(kind, condition, solarElevationDeg),
+        deckStyle = com.xinghou.core.scene.cloudDeckLook(kind)?.style?.toInt() ?: 0,
     )
 }
 

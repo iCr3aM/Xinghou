@@ -67,7 +67,12 @@ fun particleParamsFor(kind: SceneKind, condition: String, quality: SceneQuality)
             wind = 0.18f + 0.12f * intensity,
             size = 16f,
             opacity = (0.55f + 0.20f * intensity).coerceAtMost(1f),
-            colorArgb = if (condition.contains("铁")) 0xFFF4C28A.toInt() else 0xFFC2D8EC.toInt(),
+            colorArgb = when {
+                condition.contains("铁") -> 0xFFF4C28A.toInt()
+                condition.contains("岩雨") || condition.contains("熔岩") -> 0xFFFF9A3E.toInt()
+                condition.contains("甲烷") -> 0xFFE8C070.toInt()
+                else -> 0xFFC2D8EC.toInt()
+            },
         )
         ParticleParams.TYPE_SNOW -> ParticleParams(
             type = type,

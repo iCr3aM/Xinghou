@@ -23,12 +23,12 @@ float cloudSample(vec3 p, vec3 rd, float t, float coverage, float wind, float y0
     vec3 q;
     vec3 dq;
     if (uCloudType > 2.5) {
-        // 气态条带：高度方向高频、水平方向低频，形成横向带纹
-        q = vec3(dir.x * 1.3, dir.y * 6.0, dir.z * 1.3) + vec3(wind * 0.30, 0.0, wind * 0.16);
-        dq = vec3(dir.x * 4.2, dir.y * 12.0, dir.z * 4.2) + vec3(wind * 0.55, 0.0, wind * 0.30);
+        // 气态条带：高度方向高频、水平方向低频，形成横向带纹；uSpin 随自转平移条带
+        q = vec3(dir.x * 1.3, dir.y * 6.0, dir.z * 1.3) + vec3(wind * 0.30 + uSpin * 6.2832, 0.0, wind * 0.16);
+        dq = vec3(dir.x * 4.2, dir.y * 12.0, dir.z * 4.2) + vec3(wind * 0.55 + uSpin * 6.2832, 0.0, wind * 0.30);
     } else {
-        q = dir * 2.6 + vec3(wind * 0.30, wind * 0.04, wind * 0.16);
-        dq = dir * 8.8 + vec3(wind * 0.55, wind * 0.10, wind * 0.30);
+        q = dir * 2.6 + vec3(wind * 0.30 + uSpin * 6.2832, wind * 0.04, wind * 0.16);
+        dq = dir * 8.8 + vec3(wind * 0.55 + uSpin * 6.2832, wind * 0.10, wind * 0.30);
     }
     float shape = texture(uCloudNoise, q).r;
     vec2 detail = texture(uCloudDetail, dq).rg;

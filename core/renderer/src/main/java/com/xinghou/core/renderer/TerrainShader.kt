@@ -187,6 +187,62 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
         deck += uSunColor * sunPath * smoothstep(hline, 0.95, tuv.y) * 0.30 * (0.35 + 0.65 * uDaylight);
         deck += uHazeColor * 0.20 * smoothstep(0.55, 0.95, detail) * (0.4 + 0.6 * uHazeDensity);
         outCol = mix(outCol, deck, deckMask);
+    } else if (uTerrainMode < 6.5) {
+        // 冰原（冥王星/土卫二）：冰脊地平线 + 亮冰原/暗裂隙 + 薄霾 + 南极喷泉
+        float rim = tRidged(vec2(uvTop.x * aspect * 5.0 + drift * 0.02, 3.7));
+        float hline = uHorizonY - 0.045 * rim * uRidgeStrength;
+        float mask = smoothstep(hline - 0.004, hline + 0.008, uvTop.y);
+        float iceN = tFbm(vec2(uvTop.x * aspect * 4.0 + 1.7, uvTop.y * 7.0 + 0.4));
+        float iceRidge = tRidged(vec2(uvTop.x * aspect * 6.0 + 2.0, uvTop.y * 9.0 + 1.0));
+        vec3 ice = mix(uBottom, vec3(0.82, 0.88, 0.96), smoothstep(0.32, 0.78, iceN));
+        ice = mix(ice, vec3(0.58, 0.64, 0.74), smoothstep(0.60, 0.90, iceRidge) * 0.55);
+        ice += uSunColor * smoothstep(uSnowLine, 1.0, iceN) * uDaylight * 0.12;
+        // 虎纹裂隙
+        float crack = smoothstep(0.74, 0.90, tFbm(vec2(uvTop.x * aspect * 9.0 + 4.0, uvTop.y * 14.0)));
+        ice = mix(ice, uHazeColor * 0.55, crack * 0.55);
+        outCol = mix(outCol, ice, mask);
+        // 喷泉羽流（南极裂隙向上喷发）
+        for (int i = 0; i < 4; i++) {
+            float x = 0.24 + float(i) * 0.17;
+            float plume = exp(-abs(uvTop.x - x - 0.02 * sin(uvTop.y * 40.0 + uPhase * 6.2832)) * 80.0)
+                * smoothstep(hline, hline - 0.38, uvTop.y) * smoothstep(0.0, 0.06, hline - uvTop.y);
+            outCol += vec3(0.78, 0.90, 1.0) * plume * 0.48;
+        }
+    } else if (uTerrainMode < 7.5) {
+        // 熔岩行星：暗壳 + 发光裂隙 + 岩浆海
+        float hline = uHorizonY + 0.025 * sin(uvTop.x * aspect * 3.5 + uPhase * 6.2832);
+        float mask = smoothstep(hline - 0.004, hline + 0.02, uvTop.y);
+        float gDepth = max(uvTop.y - hline + 0.004, 0.0012);
+        float gInv = min(1.0 / (gDepth * 3.0 + 0.02), 20.0);
+        vec2 gx = vec2((uvTop.x - 0.5) * gInv * 0.85, gInv * 0.55);
+        float crust = tFbm(gx * 1.8 + 3.1);
+        float cracks = tRidged(gx * 3.2 + 1.7);
+        vec3 lava = mix(vec3(0.16, 0.04, 0.02), vec3(1.0, 0.52, 0.14), smoothstep(0.42, 0.82, crust));
+        lava += vec3(1.0, 0.72, 0.30) * smoothstep(0.62, 0.88, cracks) * 0.65;
+        lava += uSunColor * exp(-gDepth * 9.0) * 0.35;
+        outCol = mix(outCol, lava, mask);
+    } else if (uTerrainMode < 8.5) {
+        // 木卫一：硫磺平原 + 火山羽流
+        float hline = uHorizonY - 0.03 * tRidged(vec2(uvTop.x * aspect * 4.0, 2.1)) * uRidgeStrength;
+        float mask = smoothstep(hline - 0.004, hline + 0.05, uvTop.y);
+        float ground = tFbm(vec2(uvTop.x * aspect * 6.0, uvTop.y * 9.0));
+        vec3 sulfur = mix(vec3(0.38, 0.26, 0.07), vec3(0.85, 0.58, 0.12), ground);
+        sulfur += vec3(0.9, 0.35, 0.12) * smoothstep(0.70, 0.92, tFbm(vec2(uvTop.x * aspect * 12.0, uvTop.y * 16.0 + 2.0))) * 0.35;
+        outCol = mix(outCol, sulfur, mask);
+        vec2 pp = vec2((uvTop.x - 0.34) * aspect, uvTop.y - hline);
+        float plume = exp(-abs(pp.x) * 26.0) * smoothstep(0.34, 0.0, pp.y)
+            * (0.5 + 0.5 * tFbm(vec2(uvTop.x * aspect * 12.0 + uPhase * 2.0, uvTop.y * 6.0)));
+        outCol += vec3(1.0, 0.62, 0.18) * plume * 0.85;
+    } else if (uTerrainMode < 9.5) {
+        // 土卫六：橙色浓霾 + 甲烷湖海与蒸发岩亮环
+        float hline = uHorizonY + 0.012 * sin(uvTop.x * aspect * 3.0 + uPhase * 6.2832);
+        float mask = smoothstep(hline - 0.004, hline + 0.02, uvTop.y);
+        float shore = abs(uvTop.y - (hline + 0.035 + 0.02 * sin(uvTop.x * aspect * 7.0)));
+        vec3 ground = mix(uBottom * 0.6, uMid * 0.85, 0.5 + 0.5 * tFbm(vec2(uvTop.x * aspect * 4.0, uvTop.y * 8.0)));
+        vec3 lake = vec3(0.035, 0.03, 0.025);
+        vec3 titan = mix(ground, lake, smoothstep(0.05, 0.0, shore));
+        titan += vec3(0.55, 0.38, 0.18) * smoothstep(0.012, 0.0, abs(shore - 0.03)) * 0.35;
+        outCol = mix(outCol, titan, mask);
     } else {
         // 通用远山剪影
         vec2 tuv = uvTop;

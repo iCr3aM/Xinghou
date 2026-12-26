@@ -25,6 +25,10 @@ uniform vec2 uSunPos;
 uniform vec3 uLightDir;
 uniform float uExposure;
 uniform float uSpin;
+uniform vec4 uPhenomena;
+uniform vec4 uPhenomena2;
+uniform float uDeckStyle;
+uniform float uHazeLayers;
 uniform float uDaylight;
 uniform float uMoonPhase;
 uniform float uEarthshine;
@@ -89,14 +93,24 @@ ${FogShader.GLSL}
 
 ${SunShader.GLSL}
 
+${DeepSpaceShader.GLSL}
+
 void main() {
     vec2 uv = clamp(vUv, 0.0, 1.0);
     float y = 1.0 - uv.y;
     float aspect = uResolution.x / max(uResolution.y, 1.0);
-    if (uMode > 2.5) {
+    if (uMode > 2.5 && uMode < 3.5) {
         vec3 sunCol = sunPhotosphere(uv, aspect, uPhase);
         sunCol += dither(gl_FragCoord.xy) / 255.0;
         fragColor = vec4(clamp(sunCol, 0.0, 1.0), 1.0);
+        return;
+    }
+    if (uMode > 3.5) {
+        // 深空/深海专属模式（黑洞/超新星/磁星/银河/超深渊），与 AGSL 同构图
+        vec3 dsCol = deepSpaceScene(vec2(uv.x, y), aspect, uPhase, uMode);
+        dsCol *= uExposure;
+        dsCol += dither(gl_FragCoord.xy) / 255.0;
+        fragColor = vec4(clamp(dsCol, 0.0, 1.0), 1.0);
         return;
     }
     vec3 col = y < 0.52 ? mix(uTop, uMid, y / 0.52) : mix(uMid, uBottom, (y - 0.52) / 0.48);
@@ -123,6 +137,39 @@ void main() {
     col += uSunColor * halo * sunVis * mix(0.35, 1.0, atmosphere);
     col = mix(col, uSunColor, smoothstep(0.0055, 0.0012, sd2) * sunVis * (1.0 - 0.5 * uDust) * 0.88);
 
+    // 火星蓝调日落：太阳贴近地平线时细尘前向散射呈冷蓝
+    if (uPhenomena.x > 0.01) {
+        col += vec3(0.42, 0.60, 1.0) * exp(-sd2 * 18.0) * 0.38 * uPhenomena.x * atmosphere;
+        col = mix(col, vec3(0.70, 0.84, 1.0), smoothstep(0.020, 0.004, sd2) * 0.52 * uPhenomena.x * atmosphere);
+    }
+    // 雷暴闪电
+    if (uPhenomena2.x > 0.01) {
+        float flash = pow(max(0.0, sin(uv.x * aspect * 9.0 + uPhase * 6.2832 * 2.0)), 20.0)
+            * smoothstep(0.38, 0.80, tFbm(vec2(uv.x * aspect * 4.0 + uPhase * 3.0, y * 4.0)));
+        col += vec3(0.86, 0.92, 1.0) * flash * 0.85 * uPhenomena2.x * smoothstep(0.16, 0.48, y);
+    }
+    // 土星环 / 气态涡旋（大红斑 / 海王星暗斑 / 热斑）
+    if (uMode > 1.5 && uMode < 2.5) {
+        if (uDeckStyle == 1) {
+            float ringDist = abs((y - 0.25) - 0.20 * (uv.x - 0.5) - 0.05);
+            float ring = smoothstep(0.052, 0.0, ringDist) * (0.40 + 0.28 * sin(uv.x * 9.0));
+            col += uSunColor * ring * 0.40 * smoothstep(0.0, 0.22, uv.x) * (1.0 - smoothstep(0.78, 1.0, uv.x));
+        } else if (uDeckStyle == 0) {
+            vec2 vp = vec2((uv.x - 0.62) * aspect, (y - 0.70) * 2.4);
+            float vd = length(vp);
+            float swirl = tFbm(vec2(atan(vp.y, vp.x) * 2.0 + uPhase * 0.6, vd * 5.0));
+            col = mix(col, vec3(0.78, 0.36, 0.24), smoothstep(0.16, 0.04, vd) * (0.65 + 0.35 * swirl) * 0.55);
+        } else if (uDeckStyle == 3) {
+            vec2 vp = vec2((uv.x - 0.66) * aspect, (y - 0.68) * 2.2);
+            col *= mix(1.0, 0.55, smoothstep(0.14, 0.04, length(vp)));
+        } else if (uDeckStyle == 4 || uDeckStyle == 6) {
+            vec2 vp = vec2((uv.x - 0.60) * aspect, (y - 0.68) * 2.4);
+            float vd = length(vp);
+            float swirl = tFbm(vec2(atan(vp.y, vp.x) * 2.0 - uPhase * 0.8, vd * 4.5));
+            col = mix(col, uSunColor, smoothstep(0.13, 0.035, vd) * (0.36 + 0.26 * swirl));
+        }
+    }
+
     // 月盘：无大气场景按真实月相显示晨昏线与地照暗面
     if (uMode > 0.5 && uMode < 1.5) {
         vec2 md = vec2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
@@ -147,6 +194,19 @@ void main() {
 
     // 体积云、地形/山脊与气雾分层合成（深度：天空/星 → 体积云 → 地形 → 气雾）
     col = applyClouds(col, uv, aspect);
+    // 甲烷雨 / 铁雨 / 岩雨：条件驱动的斜向雨丝（仅对应天体条件）
+    if (uPhenomena.y > 0.01 || uPhenomena.z > 0.01 || uPhenomena.w > 0.01) {
+        vec2 rg = vec2(uv.x * aspect * 70.0, y * 22.0 - uPhase * 240.0);
+        vec2 rc = floor(rg);
+        vec2 rf = fract(rg) - 0.5;
+        vec2 ro = (vec2(hash21(rc + 2.1), hash21(rc + 6.7)) - 0.5) * vec2(0.6, 0.2);
+        float rd = length((rf - ro) * vec2(1.4, 0.32));
+        float rain = step(0.966, hash21(rc)) * smoothstep(0.16, 0.02, rd);
+        vec3 rainCol = uPhenomena.y > 0.01 ? vec3(0.86, 0.72, 0.42)
+            : (uPhenomena.z > 0.01 ? vec3(0.92, 0.86, 0.78) : vec3(1.0, 0.56, 0.18));
+        float rainAmt = max(max(uPhenomena.y, uPhenomena.z), uPhenomena.w);
+        col += rainCol * rain * 0.45 * rainAmt * smoothstep(0.12, 0.32, y);
+    }
     col = applyTerrain(col, uv, aspect);
     col = applyFog(col, uv, aspect);
 

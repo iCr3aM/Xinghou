@@ -151,6 +151,7 @@ REQUIRED_FILES = [
     "core/scene/src/main/java/com/xinghou/core/scene/SceneModel.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/AstronomyLighting.kt",
+    "core/scene/src/main/java/com/xinghou/core/scene/ScenePhenomena.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneMask.kt",
     "core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt",
@@ -641,6 +642,28 @@ def main() -> int:
           and "solarAzimuthDeg" in celestial_model_src and "solarAzimuthDeg = snapshot.astronomy.solarAzimuthDeg" in repo_src,
           "D6 天文光照守卫：太阳方位/高度→屏幕位置与统一光照方向/曝光/自转相位，AGSL/GLES/回退共用",
           "AstronomyLighting + ShaderScene + TerrainShader + CloudShader + SkyModel/SkyProgram")
+    phenomena_src = read(scene_dir / "ScenePhenomena.kt")
+    deep_space_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/DeepSpaceShader.kt")
+    particle_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt")
+    terrain_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt")
+    check("data class ScenePhenomena" in phenomena_src and "fun scenePhenomenaFor(" in phenomena_src
+          and all(tok in phenomena_src for tok in (
+              "blueSunset", "methaneRain", "ironRain", "rockRain", "lightning", "frost", "raindrop",
+              "sulfuric", "methaneLake", "icePlain", "geyser", "plume", "ring", "vortex", "hazeLayers",
+          ))
+          and "uPhenomena" in shader_src and "uPhenomena2" in shader_src and "uHazeLayers" in shader_src
+          and "uVeilMode" in shader_src and "ScenePhenomena" in scene_model_src
+          and "MODE_BLACK_HOLE" in sky_model_src and "MODE_DEEP_SEA" in sky_model_src and "MODE_GALAXY" in sky_model_src
+          and "deepSpaceScene(" in gles_shaders_src and "object DeepSpaceShader" in deep_space_src
+          and "uPhenomena" in gles_shaders_src and "uDeckStyle" in gles_shaders_src and "uSpin" in cloud_shader_src
+          and all(tok in terrain_model_src for tok in (
+              "TERRAIN_ICE_PLAIN", "TERRAIN_LAVA", "TERRAIN_IO_SULFUR", "TERRAIN_TITAN_LAKE",
+          ))
+          and all(tok in terrain_shader_src for tok in ("冰原", "熔岩行星", "木卫一", "土卫六"))
+          and "uPhenomena" in sky_program_src and "uDeckStyle" in sky_program_src
+          and "0xFFE8C070" in particle_model_src and "ParticleParams.TYPE_RAIN" in particle_model_src,
+          "D7 全天体现象守卫：ScenePhenomena 条件映射 + AGSL/GLES/回退三路径（深空/深海专属模式、冰原/熔岩/硫磺/甲烷湖地形、土星环与涡旋、甲烷雨/铁雨/岩雨/闪电/霜/雨滴）",
+          "ScenePhenomena + DeepSpaceShader + TerrainShader + GlesShaders + ShaderScene")
     for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL",
                    "starfield", "fbm", "uDetail", "ScaledShaderCanvas"]:
         check(needle in shader_src, "ShaderScene 含 " + needle, "")

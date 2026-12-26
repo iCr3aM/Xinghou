@@ -25,6 +25,10 @@ internal class SkyProgram {
     private var uLightDir = -1
     private var uExposure = -1
     private var uSpin = -1
+    private var uPhenomena = -1
+    private var uPhenomena2 = -1
+    private var uDeckStyle = -1
+    private var uHazeLayers = -1
     private var uDaylight = -1
     private var uMoonPhase = -1
     private var uEarthshine = -1
@@ -110,6 +114,10 @@ internal class SkyProgram {
         uLightDir = GLES20.glGetUniformLocation(program, "uLightDir")
         uExposure = GLES20.glGetUniformLocation(program, "uExposure")
         uSpin = GLES20.glGetUniformLocation(program, "uSpin")
+        uPhenomena = GLES20.glGetUniformLocation(program, "uPhenomena")
+        uPhenomena2 = GLES20.glGetUniformLocation(program, "uPhenomena2")
+        uDeckStyle = GLES20.glGetUniformLocation(program, "uDeckStyle")
+        uHazeLayers = GLES20.glGetUniformLocation(program, "uHazeLayers")
         uDaylight = GLES20.glGetUniformLocation(program, "uDaylight")
         uMoonPhase = GLES20.glGetUniformLocation(program, "uMoonPhase")
         uEarthshine = GLES20.glGetUniformLocation(program, "uEarthshine")
@@ -260,6 +268,11 @@ internal class SkyProgram {
         if (uLightDir >= 0) GLES20.glUniform3f(uLightDir, sky.lightX, sky.lightY, sky.lightZ)
         if (uExposure >= 0) GLES20.glUniform1f(uExposure, sky.exposure)
         if (uSpin >= 0) GLES20.glUniform1f(uSpin, sky.spin)
+        val ph = sky.phenomena
+        if (uPhenomena >= 0) GLES20.glUniform4f(uPhenomena, ph.blueSunset, ph.methaneRain, ph.ironRain, ph.rockRain)
+        if (uPhenomena2 >= 0) GLES20.glUniform4f(uPhenomena2, ph.lightning, ph.sulfuric, ph.icePlain, ph.vortex)
+        if (uDeckStyle >= 0) GLES20.glUniform1f(uDeckStyle, sky.deckStyle.toFloat())
+        if (uHazeLayers >= 0) GLES20.glUniform1f(uHazeLayers, ph.hazeLayers.toFloat())
         if (uDaylight >= 0) GLES20.glUniform1f(uDaylight, sky.daylight)
         if (uMoonPhase >= 0) GLES20.glUniform1f(uMoonPhase, moonPhase)
         if (uEarthshine >= 0) GLES20.glUniform1f(uEarthshine, earthshine)

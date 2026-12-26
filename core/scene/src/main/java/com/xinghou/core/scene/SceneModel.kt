@@ -48,6 +48,7 @@ data class SceneLook(
     val exposure: Float = 1f,
     val ambient: Float = 1f,
     val spin: Float = 0f,
+    val phenomena: ScenePhenomena = ScenePhenomena(),
 )
 
 /** 天气 → 云量/风暴强度（与质量档无关，AGSL/GLES/回退共用）。 */
@@ -196,6 +197,7 @@ fun sceneLookFor(
         exposure = lighting.exposure,
         ambient = lighting.ambient,
         spin = spin,
+        phenomena = scenePhenomenaFor(kind, cond, body.solarElevationDeg),
     )
 }
 
