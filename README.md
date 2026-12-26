@@ -19,11 +19,12 @@
 
 ## 当前状态
 
-- 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；本地 `main` 已完成 Task 1–16、C13 收口、v3.6 体验修复/场景/性能批次 B1–B7 与 v3.7 自研轻量 GLES 渲染层 C0–C7（默认关闭，debuggable 启动开关 `xinghou.gles` 验证；提交未 push）。
-- 实机截图：2026-12-26 最新 v3.7 GLES 渲染矩阵 14 张见 [docs/screenshots/v37_20261226/README.md](docs/screenshots/v37_20261226/README.md)；v3.6 回归矩阵见 [docs/screenshots/README.md](docs/screenshots/README.md)；C13 全量矩阵保留于 [docs/screenshots/c13_20261225/](docs/screenshots/README.md)，更早截图归档见 [docs/archive/README.md](docs/archive/README.md)。
-- 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（Task 1–16、v3.6–v3.8 台账、D1–D8 与 E1–E2 待办、已拍板覆盖、延期登记与验证基线）；v3.7 GLES 渲染层排期与落地记录见 [docs/22_v37_GLES渲染层调研与实施排期.md](docs/archive/22_v37_GLES渲染层调研与实施排期.md)；v3.6 审计与方案见 [docs/20_v36_体验修复与场景性能审计方案.md](docs/archive/20_v36_体验修复与场景性能审计方案.md)。docs 根目录仅保留唯一交接文档与唯一待办文档，其余文档已归档至 [docs/archive](docs/archive/README.md)。
+- 版本：**0.1（正式发布版本）**（`versionName = "0.1"`，`versionCode = 1`）。
+- 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；本地 `main` 已完成 Task 1–16、C13 收口、v3.6 体验修复/场景/性能批次 B1–B7、v3.7 自研轻量 GLES 渲染层 C0–C7（默认关闭，debuggable 启动开关 `xinghou.gles` 验证）、v3.8 真实感与交互批次 D1–D8 与 E1–E2、v3.9 交互细节 F1–F5（提交未 push）。
+- 实机截图：2026-12-26 v3.8 实机矩阵（默认流程、昼夜三态）见 [docs/screenshots/v38_20261226/README.md](docs/screenshots/v38_20261226/README.md)；v3.7 GLES 渲染矩阵见 [docs/screenshots/v37_20261226/README.md](docs/screenshots/v37_20261226/README.md)；v3.6 回归矩阵与 C13 全量矩阵保留于 [docs/screenshots/c13_20261225/](docs/screenshots/c13_20261225/01_home_mars_top.png)（说明见 [docs/screenshots/README.md](docs/screenshots/README.md)），更早截图归档见 [docs/archive/README.md](docs/archive/README.md)。
+- 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（Task 1–16、v3.6–v3.9 台账、D1–D8 与 E1–E2 已完成记录、已拍板覆盖、延期登记与验证基线）；v3.8 真实感审计方案见 [docs/23](docs/archive/23_v38_真实感审计与渲染优化方案.md)；v3.7 GLES 渲染层排期与落地记录见 [docs/22](docs/archive/22_v37_GLES渲染层调研与实施排期.md)；v3.6 审计与方案见 [docs/20](docs/archive/20_v36_体验修复与场景性能审计方案.md)。docs 根目录仅保留唯一交接文档与唯一待办文档，其余文档已归档至 [docs/archive](docs/archive/README.md)。
 - 批准规格与执行计划：[v3.4 至 C13 批准规格](docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)、[v3.4 至 C13 执行计划](docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
-- 交接文档：[docs/19_v35_工作流切换交接文档.md](docs/19_v35_工作流切换交接文档.md)（已补 v3.6 状态）；旧 `docs/18` 已归档至 [archive/18](docs/archive/18_v34_工作流切换交接文档.md)。
+- 交接文档：[docs/19_v35_工作流切换交接文档.md](docs/19_v35_工作流切换交接文档.md)（已补 v3.6–v3.9 状态）；旧 `docs/18` 已归档至 [archive/18](docs/archive/18_v34_工作流切换交接文档.md)。
 
 ## 技术栈
 
@@ -38,15 +39,15 @@
 
 ```powershell
 $env:JAVA_HOME='C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2'
-$env:ANDROID_HOME='F:\Cr3aM\Desktop\temperatureAPP\.android-sdk'
+$env:ANDROID_HOME='F:\Cr3aM\Desktop\XingHou\.android-sdk'
 .\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:data:testDebugUnitTest :core:scene:testDebugUnitTest :core:renderer:testDebugUnitTest :core:designsystem:testDebugUnitTest :feature:weather:testDebugUnitTest :feature:locations:testDebugUnitTest :feature:settings:testDebugUnitTest --offline --no-daemon --console=plain
 ```
 
 静态守卫与全量验证（Python 3.12，全部离线）：
 
 ```powershell
-python scripts\audit_v10.py          # 静态、物理与版本守卫（146 项）
-python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（173 项）
+python scripts\audit_v10.py          # 静态、物理与版本守卫（152 项）
+python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（167 项）
 python scripts\audit_metrics.py      # 比例/排版 token 真实断言（默认 14 项；支持 --bounds/--expect/--require-measurement）
 python scripts\audit_contrast.py     # 语义色对比度（17 项）
 python scripts\audit_data_depth.py --strict
@@ -55,7 +56,7 @@ python -m unittest discover -s scripts\tests -v
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（androidTest 汇总复用最近一次 connected 结果 XML）
 ```
 
-最新全量结果（v3.7 C6，2026-12-26）：Python 66/66；静态守卫 146/146、173/173、14/14、17/17、9/9 与 Mars24 2/2；JVM 258/258；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0；全量耗时 124.95s。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（15 日段已同步 v3.6 口径）。
+最新全量结果（v3.8 收口，2026-12-26）：Python 67/67；静态守卫 152/152、167/167、14/14、17/17、9/9 与 Mars24 2/2；JVM 277/277；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0。实机回归采集脚本：`python scripts\capture_c13_acceptance.py`（已同步 v3.8 口径：许可页无公有领域折叠行时记录移除状态；翻页重试与更长等待）。
 
 APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 

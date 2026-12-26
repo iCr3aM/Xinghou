@@ -1,0 +1,328 @@
+{
+  "life_advice_sheet": {
+    "mars_day_labels": [
+      "分层",
+      "分层",
+      "分层"
+    ],
+    "everest_day_labels": [
+      "热身",
+      "热身",
+      "热身"
+    ]
+  },
+  "fifteen_day": {
+    "columns_visible_after_scroll": 5,
+    "detail_removed": true,
+    "legend_removed": true
+  },
+  "scenarios": {
+    "multi_alert": {
+      "bodyId": "earth_everest",
+      "displayTitle": "地球 珠穆朗玛峰",
+      "system_time": "2026-12-26T12:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "active_alert_titles_observed": [
+        "强紫外线风险"
+      ],
+      "persistent_alert_titles_observed": [],
+      "evidence": "uiautomator 节点文本 + alert_carousel 标签"
+    },
+    "persistent_only": {
+      "bodyId": "moon_017",
+      "displayTitle": "月球 第谷撞击坑",
+      "system_time": "2026-12-26T12:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "active_alert_titles_observed": [],
+      "persistent_alert_titles_observed": [
+        "强辐射风险"
+      ],
+      "evidence": "uiautomator 节点文本 + 无 alert_carousel 标签；首页仅展示首个常驻提示，详情 Sheet 展示全部常驻项"
+    }
+  },
+  "search_results": {
+    "火星": [
+      {
+        "text": "添加目的地",
+        "desc": ""
+      },
+      {
+        "text": "已添加 4 / 10",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "搜索结果：11 处",
+        "desc": ""
+      },
+      {
+        "text": "耶泽罗撞击坑",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "希腊平原",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "奥林匹斯山",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "盖尔撞击坑",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "埃律西昂平原",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "水手号峡谷",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "乌托邦平原",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      },
+      {
+        "text": "克律塞平原",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
+      }
+    ],
+    "太阳": [
+      {
+        "text": "添加目的地",
+        "desc": ""
+      },
+      {
+        "text": "已添加 4 / 10",
+        "desc": ""
+      },
+      {
+        "text": "太阳",
+        "desc": ""
+      },
+      {
+        "text": "搜索结果：5 处",
+        "desc": ""
+      },
+      {
+        "text": "太阳核心",
+        "desc": ""
+      },
+      {
+        "text": "太阳",
+        "desc": ""
+      },
+      {
+        "text": "黑子本影",
+        "desc": ""
+      },
+      {
+        "text": "太阳",
+        "desc": ""
+      },
+      {
+        "text": "日冕 1.5 太阳半径",
+        "desc": ""
+      },
+      {
+        "text": "太阳",
+        "desc": ""
+      },
+      {
+        "text": "光球 赤道",
+        "desc": ""
+      },
+      {
+        "text": "太阳",
+        "desc": ""
+      },
+      {
+        "text": "活动区 日冕",
+        "desc": ""
+      },
+      {
+        "text": "太阳",
+        "desc": ""
+      }
+    ],
+    "核心": [
+      {
+        "text": "添加目的地",
+        "desc": ""
+      },
+      {
+        "text": "已添加 4 / 10",
+        "desc": ""
+      },
+      {
+        "text": "核心",
+        "desc": ""
+      },
+      {
+        "text": "搜索结果：1 处",
+        "desc": ""
+      },
+      {
+        "text": "太阳核心",
+        "desc": ""
+      },
+      {
+        "text": "太阳",
+        "desc": ""
+      }
+    ],
+    "X-1": [
+      {
+        "text": "添加目的地",
+        "desc": ""
+      },
+      {
+        "text": "已添加 4 / 10",
+        "desc": ""
+      },
+      {
+        "text": "X-1",
+        "desc": ""
+      },
+      {
+        "text": "搜索结果：1 处",
+        "desc": ""
+      },
+      {
+        "text": "X-1",
+        "desc": ""
+      },
+      {
+        "text": "天鹅座",
+        "desc": ""
+      }
+    ],
+    "北冕": [
+      {
+        "text": "添加目的地",
+        "desc": ""
+      },
+      {
+        "text": "已添加 4 / 10",
+        "desc": ""
+      },
+      {
+        "text": "北冕",
+        "desc": ""
+      },
+      {
+        "text": "搜索结果：1 处",
+        "desc": ""
+      },
+      {
+        "text": "T CrB",
+        "desc": ""
+      },
+      {
+        "text": "北冕座",
+        "desc": ""
+      }
+    ]
+  },
+  "add_flow": {
+    "added_title": "希腊平原",
+    "direct_home_after_add": true
+  },
+  "credits": {
+    "public_fold_removed": true
+  },
+  "day_night": {
+    "day": {
+      "device_time": "2026-12-26T12:00:00+08:00",
+      "status_line": "晴  最高 −28°  最低 −42°",
+      "temp_text": "−32°",
+      "png": "45_home_everest_day.png"
+    },
+    "dusk": {
+      "device_time": "2026-12-26T19:00:00+08:00",
+      "status_line": "晴  最高 −27°  最低 −41°",
+      "temp_text": "−29°",
+      "png": "45_home_everest_dusk.png"
+    },
+    "night": {
+      "device_time": "2026-12-26T23:00:00+08:00",
+      "status_line": "晴  最高 −27°  最低 −41°",
+      "temp_text": "−35°",
+      "png": "45_home_everest_night.png"
+    },
+    "scene_region_differences": {
+      "day_vs_dusk": 20.315,
+      "dusk_vs_night": 38.574,
+      "day_vs_night": 57.372
+    }
+  },
+  "capture_environment": {
+    "avd": "xinghou_test",
+    "emulator_args": "-avd xinghou_test -no-window -no-audio -no-boot-anim -gpu host -no-snapshot -memory 2048",
+    "api_level": "35",
+    "device_time_fixed": "2026-12-26T12:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "fake_data": false,
+    "cleanup": {
+      "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+      "process_exited": true,
+      "qemu_remaining": []
+    },
+    "stages": [
+      "default",
+      "daynight"
+    ],
+    "stage_runs": [
+      {
+        "stages": [
+          "default",
+          "daynight"
+        ],
+        "failures": [],
+        "seconds": 742.0,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      }
+    ],
+    "total_seconds": 742.0
+  }
+}

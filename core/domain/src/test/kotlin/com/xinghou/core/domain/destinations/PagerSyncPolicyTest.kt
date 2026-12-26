@@ -114,6 +114,19 @@ class PagerSyncPolicyTest {
     }
 
     @Test
+    fun settledPageAdvancingWhileStillScrollingMustNotOverwriteBaseline() {
+        // 时序：拖拽中 settledPage 已提前变成新页 a，随后松手停稳——不得被误判为外部选中而拉回 b
+        val duringScroll = decidePagerSync(ids, "b", settledPage = 0, isScrollInProgress = true, previousSettledId = "b")
+        assertEquals(PagerSyncDecision.None, duringScroll)
+        val baseline = nextPreviousSettledId("b", "a", isScrollInProgress = true)
+        assertEquals("b", baseline)
+        val onSettle = decidePagerSync(ids, "b", settledPage = 0, isScrollInProgress = false, previousSettledId = baseline)
+        assertEquals(PagerSyncDecision.ReportLocal("a"), onSettle)
+        // 非滚动期才允许更新基线
+        assertEquals("a", nextPreviousSettledId("b", "a", isScrollInProgress = false))
+    }
+
+    @Test
     fun fullSwipeTimelineNeverScrollsBackToOldPage() {
         // 还原一轮完整时序：拖拽中 → 停稳 a → 旧 selectedId b → 回写 a
         val timeline = listOf(

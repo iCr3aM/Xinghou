@@ -1,6 +1,12 @@
 ﻿# 实机验收截图
 
-> **当前基线（2026-12-26）**：v3.7 自研 GLES 渲染层矩阵 `v37_20261226/`（14 张 PNG + 清单，见 [v37_20261226/README.md](v37_20261226/README.md)）为最新场景渲染基线（仅 debuggable 开关启用，默认仍走 AGSL）；v3.6 回归矩阵 `v36_20261226/` 为 UI/交互基线；C13 全量矩阵 `c13_20261225/`（77 张 PNG + bounds + 连续帧 + 性能/低端/monkey/TalkBack 证据）保留在本目录作为全量历史基线；更早截图在 `docs/archive/screenshots_legacy_20261225/` 与 `docs/archive/screenshots_legacy_20261223/`。v3.7 排期与落地记录见 [docs/22](../archive/22_v37_GLES渲染层调研与实施排期.md)，v3.6 审计与方案见 [docs/20](../archive/20_v36_体验修复与场景性能审计方案.md)，交接见 [docs/19](../19_v35_工作流切换交接文档.md)，唯一待办见 [docs/14](../14_v10_全量交叉审计与下一步待办.md)。
+> **当前基线（2026-12-26）**：v3.8 真实感与交互收口矩阵 `v38_20261226/`（默认流程 + 昼夜三态，见 [v38_20261226/README.md](v38_20261226/README.md)）为最新实机基线；v3.7 自研 GLES 渲染层矩阵 `v37_20261226/`（14 张 PNG + 清单，见 [v37_20261226/README.md](v37_20261226/README.md)）保留为 GLES 开关路径基线（仅 debuggable 开关启用，默认仍走 AGSL）；v3.6 回归矩阵 `v36_20261226/` 为 UI/交互历史基线；C13 全量矩阵 `c13_20261225/`（77 张 PNG + bounds + 连续帧 + 性能/低端/monkey/TalkBack 证据）保留在本目录作为全量历史基线；更早截图在 `docs/archive/screenshots_legacy_20261225/` 与 `docs/archive/screenshots_legacy_20261223/`。v3.8 真实感审计与方案见 [docs/23](../archive/23_v38_真实感审计与渲染优化方案.md)，v3.7 排期与落地记录见 [docs/22](../archive/22_v37_GLES渲染层调研与实施排期.md)，v3.6 审计与方案见 [docs/20](../archive/20_v36_体验修复与场景性能审计方案.md)，交接见 [docs/19](../19_v35_工作流切换交接文档.md)，唯一待办见 [docs/14](../14_v10_全量交叉审计与下一步待办.md)。
+
+## v3.8 收口矩阵 `v38_20261226/`
+
+- 设备：AVD `xinghou_test`（API 35，1080×2340 @440dpi），参数 `-avd xinghou_test -no-window -no-audio -no-boot-anim -gpu host -no-snapshot -memory 2048`；真实离线目录与引擎数据，不填充假数据；脚本 `scripts/capture_c13_acceptance.py --only default,daynight --archive-dir docs/screenshots/v38_20261226`。
+- 覆盖：默认流程（首页火星、15 日、生活建议、环境折算、管理页左滑删除/撤销/恢复默认、添加页搜索与 E1 直达首页、设置与许可）与昼夜三态 `45_home_everest_day/dusk/night`；明细与实测数字见 [v38_20261226/README.md](v38_20261226/README.md)。
+- 口径同步：E1 搜索添加后直接落到首页并选中新目的地（截图 `36_add_after_add_home`）；D2 起许可页仅保留字体与数据来源，无公有领域折叠行时脚本记录移除状态；关闭任意 Sheet 后首页横滑分页恢复正常（`PagerSyncPolicy` 基线时序修复）。
 
 ## v3.6 回归矩阵 `v36_20261226/`
 

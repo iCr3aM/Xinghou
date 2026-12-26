@@ -81,6 +81,7 @@ import com.xinghou.core.domain.alerts.resolveAlertInitialIndex
 import com.xinghou.core.domain.climate.processSummary
 import com.xinghou.core.domain.destinations.PagerSyncDecision
 import com.xinghou.core.domain.destinations.decidePagerSync
+import com.xinghou.core.domain.destinations.nextPreviousSettledId
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -239,7 +240,7 @@ fun HomeScreen(
                             if (motionEnabled) pagerState.animateScrollToPage(decision.pageIndex) else pagerState.scrollToPage(decision.pageIndex)
                         }
                         PagerSyncDecision.None -> {
-                            previousSettledId = settledId
+                            previousSettledId = nextPreviousSettledId(previousSettledId, settledId, snap.scrolling)
                         }
                     }
                 }

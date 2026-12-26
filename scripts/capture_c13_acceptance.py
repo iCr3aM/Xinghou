@@ -1001,8 +1001,14 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
 
     # 分页到第 2 页：地球 珠穆朗玛峰（真实多预警）
     w, h = screen_wh(dev)
-    dev.swipe(int(w * 0.86), int(h * 0.38), int(w * 0.14), int(h * 0.38), 350)
-    xml, nodes = wait_text(dev, "地球 珠穆朗玛峰", timeout=10)
+    time.sleep(0.8)
+    xml = None
+    for _ in range(3):
+        dev.swipe(int(w * 0.86), int(h * 0.38), int(w * 0.14), int(h * 0.38), 350)
+        xml, nodes = wait_text(dev, "地球 珠穆朗玛峰", timeout=8)
+        if xml is not None:
+            break
+        time.sleep(1.0)
     if xml is None:
         ctx.failures.append("default: 未切换到地球 珠穆朗玛峰")
     else:
@@ -1088,8 +1094,8 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
             if find_node(nodes_, text=title, contains=True) is not None:
                 wait_title_centered(dev, title, timeout=5)
                 return True
-            dev.swipe(int(w * 0.86), int(h * 0.36), int(w * 0.14), int(h * 0.36), 320)
-            xml_, _ = wait_text(dev, title, timeout=4)
+            dev.swipe(int(w * 0.86), int(h * 0.36), int(w * 0.14), int(h * 0.36), 350)
+            xml_, _ = wait_text(dev, title, timeout=6)
             if xml_ is not None:
                 wait_title_centered(dev, title, timeout=5)
                 return True
@@ -1368,27 +1374,25 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
                     target = addable[0]
                     title = target["desc"][len("添加 "):]
                     dev.tap(*node_center(target))
-                    xml, nodes = wait_text(dev, "已添加 5 / 10", timeout=8)
-                    if xml is None:
-                        ctx.failures.append("default: 添加后计数未变为 5 / 10")
+                    # E1：搜索添加后写入选中并直接落到首页（路由去重清栈）
+                    xml, nodes = wait_home(dev, timeout=10)
+                    time.sleep(1.0)
+                    nodes = parse_nodes(dev.dump_ui())
+                    on_home = find_node(nodes, tag="home_list") is not None
+                    ctx.scenario.setdefault("add_flow", {})["added_title"] = title
+                    ctx.scenario["add_flow"]["direct_home_after_add"] = on_home
+                    if not on_home:
+                        ctx.failures.append("default: 搜索添加后未直达首页")
                     else:
-                        time.sleep(0.9)
-                        capture(dev, ctx, "36_add_after_add_highlight",
-                                expected_texts=["已添加 5 / 10", f"已添加 {title}"], settle=0.7)
-                        nodes = parse_nodes(dev.dump_ui())
-                        notice = next((n["text"] for n in nodes if n["text"].startswith("已添加 ")), "")
-                        ctx.scenario.setdefault("add_flow", {})["added_title"] = title
-                        ctx.scenario["add_flow"]["notice_text"] = notice
-                        ctx.scenario["add_flow"]["highlight_desc_present"] = (
-                            find_node(nodes, desc=f"已添加 {title}", contains=True) is not None
-                        )
-            # 返回首页
+                        capture(dev, ctx, "36_add_after_add_home", expected_texts=["预报"], settle=0.7)
+            # 返回首页（E1 后添加已直达首页；若仍在添加页则点返回）
             nodes = parse_nodes(dev.dump_ui())
-            back = find_node(nodes, desc="返回")
-            if back is not None:
-                dev.tap(*node_center(back))
-            wait_home(dev)
-            time.sleep(0.8)
+            if find_node(nodes, tag="home_list") is None:
+                back = find_node(nodes, desc="返回")
+                if back is not None:
+                    dev.tap(*node_center(back))
+                wait_home(dev)
+                time.sleep(0.8)
 
     # ---- 设置与许可 ----
     scroll_to_bottom(dev)
@@ -1428,7 +1432,12 @@ def stage_default(dev: Device, ctx: CaptureContext) -> None:
                         dev.swipe(w // 2, int(h * 0.78), w // 2, int(h * 0.36), 400)
                         time.sleep(0.6)
                     if expand is None:
-                        ctx.failures.append("default: 许可 Sheet 内未找到 展开完整素材署名 行")
+                        # D2 起许可页只保留字体与数据来源，公有领域折叠区（publicItems）为空时该行按设计不渲染
+                        nodes = parse_nodes(dev.dump_ui())
+                        has_required = find_node(nodes, text="素材与字体署名") is not None
+                        ctx.scenario.setdefault("credits", {})["public_fold_removed"] = True
+                        if not has_required:
+                            ctx.failures.append("default: 许可 Sheet 缺少素材与字体署名")
                     else:
                         capture(dev, ctx, "41b_credits_public_collapsed", expected_texts=["展开完整素材署名"], settle=0.6)
                         nodes = parse_nodes(dev.dump_ui())
@@ -2896,8 +2905,8 @@ def stage_extras(dev: Device, ctx: CaptureContext) -> None:
 
     def pager_next(title: str) -> bool:
         for _ in range(4):
-            dev.swipe(int(w * 0.86), int(h * 0.36), int(w * 0.14), int(h * 0.36), 320)
-            xml_, _ = wait_text(dev, title, timeout=4)
+            dev.swipe(int(w * 0.86), int(h * 0.36), int(w * 0.14), int(h * 0.36), 350)
+            xml_, _ = wait_text(dev, title, timeout=6)
             if xml_ is not None:
                 wait_title_centered(dev, title, timeout=6)
                 return True

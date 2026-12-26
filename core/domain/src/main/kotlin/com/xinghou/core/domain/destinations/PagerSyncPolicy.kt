@@ -18,6 +18,16 @@ sealed interface PagerSyncDecision {
     data object None : PagerSyncDecision
 }
 
+/**
+ * 记录上一次非滚动期的停稳页：滚动进行中 settledPage 可能已提前跳到新页，
+ * 此时不得覆盖基线，否则松手停稳会被误判为「外部选中」而把分页拉回旧页。
+ */
+fun nextPreviousSettledId(
+    current: String?,
+    settledId: String?,
+    isScrollInProgress: Boolean,
+): String? = if (isScrollInProgress) current else settledId
+
 fun decidePagerSync(
     ids: List<String>,
     selectedId: String,
