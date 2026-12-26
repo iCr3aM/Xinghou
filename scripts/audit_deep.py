@@ -438,6 +438,15 @@ def audit_logic_guards() -> None:
           "HomeScreen + HomeHero + FloatingDock + HomeViewModel")
     runtime_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt")
     scene_test_src = read("core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt")
+    moon_policy = read("core/scene/src/main/java/com/xinghou/core/scene/MoonPhasePolicy.kt")
+    moon_test = ROOT / "core/scene/src/test/java/com/xinghou/core/scene/MoonPhasePolicyTest.kt"
+    check("float mariaField" in shader_src and "float craterFloor" in shader_src
+          and "uEarthshine" in shader_src and "uMoonPhase" in shader_src
+          and "object MoonPhasePolicy" in moon_policy and "fun phaseFor(" in moon_policy
+          and "fun earthshine(" in moon_policy and moon_test.is_file()
+          and "MoonPhasePolicyTest" in read(moon_test),
+          "D4 月球守卫：月海/高地、多尺度撞击坑、硬阴影、地照与真实月相纯函数/单测",
+          "ShaderScene uMode 3 + MoonPhasePolicy + MoonPhasePolicyTest")
     check("float ridged(" in shader_src and "float craterFloor" in shader_src
           and "float3 detailSum" in shader_src and "uStorm" in shader_src
           and "sceneLayerConfig(" in shader_src
@@ -2302,11 +2311,15 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "vec2 tuv = uvTop;",
             "dot(n, lightDir)",
             "float snowField =",
+            "float mariaField =",
+            "float craterFloor =",
+            "uEarthshine",
             "uPhase",
             "uSnowLine",
         )) and "uTilt" not in terrain_shader and "uParallax" not in terrain_shader \
             and "ridge * 0.9 + topness" not in terrain_shader \
             and "lcol = mix(rock, snowCol" not in terrain_shader \
+            and "float crater = tRidged(gx * 2.4)" not in terrain_shader \
             and all(tok in fog_shader for tok in (
             "vec3 applyFog(",
             "float fy = 1.0 - uv.y",

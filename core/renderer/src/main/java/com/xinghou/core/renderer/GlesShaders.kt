@@ -23,6 +23,8 @@ uniform vec3 uSunColor;
 uniform vec3 uHazeColor;
 uniform vec2 uSunPos;
 uniform float uDaylight;
+uniform float uMoonPhase;
+uniform float uEarthshine;
 uniform float uTwilight;
 uniform float uStarIntensity;
 uniform float uHazeDensity;
@@ -109,6 +111,19 @@ void main() {
     float halo = min(exp(-sd2 * 26.0) * 0.40 + exp(-sd2 * 7.0) * 0.11, 0.58);
     col += uSunColor * halo * sunVis * mix(0.35, 1.0, atmosphere);
     col = mix(col, uSunColor, smoothstep(0.0055, 0.0012, sd2) * sunVis * (1.0 - 0.5 * uDust) * 0.88);
+
+    // 月盘：无大气场景按真实月相显示晨昏线与地照暗面
+    if (uMode > 0.5 && uMode < 1.5) {
+        vec2 md = vec2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
+        float mdist = length(md);
+        float theta = uMoonPhase * 6.2831853;
+        vec3 moonL = vec3(sin(theta), 0.0, cos(theta));
+        vec2 mn = md / max(mdist, 0.0001);
+        float nz = sqrt(max(1.0 - (mdist * mdist) / (0.032 * 0.032), 0.0));
+        float moonLit = clamp(dot(vec3(mn * (mdist / 0.032), nz), moonL), 0.0, 1.0);
+        float moonDisc = smoothstep(0.034, 0.030, mdist);
+        col = mix(col, mix(vec3(0.035, 0.045, 0.075), vec3(1.0, 0.98, 0.92), smoothstep(0.02, 0.85, moonLit)), moonDisc);
+    }
 
     // 晨昏暖光
     col += vec3(1.0, 0.55, 0.28) * uTwilight * horizon * sunSide * 0.35 * atmosphere;

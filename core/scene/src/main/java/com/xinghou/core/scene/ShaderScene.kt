@@ -345,6 +345,8 @@ private fun SkyShaderScene(
     val mid = palette.mid
     val bottom = palette.bottom
     val dayFactor = (((body.solarElevationDeg + 6.0) / 12.0).coerceIn(0.0, 1.0)).toFloat()
+    val moonPhase = remember { MoonPhasePolicy.phaseFor(System.currentTimeMillis()) }
+    val earthshine = MoonPhasePolicy.earthshine(moonPhase)
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
         shader.setFloatUniform("iResolution", widthPx, heightPx)
@@ -362,6 +364,8 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uSunPos", sunPos.x, sunPos.y)
         shader.setFloatUniform("uNight", 1f - dayFactor)
         shader.setFloatUniform("uDaylight", dayFactor)
+        shader.setFloatUniform("uMoonPhase", moonPhase)
+        shader.setFloatUniform("uEarthshine", earthshine)
         drawRect(brush = brush)
     }
 }
@@ -561,6 +565,8 @@ uniform float3 uSunColor;
 uniform float2 uSunPos;
 uniform float uNight;
 uniform float uDaylight;
+uniform float uMoonPhase;
+uniform float uEarthshine;
 $NOISE_COMMON
 // 高海拔雪山山脊剖面：大尺度山体轮廓为主、中尺度脊线为辅；detail 控制细节权重，峰值柔和无锯齿。
 float alpineRidge(float x, float freq, float seed, float detail) {
@@ -669,47 +675,68 @@ half4 main(float2 fragCoord) {
         float groundN = fbm(p * float2(5.0, 8.0));
         col = mix(col, uBot * (0.70 + 0.42 * groundN), smoothstep(hline, hline + 0.085, uv.y));
     } else if (uMode < 3.5) {
-        // 月球：星野 + 银河淡带 + 透视月面地形与陨石坑；强日照压低星点，硬阴影突出真空感
+        // 月球：星野 + 银河淡带；月海/高地反照率分区、多尺度撞击坑（坑底/坑缘/溅射物）、无大气硬阴影、地照；月盘按真实月相显示晨昏线
         float starVis = mix(1.0, 0.10, uDaylight);
         col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.986) * 0.95 * (1.0 - smoothstep(0.45, 0.82, uv.y)) * starVis;
         float mw = (uv.y - 0.34 - 0.10 * sin(uv.x * 3.2 + 0.7)) * 4.0;
         float mwDust = fbm(p * float2(3.0, 6.0) + float2(t * 0.02, 0.0));
         col += float3(0.34, 0.42, 0.68) * exp(-mw * mw) * (0.22 + 0.34 * mwDust) * starVis * (1.0 - smoothstep(0.42, 0.78, uv.y));
+        // 月盘：按朔望月真实月相计算晨昏线与地照
         float2 msd = float2((uv.x - 0.78) * aspect, uv.y - 0.20);
         float msdist = length(msd);
-        col += float3(1.0, 0.96, 0.86) * exp(-msdist * mix(4.0, 16.0, uDaylight)) * mix(0.15, 0.65, uDaylight);
-        col = mix(col, float3(1.0, 0.98, 0.92), smoothstep(0.035, 0.015, msdist) * mix(0.45, 0.95, uDaylight));
+        float moonTheta = uMoonPhase * 6.2831853;
+        float3 moonL = float3(sin(moonTheta), 0.0, cos(moonTheta));
+        float2 mn = msd / max(msdist, 0.0001);
+        float nz = sqrt(max(1.0 - (msdist * msdist) / (0.032 * 0.032), 0.0));
+        float moonLit = clamp(dot(float3(mn * (msdist / 0.032), nz), moonL), 0.0, 1.0);
+        float moonDisc = smoothstep(0.034, 0.030, msdist);
+        col += float3(1.0, 0.96, 0.86) * exp(-msdist * 14.0) * 0.22 * (0.25 + 0.75 * moonLit);
+        col = mix(col, mix(float3(0.035, 0.045, 0.075), float3(1.0, 0.98, 0.92), smoothstep(0.02, 0.85, moonLit)), moonDisc);
+        // 月面：月海（暗玄武岩）与高地（亮斜长岩）反照率分区
         float2 groundUV = uv;
-        float hline = 0.72 + (groundUV.y - uv.y) * 0.5 + 0.022 * sin(groundUV.x * 4.6 + 1.1) + 0.010 * sin(groundUV.x * 11.0 + 0.4);
-        float farRidge = hline - 0.032 - 0.048 * fbm(float2(groundUV.x * 4.0, 2.4));
-        col = mix(col, uBot * mix(0.34, 0.56, uDaylight), smoothstep(farRidge, farRidge + 0.007, groundUV.y));
+        float hline = 0.72 + 0.022 * sin(groundUV.x * 4.6 + 1.1) + 0.010 * sin(groundUV.x * 11.0 + 0.4);
         float depth = max(groundUV.y - hline + 0.004, 0.0010);
         float inv = min(1.0 / (depth * 3.2 + 0.02), 30.0);
         float2 gx = float2((groundUV.x - 0.5) * inv * 0.85, inv * 0.58);
-        float gw = fbm(gx * 0.65);
-        float2 gp = gx + float2(gw, fbm(gx * 0.65 + 7.3)) * 0.35;
-        float relief = fbm(gp * 1.45);
-        float fine = fbm(gp * 4.2);
-        float ridge = ridged(gp * 2.4);
-        // 陨石坑：扭曲网格里的暗坑底与亮坑缘
-        float2 cg = gp * 1.9;
-        float2 cell = floor(cg);
-        float2 cf = fract(cg) - 0.5;
-        float2 coff = (float2(hash21(cell + 1.3), hash21(cell + 5.7)) - 0.5) * 0.24;
-        float cr = 0.16 + 0.14 * hash21(cell + 8.1);
-        float cd = length((cf - coff) * float2(1.0, 0.86 + 0.24 * hash21(cell + 2.2)));
-        float craterFloor = 1.0 - smoothstep(cr * 0.42, cr, cd);
-        float craterRim = smoothstep(cr, cr * 1.30, cd) * (1.0 - smoothstep(cr * 0.72, cr, cd));
-        float lit = clamp(0.34 + 0.54 * relief + 0.24 * fine + 0.18 * ridge, 0.10, 1.25);
-        float3 ground = uBot * lit;
-        ground = mix(ground, uBot * 0.36, craterFloor * 0.68);
-        ground += uBot * (0.52 + 0.44 * fine) * craterRim * 0.36;
-        ground += uSunColor * smoothstep(0.28, 0.86, relief) * uDaylight * 0.10;
-        ground = mix(ground, uMid * 0.78, smoothstep(0.0, 0.06, depth) * 0.38);
+        float2 q = gx * 1.15;
+        float mariaField = fbm(q * 0.55 + float2(2.1, 0.7));
+        float maria = 1.0 - smoothstep(0.42, 0.58, mariaField);
+        float relief = fbm(q * 2.2 + float2(0.0, maria * 0.6));
+        float fine = fbm(q * 7.5);
+        float sunSide = sign(uSunPos.x - 0.5);
+        float3 highland = mix(float3(0.58, 0.57, 0.55), float3(0.80, 0.79, 0.76), 0.35 + 0.65 * relief);
+        float3 mare = mix(float3(0.24, 0.24, 0.26), float3(0.36, 0.36, 0.38), relief);
+        float3 albedo = mix(highland, mare, maria * 0.82);
+        albedo *= 0.88 + 0.24 * fine;
+        // 多尺度撞击坑：坑底暗、坑缘亮、溅射物与硬阴影
+        float3 craterCol = float3(0.0);
+        for (int k = 0; k < 2; k++) {
+            float fk = float(k);
+            float scale = k == 0 ? 1.6 : 4.2;
+            float2 cg = q * scale;
+            float2 cell = floor(cg);
+            float2 cf = fract(cg) - 0.5;
+            float2 coff = (float2(hash21(cell + 1.3 + fk), hash21(cell + 5.7 + fk * 2.0)) - 0.5) * 0.26;
+            float cr = (k == 0 ? 0.18 : 0.12) + 0.12 * hash21(cell + 8.1 + fk);
+            float2 rel = (cf - coff) * float2(1.0, 0.86 + 0.24 * hash21(cell + 2.2 + fk));
+            float cd = length(rel);
+            float craterFloor = 1.0 - smoothstep(cr * 0.45, cr * 0.95, cd);
+            float craterRim = smoothstep(cr * 0.95, cr * 1.12, cd) * (1.0 - smoothstep(cr * 1.12, cr * 1.45, cd));
+            float ejecta = smoothstep(cr * 1.2, cr * 1.4, cd) * (1.0 - smoothstep(cr * 1.5, cr * 2.4, cd));
+            float shadowSide = clamp(0.5 + 0.5 * dot(normalize(rel + float2(0.0001, 0.0)), float2(-sunSide, 0.35)), 0.0, 1.0);
+            craterCol += albedo * (craterFloor * 0.35 + craterRim * (0.55 + 0.45 * shadowSide) + ejecta * 0.16 * (1.0 - 0.5 * maria));
+        }
+        // 硬阴影：坡面朝向太阳侧受光，背光侧直接压暗（无大气散射）
+        float slopeLit = clamp(0.5 + 0.5 * sunSide * (relief - 0.5) * 2.4 + 0.28 * (fine - 0.5), 0.0, 1.0);
+        float hardLit = smoothstep(0.16, 0.34, slopeLit);
+        float3 ground = albedo * mix(0.16, 1.05, hardLit) + craterCol * 0.75;
+        // 地照：暗面与坑底受地球反照冷色补光，随月相朔望变化
+        ground += float3(0.10, 0.15, 0.26) * (uEarthshine * (1.0 - hardLit) * 0.55);
+        ground += uSunColor * smoothstep(0.30, 0.86, relief) * uDaylight * 0.10;
+        ground = mix(ground, uMid * 0.72, smoothstep(0.0, 0.06, depth) * 0.35);
         col = mix(col, ground, smoothstep(hline - 0.004, hline + 0.012, groundUV.y));
-        col += float3(0.55, 0.62, 0.78) * exp(-abs(uv.y - hline) * 90.0) * 0.22;
-        // 暗面受地照的极弱冷色补光
-        col += float3(0.08, 0.12, 0.20) * (1.0 - uDaylight) * smoothstep(hline, 1.0, uv.y) * 0.35;
+        col += float3(0.55, 0.62, 0.78) * exp(-abs(uv.y - hline) * 90.0) * 0.18;
+        col += float3(0.08, 0.12, 0.20) * uEarthshine * smoothstep(hline, 1.0, uv.y) * 0.40;
     } else if (uMode < 4.5) {
         // 冥王星：稀疏星野 + 微光 + 冰面
         col += float3(0.85, 0.92, 1.0) * starfield(p * 160.0, t, 0.992) * 0.9 * (1.0 - smoothstep(0.4, 0.8, uv.y));

@@ -136,19 +136,45 @@ vec3 applyTerrain(vec3 col, vec2 uv, float aspect) {
         float gMask = smoothstep(uHorizonY - 0.004, uHorizonY + 0.014, tuv.y);
         outCol = mix(outCol, sand, gMask);
     } else if (uTerrainMode < 3.5) {
-        // 月面/无大气：硬边地平线 + 陨坑环脊
-        vec2 tuv = uvTop;
-        float rim = tRidged(vec2(tuv.x * aspect * 5.0 + drift * 0.02, 2.3));
+        // 月面/无大气：月海与高地反照率分区 + 多尺度撞击坑（坑底/坑缘/溅射物）+ 无大气硬阴影 + 地照
+        float sunSide = sign(uSunPos.x - 0.5);
+        float rim = tRidged(vec2(uvTop.x * aspect * 5.0 + drift * 0.02, 2.3));
         float hline = uHorizonY - 0.035 * rim * uRidgeStrength;
-        float mask = smoothstep(hline - 0.004, hline + 0.006, tuv.y);
-        float gDepth = max(tuv.y - hline + 0.004, 0.0012);
+        float mask = smoothstep(hline - 0.004, hline + 0.006, uvTop.y);
+        float gDepth = max(uvTop.y - hline + 0.004, 0.0012);
         float gInv = min(1.0 / (gDepth * 3.2 + 0.02), 20.0);
-        vec2 gx = vec2((tuv.x - 0.5) * gInv * 0.9, gInv * 0.5);
-        float crater = tRidged(gx * 2.4);
-        float dustRelief = tFbm(gx * 3.6);
-        vec3 surface = uBottom * (0.42 + 0.46 * dustRelief + 0.34 * crater);
-        surface += uSunColor * smoothstep(0.30, 0.86, crater) * 0.12 * (0.3 + 0.7 * uDaylight);
-        surface = mix(surface, uBottom * 0.52, smoothstep(0.0, 0.06, gDepth) * 0.35);
+        vec2 gx = vec2((uvTop.x - 0.5) * gInv * 0.9, gInv * 0.5);
+        vec2 q = gx * 1.15;
+        float mariaField = tFbm(q * 0.55 + vec2(2.1, 0.7));
+        float maria = 1.0 - smoothstep(0.42, 0.58, mariaField);
+        float relief = tFbm(q * 2.2 + vec2(0.0, maria * 0.6));
+        float fine = tFbm(q * 7.5);
+        vec3 highland = mix(vec3(0.58, 0.57, 0.55), vec3(0.80, 0.79, 0.76), 0.35 + 0.65 * relief);
+        vec3 mare = mix(vec3(0.24, 0.24, 0.26), vec3(0.36, 0.36, 0.38), relief);
+        vec3 albedo = mix(highland, mare, maria * 0.82) * (0.88 + 0.24 * fine);
+        vec3 craterCol = vec3(0.0);
+        for (int k = 0; k < 2; k++) {
+            float fk = float(k);
+            float scale = k == 0 ? 1.6 : 4.2;
+            vec2 cg = q * scale;
+            vec2 cell = floor(cg);
+            vec2 cf = fract(cg) - 0.5;
+            vec2 coff = (vec2(tHash(cell + 1.3 + fk), tHash(cell + 5.7 + fk * 2.0)) - 0.5) * 0.26;
+            float cr = (k == 0 ? 0.18 : 0.12) + 0.12 * tHash(cell + 8.1 + fk);
+            vec2 rel = (cf - coff) * vec2(1.0, 0.86 + 0.24 * tHash(cell + 2.2 + fk));
+            float cd = length(rel);
+            float craterFloor = 1.0 - smoothstep(cr * 0.45, cr * 0.95, cd);
+            float craterRim = smoothstep(cr * 0.95, cr * 1.12, cd) * (1.0 - smoothstep(cr * 1.12, cr * 1.45, cd));
+            float ejecta = smoothstep(cr * 1.2, cr * 1.4, cd) * (1.0 - smoothstep(cr * 1.5, cr * 2.4, cd));
+            float shadowSide = clamp(0.5 + 0.5 * dot(normalize(rel + vec2(0.0001, 0.0)), vec2(-sunSide, 0.35)), 0.0, 1.0);
+            craterCol += albedo * (craterFloor * 0.35 + craterRim * (0.55 + 0.45 * shadowSide) + ejecta * 0.16 * (1.0 - 0.5 * maria));
+        }
+        float slopeLit = clamp(0.5 + 0.5 * sunSide * (relief - 0.5) * 2.4 + 0.28 * (fine - 0.5), 0.0, 1.0);
+        float hardLit = smoothstep(0.16, 0.34, slopeLit);
+        vec3 surface = albedo * mix(0.16, 1.05, hardLit) + craterCol * 0.75;
+        surface += vec3(0.10, 0.15, 0.26) * (uEarthshine * (1.0 - hardLit) * 0.55);
+        surface += uSunColor * smoothstep(0.30, 0.86, relief) * uDaylight * 0.10;
+        surface = mix(surface, uBottom * 0.60, smoothstep(0.0, 0.06, gDepth) * 0.35);
         outCol = mix(outCol, surface, mask);
     } else if (uTerrainMode < 4.5) {
         // 气态天体 1 bar 云海：分层条带 + 自阴影近似

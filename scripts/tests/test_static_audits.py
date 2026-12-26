@@ -2644,7 +2644,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "vec2 tWarp(vec2 p) { return p; }\n"
             "float ridgeProfile(float x, float freq, float seed) {}\n"
             "float tAlpineHeight(vec2 q) { return 0.5; }\n"
-            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop; vec3 n = vec3(0.0); vec3 lightDir = vec3(0.0); float lit = dot(n, lightDir); float snowField = 0.5; float d = uPhase; float s = uSnowLine; }\n"
+            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop; vec3 n = vec3(0.0); vec3 lightDir = vec3(0.0); float lit = dot(n, lightDir); float snowField = 0.5; float mariaField = 0.5; float craterFloor = 0.5; float d = uPhase; float s = uSnowLine; float e = uEarthshine + uMoonPhase; }\n"
         ),
         "fog_shader": (
             "vec3 applyFog(vec3 col, vec2 uv, float aspect) { float fy = 1.0 - uv.y; float heightFog = tFbm(uv); float d = uPhase * uFogDrift; }\n"

@@ -23,6 +23,8 @@ internal class SkyProgram {
     private var uHazeColor = -1
     private var uSunPos = -1
     private var uDaylight = -1
+    private var uMoonPhase = -1
+    private var uEarthshine = -1
     private var uTwilight = -1
     private var uStarIntensity = -1
     private var uHazeDensity = -1
@@ -103,6 +105,8 @@ internal class SkyProgram {
         uHazeColor = GLES20.glGetUniformLocation(program, "uHazeColor")
         uSunPos = GLES20.glGetUniformLocation(program, "uSunPos")
         uDaylight = GLES20.glGetUniformLocation(program, "uDaylight")
+        uMoonPhase = GLES20.glGetUniformLocation(program, "uMoonPhase")
+        uEarthshine = GLES20.glGetUniformLocation(program, "uEarthshine")
         uTwilight = GLES20.glGetUniformLocation(program, "uTwilight")
         uStarIntensity = GLES20.glGetUniformLocation(program, "uStarIntensity")
         uHazeDensity = GLES20.glGetUniformLocation(program, "uHazeDensity")
@@ -226,7 +230,7 @@ internal class SkyProgram {
         detailLayers = quality.tier().layerCount.coerceAtLeast(1)
     }
 
-    fun draw(width: Int, height: Int, phase: Float) {
+    fun draw(width: Int, height: Int, phase: Float, moonPhase: Float, earthshine: Float) {
         if (program == 0) return
         val sky = spec.sky
         val terrain = spec.gpu.terrain
@@ -248,6 +252,8 @@ internal class SkyProgram {
         // 色板 sunY 为自顶向下坐标，片元 uv.y 自底向上，上传前翻转保证太阳/月亮与 AGSL 构图一致
         if (uSunPos >= 0) GLES20.glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)
         if (uDaylight >= 0) GLES20.glUniform1f(uDaylight, sky.daylight)
+        if (uMoonPhase >= 0) GLES20.glUniform1f(uMoonPhase, moonPhase)
+        if (uEarthshine >= 0) GLES20.glUniform1f(uEarthshine, earthshine)
         if (uTwilight >= 0) GLES20.glUniform1f(uTwilight, sky.twilight)
         if (uStarIntensity >= 0) GLES20.glUniform1f(uStarIntensity, sky.starIntensity)
         if (uHazeDensity >= 0) GLES20.glUniform1f(uHazeDensity, sky.hazeDensity)
