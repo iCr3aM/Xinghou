@@ -10,10 +10,14 @@ import com.xinghou.core.scene.SceneQuality
  */
 object RendererRuntime {
     const val EXTRA_GLES: String = "xinghou.gles"
+    const val EXTRA_GLES30: String = "xinghou.gles30"
     const val EXTRA_QUALITY: String = "xinghou.quality"
 
     @Volatile
     var glesEnabled: Boolean = false
+
+    @Volatile
+    var forceGles30: Boolean = false
 
     @Volatile
     var qualityOverride: SceneQuality? = null
@@ -34,6 +38,7 @@ object RendererRuntime {
 
     fun reset() {
         glesEnabled = false
+        forceGles30 = false
         qualityOverride = null
     }
 }

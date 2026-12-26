@@ -22,6 +22,9 @@ object RendererDiagnostics {
     @Volatile
     private var lastQuality: String? = null
 
+    @Volatile
+    private var lastParticleMode: String? = null
+
     fun logBackend(backend: RendererBackend) {
         val key = backend.label
         if (key == lastBackend) return
@@ -55,5 +58,18 @@ object RendererDiagnostics {
         if (key == lastQuality) return
         lastQuality = key
         Log.i(TAG, "quality=$key")
+    }
+
+    fun logParticleMode(mode: String) {
+        if (mode == lastParticleMode) return
+        lastParticleMode = mode
+        Log.i(TAG, "particles=$mode")
+    }
+
+    fun logParticleFallback(error: Throwable) {
+        val key = "particles:${error.javaClass.simpleName}:${error.message}"
+        if (key == lastFallback) return
+        lastFallback = key
+        Log.w(TAG, "particles=disabled reason=$key")
     }
 }

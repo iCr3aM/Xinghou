@@ -72,6 +72,7 @@ internal class SkyProgram {
             terrain = TerrainParams(SceneGpuParams.TERRAIN_NONE, 0f, 0.70f, 0f, 0f),
             fog = FogParams(density = 0f, mie = 0.55f, driftSpeed = 0.35f),
             cloud = CloudParams(CloudParams.TYPE_NONE, 0f, 0f, 0f, 0f, 0, 0, 0f),
+            particle = ParticleParams(ParticleParams.TYPE_NONE, 0, 0f, 0f, 0f, 0f, 0xFFFFFFFF.toInt()),
             detailLayers = 3,
         ),
     )

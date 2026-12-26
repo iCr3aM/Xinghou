@@ -1,0 +1,91 @@
+package com.xinghou.core.renderer
+
+import com.xinghou.core.model.SceneKind
+import com.xinghou.core.scene.SceneQuality
+
+/** 粒子参数：类型、数量、下落速度（屏高/秒）、横风、点尺寸（px@900 高）、不透明度与颜色。 */
+data class ParticleParams(
+    val type: Int,
+    val count: Int,
+    val speed: Float,
+    val wind: Float,
+    val size: Float,
+    val opacity: Float,
+    val colorArgb: Int,
+) {
+    companion object {
+        const val TYPE_NONE = 0
+        const val TYPE_RAIN = 1
+        const val TYPE_SNOW = 2
+        const val TYPE_DUST = 3
+    }
+}
+
+/** 天气条件 → 粒子类型：雪、雨（含铁雨/甲烷雨）、尘/沙/霾，其余无粒子；星空由天空 pass 承担。 */
+fun particleTypeFor(condition: String): Int = when {
+    condition.contains("雪") -> ParticleParams.TYPE_SNOW
+    condition.contains("雨") || condition.contains("雷") -> ParticleParams.TYPE_RAIN
+    condition.contains("尘暴") || condition.contains("扬尘") || condition.contains("高尘") ||
+        condition.contains("沙") || condition.contains("霾") || condition.contains("尘") -> ParticleParams.TYPE_DUST
+    else -> ParticleParams.TYPE_NONE
+}
+
+/** 质量档 → 粒子数量：HIGH 全额，MEDIUM 60%，LOW 32%，STATIC 0。 */
+fun particleCountFor(type: Int, quality: SceneQuality): Int {
+    if (type == ParticleParams.TYPE_NONE) return 0
+    val base = when (type) {
+        ParticleParams.TYPE_RAIN -> 720
+        ParticleParams.TYPE_SNOW -> 520
+        else -> 360
+    }
+    val scale = when (quality) {
+        SceneQuality.HIGH -> 1f
+        SceneQuality.MEDIUM -> 0.6f
+        SceneQuality.LOW -> 0.32f
+        SceneQuality.STATIC -> 0f
+    }
+    return (base * scale).toInt()
+}
+
+/** 场景/天气/质量档 → 粒子参数纯函数；无粒子或 STATIC 时数量为 0，渲染器直接跳过。 */
+fun particleParamsFor(kind: SceneKind, condition: String, quality: SceneQuality): ParticleParams {
+    val type = particleTypeFor(condition)
+    val count = particleCountFor(type, quality)
+    if (type == ParticleParams.TYPE_NONE || count <= 0) {
+        return ParticleParams(type, 0, 0f, 0f, 0f, 0f, 0xFFFFFFFF.toInt())
+    }
+    val intensity = when {
+        condition.contains("暴") || condition.contains("雷") || condition.contains("强风") -> 1f
+        condition.contains("尘") || condition.contains("沙") || condition.contains("霾") -> 0.75f
+        else -> 0.70f
+    }
+    return when (type) {
+        ParticleParams.TYPE_RAIN -> ParticleParams(
+            type = type,
+            count = count,
+            speed = 1.25f + 0.35f * intensity,
+            wind = 0.18f + 0.12f * intensity,
+            size = 16f,
+            opacity = (0.55f + 0.20f * intensity).coerceAtMost(1f),
+            colorArgb = if (condition.contains("铁")) 0xFFF4C28A.toInt() else 0xFFC2D8EC.toInt(),
+        )
+        ParticleParams.TYPE_SNOW -> ParticleParams(
+            type = type,
+            count = count,
+            speed = 0.26f + 0.10f * intensity,
+            wind = 0.08f + 0.06f * intensity,
+            size = 7.5f,
+            opacity = (0.70f + 0.20f * intensity).coerceAtMost(1f),
+            colorArgb = 0xFFEAF2FC.toInt(),
+        )
+        else -> ParticleParams(
+            type = type,
+            count = count,
+            speed = 0.07f + 0.04f * intensity,
+            wind = 0.30f + 0.20f * intensity,
+            size = 7f,
+            opacity = (0.42f + 0.16f * intensity).coerceAtMost(1f),
+            colorArgb = if (kind == SceneKind.TITAN) 0xFFE2B27A.toInt() else 0xFFD9BC96.toInt(),
+        )
+    }
+}

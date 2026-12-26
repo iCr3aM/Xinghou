@@ -55,6 +55,9 @@ class GlesRenderThread(
     private var frameCallback: Choreographer.FrameCallback? = null
     private var egl: EglCore? = null
     private var program: SkyProgram? = null
+    private var particles: ParticleProgram? = null
+    private var elapsedSeconds = 0f
+    private var lastFrameNanos = 0L
     private var skipFrame = false
 
     fun start() {
@@ -65,6 +68,14 @@ class GlesRenderThread(
 
     override fun setScene(spec: SceneRenderSpec) {
         this.spec = spec
+        // 暂停（如关闭动效）时切换天体/天气也要刷新静态帧，避免粒子类型与场景停留在旧画面
+        if (paused) {
+            post {
+                if (paused && !released.get()) {
+                    runCatching { drawFrame(0f) }.onFailure { reportError(it) }
+                }
+            }
+        }
     }
 
     override fun setQuality(quality: SceneQuality) {
@@ -74,7 +85,7 @@ class GlesRenderThread(
         if (changed && paused) {
             post {
                 if (paused && !released.get()) {
-                    runCatching { drawFrame() }.onFailure { reportError(it) }
+                    runCatching { drawFrame(0f) }.onFailure { reportError(it) }
                 }
             }
         }
@@ -87,9 +98,11 @@ class GlesRenderThread(
             RendererDiagnostics.logPaused(paused)
             if (paused) {
                 choreographer?.removeFrameCallback(frameCallback)
+                lastFrameNanos = 0L
                 // 暂停时补绘一帧静态画面，避免降分辨率或离页后表面空白。
-                if (!released.get()) runCatching { drawFrame() }.onFailure { reportError(it) }
+                if (!released.get()) runCatching { drawFrame(0f) }.onFailure { reportError(it) }
             } else {
+                lastFrameNanos = 0L
                 scheduleNextFrame()
             }
         }
@@ -129,7 +142,7 @@ class GlesRenderThread(
         var failure: Throwable? = null
         try {
             if (released.get()) return
-            val core = EglCore()
+            val core = EglCore(preferGles31 = !RendererRuntime.forceGles30)
             egl = core
             core.create(surface)
             val sky = SkyProgram()
@@ -137,6 +150,16 @@ class GlesRenderThread(
             sky.create()
             sky.setSpec(spec)
             sky.setQuality(quality)
+            val particleRenderer = ParticleProgram(core.gles31)
+            try {
+                particleRenderer.create()
+                particles = particleRenderer
+                RendererDiagnostics.logParticleMode(particleRenderer.mode)
+            } catch (t: Throwable) {
+                particleRenderer.release()
+                particles = null
+                RendererDiagnostics.logParticleFallback(t)
+            }
             val glVersion = GLES20.glGetString(GLES20.GL_VERSION) ?: "unknown"
             val glRenderer = GLES20.glGetString(GLES20.GL_RENDERER) ?: "unknown"
             runCatching { callbacks.onReady(glVersion, glRenderer) }
@@ -146,7 +169,7 @@ class GlesRenderThread(
             frameCallback = cb
             if (released.get()) return
             // 暂停或关闭动效时也先绘制一帧静态画面，避免表面空白（对齐旧 AGSL 静态帧行为）。
-            if (drawFrame() && !paused) c.postFrameCallback(cb)
+            if (drawFrame(0f) && !paused) c.postFrameCallback(cb)
             Looper.loop()
         } catch (t: Throwable) {
             failure = t
@@ -154,6 +177,8 @@ class GlesRenderThread(
             choreographer?.removeFrameCallback(frameCallback)
             frameCallback = null
             choreographer = null
+            particles?.release()
+            particles = null
             program?.release()
             program = null
             egl?.release()
@@ -172,24 +197,37 @@ class GlesRenderThread(
                 c.postFrameCallback(cb)
                 return
             }
-            if (drawFrame() && !released.get() && !paused) c.postFrameCallback(cb)
+            val dt = if (lastFrameNanos == 0L) {
+                0f
+            } else {
+                ((frameTimeNanos - lastFrameNanos) / 1_000_000_000.0).toFloat().coerceIn(0f, MAX_DT)
+            }
+            lastFrameNanos = frameTimeNanos
+            elapsedSeconds += dt
+            if (drawFrame(dt) && !released.get() && !paused) c.postFrameCallback(cb)
         } catch (t: Throwable) {
             fail(t)
         }
     }
 
-    /** 绘制并提交一帧；返回 false 表示 Surface 已进入销毁/切换流程，应停止继续排帧等待释放。 */
-    private fun drawFrame(): Boolean {
+    /** 绘制并提交一帧；[dt] 为本帧粒子推进步长（暂停静态帧传 0）；返回 false 表示 Surface 已销毁/切换。 */
+    private fun drawFrame(dt: Float): Boolean {
         if (released.get()) return false
         val core = egl ?: return false
         val sky = program ?: return false
         val width = core.surfaceWidth().takeIf { it > 0 } ?: requestedWidth.takeIf { it > 0 } ?: 1
         val height = core.surfaceHeight().takeIf { it > 0 } ?: requestedHeight.takeIf { it > 0 } ?: 1
-        sky.setSpec(spec)
+        val currentSpec = spec
+        sky.setSpec(currentSpec)
         sky.setQuality(quality)
         val phase = phaseProvider().let { if (it.isFinite()) it else 0f }
         val tilt = tiltProvider()
         sky.draw(width, height, phase, tilt.x, tilt.y)
+        particles?.let { renderer ->
+            val params = currentSpec.gpu.particle
+            renderer.update(dt, elapsedSeconds, params)
+            renderer.draw(width, height, elapsedSeconds, params)
+        }
         if (!core.swapBuffers()) {
             val error = EGL14.eglGetError()
             // Surface 销毁/切换时的 BAD_SURFACE / BAD_NATIVE_WINDOW 属正常退出路径，交给 onSurface 取消后的 release 收尾，不触发回退。
@@ -233,5 +271,6 @@ class GlesRenderThread(
 
     private companion object {
         const val JOIN_TIMEOUT_MS = 1500L
+        const val MAX_DT = 0.05f
     }
 }

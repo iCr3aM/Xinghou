@@ -813,7 +813,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("161 项", d10)
         self.assertIn("11 项", d10)
         self.assertIn("17 项", d10)
-        self.assertIn("共 251 项", d10)
+        self.assertIn("共 255 项", d10)
         self.assertIn("docs/screenshots/c13_20261225", d10)
         self.assertIn("19_v35_工作流切换交接文档.md", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
@@ -2498,8 +2498,10 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "runtime": (
             'const val EXTRA_GLES: String = "xinghou.gles"\n'
+            'const val EXTRA_GLES30: String = "xinghou.gles30"\n'
             'const val EXTRA_QUALITY: String = "xinghou.quality"\n'
             "var glesEnabled: Boolean = false\n"
+            "var forceGles30: Boolean = false\n"
             "var qualityOverride: SceneQuality? = null\n"
             "fun parseQuality(raw: String?): SceneQuality? = null\n"
             "fun resolveBackend(capabilities: RendererCapabilities, glesEnabled: Boolean): RendererBackend =\n"
@@ -2524,6 +2526,10 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "const val EGL_OPENGL_ES3_BIT_KHR = 0x0040\n"
             "EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n"
             "EGL14.EGL_CONTEXT_CLIENT_VERSION, 3\n"
+            "class EglCore(private val preferGles31: Boolean = true)\n"
+            "EGL_CONTEXT_MAJOR_VERSION, 3\nEGL_CONTEXT_MINOR_VERSION, 1\n"
+            "gles31 = created != EGL14.EGL_NO_CONTEXT\n"
+            "GLES30.glGetIntegerv(GLES30.GL_MAJOR_VERSION, major, 0)\n"
             "EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, contextAttrs, 0)\n"
             "EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttrs, 0)\n"
             "EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)\n"
@@ -2554,6 +2560,41 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "fun fogParamsFor(kind: SceneKind, condition: String, dust: Float, elevationM: Double): FogParams\n"
             "fun sceneGpuParamsFor(kind: SceneKind, condition: String, elevationM: Double, dust: Float, quality: SceneQuality): SceneGpuParams\n"
             "val gpu = sceneGpuParamsFor(kind, condition, elevationM, dust, quality)\ncloud = cloudParamsFor(kind, condition, dust, elevationM, quality)\n"
+            "particle = particleParamsFor(kind, condition, quality)\n"
+        ),
+        "particle_model": (
+            "data class ParticleParams(val type: Int, val count: Int)\n"
+            "const val TYPE_NONE = 0\nconst val TYPE_RAIN = 1\nconst val TYPE_SNOW = 2\nconst val TYPE_DUST = 3\n"
+            "fun particleTypeFor(condition: String): Int\n"
+            "fun particleCountFor(type: Int, quality: SceneQuality): Int\n"
+            "fun particleParamsFor(kind: SceneKind, condition: String, quality: SceneQuality): ParticleParams\n"
+        ),
+        "particle_shaders": (
+            'const val COMPUTE: String = """#version 310 es\nlayout(local_size_x = 64) in;\n'
+            "layout(std430, binding = 0) buffer ParticleBuf { vec4 posSeed[]; };\ngl_GlobalInvocationID\n"
+            'const val VERTEX_SSBO: String = """#version 310 es\ngl_VertexID\ngl_PointSize\n'
+            'const val VERTEX_INSTANCED: String = """#version 300 es\ngl_VertexID\ngl_PointSize\n'
+            "gl_PointCoord\nvec4(uColor * a, a)\n"
+            "fun fragment(version: String): String = version\n"
+            "float yTop = 1.0 - gl_FragCoord.y; a *= 1.0 - smoothstep(0.72, 1.0, yTop);\n"
+        ),
+        "particle_program": (
+            "GLES31.glDispatchCompute((activeCount + 63) / 64, 1, 1)\nGLES31.glMemoryBarrier(\n"
+            "GLES31.GL_SHADER_STORAGE_BARRIER_BIT or GLES31.GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT\n"
+            "GLES31.glBindBufferBase(GLES31.GL_SHADER_STORAGE_BUFFER, 0, ssbo)\n"
+            "GLES31.glDeleteBuffers(1, intArrayOf(ssbo), 0)\nconst val PREWARM_STEPS = 45\n"
+            "GLES20.glDrawArrays(GLES20.GL_POINTS, 0, params.count)\n"
+            "GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)\n"
+            "ParticleShaders.fragment(\"310 es\")\nParticleShaders.fragment(\"300 es\")\n"
+            "val mode: String get() = if (computePath) \"compute\" else \"instanced\"\n"
+        ),
+        "particle_test": (
+            "class ParticleModelTest {\n"
+            "    @Test fun particleTypeForCoversConditions() {}\n"
+            "    @Test fun particleParamsRespondToConditionIntensity() {}\n"
+            "    @Test fun particleCountFollowsQualityTiers() {}\n"
+            "    @Test fun particleParamsNoneForClearWeather() {}\n"
+            "}\n"
         ),
         "terrain_shader": (
             "vec2 tWarp(vec2 p) { return p; }\n"
@@ -2643,9 +2684,14 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "Looper.prepare()\nChoreographer.getInstance()\nc.postFrameCallback(cb)\nc.removeFrameCallback(cb)\n"
             "core.swapBuffers()\nLooper.loop()\nt.join(JOIN_TIMEOUT_MS)\n"
             "if (released.get() || paused) return\nif (paused) {\nchoreographer?.removeFrameCallback(frameCallback)\n"
-            "scheduleNextFrame()\nrunCatching { drawFrame() }\n}\ndrawFrame()\nif (drawFrame() && !paused) c.postFrameCallback(cb)\n"
+            "scheduleNextFrame()\nrunCatching { drawFrame(0f) }\n}\ndrawFrame(0f)\nif (drawFrame(0f) && !paused) c.postFrameCallback(cb)\n"
             "} finally {\ncallbacks.onError(t)\nreleased.get() || !surface.isValid\n"
             "Looper.myLooper()?.quitSafely()\nif (quality != SceneQuality.LOW)\nskipFrame = !skipFrame\n"
+            "val core = EglCore(preferGles31 = !RendererRuntime.forceGles30)\n"
+            "ParticleProgram(core.gles31)\n"
+            "RendererDiagnostics.logParticleMode(particleRenderer.mode)\n"
+            "particles?.release()\nrenderer.update(dt, elapsedSeconds, params)\n"
+            "renderer.draw(width, height, elapsedSeconds, params)\nelapsedSeconds += dt\ndrawFrame(0f)\n"
         ),
         "surface": (
             "AndroidEmbeddedExternalSurface(\nisOpaque = false\nonSurface { surface, width, height ->\n"
@@ -2678,6 +2724,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "main": (
             "if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {\n"
             "    RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true\n"
+            "    RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true\n"
             "    RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))\n"
             "}\n"
         ),
@@ -2776,6 +2823,47 @@ class RendererStaticGuardTest(unittest.TestCase):
                 "",
             ), "渲染层模块边界"),
             ("home_hero", good["home_hero"].replace("!sceneMotion || RendererRuntime.qualityOverride != null", "!sceneMotion"), "渲染层模块边界"),
+            ("particle_model", good["particle_model"].replace("fun particleTypeFor(", "fun typeFor("), "渲染层模块边界"),
+            ("particle_model", good["particle_model"].replace("TYPE_DUST", "DUST"), "渲染层模块边界"),
+            ("particle_shaders", good["particle_shaders"].replace("#version 310 es", "#version 300 es"), "渲染层模块边界"),
+            ("particle_shaders", good["particle_shaders"].replace("layout(local_size_x = 64) in;", ""), "渲染层模块边界"),
+            ("particle_shaders", good["particle_shaders"].replace("gl_PointCoord", "vec2(0.5)"), "渲染层模块边界"),
+            ("particle_shaders", good["particle_shaders"].replace("gl_PointSize", "gl_Size"), "渲染层模块边界"),
+            ("particle_shaders", good["particle_shaders"].replace("vec4(uColor * a, a)", "vec4(uColor, a)"), "渲染层模块边界"),
+            ("particle_shaders", good["particle_shaders"].replace("fun fragment(version: String): String", "fun frag(v: String): String"), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace("GLES31.glDispatchCompute(", "glDispatchCompute("), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace("GLES31.glMemoryBarrier(", "glMemoryBarrier("), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace(
+                "GLES31.GL_SHADER_STORAGE_BARRIER_BIT or GLES31.GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT",
+                "GLES31.GL_SHADER_STORAGE_BARRIER_BIT",
+            ), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace("GL_POINTS", "GL_TRIANGLES"), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace("PREWARM_STEPS", "WARM_STEPS"), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace(
+                'ParticleShaders.fragment("310 es")',
+                'ParticleShaders.fragment("300 es")',
+            ), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace(
+                'val mode: String get() = if (computePath) "compute" else "instanced"',
+                'val mode: String get() = "compute"',
+            ), "渲染层模块边界"),
+            ("particle_program", good["particle_program"].replace(
+                "glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)",
+                "glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE)",
+            ), "渲染层模块边界"),
+            ("particle_test", good["particle_test"].replace("particleCountFollowsQualityTiers", "removedTest"), "渲染层模块边界"),
+            ("egl", good["egl"].replace("EGL_CONTEXT_MINOR_VERSION, 1\n", ""), "渲染层模块边界"),
+            ("egl", good["egl"].replace("GLES30.glGetIntegerv(GLES30.GL_MAJOR_VERSION, major, 0)\n", ""), "渲染层模块边界"),
+            ("egl", good["egl"].replace("preferGles31", "prefer"), "渲染层模块边界"),
+            ("runtime", good["runtime"].replace('const val EXTRA_GLES30: String = "xinghou.gles30"\n', ""), "渲染层模块边界"),
+            ("main", good["main"].replace(
+                "RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true\n",
+                "",
+            ), "渲染层模块边界"),
+            ("terrain_model", good["terrain_model"].replace("particle = particleParamsFor(", "particle = defaultParticle("), "渲染层模块边界"),
+            ("thread", good["thread"].replace("ParticleProgram(core.gles31)\n", ""), "EGL 生命周期"),
+            ("thread", good["thread"].replace("renderer.update(dt, elapsedSeconds, params)\n", ""), "EGL 生命周期"),
+            ("thread", good["thread"].replace("particles?.release()\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace("EGL14.eglReleaseThread()\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace("EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace(
@@ -2784,8 +2872,8 @@ class RendererStaticGuardTest(unittest.TestCase):
             ), "EGL 生命周期"),
             ("thread", good["thread"].replace("if (released.get() || paused) return\n", ""), "EGL 生命周期"),
             ("thread", good["thread"].replace("skipFrame = !skipFrame\n", ""), "EGL 生命周期"),
-            ("thread", good["thread"].replace("runCatching { drawFrame() }", "runCatching { noop() }"), "EGL 生命周期"),
-            ("thread", good["thread"].replace("if (drawFrame() && !paused) c.postFrameCallback(cb)", "if (!paused) c.postFrameCallback(cb)"), "EGL 生命周期"),
+            ("thread", good["thread"].replace("runCatching { drawFrame(0f) }", "runCatching { noop() }"), "EGL 生命周期"),
+            ("thread", good["thread"].replace("if (drawFrame(0f) && !paused) c.postFrameCallback(cb)", "if (!paused) c.postFrameCallback(cb)"), "EGL 生命周期"),
             ("surface", good["surface"].replace(
                 "if (!backend.isGles || failed || quality == SceneQuality.STATIC)",
                 "if (!backend.isGles)",

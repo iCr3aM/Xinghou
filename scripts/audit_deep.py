@@ -2241,6 +2241,9 @@ RENDERER_GUARD_PATHS = {
     "cloud_model": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudModel.kt",
     "cloud_noise": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudNoise.kt",
     "cloud_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt",
+    "particle_model": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt",
+    "particle_shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleShaders.kt",
+    "particle_program": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleProgram.kt",
     "lut": "core/renderer/src/main/java/com/xinghou/core/renderer/TransmittanceLut.kt",
     "thread": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesRenderThread.kt",
     "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
@@ -2249,6 +2252,7 @@ RENDERER_GUARD_PATHS = {
     "terrain_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TerrainModelTest.kt",
     "cloud_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudModelTest.kt",
     "cloud_noise_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudNoiseTest.kt",
+    "particle_test": "core/renderer/src/test/java/com/xinghou/core/renderer/ParticleModelTest.kt",
     "lut_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TransmittanceLutTest.kt",
     "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
     "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
@@ -2281,6 +2285,8 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     terrain_test = src["terrain_test"]
     cloud_model, cloud_noise, cloud_shader = src["cloud_model"], src["cloud_noise"], src["cloud_shader"]
     cloud_model_test, cloud_noise_test = src["cloud_model_test"], src["cloud_noise_test"]
+    particle_model, particle_shaders = src["particle_model"], src["particle_shaders"]
+    particle_program, particle_test = src["particle_program"], src["particle_test"]
     results: list[tuple[str, bool, str]] = []
 
     module_checks = {
@@ -2367,6 +2373,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "fun fogParamsFor(",
             "fun sceneGpuParamsFor(",
             "cloud = cloudParamsFor(",
+            "particle = particleParamsFor(",
             "TERRAIN_NONE",
             "TERRAIN_ALPINE",
             "TERRAIN_MARS_DUNE",
@@ -2464,6 +2471,58 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))" in main_activity
             and "RendererRuntime.qualityOverride ?: qualitySelector.initialQuality()" in hero
             and "!sceneMotion || RendererRuntime.qualityOverride != null" in hero,
+        "C4 粒子参数与质量档数量": all(tok in particle_model for tok in (
+            "data class ParticleParams",
+            "fun particleTypeFor(",
+            "fun particleCountFor(",
+            "fun particleParamsFor(",
+            "TYPE_NONE",
+            "TYPE_RAIN",
+            "TYPE_SNOW",
+            "TYPE_DUST",
+        )) and all(name in particle_test for name in (
+            "particleTypeForCoversConditions",
+            "particleParamsRespondToConditionIntensity",
+            "particleCountFollowsQualityTiers",
+            "particleParamsNoneForClearWeather",
+        )),
+        "C4 粒子着色器（compute 状态机 + 顶点回退 + 点精灵）": all(tok in particle_shaders for tok in (
+            'const val COMPUTE: String = """#version 310 es',
+            'const val VERTEX_SSBO: String = """#version 310 es',
+            'const val VERTEX_INSTANCED: String = """#version 300 es',
+            "layout(local_size_x = 64) in;",
+            "layout(std430, binding = 0)",
+            "gl_GlobalInvocationID",
+            "gl_VertexID",
+            "gl_PointCoord",
+            "gl_PointSize",
+            "fun fragment(version: String): String",
+            "vec4(uColor * a, a)",
+            "smoothstep(0.72, 1.0, yTop)",
+        )),
+        "C4 粒子程序（SSBO 预热/dispatch/混合/释放）": all(tok in particle_program for tok in (
+            "GLES31.glDispatchCompute(",
+            "GLES31.glMemoryBarrier(",
+            "GLES31.GL_SHADER_STORAGE_BARRIER_BIT or GLES31.GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT",
+            "GLES31.glBindBufferBase(",
+            "GLES31.GL_SHADER_STORAGE_BUFFER",
+            "GLES31.glDeleteBuffers(",
+            "PREWARM_STEPS",
+            "GL_POINTS",
+            "glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)",
+            "ParticleShaders.fragment(\"310 es\")",
+            "ParticleShaders.fragment(\"300 es\")",
+            "val mode: String get() = if (computePath) \"compute\" else \"instanced\"",
+        )),
+        "C4 GLES31 上下文与粒子调试开关": all(tok in egl for tok in (
+            "preferGles31",
+            "EGL_CONTEXT_MAJOR_VERSION, 3",
+            "EGL_CONTEXT_MINOR_VERSION, 1",
+            "gles31 = created != EGL14.EGL_NO_CONTEXT",
+            "GLES30.glGetIntegerv(GLES30.GL_MAJOR_VERSION, major, 0)",
+        )) and "const val EXTRA_GLES30: String = \"xinghou.gles30\"" in runtime
+            and "var forceGles30: Boolean = false" in runtime
+            and "RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true" in main_activity,
     }
     results.append((
         "v3.7 C0 守卫：渲染层模块边界、能力回落链与默认关闭开关",
@@ -2511,15 +2570,25 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "if (paused) {" in thread
             and "choreographer?.removeFrameCallback(frameCallback)" in thread
             and "scheduleNextFrame()" in thread,
-        "暂停或关闭动效时仍绘制静态首帧": "drawFrame()" in thread
-            and "if (drawFrame() && !paused) c.postFrameCallback(cb)" in thread
-            and "runCatching { drawFrame() }" in thread,
+        "暂停或关闭动效时仍绘制静态首帧": "drawFrame(0f)" in thread
+            and "if (drawFrame(0f) && !paused) c.postFrameCallback(cb)" in thread
+            and "runCatching { drawFrame(0f) }" in thread,
         "释放与错误处理不崩进程": "finally {" in thread
             and "callbacks.onError(t)" in thread
             and "released.get() || !surface.isValid" in thread
             and "Looper.myLooper()?.quitSafely()" in thread
             and "if (quality != SceneQuality.LOW)" in thread
             and "skipFrame = !skipFrame" in thread,
+        "C4 粒子接入渲染线程（compute/回退、dt 推进、静态帧与释放）": all(tok in thread for tok in (
+            "EglCore(preferGles31 = !RendererRuntime.forceGles30)",
+            "ParticleProgram(core.gles31)",
+            "RendererDiagnostics.logParticleMode(particleRenderer.mode)",
+            "particles?.release()",
+            "renderer.update(dt, elapsedSeconds, params)",
+            "renderer.draw(width, height, elapsedSeconds, params)",
+            "elapsedSeconds += dt",
+            "drawFrame(0f)",
+        )),
     }
     results.append((
         "v3.7 C0 守卫：EGL 生命周期与独立渲染线程",

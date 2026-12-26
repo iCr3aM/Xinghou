@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         // 调试构建可通过 `am start --ez xinghou.gles true` 开启 GLES 渲染层做验证；正式构建忽略该开关。
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true
+            RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true
             RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))
         }
         enableEdgeToEdge(
