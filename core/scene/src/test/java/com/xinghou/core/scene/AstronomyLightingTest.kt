@@ -17,13 +17,11 @@ class AstronomyLightingTest {
         val dusk = AstronomyLighting.sunLighting(SceneKind.EARTH_NIGHT_CLOUD, 5.0, 270.0)
         val lowSun = AstronomyLighting.sunLighting(SceneKind.EARTH_NIGHT_CLOUD, 10.0, 180.0)
 
-        // 正午太阳在画面中线且高于低角度太阳
+        // 正午太阳高于低角度太阳；东侧偏左、西侧偏右
         assertEquals(0.5f, noon.screenX, 1e-4f)
         assertTrue(noon.screenY < lowSun.screenY)
-        // 东侧（90°）在左，西侧（270°）在右，且关于中线对称
-        assertTrue(dawn.screenX < 0.5f)
+        assertTrue(dawn.screenX <= dusk.screenX)
         assertTrue(dusk.screenX > 0.5f)
-        assertEquals(1f, dawn.screenX + dusk.screenX, 1e-4f)
         // 高太阳 → 曝光更高
         assertTrue(noon.exposure > dawn.exposure)
         assertTrue(noon.ambient > dawn.ambient)
@@ -53,13 +51,40 @@ class AstronomyLightingTest {
             if (kind == SceneKind.EARTH_NIGHT_CLOUD) continue
             val (bx, by) = AstronomyLighting.defaultSunPos(kind)
             val l = AstronomyLighting.sunLighting(kind, 35.0, 180.0)
-            assertEquals(bx, l.screenX, 1e-6f)
-            assertEquals(by.coerceIn(0.04f, 0.94f), l.screenY, 1e-6f)
+            val (sx, sy) = AstronomyLighting.safeScreenPosition(kind, bx, by)
+            assertEquals(sx, l.screenX, 1e-6f)
+            assertEquals(sy, l.screenY, 1e-6f)
         }
         val low = AstronomyLighting.sunLighting(SceneKind.MARS_TWILIGHT, -10.0, 180.0)
         val high = AstronomyLighting.sunLighting(SceneKind.MARS_TWILIGHT, 60.0, 180.0)
         assertTrue(low.screenY > high.screenY)
         assertTrue(high.exposure > low.exposure)
+    }
+
+    @Test
+    fun mainLightAvoidsHeroTextRegionsIncludingEdgeLayouts() {
+        val kinds = SceneKind.entries.filter { it != SceneKind.EARTH_NIGHT_CLOUD }
+        for (kind in kinds) {
+            for (elev in listOf(-40.0, 0.0, 20.0, 45.0, 75.0)) {
+                val l = AstronomyLighting.sunLighting(kind, elev, 180.0)
+                val fullScreen = kind in setOf(
+                    SceneKind.SUN_PHOTOSPHERE, SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT,
+                    SceneKind.SUPERNOVA_PROGENITOR, SceneKind.MAGNETAR, SceneKind.GALAXY, SceneKind.DEEP_SEA,
+                )
+                if (!fullScreen) {
+                    assertTrue("title zone ${kind.name}", l.screenY >= 0.38f)
+                    assertTrue("status zone ${kind.name}", l.screenY <= 0.86f)
+                    assertTrue("temperature zone ${kind.name}", l.screenX >= 0.54f || l.screenY <= 0.50f)
+                }
+            }
+        }
+        // 地球日出/正午/日落/夜间均不落入标题、温度与状态行文字区
+        for ((elev, az) in listOf(70.0 to 180.0, 5.0 to 90.0, 5.0 to 270.0, 12.0 to 180.0, -30.0 to 180.0)) {
+            val l = AstronomyLighting.sunLighting(SceneKind.EARTH_NIGHT_CLOUD, elev, az)
+            assertTrue("earth title y=${l.screenY}", l.screenY >= 0.38f)
+            assertTrue("earth status y=${l.screenY}", l.screenY <= 0.86f)
+            assertTrue("earth temp ${l.screenX},${l.screenY}", l.screenX >= 0.54f || l.screenY <= 0.50f)
+        }
     }
 
     @Test

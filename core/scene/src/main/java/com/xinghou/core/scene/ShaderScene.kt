@@ -252,9 +252,13 @@ private fun SkyShaderScene(
 ) {
     val brush = remember(shader) { ShaderBrush(shader) }
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
-    val moonPhase = remember { MoonPhasePolicy.phaseFor(System.currentTimeMillis()) }
+    val moonPhase = remember(body.id, body.condition, body.solarElevationDeg, body.solarAzimuthDeg) {
+        MoonPhasePolicy.phaseFor(System.currentTimeMillis())
+    }
     val earthshine = MoonPhasePolicy.earthshine(moonPhase)
-    val spin = remember(body.scene.kind) { AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis()) }
+    val spin = remember(body.scene.kind, body.solarElevationDeg, body.solarAzimuthDeg) {
+        AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis())
+    }
     val look = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg, palette, moonPhase) {
         sceneLookFor(body, palette, moonPhase, earthshine, spin)
     }
@@ -308,7 +312,9 @@ private fun CloudDeckShaderScene(
     }
     val detail = layers.cloudSteps.coerceAtLeast(1).toFloat()
     val deck = remember(body.scene.kind) { cloudDeckLook(body.scene.kind) ?: cloudDeckLook(SceneKind.JUPITER_BANDS)!! }
-    val spin = remember(body.scene.kind) { AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis()) }
+    val spin = remember(body.scene.kind, body.solarElevationDeg, body.solarAzimuthDeg) {
+        AstronomyLighting.rotationPhase(body.scene.kind, System.currentTimeMillis())
+    }
     val lighting = remember(body.solarElevationDeg) {
         AstronomyLighting.sunLighting(body.scene.kind, body.solarElevationDeg, body.solarAzimuthDeg)
     }

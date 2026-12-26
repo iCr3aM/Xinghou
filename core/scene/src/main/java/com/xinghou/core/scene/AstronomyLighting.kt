@@ -62,6 +62,27 @@ object AstronomyLighting {
         else -> 0.80f to 0.25f
     }
 
+    /** 全屏构图场景（光球/黑洞/深空）保留中心构图，文字区由压暗与字号保障对比度。 */
+    private val FULL_SCREEN_COMPOSITIONS = setOf(
+        SceneKind.SUN_PHOTOSPHERE, SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT,
+        SceneKind.SUPERNOVA_PROGENITOR, SceneKind.MAGNETAR, SceneKind.GALAXY, SceneKind.DEEP_SEA,
+    )
+
+    /**
+     * 主光源安全区避让：标题/副标题占顶部 0–38%，温度大字占左下 50–88%，状态行占底部 88–96%；
+     * 普通天体的太阳/月亮/主光源推入右侧/中部自由带，避免被文字遮挡或压暗文字可读性。
+     */
+    fun safeScreenPosition(kind: SceneKind, x: Float, y: Float): Pair<Float, Float> {
+        if (kind in FULL_SCREEN_COMPOSITIONS) return x.coerceIn(0.04f, 0.96f) to y.coerceIn(0.04f, 0.94f)
+        val rawY = y.coerceIn(0.04f, 0.94f)
+        // 压缩映射到 38%–86% 自由带，保留高度角/方位角带来的连续位移而不落入标题或状态行
+        val sy = 0.38f + ((rawY - 0.04f) / 0.90f) * 0.48f
+        val sx = x.coerceIn(0.04f, 0.96f)
+        // 左侧低位会落入温度大字：抬升至中段自由带，保持日出在左、日落在右的方位关系
+        val safeY = if (sx < 0.54f && sy > 0.50f) 0.50f else sy
+        return sx to safeY
+    }
+
     /**
      * 太阳/主光源位置与光照方向：
      * - 地球按方位角/高度角映射到面向南天的画面（方位 180° 居中，东侧在左、西侧在右）；
@@ -79,7 +100,7 @@ object AstronomyLighting {
         val daylight = daylightFor(elev)
         val sinElev = sin(elev * DEG)
         val cosElev = cos(elev * DEG)
-        val (x, y) = if (kind == SceneKind.EARTH_NIGHT_CLOUD) {
+        val (rawX, rawY) = if (kind == SceneKind.EARTH_NIGHT_CLOUD) {
             val sx = (0.5 + sin((az - 180.0) * DEG) * 0.42 * cosElev).toFloat().coerceIn(0.04f, 0.96f)
             val sy = (0.60 - sinElev * 0.46).toFloat().coerceIn(0.04f, 0.98f)
             sx to sy
@@ -89,6 +110,7 @@ object AstronomyLighting {
             val sy = (by - ((elev - 35.0) * 0.0022).toFloat()).coerceIn(0.04f, 0.94f)
             bx to sy
         }
+        val (x, y) = safeScreenPosition(kind, rawX, rawY)
         val dx = ((x - 0.5f) * 2f).coerceIn(-1f, 1f)
         var lx = dx * 0.62f
         var ly = -0.42f + ((elev - 35.0) * 0.006).toFloat()
