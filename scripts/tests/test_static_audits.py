@@ -1137,8 +1137,10 @@ def _good_task3_guard_files() -> dict[str, str]:
         "settings": 'SettingRow(label = "素材与许可")\nXinghouSheetHeader(title = "素材与许可")\n',
         "manage": (
             'text = "目的地管理"\n'
-            "val deleteShape = RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = ComponentTokens.Manage.corner, bottomEnd = ComponentTokens.Manage.corner)\n"
-            ".width(revealWidth)\n.clip(deleteShape)\n"
+            ".heightIn(min = cardHeight)\n            .clip(shape)\n            .border(\n"
+            ".width(revealWidth)\n.background(Color(0xFFD9534F))\n"
+            "topEnd = ComponentTokens.Manage.corner * (1f - progress)\n"
+            "bottomEnd = ComponentTokens.Manage.corner * (1f - progress)\nclip = true\n"
             "destinationTitleFor(body)\n"
         ),
         "add": (
@@ -1223,8 +1225,10 @@ class Task3StaticGuardTest(unittest.TestCase):
             ("alert", good["alert"].replace('title = "预警提示"', "title = alert.title"), "U12"),
             ("footer", good["footer"].replace('"数据说明"', '"数据说明与设置"'), "U12"),
             ("settings", good["settings"].replace("素材与许可", "完整署名与许可"), "U12"),
-            ("manage", good["manage"].replace("topStart = 0.dp, bottomStart = 0.dp, ", ""), "U17"),
-            ("manage", good["manage"].replace(".clip(deleteShape)", ".clip(shape)"), "U17"),
+            ("manage", good["manage"].replace("            .clip(shape)\n", ""), "U17"),
+            ("manage", good["manage"].replace("Color(0xFFD9534F)", "Color(0xCCD9534F)"), "U17"),
+            ("manage", good["manage"] + "val deleteShape = RoundedCornerShape(0)\n", "U17"),
+            ("manage", good["manage"].replace("topEnd = ComponentTokens.Manage.corner * (1f - progress)", "topEnd = ComponentTokens.Manage.corner"), "U17"),
             ("add", good["add"] + "private fun destinationTitle(body: CelestialBody) = \"\"\n", "U11"),
             ("labels", good["labels"].replace('"bh_cyg_x1" to "X-1"', '"bh_cyg_x1" to "X"'), "U11"),
             ("home", good["home"] + "pagerState.settledPage != target && !pagerState.isScrollInProgress\n", "C6"),

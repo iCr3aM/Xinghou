@@ -1226,14 +1226,16 @@ def check_task3_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     ))
 
     shape_checks = {
-        "删除区非对称圆角": "RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = ComponentTokens.Manage.corner, bottomEnd = ComponentTokens.Manage.corner)" in manage,
-        "删除区使用该形状": ".clip(deleteShape)" in manage,
-        "删除区不再四圆角": "width(revealWidth)" in manage and "width(revealWidth)\n                    .clip(shape)" not in manage,
+        "外层统一裁剪与单描边": ".heightIn(min = cardHeight)\n            .clip(shape)\n            .border(" in manage,
+        "删除区实色无独立形状": "width(revealWidth)" in manage and "deleteShape" not in manage
+            and "Color(0xCCD9534F)" not in manage and "Color(0xFFD9534F)" in manage,
+        "前景右侧圆角随进度收直": "topEnd = ComponentTokens.Manage.corner * (1f - progress)" in manage
+            and "bottomEnd = ComponentTokens.Manage.corner * (1f - progress)" in manage and "clip = true" in manage,
     }
     results.append((
-        "Task 3 守卫：U17 管理页删除区左直角右圆角",
+        "Task 3 守卫：U17 管理页删除区与卡片一体",
         all(shape_checks.values()),
-        "缺项: " + ", ".join(k for k, v in shape_checks.items() if not v) if not all(shape_checks.values()) else "删除区形状满足",
+        "缺项: " + ", ".join(k for k, v in shape_checks.items() if not v) if not all(shape_checks.values()) else "删除区与卡片一体满足",
     ))
 
     pager_checks = {

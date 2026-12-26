@@ -529,7 +529,6 @@ internal fun ManagedDestinationCard(
     val velocityTracker = remember(body.id) { VelocityTracker() }
     val scope = rememberCoroutineScope()
     val shape = RoundedCornerShape(ComponentTokens.Manage.corner)
-    val deleteShape = RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = ComponentTokens.Manage.corner, bottomEnd = ComponentTokens.Manage.corner)
     val cardHeight = ComponentTokens.Manage.cardHeight
     val motionEnabled = LocalMotionEnabled.current
 
@@ -541,8 +540,17 @@ internal fun ManagedDestinationCard(
         settleRevealAnim(if (revealed) revealPx else 0f)
     }
 
-    Box(modifier = modifier.heightIn(min = cardHeight)) {
-        // 右侧删除区（matchParentSize 跟随内容自适应高度）
+    Box(
+        modifier = modifier
+            .heightIn(min = cardHeight)
+            .clip(shape)
+            .border(
+                width = if (isSelected) 1.5.dp else 1.dp,
+                color = if (isSelected) colors.accent.copy(alpha = 0.55f) else colors.hairlineStrong,
+                shape = shape,
+            ),
+    ) {
+        // 删除区与卡片同一外轮廓：实色铺满右侧、与卡片同高、无独立圆角
         Box(
             modifier = Modifier.matchParentSize(),
             contentAlignment = Alignment.CenterEnd,
@@ -552,8 +560,7 @@ internal fun ManagedDestinationCard(
                     .fillMaxHeight()
                     .width(revealWidth)
                     .testTag("manage_delete_${body.id}")
-                    .clip(deleteShape)
-                    .background(Color(0xCCD9534F))
+                    .background(Color(0xFFD9534F))
                     .xinghouClickable(onClick = {
                         if (!deleting) {
                             deleting = true
@@ -574,7 +581,19 @@ internal fun ManagedDestinationCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("manage_card_${body.id}")
-                .graphicsLayer { translationX = -if (dragging) dragOffset else revealAnim.value }
+                .graphicsLayer {
+                    val reveal = if (dragging) dragOffset else revealAnim.value
+                    val progress = (reveal / revealPx).coerceIn(0f, 1f)
+                    translationX = -reveal
+                    // 前景右侧圆角随露出进度收直，与删除区直线贴合；外轮廓由外层统一裁剪与描边
+                    this.shape = RoundedCornerShape(
+                        topStart = ComponentTokens.Manage.corner,
+                        bottomStart = ComponentTokens.Manage.corner,
+                        topEnd = ComponentTokens.Manage.corner * (1f - progress),
+                        bottomEnd = ComponentTokens.Manage.corner * (1f - progress),
+                    )
+                    clip = true
+                }
                 .pointerInput(body.id, canRemove, revealPx) {
                     detectHorizontalDragGestures(
                         onDragStart = {
@@ -621,12 +640,6 @@ internal fun ManagedDestinationCard(
                         },
                     )
                 }
-                .clip(shape)
-                .border(
-                    width = if (isSelected) 1.5.dp else 1.dp,
-                    color = if (isSelected) colors.accent.copy(alpha = 0.55f) else colors.hairlineStrong,
-                    shape = shape,
-                )
                 .xinghouClickable(
                     onClick = {
                         if (revealed || dragging || revealAnim.value > 1f) {
