@@ -2233,10 +2233,14 @@ RENDERER_GUARD_PATHS = {
     "spec": "core/renderer/src/main/java/com/xinghou/core/renderer/SceneRenderSpec.kt",
     "shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt",
     "egl": "core/renderer/src/main/java/com/xinghou/core/renderer/EglCore.kt",
-    "program": "core/renderer/src/main/java/com/xinghou/core/renderer/GradientProgram.kt",
+    "program": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt",
+    "sky_model": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt",
+    "lut": "core/renderer/src/main/java/com/xinghou/core/renderer/TransmittanceLut.kt",
     "thread": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesRenderThread.kt",
     "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
     "renderer_test": "core/renderer/src/test/java/com/xinghou/core/renderer/RendererCapabilitiesTest.kt",
+    "sky_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/SkyModelTest.kt",
+    "lut_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TransmittanceLutTest.kt",
     "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
     "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
     "weather_gradle": "feature/weather/build.gradle.kts",
@@ -2262,6 +2266,8 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     caps, runtime, thread, egl = src["capabilities"], src["runtime"], src["thread"], src["egl"]
     surface, shaders, hero, main_activity = src["surface"], src["shaders"], src["home_hero"], src["main"]
     weather_gradle, app_gradle, tests = src["weather_gradle"], src["app_gradle"], src["renderer_test"]
+    sky_model, lut, sky_program = src["sky_model"], src["lut"], src["program"]
+    sky_model_test, lut_test = src["sky_model_test"], src["lut_test"]
     results: list[tuple[str, bool, str]] = []
 
     module_checks = {
@@ -2295,6 +2301,49 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "belowMinSdkAlwaysStaticEvenWithGles31",
             "runtimeSwitchDefaultsOffAndRoutesToLegacyPath",
             "surfaceSizeScalesByQualityTierAndStaticHasNoGlSurface",
+        )),
+        "C1 天空调色板与透射率 LUT 单测存在": all(name in sky_model_test for name in (
+            "skyPeriodForClassifiesFourKeyframes",
+            "skyFramePaletteDayAndNightSwapStarAndDaylight",
+            "skyFramePaletteTwilightWarmsHorizonAndAirlessKeepsStars",
+            "skyKeyframeNightDarkensAndTwilightWarmsBasePalette",
+        )) and all(name in lut_test for name in (
+            "transmittanceLutZenithExceedsHorizon",
+            "transmittanceLutAltitudeIncreasesTransmittance",
+            "transmittanceLutRedPassesMoreThanBlue",
+        )),
+        "C1 4 帧时段调色板纯函数": all(tok in sky_model for tok in (
+            "enum class SkyPeriod",
+            "fun skyPeriodFor(",
+            "fun skyDaylightFor(",
+            "fun skyTwilightFor(",
+            "fun skyModeFor(",
+            "fun skyKeyframeFor(",
+            "fun skyFramePalette(",
+            "MODE_ATMOSPHERE",
+            "MODE_AIRLESS",
+            "MODE_DECK",
+            "fun skySunPosition(",
+            "fun skySunColor(",
+        )),
+        "C1 透射率 LUT 生成": all(tok in lut for tok in (
+            "const val WIDTH = 128",
+            "const val HEIGHT = 64",
+            "fun generate(): ByteArray",
+            "BETA_R = 0.0058",
+            "BETA_G = 0.0135",
+            "BETA_B = 0.0331",
+            "BETA_MIE = 0.0040",
+            "exp(-",
+        )),
+        "C1 天空程序上传 LUT 并释放": all(tok in sky_program for tok in (
+            "TransmittanceLut.generate()",
+            "glTexImage2D(",
+            "GL_LINEAR",
+            "GL_CLAMP_TO_EDGE",
+            "glUniform1i(uTransmittanceLut, 0)",
+            "glDeleteTextures",
+            "glDeleteProgram",
         )),
     }
     results.append((
@@ -2373,12 +2422,16 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "fallback()" in surface
             and "RendererDiagnostics.logFallback(backend, error)" in surface
             and "glesSurfaceSize(widthPx, heightPx, quality)" in surface
-            and "SceneRenderSpec.fromPalette(palette)" in surface,
-        "GLSL ES 3.00 全屏三角形与预乘底部淡出": "#version 300 es" in shaders
+            and "SceneRenderSpec.from(state.body, palette)" in surface,
+        "GLSL ES 3.00 天空着色器（LUT/星空/抖动/预乘淡出）": "#version 300 es" in shaders
             and "gl_VertexID" in shaders
             and "out vec4 fragColor" in shaders
+            and "uniform sampler2D uTransmittanceLut" in shaders
+            and "texture(uTransmittanceLut, uv)" in shaders
+            and "starfield(" in shaders
+            and "dither(gl_FragCoord.xy)" in shaders
             and "smoothstep(0.72, 1.0, y)" in shaders
-            and "vec4(col * fade, fade)" in shaders,
+            and "vec4(clamp(col, 0.0, 1.0) * fade, fade)" in shaders,
         "HomeHero 接入并保留 SceneHost 回退": "GlesWeatherSurface(" in hero and "fallback = {" in hero
             and "SceneHost(" in hero and "if (glesBackend.isGles)" in hero
             and "RendererRuntime.backendFor(context)" in hero

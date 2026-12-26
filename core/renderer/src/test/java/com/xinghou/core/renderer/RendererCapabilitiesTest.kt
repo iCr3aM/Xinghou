@@ -1,8 +1,6 @@
 package com.xinghou.core.renderer
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntSize
-import com.xinghou.core.scene.HeroPalette
 import com.xinghou.core.scene.SceneQuality
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,29 +86,5 @@ class RendererCapabilitiesTest {
         assertEquals(IntSize.Zero, glesSurfaceSize(0, 500, SceneQuality.HIGH))
         assertEquals(IntSize.Zero, glesSurfaceSize(1000, 0, SceneQuality.LOW))
         assertEquals(IntSize(1, 1), glesSurfaceSize(1, 1, SceneQuality.LOW))
-    }
-
-    @Test
-    fun specFromPaletteKeepsOpaqueArgbColors() {
-        val palette = HeroPalette(
-            top = Color(0xFF102030),
-            mid = Color(0xFF405060),
-            bottom = Color(0xFF708090),
-            accentStart = Color.Red,
-            accentMid = Color.Green,
-            accentEnd = Color.Blue,
-            dustLevel = 0f,
-            contentTop = Color.Black,
-            contentMid = Color.Black,
-            contentBottom = Color.Black,
-            cardTint = Color.Black,
-            cardStroke = Color.Black,
-            divider = Color.Black,
-            textSecondary = Color.Black,
-        )
-        val spec = SceneRenderSpec.fromPalette(palette)
-        assertEquals(0xFF102030.toInt(), spec.topArgb)
-        assertEquals(0xFF405060.toInt(), spec.midArgb)
-        assertEquals(0xFF708090.toInt(), spec.bottomArgb)
     }
 }

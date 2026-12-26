@@ -54,7 +54,7 @@ class GlesRenderThread(
     private var choreographer: Choreographer? = null
     private var frameCallback: Choreographer.FrameCallback? = null
     private var egl: EglCore? = null
-    private var program: GradientProgram? = null
+    private var program: SkyProgram? = null
     private var skipFrame = false
 
     fun start() {
@@ -131,10 +131,10 @@ class GlesRenderThread(
             val core = EglCore()
             egl = core
             core.create(surface)
-            val gradient = GradientProgram()
-            program = gradient
-            gradient.create()
-            gradient.setSpec(spec)
+            val sky = SkyProgram()
+            program = sky
+            sky.create()
+            sky.setSpec(spec.sky)
             val glVersion = GLES20.glGetString(GLES20.GL_VERSION) ?: "unknown"
             val glRenderer = GLES20.glGetString(GLES20.GL_RENDERER) ?: "unknown"
             runCatching { callbacks.onReady(glVersion, glRenderer) }
@@ -180,13 +180,13 @@ class GlesRenderThread(
     private fun drawFrame(): Boolean {
         if (released.get()) return false
         val core = egl ?: return false
-        val gradient = program ?: return false
+        val sky = program ?: return false
         val width = core.surfaceWidth().takeIf { it > 0 } ?: requestedWidth.takeIf { it > 0 } ?: 1
         val height = core.surfaceHeight().takeIf { it > 0 } ?: requestedHeight.takeIf { it > 0 } ?: 1
-        gradient.setSpec(spec)
+        sky.setSpec(spec.sky)
         val phase = phaseProvider().let { if (it.isFinite()) it else 0f }
         val tilt = tiltProvider()
-        gradient.draw(width, height, phase, tilt.x, tilt.y)
+        sky.draw(width, height, phase, tilt.x, tilt.y)
         if (!core.swapBuffers()) {
             val error = EGL14.eglGetError()
             // Surface 销毁/切换时的 BAD_SURFACE / BAD_NATIVE_WINDOW 属正常退出路径，交给 onSurface 取消后的 release 收尾，不触发回退。

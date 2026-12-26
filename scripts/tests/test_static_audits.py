@@ -813,7 +813,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("161 项", d10)
         self.assertIn("11 项", d10)
         self.assertIn("17 项", d10)
-        self.assertIn("共 227 项", d10)
+        self.assertIn("共 239 项", d10)
         self.assertIn("docs/screenshots/c13_20261225", d10)
         self.assertIn("19_v35_工作流切换交接文档.md", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
@@ -2504,7 +2504,13 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "diagnostics": "object RendererDiagnostics { fun logFallback(backend: RendererBackend, error: Throwable) {} }\n",
         "spec": "data class SceneRenderSpec(val topArgb: Int) { companion object { fun fromPalette(palette: HeroPalette) {} } }\n",
-        "shaders": "#version 300 es\ngl_VertexID\nout vec4 fragColor\nfloat fade = 1.0 - smoothstep(0.72, 1.0, y);\nfragColor = vec4(col * fade, fade);\n",
+        "shaders": (
+            "#version 300 es\ngl_VertexID\nout vec4 fragColor\nuniform sampler2D uTransmittanceLut\n"
+            "vec3 t = texture(uTransmittanceLut, uv).rgb;\nfloat s = starfield(p, t, 0.988);\n"
+            "col += dither(gl_FragCoord.xy) / 255.0;\n"
+            "float fade = 1.0 - smoothstep(0.72, 1.0, y);\n"
+            "fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);\n"
+        ),
         "egl": (
             "EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)\n"
             "EGL14.eglInitialize(display, version, 0, version, 1)\n"
@@ -2522,7 +2528,42 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "EGL14.eglReleaseThread()\n"
             "EGL14.eglTerminate(display)\n"
         ),
-        "program": "class GradientProgram { fun draw() {} }\n",
+        "program": (
+            "TransmittanceLut.generate()\nglTexImage2D(\nGL_LINEAR\nGL_CLAMP_TO_EDGE\n"
+            "glUniform1i(uTransmittanceLut, 0)\nglDeleteTextures\nglDeleteProgram\n"
+        ),
+        "sky_model": (
+            "enum class SkyPeriod { NIGHT, TWILIGHT, GOLDEN, DAY }\n"
+            "const val MODE_ATMOSPHERE = 0\nconst val MODE_AIRLESS = 1\nconst val MODE_DECK = 2\n"
+            "fun skyPeriodFor(solarElevationDeg: Double): SkyPeriod\n"
+            "fun skyDaylightFor(solarElevationDeg: Double): Float\n"
+            "fun skyTwilightFor(solarElevationDeg: Double): Float\n"
+            "fun skyModeFor(kind: SceneKind): Int\n"
+            "fun skySunPosition(kind: SceneKind): Pair<Float, Float>\n"
+            "fun skySunColor(kind: SceneKind): Int\n"
+            "fun skyKeyframeFor(period: SkyPeriod, palette: HeroPalette, sunArgb: Int): SkyKeyframe\n"
+            "fun skyFramePalette(kind: SceneKind, condition: String, solarElevationDeg: Double, elevationM: Double, palette: HeroPalette): SkyFramePalette\n"
+        ),
+        "lut": (
+            "const val WIDTH = 128\nconst val HEIGHT = 64\n"
+            "const val BETA_R = 0.0058\nconst val BETA_G = 0.0135\nconst val BETA_B = 0.0331\nconst val BETA_MIE = 0.0040\n"
+            "fun generate(): ByteArray { return exp(-tau) }\n"
+        ),
+        "sky_model_test": (
+            "class SkyModelTest {\n"
+            "    @Test fun skyPeriodForClassifiesFourKeyframes() {}\n"
+            "    @Test fun skyFramePaletteDayAndNightSwapStarAndDaylight() {}\n"
+            "    @Test fun skyFramePaletteTwilightWarmsHorizonAndAirlessKeepsStars() {}\n"
+            "    @Test fun skyKeyframeNightDarkensAndTwilightWarmsBasePalette() {}\n"
+            "}\n"
+        ),
+        "lut_test": (
+            "class TransmittanceLutTest {\n"
+            "    @Test fun transmittanceLutZenithExceedsHorizon() {}\n"
+            "    @Test fun transmittanceLutAltitudeIncreasesTransmittance() {}\n"
+            "    @Test fun transmittanceLutRedPassesMoreThanBlue() {}\n"
+            "}\n"
+        ),
         "thread": (
             "Looper.prepare()\nChoreographer.getInstance()\nc.postFrameCallback(cb)\nc.removeFrameCallback(cb)\n"
             "core.swapBuffers()\nLooper.loop()\nt.join(JOIN_TIMEOUT_MS)\n"
@@ -2537,7 +2578,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "controller.detach(thread)\nthread.release()\ncontroller.isActive(thread)\n"
             "if (!backend.isGles || failed || quality == SceneQuality.STATIC)\nfallback()\n"
             "RendererDiagnostics.logFallback(backend, error)\nglesSurfaceSize(widthPx, heightPx, quality)\n"
-            "SceneRenderSpec.fromPalette(palette)\n"
+            "SceneRenderSpec.from(state.body, palette)\n"
         ),
         "renderer_test": (
             "class RendererCapabilitiesTest {\n"
@@ -2605,6 +2646,13 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("main", good["main"].replace("FLAG_DEBUGGABLE", "FLAG_SYSTEM"), "渲染层模块边界"),
             ("renderer_test", good["renderer_test"].replace("belowMinSdkAlwaysStaticEvenWithGles31", "removedTest"), "渲染层模块边界"),
             ("weather_gradle", "", "渲染层模块边界"),
+            ("sky_model", good["sky_model"].replace("enum class SkyPeriod", "class SkyPeriod"), "渲染层模块边界"),
+            ("sky_model", good["sky_model"].replace("fun skyFramePalette(", "fun framePalette("), "渲染层模块边界"),
+            ("lut", good["lut"].replace("const val WIDTH = 128", "const val WIDTH = 64"), "渲染层模块边界"),
+            ("lut", good["lut"].replace("const val BETA_B = 0.0331", "const val BETA_B = 0.0001"), "渲染层模块边界"),
+            ("program", good["program"].replace("TransmittanceLut.generate()", "emptyLut()"), "渲染层模块边界"),
+            ("sky_model_test", good["sky_model_test"].replace("skyPeriodForClassifiesFourKeyframes", "removedTest"), "渲染层模块边界"),
+            ("lut_test", good["lut_test"].replace("transmittanceLutRedPassesMoreThanBlue", "removedTest"), "渲染层模块边界"),
             ("egl", good["egl"].replace("EGL14.eglReleaseThread()\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace("EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT\n", ""), "EGL 生命周期"),
             ("egl", good["egl"].replace(
@@ -2621,7 +2669,9 @@ class RendererStaticGuardTest(unittest.TestCase):
             ), "GLES 表面"),
             ("surface", good["surface"].replace("isOpaque = false", "isOpaque = true"), "GLES 表面"),
             ("shaders", good["shaders"].replace("smoothstep(0.72, 1.0, y)", "1.0"), "GLES 表面"),
-            ("shaders", good["shaders"].replace("vec4(col * fade, fade)", "vec4(col, fade)"), "GLES 表面"),
+            ("shaders", good["shaders"].replace("vec4(clamp(col, 0.0, 1.0) * fade, fade)", "vec4(col, fade)"), "GLES 表面"),
+            ("shaders", good["shaders"].replace("uniform sampler2D uTransmittanceLut", "uniform sampler2D uLut"), "GLES 表面"),
+            ("shaders", good["shaders"].replace("dither(gl_FragCoord.xy)", "0.0"), "GLES 表面"),
             ("home_hero", good["home_hero"].replace("fallback = {", "extra = {"), "GLES 表面"),
             ("home_hero", good["home_hero"].replace("SceneHost(", "OtherHost("), "GLES 表面"),
         ]
