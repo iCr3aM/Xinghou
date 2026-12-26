@@ -570,6 +570,14 @@ float alpineRidge(float x, float freq, float seed, float detail) {
     float detailW = clamp(detail / 4.0, 0.0, 1.0);
     return n1 * 0.64 + n2 * 0.26 + n3 * n3 * 0.10 * detailW + 0.02;
 }
+// 二维坡面高度场：横向与纵向同时变化，求梯度得到真实受光/背光坡面，避免竖向条纹。
+float alpineHeight(float2 q, float detail) {
+    float w = fbm(q * 0.85 + float2(1.7, 0.3));
+    float h = fbm(q * 2.0 + float2(w * 1.3, -w * 0.7));
+    float r = ridged(q * 1.25 + float2(0.0, w * 0.45));
+    float detailW = clamp(detail / 4.0, 0.0, 1.0);
+    return mix(h, r, 0.30 + 0.18 * detailW);
+}
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
     float2 uv = fragCoord / iResolution;
@@ -776,70 +784,51 @@ half4 main(float2 fragCoord) {
         }
         float detail = clamp(uDetail, 1.0, 4.0);
         float sunSide = sign(uSunPos.x - 0.5);
-        float3 snowLit = mix(float3(0.98, 0.985, 1.0), float3(0.42, 0.50, 0.66), night);
-        float3 snowShade = mix(float3(0.62, 0.71, 0.84), float3(0.16, 0.21, 0.32), night);
-        float3 rockLit = mix(float3(0.30, 0.31, 0.35), float3(0.13, 0.15, 0.20), night);
-        float3 rockShade = mix(float3(0.13, 0.15, 0.20), float3(0.05, 0.06, 0.09), night);
+        float3 snowLit = mix(float3(0.95, 0.965, 0.99), float3(0.40, 0.48, 0.64), night);
+        float3 snowShade = mix(float3(0.56, 0.65, 0.78), float3(0.14, 0.19, 0.30), night);
+        float3 rockLit = mix(float3(0.31, 0.30, 0.31), float3(0.13, 0.15, 0.20), night);
+        float3 rockShade = mix(float3(0.11, 0.13, 0.17), float3(0.04, 0.05, 0.08), night);
         float3 haze = mix(skyLow, skyHigh, 0.22);
         float aa = max(1.4 / iResolution.y, 0.0012);
-        float dx = 0.06;
+        float3 lightDir = normalize(float3(sunSide * 0.62, -0.42, 0.66));
         // 高层薄云丝
         float wisp = vnoise(float2(uv.x * 2.4 + t * 0.04, uv.y * 10.0));
         col += mix(float3(0.85, 0.90, 0.97), float3(0.20, 0.24, 0.34), night) * smoothstep(0.62, 0.92, wisp) * 0.10
             * smoothstep(horizon - 0.30, horizon - 0.05, uv.y) * (1.0 - smoothstep(horizon - 0.02, horizon + 0.06, uv.y));
-        // 远层：低对比雾蓝山体
-        {
-            float2 pv = uv;
-            float rx = pv.x * aspect;
-            float r = alpineRidge(rx, 1.7, 1.7, detail);
-            float ridgeY = horizon - 0.04 - 0.14 * r;
-            float mask = smoothstep(ridgeY - aa, ridgeY + aa, pv.y);
+        // 三层山体：轮廓由一维山脊给出，内部用二维高度场梯度求坡面法线、日照与雪线（海拔/坡度/朝向/2D 噪声驱动）
+        for (int i = 0; i < 3; i++) {
+            float fi = float(i);
+            float freq = 1.7 + fi * 0.85;
+            float seed = 1.7 + fi * 3.7;
+            float rx = uv.x * aspect;
+            float r = alpineRidge(rx, freq, seed, detail);
+            float baseOffset = i == 0 ? -0.05 : (i == 1 ? 0.02 : 0.18);
+            float amp = i == 0 ? 0.14 : (i == 1 ? 0.26 : 0.13);
+            float edgeN = vnoise(float2(rx * 4.6 + seed, uv.y * 3.2 + seed * 0.9));
+            float ridgeY = horizon + baseOffset - amp * r + (edgeN - 0.5) * 0.016;
+            float mask = smoothstep(ridgeY - aa, ridgeY + aa, uv.y);
             if (mask > 0.001) {
-                float3 farCol = mix(rockShade * 1.3, snowShade, 0.72);
-                col = mix(col, mix(haze, farCol, 0.42), mask);
-            }
-        }
-        // 中层：主体雪峰；用低频二维高度场求梯度，得到平滑受光面与雪岩分布（不用导数函数、不产生竖向条纹）
-        {
-            float2 pv = uv;
-            float rx = pv.x * aspect;
-            float r = alpineRidge(rx, 2.4, 4.3, detail);
-            float ridgeY = horizon + 0.02 - 0.26 * r;
-            float mask = smoothstep(ridgeY - aa, ridgeY + aa, pv.y);
-            if (mask > 0.001) {
-                float below = pv.y - ridgeY;
-                float2 q = float2(rx * 2.8 + 1.3, pv.y * 4.2 + 2.1);
+                float span = 0.24 + fi * 0.12;
+                float alt01 = 1.0 - clamp((uv.y - ridgeY) / span, 0.0, 1.0);
+                float2 q = float2(rx * (3.4 + fi * 1.2) + seed * 0.8, uv.y * (4.2 + fi * 1.0) + seed * 1.1);
                 float e = 0.035;
-                float h0 = vnoise(q);
-                float hx = vnoise(q + float2(e, 0.0));
-                float hy = vnoise(q + float2(0.0, e));
+                float h0 = alpineHeight(q, detail);
+                float hx = alpineHeight(q + float2(e, 0.0), detail);
+                float hy = alpineHeight(q + float2(0.0, e), detail);
                 float2 grad = float2(hx - h0, hy - h0) / e;
-                float lit = clamp(0.50 - grad.x * sunSide * 0.22 - grad.y * 0.18, 0.0, 1.0);
-                float steep = clamp(length(grad) * 0.24, 0.0, 1.0);
-                float rockNoise = vnoise(float2(rx * 12.0 + 5.1, pv.y * 16.0 + 1.9));
-                float fine = vnoise(float2(rx * 23.0 + 3.0, pv.y * 27.0));
-                float snowLine = (1.0 - smoothstep(0.02, 0.20, below)) * 0.42 + (1.0 - steep) * 0.30;
-                float rock = 1.0 - smoothstep(0.36, 0.70, snowLine + (h0 - 0.5) * 0.44 + (rockNoise - 0.5) * 0.30);
-                float3 mat = mix(mix(snowShade, snowLit, lit), mix(rockShade, rockLit, lit), rock);
-                mat *= 0.93 + 0.14 * fine;
-                mat = mix(mat, uSunColor * (0.55 + 0.45 * lit), (1.0 - night) * 0.10);
-                float3 layerCol = mix(haze, mat, 0.90);
-                layerCol += uSunColor * smoothstep(0.012, 0.0, below) * (1.0 - night) * 0.28;
-                col = mix(col, layerCol, mask);
-            }
-        }
-        // 近层：前景暗色山麓，压住画面底部形成纵深
-        {
-            float2 pv = uv;
-            float rx = pv.x * aspect;
-            float r = alpineRidge(rx, 3.4, 9.1, detail);
-            float ridgeY = horizon + 0.18 - 0.13 * r;
-            float mask = smoothstep(ridgeY - aa, ridgeY + aa, pv.y);
-            if (mask > 0.001) {
-                float3 nearCol = mix(float3(0.18, 0.22, 0.30), float3(0.035, 0.045, 0.075), night);
-                float cap = smoothstep(ridgeY + 0.02, ridgeY, pv.y);
-                nearCol = mix(nearCol, snowShade * 0.85, cap * 0.45);
-                col = mix(col, nearCol, mask);
+                float3 n = normalize(float3(-grad.x * 0.55, -grad.y * 0.55, 1.0));
+                float lit = clamp(dot(n, lightDir), 0.0, 1.0);
+                float slope = clamp(length(grad) * 0.34, 0.0, 1.0);
+                float snowNoise = vnoise(float2(rx * 8.0 + 2.3, uv.y * 10.0 + 4.7));
+                float snowField = alt01 * 0.62 + (1.0 - slope) * 0.26 + (snowNoise - 0.5) * 0.30 - (n.x * sunSide) * 0.06;
+                float snow = smoothstep(0.44, 0.72, snowField);
+                float rockTex = 0.80 + 0.40 * vnoise(float2(rx * 16.0 + seed, uv.y * 20.0 + 3.1));
+                float3 mat = mix(mix(rockShade, rockLit, lit) * rockTex, mix(snowShade, snowLit, lit), snow);
+                mat += uSunColor * smoothstep(0.028, 0.0, uv.y - ridgeY) * (1.0 - night) * 0.16;
+                float clarity = i == 0 ? 0.50 : (i == 1 ? 0.86 : 0.97);
+                float3 layerCol = mix(haze, mat, clarity);
+                float layerMix = i == 0 ? 0.80 : (i == 1 ? 0.96 : 1.0);
+                col = mix(col, layerCol, mask * layerMix);
             }
         }
         // 山腰薄雾：贴近地平线的柔和横向雾带，随相位缓慢流动
@@ -847,7 +836,7 @@ half4 main(float2 fragCoord) {
         float mistN2 = vnoise(float2(uv.x * 5.1 - t * 0.45, uv.y * 21.0 + 4.0));
         float mist = mistN * 0.68 + mistN2 * 0.32;
         float mistBand = smoothstep(horizon - 0.14, horizon + 0.02, uv.y) * (1.0 - smoothstep(horizon + 0.14, horizon + 0.34, uv.y));
-        col += haze * smoothstep(0.54, 0.90, mist) * 0.14 * mistBand;
+        col += haze * smoothstep(0.56, 0.90, mist) * 0.10 * mistBand;
     } else if (uMode < 9.5) {
         // 黑洞：事件视界阴影、光子环、吸积盘透镜与轨道热斑
         col = mix(uTop, uBot, smoothstep(0.0, 1.0, uv.y));

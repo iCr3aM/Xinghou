@@ -2296,12 +2296,18 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
         "C2 地形与气雾着色器片段": all(tok in terrain_shader for tok in (
             "vec2 tWarp(vec2 p)",
             "float ridgeProfile(",
+            "float tAlpineHeight(vec2 q)",
             "vec3 applyTerrain(",
             "vec2 uvTop = vec2(uv.x, 1.0 - uv.y)",
             "vec2 tuv = uvTop;",
+            "dot(n, lightDir)",
+            "float snowField =",
             "uPhase",
             "uSnowLine",
-        )) and "uTilt" not in terrain_shader and "uParallax" not in terrain_shader and all(tok in fog_shader for tok in (
+        )) and "uTilt" not in terrain_shader and "uParallax" not in terrain_shader \
+            and "ridge * 0.9 + topness" not in terrain_shader \
+            and "lcol = mix(rock, snowCol" not in terrain_shader \
+            and all(tok in fog_shader for tok in (
             "vec3 applyFog(",
             "float fy = 1.0 - uv.y",
             "heightFog",

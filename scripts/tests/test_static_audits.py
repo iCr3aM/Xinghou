@@ -2643,7 +2643,8 @@ def _good_renderer_guard_files() -> dict[str, str]:
         "terrain_shader": (
             "vec2 tWarp(vec2 p) { return p; }\n"
             "float ridgeProfile(float x, float freq, float seed) {}\n"
-            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop; float d = uPhase; float s = uSnowLine; }\n"
+            "float tAlpineHeight(vec2 q) { return 0.5; }\n"
+            "vec3 applyTerrain(vec3 col, vec2 uv, float aspect) { vec2 uvTop = vec2(uv.x, 1.0 - uv.y); vec2 tuv = uvTop; vec3 n = vec3(0.0); vec3 lightDir = vec3(0.0); float lit = dot(n, lightDir); float snowField = 0.5; float d = uPhase; float s = uSnowLine; }\n"
         ),
         "fog_shader": (
             "vec3 applyFog(vec3 col, vec2 uv, float aspect) { float fy = 1.0 - uv.y; float heightFog = tFbm(uv); float d = uPhase * uFogDrift; }\n"
@@ -2838,6 +2839,7 @@ class RendererStaticGuardTest(unittest.TestCase):
             ("terrain_shader", good["terrain_shader"].replace("vec2 uvTop = vec2(uv.x, 1.0 - uv.y)", "vec2 uvTop = uv"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("float fy = 1.0 - uv.y", "float fy = uv.y"), "渲染层模块边界"),
             ("terrain_shader", good["terrain_shader"].replace("float ridgeProfile(", "float ridge("), "渲染层模块边界"),
+            ("terrain_shader", good["terrain_shader"].replace("float tAlpineHeight(vec2 q)", "float tAlpineH(vec2 q)"), "渲染层模块边界"),
             ("terrain_shader", good["terrain_shader"].replace("vec2 tuv = uvTop;", "vec2 tuv = uvTop + vec2(0.1);"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("heightFog", "fogAmount"), "渲染层模块边界"),
             ("fog_shader", good["fog_shader"].replace("uFogDrift", "uDrift"), "渲染层模块边界"),
