@@ -58,6 +58,7 @@ import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
+import com.xinghou.core.designsystem.theme.tokens.heroTemperatureFontHeightDp
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneThemeSpec
 import com.xinghou.core.model.TemperatureFormatter
@@ -263,8 +264,7 @@ internal fun HomeHero(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                // 仅吸收负空间：多余高度留在描述与温度之间，温度底基线不漂移
-                Spacer(Modifier.weight(1f))
+                // 温度区吸收剩余高度并贴底：先保证状态行完整，再按剩余高度收口温度字号
                 val temperatureText = TemperatureFormatter.formatBody(body, unit)
                 val maxTemp = maxTempOverride ?: with(density) { widthDp.value }.let { w ->
                     when {
@@ -275,27 +275,36 @@ internal fun HomeHero(
                     }
                 }
                 val tempRole = AdaptiveTextTokens.HeroTemp
-                val resolvedTempMaxSp = minOf(maxTemp, tempHeightCapSp).coerceAtLeast(tempRole.minSp)
-                MotionAnimatedContent(
-                    targetState = temperatureText,
-                    label = "heroTemperature",
-                ) { text ->
-                    XinghouText(
-                        text = text,
-                        role = tempRole,
-                        color = colors.inkPrimary,
-                        fontWeight = FontWeight.Light,
-                        maxWidth = widthDp,
-                        maxLines = 1,
-                        maxSp = resolvedTempMaxSp,
-                        modifier = Modifier
-                            .xinghouClickable(
-                                onClick = onToggleUnit,
-                                pressedScale = 0.98f,
-                                contentDescription = "当前温度，点击切换温度单位",
-                            )
-                            .semantics { },
-                    )
+                BoxWithConstraints(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.BottomStart,
+                ) {
+                    val heightCapSp = with(density) {
+                        heroTemperatureFontHeightDp(maxHeight.value).dp.toSp().value
+                    }
+                    val resolvedTempMaxSp = minOf(maxTemp, tempHeightCapSp, heightCapSp)
+                        .coerceAtLeast(tempRole.minSp)
+                    MotionAnimatedContent(
+                        targetState = temperatureText,
+                        label = "heroTemperature",
+                    ) { text ->
+                        XinghouText(
+                            text = text,
+                            role = tempRole,
+                            color = colors.inkPrimary,
+                            fontWeight = FontWeight.Light,
+                            maxWidth = widthDp,
+                            maxLines = 1,
+                            maxSp = resolvedTempMaxSp,
+                            modifier = Modifier
+                                .xinghouClickable(
+                                    onClick = onToggleUnit,
+                                    pressedScale = 0.98f,
+                                    contentDescription = "当前温度，点击切换温度单位",
+                                )
+                                .semantics { },
+                        )
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatBodyHigh(body, unit)}  最低 ${TemperatureFormatter.formatBodyLow(body, unit)}"

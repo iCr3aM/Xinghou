@@ -88,6 +88,34 @@ class EnvironmentConverterTest {
     }
 
     @Test
+    fun negativeTemperatureParsingAndConversions() {
+        val parsed = EnvironmentConverter.parseSignedDecimal("-47")
+        assertNotNull(parsed)
+        assertEquals(-47.0, parsed!!, 1e-9)
+        assertEquals(-12.5, EnvironmentConverter.parseSignedDecimal(" -12.5 ")!!, 1e-9)
+        assertEquals(47.0, EnvironmentConverter.parseSignedDecimal("47")!!, 1e-9)
+        assertNull(EnvironmentConverter.parseSignedDecimal(""))
+        assertNull(EnvironmentConverter.parseSignedDecimal("-"))
+        assertNull(EnvironmentConverter.parseSignedDecimal("-."))
+        assertNull(EnvironmentConverter.parseSignedDecimal("abc"))
+        assertNull(EnvironmentConverter.parseSignedDecimal("1e13"))
+        assertNull(EnvironmentConverter.parseSignedDecimal("-1e13"))
+
+        assertEquals(226.15, EnvironmentConverter.celsiusToKelvin(-47.0), 1e-9)
+        assertEquals(-52.6, EnvironmentConverter.celsiusToFahrenheit(-47.0), 1e-9)
+        assertEquals("−47°", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.CELSIUS))
+        assertEquals("−52.6°F", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.FAHRENHEIT))
+        assertEquals("226.1K", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.KELVIN))
+        assertEquals("47°", EnvironmentConverter.formatConvertedTemperatureC(47.0, TemperatureUnit.CELSIUS))
+
+        // 气压与重量仍只接受非负数
+        assertEquals(7.4, EnvironmentConverter.parsePositiveDecimal("7.4")!!, 1e-9)
+        assertEquals(60.0, EnvironmentConverter.parsePositiveDecimal("60")!!, 1e-9)
+        assertNull(EnvironmentConverter.parsePositiveDecimal("-47"))
+        assertNull(EnvironmentConverter.parsePositiveDecimal("-"))
+    }
+
+    @Test
     fun marsProducesFourGroupsWithoutBannedWords() {
         val mars = baseBody(
             id = "mars",

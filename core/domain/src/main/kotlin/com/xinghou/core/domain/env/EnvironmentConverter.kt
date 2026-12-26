@@ -70,11 +70,17 @@ object EnvironmentConverter {
         }
     }
 
-    fun parsePositiveDecimal(input: String): Double? {
+    fun parseSignedDecimal(input: String): Double? {
         val text = input.trim()
         if (text.isEmpty()) return null
         val value = text.toDoubleOrNull() ?: return null
-        if (!value.isFinite() || value < 0.0 || value > MAX_INPUT) return null
+        if (!value.isFinite() || abs(value) > MAX_INPUT) return null
+        return value
+    }
+
+    fun parsePositiveDecimal(input: String): Double? {
+        val value = parseSignedDecimal(input) ?: return null
+        if (value < 0.0) return null
         return value
     }
 

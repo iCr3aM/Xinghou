@@ -40,6 +40,9 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureUnit
 import java.util.Locale
 
+private val SignedDecimalPattern = Regex("^-?\\d*(\\.\\d*)?$")
+private val PositiveDecimalPattern = Regex("^\\d*(\\.\\d*)?$")
+
 @Composable
 fun EnvironmentSheet(
     body: CelestialBody,
@@ -98,9 +101,10 @@ fun EnvironmentSheet(
                             DecimalInput(
                                 label = "输入温度（°C）",
                                 value = temperatureInput,
+                                allowNegative = true,
                                 onValueChange = { temperatureInput = it },
                             )
-                            val parsedTemperature = EnvironmentConverter.parsePositiveDecimal(temperatureInput)
+                            val parsedTemperature = EnvironmentConverter.parseSignedDecimal(temperatureInput)
                             InfoRow(
                                 label = "摄氏",
                                 value = parsedTemperature
@@ -194,8 +198,14 @@ private fun InfoRow(label: String, value: String) {
 }
 
 @Composable
-private fun DecimalInput(label: String, value: String, onValueChange: (String) -> Unit) {
+private fun DecimalInput(
+    label: String,
+    value: String,
+    allowNegative: Boolean = false,
+    onValueChange: (String) -> Unit,
+) {
     val colors = LocalXinghouColors.current
+    val pattern = if (allowNegative) SignedDecimalPattern else PositiveDecimalPattern
     Column(modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp)) {
         XinghouText(
             text = label,
@@ -206,7 +216,7 @@ private fun DecimalInput(label: String, value: String, onValueChange: (String) -
         BasicTextField(
             value = value,
             onValueChange = { updated ->
-                if (updated.length <= 12 && updated.matches(Regex("^\\d*(\\.\\d*)?$"))) onValueChange(updated)
+                if (updated.length <= 12 && updated.matches(pattern)) onValueChange(updated)
             },
             singleLine = true,
             textStyle = XinghouTypeScale.Body.copy(color = colors.inkPrimary),

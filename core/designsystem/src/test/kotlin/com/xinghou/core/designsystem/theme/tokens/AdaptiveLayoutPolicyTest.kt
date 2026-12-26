@@ -109,4 +109,20 @@ class AdaptiveLayoutPolicyTest {
         assertEquals(large, instrumentTextPolicy(1.5f))
         assertEquals(large, instrumentTextPolicy(2f))
     }
+
+    @Test
+    fun heroHeightPoliciesKeepStatusRowSpaceAt320LargeText() {
+        // 320dp+200% 时窄屏 Hero 抬高，避免温度与状态行互相挤压
+        assertEquals(280.dp, heroMinHeightDp(compact = true, landscape = false, textScale = 1.6f))
+        assertEquals(220.dp, heroMinHeightDp(compact = true, landscape = false, textScale = 1.3f))
+        assertEquals(220.dp, heroMinHeightDp(compact = false, landscape = false, textScale = 1.6f))
+        assertEquals(220.dp, heroMinHeightDp(compact = false, landscape = false, textScale = 2f))
+        assertEquals(176.dp, heroMinHeightDp(compact = true, landscape = true, textScale = 1.6f))
+
+        // 温度字身高度按剩余区域收口：70dp 区域最多约 53.2dp 字身，0dp 回退为 0
+        assertEquals(53.2f, heroTemperatureFontHeightDp(70f), 0.01f)
+        assertEquals(77.52f, heroTemperatureFontHeightDp(102f), 0.01f)
+        assertEquals(0f, heroTemperatureFontHeightDp(0f), 0.001f)
+        assertTrue(heroTemperatureFontHeightDp(70f) < 78f)
+    }
 }

@@ -165,3 +165,17 @@ fun instrumentTextPolicy(textScale: Float): InstrumentTextPolicy {
         valueMaxLines = if (large) 2 else 1,
     )
 }
+
+/** Hero 温度字身可用高度：按温度区域高度与字身比例反推最大字身，避免挤压底部状态行。 */
+fun heroTemperatureFontHeightDp(
+    availableHeightDp: Float,
+    fillFraction: Float = 0.95f,
+    fontMetricRatio: Float = 1.25f,
+): Float = if (availableHeightDp <= 0f) 0f else availableHeightDp * fillFraction / fontMetricRatio
+
+/** Hero 最小高度：窄屏大字号时抬高，避免温度与状态行被压缩。 */
+fun heroMinHeightDp(compact: Boolean, landscape: Boolean, textScale: Float): Dp = when {
+    landscape -> 176.dp
+    compact && textScale >= 1.5f -> 280.dp
+    else -> 220.dp
+}

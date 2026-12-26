@@ -69,6 +69,7 @@ import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
+import com.xinghou.core.designsystem.theme.tokens.heroMinHeightDp
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
@@ -345,7 +346,14 @@ private fun HomePageContent(
         else -> LayoutTokens.heroHeightFraction
     }
     val statusBarInset = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
-    val heroMinHeight = if (landscape) 176.dp + statusBarInset else 220.dp
+    val textScale = with(LocalDensity.current) {
+        AdaptiveTextTokens.RowLabel.base.lineHeight.toDp()
+    }.value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
+    val heroMinHeight = if (landscape) {
+        heroMinHeightDp(compact, landscape = true, textScale = textScale) + statusBarInset
+    } else {
+        heroMinHeightDp(compact, landscape = false, textScale = textScale)
+    }
     val heroHeight: Dp = (screenHeightDp * heroFraction)
         .coerceAtLeast(heroMinHeight)
         .coerceAtMost(560.dp)
