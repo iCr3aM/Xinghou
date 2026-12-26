@@ -90,6 +90,14 @@ internal fun HomeHero(
     val qualitySelector = remember(context) { SceneQualitySelector.forContext(context) }
     var sceneQuality by remember(context) { mutableStateOf(qualitySelector.initialQuality()) }
     val sceneMotion = motionEnabled && sceneQuality.tier().animate
+    // 滑动/暂停期间以半分辨率绘制场景（片段开销降为 1/4，风格不变），避免两页全屏着色器逐帧执行拖慢切换。
+    val renderQuality = remember(sceneQuality, paused) {
+        when {
+            !paused -> sceneQuality
+            sceneQuality == SceneQuality.HIGH || sceneQuality == SceneQuality.MEDIUM -> SceneQuality.LOW
+            else -> sceneQuality
+        }
+    }
     LaunchedEffect(sceneMotion) {
         qualitySelector.resetHysteresis()
         if (!sceneMotion) return@LaunchedEffect
@@ -165,7 +173,7 @@ internal fun HomeHero(
             )
             SceneHost(
                 state = sceneState,
-                quality = sceneQuality,
+                quality = renderQuality,
                 paused = !motionEnabled,
                 modifier = Modifier.matchParentSize(),
                 phaseProvider = scenePhaseProvider,
@@ -330,7 +338,7 @@ internal fun HomeHero(
                 .matchParentSize()
                 .fadeOutBottom(startFraction = 0.76f, endFraction = 0.98f),
             tilt = Offset.Zero,
-            quality = sceneQuality,
+            quality = renderQuality,
             paused = !motionEnabled,
             phaseProvider = scenePhaseProvider,
             tiltProvider = sceneTiltProvider,

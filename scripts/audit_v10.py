@@ -561,7 +561,7 @@ def main() -> int:
           "SectionHeader + 无编号")
     for needle in ["SceneHost", "SceneState", "WeatherVeil", "XinghouText", "onToggleUnit", "LifecycleEventEffect",
                    "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph",
-                   "paused = !motionEnabled", "quality = sceneQuality"]:
+                   "paused = !motionEnabled", "quality = renderQuality", "val renderQuality = remember(sceneQuality, paused)"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
     section_files = [
         "home/HomeHero.kt", "home/WeatherAlertCard.kt", "home/ThreeDaySection.kt", "home/HourlySection.kt",

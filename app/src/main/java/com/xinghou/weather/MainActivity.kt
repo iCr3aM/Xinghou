@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.view.WindowCompat
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.XinghouTheme
+import com.xinghou.core.scene.warmUpSceneShaders
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
@@ -71,6 +72,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        // 首帧完成后延迟预热四份 AGSL 源码，既不拖慢冷启动，也避免首次切到云层/太阳天体时在滑动中编译。
+        Handler(Looper.getMainLooper()).postDelayed({
+            kotlin.concurrent.thread(name = "scene-shader-warmup", isDaemon = true) { warmUpSceneShaders() }
+        }, 1500L)
     }
 
     private fun readAnimatorScale(): Boolean = runCatching {

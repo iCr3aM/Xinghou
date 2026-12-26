@@ -20,7 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -43,11 +46,11 @@ private enum class DockIcon { LIST, PLUS }
 
 private const val MaxVisibleDots = 7
 
-/** 底部控制层三件套：管理、圆点分页、添加；分页指示随跟手偏移连续插值。 */
+/** 底部控制层三件套：管理、圆点分页、添加；分页指示在绘制期读取页码与跟手偏移，避免拖动逐帧重组。 */
 @Composable
 fun FloatingDock(
     pageCount: Int,
-    currentPage: Int,
+    currentPage: () -> Int,
     onManageClick: () -> Unit,
     onAddClick: () -> Unit,
     onNextClick: () -> Unit,
@@ -81,20 +84,19 @@ fun FloatingDock(
 @Composable
 private fun PageIndicator(
     pageCount: Int,
-    currentPage: Int,
+    currentPage: () -> Int,
     pageOffsetFraction: () -> Float,
     onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
     val safeCount = pageCount.coerceAtLeast(1)
-    val safeCurrent = currentPage.coerceIn(0, safeCount - 1)
-    val fraction = pageOffsetFraction().coerceIn(-0.5f, 0.5f)
-    val continuousPage = (safeCurrent + fraction).coerceIn(0f, (safeCount - 1).toFloat())
-    val anchor = continuousPage.roundToInt().coerceIn(0, safeCount - 1)
+    val safeCurrent = currentPage().coerceIn(0, safeCount - 1)
     val visibleCount = minOf(MaxVisibleDots, safeCount)
-    val windowStart = (anchor - visibleCount / 2)
-        .coerceIn(0, (safeCount - visibleCount).coerceAtLeast(0))
     val inactiveDot = colors.inkTertiary.copy(alpha = 0.55f)
+    val activeDot = colors.accentFunctional
+    val slotWidth = ComponentTokens.Dock.dotActiveWidth
+    val gapWidth = 4.dp
+    val dotsWidth = slotWidth * visibleCount + gapWidth * (visibleCount - 1)
     Row(
         modifier = Modifier
             .height(ComponentTokens.Dock.pillHeight)
@@ -109,22 +111,36 @@ private fun PageIndicator(
             )
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        repeat(visibleCount) { offset ->
-            val index = windowStart + offset
-            val proximity = (1f - abs(continuousPage - index)).coerceIn(0f, 1f)
-            val dotWidth = ComponentTokens.Dock.dotWidth +
-                (ComponentTokens.Dock.dotActiveWidth - ComponentTokens.Dock.dotWidth) * proximity
-            val dotColor = lerp(inactiveDot, colors.accentFunctional, proximity)
-            Box(
-                modifier = Modifier
-                    .height(ComponentTokens.Dock.dotHeight)
-                    .width(dotWidth)
-                    .clip(ShapeTokens.Full)
-                    .background(dotColor),
-            )
-        }
+        Box(
+            modifier = Modifier
+                .width(dotsWidth)
+                .height(ComponentTokens.Dock.dotHeight)
+                .drawBehind {
+                    val fraction = pageOffsetFraction().coerceIn(-0.5f, 0.5f)
+                    val continuousPage = (safeCurrent + fraction).coerceIn(0f, (safeCount - 1).toFloat())
+                    val anchor = continuousPage.roundToInt().coerceIn(0, safeCount - 1)
+                    val windowStart = (anchor - visibleCount / 2)
+                        .coerceIn(0, (safeCount - visibleCount).coerceAtLeast(0))
+                    val slotPx = slotWidth.toPx()
+                    val gapPx = gapWidth.toPx()
+                    val minDot = ComponentTokens.Dock.dotWidth.toPx()
+                    val maxDot = ComponentTokens.Dock.dotActiveWidth.toPx()
+                    val dotH = ComponentTokens.Dock.dotHeight.toPx()
+                    repeat(visibleCount) { offset ->
+                        val index = windowStart + offset
+                        val proximity = (1f - abs(continuousPage - index)).coerceIn(0f, 1f)
+                        val dotWidth = minDot + (maxDot - minDot) * proximity
+                        val centerX = offset * (slotPx + gapPx) + slotPx / 2f
+                        drawRoundRect(
+                            color = lerp(inactiveDot, activeDot, proximity),
+                            topLeft = Offset(centerX - dotWidth / 2f, 0f),
+                            size = Size(dotWidth, dotH),
+                            cornerRadius = CornerRadius(dotH / 2f, dotH / 2f),
+                        )
+                    }
+                },
+        )
     }
 }
 

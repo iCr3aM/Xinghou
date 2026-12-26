@@ -1329,8 +1329,9 @@ def _good_task7_guard_files() -> dict[str, str]:
             "}\n"
         ),
         "home": (
-            "val sharedAccentArgb = AccentColorPolicy.interpolatePagerAccent(accents = pageAccents, position = pagerState.currentPage + pagerState.currentPageOffsetFraction)\n"
-            "val sharedColors = remember(sharedAccentArgb) { xinghouColors(Color(sharedAccentArgb)) }\n"
+            "val settledAccentArgb = remember(pagerState.settledPage, pageAccents) { pageAccents.getOrElse(pagerState.settledPage) { 0L } }\n"
+            "val animatedAccent by xinghouAnimateColorAsState(targetValue = Color(settledAccentArgb), animationSpec = MotionTokens.Transition.color, label = \"sharedAccent\")\n"
+            "val sharedColors = remember(animatedAccent) { xinghouColors(animatedAccent) }\n"
             "CompositionLocalProvider(LocalXinghouColors provides sharedColors) {\n"
             "    HorizontalPager(state = pagerState) { pageIndex -> HomePageContent(body = pageBody) }\n"
             "    FloatingDock(pageCount = pageCount)\n"
@@ -1397,7 +1398,8 @@ class Task7StaticGuardTest(unittest.TestCase):
             ("semantic", good["semantic"].replace("accentFunctional = accentFunctional", "accentFunctional = PrimitiveTokens.Aurora"), "U14 accentFunctional"),
             ("accent", good["accent"].replace("fun interpolatePagerAccent(", "fun interpolateAccent("), "U14 accentFunctional"),
             ("home", good["home"] + "val old = animateColorAsState(x)\n", "分页插值"),
-            ("home", good["home"].replace("pagerState.currentPage + pagerState.currentPageOffsetFraction", "0f"), "分页插值"),
+            ("home", good["home"].replace("xinghouAnimateColorAsState(", "animateColorAsState("), "分页插值"),
+            ("home", good["home"].replace("pagerState.settledPage", "0"), "分页插值"),
             ("manage", good["manage"].replace("(pendingSelectId ?: selected?.id) == body.id", "selected?.id == body.id"), "选中 180ms"),
             ("selection", good["selection"].replace("180L", "200L"), "选中 180ms"),
             ("hourly", "fun HourlySection() {}\n", "U16"),
@@ -2316,7 +2318,8 @@ def _good_task14_guard_files() -> dict[str, str]:
             "MotionAnimatedContent(targetState = temperatureText, label = \"heroTemperature\") { text -> XinghouText(text = text, maxLines = 1) }\n"
         ),
         P["home_screen"]: (
-            "CompositionLocalProvider(LocalGlyphMotionPaused provides (paused || listState.isScrollInProgress)) { HomeContent() }\n"
+            "val pagerScrolling = pagerState.isScrollInProgress\n"
+            "CompositionLocalProvider(LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress)) { HomeContent() }\n"
             "MotionAnimatedVisibility(visible = scrolled, modifier = Modifier.align(Alignment.TopCenter)) { PinnedBlurHeader() }\n"
         ),
         P["manage"]: (
@@ -2442,7 +2445,7 @@ class Task14StaticGuardTest(unittest.TestCase):
             ("observatory_glyph", good[P["observatory_glyph"]] + "val loop = rememberInfiniteTransition()\n", "U19"),
             ("gauges", good[P["gauges"]] + "val loop = rememberInfiniteTransition()\n", "U19"),
             ("hourly", good[P["hourly"]].replace("rememberGlyphPhaseSource(", "phaseSource("), "U19"),
-            ("home_screen", good[P["home_screen"]].replace("LocalGlyphMotionPaused provides (paused || listState.isScrollInProgress)", "LocalGlyphMotionPaused provides false"), "U19"),
+            ("home_screen", good[P["home_screen"]].replace("LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress)", "LocalGlyphMotionPaused provides false"), "U19"),
             ("manage", good[P["manage"]].replace("XinghouSheet(onDismissRequest", "AlertDialog(onDismissRequest"), "交互过渡"),
             ("manage", good[P["manage"]].replace('"恢复默认列表"', '"恢复默认"'), "交互过渡"),
             ("manage", good[P["manage"]].replace(".align(Alignment.BottomCenter)", ""), "交互过渡"),

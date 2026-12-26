@@ -128,6 +128,22 @@ def audit_logic_guards() -> None:
           and "cameraDistance = 14f" not in hero_src,
           "场景与传感器守卫：有界哈希消除精度接缝、三层山脊 + 像素级抗锯齿 + 雪岩材质光照（无 AGSL 不支持的导数函数）、重力相对双轴倾角",
           "ShaderScene + TiltParallax + HomeHero")
+    home_perf_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    check("val settledAccentArgb = remember(pagerState.settledPage, pageAccents)" in home_perf_src
+          and "interpolatePagerAccent(" not in home_perf_src
+          and "alpha = 1f - 0.45f * distance" not in home_perf_src
+          and "val pagePaused = paused || pagerState.currentPage != pageIndex || pagerScrolling" in home_perf_src
+          and "val pagerScrolling = pagerState.isScrollInProgress" in home_perf_src
+          and "object RuntimeShaderCache" in shader_src
+          and "ConcurrentHashMap<String, RuntimeShader>" in shader_src
+          and 'RuntimeShaderCache.obtain("sky:' in shader_src
+          and 'RuntimeShaderCache.obtain("veil"' in shader_src
+          and "fun warmUpSceneShaders()" in shader_src
+          and "warmUpSceneShaders()" in read("app/src/main/java/com/xinghou/weather/MainActivity.kt")
+          and "val renderQuality = remember(sceneQuality, paused)" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
+          and "SceneQuality.HIGH || sceneQuality == SceneQuality.MEDIUM -> SceneQuality.LOW" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt"),
+          "地点切换性能守卫：主题色仅停稳页切换、去整页 alpha 离屏层、滑动期暂停并半分辨率绘制场景与图标、共享 RuntimeShader 缓存与延迟预热",
+          "HomeScreen + HomeHero + ShaderScene + MainActivity")
     check("step(0.982, hash21(floor(g)))" not in shader_src
           and "smoothstep(size, 0.0, dist)" in shader_src,
           "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
@@ -416,7 +432,9 @@ def audit_logic_guards() -> None:
           "AdaptiveText + InstrumentGauges")
     check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
           and "SceneQualitySelector" in home_hero_src
-          and "paused = !motionEnabled" in home_hero_src and "quality = sceneQuality" in home_hero_src
+          and "paused = !motionEnabled" in home_hero_src
+          and "quality = renderQuality" in home_hero_src
+          and "val renderQuality = remember(sceneQuality, paused)" in home_hero_src
           and "resetHysteresis()" in home_hero_src
           and "sceneTiltProvider" in home_hero_src and "scenePhaseProvider" in home_hero_src
           and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 3
@@ -425,7 +443,8 @@ def audit_logic_guards() -> None:
           "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 暂停/STATIC 停帧复位，不再自行阈值翻页", "HomeHero")
     dock_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt")
     check("HorizontalPager(" in home and "rememberPagerState(" in home
-          and "beyondViewportPageCount = 1" in home
+          and "beyondViewportPageCount = precomposeAhead" in home
+          and "precomposeAhead = if (pages.size <= 4) pages.size - 1 else 2" in home
           and "snapshotFlow { pagerState.settledPage }" in home
           and "animateScrollToPage" in home and "scrollToPage" in home
           and "AnimatedContent(" not in home
@@ -1335,10 +1354,10 @@ def check_task7_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     ))
 
     theme_checks = {
-        "首页按分页连续插值": "interpolatePagerAccent(" in home
-            and "pagerState.currentPage + pagerState.currentPageOffsetFraction" in home
+        "首页按停稳页切换主题色": "pagerState.settledPage" in home and "xinghouAnimateColorAsState(" in home
+            and "MotionTokens.Transition.color" in home and "interpolatePagerAccent(" not in home
             and "CompositionLocalProvider(LocalXinghouColors provides sharedColors)" in home,
-        "移除每页孤立颜色动画": "animateColorAsState" not in home and "pageColors" not in home,
+        "移除每页孤立颜色动画": "animateColorAsState(" not in home and "pageColors" not in home,
         "Dock 与 Sheet 共享主题": "sharedColors" in home and "FloatingDock(" in home and "FifteenDaySheet(" in home,
     }
     results.append((
@@ -2131,7 +2150,8 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             "rememberGlyphPhaseSource(" in text and "phase =" in text
             for text in (hourly, three_day, fifteen_sheet, life_advice, life_sheet, instrument_grid)
         ),
-        "页面暂停传播": "LocalGlyphMotionPaused provides (paused || listState.isScrollInProgress)" in home_screen,
+        "页面暂停传播": "LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress)" in home_screen
+            and "val pagerScrolling = pagerState.isScrollInProgress" in home_screen,
     }
     results.append((
         "Task 14 守卫：U19 图标循环与暂停规则",

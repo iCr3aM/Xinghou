@@ -41,6 +41,29 @@ private fun shaderSourceFor(shaderKind: ShaderKind): String = when (shaderKind) 
     ShaderKind.SUN -> SUN_AGSL
 }
 
+/** AGSL RuntimeShader 进程级缓存：同一份源码只编译一次，相邻分页复用，避免切换目的地时重复编译。 */
+private object RuntimeShaderCache {
+    private val shaders = java.util.concurrent.ConcurrentHashMap<String, RuntimeShader>()
+
+    fun obtain(key: String, source: String, onFailure: (Throwable) -> Unit): RuntimeShader? {
+        shaders[key]?.let { return it }
+        val created = runCatching { RuntimeShader(source) }
+            .onFailure(onFailure)
+            .getOrNull() ?: return null
+        shaders[key] = created
+        return created
+    }
+}
+
+/** 预热四份 AGSL 源码：在后台线程完成首次编译，避免首次切到气态/云层/太阳天体时在滑动中编译造成长帧。 */
+fun warmUpSceneShaders() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    RuntimeShaderCache.obtain("sky:sky", SKY_AGSL) { SceneDiagnostics.logShaderFailure("sky", it) }
+    RuntimeShaderCache.obtain("sky:deck", DECK_AGSL) { SceneDiagnostics.logShaderFailure("deck", it) }
+    RuntimeShaderCache.obtain("sky:sun", SUN_AGSL) { SceneDiagnostics.logShaderFailure("sun", it) }
+    RuntimeShaderCache.obtain("veil", VEIL_AGSL) { SceneDiagnostics.logShaderFailure("veil", it) }
+}
+
 /**
  * 写实风格 Hero 场景：API 33+ 且着色器可用时走 AGSL 程序化渲染；
  * API 26–32、AGSL 创建设备失败或 STATIC 档走 SceneFallback（参考底图 / 柔光程序化），
@@ -65,9 +88,9 @@ fun HeroScene(
         if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
             null
         } else {
-            runCatching { RuntimeShader(shaderSourceFor(shaderKind)) }
-                .onFailure { SceneDiagnostics.logShaderFailure(shaderKind.label, it) }
-                .getOrNull()
+            RuntimeShaderCache.obtain("sky:${shaderKind.label}", shaderSourceFor(shaderKind)) {
+                SceneDiagnostics.logShaderFailure(shaderKind.label, it)
+            }
         }
     }
     val hasPlate = remember(body.id, body.scene.kind) { ScenePlates.resolve(body) != null }
@@ -195,9 +218,9 @@ fun WeatherVeil(
         if (sdkInt < Build.VERSION_CODES.TIRAMISU) {
             null
         } else {
-            runCatching { RuntimeShader(VEIL_AGSL) }
-                .onFailure { SceneDiagnostics.logShaderFailure("veil", it) }
-                .getOrNull()
+            RuntimeShaderCache.obtain("veil", VEIL_AGSL) {
+                SceneDiagnostics.logShaderFailure("veil", it)
+            }
         }
     }
     val path = resolveScenePath(quality, sdkInt, shader != null, hasPlate = true)
