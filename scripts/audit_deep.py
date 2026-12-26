@@ -114,6 +114,20 @@ def audit_logic_guards() -> None:
           and "nestedScroll(overscrollConnection)" in alert_nested_src,
           "逐时与轮播守卫：首末曲线延伸至视口边缘、吸附目标钳制在可滚动范围内、内层横滑越界不泄漏外层分页",
           "HourlySection + HorizontalOverscroll + AlertCarousel")
+    tilt_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/TiltParallax.kt")
+    hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
+    check("float3 p3 = fract(float3(p.x, p.y, p.x) * 0.1031)" in shader_src
+          and "alpineRidge(" in shader_src and "1.4 / iResolution.y" in shader_src
+          and "fwidth(" not in shader_src and "dFdx(" not in shader_src and "dFdy(" not in shader_src
+          and "parallax(uv, 0.10)" in shader_src and "parallax(uv, 0.22)" in shader_src
+          and "parallax(uv, 0.40)" in shader_src
+          and "abs(sin(uv.x * 11.0" not in shader_src
+          and "atan2(upX, upY)" in tilt_src and "atan2(-upZ, upY)" in tilt_src
+          and "atan2(ax, ay)" in tilt_src and "atan2(-az, ay)" in tilt_src
+          and "coerceIn(-0.55f, 0.55f)" in tilt_src and "o[2]" not in tilt_src
+          and "cameraDistance = 14f" not in hero_src,
+          "场景与传感器守卫：有界哈希消除精度接缝、三层山脊 + 像素级抗锯齿 + 雪岩材质光照（无 AGSL 不支持的导数函数）、重力相对双轴倾角",
+          "ShaderScene + TiltParallax + HomeHero")
     check("step(0.982, hash21(floor(g)))" not in shader_src
           and "smoothstep(size, 0.0, dist)" in shader_src,
           "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")

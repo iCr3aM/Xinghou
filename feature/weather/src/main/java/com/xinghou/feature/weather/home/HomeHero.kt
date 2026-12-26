@@ -147,13 +147,12 @@ internal fun HomeHero(
                 .fadeOutBottom(startFraction = 0.72f, endFraction = 1f)
                 .graphicsLayer {
                     val t = sceneTiltProvider()
-                    translationX = drift.value * 10f + t.x * 16f
-                    translationY = drift.value * 5f + t.y * 12f
-                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(t.x) * 0.012f
-                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(t.y) * 0.012f
-                    rotationX = -t.y * 2.2f
-                    rotationY = t.x * 2.2f
-                    cameraDistance = 14f
+                    translationX = drift.value * 10f + t.x * 8f
+                    translationY = drift.value * 5f + t.y * 6f
+                    scaleX = 1f + drift.value * 0.012f + kotlin.math.abs(t.x) * 0.010f
+                    scaleY = 1f + drift.value * 0.012f + kotlin.math.abs(t.y) * 0.010f
+                    rotationX = -t.y * 1.2f
+                    rotationY = t.x * 1.2f
                 },
         ) {
             val sceneState = SceneState(
@@ -227,8 +226,8 @@ internal fun HomeHero(
                     .padding(top = 8.dp, bottom = 12.dp)
                     .graphicsLayer {
                         val t = sceneTiltProvider()
-                        translationX = t.x * 8f
-                        translationY = t.y * 4f
+                        translationX = t.x * 5f
+                        translationY = t.y * 3f
                     },
             ) {
                 Row(
