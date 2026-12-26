@@ -5,23 +5,25 @@
 - 12 个主天体、128 处精选目的地（98 处基础点位 + 30 处特殊天体）
 - 当前天气 / 3 日 / 24 小时 / 15 日预报、观测仪表、生活建议、目的地管理
 - °C / °F / K 与科学计数、全目录中英文别名词条搜索、上限 10 个目的地
+- 多预警横向轮播与分组详情、15 日横向日列共享曲线、环境折算、许可分组折叠与长按复制
+- 推荐分层随机、搜索索引防抖与结果实时预览、全应用语义动效与图标循环、无障碍状态描述
 - API 33+ AGSL 分层写实场景；低版本或不可用时自动回退参考底图/柔光路径
 - 无网络权限、无账号、无广告、无遥测
 
 <p>
-  <img src="docs/screenshots/v33_20261225/01_home_mars_top.png" width="200" alt="火星首页">
-  <img src="docs/screenshots/v33_20261225/12_home_moon_top.png" width="200" alt="月球首页">
-  <img src="docs/screenshots/v33_20261225/14_home_jupiter_top.png" width="200" alt="木星首页">
-  <img src="docs/screenshots/v33_20261225/04_15day_sheet.png" width="200" alt="15 日预报">
+  <img src="docs/screenshots/c13_20261225/01_home_mars_top.png" width="200" alt="火星首页">
+  <img src="docs/screenshots/c13_20261225/10_home_moon_persistent_only.png" width="200" alt="月球首页">
+  <img src="docs/screenshots/c13_20261225/12_home_jupiter.png" width="200" alt="木星首页">
+  <img src="docs/screenshots/c13_20261225/04_15day_open.png" width="200" alt="15 日预报">
 </p>
 
 ## 当前状态
 
-- 代码基线：公开仓库历史重写后远端已同步至 `39302ac`；当前在 `feat/v34-to-c13` 分支推进 Task 1–16（本地分批提交，不主动 push；C13 完成后统一合并）。
-- 实机截图：2026-12-25 最新矩阵 23 张，见 [docs/screenshots/README.md](docs/screenshots/README.md)；旧截图已归档至 [docs/archive/README.md](docs/archive/README.md)。
-- 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（现行 Task 1–16 Plan List、已拍板覆盖与延期登记；0A/0B 历史底稿已迁入 [归档底稿](docs/archive/14_v10_历史审计与旧待办底稿.md)；参考截图仅本地内部评审，不随仓库分发）。
+- 代码基线：公开仓库历史重写后远端 `origin/main` 仍为 `39302ac`；当前 `feat/v34-to-c13` 分支已完成 Task 1–16 与 C13 全量验收，本地 `main` 将 fast-forward 合并到该分支最终提交（不 push）。
+- 实机截图：2026-12-26 最新 C13 矩阵 77 张与 77 份 bounds、连续帧、性能与 TalkBack 证据，见 [docs/screenshots/README.md](docs/screenshots/README.md)；旧 v3.3 矩阵与更早截图已归档至 [docs/archive/README.md](docs/archive/README.md)。
+- 唯一待办与审计：[docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)（Task 1–16 完成状态、已拍板覆盖、延期登记与验证基线；0A/0B 历史底稿已迁入 [归档底稿](docs/archive/14_v10_历史审计与旧待办底稿.md)；参考截图仅本地内部评审，不随仓库分发）。
 - 批准规格与执行计划：[v3.4 至 C13 批准规格](docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)、[v3.4 至 C13 执行计划](docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)。
-- 交接文档：[docs/18_v34_工作流切换交接文档.md](docs/18_v34_工作流切换交接文档.md)（当前工作流切换交接：Task 1 已复审完成、Task 2 已实现待审查、Task 3–16 待开工及接手步骤）。
+- 交接文档：[docs/19_v35_工作流切换交接文档.md](docs/19_v35_工作流切换交接文档.md)（C13 收口版：完成批次与提交哈希、验证数字、证据路径、延期项与唯一推荐后续顺序）；旧 `docs/18` 已归档至 [archive/18](docs/archive/18_v34_工作流切换交接文档.md)。
 
 ## 技术栈
 
@@ -37,19 +39,23 @@
 ```powershell
 $env:JAVA_HOME='C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2'
 $env:ANDROID_HOME='F:\Cr3aM\Desktop\temperatureAPP\.android-sdk'
-.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:scene:testDebugUnitTest --offline --no-daemon --console=plain
+.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:data:testDebugUnitTest :core:scene:testDebugUnitTest :core:designsystem:testDebugUnitTest :feature:weather:testDebugUnitTest :feature:locations:testDebugUnitTest :feature:settings:testDebugUnitTest --offline --no-daemon --console=plain
 ```
 
-静态守卫与验证（Python 3.12，纯标准库，全部离线）：
+静态守卫与全量验证（Python 3.12，全部离线）：
 
 ```powershell
 python scripts\audit_v10.py          # 静态、物理与版本守卫（145 项）
-python scripts\audit_deep.py         # 规则/逻辑/精度/交互交叉审计（128 项）
-python scripts\audit_metrics.py      # 比例/排版 token 真实断言（默认 14 项）
-python scripts\audit_contrast.py     # 语义色对比度（14 项）
+python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（166 项）
+python scripts\audit_metrics.py      # 比例/排版 token 真实断言（默认 14 项；支持 --bounds/--expect/--require-measurement）
+python scripts\audit_contrast.py     # 语义色对比度（17 项）
 python scripts\audit_data_depth.py --strict
 python scripts\verify_mars24.py
+python -m unittest discover -s scripts\tests -v
+python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（androidTest 汇总复用最近一次 connected 结果 XML）
 ```
+
+最新全量结果：Python 64/64；静态守卫 145/145、166/166、14/14、17/17、9/9 与 Mars24 2/2；JVM 212/212；androidTest 汇总 10 项（7 项行为通过、3 项按 assumption 跳过）；失败 0；全量耗时 118.57s。实机验收采集脚本：`python scripts\capture_c13_acceptance.py`。
 
 APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 
@@ -59,28 +65,28 @@ APK 产物：`app/build/outputs/apk/debug/app-debug.apk`。
 app/                  # Activity、NavHost、依赖容器、启动图标
 core/
   model/              # 天体、气候规格、大气指标、温度格式化
-  domain/             # 天文/气候/预警/建议引擎、仓库接口与单测
-  data/               # 离线目录 JSON、资产、仓库实现
+  domain/             # 天文/气候/预警/建议/环境折算引擎、仓库接口与单测
+  data/               # 离线目录 JSON、资产、仓库实现与单测
   scene/              # SceneRuntime、AGSL 场景、参考底图/柔光回退
-  designsystem/       # 语义 token、字体、Sheet、Dock、仪表与图标
+  designsystem/       # 语义 token、字体、Sheet、Dock、仪表、图标与动效封装
 feature/
-  weather/            # 首页、预报、逐时、观测、建议与 Sheet
+  weather/            # 首页、预报、逐时、观测、建议、环境折算与 Sheet
   locations/          # 目的地管理与添加
   settings/           # 数据说明、单位与署名
-docs/                 # 规范、架构、审计待办、交接与归档
+docs/                 # 规范、架构、审计待办、交接、截图与归档
 data/                 # 原始资料、处理数据与回测报告
-scripts/              # 数据/资产生成、回测与审计脚本
+scripts/              # 数据/资产生成、回测、审计与验收采集脚本
 ```
 
 ## 文档
 
 | 文档 | 用途 |
 |---|---|
-| [14 下一步待办与批次台账](docs/14_v10_全量交叉审计与下一步待办.md) | 唯一待办入口：Task 1–16 现行 Plan List、已拍板覆盖、延期登记与验证基线 |
-| [18 Xinghou v3.4 工作流切换交接文档](docs/18_v34_工作流切换交接文档.md) | 当前工作流切换交接：分支提交基线、Task 1/2 完成度与 Task 2 待审风险点、Task 3–16 接手顺序、构建与 AVD 要点 |
-| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 现行视觉、排版、场景、断点与文案规范 |
-| [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 模块职责、依赖方向与数据流 |
-| [截图索引](docs/screenshots/README.md) | 当前实机截图矩阵与归档说明 |
+| [19 Xinghou v3.5 工作流切换交接文档](docs/19_v35_工作流切换交接文档.md) | 当前交接（C13 收口版）：完成批次与提交哈希、验证数字、截图与性能/TalkBack 证据、延期项与唯一推荐后续顺序 |
+| [14 下一步待办与批次台账](docs/14_v10_全量交叉审计与下一步待办.md) | 唯一待办入口：Task 1–16 完成状态、已拍板覆盖、延期登记与验证基线 |
+| [03 动态天空与主题规范](docs/03_动态天空与主题规范.md) | 现行视觉、排版、场景、动效、断点与文案规范 |
+| [10 工程架构与骨架说明](docs/10_v10_工程架构与骨架说明.md) | 9 模块职责、依赖方向、数据流与测试覆盖 |
+| [截图索引](docs/screenshots/README.md) | 当前 C13 实机截图矩阵、连续帧、性能与 TalkBack 证据及归档说明 |
 | [归档索引](docs/archive/README.md) | 旧文档与旧截图归档清单 |
 
 ## 合规与署名

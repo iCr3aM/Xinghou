@@ -1,0 +1,4033 @@
+{
+  "checks": [
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/01_home_mars_top.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 34 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/02_home_mars_mid.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 39 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "bottom-gap",
+      "bounds": "build/c13_raw/bounds/03_home_mars_bottom.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 底部间距：footer 到 Dock 底衬上沿 16±4dp :: gapPx=44.00, gapDp=16.00（目标 16.00±4.00dp）",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/03_home_mars_bottom.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/04_15day_open.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.00 / 上 12.00 / 右 12.00 / 下 12.00dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/04_15day_open.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 41 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/05_15day_scrolled_selected.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 41 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/07_home_everest_multi_alert.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 27 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/08_home_everest_alert_second_card.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 24 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/09_alert_detail_multi.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 18 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/10_home_moon_persistent_only.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 23 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/11_alert_detail_persistent.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 12 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/12_home_jupiter.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 25 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/16_life_advice_home.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/17_life_advice_sheet.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 19 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/17b_life_advice_sheet_everest.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 19 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/18_environment_entry.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 39 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/18b_environment_sheet_top.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 37 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/18c_environment_sheet_bottom.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 35 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/20_manage_default.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/21_manage_swipe_open.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/22_manage_delete_undo.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 18 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/23_manage_undo_restored.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/24_manage_keep_one_blocked.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 9 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/25_manage_reset_confirm.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 4 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/26_manage_reset_cancel.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 9 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/27_manage_reset_done.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/30_add_default.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 34 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/31_add_search_mars.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 25 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/32_add_search_sun.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 13 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/33_add_search_core.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 5 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/34_add_search_x1.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 5 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/35_add_search_coronae.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 5 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/35b_add_search_galactic_core.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 5 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/36_add_after_add_highlight.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 26 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/40_settings.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 14 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/41_credits_required.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 12 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/41b_credits_public_collapsed.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 12 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/42_credits_expanded.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 12 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/43_credits_expanded_scrolled.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 10 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/44_settings_after_credits_close.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 14 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/50_home_320.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 30 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/51_15day_320.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.15 / 上 12.15 / 右 12.15 / 下 12.15dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/51_15day_320.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 34 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/52_life_advice_320.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 19 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/53_manage_320.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/54_add_320.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 28 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/55_settings_320.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 14 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/56_home_320_200.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 23 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/57_15day_320_200.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.15 / 上 12.15 / 右 12.15 / 下 17.78dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/57_15day_320_200.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 16 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/58_life_advice_320_200.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 13 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/59_manage_320_200.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 16 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/60_add_320_200.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 18 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/61_settings_320_200.xml",
+      "density_dpi": 540,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 12 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/62_home_393_200.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 28 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/63_15day_393_200.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.00 / 上 12.00 / 右 12.00 / 下 12.00dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/63_15day_393_200.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 26 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/64_life_advice_393_200.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 19 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/65_manage_393_200.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/66_add_393_200.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/67_settings_credits_393_200.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 6 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/68_home_360.xml",
+      "density_dpi": 480,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 31 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/69_15day_360.xml",
+      "density_dpi": 480,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.00 / 上 12.00 / 右 12.00 / 下 12.00dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/69_15day_360.xml",
+      "density_dpi": 480,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 34 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/70_home_393_150.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 34 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/71_15day_393_150.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.00 / 上 12.00 / 右 12.00 / 下 12.00dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/71_15day_393_150.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 34 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/72_life_advice_393_150.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 19 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/73_manage_393_150.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/74_home_tablet.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 62 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "bottom-gap",
+      "bounds": "build/c13_raw/bounds/75_home_bottom_tablet.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 底部间距：footer 到 Dock 底衬上沿 16±4dp :: gapPx=32.00, gapDp=16.00（目标 16.00±4.00dp）",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/75_home_bottom_tablet.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 62 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/76_15day_tablet.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.00 / 上 12.00 / 右 12.00 / 下 12.00dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/76_15day_tablet.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 48 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/77_manage_tablet.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/78_add_tablet.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 36 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/79_home_tablet_200.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 54 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/79b_home_tablet_200_observatory.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 60 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/80_15day_tablet_200.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.00 / 上 12.00 / 右 12.00 / 下 12.00dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/80_15day_tablet_200.xml",
+      "density_dpi": 320,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 27 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/81_home_landscape.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 14 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "fifteen-today-padding",
+      "bounds": "build/c13_raw/bounds/82_15day_landscape.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 今日胶囊四向内边距 ≥11.5dp :: 左 12.00 / 上 12.00 / 右 12.00 / 下 24.00dp",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/82_15day_landscape.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 26 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    },
+    {
+      "expect": "text-overlap",
+      "bounds": "build/c13_raw/bounds/83_manage_landscape.xml",
+      "density_dpi": 440,
+      "returncode": 0,
+      "pass": true,
+      "output": [
+        "[PASS] 比例 token：heroHeightFraction（Hero 高度 38%） :: 0.38 期望 [0.38, 0.38]",
+        "[PASS] 比例 token：heroHeightFractionCompact（Compact Hero 高度 36%） :: 0.36 期望 [0.36, 0.36]",
+        "[PASS] 比例 token：heroHeightFractionLandscape（横屏 Hero 高度 32%） :: 0.32 期望 [0.32, 0.32]",
+        "[PASS] 比例 token：fifteenDaySheetHeightFraction（15 日 Sheet 上限 94%） :: 0.94 期望 [0.94, 0.94]",
+        "[PASS] 比例 token：pageHorizontalPadding（页边距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：pageHorizontalPaddingWide（宽屏页边距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardSpacing（区块间距 24dp） :: 24.0 期望 [24, 24]",
+        "[PASS] 比例 token：cardInnerPadding（卡内边距 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：topBlurBarHeight（吸顶栏 56dp） :: 56.0 期望 [56, 56]",
+        "[PASS] 比例 token：dockOverlayHeight（底部 Dock 遮罩 76dp） :: 76.0 期望 [76, 76]",
+        "[PASS] 比例 token：listBottomInset（列表底部留白 16dp） :: 16.0 期望 [16, 16]",
+        "[PASS] 比例 token：sheetContentBottomPadding（Sheet 内容底距 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 比例 token：sectionLabelHeight（Section 标签最小高 20dp） :: 20.0 期望 [20, 20]",
+        "[PASS] 底部留白公式：listBottomPadding = dockOverlayHeight + listBottomInset + navigationBottomInset（不乘 fontScale） :: HomeScreen.kt",
+        "[PASS] uiautomator 叶子文本两两不重叠（交集高 ≤2px 或宽 ≤4px） :: 重叠对 0，检查叶子文本 20 个",
+        "总计 15 项，通过 15，失败 0"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "name": "01_home_mars_top",
+      "png": "build/c13_raw/01_home_mars_top.png",
+      "bounds": "build/c13_raw/bounds/01_home_mars_top.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 5686,
+      "luma_std": 35.83,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报",
+        "15 日预报",
+        "逐时"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "02_home_mars_mid",
+      "png": "build/c13_raw/02_home_mars_mid.png",
+      "bounds": "build/c13_raw/bounds/02_home_mars_mid.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1554,
+      "luma_std": 23.08,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "逐时",
+        "观测"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "03_home_mars_bottom",
+      "png": "build/c13_raw/03_home_mars_bottom.png",
+      "bounds": "build/c13_raw/bounds/03_home_mars_bottom.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1229,
+      "luma_std": 21.55,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "数据说明",
+        "生活建议"
+      ],
+      "expected_tags": [
+        "footer_data_note",
+        "dock_bounds_anchor",
+        "advice_tile_0"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "04_15day_open",
+      "png": "build/c13_raw/04_15day_open.png",
+      "bounds": "build/c13_raw/bounds/04_15day_open.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2013,
+      "luma_std": 21.45,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "15 日预报",
+        "最高温实线 / 最低温虚线"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content",
+        "fifteen_day_detail"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "05_15day_scrolled_selected",
+      "png": "build/c13_raw/05_15day_scrolled_selected.png",
+      "bounds": "build/c13_raw/bounds/05_15day_scrolled_selected.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1781,
+      "luma_std": 21.85,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "fifteen_day_detail"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440,
+      "note": "横滑后今日胶囊已滚出视口，今日胶囊 12dp 内边距测量在 04_15day_open 与各形态 15day 首屏覆盖"
+    },
+    {
+      "name": "07_home_everest_multi_alert",
+      "png": "build/c13_raw/07_home_everest_multi_alert.png",
+      "bounds": "build/c13_raw/bounds/07_home_everest_multi_alert.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 7053,
+      "luma_std": 64.33,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "地球 珠穆朗玛峰",
+        "预警提示",
+        "强紫外线风险"
+      ],
+      "expected_tags": [
+        "alert_carousel"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "08_home_everest_alert_second_card",
+      "png": "build/c13_raw/08_home_everest_alert_second_card.png",
+      "bounds": "build/c13_raw/bounds/08_home_everest_alert_second_card.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 6857,
+      "luma_std": 63.51,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "严寒风险"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "09_alert_detail_multi",
+      "png": "build/c13_raw/09_alert_detail_multi.png",
+      "bounds": "build/c13_raw/bounds/09_alert_detail_multi.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 4328,
+      "luma_std": 29.79,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "预警提示",
+        "预警与风险",
+        "环境提示",
+        "强紫外线风险",
+        "严寒风险",
+        "高海拔环境提示"
+      ],
+      "expected_tags": [
+        "alert_detail_highlighted"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "10_home_moon_persistent_only",
+      "png": "build/c13_raw/10_home_moon_persistent_only.png",
+      "bounds": "build/c13_raw/bounds/10_home_moon_persistent_only.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 4174,
+      "luma_std": 32.13,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "月球 第谷撞击坑",
+        "预警提示",
+        "强辐射风险"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [
+        "alert_carousel"
+      ],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "11_alert_detail_persistent",
+      "png": "build/c13_raw/11_alert_detail_persistent.png",
+      "bounds": "build/c13_raw/bounds/11_alert_detail_persistent.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 3018,
+      "luma_std": 28.97,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "预警提示",
+        "环境提示",
+        "强辐射风险",
+        "无大气环境提示"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "12_home_jupiter",
+      "png": "build/c13_raw/12_home_jupiter.png",
+      "bounds": "build/c13_raw/bounds/12_home_jupiter.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 7705,
+      "luma_std": 52.8,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "木星 赤道带",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "16_life_advice_home",
+      "png": "build/c13_raw/16_life_advice_home.png",
+      "bounds": "build/c13_raw/bounds/16_life_advice_home.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1233,
+      "luma_std": 21.57,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "生活建议"
+      ],
+      "expected_tags": [
+        "advice_tile_0"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "17_life_advice_sheet",
+      "png": "build/c13_raw/17_life_advice_sheet.png",
+      "bounds": "build/c13_raw/bounds/17_life_advice_sheet.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1411,
+      "luma_std": 23.43,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "生活建议"
+      ],
+      "expected_tags": [
+        "life_day_col_0",
+        "life_day_col_1",
+        "life_day_col_2"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "17b_life_advice_sheet_everest",
+      "png": "build/c13_raw/17b_life_advice_sheet_everest.png",
+      "bounds": "build/c13_raw/bounds/17b_life_advice_sheet_everest.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1352,
+      "luma_std": 23.23,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "生活建议"
+      ],
+      "expected_tags": [
+        "life_day_col_0",
+        "life_day_col_1",
+        "life_day_col_2"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "18_environment_entry",
+      "png": "build/c13_raw/18_environment_entry.png",
+      "bounds": "build/c13_raw/bounds/18_environment_entry.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1549,
+      "luma_std": 23.1,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "环境折算",
+        "观测"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "18b_environment_sheet_top",
+      "png": "build/c13_raw/18b_environment_sheet_top.png",
+      "bounds": "build/c13_raw/bounds/18b_environment_sheet_top.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1067,
+      "luma_std": 18.86,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "环境折算",
+        "温度与气压",
+        "输入温度（°C）",
+        "华氏",
+        "开尔文"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "18c_environment_sheet_bottom",
+      "png": "build/c13_raw/18c_environment_sheet_bottom.png",
+      "bounds": "build/c13_raw/bounds/18c_environment_sheet_bottom.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1013,
+      "luma_std": 17.51,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "20_manage_default",
+      "png": "build/c13_raw/20_manage_default.png",
+      "bounds": "build/c13_raw/bounds/20_manage_default.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 9641,
+      "luma_std": 37.56,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "目的地管理",
+        "已添加 4 / 10",
+        "恢复默认"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "21_manage_swipe_open",
+      "png": "build/c13_raw/21_manage_swipe_open.png",
+      "bounds": "build/c13_raw/bounds/21_manage_swipe_open.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 9525,
+      "luma_std": 38.5,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "删除"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "22_manage_delete_undo",
+      "png": "build/c13_raw/22_manage_delete_undo.png",
+      "bounds": "build/c13_raw/bounds/22_manage_delete_undo.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 7990,
+      "luma_std": 36.33,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "已移除 火星 耶泽罗撞击坑",
+        "撤销"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "23_manage_undo_restored",
+      "png": "build/c13_raw/23_manage_undo_restored.png",
+      "bounds": "build/c13_raw/bounds/23_manage_undo_restored.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 9627,
+      "luma_std": 37.48,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "24_manage_keep_one_blocked",
+      "png": "build/c13_raw/24_manage_keep_one_blocked.png",
+      "bounds": "build/c13_raw/bounds/24_manage_keep_one_blocked.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2940,
+      "luma_std": 22.54,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "至少保留 1 个目的地",
+        "已添加 1 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "25_manage_reset_confirm",
+      "png": "build/c13_raw/25_manage_reset_confirm.png",
+      "bounds": "build/c13_raw/bounds/25_manage_reset_confirm.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2570,
+      "luma_std": 20.24,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "恢复默认列表",
+        "取消",
+        "将清空当前"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "26_manage_reset_cancel",
+      "png": "build/c13_raw/26_manage_reset_cancel.png",
+      "bounds": "build/c13_raw/bounds/26_manage_reset_cancel.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2940,
+      "luma_std": 22.54,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "已添加 1 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "27_manage_reset_done",
+      "png": "build/c13_raw/27_manage_reset_done.png",
+      "bounds": "build/c13_raw/bounds/27_manage_reset_done.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 9643,
+      "luma_std": 37.55,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "30_add_default",
+      "png": "build/c13_raw/30_add_default.png",
+      "bounds": "build/c13_raw/bounds/30_add_default.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1355,
+      "luma_std": 23.41,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "添加目的地",
+        "推荐目的地",
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "31_add_search_mars",
+      "png": "build/c13_raw/31_add_search_mars.png",
+      "bounds": "build/c13_raw/bounds/31_add_search_mars.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1499,
+      "luma_std": 24.34,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "火星",
+        "搜索结果",
+        "耶泽罗撞击坑"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "32_add_search_sun",
+      "png": "build/c13_raw/32_add_search_sun.png",
+      "bounds": "build/c13_raw/bounds/32_add_search_sun.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1046,
+      "luma_std": 19.17,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "太阳",
+        "搜索结果",
+        "太阳核心"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "33_add_search_core",
+      "png": "build/c13_raw/33_add_search_core.png",
+      "bounds": "build/c13_raw/bounds/33_add_search_core.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 761,
+      "luma_std": 15.43,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "太阳核心",
+        "太阳"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "34_add_search_x1",
+      "png": "build/c13_raw/34_add_search_x1.png",
+      "bounds": "build/c13_raw/bounds/34_add_search_x1.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 720,
+      "luma_std": 14.94,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "X-1",
+        "天鹅座"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "35_add_search_coronae",
+      "png": "build/c13_raw/35_add_search_coronae.png",
+      "bounds": "build/c13_raw/bounds/35_add_search_coronae.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 755,
+      "luma_std": 15.26,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "T CrB",
+        "北冕座"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "35b_add_search_galactic_core",
+      "png": "build/c13_raw/35b_add_search_galactic_core.png",
+      "bounds": "build/c13_raw/bounds/35b_add_search_galactic_core.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 815,
+      "luma_std": 15.99,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "银核观测面",
+        "银河系"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "36_add_after_add_highlight",
+      "png": "build/c13_raw/36_add_after_add_highlight.png",
+      "bounds": "build/c13_raw/bounds/36_add_after_add_highlight.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1741,
+      "luma_std": 25.19,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "已添加 5 / 10",
+        "已添加 希腊平原"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "40_settings",
+      "png": "build/c13_raw/40_settings.png",
+      "bounds": "build/c13_raw/bounds/40_settings.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 970,
+      "luma_std": 19.35,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "数据说明",
+        "单位与偏好",
+        "数据来源",
+        "素材与许可",
+        "跟随设备设置"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "41_credits_required",
+      "png": "build/c13_raw/41_credits_required.png",
+      "bounds": "build/c13_raw/bounds/41_credits_required.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 916,
+      "luma_std": 24.19,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "素材与许可",
+        "素材与字体署名"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "41b_credits_public_collapsed",
+      "png": "build/c13_raw/41b_credits_public_collapsed.png",
+      "bounds": "build/c13_raw/bounds/41b_credits_public_collapsed.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1033,
+      "luma_std": 24.11,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "展开完整素材署名"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "42_credits_expanded",
+      "png": "build/c13_raw/42_credits_expanded.png",
+      "bounds": "build/c13_raw/bounds/42_credits_expanded.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1001,
+      "luma_std": 23.95,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "收起完整素材署名"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "43_credits_expanded_scrolled",
+      "png": "build/c13_raw/43_credits_expanded_scrolled.png",
+      "bounds": "build/c13_raw/bounds/43_credits_expanded_scrolled.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 894,
+      "luma_std": 24.54,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "https://"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "44_settings_after_credits_close",
+      "png": "build/c13_raw/44_settings_after_credits_close.png",
+      "bounds": "build/c13_raw/bounds/44_settings_after_credits_close.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 969,
+      "luma_std": 19.33,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "单位与偏好"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "45_home_everest_day",
+      "png": "build/c13_raw/45_home_everest_day.png",
+      "bounds": "build/c13_raw/bounds/45_home_everest_day.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 7077,
+      "luma_std": 64.34,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "地球 珠穆朗玛峰"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "45_home_everest_dusk",
+      "png": "build/c13_raw/45_home_everest_dusk.png",
+      "bounds": "build/c13_raw/bounds/45_home_everest_dusk.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 6264,
+      "luma_std": 56.68,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "地球 珠穆朗玛峰"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "45_home_everest_night",
+      "png": "build/c13_raw/45_home_everest_night.png",
+      "bounds": "build/c13_raw/bounds/45_home_everest_night.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 4038,
+      "luma_std": 33.07,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "地球 珠穆朗玛峰"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "50_home_320",
+      "png": "build/c13_raw/50_home_320.png",
+      "bounds": "build/c13_raw/bounds/50_home_320.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 5913,
+      "luma_std": 39.78,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320",
+      "wm_density": 540
+    },
+    {
+      "name": "51_15day_320",
+      "png": "build/c13_raw/51_15day_320.png",
+      "bounds": "build/c13_raw/bounds/51_15day_320.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2330,
+      "luma_std": 23.38,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "320",
+      "wm_density": 540
+    },
+    {
+      "name": "52_life_advice_320",
+      "png": "build/c13_raw/52_life_advice_320.png",
+      "bounds": "build/c13_raw/bounds/52_life_advice_320.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1585,
+      "luma_std": 27.45,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "生活建议"
+      ],
+      "expected_tags": [
+        "life_day_col_0"
+      ],
+      "forbidden_tags": [],
+      "form_key": "320",
+      "wm_density": 540
+    },
+    {
+      "name": "53_manage_320",
+      "png": "build/c13_raw/53_manage_320.png",
+      "bounds": "build/c13_raw/bounds/53_manage_320.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 11672,
+      "luma_std": 43.83,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "目的地管理",
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320",
+      "wm_density": 540
+    },
+    {
+      "name": "54_add_320",
+      "png": "build/c13_raw/54_add_320.png",
+      "bounds": "build/c13_raw/bounds/54_add_320.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1610,
+      "luma_std": 27.99,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "添加目的地",
+        "推荐目的地"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320",
+      "wm_density": 540
+    },
+    {
+      "name": "55_settings_320",
+      "png": "build/c13_raw/55_settings_320.png",
+      "bounds": "build/c13_raw/bounds/55_settings_320.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1154,
+      "luma_std": 24.81,
+      "non_blank": true,
+      "density_dpi": 540,
+      "expected_texts": [
+        "数据说明",
+        "单位与偏好",
+        "素材与许可"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 540
+    },
+    {
+      "name": "56_home_320_200",
+      "png": "build/c13_raw/56_home_320_200.png",
+      "bounds": "build/c13_raw/bounds/56_home_320_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 7182,
+      "luma_std": 48.33,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320_200",
+      "wm_density": 540
+    },
+    {
+      "name": "57_15day_320_200",
+      "png": "build/c13_raw/57_15day_320_200.png",
+      "bounds": "build/c13_raw/bounds/57_15day_320_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2884,
+      "luma_std": 31.74,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "320_200",
+      "wm_density": 540
+    },
+    {
+      "name": "58_life_advice_320_200",
+      "png": "build/c13_raw/58_life_advice_320_200.png",
+      "bounds": "build/c13_raw/bounds/58_life_advice_320_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2197,
+      "luma_std": 41.36,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "生活建议"
+      ],
+      "expected_tags": [
+        "life_day_col_0"
+      ],
+      "forbidden_tags": [],
+      "form_key": "320_200",
+      "wm_density": 540
+    },
+    {
+      "name": "59_manage_320_200",
+      "png": "build/c13_raw/59_manage_320_200.png",
+      "bounds": "build/c13_raw/bounds/59_manage_320_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 10831,
+      "luma_std": 52.45,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "目的地管理",
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320_200",
+      "wm_density": 540
+    },
+    {
+      "name": "60_add_320_200",
+      "png": "build/c13_raw/60_add_320_200.png",
+      "bounds": "build/c13_raw/bounds/60_add_320_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2316,
+      "luma_std": 40.52,
+      "non_blank": true,
+      "density_dpi": 540,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "添加目的地",
+        "推荐目的地"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320_200",
+      "wm_density": 540
+    },
+    {
+      "name": "61_settings_320_200",
+      "png": "build/c13_raw/61_settings_320_200.png",
+      "bounds": "build/c13_raw/bounds/61_settings_320_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1628,
+      "luma_std": 42.43,
+      "non_blank": true,
+      "density_dpi": 540,
+      "expected_texts": [
+        "数据说明",
+        "单位与偏好",
+        "素材与许可"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "320_200",
+      "font_scale": "2.0",
+      "wm_size": "1080x2340",
+      "wm_density": 540
+    },
+    {
+      "name": "62_home_393_200",
+      "png": "build/c13_raw/62_home_393_200.png",
+      "bounds": "build/c13_raw/bounds/62_home_393_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 6683,
+      "luma_std": 44.28,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393_200",
+      "wm_density": 440
+    },
+    {
+      "name": "63_15day_393_200",
+      "png": "build/c13_raw/63_15day_393_200.png",
+      "bounds": "build/c13_raw/bounds/63_15day_393_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2752,
+      "luma_std": 29.52,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393_200",
+      "wm_density": 440
+    },
+    {
+      "name": "64_life_advice_393_200",
+      "png": "build/c13_raw/64_life_advice_393_200.png",
+      "bounds": "build/c13_raw/bounds/64_life_advice_393_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1927,
+      "luma_std": 35.05,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "生活建议"
+      ],
+      "expected_tags": [
+        "life_day_col_0"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393_200",
+      "wm_density": 440
+    },
+    {
+      "name": "65_manage_393_200",
+      "png": "build/c13_raw/65_manage_393_200.png",
+      "bounds": "build/c13_raw/bounds/65_manage_393_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 11311,
+      "luma_std": 48.28,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "目的地管理",
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393_200",
+      "wm_density": 440
+    },
+    {
+      "name": "66_add_393_200",
+      "png": "build/c13_raw/66_add_393_200.png",
+      "bounds": "build/c13_raw/bounds/66_add_393_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2046,
+      "luma_std": 35.21,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "添加目的地",
+        "推荐目的地"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393_200",
+      "wm_density": 440
+    },
+    {
+      "name": "67_settings_credits_393_200",
+      "png": "build/c13_raw/67_settings_credits_393_200.png",
+      "bounds": "build/c13_raw/bounds/67_settings_credits_393_200.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1378,
+      "luma_std": 35.06,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "素材与许可",
+        "素材与字体署名"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393_200",
+      "font_scale": "2.0",
+      "wm_size": "1080x2340",
+      "wm_density": 440
+    },
+    {
+      "name": "68_home_360",
+      "png": "build/c13_raw/68_home_360.png",
+      "bounds": "build/c13_raw/bounds/68_home_360.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 5956,
+      "luma_std": 37.81,
+      "non_blank": true,
+      "density_dpi": 480,
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "360",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 480
+    },
+    {
+      "name": "69_15day_360",
+      "png": "build/c13_raw/69_15day_360.png",
+      "bounds": "build/c13_raw/bounds/69_15day_360.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 3128,
+      "luma_std": 21.83,
+      "non_blank": true,
+      "density_dpi": 480,
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "360",
+      "font_scale": "1.0",
+      "wm_size": "1080x2340",
+      "wm_density": 480
+    },
+    {
+      "name": "70_home_393_150",
+      "png": "build/c13_raw/70_home_393_150.png",
+      "bounds": "build/c13_raw/bounds/70_home_393_150.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 6289,
+      "luma_std": 39.25,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.5",
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393_150",
+      "wm_density": 440
+    },
+    {
+      "name": "71_15day_393_150",
+      "png": "build/c13_raw/71_15day_393_150.png",
+      "bounds": "build/c13_raw/bounds/71_15day_393_150.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 2497,
+      "luma_std": 25.36,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.5",
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393_150",
+      "wm_density": 440
+    },
+    {
+      "name": "72_life_advice_393_150",
+      "png": "build/c13_raw/72_life_advice_393_150.png",
+      "bounds": "build/c13_raw/bounds/72_life_advice_393_150.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 1695,
+      "luma_std": 29.49,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.5",
+      "expected_texts": [
+        "生活建议"
+      ],
+      "expected_tags": [
+        "life_day_col_0"
+      ],
+      "forbidden_tags": [],
+      "form_key": "393_150",
+      "wm_density": 440
+    },
+    {
+      "name": "73_manage_393_150",
+      "png": "build/c13_raw/73_manage_393_150.png",
+      "bounds": "build/c13_raw/bounds/73_manage_393_150.xml",
+      "size": [
+        1080,
+        2340
+      ],
+      "size_ok": true,
+      "sampled_colors": 10445,
+      "luma_std": 42.3,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.5",
+      "expected_texts": [
+        "目的地管理",
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393_150",
+      "wm_density": 440
+    },
+    {
+      "name": "74_home_tablet",
+      "png": "build/c13_raw/74_home_tablet.png",
+      "bounds": "build/c13_raw/bounds/74_home_tablet.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 4645,
+      "luma_std": 26.7,
+      "non_blank": true,
+      "density_dpi": 320,
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "tablet",
+      "font_scale": "1.0",
+      "wm_size": "1680x2520",
+      "wm_density": 320
+    },
+    {
+      "name": "75_home_bottom_tablet",
+      "png": "build/c13_raw/75_home_bottom_tablet.png",
+      "bounds": "build/c13_raw/bounds/75_home_bottom_tablet.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 1607,
+      "luma_std": 18.59,
+      "non_blank": true,
+      "density_dpi": 320,
+      "expected_texts": [
+        "数据说明"
+      ],
+      "expected_tags": [
+        "footer_data_note",
+        "dock_bounds_anchor"
+      ],
+      "forbidden_tags": [],
+      "form_key": "tablet",
+      "font_scale": "1.0",
+      "wm_size": "1680x2520",
+      "wm_density": 320
+    },
+    {
+      "name": "76_15day_tablet",
+      "png": "build/c13_raw/76_15day_tablet.png",
+      "bounds": "build/c13_raw/bounds/76_15day_tablet.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 1790,
+      "luma_std": 16.9,
+      "non_blank": true,
+      "density_dpi": 320,
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "tablet",
+      "font_scale": "1.0",
+      "wm_size": "1680x2520",
+      "wm_density": 320
+    },
+    {
+      "name": "77_manage_tablet",
+      "png": "build/c13_raw/77_manage_tablet.png",
+      "bounds": "build/c13_raw/bounds/77_manage_tablet.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 4549,
+      "luma_std": 24.8,
+      "non_blank": true,
+      "density_dpi": 320,
+      "expected_texts": [
+        "目的地管理",
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "tablet",
+      "font_scale": "1.0",
+      "wm_size": "1680x2520",
+      "wm_density": 320
+    },
+    {
+      "name": "78_add_tablet",
+      "png": "build/c13_raw/78_add_tablet.png",
+      "bounds": "build/c13_raw/bounds/78_add_tablet.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 783,
+      "luma_std": 14.63,
+      "non_blank": true,
+      "density_dpi": 320,
+      "expected_texts": [
+        "添加目的地",
+        "推荐目的地"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "tablet",
+      "font_scale": "1.0",
+      "wm_size": "1680x2520",
+      "wm_density": 320
+    },
+    {
+      "name": "79_home_tablet_200",
+      "png": "build/c13_raw/79_home_tablet_200.png",
+      "bounds": "build/c13_raw/bounds/79_home_tablet_200.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 5193,
+      "luma_std": 30.03,
+      "non_blank": true,
+      "density_dpi": 320,
+      "wm_size": "1680x2520",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "tablet_200",
+      "wm_density": 320
+    },
+    {
+      "name": "79b_home_tablet_200_observatory",
+      "png": "build/c13_raw/79b_home_tablet_200_observatory.png",
+      "bounds": "build/c13_raw/bounds/79b_home_tablet_200_observatory.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 1913,
+      "luma_std": 24.97,
+      "non_blank": true,
+      "density_dpi": 440,
+      "wm_size": "1080x2340",
+      "font_scale": "1.0",
+      "expected_texts": [
+        "05:38 / 18:22",
+        "7.40 hPa",
+        "辐射与紫外线"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "393",
+      "wm_density": 440
+    },
+    {
+      "name": "80_15day_tablet_200",
+      "png": "build/c13_raw/80_15day_tablet_200.png",
+      "bounds": "build/c13_raw/bounds/80_15day_tablet_200.xml",
+      "size": [
+        1680,
+        2520
+      ],
+      "size_ok": true,
+      "sampled_colors": 3738,
+      "luma_std": 22.0,
+      "non_blank": true,
+      "density_dpi": 320,
+      "wm_size": "1680x2520",
+      "font_scale": "2.0",
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "tablet_200",
+      "wm_density": 320
+    },
+    {
+      "name": "81_home_landscape",
+      "png": "build/c13_raw/81_home_landscape.png",
+      "bounds": "build/c13_raw/bounds/81_home_landscape.xml",
+      "size": [
+        2340,
+        1080
+      ],
+      "size_ok": true,
+      "sampled_colors": 4224,
+      "luma_std": 26.08,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "火星 耶泽罗撞击坑",
+        "预报"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "landscape",
+      "font_scale": "1.0",
+      "wm_size": "2340x1080",
+      "wm_density": 440
+    },
+    {
+      "name": "82_15day_landscape",
+      "png": "build/c13_raw/82_15day_landscape.png",
+      "bounds": "build/c13_raw/bounds/82_15day_landscape.xml",
+      "size": [
+        2340,
+        1080
+      ],
+      "size_ok": true,
+      "sampled_colors": 2619,
+      "luma_std": 20.61,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "15 日预报"
+      ],
+      "expected_tags": [
+        "today_fifteen_capsule",
+        "today_fifteen_content"
+      ],
+      "forbidden_tags": [],
+      "form_key": "landscape",
+      "font_scale": "1.0",
+      "wm_size": "2340x1080",
+      "wm_density": 440
+    },
+    {
+      "name": "83_manage_landscape",
+      "png": "build/c13_raw/83_manage_landscape.png",
+      "bounds": "build/c13_raw/bounds/83_manage_landscape.xml",
+      "size": [
+        2340,
+        1080
+      ],
+      "size_ok": true,
+      "sampled_colors": 10512,
+      "luma_std": 38.61,
+      "non_blank": true,
+      "density_dpi": 440,
+      "expected_texts": [
+        "目的地管理",
+        "已添加 4 / 10"
+      ],
+      "expected_tags": [],
+      "forbidden_tags": [],
+      "form_key": "landscape",
+      "font_scale": "1.0",
+      "wm_size": "2340x1080",
+      "wm_density": 440
+    }
+  ]
+}

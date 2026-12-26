@@ -639,11 +639,16 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             "superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
             "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
             "18_v34_工作流切换交接文档.md",
+            "19_v35_工作流切换交接文档.md",
+            "archive/18_v34_工作流切换交接文档.md",
             "archive/14_v10_历史审计与旧待办底稿.md",
+            "Task 1 至 Task 16 全部完成",
+            "fast-forward 合并到本分支最终提交",
             "## 已拍板覆盖记录",
             "## 延期登记",
             "## 验证基线与命令",
             "hash 见 git log",
+            "c13_20261225",
         ]:
             self.assertIn(needle, text)
         for forbidden in ("## 0A.", "## 0B.", "\u00b7", "8 个模块", "## 0. "):
@@ -655,11 +660,13 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             if m:
                 rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
         self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14):
+        for idx in range(16):
             self.assertIn("已完成", rows[idx][2])
             self.assertIn("hash 见 git log", rows[idx][2])
-        for row in rows[15:]:
-            self.assertEqual(row[2], "待开工", row)
+        row16 = rows[15][2]
+        for evidence in ("64/64", "212/212", "c13_20261225", "77 张 PNG", "85 项全 PASS",
+                         "TalkBack", "118.57s", "失败 0"):
+            self.assertIn(evidence, row16)
         self.assertEqual(local_link_errors(path), [])
 
     def test_archive_moves_and_historical_bottom_links(self):
@@ -683,14 +690,35 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             self.assertIn(heading, hist_text)
         self.assertEqual(local_link_errors(hist), [])
 
+        # docs/18 与 v3.3 截图已归档；docs/19 与 c13 矩阵为现行基线
+        self.assertFalse((ROOT / "docs/18_v34_工作流切换交接文档.md").exists())
+        archived_18 = ROOT / "docs/archive/18_v34_工作流切换交接文档.md"
+        self.assertTrue(archived_18.is_file(), str(archived_18))
+        self.assertEqual(local_link_errors(archived_18), [])
+        self.assertIn("仅历史参考", archived_18.read_text(encoding="utf-8-sig"))
+        self.assertTrue((ROOT / "docs/19_v35_工作流切换交接文档.md").is_file())
+        self.assertFalse((ROOT / "docs/screenshots/v33_20261225").exists())
+        self.assertTrue((ROOT / "docs/archive/screenshots_v33_20261225/01_home_mars_top.png").is_file())
+        c13_dir = ROOT / "docs/screenshots/c13_20261225"
+        self.assertEqual(len(list(c13_dir.glob("*.png"))), 77)
+        self.assertEqual(len(list((c13_dir / "bounds").glob("*.xml"))), 77)
+        self.assertEqual(len(list((c13_dir / "frames").glob("*.png"))), 25)
+        for name in ("metrics_results.json", "scenario_manifest.json", "captures_manifest.json",
+                     "frames_manifest.json", "talkback_traversal.json", "talkback_probe_output.txt",
+                     "scene_paths_log.txt", "perf/perf_results.json", "perf/lowend.json", "perf/monkey.json"):
+            self.assertTrue((c13_dir / name).is_file(), name)
+
     def test_live_doc_references_and_module_counts(self):
         rel_docs = [
             "README.md",
             "docs/00_Android原生行星天气App详细方案.md",
+            "docs/01_行星温度与气候建模规格.md",
             "docs/03_动态天空与主题规范.md",
+            "docs/04_v06_气候模型与回测报告.md",
             "docs/08_v10_离线数据包与极简天气UI方案.md",
             "docs/10_v10_工程架构与骨架说明.md",
-            "docs/18_v34_工作流切换交接文档.md",
+            "docs/19_v35_工作流切换交接文档.md",
+            "docs/archive/18_v34_工作流切换交接文档.md",
             "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md",
             "docs/archive/README.md",
             "docs/screenshots/README.md",
@@ -709,7 +737,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             for old in old_paths:
                 self.assertNotIn(old, text, f"{rel} 仍引用 {old}")
 
-        for rel in ("README.md", "docs/03_动态天空与主题规范.md", "docs/08_v10_离线数据包与极简天气UI方案.md", "docs/18_v34_工作流切换交接文档.md", "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md"):
+        for rel in ("README.md", "docs/03_动态天空与主题规范.md", "docs/08_v10_离线数据包与极简天气UI方案.md", "docs/19_v35_工作流切换交接文档.md", "docs/archive/18_v34_工作流切换交接文档.md", "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md"):
             text = (ROOT / rel).read_text(encoding="utf-8-sig")
             self.assertNotIn("docs/14 0A", text, rel)
             self.assertNotIn("docs/14 0B", text, rel)
@@ -724,15 +752,38 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("本文仅保留未被覆盖的设计史", v3_head)
         v3_dup_count = v3.count("本文仅保留未被覆盖的设计史")
 
-        d18 = (ROOT / "docs/18_v34_工作流切换交接文档.md").read_text(encoding="utf-8-sig")
-        self.assertIn("](superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)", d18)
+        d18 = (ROOT / "docs/archive/18_v34_工作流切换交接文档.md").read_text(encoding="utf-8-sig")
+        self.assertIn("](../superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)", d18)
         self.assertIn("docs/19", d18)
         self.assertIn("取代", d18)
         self.assertIn("9 个 Gradle 模块", d18)
 
+        d19 = (ROOT / "docs/19_v35_工作流切换交接文档.md").read_text(encoding="utf-8-sig")
+        for needle in (
+            "本交接文档所在提交",
+            "9 个 Gradle 模块",
+            "](superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)",
+            "docs/screenshots/c13_20261225",
+            "145/145",
+            "166/166",
+            "212/212",
+            "118.57s",
+            "TalkBack",
+            "N1 系统通知",
+            "N2 桌面小组件",
+            "特殊天体伪太阳高度",
+            "不 push",
+            "docs/14",
+        ):
+            self.assertIn(needle, d19)
+
         archive_readme = (ROOT / "docs/archive/README.md").read_text(encoding="utf-8-sig")
         for name in [
             "14_v10_历史审计与旧待办底稿.md",
+            "18_v34_工作流切换交接文档.md",
+            "19_v35_工作流切换交接文档.md",
+            "screenshots_v33_20261225",
+            "c13_20261225",
             "2026-12-25-v32-audit-implementation.md",
             "2026-12-25-v33-unified-plan.md",
             "2026-12-25-v33-editorial-layout-2-design.md",
@@ -743,15 +794,27 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8-sig")
         self.assertIn("9 个模块", readme)
+        self.assertIn("19_v35_工作流切换交接文档.md", readme)
+        self.assertIn("docs/screenshots/c13_20261225/", readme)
         metrics_line = next((l for l in readme.splitlines() if "audit_metrics.py" in l), "")
         self.assertIn("audit_metrics.py", metrics_line)
         self.assertIn("14 项", metrics_line)
 
+        shots_readme = (ROOT / "docs/screenshots/README.md").read_text(encoding="utf-8-sig")
+        for needle in ("c13_20261225", "archive/screenshots_v33_20261225", "77 张 PNG",
+                       "metrics_results.json", "85 项", "frames_manifest.json",
+                       "perf/perf_results.json", "talkback_traversal.json",
+                       "capture_c13_acceptance.py", "不向 UI 填充假数据"):
+            self.assertIn(needle, shots_readme)
+
         d10 = (ROOT / "docs/10_v10_工程架构与骨架说明.md").read_text(encoding="utf-8-sig")
         self.assertIn("9 个 Gradle 模块", d10)
-        self.assertIn("151 项", d10)
+        self.assertIn("157 项", d10)
         self.assertIn("11 项", d10)
-        self.assertIn("共 201 项", d10)
+        self.assertIn("16 项", d10)
+        self.assertIn("共 212 项", d10)
+        self.assertIn("docs/screenshots/c13_20261225", d10)
+        self.assertIn("19_v35_工作流切换交接文档.md", d10)
         self.assertNotIn("`:core:domain` 77 项", d10)
         tail_problems: list[str] = []
         if v3_dup_count != 1:
@@ -803,7 +866,12 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             self.assertNotIn(rel, required)
 
         self.assertIn("docs/14_v10_全量交叉审计与下一步待办.md", required)
-        self.assertIn("docs/18_v34_工作流切换交接文档.md", required)
+        self.assertIn("docs/19_v35_工作流切换交接文档.md", required)
+        self.assertIn("docs/archive/18_v34_工作流切换交接文档.md", required)
+        self.assertNotIn("docs/18_v34_工作流切换交接文档.md", required)
+        self.assertIn("docs/screenshots/c13_20261225/metrics_results.json", required)
+        self.assertIn("docs/screenshots/c13_20261225/scenario_manifest.json", required)
+        self.assertIn("docs/archive/screenshots_v33_20261225/01_home_mars_top.png", required)
 
         p = run_python(["scripts/audit_v10.py"])
         self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr)

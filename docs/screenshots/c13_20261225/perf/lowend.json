@@ -1,0 +1,20 @@
+{
+  "cpu_affinity": "AFFINITY_SET orig=1048575 prio=Normal pid=22784",
+  "duration_seconds": 15,
+  "gfx": {
+    "total_frames": 306,
+    "janky_frames": 183,
+    "janky_percent": 59.8,
+    "p50": 85,
+    "p90": 200,
+    "p95": 250,
+    "p99": 450
+  },
+  "scene_tier_lines": [
+    "12-26 12:00:07.472  5302  5302 I XinghouScene: path=AGSL quality=MEDIUM sdk=35 kind=MARS_TWILIGHT shader=sky tier=[scale=0.75,steps=3,layers=2,animate=true]",
+    "12-26 12:00:12.213  5302  5302 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=MARS_TWILIGHT shader=sky tier=[scale=0.5,steps=2,layers=1,animate=true]",
+    "12-26 12:00:24.257  5302  5302 I XinghouScene: path=STATIC_PLATE quality=STATIC sdk=35 kind=MARS_TWILIGHT shader=sky tier=[scale=0.0,steps=0,layers=0,animate=false]"
+  ],
+  "note": "限制 qemu 进程到 2 个逻辑核并降为 BelowNormal，采集首页滑动帧数据与场景档位日志",
+  "restore": "RESTORED affinity=1048575 prio=Normal"
+}

@@ -183,11 +183,21 @@ REQUIRED_FILES = [
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
     "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
     "docs/14_v10_全量交叉审计与下一步待办.md",
-    "docs/18_v34_工作流切换交接文档.md",
+    "docs/19_v35_工作流切换交接文档.md",
+    "docs/archive/18_v34_工作流切换交接文档.md",
     "docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
     "docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
     "docs/archive/14_v10_历史审计与旧待办底稿.md",
     "docs/screenshots/README.md",
+    "docs/screenshots/c13_20261225/01_home_mars_top.png",
+    "docs/screenshots/c13_20261225/scene_paths_log.txt",
+    "docs/screenshots/c13_20261225/scenario_manifest.json",
+    "docs/screenshots/c13_20261225/metrics_results.json",
+    "docs/screenshots/c13_20261225/captures_manifest.json",
+    "docs/screenshots/c13_20261225/frames_manifest.json",
+    "docs/screenshots/c13_20261225/talkback_traversal.json",
+    "docs/screenshots/c13_20261225/perf/perf_results.json",
+    "docs/archive/screenshots_v33_20261225/01_home_mars_top.png",
     "docs/icon_preview.png",
     "README.md",
     "docs/00_Android原生行星天气App详细方案.md",
@@ -336,7 +346,7 @@ def main() -> int:
         DOCS / "08_v10_离线数据包与极简天气UI方案.md",
         DOCS / "10_v10_工程架构与骨架说明.md",
         DOCS / "14_v10_全量交叉审计与下一步待办.md",
-        DOCS / "18_v34_工作流切换交接文档.md",
+        DOCS / "19_v35_工作流切换交接文档.md",
         DOCS / "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
         DOCS / "superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
         DOCS / "superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md",
@@ -351,6 +361,7 @@ def main() -> int:
     # 8. 文档链接检查（现行文档 + 本次新迁入归档文件）
     archive_link_docs = [
         DOCS / "archive/14_v10_历史审计与旧待办底稿.md",
+        DOCS / "archive/18_v34_工作流切换交接文档.md",
         DOCS / "archive/2026-12-25-v32-audit-implementation.md",
         DOCS / "archive/2026-12-25-v33-unified-plan.md",
         DOCS / "archive/2026-12-25-v33-editorial-layout-2-design.md",
@@ -661,7 +672,7 @@ def main() -> int:
           f"{d14_path.stat().st_size if d14_path.exists() else 0} B")
     archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md",
                       "15_工作流切换交接文档.md", "16_v31_工作流切换交接文档.md",
-                      "17_v33_工作流切换交接文档.md"]
+                      "17_v33_工作流切换交接文档.md", "18_v34_工作流切换交接文档.md"]
     still_live = [p for p in archived_paths if (DOCS / p).exists()]
     moved_archive_names = [
         "2026-12-25-v32-audit-implementation.md",
@@ -677,19 +688,33 @@ def main() -> int:
         "15_v10_交互重构交接文档.md",
         "16_v31_工作流切换交接文档.md",
         "17_v33_工作流切换交接文档.md",
+        "18_v34_工作流切换交接文档.md",
         "2026-12-24-visual-ui-3d-refactor-design.md",
     ]) and not (DOCS / "superpowers/specs/2026-12-24-visual-ui-3d-refactor-design.md").exists() \
         and all((DOCS / "archive" / name).is_file() for name in moved_archive_names) \
         and not any(p.exists() for p in moved_old_paths)
-    check(not still_live and archived_docs_ok and (DOCS / "18_v34_工作流切换交接文档.md").is_file(),
-          "旧交接与审计/旧设计文档已归档",
-          "归档路径或原路径清理不完整" if (still_live or not archived_docs_ok)
-          else "历史交接/旧设计/3 份旧计划蓝图已迁入 archive，docs/18 仍现行")
+    c13_shots = DOCS / "screenshots/c13_20261225"
+    screenshot_archive_ok = (
+        c13_shots.is_dir()
+        and len(list(c13_shots.glob("*.png"))) == 77
+        and len(list((c13_shots / "bounds").glob("*.xml"))) == 77
+        and len(list((c13_shots / "frames").glob("*.png"))) == 25
+        and (DOCS / "archive/screenshots_v33_20261225/01_home_mars_top.png").is_file()
+        and not (DOCS / "screenshots/v33_20261225").exists()
+    )
+    check(not still_live and archived_docs_ok and screenshot_archive_ok
+          and (DOCS / "19_v35_工作流切换交接文档.md").is_file(),
+          "旧交接、旧设计与旧截图已归档",
+          "归档路径或原路径清理不完整" if (still_live or not archived_docs_ok or not screenshot_archive_ok)
+          else "历史交接/旧设计/3 份旧计划蓝图/docs/18 已迁入 archive，docs/19 仍现行，v33 截图已归档到 archive/screenshots_v33_20261225，c13_20261225 矩阵 77 张齐全")
     check(d14_path.is_file() and d14_text.startswith("# 14 星候下一步待办与批次台账")
           and "唯一" in d14_text and "下一步待办" in d14_text
           and "Plan List" in d14_text
-          and "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md" in d14_text,
-          "docs/14 唯一待办台账与新执行计划链接已写入", "Task 1–16 Plan List 与权威入口")
+          and "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md" in d14_text
+          and "19_v35_工作流切换交接文档.md" in d14_text
+          and "archive/18_v34_工作流切换交接文档.md" in d14_text
+          and "Task 1 至 Task 16 全部完成" in d14_text,
+          "docs/14 唯一待办台账与新执行计划链接已写入", "Task 1–16 Plan List、docs/19 与 archive/18 权威入口")
     iconic_ids = ["everest", "mariana_trench"]
     iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
     earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
@@ -713,7 +738,10 @@ def main() -> int:
     d03_text = read(DOCS / "03_动态天空与主题规范.md")
     check(distinct_accents and "15 日 Sheet 天气配色" in d03_text and "accentStartColor" in d03_text,
           "15 日 Sheet 与天体天气色板对齐", "每颗天体独立 accent 与配色规则")
-    check("docs/archive/" in read(ROOT / "README.md"), "README 指向归档索引", "")
+    readme_text = read(ROOT / "README.md")
+    check("docs/archive/" in readme_text and "19_v35_工作流切换交接文档.md" in readme_text
+          and "docs/screenshots/c13_20261225/" in readme_text,
+          "README 指向归档索引、现行交接与 C13 截图", "docs/archive + docs/19 + c13_20261225")
     check("唯一" in d14_text and "下一步待办" in d14_text
           and "14_v10_全量交叉审计与下一步待办" in read(ROOT / "README.md"),
           "唯一待办文档已写入并入口", "docs/14 与 README 链接")

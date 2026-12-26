@@ -8,7 +8,7 @@
 
 **Tech Stack:** Kotlin 2.0.21、Compose BOM 2024.09.00（Compose 1.7.x / Foundation `HorizontalPager` 可用；Material3 1.3.x 无完整 M3 Expressive `MotionScheme`）、Gradle Wrapper 8.9 / AGP 8.7.3、JDK 17、minSdk 26 / compileSdk 35、Python 3.12（守卫/生成脚本）、完全离线零权限。
 
-**Spec（历史）：** [历史底稿 0A 节](14_v10_历史审计与旧待办底稿.md)（U01–U08、0A.3 红线、0A.4 默认项、0A.5 调研链接、0A.7 统一批次表）；规范见 `docs/03`、`docs/01`、`docs/04`、`docs/08`、`docs/10`；交接见 [docs/18](../18_v34_工作流切换交接文档.md)。旧 v3.2 计划 [2026-12-25-v32-audit-implementation.md](2026-12-25-v32-audit-implementation.md) 仅保留 B0–B2 完成记录，B3 剩余与 B4–B9 映射到本计划 C1/C5/C9–C13。现行执行顺序以 `docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md` 为准。
+**Spec（历史）：** [历史底稿 0A 节](14_v10_历史审计与旧待办底稿.md)（U01–U08、0A.3 红线、0A.4 默认项、0A.5 调研链接、0A.7 统一批次表）；规范见 `docs/03`、`docs/01`、`docs/04`、`docs/08`、`docs/10`；交接见 [docs/18（已归档）](18_v34_工作流切换交接文档.md)。旧 v3.2 计划 [2026-12-25-v32-audit-implementation.md](2026-12-25-v32-audit-implementation.md) 仅保留 B0–B2 完成记录，B3 剩余与 B4–B9 映射到本计划 C1/C5/C9–C13。现行执行顺序以 `docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md` 为准。
 
 ## Global Constraints
 

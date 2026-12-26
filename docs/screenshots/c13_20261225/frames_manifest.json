@@ -1,0 +1,334 @@
+{
+  "pager_drag": {
+    "25": {
+      "file": "build/c13_raw/frames/pager_drag_25.png",
+      "capture_start_ms": 813,
+      "target_ms": 812,
+      "duration_ms": 2600,
+      "drag": {
+        "x1": 972,
+        "x2": 108,
+        "y": 889,
+        "page_width_px": 1080
+      },
+      "estimated_progress": 0.25,
+      "from": "火星 耶泽罗撞击坑",
+      "to": "地球 珠穆朗玛峰"
+    },
+    "50": {
+      "file": "build/c13_raw/frames/pager_drag_50.png",
+      "capture_start_ms": 1626,
+      "target_ms": 1625,
+      "duration_ms": 2600,
+      "drag": {
+        "x1": 972,
+        "x2": 108,
+        "y": 889,
+        "page_width_px": 1080
+      },
+      "estimated_progress": 0.5,
+      "from": "火星 耶泽罗撞击坑",
+      "to": "地球 珠穆朗玛峰"
+    },
+    "75": {
+      "file": "build/c13_raw/frames/pager_drag_75.png",
+      "capture_start_ms": 2437,
+      "target_ms": 2437,
+      "duration_ms": 2600,
+      "drag": {
+        "x1": 972,
+        "x2": 108,
+        "y": 889,
+        "page_width_px": 1080
+      },
+      "estimated_progress": 0.75,
+      "from": "火星 耶泽罗撞击坑",
+      "to": "地球 珠穆朗玛峰"
+    },
+    "settled": {
+      "file": "build/c13_raw/frames/pager_settled_everest.png",
+      "title": "地球 珠穆朗玛峰"
+    }
+  },
+  "manage_swipe": {
+    "mid": {
+      "file": "build/c13_raw/frames/manage_swipe_40.png",
+      "capture_start_ms": 721,
+      "reveal_width_px": 220,
+      "target_ms": 720,
+      "estimated_reveal_percent": 40.1,
+      "note": "拖动 80dp 删除区全宽，在 40% 时间点抓取的中间帧"
+    }
+  },
+  "fifteen_day_drag": {
+    "mid": {
+      "file": "build/c13_raw/frames/fifteen_day_drag_mid.png",
+      "capture_start_ms": 701
+    },
+    "columns_after_scroll": {
+      "visible_lefts": [
+        0,
+        205,
+        436,
+        667,
+        898
+      ],
+      "visible_widths": [
+        183,
+        209,
+        209,
+        209,
+        182
+      ],
+      "full_columns_lefts": [
+        205,
+        436,
+        667
+      ],
+      "full_columns_widths": [
+        209,
+        209,
+        209
+      ],
+      "step_px": [
+        231,
+        231
+      ],
+      "spacing_ok": true,
+      "note": "首尾列可被视口裁切；完整可见列左缘步长恒定即列宽+列间距固定，共享曲线随 LazyRow 同偏移绘制"
+    }
+  },
+  "sheet_open": {
+    "panel_rgb": [
+      20,
+      24,
+      33
+    ],
+    "open_top_y": 527,
+    "frames": [
+      {
+        "file": "build/c13_raw/frames/sheet_open_00.png",
+        "t_ms": 339,
+        "sheet_top_y": null,
+        "diff_home": 0.081,
+        "diff_open": 23.774,
+        "openness": 0.003,
+        "sheet_present": false,
+        "transitional": false
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_open_01.png",
+        "t_ms": 727,
+        "sheet_top_y": null,
+        "diff_home": 11.102,
+        "diff_open": 18.433,
+        "openness": 0.376,
+        "sheet_present": false,
+        "transitional": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_open_02.png",
+        "t_ms": 1045,
+        "sheet_top_y": 583,
+        "diff_home": 23.495,
+        "diff_open": 8.96,
+        "openness": 0.724,
+        "sheet_present": true,
+        "transitional": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_open_03.png",
+        "t_ms": 1357,
+        "sheet_top_y": 527,
+        "diff_home": 23.763,
+        "diff_open": 0.784,
+        "openness": 0.968,
+        "sheet_present": true,
+        "transitional": false
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_open_04.png",
+        "t_ms": 1690,
+        "sheet_top_y": 527,
+        "diff_home": 23.768,
+        "diff_open": 0.713,
+        "openness": 0.971,
+        "sheet_present": true,
+        "transitional": false
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_open_05.png",
+        "t_ms": 2008,
+        "sheet_top_y": 527,
+        "diff_home": 23.769,
+        "diff_open": 0.592,
+        "openness": 0.976,
+        "sheet_present": true,
+        "transitional": false
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_open_06.png",
+        "t_ms": 2297,
+        "sheet_top_y": 527,
+        "diff_home": 23.77,
+        "diff_open": 0.554,
+        "openness": 0.977,
+        "sheet_present": true,
+        "transitional": false
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_open_07.png",
+        "t_ms": 2648,
+        "sheet_top_y": 527,
+        "diff_home": 23.771,
+        "diff_open": 0.682,
+        "openness": 0.972,
+        "sheet_present": true,
+        "transitional": false
+      }
+    ],
+    "animator_duration_scale": 3.0
+  },
+  "sheet_dismiss": {
+    "panel_rgb": [
+      20,
+      24,
+      33
+    ],
+    "open_top_y": 527,
+    "frames": [
+      {
+        "file": "build/c13_raw/frames/sheet_back_00.png",
+        "t_ms": 321,
+        "sheet_top_y": 527,
+        "diff_home": 23.757,
+        "diff_open": 0.766,
+        "openness": 0.969,
+        "sheet_present": true,
+        "transitional": false,
+        "closed": false
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_01.png",
+        "t_ms": 641,
+        "sheet_top_y": null,
+        "diff_home": 5.917,
+        "diff_open": 21.594,
+        "openness": 0.215,
+        "sheet_present": false,
+        "transitional": true,
+        "closed": false
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_02.png",
+        "t_ms": 1025,
+        "sheet_top_y": null,
+        "diff_home": 0.489,
+        "diff_open": 23.603,
+        "openness": 0.02,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_03.png",
+        "t_ms": 1365,
+        "sheet_top_y": null,
+        "diff_home": 0.244,
+        "diff_open": 23.781,
+        "openness": 0.01,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_04.png",
+        "t_ms": 1838,
+        "sheet_top_y": null,
+        "diff_home": 0.049,
+        "diff_open": 23.782,
+        "openness": 0.002,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_05.png",
+        "t_ms": 2256,
+        "sheet_top_y": null,
+        "diff_home": 0.146,
+        "diff_open": 23.784,
+        "openness": 0.006,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_06.png",
+        "t_ms": 2607,
+        "sheet_top_y": null,
+        "diff_home": 0.211,
+        "diff_open": 23.782,
+        "openness": 0.009,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_07.png",
+        "t_ms": 2991,
+        "sheet_top_y": null,
+        "diff_home": 0.201,
+        "diff_open": 23.782,
+        "openness": 0.008,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_08.png",
+        "t_ms": 3304,
+        "sheet_top_y": null,
+        "diff_home": 0.125,
+        "diff_open": 23.784,
+        "openness": 0.005,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      },
+      {
+        "file": "build/c13_raw/frames/sheet_back_09.png",
+        "t_ms": 3609,
+        "sheet_top_y": null,
+        "diff_home": 0.049,
+        "diff_open": 23.782,
+        "openness": 0.002,
+        "sheet_present": false,
+        "transitional": false,
+        "closed": true
+      }
+    ],
+    "first_frame_sheet_present": true,
+    "last_frame_sheet_present": false,
+    "intermediate_top_ys": [],
+    "intermediate_ratio_frames": [
+      {
+        "file": "build/c13_raw/frames/sheet_back_01.png",
+        "t_ms": 641,
+        "openness": 0.215,
+        "diff_home": 5.917,
+        "diff_open": 21.594,
+        "sheet_top_y": null
+      }
+    ],
+    "animator_duration_scale": 3.0,
+    "note": "系统动画倍率 3.0 下放慢 Compose 弹簧；transitional = 与打开态/关闭态参考帧的下半屏区域差异均 >2，openness 为差异占比"
+  },
+  "reduced_motion": {
+    "animator_duration_scale": 0,
+    "sheet_closed_after_back_ms": 486,
+    "sheet_closed": true,
+    "method": "返回键后 150ms 抓帧检测 Sheet 面板是否已消失（辅以节点树确认）",
+    "note": "应用内动效读取系统 ANIMATOR_DURATION_SCALE；0 时直接切换无位移弹跳"
+  }
+}
