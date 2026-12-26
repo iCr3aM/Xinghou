@@ -84,10 +84,18 @@ ${CloudShader.GLSL}
 
 ${FogShader.GLSL}
 
+${SunShader.GLSL}
+
 void main() {
     vec2 uv = clamp(vUv, 0.0, 1.0);
     float y = 1.0 - uv.y;
     float aspect = uResolution.x / max(uResolution.y, 1.0);
+    if (uMode > 2.5) {
+        vec3 sunCol = sunPhotosphere(uv, aspect, uPhase);
+        sunCol += dither(gl_FragCoord.xy) / 255.0;
+        fragColor = vec4(clamp(sunCol, 0.0, 1.0), 1.0);
+        return;
+    }
     vec3 col = y < 0.52 ? mix(uTop, uMid, y / 0.52) : mix(uMid, uBottom, (y - 0.52) / 0.48);
 
     float atmosphere = uMode < 0.5 ? 1.0 : 0.0;

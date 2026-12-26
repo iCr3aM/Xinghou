@@ -271,9 +271,21 @@ def audit_logic_guards() -> None:
           and "drawOval(" not in scene_all and "addOval(" not in scene_all and "ScenePlate" not in scene_all
           and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
           "动效守卫：AGSL 写实场景 + 程序化写实回退（零真实图片），旧低多边形与底图实现已移除", "ShaderScene + SceneFallback")
+    sun_shader = read("core/renderer/src/main/java/com/xinghou/core/renderer/SunShader.kt")
+    gles_shaders = read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
+    sky_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
+    terrain_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt")
     check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
-          and "plasma" in sh and "float horizon = 0.60" in sh,
-          "场景守卫：气态天体 1 bar 云海 + 太阳光球层第一人称，旧太空球视角已移除", "")
+          and "plasma" in sh and "float granule" in sh and "limbDarkening" in sh
+          and "umbra" in sh and "penumbra" in sh and "prominence" in sh
+          and "光球层观测平台" not in sh
+          and "sunPhotosphere(" in sun_shader and "float granule" in sun_shader
+          and "limbDarkening" in sun_shader and "umbra" in sun_shader and "penumbra" in sun_shader
+          and "${SunShader.GLSL}" in gles_shaders and "sunPhotosphere(uv, aspect, uPhase)" in gles_shaders
+          and "MODE_SUN" in sky_model and "SceneKind.SUN_PHOTOSPHERE -> SkyFramePalette.MODE_SUN" in sky_model
+          and "SceneKind.SUN_PHOTOSPHERE, SceneKind.BLACK_HOLE" in terrain_model,
+          "D5 太阳守卫：AGSL/GLES 专属光球（米粒/临边昏暗/黑子本影半影/日珥日冕）与 MODE_SUN/TERRAIN_NONE 路由",
+          "ShaderScene SUN_AGSL + SunShader + SkyModel/TerrainModel")
     check("fun SceneFallback" in fb and "fun SoftSkyScene" in fb and "fun SoftWeatherVeil" in fb
           and "drawSoftSceneFeature(" in fb and "ScenePlateLayer(" not in fb
           and "float fbm(float2 p)" in sh and "float(i) >= uDetail" in sh
@@ -2258,6 +2270,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             "MODE_ATMOSPHERE",
             "MODE_AIRLESS",
             "MODE_DECK",
+            "MODE_SUN",
             "fun skySunPosition(",
             "fun skySunColor(",
         )),

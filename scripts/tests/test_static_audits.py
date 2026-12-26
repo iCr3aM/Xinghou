@@ -2695,7 +2695,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "sky_model": (
             "enum class SkyPeriod { NIGHT, TWILIGHT, GOLDEN, DAY }\n"
-            "const val MODE_ATMOSPHERE = 0\nconst val MODE_AIRLESS = 1\nconst val MODE_DECK = 2\n"
+            "const val MODE_ATMOSPHERE = 0\nconst val MODE_AIRLESS = 1\nconst val MODE_DECK = 2\nconst val MODE_SUN = 3\n"
             "fun skyPeriodFor(solarElevationDeg: Double): SkyPeriod\n"
             "fun skyDaylightFor(solarElevationDeg: Double): Float\n"
             "fun skyTwilightFor(solarElevationDeg: Double): Float\n"

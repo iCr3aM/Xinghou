@@ -41,6 +41,7 @@ data class SkyFramePalette(
         const val MODE_ATMOSPHERE = 0
         const val MODE_AIRLESS = 1
         const val MODE_DECK = 2
+        const val MODE_SUN = 3
     }
 }
 
@@ -88,9 +89,10 @@ fun skyTwilightFor(solarElevationDeg: Double): Float =
 
 /** 大气模式：气态天体/光球/吸积盘走云海底图，无大气天体走硬边星空，其余走散射大气。 */
 fun skyModeFor(kind: SceneKind): Int = when (kind) {
+    SceneKind.SUN_PHOTOSPHERE -> SkyFramePalette.MODE_SUN
     SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS, SceneKind.NEPTUNE_BANDS,
     SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE, SceneKind.HOT_JUPITER,
-    SceneKind.SUN_PHOTOSPHERE, SceneKind.DEEP_SEA -> SkyFramePalette.MODE_DECK
+    SceneKind.DEEP_SEA -> SkyFramePalette.MODE_DECK
     SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR, SceneKind.PLUTO_ICE, SceneKind.ENCELADUS,
     SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR,
     SceneKind.MAGNETAR, SceneKind.GALAXY -> SkyFramePalette.MODE_AIRLESS

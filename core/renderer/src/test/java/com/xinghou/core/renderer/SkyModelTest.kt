@@ -58,7 +58,7 @@ class SkyModelTest {
         assertEquals(SkyFramePalette.MODE_AIRLESS, skyModeFor(SceneKind.MOON_NIGHT))
         assertEquals(SkyFramePalette.MODE_AIRLESS, skyModeFor(SceneKind.GALAXY))
         assertEquals(SkyFramePalette.MODE_DECK, skyModeFor(SceneKind.JUPITER_BANDS))
-        assertEquals(SkyFramePalette.MODE_DECK, skyModeFor(SceneKind.SUN_PHOTOSPHERE))
+        assertEquals(SkyFramePalette.MODE_SUN, skyModeFor(SceneKind.SUN_PHOTOSPHERE))
     }
 
     @Test

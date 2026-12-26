@@ -47,8 +47,8 @@ fun terrainModeFor(kind: SceneKind, elevationM: Double): Int = when (kind) {
         SceneGpuParams.TERRAIN_AIRLESS_CRATER
     SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS, SceneKind.NEPTUNE_BANDS,
     SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE, SceneKind.HOT_JUPITER,
-    SceneKind.SUN_PHOTOSPHERE, SceneKind.DEEP_SEA -> SceneGpuParams.TERRAIN_CLOUD_DECK
-    SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR,
+    SceneKind.DEEP_SEA -> SceneGpuParams.TERRAIN_CLOUD_DECK
+    SceneKind.SUN_PHOTOSPHERE, SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT, SceneKind.SUPERNOVA_PROGENITOR,
     SceneKind.MAGNETAR, SceneKind.GALAXY -> SceneGpuParams.TERRAIN_NONE
     else -> SceneGpuParams.TERRAIN_GENERIC_RIDGE
 }

@@ -1111,46 +1111,61 @@ $NOISE_COMMON
 half4 main(float2 fragCoord) {
     float aspect = iResolution.x / iResolution.y;
     float2 uv = fragCoord / iResolution;
-    float2 p = float2(uv.x * aspect, uv.y);
+    float2 p = float2((uv.x - 0.5) * aspect, uv.y - 0.5);
     float t = iPhase;
-    float horizon = 0.60 + 0.016 * sin(uv.x * 3.0 + t * 3.1416);
-    // 光球层观测平台：上方为暗红日冕，靠近地平线转为炽亮金色辉光
-    float skyT = smoothstep(horizon, 0.0, uv.y);
-    float3 col = mix(float3(0.42, 0.14, 0.035), float3(0.045, 0.014, 0.008), skyT);
-    col += float3(1.0, 0.62, 0.22) * exp(-abs(uv.y - horizon) * 9.0) * 0.70;
-    // 日珥弧与日冕流带
-    float ad = (uv.y - (0.34 + 0.11 * sin(uv.x * 4.2 + t * 2.0))) * 15.0;
-    float arc = exp(-(ad * ad));
-    col += float3(1.0, 0.44, 0.12) * arc * 0.26 * smoothstep(0.15, 0.9, sin(uv.x * 7.0 + t * 6.2832) * 0.5 + 0.5);
-    float streamer = pow(max(0.0, sin((uv.x * 5.0 - uv.y * 1.5) * 3.1416 + sin(uv.x * 9.0))), 6.0);
-    col += float3(1.0, 0.48, 0.16) * streamer * 0.14 * smoothstep(0.0, 0.52, horizon - uv.y);
-    // 光球米粒组织：明亮蜂窝状对流颗粒与暗间纹，而不是暗色地面
-    if (uv.y > horizon - 0.02) {
-        float below = max(uv.y - horizon + 0.02, 0.0009);
-        float inv = 1.0 / (below + 0.026);
-        float2 q = float2((uv.x - 0.5) * inv * 0.85 + t * 0.22, inv * 0.50);
-        float g1 = fbm(q * 1.5);
-        float g2 = fbm(q * 3.6 + 2.1);
-        float cell = g1 * 0.60 + g2 * 0.40;
-        float kernels = smoothstep(0.46, 0.70, cell);
-        float lanes = smoothstep(0.18, 0.46, cell);
-        float3 plasma = mix(float3(0.62, 0.16, 0.03), float3(1.0, 0.72, 0.26), lanes);
-        plasma = mix(plasma, float3(1.0, 0.95, 0.74), pow(kernels, 2.2) * 0.90);
-        // 黑子：暗本影 + 较亮半影
-        float2 sp = float2((uv.x - 0.64) * aspect, (uv.y - (horizon + 0.15)) * 2.2);
-        float sdist = length(sp);
-        plasma *= mix(1.0, 0.30, smoothstep(0.10, 0.035, sdist));
-        plasma *= mix(0.72, 1.0, smoothstep(0.16, 0.08, sdist));
-        plasma = mix(plasma, float3(1.0, 0.74, 0.34), smoothstep(0.09, 0.0, below) * 0.55);
-        col = mix(col, plasma, smoothstep(horizon - 0.015, horizon + 0.02, uv.y));
-        // 沿磁力线回落的等离子雨
-        float rain = pow(max(0.0, sin(uv.x * 42.0 + t * 6.2832 * 2.0)), 8.0)
-            * smoothstep(horizon + 0.30, horizon + 0.02, uv.y)
-            * smoothstep(0.0, 0.04, uv.y - horizon);
-        col += float3(1.0, 0.80, 0.46) * rain * 0.22;
+    float r = length(p);
+    float discR = 0.40;
+    float inDisc = smoothstep(discR, discR - 0.006, r);
+    // 深空底 + 日冕流带
+    float3 col = float3(0.012, 0.006, 0.004);
+    float ang = atan(p.y, p.x);
+    float streamer = 0.55 + 0.45 * sin(ang * 9.0 + t * 1.4) * sin(ang * 4.0 - t * 0.8);
+    float corona = exp(-max(r - discR, 0.0) * 7.5) * (0.55 + 0.45 * streamer);
+    col += float3(1.0, 0.72, 0.38) * corona * 0.55;
+    col += float3(1.0, 0.92, 0.76) * exp(-max(r - discR, 0.0) * 26.0) * 0.65;
+    // 日珥 prominence：沿临边拱起的磁环
+    for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+        float pa = -2.4 + fi * 1.25 + 0.35 * sin(t * 2.0 + fi * 1.7);
+        float arcR = discR + 0.035 + 0.025 * sin(fi * 2.3 + t * 1.1);
+        float da = abs(atan(sin(ang - pa), cos(ang - pa)));
+        float promRing = exp(-abs(r - arcR) * 90.0) * (1.0 - smoothstep(0.10, 0.24, da));
+        col += float3(1.0, 0.42, 0.16) * promRing * 0.85;
+        col += float3(1.0, 0.68, 0.30) * exp(-abs(r - arcR) * 34.0) * (1.0 - smoothstep(0.12, 0.30, da)) * 0.22;
     }
-    col *= mix(0.66, 1.0, smoothstep(0.0, 0.60, uv.x));
-    col *= mix(0.80, 1.0, smoothstep(0.0, 0.12, uv.y));
+    if (inDisc > 0.001) {
+        float2 sp = p / discR;
+        float rn = length(sp);
+        float mu = sqrt(max(1.0 - rn * rn, 0.0));
+        // 米粒组织 granule：两级蜂窝状对流颗粒，亮颗粒中心 + 暗间纹
+        float2 gq = sp * (5.5 + 0.6 * clamp(uDetail, 1.0, 4.0));
+        float g1 = fbm(gq + float2(t * 0.05, 0.0));
+        float g2 = fbm(gq * 2.3 + float2(1.7, 0.6) - float2(0.0, t * 0.04));
+        float granule = smoothstep(0.34, 0.66, g1 * 0.62 + g2 * 0.38);
+        float lanes = smoothstep(0.18, 0.44, g1 * 0.62 + g2 * 0.38);
+        // 5772 K 光球色温：中心近白黄，临边转橙红
+        float3 plasma = mix(float3(1.0, 0.46, 0.16), float3(1.0, 0.78, 0.40), lanes);
+        plasma = mix(plasma, float3(1.0, 0.97, 0.88), granule * 0.72);
+        // 黑子：本影 umbra（约 3700–3800 K）+ 半影 penumbra
+        float spotField = fbm(sp * 2.1 + float2(4.3, 1.1));
+        float2 s1 = float2(0.30, -0.16);
+        float2 s2 = float2(-0.34, 0.28);
+        float d1 = length((sp - s1) * float2(1.0, 0.86));
+        float d2 = length((sp - s2) * float2(1.0, 0.92));
+        float penumbra = max(1.0 - smoothstep(0.10, 0.17, d1), 1.0 - smoothstep(0.07, 0.12, d2));
+        float umbra = max(1.0 - smoothstep(0.045, 0.075, d1), 1.0 - smoothstep(0.03, 0.055, d2));
+        plasma *= mix(1.0, 0.58, penumbra);
+        plasma *= mix(1.0, 0.24, umbra);
+        // 活动区光斑：靠近临边更亮
+        float facula = smoothstep(0.58, 0.82, spotField) * smoothstep(0.35, 0.92, rn) * 0.35;
+        plasma += float3(1.0, 0.90, 0.68) * facula;
+        // 临边昏暗 limbDarkening：I(mu) 近似 1 - u2*(1-mu)，u2≈0.7
+        float limbDarkening = 0.36 + 0.64 * mu;
+        plasma *= limbDarkening;
+        plasma += float3(1.0, 0.55, 0.20) * pow(1.0 - mu, 3.0) * 0.35;
+        col = mix(col, plasma, inDisc);
+    }
+    col *= mix(0.86, 1.0, smoothstep(0.0, 0.18, uv.y));
     return half4(col, 1.0);
 }
 """

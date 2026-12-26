@@ -628,11 +628,14 @@ def main() -> int:
           and "available: Boolean = false" in scene_runtime,
           "场景降级守卫：Filament 原型不可用时回退 AGSL/写实回退，质量档与暂停已下发", "")
     check("CloudDeckShaderScene" in shader_src and "DECK_AGSL" in shader_src
-          and "float horizon = 0.56" in shader_src and "float horizon = 0.60" in shader_src
-          and "plasma" in shader_src and "高海拔雪山" in shader_src
+          and "float horizon = 0.56" in shader_src
+          and "plasma" in shader_src and "float granule" in shader_src and "limbDarkening" in shader_src
+          and "umbra" in shader_src and "penumbra" in shader_src and "prominence" in shader_src
+          and "光球层观测平台" not in shader_src
+          and "高海拔雪山" in shader_src
           and "float alpineHeight(" in shader_src and "float snowField =" in shader_src
           and "snowLine = (1.0 - smoothstep(0.02, 0.20, below))" not in shader_src,
-          "场景口径：气态天体 1 bar 云海、太阳光球层与高海拔雪山第一人称场景（D1 二维高度场坡面光照）",
+          "场景口径：气态天体 1 bar 云海、D5 太阳专属光球（米粒/临边昏暗/黑子/日珥）与 D1 高海拔雪山二维高度场坡面光照",
           "DECK_AGSL / SUN_AGSL / ALPINE")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
