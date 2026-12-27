@@ -42,9 +42,21 @@ def main() -> int:
     check(manifest_ok, "资产清单 assets_manifest.json 存在")
     data = json.loads(MANIFEST.read_text(encoding="utf-8")) if manifest_ok else {}
     files = data.get("files", [])
-    check(data.get("procedural") is True and data.get("thirdParty") is False,
-          "资产清单标记为自研程序化且无第三方素材", f"procedural={data.get('procedural')} thirdParty={data.get('thirdParty')}")
-    check(len(files) >= 12, "资产文件数量达到清单要求（云切片/噪声/整景叠加）", f"count={len(files)}")
+    sources = data.get("sources", [])
+    licenses = data.get("licenses", [])
+    licenses_ok = all((ROOT / "core/weatherscene/src/main/assets" / rel).is_file() for rel in licenses) and len(licenses) >= 3
+    sources_ok = len(sources) == 3 and all(
+        s.get("source", {}).get("license") == "CC0-1.0"
+        and s.get("source", {}).get("author")
+        and "polyhaven.com/a/" in s.get("source", {}).get("sourcePage", "")
+        and len(s.get("source", {}).get("sourceSha256", "")) == 64
+        for s in sources
+    )
+    check(data.get("thirdParty") is True and data.get("procedural") is False
+          and sources_ok and licenses_ok,
+          "资产清单标记公开许可派生素材，三张云主图均有作者/来源/CC0/许可证文件",
+          f"sources={len(sources)} licenses={licenses}")
+    check(len(files) >= 16, "资产文件数量达到清单要求（三云型/雪图集/噪声/整景叠加）", f"count={len(files)}")
 
     total_bytes = 0
     hash_ok = True
@@ -64,8 +76,8 @@ def main() -> int:
             dims_ok = False
     check(hash_ok, "资产字节数与 SHA-256 与清单一致")
     check(dims_ok, "资产 PNG 尺寸与清单一致")
-    check(total_bytes == data.get("totalBytes") and total_bytes <= 3 * 1024 * 1024,
-          "资产总体积符合 3MB 预算", f"totalBytes={total_bytes}")
+    check(total_bytes == data.get("totalBytes") and total_bytes <= 5 * 1024 * 1024,
+          "资产总体积符合 5MB 预算（三云型真实素材 + 叠加图）", f"totalBytes={total_bytes}")
 
     listed = {item.get("name") for item in files}
     actual = {p.name for p in ASSETS.iterdir() if p.suffix.lower() in {".png", ".webp", ".jpg", ".jpeg"}}
@@ -78,19 +90,27 @@ def main() -> int:
     check(all(p.parent == ASSETS and p.name in listed for p in module_images),
           "core/weatherscene 无清单外图片资产")
 
-    bank = next((i for i in files if i.get("name") == "cloud_bank.png"), None)
-    check(bank is not None and bank.get("width") == 1080 and bank.get("height") == 631,
-          "云层主图为 1080x631 单张手绘感自研云图")
-    check(data.get("cloudBank", {}).get("width") == 1080 and data.get("cloudBank", {}).get("height") == 631,
-          "清单记录云层主图尺寸")
-    snow = next((i for i in files if i.get("name") == "snow_puff.png"), None)
+    banks = data.get("cloudBanks", [])
+    check(len(banks) == 3 and {b.get("name") for b in banks} == {
+        "cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png"
+    } and all(b.get("width") == 1440 and b.get("height") == 810 for b in banks),
+          "三张独立真实云型主图：阴天/积雨云/薄云（1440x810）")
+    snow = next((i for i in files if i.get("name") == "snow_atlas.png"), None)
     rain = next((i for i in files if i.get("name") == "rain_streak.png"), None)
-    check(snow is not None and snow.get("width") == 64 and snow.get("height") == 64
+    check(snow is not None and snow.get("width") == 256 and snow.get("height") == 256
+          and data.get("sprites", {}).get("snowAtlas") == [256, 256]
           and rain is not None and rain.get("width") == 32 and rain.get("height") == 128,
-          "降水粒子贴图：雪团 64x64 + 雨丝 32x128")
+          "降水粒子贴图：四格雪花图集 256x256 + 雨丝 32x128")
     lut = next((i for i in files if i.get("name") == "noise_lut.png"), None)
     check(lut is not None and lut.get("width") == 256 and lut.get("height") == 256,
           "噪声 LUT 为 256x256")
+    for rel, must in [
+        ("core/weatherscene/src/main/assets/licenses/polyhaven_CC0.txt", ["CC0 1.0", "Greg Zaal", "Sergej Majboroda"]),
+        ("core/weatherscene/src/main/assets/licenses/skycons_PUBLIC_DOMAIN.txt", ["Public Domain", "Skycons"]),
+        ("core/weatherscene/src/main/assets/licenses/meteocons_MIT.txt", ["MIT License", "Bas Milius"]),
+    ]:
+        text = read(ROOT / rel)
+        check(all(m in text for m in must), f"许可证文件内容完整：{rel}", "")
 
     # ---------- 生成脚本 ----------
     script = read(ROOT / "scripts/build_weather_assets.py")
@@ -99,6 +119,27 @@ def main() -> int:
     check("PIL" in script and "from PIL import Image" in script and "sha256" in script,
           "资产生成脚本使用离线 PIL 烘焙并输出 SHA-256")
     check('seed' in script and 'SEED = 20261227' in script, "资产生成使用固定种子")
+    importer = read(ROOT / "scripts/import_reference_weather_assets.py")
+    lock_path = ROOT / "scripts/weather_sources.lock.json"
+    lock = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.is_file() else {}
+    lock_sources = lock.get("sources", [])
+    check(lock_path.is_file() and len(lock_sources) == 3
+          and all(s.get("downloadUrl", "").startswith("https://dl.polyhaven.org/")
+                  and s.get("license") == "CC0-1.0" and len(s.get("sourceSha256", "")) == 64
+                  for s in lock_sources)
+          and "sourceSha256" in importer and "sha256(path)" in importer and "polyhaven" in importer.lower()
+          and (ASSETS / "sources_manifest.json").is_file(),
+          "素材导入脚本与锁定清单：仅白名单 Poly Haven CC0 来源、校验源图 SHA-256、可追溯派生清单", "")
+    src_manifest = json.loads((ASSETS / "sources_manifest.json").read_text(encoding="utf-8")) if (ASSETS / "sources_manifest.json").is_file() else {}
+    outputs_ok = len(src_manifest.get("outputs", [])) == 3
+    for out in src_manifest.get("outputs", []):
+        p = ASSETS / out.get("name", "")
+        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != out.get("sha256"):
+            outputs_ok = False
+    check(outputs_ok, "来源清单中派生云图哈希与入库文件一致")
+    attr = read(ROOT / "feature/settings/src/main/res/raw/attribution.txt")
+    check("Poly Haven" in attr and "CC0" in attr and "Skycons" in attr and "Meteocons" in attr and "Bas Milius" in attr,
+          "应用内署名含天气视觉素材与版权声明")
 
     # ---------- 新引擎模型约束 ----------
     src_dir = MODULE / "src/main/java/com/xinghou/core/weatherscene"
@@ -128,10 +169,22 @@ def main() -> int:
         shader_src = read(gl_dir / "SceneShaders.kt")
         check("sampler3D" not in shader_src and "gl_FragDepth" not in shader_src and "applyPrecip" in shader_src,
               "新着色器无 3D 步进与深度前景层，含统一屏幕降水")
-        check("applyCloudBank(" in shader_src and "uCloudBank" in shader_src
-              and "uSnowTex" in shader_src and "uRainTex" in shader_src
-              and "texture(uSnowTex, q).a" in shader_src and "texture(uRainTex, vec2(qx, qy)).a" in shader_src,
-              "云层为单张云图分层染色 + 雪/雨精灵贴图采样")
+        check("applyCloudBank(" in shader_src and "uCloudOvercast" in shader_src
+              and "uCloudCumulo" in shader_src and "uCloudThin" in shader_src
+              and "uCloudLayerA" in shader_src and "uSkyVisibility" in shader_src
+              and "uSunVisible" in shader_src and "gasDeckScene(" in shader_src
+              and "texture(uSnowTex, (cellUV + q) * 0.5).a" in shader_src
+              and "texture(uRainTex, vec2(qx, qy)).a" in shader_src,
+              "云层为三云型主图分层染色 + 雪花图集/雨丝精灵采样，含天空可见度与气态行星分支")
+        adapter_src = read(src_dir / "WeatherSceneAdapter.kt")
+        check("enum class SkyVisibility" in all_model and "GAS_OPAQUE" in all_model
+              and "fun visibilityFor(kind: SceneKind)" in adapter_src
+              and "fun screenSunPosition(" in adapter_src
+              and "SkyVisibility.GAS_OPAQUE" in adapter_src and "SkyVisibility.HAZE_SKY" in adapter_src
+              and "SkyVisibility.AIRLESS" in adapter_src and "SkyVisibility.EMISSIVE" in adapter_src
+              and "uShowMoon" in shader_src and "uShowMoon > 0.5" in shader_src
+              and "uStarIntensity" in shader_src,
+              "天空光源守卫：开放天空/浓霾/真空/气态全气体/自发光五类规则，太阳方位高度映射与月亮单独开关")
         check("GlesCloudOverlay" not in gl_all and "SkyProgram" not in gl_all,
               "GL 渲染层不引用旧引擎")
         check(gl_all.count("AndroidEmbeddedExternalSurface") == 0 and ui_source.count("AndroidEmbeddedExternalSurface(") == 1,

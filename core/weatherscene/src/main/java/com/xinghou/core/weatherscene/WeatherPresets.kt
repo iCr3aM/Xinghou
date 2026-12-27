@@ -97,65 +97,85 @@ object WeatherPresets {
         return hash
     }
 
-    fun cloudLayoutsFor(preset: WeatherPreset, seedKey: String): List<CloudLayerPlan> {
-        val minCount = preset.minClouds
-        val maxCount = preset.maxClouds
-        if (maxCount <= 0) return emptyList()
-        val rng = Lcg(seedOf(seedKey) + preset.ordinal * 7919L)
-        val count = if (minCount >= maxCount) maxCount else minCount + rng.nextInt(maxCount - minCount + 1)
-        val verticalSpread = when (preset) {
-            WeatherPreset.OVERCAST, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST,
-            WeatherPreset.RAIN_MID, WeatherPreset.RAIN_HEAVY, WeatherPreset.THUNDER,
-            WeatherPreset.SNOW_HEAVY, WeatherPreset.BLIZZARD -> 0.46f
-            else -> 0.36f
-        }
-        val layers = ArrayList<CloudLayerPlan>(count)
-        for (i in 0 until count) {
-            val depth = ((i + 0.35f + 0.65f * rng.nextFloat()) / count).coerceIn(0f, 1f)
-            val column = ((i + rng.nextFloat() * 0.8f) / count) * 1.20f - 0.10f
-            val x = column + (rng.nextFloat() - 0.5f) * 0.12f
-            val y = (0.03f + rng.nextFloat() * verticalSpread + depth * 0.08f).coerceIn(0.02f, 0.66f)
-            val width = (0.34f + rng.nextFloat() * 0.36f) * (0.82f + 0.42f * depth)
-            val height = width * (0.50f + rng.nextFloat() * 0.22f)
-            val alpha = (preset.cloudAlpha * (0.50f + 0.42f * depth) * (0.85f + 0.15f * rng.nextFloat())).coerceIn(0f, 1f)
-            val drift = (0.003f + rng.nextFloat() * 0.008f) * (0.4f + 0.6f * depth)
-            val flip = rng.nextFloat() < 0.5f
-            val sprite = rng.nextInt(CLOUD_SPRITE_COUNT)
-            val seed = rng.nextFloat()
-            layers.add(
-                CloudLayerPlan(
-                    spriteIndex = sprite,
-                    x = x,
-                    y = y,
-                    width = width,
-                    height = height,
-                    depth = depth,
-                    alpha = alpha,
-                    drift = drift,
-                    flip = flip,
-                    seed = seed,
-                ),
-            )
-        }
-        return layers.sortedBy { it.depth }
+    const val BANK_OVERCAST: Int = 0
+    const val BANK_CUMULONIMBUS: Int = 1
+    const val BANK_THIN: Int = 2
+
+    fun bankLimit(tier: QualityTier): Int = when (tier) {
+        QualityTier.HIGH -> 3
+        QualityTier.MEDIUM -> 2
+        QualityTier.LOW -> 2
+        QualityTier.LITE -> 1
+        QualityTier.STATIC -> 0
     }
 
-    /** 同一天气各档位共享同一布局，只按预算均匀抽层（保留远/近层覆盖）。 */
-    fun selectCloudLayers(layers: List<CloudLayerPlan>, maxLayers: Int): List<CloudLayerPlan> {
-        if (maxLayers <= 0 || layers.isEmpty()) return emptyList()
-        if (layers.size <= maxLayers) return layers
-        val n = layers.size
-        val picked = LinkedHashSet<Int>()
-        for (i in 0 until maxLayers) {
-            val idx = (((i + 0.5f) * n) / maxLayers).toInt().coerceIn(0, n - 1)
-            picked.add(idx)
-        }
-        var cursor = 0
-        while (picked.size < maxLayers && cursor < n) {
-            picked.add(cursor)
-            cursor += 1
-        }
-        return picked.sorted().map { layers[it] }
+    /** 天气 → 三张真实云型主图的分层配方（后层在前，保证半透明叠放层次）。 */
+    fun cloudBankRecipe(preset: WeatherPreset): List<CloudBankLayer> = when (preset) {
+        WeatherPreset.CLEAR_DAY -> listOf(CloudBankLayer(BANK_THIN, 1.44f, -0.04f, 0.34f, 0.48f, 0.010f))
+        WeatherPreset.CLEAR_NIGHT -> listOf(CloudBankLayer(BANK_THIN, 1.44f, -0.04f, 0.16f, 0.48f, 0.008f))
+        WeatherPreset.PARTLY -> listOf(
+            CloudBankLayer(BANK_THIN, 1.40f, -0.03f, 0.55f, 0.50f, 0.009f),
+            CloudBankLayer(BANK_CUMULONIMBUS, 1.32f, 0.02f, 0.52f, 0.44f, 0.007f),
+        )
+        WeatherPreset.CLOUDY -> listOf(
+            CloudBankLayer(BANK_THIN, 1.40f, -0.03f, 0.50f, 0.50f, 0.009f),
+            CloudBankLayer(BANK_CUMULONIMBUS, 1.38f, 0.00f, 0.72f, 0.44f, 0.007f),
+        )
+        WeatherPreset.OVERCAST -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.50f, -0.04f, 0.95f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_OVERCAST, 1.26f, 0.10f, 0.55f, 0.46f, 0.009f),
+        )
+        WeatherPreset.FOG -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.36f, 0.02f, 0.55f, 0.50f, 0.005f),
+            CloudBankLayer(BANK_THIN, 1.24f, 0.12f, 0.35f, 0.46f, 0.007f),
+        )
+        WeatherPreset.HAZE -> listOf(
+            CloudBankLayer(BANK_THIN, 1.32f, -0.02f, 0.45f, 0.50f, 0.008f),
+            CloudBankLayer(BANK_OVERCAST, 1.28f, 0.06f, 0.35f, 0.46f, 0.006f),
+        )
+        WeatherPreset.DUST -> listOf(CloudBankLayer(BANK_OVERCAST, 1.30f, 0.02f, 0.55f, 0.50f, 0.006f))
+        WeatherPreset.RAIN_LIGHT -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.46f, -0.04f, 0.82f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_CUMULONIMBUS, 1.28f, 0.05f, 0.38f, 0.44f, 0.007f),
+        )
+        WeatherPreset.RAIN_MID -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.48f, -0.04f, 0.90f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_CUMULONIMBUS, 1.32f, 0.05f, 0.55f, 0.44f, 0.007f),
+        )
+        WeatherPreset.RAIN_HEAVY -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.50f, -0.04f, 0.92f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_CUMULONIMBUS, 1.40f, 0.00f, 0.78f, 0.44f, 0.007f),
+        )
+        WeatherPreset.THUNDER -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.52f, -0.04f, 0.90f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_CUMULONIMBUS, 1.46f, -0.02f, 0.95f, 0.44f, 0.007f),
+        )
+        WeatherPreset.SNOW_LIGHT -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.44f, -0.04f, 0.72f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_THIN, 1.26f, 0.08f, 0.35f, 0.46f, 0.008f),
+        )
+        WeatherPreset.SNOW_MID -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.48f, -0.04f, 0.82f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_THIN, 1.25f, 0.10f, 0.25f, 0.46f, 0.008f),
+        )
+        WeatherPreset.SNOW_HEAVY -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.50f, -0.04f, 0.90f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_OVERCAST, 1.28f, 0.10f, 0.45f, 0.46f, 0.009f),
+        )
+        WeatherPreset.BLIZZARD -> listOf(
+            CloudBankLayer(BANK_OVERCAST, 1.54f, -0.04f, 0.95f, 0.50f, 0.006f),
+            CloudBankLayer(BANK_CUMULONIMBUS, 1.42f, 0.02f, 0.55f, 0.44f, 0.007f),
+        )
+        WeatherPreset.EXOTIC -> listOf(
+            CloudBankLayer(BANK_THIN, 1.30f, -0.02f, 0.40f, 0.50f, 0.009f),
+            CloudBankLayer(BANK_OVERCAST, 1.26f, 0.05f, 0.30f, 0.46f, 0.006f),
+        )
+    }
+
+    fun cloudBankLayersFor(preset: WeatherPreset, tier: QualityTier): List<CloudBankLayer> {
+        val limit = bankLimit(tier)
+        if (limit <= 0) return emptyList()
+        return cloudBankRecipe(preset).take(limit)
     }
 
     fun precipFor(preset: WeatherPreset, phenomena: com.xinghou.core.scene.ScenePhenomena, tier: QualityTier): PrecipPlan {

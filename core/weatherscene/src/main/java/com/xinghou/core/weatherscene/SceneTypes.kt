@@ -68,6 +68,28 @@ enum class WeatherPreset(
     EXOTIC("partly", 2, 5, 0.60f, 0.15f, 0.10f),
 }
 
+/** 天空可见度：决定天空、太阳/月亮/星空与气态云顶分支。 */
+enum class SkyVisibility(val code: Float) {
+    OPEN_SKY(0f),
+    AIRLESS(1f),
+    HAZE_SKY(2f),
+    GAS_OPAQUE(3f),
+    EMISSIVE(4f),
+}
+
+/**
+ * 云型主图层：bank 0=阴天云幕、1=积雨云塔、2=薄云；
+ * 坐标与漂移保持居中不循环平铺，仅做轻微呼吸漂移避免接缝。
+ */
+data class CloudBankLayer(
+    val bank: Int,
+    val scaleW: Float,
+    val yTop: Float,
+    val alpha: Float,
+    val phase: Float,
+    val breatheSpeed: Float,
+)
+
 /** 降水类型与强度；强度只影响密度/速度/透明度，不改变档位层数。 */
 enum class PrecipKind { NONE, RAIN, SNOW, METHANE_RAIN, IRON_RAIN, ROCK_RAIN, GLASS_RAIN }
 
@@ -82,20 +104,6 @@ data class PrecipPlan(
         val None = PrecipPlan(PrecipKind.NONE, 0f, 0, 0f, 0xFFFFFFFF.toInt())
     }
 }
-
-/** 单层云精灵：坐标为屏幕归一化中心点，宽高以视口高度为单位的比例表示。 */
-data class CloudLayerPlan(
-    val spriteIndex: Int,
-    val x: Float,
-    val y: Float,
-    val width: Float,
-    val height: Float,
-    val depth: Float,
-    val alpha: Float,
-    val drift: Float,
-    val flip: Boolean,
-    val seed: Float,
-)
 
 /** 时段关键帧：云色、叠加色、雾/曝光/太阳强度；夜间/晨昏/白天连续插值。 */
 data class TimeKeyframe(
@@ -170,6 +178,9 @@ data class WeatherSceneSpec(
     val topArgb: Int,
     val midArgb: Int,
     val bottomArgb: Int,
+    val contentTopArgb: Int = topArgb,
+    val contentMidArgb: Int = midArgb,
+    val contentBottomArgb: Int = bottomArgb,
     val sunArgb: Int,
     val hazeArgb: Int,
     val cloudLightArgb: Int,
@@ -191,6 +202,10 @@ data class WeatherSceneSpec(
     val earthshine: Float,
     val phenomena: ScenePhenomena,
     val keyframes: WeatherKeyframes,
+    val skyVisibility: SkyVisibility = SkyVisibility.OPEN_SKY,
+    val showMoon: Boolean = false,
+    val sunVisible: Boolean = true,
+    val sunAngularDeg: Float = 0.533f,
 )
 
 /** 渲染帧计划：配置驱动后的确定性输出，GLES 引擎只读取该结构与资源清单。 */
@@ -203,6 +218,9 @@ data class FramePlan(
     val topArgb: Int,
     val midArgb: Int,
     val bottomArgb: Int,
+    val contentTopArgb: Int,
+    val contentMidArgb: Int,
+    val contentBottomArgb: Int,
     val sunArgb: Int,
     val hazeArgb: Int,
     val cloudLightArgb: Int,
@@ -210,6 +228,7 @@ data class FramePlan(
     val cloudColorArgb: Int,
     val sunX: Float,
     val sunY: Float,
+    val sunAngularDeg: Float,
     val moonX: Float,
     val moonY: Float,
     val daylight: Float,
@@ -223,8 +242,11 @@ data class FramePlan(
     val moonPhase: Float,
     val earthshine: Float,
     val phenomena: ScenePhenomena,
-    val cloudLayers: List<CloudLayerPlan>,
+    val cloudBankLayers: List<CloudBankLayer>,
     val cloudCover: Float,
+    val skyVisibility: SkyVisibility,
+    val showMoon: Boolean,
+    val sunVisible: Boolean,
     val precip: PrecipPlan,
     val fogSteps: Int,
     val lightningEnabled: Boolean,

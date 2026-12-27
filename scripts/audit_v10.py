@@ -635,8 +635,11 @@ def main() -> int:
           and "applyFog(" in shader_src and "uCloudCover" in shader_src and "uNoiseLut" in shader_src
           and "sampler3D" not in shader_src and "gl_FragDepth" not in shader_src
           and "bloom" not in shader_src.lower() and "float cols = 18.0;" in shader_src
-          and "texture(uSnowTex, q).a" in shader_src and "texture(uRainTex, vec2(qx, qy)).a" in shader_src,
-          "新着色器守卫：单张手绘感云层主图分层染色 + 雪团/雨丝精灵贴图 + 气雾；无独立云团切片、无 3D 步进/深度前景层",
+          and "texture(uSnowTex, (cellUV + q) * 0.5).a" in shader_src
+          and "uCloudOvercast" in shader_src and "uCloudCumulo" in shader_src and "uCloudThin" in shader_src
+          and "uCloudLayerA" in shader_src and "gasDeckScene(" in shader_src
+          and "texture(uRainTex, vec2(qx, qy)).a" in shader_src,
+          "新着色器守卫：阴天/积雨云/薄云三张真实云主图分层染色 + 四格雪花图集/雨丝精灵 + 气态全气体分支；无独立云团切片、无 3D 步进/深度前景层",
           "SceneShaders 统一单通道")
     check("DeviceTierSelector" in read(weatherscene_dir / "DeviceTier.kt")
           and "SceneQualitySelector" not in read(weatherscene_dir / "DeviceTier.kt")

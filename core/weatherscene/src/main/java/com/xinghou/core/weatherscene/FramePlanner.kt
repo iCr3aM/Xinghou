@@ -1,5 +1,7 @@
 package com.xinghou.core.weatherscene
 
+import com.xinghou.core.model.SceneKind
+
 /** 把 [WeatherSceneSpec] + 档位编译为确定性 [FramePlan]：同输入同输出，便于黄金测试。 */
 object FramePlanner {
     private val FULL_SCREEN_MODES = setOf(
@@ -19,7 +21,8 @@ object FramePlanner {
         val sun = lerpArgb(spec.sunArgb, sample.tintArgb, sample.tintAlpha * 0.25f)
         val haze = lerpArgb(spec.hazeArgb, sample.tintArgb, sample.tintAlpha * 0.35f)
 
-        val useKeyCloudColors = spec.mode == SceneMode.ATMOSPHERE || spec.mode == SceneMode.AIRLESS
+        val useKeyCloudColors = spec.mode == SceneMode.ATMOSPHERE &&
+            spec.skyVisibility != SkyVisibility.HAZE_SKY
         val cloudLight = if (useKeyCloudColors) {
             lerpArgb(sample.cloudLightArgb, sample.tintArgb, sample.tintAlpha * 0.30f)
         } else {
@@ -32,16 +35,26 @@ object FramePlanner {
         }
         val cloudColor = lerpArgb(spec.cloudColorArgb, sample.tintArgb, sample.tintAlpha * 0.25f)
 
-        val budget = tier.maxCloudLayers
-        val rawLayout = if (spec.mode in FULL_SCREEN_MODES || budget <= 0) {
+        val cloudAlphaMul = sample.cloudAlphaMul.coerceIn(0f, 1.2f)
+        val layers = if (spec.mode in FULL_SCREEN_MODES || spec.skyVisibility == SkyVisibility.GAS_OPAQUE) {
             emptyList()
         } else {
-            WeatherPresets.cloudLayoutsFor(spec.preset, seedKey)
-        }
-        val selected = WeatherPresets.selectCloudLayers(rawLayout, budget)
-        val cloudAlphaMul = sample.cloudAlphaMul.coerceIn(0f, 1.2f)
-        val layers = selected.map { layer ->
-            layer.copy(alpha = (layer.alpha * cloudAlphaMul).coerceIn(0f, 1f))
+            val recipe = when {
+                // 金星/土卫六：整片硫酸/有机云霭，以高覆盖阴天云幕为主，避免出现陆相积云团块
+                spec.skyVisibility == SkyVisibility.HAZE_SKY -> listOf(
+                    CloudBankLayer(WeatherPresets.BANK_OVERCAST, 1.62f, -0.05f, 0.96f, 0.50f, 0.005f),
+                    CloudBankLayer(WeatherPresets.BANK_THIN, 1.44f, 0.05f, 0.40f, 0.46f, 0.007f),
+                )
+                // 火星：稀薄水冰云，以柔薄高空云丝与淡霾为主，避免厚重积云块面
+                spec.kind == SceneKind.MARS_TWILIGHT -> listOf(
+                    CloudBankLayer(WeatherPresets.BANK_THIN, 1.55f, -0.04f, 0.50f, 0.50f, 0.008f),
+                    CloudBankLayer(WeatherPresets.BANK_OVERCAST, 1.42f, 0.04f, 0.28f, 0.46f, 0.005f),
+                )
+                else -> WeatherPresets.cloudBankLayersFor(spec.preset, tier)
+            }
+            recipe.take(WeatherPresets.bankLimit(tier)).map { layer ->
+                layer.copy(alpha = (layer.alpha * cloudAlphaMul).coerceIn(0f, 1f))
+            }
         }
 
         val precip = WeatherPresets.precipFor(spec.preset, spec.phenomena, tier)
@@ -55,6 +68,9 @@ object FramePlanner {
             topArgb = top,
             midArgb = mid,
             bottomArgb = bottom,
+            contentTopArgb = spec.contentTopArgb,
+            contentMidArgb = spec.contentMidArgb,
+            contentBottomArgb = spec.contentBottomArgb,
             sunArgb = sun,
             hazeArgb = haze,
             cloudLightArgb = cloudLight,
@@ -62,6 +78,7 @@ object FramePlanner {
             cloudColorArgb = cloudColor,
             sunX = spec.sunX,
             sunY = spec.sunY,
+            sunAngularDeg = spec.sunAngularDeg,
             moonX = spec.moonX,
             moonY = spec.moonY,
             daylight = spec.daylight,
@@ -75,8 +92,11 @@ object FramePlanner {
             moonPhase = spec.moonPhase,
             earthshine = spec.earthshine,
             phenomena = spec.phenomena,
-            cloudLayers = layers,
+            cloudBankLayers = layers,
             cloudCover = cloudCoverFor(spec.preset),
+            skyVisibility = spec.skyVisibility,
+            showMoon = spec.showMoon,
+            sunVisible = spec.sunVisible,
             precip = precip,
             fogSteps = tier.fogSteps,
             lightningEnabled = lightning,

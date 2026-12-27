@@ -19,7 +19,9 @@ import java.nio.ByteOrder
 internal class SceneGlProgram(private val assets: AssetManager) {
     private var program = 0
     private var vao = 0
-    private var cloudBank = 0
+    private var cloudOvercast = 0
+    private var cloudCumulo = 0
+    private var cloudThin = 0
     private var noiseLut = 0
     private var snowTex = 0
     private var rainTex = 0
@@ -49,9 +51,11 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         for (name in UNIFORM_NAMES) {
             uniformMap[name] = GLES20.glGetUniformLocation(program, name)
         }
-        cloudBank = loadTexture("weatherscene/cloud_bank.png", repeat = true, mipmap = true)
+        cloudOvercast = loadTexture("weatherscene/cloud_overcast.png", repeat = true, mipmap = true)
+        cloudCumulo = loadTexture("weatherscene/cloud_cumulonimbus.png", repeat = true, mipmap = true)
+        cloudThin = loadTexture("weatherscene/cloud_thin.png", repeat = true, mipmap = true)
         noiseLut = loadTexture("weatherscene/noise_lut.png", repeat = true, mipmap = false)
-        snowTex = loadTexture("weatherscene/snow_puff.png", repeat = false, mipmap = false)
+        snowTex = loadTexture("weatherscene/snow_atlas.png", repeat = false, mipmap = false)
         rainTex = loadTexture("weatherscene/rain_streak.png", repeat = false, mipmap = false)
     }
 
@@ -105,24 +109,31 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         GLES20.glUseProgram(program)
         GLES30.glBindVertexArray(vao)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, cloudBank)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, cloudOvercast)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, noiseLut)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, cloudCumulo)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE2)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, snowTex)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, cloudThin)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE3)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, noiseLut)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE4)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, snowTex)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE5)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, rainTex)
-        setInt("uCloudBank", 0)
-        setInt("uNoiseLut", 1)
-        setInt("uSnowTex", 2)
-        setInt("uRainTex", 3)
+        setInt("uCloudOvercast", 0)
+        setInt("uCloudCumulo", 1)
+        setInt("uCloudThin", 2)
+        setInt("uNoiseLut", 3)
+        setInt("uSnowTex", 4)
+        setInt("uRainTex", 5)
 
         setVec2("uResolution", width.toFloat(), height.toFloat())
         setFloat("uTime", timeSeconds)
         setFloat("uAspect", width.toFloat() / height.toFloat())
         setFloat("uParallax", (scrollFraction * 0.30f).coerceIn(0f, 0.30f))
         val visibleEnd = (heroFraction - scrollFraction).coerceIn(0f, 1f)
-        val fadeWidth = (heroFraction * 0.28f).coerceIn(0.02f, 0.35f)
+        // 沿用观测台前旧版 fadeOutBottom 节奏：英雄区后 30% 柔和淡出至整页主题背景。
+        val fadeWidth = (heroFraction * 0.30f).coerceIn(0.05f, 0.45f)
         setFloat("uFadeEnd", visibleEnd)
         setFloat("uFadeStart", (visibleEnd - fadeWidth).coerceAtLeast(0f))
         setFloat("uLite", if (plan.tier == QualityTier.LITE) 1f else 0f)
@@ -130,12 +141,16 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setColor3("uTop", plan.topArgb)
         setColor3("uMid", plan.midArgb)
         setColor3("uBottom", plan.bottomArgb)
+        setColor3("uContentTop", plan.contentTopArgb)
+        setColor3("uContentMid", plan.contentMidArgb)
+        setColor3("uContentBottom", plan.contentBottomArgb)
         setColor3("uSunColor", plan.sunArgb)
         setColor3("uHazeColor", plan.hazeArgb)
         setColor3("uCloudLight", plan.cloudLightArgb)
         setColor3("uCloudDark", plan.cloudDarkArgb)
         setColor3("uCloudColor", plan.cloudColorArgb)
         setVec2("uSunPos", plan.sunX, plan.sunY)
+        setFloat("uSunAngularDeg", plan.sunAngularDeg)
         setVec2("uMoonPos", plan.moonX, plan.moonY)
         setFloat("uMode", plan.mode.toFloat())
         setFloat("uDeckStyle", plan.deckStyle.toFloat())
@@ -152,6 +167,23 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setInt("uFogSteps", plan.fogSteps)
 
         setFloat("uCloudCover", plan.cloudCover)
+        setFloat("uSkyVisibility", plan.skyVisibility.code)
+        setFloat("uShowMoon", if (plan.showMoon) 1f else 0f)
+        setFloat("uSunVisible", if (plan.sunVisible) 1f else 0f)
+        val layerA = FloatArray(3 * 4)
+        val layerB = FloatArray(3 * 4)
+        plan.cloudBankLayers.take(3).forEachIndexed { i, layer ->
+            val base = i * 4
+            layerA[base] = layer.bank.toFloat()
+            layerA[base + 1] = layer.scaleW
+            layerA[base + 2] = layer.yTop
+            layerA[base + 3] = layer.alpha
+            layerB[base] = layer.phase
+            layerB[base + 1] = layer.breatheSpeed
+        }
+        setInt("uCloudLayerCount", plan.cloudBankLayers.size.coerceAtMost(3))
+        setVec4Array("uCloudLayerA", layerA)
+        setVec4Array("uCloudLayerB", layerB)
 
         val p = plan.phenomena
         setVec4("uPhenA", p.blueSunset, p.methaneRain, p.ironRain, p.rockRain)
@@ -230,6 +262,11 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         if (l >= 0) GLES20.glUniform4f(l, x, y, z, w)
     }
 
+    private fun setVec4Array(name: String, data: FloatArray) {
+        val l = loc(name)
+        if (l >= 0) GLES20.glUniform4fv(l, 3, data, 0)
+    }
+
     private fun setColor3(name: String, argb: Int) {
         val l = loc(name)
         if (l < 0) return
@@ -240,14 +277,13 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     }
 
     fun release() {
-        if (cloudBank != 0) {
-            GLES20.glDeleteTextures(1, intArrayOf(cloudBank), 0)
-            cloudBank = 0
+        for (tex in intArrayOf(cloudOvercast, cloudCumulo, cloudThin, noiseLut)) {
+            if (tex != 0) GLES20.glDeleteTextures(1, intArrayOf(tex), 0)
         }
-        if (noiseLut != 0) {
-            GLES20.glDeleteTextures(1, intArrayOf(noiseLut), 0)
-            noiseLut = 0
-        }
+        cloudOvercast = 0
+        cloudCumulo = 0
+        cloudThin = 0
+        if (noiseLut != 0) noiseLut = 0
         if (snowTex != 0) {
             GLES20.glDeleteTextures(1, intArrayOf(snowTex), 0)
             snowTex = 0
@@ -269,12 +305,14 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     private companion object {
         val UNIFORM_NAMES = arrayOf(
             "uResolution", "uTime", "uAspect", "uParallax", "uFadeStart", "uFadeEnd", "uLite",
-            "uTop", "uMid", "uBottom", "uSunColor", "uHazeColor", "uCloudLight", "uCloudDark", "uCloudColor",
-            "uSunPos", "uMoonPos", "uMode", "uDeckStyle", "uDaylight", "uTwilight", "uNight", "uExposure",
+            "uTop", "uMid", "uBottom", "uContentTop", "uContentMid", "uContentBottom",
+            "uSunColor", "uHazeColor", "uCloudLight", "uCloudDark", "uCloudColor",
+            "uSunPos", "uSunAngularDeg", "uMoonPos", "uMode", "uDeckStyle", "uDaylight", "uTwilight", "uNight", "uExposure",
             "uSpin", "uMoonPhase", "uEarthshine", "uStarIntensity", "uHazeDensity", "uDust",
-            "uFogSteps", "uCloudCover",
+            "uFogSteps", "uCloudCover", "uSkyVisibility", "uShowMoon", "uSunVisible",
+            "uCloudLayerCount", "uCloudLayerA", "uCloudLayerB",
             "uPhenA", "uPhenB", "uPhenC", "uPhenD", "uPhenE", "uLightning", "uPrecip", "uPrecipColor",
-            "uCloudBank", "uNoiseLut", "uSnowTex", "uRainTex",
+            "uCloudOvercast", "uCloudCumulo", "uCloudThin", "uNoiseLut", "uSnowTex", "uRainTex",
         )
     }
 }

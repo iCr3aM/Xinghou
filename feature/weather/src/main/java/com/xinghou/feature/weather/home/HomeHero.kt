@@ -19,8 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +70,14 @@ internal fun HomeHero(
     val colors = LocalXinghouColors.current
     val density = LocalDensity.current
     val palette = remember(body) { heroPalette(body) }
+    // 柔和文字阴影：只用于压在场景之上的 Hero 文字，在亮云等浅色背景上保持可读而不显生硬
+    val heroTextShadow = remember(density) {
+        Shadow(
+            color = Color.Black.copy(alpha = 0.46f),
+            offset = Offset(0f, with(density) { 1.5.dp.toPx() }),
+            blurRadius = with(density) { 11.dp.toPx() },
+        )
+    }
 
     Box(
         modifier = modifier
@@ -151,6 +161,7 @@ internal fun HomeHero(
                         maxWidth = (widthDp - 26.dp).coerceAtLeast(80.dp),
                         maxLines = 1,
                         maxSp = titleMaxSp,
+                        shadow = heroTextShadow,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Spacer(Modifier.size(8.dp))
@@ -168,6 +179,7 @@ internal fun HomeHero(
                         maxWidth = widthDp,
                         maxLines = 1,
                         maxSp = captionMaxSp,
+                        shadow = heroTextShadow,
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -202,6 +214,7 @@ internal fun HomeHero(
                             maxWidth = widthDp,
                             maxLines = 1,
                             maxSp = resolvedTempMaxSp,
+                            shadow = heroTextShadow,
                             modifier = Modifier
                                 .xinghouClickable(
                                     onClick = onToggleUnit,
@@ -225,6 +238,7 @@ internal fun HomeHero(
                         maxWidth = widthDp,
                         maxLines = 1,
                         maxSp = statusMaxSp,
+                        shadow = heroTextShadow,
                     )
                 }
             }

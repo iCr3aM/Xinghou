@@ -1881,7 +1881,11 @@ class Task10StaticGuardTest(unittest.TestCase):
 
 
 def _good_task11_guard_files() -> dict[str, str]:
-    required_lines = ["界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。"]
+    required_lines = [
+        "界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。",
+        "天气云型素材：Poly Haven CC0 1.0（Greg Zaal、Jarod Guest、Sergej Majboroda），随包附许可证文本。",
+        "雪花形态与运动参考：Skycons（公有领域，Dark Sky Company）、Meteocons（MIT，Copyright 2020-present Bas Milius）。",
+    ]
     public_lines: list[str] = []
     other_lines = ["气候数据：星候离线气候数据 v2.0", "基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构"]
     attr = "\n".join(["[REQUIRED]", *required_lines, "[PUBLIC]", *public_lines, "[OTHER]", *other_lines]) + "\n"
@@ -1890,6 +1894,7 @@ def _good_task11_guard_files() -> dict[str, str]:
             '"""生成 [REQUIRED] [PUBLIC] [OTHER] 分组署名。"""\n'
             'OFL_FILE = "app/src/main/assets/licenses/SarasaGothic-OFL.txt"\n'
             'FONT_LINE = "界面字体 Sarasa UI SC（SIL Open Font License 1.1）"\n'
+            'WEATHER_LINES = ["天气云型素材：Poly Haven CC0 1.0", "雪花参考：Skycons（公有领域）、Meteocons（MIT，Bas Milius）"]\n'
             'if "--check" in args:\n    print("不一致")\n'
             'if "\\u00b7" in joined:\n    problems.append("dot")\n'
         ),

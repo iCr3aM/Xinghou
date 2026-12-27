@@ -181,19 +181,24 @@ def audit_logic_guards() -> None:
           and "baseHighC <= -8.0 && intensityRoll >= 70 -> \"大雪\"" in climate_src
           and "private fun roll100(vararg parts: Long): Int" in climate_src
           and "snowHeavinessFor(" in adapter_src and "rainHeavinessFor(" in adapter_src
-          and "vec4 snowLayer(" in shader_src and "texture(uSnowTex, q).a" in shader_src
+          and "vec4 snowLayer(" in shader_src and "texture(uSnowTex, (cellUV + q) * 0.5).a" in shader_src
           and "vec4 rainLayer(" in shader_src and "float cols = 18.0;" in shader_src
           and "texture(uRainTex, vec2(qx, qy)).a" in shader_src
-          and "applyCloudBank(" in shader_src and "texture(uCloudBank, buv)" in shader_src
-          and "uCloudCover" in shader_src
+          and "applyCloudBank(" in shader_src and "uCloudOvercast" in shader_src
+          and "uCloudCumulo" in shader_src and "uCloudThin" in shader_src
+          and "uCloudLayerCount" in shader_src and "uCloudCover" in shader_src
           and "cloudCover = cloudCoverFor(spec.preset)" in planner_src
+          and "gasDeckScene(" in shader_src and "uSkyVisibility" in shader_src
+          and "uSunVisible" in shader_src and "uShowMoon" in shader_src
+          and "enum class SkyVisibility" in types_src and "fun visibilityFor(kind: SceneKind)" in adapter_src
+          and "fun screenSunPosition(" in adapter_src
           and "float kind = uPrecip.x;" in shader_src and "PrecipKind.SNOW" in presets_src
           and "snowLayers" in types_src and "rainLayers" in types_src
           and "HIGH(\"high\", 1.0f, 12, 5, 4, 6" in types_src
           and "MEDIUM(\"medium\", 0.75f, 8, 4, 3, 4" in types_src
           and "LOW(\"low\", 0.5f, 4, 3, 2, 0" in types_src
           and "LITE(\"lite\", 0.6f, 3, 2, 2, 0" in types_src,
-          "气候强度与降水守卫：ScenePhenomena 雨雪强度直通适配层；雪为雪团精灵粒子、雨为 18 轨雨丝精灵，层数按档位裁剪、强度只改密度",
+          "气候强度与天空守卫：雨雪强度直通适配层；三云型主图分层 + 雪花图集/雨丝精灵；天空可见度矩阵、太阳方位高度映射与气态行星全气体分支",
           "ScenePhenomena + WeatherSceneAdapter + SceneShaders")
     check("private fun marsCondition(tau: Double, lsDeg: Double, latDeg: Double)" in climate_src
           and "marsPolarFrost" in climate_src and "marsPolarHood" in climate_src
@@ -452,10 +457,14 @@ def audit_logic_guards() -> None:
           and "fun earthshine(" in moon_policy and moon_test.is_file(),
           "D4 月球守卫：星空/月盘真实月相与地照纯函数/单测保留，无月面地形",
           "SceneShaders moon disc + MoonPhasePolicy")
-    check("uDeckStyle" in shader_src and "float bands = sin(sy * 30.0 + bandNoise * 7.0);" in shader_src
+    check("gasDeckScene(" in shader_src and "uDeckStyle" in shader_src
+          and "float bandMain = sin(y * 24.0" in shader_src and "float y = clamp(uv.y * 1.85" in shader_src
+          and "float wisp = fbm2(" in shader_src
           and "uSpin" in shader_src and "phenomena = phenomena" in adapter_src and "deckStyle" in planner_src
-          and "SceneMode.DECK" in adapter_src,
-          "气态行星守卫：新引擎配置驱动云带 + 涡旋/环系参数，无实时 3D 步进", "SceneShaders deck + Adapter")
+          and "SceneMode.DECK" in adapter_src and "SkyVisibility.GAS_OPAQUE" in adapter_src
+          and "uSkyVisibility > 2.5 && uSkyVisibility < 3.5" in shader_src,
+          "气态行星守卫：全屏气体云顶（无太阳/星空/地平线），配置驱动带纹/湍流/风暴/环系参数，无实时 3D 步进",
+          "SceneShaders gasDeckScene + Adapter")
     check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
           and "SnapLayoutInfoProvider(" in hourly_src and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
           and "drawBehind" in hourly_src,
@@ -469,8 +478,10 @@ def audit_logic_guards() -> None:
           and settings_src.count('InfoRow("') <= 2
           and "XinghouSheet(" in settings_src and "素材与许可" in settings_src
           and "[REQUIRED]" in attr_src and "SIL Open Font License 1.1" in attr_src
-          and "CC BY" not in attr_src and "场景素材" not in attr_src and chr(0xB7) not in attr_src,
-          "C10/D2 守卫：设置页单位优先、数据来源≤2 行、分组署名仅保留字体与数据来源、无真实场景素材署名",
+          and "CC BY" not in attr_src and "场景素材" not in attr_src and chr(0xB7) not in attr_src
+          and "Poly Haven" in attr_src and "CC0" in attr_src
+          and "Skycons" in attr_src and "Meteocons" in attr_src and "Bas Milius" in attr_src,
+          "C10/D2 守卫：设置页单位优先、数据来源≤2 行、分组署名含字体与公开许可天气视觉素材及版权声明",
           "SettingsScreen + attribution")
     check("frameRect()" in gauges_src and "PressureTrack(" in gauges_src
           and "StrokeWidth = 2.4.dp" in gauges_src and "CursorRadius = 3.dp" in gauges_src
@@ -526,13 +537,18 @@ def audit_logic_guards() -> None:
           "旧引擎清理：core:renderer 与 AGSL/软件/前景层运行时已删除", "无旧引擎文件")
     assets_dir = ROOT / "core/weatherscene/src/main/assets/weatherscene"
     manifest_ok = (assets_dir / "assets_manifest.json").is_file()
-    check(manifest_ok and (assets_dir / "cloud_bank.png").is_file()
-          and (assets_dir / "snow_puff.png").is_file()
+    check(manifest_ok and (assets_dir / "cloud_overcast.png").is_file()
+          and (assets_dir / "cloud_cumulonimbus.png").is_file()
+          and (assets_dir / "cloud_thin.png").is_file()
+          and (assets_dir / "snow_atlas.png").is_file()
           and (assets_dir / "rain_streak.png").is_file()
           and (assets_dir / "noise_lut.png").is_file()
           and (assets_dir / "overlay_snow.png").is_file()
-          and (ROOT / "scripts/build_weather_assets.py").is_file(),
-          "新引擎资产：程序化生成云层主图/雨雪精灵/噪声 LUT/整景叠加图与清单入库", "weatherscene assets")
+          and (assets_dir / "sources_manifest.json").is_file()
+          and (ROOT / "scripts/build_weather_assets.py").is_file()
+          and (ROOT / "scripts/import_reference_weather_assets.py").is_file(),
+          "新引擎资产：阴天/积雨云/薄云主图 + 四格雪图集 + 雨丝/噪声/整景叠加图与公开许可来源清单入库",
+          "weatherscene assets")
 
 
 def audit_catalog_and_physics() -> None:
@@ -812,10 +828,14 @@ def audit_scene_plate_units_tokens() -> None:
     check(not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
           and not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
           and not (ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt").exists()
-          and manifest.get("procedural") is True and manifest.get("thirdParty") is False
-          and "PIL" in read("scripts/build_weather_assets.py"),
-          "B1/D2 场景守卫：旧真实底图资产与 ScenePlate 已移除；新引擎全部为离线程序化资产并登记清单",
-          "weatherscene assets procedural + no third-party images")
+          and manifest.get("thirdParty") is True and len(manifest.get("sources", [])) == 3
+          and all(s.get("source", {}).get("license") == "CC0-1.0" for s in manifest.get("sources", []))
+          and len(manifest.get("cloudBanks", [])) == 3
+          and all((ROOT / "core/weatherscene/src/main/assets" / rel).is_file() for rel in manifest.get("licenses", []))
+          and "PIL" in read("scripts/build_weather_assets.py")
+          and "sha256" in read("scripts/import_reference_weather_assets.py"),
+          "B1/D2 场景守卫：旧底图与 ScenePlate 已移除；三云型主图为公开 CC0 素材派生并登记来源/许可/哈希，随包附许可证",
+          "weatherscene assets licensed + provenance")
 
     advice_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/advice/AdviceEngine.kt")
     special_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt")
@@ -1647,9 +1667,11 @@ def check_task11_guards(files: dict[str, str], run_check: bool = False) -> list[
         "三段头生成": "[REQUIRED]" in script and "[PUBLIC]" in script and "[OTHER]" in script,
         "支持 --check 幂等校验": "--check" in script and "不一致" in script,
         "字体 OFL 校验": "OFL_FILE" in script and "SIL Open Font License 1.1" in script,
-        "无真实场景素材署名": "CC BY" not in script and "ScenePlate" not in script and "manifest" not in script,
-        "必署 1 行（字体）": len(required) == 1
-            and any("SIL Open Font License 1.1" in line for line in required),
+        "无未授权素材署名": "CC BY" not in script and "ScenePlate" not in script,
+        "必署 3 行（字体 + 天气视觉素材）": len(required) == 3
+            and any("SIL Open Font License 1.1" in line for line in required)
+            and any("Poly Haven" in line and "CC0" in line for line in required)
+            and any("Skycons" in line and "Meteocons" in line and "Bas Milius" in line for line in required),
         "公有领域为空与其他 2 行": len(public) == 0 and len(other) == 2,
         "署名资源无禁用间隔号": chr(0xB7) not in attr and "气候态参考值" not in attr and "系统权限" not in attr,
     }

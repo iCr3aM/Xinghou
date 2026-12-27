@@ -51,12 +51,13 @@ object WeatherSceneAdapter {
         } else {
             0f
         }
-        val starIntensity = when (mode) {
-            SceneMode.AIRLESS -> 0.88f
-            SceneMode.DECK -> 0.45f * night
-            SceneMode.ATMOSPHERE -> (night * (0.55f + 0.45f * night)).coerceIn(0f, 1f)
-            else -> 0f
+        val skyVisibility = visibilityFor(kind)
+        val starIntensity = when (skyVisibility) {
+            SkyVisibility.AIRLESS -> 0.88f
+            SkyVisibility.OPEN_SKY -> (night * (0.55f + 0.45f * night)).coerceIn(0f, 1f)
+            SkyVisibility.HAZE_SKY, SkyVisibility.GAS_OPAQUE, SkyVisibility.EMISSIVE -> 0f
         }
+        val showMoon = kind == SceneKind.EARTH_NIGHT_CLOUD && night > 0.25f
         val baseCloudLight = when {
             deck != null -> argbOf(deck.cloudLight.toArgb())
             kind == SceneKind.VENUS_CLOUD -> 0xFFF2D8A8.toInt()
@@ -75,10 +76,17 @@ object WeatherSceneAdapter {
             kind == SceneKind.EXO_ROCKY -> argbOf(palette.accentStart.toArgb())
             else -> 0xFFDCE6F5.toInt()
         }
-        val hazeColor = lerpArgb(colorOf(palette.bottom.toArgb()), sunColor, 0.35f)
-        val sunPos = lighting.screenX to lighting.screenY
+        val hazeColor = when (kind) {
+            SceneKind.VENUS_CLOUD -> 0xFFD8A860.toInt()
+            SceneKind.TITAN -> 0xFFD89048.toInt()
+            else -> lerpArgb(colorOf(palette.bottom.toArgb()), sunColor, 0.35f)
+        }
+        val sunPos = screenSunPosition(body.solarElevationDeg, body.solarAzimuthDeg)
         val moonX = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.82f else sunPos.first
-        val moonY = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.46f else sunPos.second
+        val moonY = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.20f else sunPos.second
+        val sunVisible = skyVisibility == SkyVisibility.HAZE_SKY ||
+            (body.solarElevationDeg > -1.0 &&
+                skyVisibility != SkyVisibility.GAS_OPAQUE && skyVisibility != SkyVisibility.EMISSIVE)
         return WeatherSceneSpec(
             bodyId = body.id,
             kind = kind,
@@ -88,6 +96,9 @@ object WeatherSceneAdapter {
             topArgb = colorOf(palette.top.toArgb()),
             midArgb = colorOf(palette.mid.toArgb()),
             bottomArgb = colorOf(palette.bottom.toArgb()),
+            contentTopArgb = colorOf(palette.contentTop.toArgb()),
+            contentMidArgb = colorOf(palette.contentMid.toArgb()),
+            contentBottomArgb = colorOf(palette.contentBottom.toArgb()),
             sunArgb = sunColor,
             hazeArgb = hazeColor,
             cloudLightArgb = baseCloudLight,
@@ -109,7 +120,59 @@ object WeatherSceneAdapter {
             earthshine = earthshine,
             phenomena = phenomena,
             keyframes = keyframes,
+            skyVisibility = skyVisibility,
+            showMoon = showMoon,
+            sunVisible = sunVisible,
+            sunAngularDeg = sunAngularDiameterDeg(body),
         )
+    }
+
+    /**
+     * 面向南天视角的太阳屏幕位置：东侧在左、西侧在右，正午偏上，地平线贴近英雄区底部。
+     * 结果始终落在可见天空带（y 0.14..0.46），不因旧通用安全区压缩而落到英雄区淡出带之外。
+     */
+    fun screenSunPosition(elevationDeg: Double, azimuthDeg: Double): Pair<Float, Float> {
+        val elev = elevationDeg.coerceIn(-90.0, 90.0)
+        val az = ((azimuthDeg % 360.0) + 360.0) % 360.0
+        val sinElev = kotlin.math.sin(Math.toRadians(elev))
+        val cosElev = kotlin.math.cos(Math.toRadians(elev))
+        val x = (0.5 + kotlin.math.sin(Math.toRadians(az - 180.0)) * 0.36 * cosElev)
+            .toFloat().coerceIn(0.08f, 0.92f)
+        val y = (0.30 - sinElev * 0.22).toFloat().coerceIn(0.08f, 0.30f)
+        return x to y
+    }
+
+    /**
+     * 太阳在该天体天空中的视直径（度）：以 1 AU 处 0.533° 为基准，按轨道半长轴反比换算。
+     * 水星约 1.38°、金星约 0.74°、月球/地球约 0.53°、火星约 0.35°、木星约 0.10°、土星约 0.056°。
+     */
+    fun sunAngularDiameterDeg(body: CelestialBody): Float {
+        val parent = body.parentBodyId.lowercase()
+        val au = when {
+            parent.startsWith("mercury") -> 0.387
+            parent.startsWith("venus") -> 0.723
+            parent.startsWith("earth") || parent.startsWith("moon") -> 1.0
+            parent.startsWith("mars") -> 1.524
+            parent.startsWith("jupiter") || parent == "io" || parent.startsWith("europa") ||
+                parent.startsWith("ganymede") || parent.startsWith("callisto") -> 5.203
+            parent.startsWith("saturn") || parent.startsWith("titan") || parent.startsWith("enceladus") -> 9.537
+            parent.startsWith("uranus") -> 19.191
+            parent.startsWith("neptune") -> 30.07
+            parent.startsWith("pluto") -> 39.482
+            else -> 1.0
+        }
+        return (0.5333 / au).toFloat()
+    }
+
+    /** 场景天空可见度：区分看得到天空、浓霾/云雾、真空无大气、气态行星全气体与自发光天体。 */
+    fun visibilityFor(kind: SceneKind): SkyVisibility = when (kind) {
+        SceneKind.SUN_PHOTOSPHERE, SceneKind.BLACK_HOLE, SceneKind.SUPERNOVA_REMNANT,
+        SceneKind.SUPERNOVA_PROGENITOR, SceneKind.MAGNETAR, SceneKind.GALAXY, SceneKind.DEEP_SEA -> SkyVisibility.EMISSIVE
+        SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS, SceneKind.NEPTUNE_BANDS,
+        SceneKind.EXO_HOT_JUPITER, SceneKind.EXO_SUB_NEPTUNE, SceneKind.HOT_JUPITER -> SkyVisibility.GAS_OPAQUE
+        SceneKind.VENUS_CLOUD, SceneKind.TITAN -> SkyVisibility.HAZE_SKY
+        SceneKind.MOON_NIGHT, SceneKind.MERCURY_SOLAR, SceneKind.PLUTO_ICE, SceneKind.ENCELADUS -> SkyVisibility.AIRLESS
+        else -> SkyVisibility.OPEN_SKY
     }
 
     fun snapshotName(body: CelestialBody): String {

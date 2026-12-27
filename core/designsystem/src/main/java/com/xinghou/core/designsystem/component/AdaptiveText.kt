@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +52,7 @@ fun XinghouText(
     maxSp: Float? = null,
     overflow: TextOverflow = TextOverflow.Clip,
     lineBreak: LineBreak? = null,
+    shadow: Shadow? = null,
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
@@ -84,6 +86,7 @@ fun XinghouText(
         fontWeight = fontWeight ?: base.fontWeight,
         textAlign = textAlign ?: base.textAlign,
         lineBreak = lineBreak ?: base.lineBreak,
+        shadow = shadow ?: base.shadow,
     )
     Text(
         text = text,

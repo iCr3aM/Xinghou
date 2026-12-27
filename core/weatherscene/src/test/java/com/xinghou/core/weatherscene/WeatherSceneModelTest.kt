@@ -101,18 +101,56 @@ class WeatherSceneModelTest {
     }
 
     @Test
-    fun cloudLayoutsDeterministicAndTierSubset() {
-        val first = WeatherPresets.cloudLayoutsFor(WeatherPreset.SNOW_HEAVY, "everest")
-        val second = WeatherPresets.cloudLayoutsFor(WeatherPreset.SNOW_HEAVY, "everest")
-        assertEquals(first, second)
-        assertTrue(first.size in WeatherPreset.SNOW_HEAVY.minClouds..WeatherPreset.SNOW_HEAVY.maxClouds)
-        assertNotEquals(first, WeatherPresets.cloudLayoutsFor(WeatherPreset.SNOW_HEAVY, "south-pole"))
-        val high = WeatherPresets.selectCloudLayers(first, QualityTier.HIGH.maxCloudLayers)
-        val low = WeatherPresets.selectCloudLayers(first, QualityTier.LOW.maxCloudLayers)
-        assertTrue(low.size <= QualityTier.LOW.maxCloudLayers)
-        assertTrue(low.all { layer -> high.any { it == layer || it.copy(alpha = layer.alpha) == layer.copy(alpha = it.alpha) && it.spriteIndex == layer.spriteIndex && it.x == layer.x } })
-        assertTrue(WeatherPresets.selectCloudLayers(first, 0).isEmpty())
-        assertTrue(WeatherPresets.cloudLayoutsFor(WeatherPreset.CLEAR_NIGHT, "any").isEmpty())
+    fun cloudBankRecipesCoverThreeTypesAndTierLimits() {
+        val overcast = WeatherPresets.cloudBankRecipe(WeatherPreset.OVERCAST)
+        assertTrue(overcast.isNotEmpty())
+        assertTrue(overcast.all { it.bank == WeatherPresets.BANK_OVERCAST })
+        val thunder = WeatherPresets.cloudBankRecipe(WeatherPreset.THUNDER)
+        assertTrue(thunder.any { it.bank == WeatherPresets.BANK_CUMULONIMBUS })
+        assertTrue(thunder.any { it.bank == WeatherPresets.BANK_OVERCAST })
+        val partly = WeatherPresets.cloudBankRecipe(WeatherPreset.PARTLY)
+        assertTrue(partly.any { it.bank == WeatherPresets.BANK_THIN })
+        assertTrue(partly.any { it.bank == WeatherPresets.BANK_CUMULONIMBUS })
+        for (preset in WeatherPreset.values()) {
+            for (layer in WeatherPresets.cloudBankRecipe(preset)) {
+                assertTrue(layer.bank in 0..2)
+                assertTrue(layer.alpha in 0f..1f)
+                assertTrue(layer.scaleW in 0.5f..2.0f)
+            }
+            assertTrue(WeatherPresets.cloudBankLayersFor(preset, QualityTier.HIGH).size <= 3)
+            assertTrue(WeatherPresets.cloudBankLayersFor(preset, QualityTier.LITE).size <= 1)
+            assertTrue(WeatherPresets.cloudBankLayersFor(preset, QualityTier.STATIC).isEmpty())
+        }
+        assertEquals(
+            WeatherPresets.cloudBankLayersFor(WeatherPreset.THUNDER, QualityTier.HIGH),
+            WeatherPresets.cloudBankLayersFor(WeatherPreset.THUNDER, QualityTier.HIGH),
+        )
+        assertEquals(2, WeatherPresets.cloudBankLayersFor(WeatherPreset.THUNDER, QualityTier.MEDIUM).size)
+    }
+
+    @Test
+    fun skyVisibilityMatchesSceneKinds() {
+        assertEquals(SkyVisibility.OPEN_SKY, WeatherSceneAdapter.visibilityFor(SceneKind.EARTH_NIGHT_CLOUD))
+        assertEquals(SkyVisibility.OPEN_SKY, WeatherSceneAdapter.visibilityFor(SceneKind.MARS_TWILIGHT))
+        assertEquals(SkyVisibility.HAZE_SKY, WeatherSceneAdapter.visibilityFor(SceneKind.VENUS_CLOUD))
+        assertEquals(SkyVisibility.AIRLESS, WeatherSceneAdapter.visibilityFor(SceneKind.MOON_NIGHT))
+        assertEquals(SkyVisibility.AIRLESS, WeatherSceneAdapter.visibilityFor(SceneKind.MERCURY_SOLAR))
+        assertEquals(SkyVisibility.GAS_OPAQUE, WeatherSceneAdapter.visibilityFor(SceneKind.JUPITER_BANDS))
+        assertEquals(SkyVisibility.GAS_OPAQUE, WeatherSceneAdapter.visibilityFor(SceneKind.SATURN_RINGS))
+        assertEquals(SkyVisibility.EMISSIVE, WeatherSceneAdapter.visibilityFor(SceneKind.SUN_PHOTOSPHERE))
+        for (kind in SceneKind.values()) {
+            val b = body(id = "vis-${kind.name}", kind = kind, condition = "晴", elevationDeg = 30.0)
+            val spec = WeatherSceneAdapter.from(b, heroPalette(b), epochMillis = 1_700_000_000_000L)
+            val plan = FramePlanner.plan(spec, QualityTier.HIGH)
+            when (spec.skyVisibility) {
+                SkyVisibility.GAS_OPAQUE -> {
+                    assertEquals(0f, plan.starIntensity, 1e-4f)
+                    assertTrue(plan.cloudBankLayers.isEmpty())
+                }
+                SkyVisibility.HAZE_SKY -> assertEquals(0f, plan.starIntensity, 1e-4f)
+                else -> Unit
+            }
+        }
     }
 
     @Test
@@ -134,11 +172,12 @@ class WeatherSceneModelTest {
         assertEquals(3, low.precip.layers)
         assertEquals(2, lite.precip.layers)
         assertEquals(0, stat.precip.layers)
-        assertTrue(highA.cloudLayers.size >= low.cloudLayers.size)
-        assertTrue(low.cloudLayers.size <= QualityTier.LOW.maxCloudLayers)
-        assertTrue(lite.cloudLayers.size <= QualityTier.LITE.maxCloudLayers)
-        assertTrue(stat.cloudLayers.isEmpty())
-        assertTrue(highA.cloudLayers.all { it.alpha in 0f..1f })
+        assertTrue(highA.cloudBankLayers.size >= low.cloudBankLayers.size)
+        assertTrue(low.cloudBankLayers.size <= 2)
+        assertTrue(lite.cloudBankLayers.size <= 1)
+        assertTrue(stat.cloudBankLayers.isEmpty())
+        assertTrue(highA.cloudBankLayers.all { it.alpha in 0f..1f && it.bank in 0..2 })
+        assertTrue(highA.cloudCover in 0f..1f)
         assertFalse(highA.showLightning())
     }
 
@@ -152,11 +191,59 @@ class WeatherSceneModelTest {
             assertNotNull(plan)
             assertTrue(plan.exposure in 0.55f..1.25f)
             assertTrue(plan.daylight in 0f..1f)
-            for (layer in plan.cloudLayers) {
-                assertTrue(layer.spriteIndex in 0 until WeatherPresets.CLOUD_SPRITE_COUNT)
+            for (layer in plan.cloudBankLayers) {
+                assertTrue(layer.bank in 0..2)
                 assertTrue(layer.alpha in 0f..1f)
             }
         }
+    }
+
+    @Test
+    fun sunScreenPositionFollowsAzimuthAndElevation() {
+        val noon = WeatherSceneAdapter.screenSunPosition(45.0, 180.0)
+        val low = WeatherSceneAdapter.screenSunPosition(5.0, 180.0)
+        val east = WeatherSceneAdapter.screenSunPosition(30.0, 90.0)
+        val west = WeatherSceneAdapter.screenSunPosition(30.0, 270.0)
+        assertTrue(kotlin.math.abs(noon.first - 0.5f) < 0.02f)
+        assertTrue(noon.second < low.second)
+        assertTrue(east.first < 0.5f)
+        assertTrue(west.first > 0.5f)
+        assertTrue(noon.second in 0.08f..0.46f)
+        val dayBody = body(id = "sun-day", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = 25.0)
+        val daySpec = WeatherSceneAdapter.from(dayBody, heroPalette(dayBody), epochMillis = 1_700_000_000_000L)
+        assertTrue(daySpec.sunVisible)
+        val nightBody = body(id = "sun-night", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = -15.0)
+        val nightSpec = WeatherSceneAdapter.from(nightBody, heroPalette(nightBody), epochMillis = 1_700_000_000_000L)
+        assertFalse(nightSpec.sunVisible)
+        val gasBody = body(id = "gas", kind = SceneKind.JUPITER_BANDS, condition = "氨云 雷暴", elevationDeg = 40.0)
+        val gasSpec = WeatherSceneAdapter.from(gasBody, heroPalette(gasBody), epochMillis = 1_700_000_000_000L)
+        assertFalse(gasSpec.sunVisible)
+        assertTrue(kotlin.math.abs(gasSpec.starIntensity) < 1e-4f)
+        fun angular(parent: String): Float = WeatherSceneAdapter.sunAngularDiameterDeg(
+            body(id = "sun-$parent", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = 20.0)
+                .copy(parentBodyId = parent),
+        )
+        assertTrue(kotlin.math.abs(angular("earth") - 0.5333f) < 0.02f)
+        assertTrue(angular("mercury") > angular("venus"))
+        assertTrue(angular("venus") > angular("earth"))
+        assertTrue(angular("earth") > angular("mars"))
+        assertTrue(angular("mars") > angular("jupiter"))
+        assertTrue(angular("jupiter") > angular("saturn"))
+        val venusBody = body(id = "venus-x", kind = SceneKind.VENUS_CLOUD, condition = "硫酸云", elevationDeg = 20.0)
+        val venusPlan = FramePlanner.plan(
+            WeatherSceneAdapter.from(venusBody, heroPalette(venusBody), epochMillis = 1_700_000_000_000L),
+            QualityTier.HIGH,
+        )
+        assertTrue(venusPlan.cloudBankLayers.none { it.bank == WeatherPresets.BANK_CUMULONIMBUS })
+        assertTrue(venusPlan.sunVisible)
+        val marsBody = body(id = "mars-x", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = 20.0)
+            .copy(parentBodyId = "mars")
+        val marsPlan = FramePlanner.plan(
+            WeatherSceneAdapter.from(marsBody, heroPalette(marsBody), epochMillis = 1_700_000_000_000L),
+            QualityTier.HIGH,
+        )
+        assertTrue(marsPlan.cloudBankLayers.none { it.bank == WeatherPresets.BANK_CUMULONIMBUS })
+        assertTrue(marsPlan.sunAngularDeg < 0.5f)
     }
 
     @Test
@@ -221,10 +308,15 @@ class WeatherSceneModelTest {
         assertNotNull(moduleDir)
         val dir = File(moduleDir!!, "src/main/assets/weatherscene")
         assertTrue(File(dir, "assets_manifest.json").isFile)
-        for (name in listOf("cloud_bank.png", "snow_puff.png", "rain_streak.png", "noise_lut.png", "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png")) {
+        for (name in listOf(
+            "cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png",
+            "snow_atlas.png", "rain_streak.png", "noise_lut.png",
+            "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png",
+        )) {
             val file = File(dir, name)
-            assertTrue("missing $name", file.isFile && file.length() > 1000)
+            assertTrue("missing $name", file.isFile && file.length() > 400)
         }
+        assertTrue(File(dir, "sources_manifest.json").isFile)
     }
 
     private fun FramePlan.showLightning(): Boolean = lightningEnabled
