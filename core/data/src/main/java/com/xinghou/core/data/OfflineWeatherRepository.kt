@@ -182,6 +182,12 @@ class OfflineWeatherRepository(
         }
     }
 
+    override suspend fun snapshotSelectedBody(epochMillis: Long): CelestialBody? {
+        ready.await()
+        val base = bodiesFlow.value.firstOrNull { it.id == selectedBodyId.value } ?: return null
+        return bodyWithWeather(base, epochMillis)
+    }
+
     @Synchronized
     private fun bodyWithWeather(base: CelestialBody, now: Long): CelestialBody {
         val key = base.id to now

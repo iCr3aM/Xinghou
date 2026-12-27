@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">星候</string>
+    <string name="widget_label">星候天气</string>
+    <string name="widget_description">当前目的地天气</string>
+    <string name="widget_range">最高 %1$s  最低 %2$s</string>
 </resources>

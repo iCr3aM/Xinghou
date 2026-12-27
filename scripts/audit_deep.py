@@ -2875,6 +2875,76 @@ def audit_n1_guards() -> None:
     )
 
 
+def audit_n2_guards() -> None:
+    import xml.etree.ElementTree as ET
+    content = read("core/domain/src/main/kotlin/com/xinghou/core/domain/widget/WeatherWidgetContent.kt")
+    store = read("app/src/main/java/com/xinghou/weather/widget/WidgetSnapshotStore.kt")
+    updater = read("app/src/main/java/com/xinghou/weather/widget/WeatherWidgetUpdater.kt")
+    provider = read("app/src/main/java/com/xinghou/weather/widget/WeatherWidgetProvider.kt")
+    application = read("app/src/main/java/com/xinghou/weather/XinghouApplication.kt")
+    manifest = read("app/src/main/AndroidManifest.xml")
+    widget_info = read("app/src/main/res/xml/weather_widget_info.xml")
+    small_layout = read("app/src/main/res/layout/widget_weather_small.xml")
+    wide_layout = read("app/src/main/res/layout/widget_weather_wide.xml")
+    background = read("app/src/main/res/drawable/widget_weather_background.xml")
+    app_gradle = read("app/build.gradle.kts")
+    all_src = "\n".join(t for _, t in kotlin_sources())
+
+    check(
+        all(x in content for x in [
+            "WeatherWidgetContentFactory", "AlertReminderPolicy.activeAlerts", "TemperatureFormatter.formatBody",
+            "body.displayTitle", "WIDE_MIN_WIDTH_DP = 200f", "WeatherWidgetLayout.SMALL",
+            "WeatherWidgetLayout.WIDE",
+        ]) and "WeatherWidgetContentTest.kt" in "\n".join(
+            p.as_posix() for p in (ROOT / "core/domain/src/test").rglob("*.kt")),
+        "N2 守卫：小组件内容离线派生与 2×2/4×2 宽度策略",
+        "WeatherWidgetContent + WeatherWidgetContentTest",
+    )
+    check(
+        all(x in store for x in ["xinghou_widget_snapshot", "fun load()", "fun saveIfChanged", "signature()"])
+        and all(x in updater for x in [
+            "FRESH_WINDOW_MILLIS", "loadSnapshot", "snapshotSelectedBody",
+            "AppWidgetManager.getInstance", "OPTION_APPWIDGET_MIN_WIDTH", "updateAppWidget",
+            "RemoteViews", "R.layout.widget_weather_small", "R.layout.widget_weather_wide",
+            "EXTRA_OPEN_BODY_ID",
+        ])
+        and "WeatherWidgetProvider" in provider and "ACTION_APPWIDGET_UPDATE" in provider
+        and "WeatherWidgetProvider" in manifest and "android.appwidget.provider" in manifest,
+        "N2 守卫：缓存优先、离线重算与进程重建刷新",
+        "WidgetSnapshotStore + WeatherWidgetUpdater + WeatherWidgetProvider",
+    )
+    check(
+        "updatePeriodMillis=\"1800000\"" in widget_info and 'android:minWidth="110dp"' in widget_info
+        and 'android:minHeight="110dp"' in widget_info and "resizeMode" in widget_info
+        and all(x in small_layout for x in [
+            'android:id="@+id/widget_root"', 'android:id="@+id/widget_title"',
+            'android:id="@+id/widget_temperature"', 'android:id="@+id/widget_condition"',
+            'android:autoSizeTextType="uniform"', 'android:fontFeatureSettings="tnum"',
+        ])
+        and all(x in wide_layout for x in [
+            'android:id="@+id/widget_root"', 'android:id="@+id/widget_title"',
+            'android:id="@+id/widget_temperature"', 'android:id="@+id/widget_condition"',
+            'android:id="@+id/widget_range"', 'android:id="@+id/widget_detail"',
+            'android:autoSizeTextType="uniform"', 'android:fontFeatureSettings="tnum"',
+        ])
+        and "#0B0E14" in background and "corners" in background,
+        "N2 守卫：2×2 与 4×2 深色观测台排版、tnum 与 200% 字号自适应",
+        "weather_widget_info + small/wide layouts",
+    )
+    check(
+        "androidx.glance" not in app_gradle and "androidx.glance" not in read("gradle/libs.versions.toml")
+        and "GlanceAppWidget" not in all_src and "androidx.work" not in app_gradle,
+        "N2 守卫：平台 RemoteViews 实现，不引入 Glance/WorkManager 合并权限",
+        "零新增依赖与零网络权限",
+    )
+    check(
+        "combine(" in application and "observeSelectedBody" in application and "saveIfChanged" in application
+        and "WeatherWidgetUpdater.updateAll" in application and "snapshotSelectedBody" in updater,
+        "N2 守卫：首页选中目的地、温度单位与天气变化同步桌面卡片缓存",
+        "XinghouApplication collector",
+    )
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -2892,6 +2962,7 @@ def main() -> int:
     audit_h1_guards()
     audit_h2_guards()
     audit_n1_guards()
+    audit_n2_guards()
     audit_renderer_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()

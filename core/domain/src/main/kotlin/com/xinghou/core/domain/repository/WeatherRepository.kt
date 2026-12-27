@@ -23,6 +23,10 @@ interface WeatherRepository {
         return ids.mapNotNull { byId[it] }
     }
 
+    /** 供桌面小组件读取当前选中目的地的最新离线计算结果。 */
+    suspend fun snapshotSelectedBody(epochMillis: Long): CelestialBody? =
+        observeSelectedBody().first()
+
     /**
      * 仅地球数据源需要实现联网刷新；非地球离线数据返回 Result.success(Unit)。
      * 正式版本应通过自有 BFF 代理，不把任何第三方 Key 放进 APK。
