@@ -44,7 +44,8 @@ def audit_rules_and_outline() -> None:
     manifest_tree = ET.fromstring(read("app/src/main/AndroidManifest.xml"))
     perms = [p.attrib.get("{http://schemas.android.com/apk/res/android}name", "")
              for p in manifest_tree.findall("uses-permission")]
-    check(not perms, "全局规则：零联网权限", "Manifest uses-permission 为空")
+    check(perms == ["android.permission.POST_NOTIFICATIONS"], "全局规则：零联网权限，仅声明通知权限",
+          "Manifest uses-permission 仅 POST_NOTIFICATIONS" if perms == ["android.permission.POST_NOTIFICATIONS"] else ", ".join(perms))
     net_patterns = [
         r"java\.net\.", r"HttpURLConnection", r"OkHttpClient", r"Retrofit",
         r"URL\(", r"Socket\(", r"openConnection", r"https?://api\.",

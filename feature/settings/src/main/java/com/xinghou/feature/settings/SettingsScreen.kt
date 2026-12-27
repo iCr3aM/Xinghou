@@ -1,5 +1,14 @@
 package com.xinghou.feature.settings
 
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +42,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xinghou.core.designsystem.component.Hairline
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
@@ -68,6 +78,19 @@ fun SettingsRoute(
     val unit by (settingsRepository?.observeTemperatureUnit()
         ?: remember { kotlinx.coroutines.flow.flowOf(TemperatureUnit.CELSIUS) })
         .collectAsStateWithLifecycle(initialValue = TemperatureUnit.CELSIUS)
+    val remindersEnabled by (settingsRepository?.observeAlertRemindersEnabled()
+        ?: remember { kotlinx.coroutines.flow.flowOf(false) })
+        .collectAsStateWithLifecycle(initialValue = false)
+    var permissionRequested by remember { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        permissionRequested = true
+        if (granted) {
+            scope.launch { settingsRepository?.setAlertRemindersEnabled(true) }
+        }
+    }
+    val notificationsAllowed = canPostNotifications(context)
     val attributionText = remember(context) {
         runCatching {
             context.resources.openRawResource(R.raw.attribution).bufferedReader().use { it.readText() }
@@ -136,6 +159,48 @@ fun SettingsRoute(
                             value = "跟随设备设置",
                             onClick = null,
                             contentDescription = "动效跟随设备设置",
+                        )
+                    }
+                }
+                item(key = "reminders") {
+                    EditorialGroup(title = "提醒") {
+                        SettingRow(
+                            label = "预警提醒",
+                            value = when {
+                                remindersEnabled && notificationsAllowed -> "已开启"
+                                remindersEnabled -> "待允许通知"
+                                else -> "已关闭"
+                            },
+                            onClick = {
+                                when {
+                                    remindersEnabled -> scope.launch {
+                                        settingsRepository?.setAlertRemindersEnabled(false)
+                                    }
+                                    notificationsAllowed -> scope.launch {
+                                        settingsRepository?.setAlertRemindersEnabled(true)
+                                    }
+                                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                        ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.POST_NOTIFICATIONS,
+                                        ) != PackageManager.PERMISSION_GRANTED &&
+                                        !permissionRequested -> {
+                                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                    else -> openNotificationSettings(context)
+                                }
+                            },
+                            contentDescription = if (remindersEnabled) {
+                                "预警提醒，当前已开启，点击关闭"
+                            } else {
+                                "预警提醒，当前已关闭，点击开启"
+                            },
+                        )
+                        SettingRow(
+                            label = "夜间免打扰",
+                            value = "22:00–07:00",
+                            onClick = null,
+                            contentDescription = "夜间免打扰时段 22:00 至 07:00",
                         )
                     }
                 }
@@ -365,4 +430,24 @@ private fun unitLabel(unit: TemperatureUnit): String = when (unit) {
     TemperatureUnit.CELSIUS -> "°C"
     TemperatureUnit.FAHRENHEIT -> "°F"
     TemperatureUnit.KELVIN -> "K"
+}
+
+/** 设备通知开关与 Android 13+ 通知权限同时满足才可发送预警提醒。 */
+private fun canPostNotifications(context: Context): Boolean {
+    val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+    if (!manager.areNotificationsEnabled()) return false
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+    return true
+}
+
+private fun openNotificationSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(intent) }
 }

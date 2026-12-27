@@ -34,6 +34,13 @@ class XinghouContainer(context: Context) {
         override fun saveTemperatureUnit(unit: String) {
             preferences.edit().putString(KEY_TEMPERATURE_UNIT, unit).apply()
         }
+
+        override fun loadAlertRemindersEnabled(): Boolean =
+            preferences.getBoolean(KEY_ALERT_REMINDERS_ENABLED, false)
+
+        override fun saveAlertRemindersEnabled(enabled: Boolean) {
+            preferences.edit().putBoolean(KEY_ALERT_REMINDERS_ENABLED, enabled).apply()
+        }
     }
     private val data = XinghouData(appContext, userPreferences)
 
@@ -45,5 +52,6 @@ class XinghouContainer(context: Context) {
         const val KEY_SELECTED_BODY = "selected_body_id"
         const val KEY_SAVED_BODIES = "saved_body_ids"
         const val KEY_TEMPERATURE_UNIT = "temperature_unit"
+        const val KEY_ALERT_REMINDERS_ENABLED = "alert_reminders_enabled"
     }
 }

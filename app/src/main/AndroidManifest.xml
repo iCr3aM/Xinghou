@@ -4,6 +4,9 @@
     <!-- 完全离线版本：所有数据由本地物理气候引擎生成，不声明 INTERNET 权限。
          后续接入地球实时源时，由 data 层通过自有 BFF 代理访问，并在接入变更中补权限与网络安全配置。 -->
 
+    <!-- 仅用户主动开启「预警提醒」时申请；不申请任何网络权限。 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:enableOnBackInvokedCallback="true"
         android:name=".XinghouApplication"

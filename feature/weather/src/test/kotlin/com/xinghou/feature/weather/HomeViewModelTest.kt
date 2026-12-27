@@ -140,6 +140,7 @@ class HomeViewModelTest {
     private class FakeSettingsRepository(initial: TemperatureUnit = TemperatureUnit.CELSIUS) : SettingsRepository {
         val unitFlow = MutableStateFlow(initial)
         val persisted = mutableListOf<TemperatureUnit>()
+        private val remindersFlow = MutableStateFlow(false)
 
         override fun observeTemperatureUnit(): Flow<TemperatureUnit> = unitFlow
 
@@ -147,6 +148,14 @@ class HomeViewModelTest {
             unitFlow.value = unit
             persisted += unit
         }
+
+        override fun observeAlertRemindersEnabled(): Flow<Boolean> = remindersFlow
+
+        override suspend fun setAlertRemindersEnabled(enabled: Boolean) {
+            remindersFlow.value = enabled
+        }
+
+        override fun alertRemindersEnabledNow(): Boolean = remindersFlow.value
     }
 
     private fun TestScope.collectState(viewModel: HomeViewModel) {

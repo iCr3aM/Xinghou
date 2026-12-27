@@ -45,6 +45,8 @@ interface UserPreferences {
     fun saveSavedBodies(bodyIds: List<String>)
     fun loadTemperatureUnit(): String?
     fun saveTemperatureUnit(unit: String)
+    fun loadAlertRemindersEnabled(): Boolean
+    fun saveAlertRemindersEnabled(enabled: Boolean)
 }
 
 /**
