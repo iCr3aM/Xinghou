@@ -248,14 +248,14 @@ def audit_logic_guards() -> None:
           and "GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, precipAtlasTexture)" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
           and "uSuppressPrecip" in shader_src and "suppressPrecip = overlayActive" in hero_src
           and "if (snow && !suppressPrecip)" in read("core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt")
-          and "float farCount = 2.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "float farCount = q < 0.5 ? 1.0 : 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
           and "float nearCount = 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
           and "float farCount = 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
           and "vec2 p = vec2(uv.x * aspect, yTop);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
           and "float halo = smoothstep(w * 2.8, 0.0, dx) * mix(0.10, 0.32, nearness);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
           and "private fun snowBokeh" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt")
           and "六角薄片雪晶" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt"),
-          "气候强度与分层降水守卫：地球旧点精灵关闭，PrecipShader/PrecipTexture 程序化图集+LUT、雪 HIGH7/MED5/LOW3 与雨 HIGH6/MED4/LOW2 分层、像素等比方格、主场景远层与文字上方前景云近层分流；uSuppressPrecip 避免 AGSL 雪叠层",
+          "气候强度与分层降水守卫：地球旧点精灵关闭，PrecipShader/PrecipTexture 程序化图集+LUT、雪 HIGH7/MED5/LOW2 与雨 HIGH6/MED4/LOW2 分层、像素等比方格、主场景远层与文字上方前景云近层分流；uSuppressPrecip 避免 AGSL 雪叠层",
           "ClimateEngine earthDayState + ScenePhenomena rainHeaviness + PrecipShader/GLES/AGSL")
     frost_shader_pos = shader_src.find("// 霜花/雨滴屏幕贴附：所有天体场景共用的表层")
     frost_soft_pos = soft_scene_src.find("// 霜花/雨滴：所有天体场景共用的表层")

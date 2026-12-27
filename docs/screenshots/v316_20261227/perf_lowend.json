@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-27",
+  "method": "qemu-system-x86_64-headless ProcessorAffinity=3 (2 logical cores) + PriorityClass=BelowNormal; host GPU RTX 3070; app cold launch, 22s settle, dumpsys gfxinfo reset, 15s stationary animation sampling; affinity/priority restored to 1048575/Normal afterwards",
+  "baseline_prior_v310_lowend": {"p50_ms": 350, "p90_ms": 650, "p95_ms": 950},
+  "scenarios": {
+    "low_cloud_only_earth_vostok": {
+      "quality": "LOW forced",
+      "scene": "earth_vostok overcast (3D foreground cloud, no precipitation)",
+      "frames": 74,
+      "duration_s": 15,
+      "janky_percent": 93.24,
+      "p50_ms": 350,
+      "p90_ms": 650,
+      "p95_ms": 700,
+      "p99_ms": 700
+    },
+    "low_snow_everest_2layer": {
+      "quality": "LOW forced",
+      "scene": "earth_everest heavy snow, LOW 2 layers (1 far crisp + 1 near bokeh)",
+      "frames": 83,
+      "duration_s": 15,
+      "janky_percent": 96.39,
+      "p50_ms": 300,
+      "p90_ms": 600,
+      "p95_ms": 700,
+      "p99_ms": 800,
+      "pss_kb": 113489
+    },
+    "low_rain_typhoon_2layer": {
+      "quality": "LOW forced",
+      "scene": "earth_typhoon moderate rain, LOW 2 layers (1 far + 1 near halo)",
+      "frames": 76,
+      "duration_s": 15,
+      "janky_percent": 89.47,
+      "p50_ms": 350,
+      "p90_ms": 600,
+      "p95_ms": 650,
+      "p99_ms": 950,
+      "pss_kb": 120069
+    },
+    "adaptive_default_everest": {
+      "quality": "adaptive (starts HIGH)",
+      "transitions": ["HIGH", "MEDIUM", "LOW", "STATIC"],
+      "transition_window_s": 3.5,
+      "settled_static_frames": 76,
+      "settled_duration_s": 10,
+      "settled_janky_percent": 88.16,
+      "settled_p50_ms": 250,
+      "settled_p90_ms": 450,
+      "settled_p95_ms": 550,
+      "settled_p99_ms": 750
+    }
+  },
+  "conclusion": "2-core BelowNormal emulator is an extreme CPU stress baseline with host GPU remaining RTX 3070, so values are relative rather than actual low-end phone measurements. After LOW snow was reduced from 3 to 2 layers, LOW snow P50 (300ms) and P95 (700ms) sit inside the cloud-only LOW baseline (350ms / 700ms) and match or improve the prior v3.10 lowend baseline (350ms / 950ms); no further precipitation layer/resolution downgrade was required, and adaptive quality downgrades HIGH->MEDIUM->LOW->STATIC within about 3.5s to avoid freezing."
+}

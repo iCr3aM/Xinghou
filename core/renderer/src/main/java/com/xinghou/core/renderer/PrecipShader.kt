@@ -2,9 +2,9 @@ package com.xinghou.core.renderer
 
 /**
  * 程序化分层降水 GLSL（GLES 主场景远层 + 文字上方前景云 Surface 近层共用）：
- * - 雪：HIGH 7 层（远 4 + 近 3）、MEDIUM 5 层、LOW 3 层；按层号做近大远小、速度/透明度/风斜视差，
- *   近层使用虚化雪景光斑图集，远层使用清晰雪晶图集；噪声 LUT 调制团块密度与风场。
- * - 雨：HIGH 6 层（远 3 + 近 3）、MEDIUM 4 层、LOW 2 层；每层独立列密度、速度、长度、宽度与透明度。
+ * - 雪：HIGH 7 层（远 4 + 近 3）、MEDIUM 5 层（远 3 + 近 2）、LOW 2 层（远 1 + 近 1）；
+ *   按层号做近大远小、速度/透明度/风斜视差，近层使用虚化雪景光斑图集，远层使用清晰雪晶图集；噪声 LUT 调制团块密度与风场。
+ * - 雨：HIGH 6 层（远 3 + 近 3）、MEDIUM 4 层（远 2 + 近 2）、LOW 2 层（远 1 + 近 1）；每层独立列密度、速度、长度、宽度与透明度。
  * - uPrecipFront=0 主场景只画远层（文字下方），uPrecipFront=1 前景层只画近层（文字上方），形成前后遮挡。
  */
 internal object PrecipShader {
@@ -31,7 +31,8 @@ vec4 precipAtlas(vec2 local, float cellCol, float row) {
 vec4 precipSnow(vec2 uv, float aspect) {
     float q = clamp(uPrecipQuality, 0.0, 2.0);
     float heavy = clamp(uPrecipHeavy, 0.0, 1.0);
-    float farCount = 2.0 + q;
+    // LOW 档保留 1 远 + 1 近两层，低端降档减少一层片元循环
+    float farCount = q < 0.5 ? 1.0 : 1.0 + q;
     float nearCount = 1.0 + q;
     float total = farCount + nearCount;
     bool front = uPrecipFront > 0.5;
