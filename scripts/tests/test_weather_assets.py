@@ -8,25 +8,54 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / "core/weatherscene/src/main/assets/weatherscene"
 MANIFEST = ASSET_DIR / "assets_manifest.json"
+SOURCES = ASSET_DIR / "sources_manifest.json"
+LICENSE_DIR = ROOT / "core/weatherscene/src/main/assets/licenses"
 
 
 class WeatherAssetTests(unittest.TestCase):
-    def test_manifest_exists_and_procedural(self) -> None:
+    def test_manifest_and_licenses(self) -> None:
         self.assertTrue(MANIFEST.is_file(), "assets_manifest.json 缺失")
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        self.assertTrue(data.get("procedural"), "资产必须标记为程序化生成")
-        self.assertFalse(data.get("thirdParty"), "资产不得包含第三方素材")
+        self.assertTrue(data.get("thirdParty"), "应标记包含公开许可第三方派生资产")
+        self.assertFalse(data.get("procedural"), "云型主图不再是纯程序化资产")
         self.assertEqual(data.get("generator"), "scripts/build_weather_assets.py")
         self.assertEqual(data.get("seed"), 20261227)
-        self.assertEqual(data.get("cloudBank", {}).get("width"), 1080)
-        self.assertEqual(data.get("cloudBank", {}).get("height"), 631)
-        self.assertEqual(data.get("sprites", {}).get("snow"), [64, 64])
+        banks = data.get("cloudBanks", [])
+        self.assertEqual(len(banks), 3, "阴天/积雨云/薄云三张独立主图")
+        self.assertEqual({b["name"] for b in banks}, {"cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png"})
+        for b in banks:
+            self.assertEqual((b["width"], b["height"]), (1440, 810))
+        self.assertEqual(data.get("sprites", {}).get("snowAtlas"), [256, 256])
         self.assertEqual(data.get("sprites", {}).get("rain"), [32, 128])
+        sources = data.get("sources", [])
+        self.assertEqual(len(sources), 3)
+        for item in sources:
+            src = item["source"]
+            self.assertEqual(src["license"], "CC0-1.0")
+            self.assertIn("polyhaven.com/a/", src["sourcePage"])
+            self.assertTrue(src["author"])
+            self.assertEqual(len(src["sourceSha256"]), 64)
+        licenses = data.get("licenses", [])
+        self.assertGreaterEqual(len(licenses), 3)
+        for rel in licenses:
+            path = ROOT / "core/weatherscene/src/main/assets" / rel
+            self.assertTrue(path.is_file(), f"缺少许可文件 {rel}")
+            self.assertGreater(path.stat().st_size, 100)
+        poly = (LICENSE_DIR / "polyhaven_CC0.txt").read_text(encoding="utf-8")
+        self.assertIn("CC0 1.0", poly)
+        self.assertIn("Greg Zaal", poly)
+        self.assertIn("Sergej Majboroda", poly)
+        skycons = (LICENSE_DIR / "skycons_PUBLIC_DOMAIN.txt").read_text(encoding="utf-8")
+        self.assertIn("Public Domain", skycons)
+        self.assertIn("Skycons", skycons)
+        meteocons = (LICENSE_DIR / "meteocons_MIT.txt").read_text(encoding="utf-8")
+        self.assertIn("MIT License", meteocons)
+        self.assertIn("Bas Milius", meteocons)
 
     def test_manifest_hashes_and_budgets(self) -> None:
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         files = data["files"]
-        self.assertGreaterEqual(len(files), 12)
+        self.assertGreaterEqual(len(files), 16)
         total = 0
         names = set()
         for item in files:
@@ -35,24 +64,36 @@ class WeatherAssetTests(unittest.TestCase):
             raw = path.read_bytes()
             self.assertEqual(len(raw), item["bytes"], f"字节数不一致: {item['name']}")
             self.assertEqual(hashlib.sha256(raw).hexdigest(), item["sha256"], f"SHA-256 不一致: {item['name']}")
+            self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n", f"非 PNG 资产: {item['name']}")
             self.assertEqual(item["width"], int.from_bytes(raw[16:20], "big"))
             self.assertEqual(item["height"], int.from_bytes(raw[20:24], "big"))
             total += len(raw)
             names.add(item["name"])
         self.assertEqual(data["totalBytes"], total)
-        self.assertLessEqual(total, 3 * 1024 * 1024, "资产总体积超出 3MB 预算")
-        for required in ["cloud_bank.png", "snow_puff.png", "rain_streak.png", "noise_lut.png", "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png"]:
+        self.assertLessEqual(total, 5 * 1024 * 1024, "资产总体积超出 5MB 预算")
+        for required in [
+            "cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png",
+            "snow_atlas.png", "rain_streak.png", "noise_lut.png",
+            "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png",
+        ]:
             self.assertIn(required, names)
-        bank = next(i for i in files if i["name"] == "cloud_bank.png")
-        self.assertEqual((bank["width"], bank["height"]), (1080, 631))
-        lut = next(i for i in files if i["name"] == "noise_lut.png")
-        self.assertEqual((lut["width"], lut["height"]), (256, 256))
+        self.assertNotIn("cloud_atlas.png", names)
+        self.assertNotIn("cloud_bank.png", names)
+        # 来源清单中的派生云图哈希与文件一致
+        self.assertTrue(SOURCES.is_file())
+        src_manifest = json.loads(SOURCES.read_text(encoding="utf-8"))
+        outputs = {o["name"]: o for o in src_manifest.get("outputs", [])}
+        self.assertEqual(set(outputs.keys()), {"cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png"})
+        for name, out in outputs.items():
+            raw = (ASSET_DIR / name).read_bytes()
+            self.assertEqual(out["sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(out["bytes"], len(raw))
 
     def test_no_extra_images_in_module(self) -> None:
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         listed = {item["name"] for item in data["files"]}
         actual = {p.name for p in ASSET_DIR.iterdir() if p.suffix.lower() in {".png", ".webp", ".jpg", ".jpeg"}}
-        self.assertEqual(actual, listed, "资产目录只允许清单内的程序化图片")
+        self.assertEqual(actual, listed, "资产目录只允许清单内的图片")
         module_images = [
             p for p in (ROOT / "core/weatherscene").rglob("*")
             if p.is_file() and "build" not in p.relative_to(ROOT / "core/weatherscene").parts

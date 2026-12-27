@@ -2,37 +2,145 @@
   "version": "1.0.0",
   "seed": 20261227,
   "generator": "scripts/build_weather_assets.py",
-  "procedural": true,
-  "thirdParty": false,
-  "cloudBank": {
-    "width": 1080,
-    "height": 631,
-    "aspect": 1.7116
-  },
+  "procedural": false,
+  "thirdParty": true,
+  "cloudBanks": [
+    {
+      "name": "cloud_overcast.png",
+      "width": 1440,
+      "height": 810
+    },
+    {
+      "name": "cloud_cumulonimbus.png",
+      "width": 1440,
+      "height": 810
+    },
+    {
+      "name": "cloud_thin.png",
+      "width": 1440,
+      "height": 810
+    }
+  ],
   "sprites": {
-    "snow": [
-      64,
-      64
+    "snowAtlas": [
+      256,
+      256
     ],
     "rain": [
       32,
       128
     ]
   },
-  "files": [
+  "sources": [
     {
-      "name": "cloud_bank.png",
-      "width": 1080,
-      "height": 631,
-      "bytes": 173523,
-      "sha256": "c5b0b872f26819a2fa5fd10ab4e90137b13eef8743bd2025abc8127c5f4c294d"
+      "name": "cloud_overcast.png",
+      "role": "阴天/雨雪云幕主图",
+      "source": {
+        "id": "kloofendal_overcast_puresky",
+        "title": "Kloofendal Overcast (Pure Sky)",
+        "author": "Greg Zaal",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePage": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+        "sourceSha256": "8c43b53c187c8b2fa7c492fb2c40743f1d460fb47935456ea701c740a35d4ce7",
+        "transformVersion": "1.0.0",
+        "crop": [
+          500,
+          80,
+          3700,
+          1880
+        ],
+        "mode": "overcast"
+      },
+      "bytes": 999177,
+      "sha256": "447eae8c39017fd0b92d9d9135662fbb5f8742f95ce468f5eeb26da03113badf",
+      "width": 1440,
+      "height": 810
     },
     {
-      "name": "snow_puff.png",
-      "width": 64,
-      "height": 64,
-      "bytes": 2347,
-      "sha256": "2ef8374b7c09d1ed1c4b75660ad14b42a46ae8c80e27326989a504e15037e5c3"
+      "name": "cloud_cumulonimbus.png",
+      "role": "积雨云/雷暴云塔主图",
+      "source": {
+        "id": "kloofendal_48d_partly_cloudy_puresky",
+        "title": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+        "author": "Greg Zaal (Original), Jarod Guest (Sky edits)",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePage": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+        "sourceSha256": "2bdd7abe32f1d2f7a626e0a6e45bb808313f29bd41d758eacbdba91560e93f04",
+        "transformVersion": "1.0.0",
+        "crop": [
+          5000,
+          180,
+          8200,
+          1980
+        ],
+        "mode": "cumulo"
+      },
+      "bytes": 442518,
+      "sha256": "b51d67f5042c26848aaa992087e7554b05db2e1d57deecdf0182d614403d3041",
+      "width": 1440,
+      "height": 810
+    },
+    {
+      "name": "cloud_thin.png",
+      "role": "薄云/卷云主图",
+      "source": {
+        "id": "scythian_tombs_puresky",
+        "title": "Scythian Tombs (Pure Sky)",
+        "author": "Sergej Majboroda (Original), Jarod Guest (Sky Edits)",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sourcePage": "https://polyhaven.com/a/scythian_tombs_puresky",
+        "sourceSha256": "fdc49a37312d40f2960b97e18c4bf1bb07d49afeca7d5ca2a376ce3cd39f41dc",
+        "transformVersion": "1.0.0",
+        "crop": [
+          300,
+          100,
+          3500,
+          1900
+        ],
+        "mode": "thin"
+      },
+      "bytes": 1172345,
+      "sha256": "cd219be631b76824a29cc375fe1972e1a2b8838a02627387675f7289aec37ab9",
+      "width": 1440,
+      "height": 810
+    }
+  ],
+  "licenses": [
+    "licenses/polyhaven_CC0.txt",
+    "licenses/skycons_PUBLIC_DOMAIN.txt",
+    "licenses/meteocons_MIT.txt"
+  ],
+  "files": [
+    {
+      "name": "cloud_overcast.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 999177,
+      "sha256": "447eae8c39017fd0b92d9d9135662fbb5f8742f95ce468f5eeb26da03113badf"
+    },
+    {
+      "name": "cloud_cumulonimbus.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 442518,
+      "sha256": "b51d67f5042c26848aaa992087e7554b05db2e1d57deecdf0182d614403d3041"
+    },
+    {
+      "name": "cloud_thin.png",
+      "width": 1440,
+      "height": 810,
+      "bytes": 1172345,
+      "sha256": "cd219be631b76824a29cc375fe1972e1a2b8838a02627387675f7289aec37ab9"
+    },
+    {
+      "name": "snow_atlas.png",
+      "width": 256,
+      "height": 256,
+      "bytes": 19804,
+      "sha256": "f9ab1203d2f8af0b27f66c62357a829fd819cd85da47fee4802321c0b4669ef3"
     },
     {
       "name": "rain_streak.png",
@@ -52,72 +160,72 @@
       "name": "overlay_clear.png",
       "width": 540,
       "height": 960,
-      "bytes": 25376,
-      "sha256": "a63e898dd45fcfbb9579db261ae9c8a8f42e3f1553c6f294f514161de6be7672"
+      "bytes": 64281,
+      "sha256": "c41b6f837e151e686822d715f2ae753243aae0bd0dbab30d999dbf8c2bcc8d2a"
     },
     {
       "name": "overlay_partly.png",
       "width": 540,
       "height": 960,
-      "bytes": 70130,
-      "sha256": "7142925c6abe5ed9323fafa69aeb3a5f83ced4956fbd2a202e4325e897021a0e"
+      "bytes": 105793,
+      "sha256": "f4e11d84a4521b5ce02b71e37e6ec0fd1882650ac839c113a43a48691bf3ff10"
     },
     {
       "name": "overlay_cloudy.png",
       "width": 540,
       "height": 960,
-      "bytes": 81281,
-      "sha256": "bda4d3bdf079bcd33c2a49e62dc1454daf15e79b6a08aabd022da6d78f58906d"
+      "bytes": 111958,
+      "sha256": "4c1c16dfaaeb9667b18b4ea02bdcc2c920e50cc7e9aa729c90979e78e5721d61"
     },
     {
       "name": "overlay_overcast.png",
       "width": 540,
       "height": 960,
-      "bytes": 147186,
-      "sha256": "698523f770964eb6a255c006d0f096c2ced75385e25305ef8102b6b9e14fc9cc"
+      "bytes": 143243,
+      "sha256": "2c9df89c67dd18097dee97d744961806c88cf9319a5c9b5b9869d762d53520cc"
     },
     {
       "name": "overlay_fog.png",
       "width": 540,
       "height": 960,
-      "bytes": 100752,
-      "sha256": "a7e20ea2a6236677cdda9dd675eac3fac1f0f1cd660be8a3c23f1833a8c11178"
+      "bytes": 172224,
+      "sha256": "a00303e20d5d6c6f7f1c5e7932ebbccc1541f6928eb9f892a23a476efc884d92"
     },
     {
       "name": "overlay_haze.png",
       "width": 540,
       "height": 960,
-      "bytes": 90653,
-      "sha256": "c883b8a050192a83a711c2cddaf8bfbac7732dae3f6adaa22f216e638cdc1f09"
+      "bytes": 163141,
+      "sha256": "f1e8f6c0d4b2c86762603f56a72b749b56797f7a03a35677418cb9d24f7374c6"
     },
     {
       "name": "overlay_dust.png",
       "width": 540,
       "height": 960,
-      "bytes": 89082,
-      "sha256": "4a866a8c4433e0bed58535408321a1ed3be44697fee1498fbfe5282111893eab"
+      "bytes": 144500,
+      "sha256": "3010ea1109e03e0dfd108e1a48e0b71e9448bf4a33645653fe76d3831249594b"
     },
     {
       "name": "overlay_rain.png",
       "width": 540,
       "height": 960,
-      "bytes": 168014,
-      "sha256": "1add2a6a2232deef1189dce4e659fc843245c50b373beaa0c50f8109fc4db8ec"
+      "bytes": 141824,
+      "sha256": "6eabd5d02d8c2c8d45b0489b57e976e6affa3dfce80f30a37936ef7eb70ee6fa"
     },
     {
       "name": "overlay_snow.png",
       "width": 540,
       "height": 960,
-      "bytes": 174362,
-      "sha256": "be61a8f71da5682d2564eb6c803c6b21d04ba853de26e6c304bf0e2037f666a1"
+      "bytes": 181266,
+      "sha256": "ef4c05656b16cd6ae403c1997a241a79e3e2ee5207ddbe84d9d400f6ed957bec"
     },
     {
       "name": "overlay_thunder.png",
       "width": 540,
       "height": 960,
-      "bytes": 169401,
-      "sha256": "4043430dfabe74bed18e04934da01449a8e05ff95d4fa4649572056a81ab5628"
+      "bytes": 165116,
+      "sha256": "e2739640453f12438060030bee6e5812f72f1ac3f84d3a9a2d36ea026edce70a"
     }
   ],
-  "totalBytes": 1404913
+  "totalBytes": 4139996
 }

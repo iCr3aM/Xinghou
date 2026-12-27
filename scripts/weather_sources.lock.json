@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/import_reference_weather_assets.py",
+  "sources": [
+    {
+      "id": "kloofendal_overcast_puresky",
+      "output": "cloud_overcast.png",
+      "title": "Kloofendal Overcast (Pure Sky)",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePage": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_overcast_puresky.jpg",
+      "sourceSha256": "8c43b53c187c8b2fa7c492fb2c40743f1d460fb47935456ea701c740a35d4ce7",
+      "crop": [500, 80, 3700, 1880],
+      "mode": "overcast",
+      "role": "阴天/雨雪云幕主图"
+    },
+    {
+      "id": "kloofendal_48d_partly_cloudy_puresky",
+      "output": "cloud_cumulonimbus.png",
+      "title": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+      "author": "Greg Zaal (Original), Jarod Guest (Sky edits)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePage": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_48d_partly_cloudy_puresky.jpg",
+      "sourceSha256": "2bdd7abe32f1d2f7a626e0a6e45bb808313f29bd41d758eacbdba91560e93f04",
+      "crop": [5000, 180, 8200, 1980],
+      "mode": "cumulo",
+      "role": "积雨云/雷暴云塔主图"
+    },
+    {
+      "id": "scythian_tombs_puresky",
+      "output": "cloud_thin.png",
+      "title": "Scythian Tombs (Pure Sky)",
+      "author": "Sergej Majboroda (Original), Jarod Guest (Sky Edits)",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePage": "https://polyhaven.com/a/scythian_tombs_puresky",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/scythian_tombs_puresky.jpg",
+      "sourceSha256": "fdc49a37312d40f2960b97e18c4bf1bb07d49afeca7d5ca2a376ce3cd39f41dc",
+      "crop": [300, 100, 3500, 1900],
+      "mode": "thin",
+      "role": "薄云/卷云主图"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+Skycons 雪花实现参考 / Skycons Snow Reference
+
+Source: http://darkskyapp.github.io/skycons/
+Repository: https://github.com/darkskyapp/skycons
+Authors: The Dark Sky Company; originally inspired by Adam Whitcroft's Climacons.
+License: Public Domain (source released into the public domain by Dark Sky).
+
+星候的雪粒子采用六辐雪花结构、旋转与横摆运动思路，参考上述公有领域实现重写为 GPU 着色器粒子，
+雪花图集由本项目程序化绘制，不包含第三方图片文件。
+The snow particle system adapts the six-spoke snowflake structure and rotating/swaying motion
+from the public-domain Skycons implementation, reimplemented as GPU shader particles; the snow
+atlas is procedurally drawn by this project and bundles no third-party image files.

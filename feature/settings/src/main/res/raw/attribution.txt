@@ -1,5 +1,7 @@
 [REQUIRED]
 界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。
+天气云型素材：Poly Haven CC0 1.0（Greg Zaal、Jarod Guest、Sergej Majboroda），随包附许可证文本。
+雪花形态与运动参考：Skycons（公有领域，Dark Sky Company）、Meteocons（MIT，Copyright 2020-present Bas Milius）。
 [PUBLIC]
 [OTHER]
 气候数据：星候离线气候数据 v2.0

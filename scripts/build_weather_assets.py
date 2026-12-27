@@ -257,46 +257,180 @@ def _sample_variant_sprite(variant: int, size: int = 160) -> Image.Image:
     return img
 
 
-def build_overlay(kind: str, bank: Image.Image, snow_sprite: Image.Image, rain_sprite: Image.Image) -> Image.Image:
-    """静态整景叠加图：同一张自研云层主图按天气染色分层 + 细雨/小雪贴图，不再堆叠独立云团。"""
+def _tint_bank(bank: Image.Image, color: tuple[int, int, int], alpha_mul: float) -> Image.Image:
+    from PIL import ImageChops
+
+    r, _g, _b, a = bank.split()
+    size = bank.size
+    rr = ImageChops.multiply(r, Image.new("L", size, color[0]))
+    gg = ImageChops.multiply(r, Image.new("L", size, color[1]))
+    bb = ImageChops.multiply(r, Image.new("L", size, color[2]))
+    aa = a.point(lambda v: int(max(0, min(255, v * alpha_mul))))
+    return Image.merge("RGBA", (rr, gg, bb, aa))
+
+
+SNOW_ATLAS_SIZE = 256
+SNOW_CELL = 128
+
+
+def build_snow_atlas() -> Image.Image:
+    """四格雪花图集（2x2，每格 128px，4x 超采样）：六棱枝晶 / 细枝星晶 / 紧凑星形 / 柔化远点。"""
+    from PIL import ImageDraw
+
+    atlas = Image.new("RGBA", (SNOW_ATLAS_SIZE, SNOW_ATLAS_SIZE), (248, 250, 255, 0))
+    ss = 4
+    base = SNOW_CELL * ss
+    c = base / 2.0
+
+    def render_cell(kind: int) -> Image.Image:
+        mask = Image.new("L", (base, base), 0)
+        draw = ImageDraw.Draw(mask)
+
+        def seg(p1, p2, width):
+            draw.line((p1[0], p1[1], p2[0], p2[1]), fill=255, width=max(1, int(width)))
+            r = width / 2.0
+            for q in (p1, p2):
+                draw.ellipse((q[0] - r, q[1] - r, q[0] + r, q[1] + r), fill=255)
+
+        if kind == 0:
+            # 六棱枝晶：主臂 + 双侧枝 + 中心六边形
+            for k in range(6):
+                ang = math.radians(k * 60.0 - 90.0)
+                ux, uy = math.cos(ang), math.sin(ang)
+                tip = (c + ux * base * 0.43, c + uy * base * 0.43)
+                seg((c, c), tip, base * 0.045)
+                for t in (0.32, 0.52, 0.72):
+                    bx, by = c + ux * base * 0.43 * t, c + uy * base * 0.43 * t
+                    blen = base * 0.15 * (1.0 - t * 0.55)
+                    for sign in (-1, 1):
+                        ba = ang + sign * math.radians(58.0)
+                        seg((bx, by), (bx + math.cos(ba) * blen, by + math.sin(ba) * blen), base * 0.030)
+                # 臂端小分叉
+                for sign in (-1, 1):
+                    ba = ang + sign * math.radians(45.0)
+                    seg(tip, (tip[0] + math.cos(ba) * base * 0.055, tip[1] + math.sin(ba) * base * 0.055), base * 0.026)
+            hexpts = [(c + math.cos(math.radians(k * 60.0)) * base * 0.075, c + math.sin(math.radians(k * 60.0)) * base * 0.075) for k in range(6)]
+            draw.polygon(hexpts, fill=255)
+        elif kind == 1:
+            # 细枝星晶：三轴细线 + 臂尖小分叉
+            for k in range(6):
+                ang = math.radians(k * 60.0 - 90.0)
+                ux, uy = math.cos(ang), math.sin(ang)
+                tip = (c + ux * base * 0.44, c + uy * base * 0.44)
+                seg((c, c), tip, base * 0.036)
+                for sign in (-1, 1):
+                    ba = ang + sign * math.radians(42.0)
+                    blen = base * 0.095 * (0.55 if k % 2 else 0.75)
+                    seg(tip, (tip[0] + math.cos(ba) * blen, tip[1] + math.sin(ba) * blen), base * 0.027)
+            draw.ellipse((c - base * 0.045, c - base * 0.045, c + base * 0.045, c + base * 0.045), fill=255)
+        elif kind == 2:
+            # 紧凑星形：三轴 + 短尖
+            for k in range(6):
+                ang = math.radians(k * 60.0 - 90.0)
+                ux, uy = math.cos(ang), math.sin(ang)
+                tip = (c + ux * base * 0.36, c + uy * base * 0.36)
+                seg((c, c), tip, base * 0.062)
+                seg(tip, (c + ux * base * 0.44, c + uy * base * 0.44), base * 0.030)
+            draw.ellipse((c - base * 0.06, c - base * 0.06, c + base * 0.06, c + base * 0.06), fill=255)
+        else:
+            # 柔化远景圆点/近景虚化
+            px = mask.load()
+            for y in range(base):
+                dy = (y - c) / c
+                for x in range(base):
+                    dx = (x - c) / c
+                    r = math.hypot(dx, dy)
+                    if r >= 1.0:
+                        continue
+                    a = math.exp(-(r / 0.52) ** 2)
+                    px[x, y] = int(max(0.0, min(1.0, a)) * 235)
+        return mask.resize((SNOW_CELL, SNOW_CELL), Image.Resampling.LANCZOS)
+
+    for idx in range(4):
+        cell = render_cell(idx)
+        tile = Image.new("RGBA", (SNOW_CELL, SNOW_CELL), (248, 250, 255, 0))
+        tile.putalpha(cell)
+        col = idx % 2
+        row = idx // 2
+        atlas.alpha_composite(tile, (col * SNOW_CELL, row * SNOW_CELL))
+    return atlas
+
+
+RAIN_SPRITE_WIDTH = 32
+RAIN_SPRITE_HEIGHT = 128
+
+
+def build_rain_sprite() -> Image.Image:
+    w, h = RAIN_SPRITE_WIDTH, RAIN_SPRITE_HEIGHT
+    img = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    px = img.load()
+    cx = (w - 1) / 2.0
+    for y in range(h):
+        t = y / (h - 1)
+        env_y = (t ** 1.35) * (1.0 - smoothstep(0.93, 1.0, t))
+        for x in range(w):
+            u = (x - cx) / cx
+            half = 0.26 + 0.30 * t
+            g = math.exp(-(u / max(half, 0.01)) ** 2)
+            a = env_y * g * 0.62
+            if a < 0.01:
+                continue
+            px[x, y] = (224, 236, 250, int(max(0.0, min(1.0, a)) * 255.0 + 0.5))
+    return img
+
+
+def _atlas_cell(atlas: Image.Image, idx: int) -> Image.Image:
+    col = idx % 2
+    row = idx // 2
+    return atlas.crop((col * SNOW_CELL, row * SNOW_CELL, (col + 1) * SNOW_CELL, (row + 1) * SNOW_CELL))
+
+
+def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Image, rain_sprite: Image.Image) -> Image.Image:
+    """静态整景叠加图：三张真实云型主图按天气染色分层 + 四类雪/细雨精灵，与主路径同源。"""
     w, h = OVERLAY_WIDTH, OVERLAY_HEIGHT
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     white = (238, 244, 252)
-    specs: dict[str, list[tuple[float, float, float, tuple[int, int, int], float, bool]]] = {
-        "clear": [(0.62, 0.02, 0.38, (244, 248, 255), 0.18, False)],
+    specs: dict[str, list[tuple[str, float, float, float, tuple[int, int, int], float, bool]]] = {
+        "clear": [("thin", 0.86, -0.02, 0.34, (244, 248, 255), 0.20, False)],
         "partly": [
-            (0.82, 0.02, 0.72, white, 0.16, False),
-            (0.60, 0.10, 0.52, (224, 232, 244), 0.72, True),
+            ("thin", 1.04, -0.03, 0.62, white, 0.15, False),
+            ("cumulonimbus", 0.74, 0.03, 0.50, white, 0.68, True),
         ],
         "cloudy": [
-            (1.02, -0.01, 0.86, (230, 238, 248), 0.14, False),
-            (0.78, 0.10, 0.66, (198, 210, 226), 0.62, True),
+            ("thin", 1.08, -0.03, 0.56, (230, 238, 248), 0.15, False),
+            ("cumulonimbus", 0.96, 0.00, 0.72, (208, 220, 236), 0.62, True),
         ],
         "overcast": [
-            (1.28, -0.04, 0.92, (190, 202, 220), 0.10, False),
-            (1.05, 0.10, 0.76, (156, 170, 192), 0.58, True),
-            (0.86, 0.22, 0.54, (132, 146, 168), 0.34, False),
+            ("overcast", 1.26, -0.04, 0.95, (196, 208, 224), 0.50, False),
+            ("overcast", 1.00, 0.12, 0.58, (160, 174, 196), 0.25, True),
         ],
         "rain": [
-            (1.26, -0.03, 0.92, (178, 192, 212), 0.10, False),
-            (1.04, 0.10, 0.78, (142, 158, 182), 0.58, True),
-            (0.86, 0.22, 0.56, (114, 130, 154), 0.34, False),
+            ("overcast", 1.26, -0.04, 0.95, (180, 194, 214), 0.50, False),
+            ("cumulonimbus", 0.96, 0.06, 0.60, (140, 156, 180), 0.22, True),
         ],
         "thunder": [
-            (1.30, -0.04, 0.94, (160, 174, 194), 0.10, False),
-            (1.08, 0.10, 0.82, (124, 140, 164), 0.58, True),
-            (0.88, 0.22, 0.60, (96, 112, 136), 0.34, False),
+            ("cumulonimbus", 1.32, -0.05, 0.96, (150, 164, 186), 0.50, False),
+            ("overcast", 1.16, 0.08, 0.80, (116, 132, 156), 0.22, True),
         ],
         "snow": [
-            (1.18, -0.02, 0.88, (212, 222, 236), 0.12, False),
-            (0.95, 0.11, 0.70, (180, 194, 214), 0.60, True),
-            (0.78, 0.22, 0.48, (154, 168, 188), 0.36, False),
+            ("overcast", 1.20, -0.03, 0.90, (210, 220, 236), 0.50, False),
+            ("thin", 1.00, 0.10, 0.38, (180, 194, 214), 0.20, True),
         ],
-        "fog": [(1.10, 0.02, 0.42, (216, 224, 234), 0.15, False), (0.90, 0.16, 0.32, (190, 200, 214), 0.65, True)],
-        "haze": [(1.02, 0.03, 0.34, (206, 194, 168), 0.18, False), (0.82, 0.16, 0.26, (178, 164, 136), 0.66, True)],
-        "dust": [(1.06, 0.02, 0.42, (214, 170, 112), 0.16, False), (0.86, 0.15, 0.34, (182, 132, 80), 0.64, True)],
+        "fog": [
+            ("overcast", 1.12, 0.02, 0.46, (216, 224, 234), 0.50, False),
+            ("thin", 1.02, 0.16, 0.28, (190, 200, 214), 0.20, True),
+        ],
+        "haze": [
+            ("overcast", 1.08, 0.03, 0.36, (206, 194, 168), 0.50, False),
+            ("thin", 1.00, 0.16, 0.26, (178, 164, 136), 0.20, True),
+        ],
+        "dust": [
+            ("overcast", 1.10, 0.02, 0.44, (214, 170, 112), 0.50, False),
+            ("thin", 0.98, 0.15, 0.26, (182, 132, 80), 0.20, True),
+        ],
     }
-    for scale_w, y_frac, alpha_mul, color, phase, mirror in specs.get(kind, []):
+    for bank_name, scale_w, y_frac, alpha_mul, color, phase, mirror in specs.get(kind, []):
+        bank = banks[bank_name]
         bw = max(8, int(w * scale_w))
         bh = max(8, int(bw * bank.height / bank.width))
         b = bank.resize((bw, bh), Image.Resampling.LANCZOS)
@@ -334,17 +468,20 @@ def build_overlay(kind: str, bank: Image.Image, snow_sprite: Image.Image, rain_s
     if kind in ("snow", "rain", "thunder"):
         layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         if kind == "snow":
-            for i in range(150):
+            crystals = [_atlas_cell(snow_atlas, i) for i in range(3)]
+            soft = _atlas_cell(snow_atlas, 3)
+            for i in range(120):
                 hx = _hash2(i, 1, SEED + 301)
                 hy = _hash2(i, 2, SEED + 302)
                 hr = _hash2(i, 3, SEED + 303)
-                sz = int(5 + 11 * hr)
-                sp = snow_sprite.resize((sz, sz), Image.Resampling.LANCZOS)
-                am = 0.30 + 0.55 * hr
-                sp = sp.copy()
+                is_soft = hr < 0.58
+                sp = (soft if is_soft else crystals[i % 3]).resize(
+                    (max(3, int(6 + 8 * hr)), max(3, int(6 + 8 * hr))), Image.Resampling.LANCZOS
+                )
+                am = (0.28 + 0.42 * hr) if is_soft else (0.42 + 0.42 * hr)
                 sp.putalpha(sp.getchannel("A").point(lambda v: int(max(0, min(255, v * am)))))
-                px = max(0, min(w - sz, int(hx * w)))
-                py = max(0, min(int(h * 0.74) - sz, int(hy * (h - sz))))
+                px = max(0, min(w - sp.width, int(hx * w)))
+                py = max(0, min(int(h * 0.74) - sp.height, int(hy * (h - sp.height))))
                 layer.alpha_composite(sp, (px, py))
         else:
             count = 110 if kind == "thunder" else 85
@@ -357,7 +494,6 @@ def build_overlay(kind: str, bank: Image.Image, snow_sprite: Image.Image, rain_s
                 dw = int(3 + 3 * hr)
                 sp = rain_sprite.resize((dw, dh), Image.Resampling.LANCZOS)
                 am = 0.32 + 0.42 * hr
-                sp = sp.copy()
                 sp.putalpha(sp.getchannel("A").point(lambda v: int(max(0, min(255, v * am)))))
                 px = max(0, min(w - dw, int(hx * w)))
                 py = max(0, min(int(h * 0.82) - dh, int(hy * (h - dh))))
@@ -383,261 +519,6 @@ def build_overlay(kind: str, bank: Image.Image, snow_sprite: Image.Image, rain_s
     return img
 
 
-# ---------- 极简真实云层主图（参考业界成熟做法：单张手绘感整云 + 染色平铺） ----------
-
-CLOUD_BANK_WIDTH = 1080
-CLOUD_BANK_HEIGHT = 631
-SNOW_SPRITE_SIZE = 64
-RAIN_SPRITE_WIDTH = 32
-RAIN_SPRITE_HEIGHT = 128
-
-
-def _bnoise_layer(w, h, seed, octaves=3, base=6.0, contrast=1.7, div=4):
-    import random as _rand  # noqa: F401
-    sw = max(8, w // div)
-    sh = max(8, h // div)
-    img = Image.new("L", (sw, sh))
-    px = img.load()
-    for y in range(sh):
-        v = (y + 0.5) / sh
-        for x in range(sw):
-            u = (x + 0.5) / sw
-            total = 0.0
-            amp = 0.5
-            norm = 0.0
-            fx = u * base
-            fy = v * base
-            for o in range(octaves):
-                total += vnoise(fx, fy, seed + o * 131) * amp
-                norm += amp
-                fx = fx * 2.03 + 11.3
-                fy = fy * 2.03 + 5.7
-                amp *= 0.5
-            val = total / norm
-            val = max(0.0, min(1.0, (val - 0.5) * contrast + 0.5))
-            px[x, y] = int(val * 255)
-    return img.resize((w, h), Image.Resampling.BICUBIC)
-
-
-def _radial_puff_py(size=128, power=1.75):
-    img = Image.new("L", (size, size), 0)
-    px = img.load()
-    c = (size - 1) / 2.0
-    for y in range(size):
-        for x in range(size):
-            dx = (x - c) / c
-            dy = (y - c) / c
-            d = min(1.0, math.sqrt(dx * dx + dy * dy))
-            s = 1.0 - d
-            v = (s * s * (3.0 - 2.0 * s)) ** power
-            px[x, y] = int(max(0.0, min(1.0, v)) * 255)
-    return img
-
-
-def build_cloud_bank():
-    """离线烘焙一张 1080x631 自研积云主图：RGB=受光灰度，A=覆盖；着色器染色并分层平铺。"""
-    import random
-    from PIL import ImageChops, ImageDraw, ImageFilter
-
-    W, H = CLOUD_BANK_WIDTH, CLOUD_BANK_HEIGHT
-    rnd = random.Random(SEED + 2311)
-    humps = [(125, 112, 68), (255, 118, 122), (392, 120, 148), (540, 132, 208),
-             (690, 126, 172), (838, 128, 162), (978, 112, 96)]
-
-    def ss(e0, e1, x):
-        if e0 == e1:
-            return 0.0 if x < e0 else 1.0
-        t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
-        return t * t * (3.0 - 2.0 * t)
-
-    def top_y(x):
-        base = 342.0
-        best = base
-        for cx, r, h in humps:
-            q = 1.0 - ((x - cx) / r) ** 2
-            if q > 0:
-                best = min(best, base - h * (q ** 0.50))
-        taper = ss(28.0, 150.0, x) * (1.0 - ss(W - 150.0, W - 28.0, x))
-        return base - (base - best) * taper
-
-    def bottom_y(x):
-        nx = (x - 540.0) / 540.0
-        taper = ss(28.0, 140.0, x) * (1.0 - ss(W - 140.0, W - 28.0, x))
-        y = 455.0 + 9.0 * math.sin(x / 76.0) + 5.0 * math.sin(x / 29.0 + 1.3) - 34.0 * (nx ** 4)
-        return 342.0 + (y - 342.0) * (0.25 + 0.75 * taper)
-
-    core = Image.new("L", (W, H), 0)
-    dcore = ImageDraw.Draw(core)
-    pts_top = [(x, top_y(x)) for x in range(W)]
-    pts_bot = [(x, bottom_y(x)) for x in range(W - 1, -1, -1)]
-    dcore.polygon(pts_top + pts_bot, fill=196)
-    core = core.filter(ImageFilter.GaussianBlur(8.0))
-
-    acc = core
-    base_sprite = _radial_puff_py(128, 1.75)
-    sprites: dict[tuple[int, int, float], Image.Image] = {}
-
-    def get_sp(rx, ry, strength):
-        key = (int(rx), int(ry), round(strength, 2))
-        if key in sprites:
-            return sprites[key]
-        sp = base_sprite.resize((max(2, int(rx * 2)), max(2, int(ry * 2))), Image.Resampling.BICUBIC)
-        if strength != 1.0:
-            sp = sp.point(lambda v: int(v * strength))
-        sprites[key] = sp
-        return sp
-
-    def puff(cx, cy, rx, ry, strength):
-        nonlocal acc
-        sp = get_sp(rx, ry, strength)
-        layer = Image.new("L", (W, H), 0)
-        layer.paste(sp, (int(cx - rx), int(cy - ry)))
-        acc = ImageChops.add(acc, layer)
-
-    for x in range(90, 1000, 34):
-        cy = (top_y(x) + bottom_y(x)) * 0.5 + rnd.uniform(-18, 18)
-        r = 38 + 24 * rnd.random()
-        puff(x + rnd.uniform(-12, 12), cy, r * 1.25, r * 0.88, 0.28)
-
-    for hcx, hr, hh in humps:
-        tower_span = hr * 0.92
-        steps = max(3, int(tower_span / 24))
-        for k in range(steps):
-            t = (k + 0.5) / steps
-            x = hcx - tower_span + 2.0 * tower_span * t + rnd.uniform(-5, 5)
-            ty = top_y(x)
-            peak = (ty - (342.0 - hh)) / max(hh, 1.0)
-            r_main = (15 + 22 * rnd.random()) * (0.62 + 0.55 * max(0.0, peak))
-            cy = ty + r_main * 0.52 + rnd.uniform(-4, 8)
-            puff(x, cy, r_main * 1.26, r_main * 0.95, 0.46)
-            for _ in range(4):
-                ox = rnd.uniform(-1.25, 1.25) * r_main
-                oy = -rnd.uniform(0.20, 0.85) * r_main
-                r2 = rnd.uniform(0.42, 0.72) * r_main
-                puff(x + ox, cy + oy, r2 * 1.25, r2, 0.42)
-            for _ in range(2):
-                ox = rnd.uniform(-1.55, 1.55) * r_main
-                oy = -rnd.uniform(0.65, 1.15) * r_main
-                r3 = rnd.uniform(0.20, 0.38) * r_main
-                puff(x + ox, cy + oy, r3 * 1.30, r3, 0.36)
-        for _ in range(2):
-            x = hcx + rnd.uniform(-hr * 1.15, hr * 1.15)
-            if 60 < x < 1020:
-                r = rnd.uniform(10, 20)
-                puff(x, top_y(x) + r * 0.4 + 16, r * 1.4, r * 0.9, 0.38)
-
-    for x in range(84, 1000, 30):
-        cy = bottom_y(x) + rnd.uniform(-14, 14)
-        r = 20 + 18 * rnd.random()
-        puff(x + rnd.uniform(-12, 12), cy, r * 1.35, r * 0.66, 0.30)
-    for k in range(14):
-        side = -1 if k % 2 == 0 else 1
-        cx = 540 + side * rnd.uniform(430, 512)
-        cy = (top_y(cx) + bottom_y(cx)) * 0.5 + rnd.uniform(-18, 22)
-        r = rnd.uniform(12, 30)
-        puff(cx, cy, r * 1.5, r * 0.85, 0.38)
-
-    shape = acc.filter(ImageFilter.GaussianBlur(2.4))
-    ms = shape.load()
-    ns = _bnoise_layer(W, H, SEED + 901, octaves=3, base=4.6, contrast=1.7, div=4)
-    nm = _bnoise_layer(W, H, SEED + 977, octaves=3, base=10.0, contrast=1.9, div=2)
-    nf = _bnoise_layer(W, H, SEED + 1031, octaves=3, base=24.0, contrast=2.2, div=1)
-    nv = _bnoise_layer(W, H, SEED + 1097, octaves=3, base=13.0, contrast=2.3, div=1)
-    nss, nms, nfs, nvs = ns.load(), nm.load(), nf.load(), nv.load()
-    out = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-    op = out.load()
-    for y in range(H):
-        bf = 1.0 - ss(486.0, 566.0, y)
-        if bf <= 0.001:
-            continue
-        for x in range(W):
-            m = ms[x, y] / 255.0
-            if m <= 0.004:
-                continue
-            edge = ss(6.0, 64.0, x) * (1.0 - ss(W - 64.0, W - 6.0, x))
-            if edge <= 0.002:
-                continue
-            n_s = nss[x, y] / 255.0
-            n_m = nms[x, y] / 255.0
-            n_f = nfs[x, y] / 255.0
-            n_v = nvs[x, y] / 255.0
-            edge_weight = 1.0 - ss(0.66, 0.94, m)
-            d = m + ((n_s - 0.5) * 0.48 + (n_m - 0.5) * 0.38 + (n_f - 0.5) * 0.24) * edge_weight
-            alpha = ss(0.32, 0.62, d) * bf * edge
-            if alpha <= 0.004:
-                continue
-            volume = 0.86 + 0.14 * n_m + 0.08 * (n_f - 0.5)
-            alpha = min(1.0, alpha * volume)
-            ny = max(0.0, min(1.0, (y - 120.0) / 350.0))
-            lum = (
-                0.98 - 0.24 * ny + 0.08 * (1.0 - x / W)
-                + 0.27 * (n_v - 0.5) + 0.24 * (n_f - 0.5) + 0.12 * (n_m - 0.5)
-                - 0.08 * edge_weight
-            )
-            lum = max(0.50, min(1.0, lum))
-            g = min(255, int(lum * 258.0))
-            op[x, y] = (g, g, g, int(alpha * 255.0 + 0.5))
-    return out.filter(ImageFilter.GaussianBlur(0.3))
-
-
-def build_snow_sprite() -> Image.Image:
-    size = SNOW_SPRITE_SIZE
-    img = Image.new("RGBA", (size, size), (255, 255, 255, 0))
-    px = img.load()
-    c = (size - 1) / 2.0
-    for y in range(size):
-        for x in range(size):
-            dx = (x - c) / c
-            dy = (y - c) / c
-            ang = math.atan2(dy, dx)
-            r = math.hypot(dx, dy)
-            # 轻微不规则柔边雪团：比硬圆更像真实近景雪片
-            r *= 0.90 + 0.10 * math.sin(ang * 3.0 + 0.7) + 0.05 * math.sin(ang * 5.0 + 2.1)
-            if r >= 1.0:
-                continue
-            core = math.exp(-(r / 0.46) ** 2)
-            halo = max(0.0, 1.0 - r) ** 2 * 0.35
-            a = max(0.0, min(1.0, core * 0.86 + halo)) * 0.88
-            if a < 0.01:
-                continue
-            lum = int(232 + 23 * min(1.0, core))
-            px[x, y] = (lum, lum, 255, int(a * 255.0 + 0.5))
-    return img
-
-
-def build_rain_sprite() -> Image.Image:
-    w, h = RAIN_SPRITE_WIDTH, RAIN_SPRITE_HEIGHT
-    img = Image.new("RGBA", (w, h), (255, 255, 255, 0))
-    px = img.load()
-    cx = (w - 1) / 2.0
-    for y in range(h):
-        t = y / (h - 1)
-        env_y = (t ** 1.35) * (1.0 - smoothstep(0.93, 1.0, t))
-        for x in range(w):
-            u = (x - cx) / cx
-            half = 0.26 + 0.30 * t
-            g = math.exp(-(u / max(half, 0.01)) ** 2)
-            a = env_y * g * 0.62
-            if a < 0.01:
-                continue
-            px[x, y] = (224, 236, 250, int(max(0.0, min(1.0, a)) * 255.0 + 0.5))
-    return img
-
-
-def _tint_bank(bank: Image.Image, color: tuple[int, int, int], alpha_mul: float) -> Image.Image:
-    from PIL import ImageChops
-
-    r, _g, _b, a = bank.split()
-    size = bank.size
-    rr = ImageChops.multiply(r, Image.new("L", size, color[0]))
-    gg = ImageChops.multiply(r, Image.new("L", size, color[1]))
-    bb = ImageChops.multiply(r, Image.new("L", size, color[2]))
-    aa = a.point(lambda v: int(max(0, min(255, v * alpha_mul))))
-    return Image.merge("RGBA", (rr, gg, bb, aa))
-
-
-# ---------- 清单与主入口 ----------
-
 def _sha256(path: pathlib.Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -661,31 +542,48 @@ def generate() -> dict:
             "sha256": _sha256(path),
         })
 
-    bank = build_cloud_bank()
-    snow_sprite = build_snow_sprite()
+    bank_names = ["overcast", "cumulonimbus", "thin"]
+    banks: dict[str, Image.Image] = {}
+    for bn in bank_names:
+        path = OUT_DIR / f"cloud_{bn}.png"
+        if not path.is_file():
+            raise SystemExit(f"missing imported cloud bank {path.name}; run scripts/import_reference_weather_assets.py first")
+        img = Image.open(path).convert("RGBA")
+        banks[bn] = img
+        files.append({
+            "name": path.name,
+            "width": img.width,
+            "height": img.height,
+            "bytes": path.stat().st_size,
+            "sha256": _sha256(path),
+        })
+
+    snow_atlas = build_snow_atlas()
     rain_sprite = build_rain_sprite()
-    save("cloud_bank.png", bank)
-    save("snow_puff.png", snow_sprite)
+    save("snow_atlas.png", snow_atlas)
     save("rain_streak.png", rain_sprite)
     save("noise_lut.png", build_noise_lut())
     for name in OVERLAY_NAMES:
-        save(f"overlay_{name}.png", build_overlay(name, bank, snow_sprite, rain_sprite))
+        save(f"overlay_{name}.png", build_overlay(name, banks, snow_atlas, rain_sprite))
 
+    src_manifest_path = OUT_DIR / "sources_manifest.json"
+    sources_manifest = json.loads(src_manifest_path.read_text(encoding="utf-8")) if src_manifest_path.is_file() else {}
     manifest = {
         "version": SCRIPT_VERSION,
         "seed": SEED,
         "generator": "scripts/build_weather_assets.py",
-        "procedural": True,
-        "thirdParty": False,
-        "cloudBank": {
-            "width": CLOUD_BANK_WIDTH,
-            "height": CLOUD_BANK_HEIGHT,
-            "aspect": round(CLOUD_BANK_WIDTH / CLOUD_BANK_HEIGHT, 4),
-        },
+        "procedural": False,
+        "thirdParty": bool(sources_manifest.get("outputs")),
+        "cloudBanks": [
+            {"name": f"cloud_{bn}.png", "width": banks[bn].width, "height": banks[bn].height}
+            for bn in bank_names
+        ],
         "sprites": {
-            "snow": [SNOW_SPRITE_SIZE, SNOW_SPRITE_SIZE],
+            "snowAtlas": [SNOW_ATLAS_SIZE, SNOW_ATLAS_SIZE],
             "rain": [RAIN_SPRITE_WIDTH, RAIN_SPRITE_HEIGHT],
         },
+        "sources": sources_manifest.get("outputs", []),
+        "licenses": sources_manifest.get("licenseFiles", []),
         "files": files,
         "totalBytes": sum(item["bytes"] for item in files),
     }
