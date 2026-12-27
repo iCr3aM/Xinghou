@@ -195,6 +195,24 @@ def audit_logic_guards() -> None:
           and "fbm(cloudUvX * 3.1f" not in soft_scene_src,
           "性能守卫：珠峰全屏云改为 2×fbm + 单层噪声，雨雪 veil 改单层噪声分支，移除全屏 4×fbm 与旧 bokeh 横移层",
           "ShaderScene mode 8 + VEIL_AGSL + SceneSoftwareRenderer")
+    gles_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
+    check("float lightningFlash(float2 uv" in shader_src
+          and "float lightningFlashG(vec2 uvTop" in gles_src
+          and "private fun lightningFlash(u: Float, v: Float, seed: Float)" in soft_scene_src
+          and "sin(uv.x * 14.0 + t * 6.2832 * 2.0)" not in shader_src
+          and "sin(uv.x * 11.0 + t * 6.2832 * 2.0)" not in shader_src
+          and "sin(uv.x * 17.0 + t * 6.2832 * 3.0)" not in shader_src
+          and "uStyle < 0.5 || (uStyle > 3.5 && uStyle < 4.5) || uStorm > 0.72" not in shader_src
+          and "(0.45 + 0.65 * cloudMask) * 0.90 * uPhenomena2.x" in shader_src
+          and shader_src.count("if (uPhenomena2.x > 0.01)") >= 4
+          and "sin(u * 14f + t * 6.2832f * 2f)" not in soft_scene_src
+          and "sin(u * 17f + t * 6.2832f * 3f)" not in soft_scene_src
+          and "style < 0.5f || (style > 3.5f && style < 4.5f) || storm > 0.72f" not in soft_scene_src
+          and "look.phenomena.lightning > 0.01f" in soft_scene_src
+          and "sin(uv.x * aspect * 9.0" not in gles_src
+          and "lightningFlashG(vec2(uv.x, 1.0 - uv.y), uPhase, 1.0)" in gles_src,
+          "闪电守卫：局部云内多脉冲三路径同式；DECK 由 uPhenomena2.x 门控，禁止常驻正弦亮带与铁雨常亮旧实现",
+          "AGSL lightningFlash + GlesShaders lightningFlashG + 软件回退")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
     presentation_path = ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/forecast/FifteenDayPresentation.kt"
     presentation = presentation_path.read_text(encoding="utf-8-sig", errors="replace") if presentation_path.is_file() else ""

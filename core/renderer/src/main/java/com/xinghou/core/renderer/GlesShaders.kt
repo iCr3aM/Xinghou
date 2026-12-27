@@ -86,6 +86,23 @@ float dither(vec2 fragCoord) {
     return (mod(p.x * 2.0 + p.y * 3.0, 4.0) + 0.5) / 4.0 - 0.5;
 }
 
+// 与 AGSL lightningFlash 同式：6 秒槽位离散击穿 + 局部云内 3 次指数衰减脉冲，不做全屏亮带。
+float lightningFlashG(vec2 uvTop, float phase, float seed) {
+    float sec = phase * 26.0;
+    float slotPos = sec / 6.0 + seed;
+    float slot = floor(slotPos);
+    float local = fract(slotPos) * 6.0;
+    float active = step(hash21(vec2(slot, seed + 1.7)), 0.38);
+    float p1 = exp(-abs(local - 0.18) * 30.0);
+    float p2 = exp(-abs(local - 0.50) * 38.0) * 0.70;
+    float p3 = exp(-abs(local - 0.84) * 48.0) * 0.42;
+    float env = (p1 + p2 + p3) * active;
+    vec2 c = vec2(0.26 + 0.48 * hash21(vec2(slot, 3.1)), 0.26 + 0.24 * hash21(vec2(slot, 7.7)));
+    vec2 d = vec2((uvTop.x - c.x) * 1.15, uvTop.y - c.y);
+    float r2 = 0.04 + 0.02 * hash21(vec2(slot, 9.4));
+    return env * exp(-dot(d, d) / r2);
+}
+
 ${CloudShader.GLSL}
 
 ${FogShader.GLSL}
@@ -141,11 +158,10 @@ void main() {
         col += vec3(0.42, 0.60, 1.0) * exp(-sd2 * 18.0) * 0.38 * uPhenomena.x * atmosphere;
         col = mix(col, vec3(0.70, 0.84, 1.0), smoothstep(0.020, 0.004, sd2) * 0.52 * uPhenomena.x * atmosphere);
     }
-    // 雷暴闪电
+    // 雷暴闪电：局部云内多脉冲闪光（仅真实雷暴/硫酸云条件）
     if (uPhenomena2.x > 0.01) {
-        float flash = pow(max(0.0, sin(uv.x * aspect * 9.0 + uPhase * 6.2832 * 2.0)), 20.0)
-            * smoothstep(0.38, 0.80, tFbm(vec2(uv.x * aspect * 4.0 + uPhase * 3.0, y * 4.0)));
-        col += vec3(0.86, 0.92, 1.0) * flash * 0.85 * uPhenomena2.x * smoothstep(0.16, 0.48, y);
+        float lf = lightningFlashG(vec2(uv.x, 1.0 - uv.y), uPhase, 1.0);
+        col += vec3(0.84, 0.91, 1.0) * lf * 0.95 * uPhenomena2.x;
     }
     // 土星环 / 气态涡旋（大红斑 / 海王星暗斑 / 热斑）
     if (uMode > 1.5 && uMode < 2.5) {

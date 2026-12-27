@@ -456,6 +456,23 @@ float snowField(float2 p, float t, float cloud) {
     s += snowLayer(p, sec, 60.0, 0.10, 0.58, 23.1, 0.26, density * 1.3) * 1.15;
     return clamp(s, 0.0, 1.0);
 }
+// 云内闪电（IC）：按 6 秒槽位哈希离散击穿，只在云体局部做 3 次指数衰减脉冲，
+// 不做全屏移动正弦亮带，也不做整屏白闪；uv 为自顶向下 0..1 坐标。
+float lightningFlash(float2 uv, float t, float seed) {
+    float sec = t * 26.0;
+    float slotPos = sec / 6.0 + seed;
+    float slot = floor(slotPos);
+    float local = fract(slotPos) * 6.0;
+    float active = step(hash21(float2(slot, seed + 1.7)), 0.38);
+    float p1 = exp(-abs(local - 0.18) * 30.0);
+    float p2 = exp(-abs(local - 0.50) * 38.0) * 0.70;
+    float p3 = exp(-abs(local - 0.84) * 48.0) * 0.42;
+    float env = (p1 + p2 + p3) * active;
+    float2 c = float2(0.26 + 0.48 * hash21(float2(slot, 3.1)), 0.26 + 0.24 * hash21(float2(slot, 7.7)));
+    float2 d = float2((uv.x - c.x) * 1.15, uv.y - c.y);
+    float r2 = 0.04 + 0.02 * hash21(float2(slot, 9.4));
+    return env * exp(-dot(d, d) / r2);
+}
 float ridged(float2 p) {
     float total = 0.0;
     float amp = 0.5;
@@ -549,11 +566,10 @@ half4 main(float2 fragCoord) {
         float shade = clamp((c1 - fbm(q + float2(flow - 0.07, 0.06))) * 5.5 + 0.55, 0.18, 1.0);
         float3 cc = mix(uCloudColor * 0.42, uCloudColor * 1.22, shade);
         col = mix(col, cc, cov * (0.20 + 0.52 * uCloud));
-        // 雷暴闪电：云内随机放电闪光（仅雷雨条件）
+        // 雷暴闪电：云内随机放电闪光（仅雷雨条件），局部多脉冲照亮云体
         if (uPhenomena2.x > 0.01) {
-            float flash = pow(max(0.0, sin(uv.x * 14.0 + t * 6.2832 * 2.0)), 20.0)
-                * smoothstep(0.38, 0.80, fbm(p * 6.0 + float2(t * 3.0, 0.0)));
-            col += float3(0.86, 0.92, 1.0) * flash * 0.85 * uPhenomena2.x * smoothstep(0.16, 0.48, uv.y);
+            float lf = lightningFlash(uv, t, 1.0);
+            col += float3(0.84, 0.91, 1.0) * lf * (0.55 + 0.65 * cov) * 0.95 * uPhenomena2.x;
         }
         if (uPrecip > 0.5 && uPrecip < 1.5) {
             float2 rg = float2(p.x * 90.0, p.y * 26.0 - t * 290.0);
@@ -597,9 +613,8 @@ half4 main(float2 fragCoord) {
         col = mix(col, uCloudColor, bands * 0.32 * sulfuricVis);
         col += uSunColor * exp(-abs(uv.y - 0.62) * 8.0) * 0.25;
         if (uPhenomena2.x > 0.01) {
-            float vf = pow(max(0.0, sin(uv.x * 11.0 + t * 6.2832 * 2.0)), 16.0)
-                * smoothstep(0.45, 0.82, fbm(p * 5.0 + float2(t * 2.5, 0.0)));
-            col += float3(1.0, 0.92, 0.72) * vf * 0.7 * uPhenomena2.x;
+            float vf = lightningFlash(uv, t, 2.3);
+            col += float3(1.0, 0.90, 0.72) * vf * 0.60 * uPhenomena2.x;
         }
     } else if (uMode < 3.5) {
         // 月球：星野 + 银河淡带；月海/高地反照率分区、多尺度撞击坑（坑底/坑缘/溅射物）、无大气硬阴影、地照；月盘按真实月相显示晨昏线
@@ -732,6 +747,10 @@ half4 main(float2 fragCoord) {
             col += float3(0.68, 0.85, 0.96) * rain * 0.30 * smoothstep(0.10, 0.28, uv.y);
         } else if (uPrecip > 1.5) {
             col += float3(0.94, 0.97, 1.0) * snowField(p, t, uCloud) * 0.68 * smoothstep(0.02, 0.12, uv.y);
+        }
+        if (uPhenomena2.x > 0.01) {
+            float lf = lightningFlash(uv, t, 3.7);
+            col += float3(0.86, 0.92, 1.0) * lf * (0.45 + 0.65 * cloudMask) * 0.90 * uPhenomena2.x;
         }
     } else if (uMode < 9.5) {
         // 黑洞：事件视界阴影、光子环、吸积盘透镜与轨道热斑
@@ -936,11 +955,9 @@ half4 main(float2 fragCoord) {
         float iron = step(0.966, hash21(rc)) * smoothstep(0.15, 0.02, rd);
         col += float3(0.92, 0.86, 0.78) * iron * 0.55 * uPhenomena.z;
     }
-    if (uStyle < 0.5 || (uStyle > 3.5 && uStyle < 4.5) || uStorm > 0.72) {
-        float flash = pow(max(0.0, sin(uv.x * 17.0 + t * 6.2832 * 3.0)), 18.0)
-            * smoothstep(0.42, 0.85, fbm(float2(uv.x * 9.0 + t * 2.0, uv.y * 7.0)));
-        float flick = smoothstep(0.86, 1.0, sin(t * 6.2832 * 7.0 + uv.x * 12.0));
-        col += float3(0.86, 0.92, 1.0) * flash * flick * 0.78;
+    if (uPhenomena2.x > 0.01) {
+        float lf = lightningFlash(uv, t, 5.1);
+        col += float3(0.86, 0.92, 1.0) * lf * (0.58 + 0.42 * gasField) * 0.86 * uPhenomena2.x;
     }
     col = mix(col, uSkyLow * 0.45, smoothstep(0.88, 1.0, uv.y) * 0.5);
     col *= mix(0.62, 1.0, smoothstep(0.0, 0.62, uv.x)) * mix(0.78, 1.0, smoothstep(0.0, 0.14, uv.y));
