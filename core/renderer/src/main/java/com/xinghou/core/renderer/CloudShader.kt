@@ -22,45 +22,34 @@ float cloudSample(vec3 p, vec3 rd, float t, float coverage, float wind, float y0
     vec3 dir = rd * lod;
     vec3 q;
     vec3 dq;
-    if (uCloudType > 2.5) {
+    float profile;
+    if (uCloudType > 2.5 && uCloudType < 3.5) {
         // 气态条带：高度方向高频、水平方向低频，形成横向带纹；uSpin 随自转平移条带
         q = vec3(dir.x * 1.3, dir.y * 6.0, dir.z * 1.3) + vec3(wind * 0.30 + uSpin * 6.2832, 0.0, wind * 0.16);
         dq = vec3(dir.x * 4.2, dir.y * 12.0, dir.z * 4.2) + vec3(wind * 0.55 + uSpin * 6.2832, 0.0, wind * 0.30);
+        profile = 1.0;
+    } else if (uCloudType > 3.5 && uCloudType < 4.5) {
+        // 高山层积云/碎云：3D 体积采样，水平拉长、垂向更薄、细节更碎；与其他云型共用预深度切割
+        q = vec3(dir.x * 1.9, dir.y * 5.2, dir.z * 1.9) + vec3(wind * 0.42 + uSpin * 6.2832, wind * 0.05, wind * 0.20);
+        dq = vec3(dir.x * 6.4, dir.y * 11.5, dir.z * 6.4) + vec3(wind * 0.72 + uSpin * 6.2832, wind * 0.11, wind * 0.34);
+        profile = smoothstep(0.0, 0.22, h) * (1.0 - 0.62 * smoothstep(0.62, 1.0, h));
     } else {
+        // 积云/尘云：云底平、云顶蓬松
         q = dir * 2.6 + vec3(wind * 0.30 + uSpin * 6.2832, wind * 0.04, wind * 0.16);
         dq = dir * 8.8 + vec3(wind * 0.55 + uSpin * 6.2832, wind * 0.10, wind * 0.30);
+        profile = smoothstep(0.0, 0.18, h) * (1.0 - 0.55 * smoothstep(0.68, 1.0, h));
     }
     float shape = texture(uCloudNoise, q).r;
     vec2 detail = texture(uCloudDetail, dq).rg;
     float thresh = 1.0 - coverage;
     float d = smoothstep(thresh, thresh + 0.32, shape);
-    // 细节侵蚀：Worley 凹处减薄云缘，Perlin 补蓬松层次
-    d *= mix(1.0, detail.r, 0.55) * (0.78 + 0.22 * detail.g);
-    // 积云/尘云：云底平、云顶蓬松；气态条带贯穿整层
-    float profile = uCloudType > 2.5
-        ? 1.0
-        : smoothstep(0.0, 0.18, h) * (1.0 - 0.55 * smoothstep(0.68, 1.0, h));
+    // 细节侵蚀：Worley 凹处减薄云缘，Perlin 补蓬松层次；高山碎云侵蚀更强
+    if (uCloudType > 3.5 && uCloudType < 4.5) {
+        d *= mix(1.0, detail.r, 0.62) * (0.74 + 0.26 * detail.g);
+    } else {
+        d *= mix(1.0, detail.r, 0.55) * (0.78 + 0.22 * detail.g);
+    }
     return clamp(d * profile, 0.0, 1.0);
-}
-
-vec3 applyAlpineClouds(vec3 col, vec2 uv, float aspect) {
-    if (uCloudSteps < 0.5) return col;
-    float t = uPhase * uCloudWind;
-    vec2 q = vec2(uv.x * 2.4 + t * 0.05, uv.y * 2.8 - t * 0.025);
-    float low = texture(uCloudNoise, vec3(q * 0.32, 0.21)).r;
-    float mid = texture(uCloudNoise, vec3(q * 0.68 + vec2(-t * 0.08, 1.9), 0.47)).r;
-    float high = texture(uCloudDetail, vec3(q * 1.2 + vec2(t * 0.13, -2.4), 0.73)).r;
-    float field = clamp(low * 0.52 + mid * 0.32 + high * 0.16, 0.0, 1.0);
-    float mask = smoothstep(0.30 - uCloudCoverage * 0.12, 0.80, field) * (0.46 + 0.54 * uCloudCoverage);
-    vec3 light = mix(vec3(0.94, 0.98, 1.0), vec3(0.26, 0.34, 0.50), 1.0 - uDaylight);
-    vec3 dark = mix(vec3(0.42, 0.54, 0.72), vec3(0.035, 0.055, 0.11), 1.0 - uDaylight);
-    vec3 cloud = mix(dark, light, clamp(0.38 + (low - texture(uCloudNoise, vec3(q * 0.32 + vec2(0.12, 0.08), 0.31)).r) * 2.6, 0.12, 1.0));
-    vec2 sunward = normalize(vec2(uLightDir.x, -uLightDir.y));
-    float rim = smoothstep(0.18, 0.90, dot(normalize(vec2(mid - 0.5, high - 0.5)), sunward));
-    cloud *= mix(0.70, 1.18, rim);
-    col = mix(col, cloud, mask * 0.72);
-    col += light * exp(-field * 7.0) * (0.05 + 0.16 * uCloudCoverage);
-    return col;
 }
 
 vec3 applyGasBands(vec3 col, vec2 uv, float aspect) {
@@ -79,7 +68,6 @@ vec3 applyGasBands(vec3 col, vec2 uv, float aspect) {
 }
 
 vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
-    if (uCloudType > 3.5 && uCloudType < 4.5) return applyAlpineClouds(col, uv, aspect);
     if (uCloudType > 2.5 && uCloudType < 3.5) return applyGasBands(col, uv, aspect);
     if (uCloudType < 0.5 || uCloudSteps < 0.5) return col;
     float y = 1.0 - uv.y;
@@ -108,14 +96,14 @@ vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
     vec3 sunLight = uSunColor * mix(0.16, 1.12, uDaylight);
     sunLight = mix(sunLight, sunLight * vec3(1.16, 0.80, 0.58), uTwilight * 0.7);
     vec3 ambient = (mix(uBottom, uHazeColor, 0.55) * 0.80 + uMid * 0.22) * mix(0.55, 1.0, uDaylight);
-    if (uCloudType > 2.5) {
+    if (uCloudType > 2.5 && uCloudType < 3.5) {
         // 气态天体条带：用中层色板与主光源色提亮，避免暗色云海吞没构图
         sunLight = mix(sunLight, uSunColor * 0.85, 0.55);
         ambient = mix(ambient, mix(uMid, uSunColor, 0.40) * 0.95, 0.60);
     }
     vec3 cloudTint = uCloudType > 1.5 && uCloudType < 2.5
         ? mix(vec3(1.0), uHazeColor * 1.5, 0.55)
-        : vec3(1.0);
+        : (uCloudType > 3.5 && uCloudType < 4.5 ? vec3(0.93, 0.97, 1.03) : vec3(1.0));
     float coverage = clamp(uCloudCoverage, 0.0, 0.96);
     float sigma = mix(3.0, 12.0, clamp(uCloudDensity, 0.0, 1.0));
     float trans = 1.0;
@@ -159,7 +147,10 @@ vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
 // 输出预乘颜色/alpha，并给出归一化近云深度（越接近 0 越靠近镜头），供 depthCuttingAlpha 合成。
 vec4 cloudForeground(vec2 uv, float aspect, out float cloudDepth) {
     cloudDepth = 1.0;
-    if (uCloudType < 0.5 || uCloudType > 2.5 || uCloudSteps < 0.5) return vec4(0.0);
+    // 支持积云/尘云(1,2)与高山层积云(4)；气态条带(3)走独立 2D 云带，不参与 3D 预深度。
+    if (uCloudType < 0.5 || (uCloudType > 2.5 && uCloudType < 3.5) || uCloudType > 4.5 || uCloudSteps < 0.5) {
+        return vec4(0.0);
+    }
     float y = 1.0 - uv.y;
     float horizon = uHorizonY;
     if (y > horizon + 0.02) return vec4(0.0);
@@ -183,6 +174,9 @@ vec4 cloudForeground(vec2 uv, float aspect, out float cloudDepth) {
     vec3 sunLight = uSunColor * mix(0.16, 1.12, uDaylight);
     sunLight = mix(sunLight, sunLight * vec3(1.16, 0.80, 0.58), uTwilight * 0.7);
     vec3 ambient = (mix(uBottom, uHazeColor, 0.55) * 0.80 + uMid * 0.22) * mix(0.55, 1.0, uDaylight);
+    vec3 cloudTint = uCloudType > 1.5 && uCloudType < 2.5
+        ? mix(vec3(1.0), uHazeColor * 1.5, 0.55)
+        : (uCloudType > 3.5 && uCloudType < 4.5 ? vec3(0.93, 0.97, 1.03) : vec3(1.0));
     float trans = 1.0;
     vec3 acc = vec3(0.0);
     float t = t0;
@@ -194,7 +188,7 @@ vec4 cloudForeground(vec2 uv, float aspect, out float cloudDepth) {
         float d = cloudSample(p, rd, t, coverage, wind, y0, y1);
         if (d > 0.002) {
             if (!hit) { frontT = t; hit = true; }
-            vec3 light = sunLight * max(phase, 0.12) + ambient * 0.95;
+            vec3 light = sunLight * max(phase, 0.12) * cloudTint + ambient * 0.95;
             float a = 1.0 - exp(-d * sigma * stepLen);
             acc += trans * a * light;
             trans *= 1.0 - a;

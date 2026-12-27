@@ -40,6 +40,7 @@
   - **二选一与回退**：当 GLES 前景云 Surface 激活时，AGSL `WeatherVeil` 的 `cloudVeil` 置 0，避免双重云；GLES 不可用、Surface 失败、STATIC 或低端回退时恢复现有 AGSL 深度切割云（2 层 vnoise）。
   - **性能**：前景云 Surface 使用 0.5–0.75 线性分辨率、4–6 步 raymarch（无自阴影步），HIGH/MEDIUM/LOW 递减，STATIC 关闭；不新增真实图片、不新增全屏 fBm；背景主场景沿用现有质量档云步进预算。
 - 仅地球多云/阴/雨/雪/雾霾等有 `foregroundCloud > 0` 条件启用；晴天 `uCloudVeil=0` 时直接跳过前景云 Surface。
+- 补丁（用户同意继续）：海拔 ≥3500m 的高山层积云（`TYPE_ALPINE`）删除 2D `applyAlpineClouds`，改为近地平线 3D 体积薄板（altitude 0.04、thickness 0.30），并接入 `cloudForeground` 预深度与文字上方前景云；高山不再回退 AGSL 2D 深度切割。
 
 ## 4. 天体扩展
 

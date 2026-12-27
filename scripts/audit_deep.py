@@ -338,7 +338,9 @@ def audit_logic_guards() -> None:
           and "fun depthCuttingAlpha(depth: Float, progress: Float" in depth_src
           and "fun overlayActiveFor(" in depth_src and "fun cutEnd(phase: Float): Float" in depth_src
           and "if (overlayActiveState.value) CloudDepthPass.cutEnd(" in hero_src
-          and "elevationM < 3500.0" in depth_src
+          and "applyAlpineClouds" not in cloud_glsl_src
+          and "uCloudType > 3.5 && uCloudType < 4.5" in cloud_glsl_src
+          and "vec3 cloudTint = uCloudType > 1.5 && uCloudType < 2.5" in cloud_glsl_src
           and "fun GlesCloudOverlay(" in overlay_src
           and "if (!active) return" in overlay_src
           and "GLES30.GL_DEPTH_ATTACHMENT" in overlay_src

@@ -130,13 +130,10 @@ internal fun HomeHero(
     var glesFailed by remember(body.id) { mutableStateOf(false) }
     var overlayReady by remember(body.id, body.condition, renderQuality, motionEnabled) { mutableStateOf(false) }
     var overlayFailed by remember(body.id, body.condition) { mutableStateOf(false) }
-    // 真 3D 云穿字：仅在 GLES 可用、动画运行（前台且未暂停）、非静态且地球低海拔有云层时启用，
-    // 失败或关闭动效/高山场景自动恢复 AGSL 云切割。
+    // 真 3D 云穿字：仅在 GLES 可用、动画运行（前台且未暂停）、非静态且地球有云层时启用；
+    // 含高山层积云在内的地球云均走 3D 体积采样，失败或关闭动效时自动恢复 AGSL 云切割。
     val overlayEligible = glesBackend.isGles && !glesFailed && motionEnabled && !overlayFailed &&
-        CloudDepthPass.overlayActiveFor(
-            body.scene.kind, body.condition, renderQuality, true,
-            elevationM = body.climateSpec?.elevationM ?: 0.0,
-        )
+        CloudDepthPass.overlayActiveFor(body.scene.kind, body.condition, renderQuality, true)
     val overlayActive = overlayEligible && overlayReady
     val overlayActiveState = rememberUpdatedState(overlayActive)
     val cloudCutProvider: () -> Float = remember {

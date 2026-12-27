@@ -67,25 +67,25 @@ fun cloudParamsFor(
     val dustLevel = dust.coerceIn(0f, 1f)
     val coverage = when (type) {
         CloudParams.TYPE_CUMULUS -> (0.42f + storm * 0.38f + dustLevel * 0.08f).coerceIn(0.15f, 0.95f)
-        CloudParams.TYPE_ALPINE -> (0.48f + storm * 0.28f).coerceIn(0.20f, 0.92f)
+        CloudParams.TYPE_ALPINE -> (0.42f + storm * 0.34f).coerceIn(0.20f, 0.92f)
         CloudParams.TYPE_DUST -> (0.30f + storm * 0.32f + dustLevel * 0.28f).coerceIn(0.08f, 0.92f)
         else -> (0.46f + storm * 0.26f).coerceIn(0.20f, 0.95f)
     }
     val density = when (type) {
         CloudParams.TYPE_CUMULUS -> 0.72f + storm * 0.22f
-        CloudParams.TYPE_ALPINE -> 0.62f + storm * 0.18f
+        CloudParams.TYPE_ALPINE -> 0.58f + storm * 0.22f
         CloudParams.TYPE_DUST -> 0.50f + storm * 0.28f + dustLevel * 0.12f
         else -> 0.58f + storm * 0.18f
     }.coerceIn(0f, 1f)
     val altitude = when (type) {
         CloudParams.TYPE_CUMULUS -> 0.12f
-        CloudParams.TYPE_ALPINE -> 0.0f
+        CloudParams.TYPE_ALPINE -> 0.04f
         CloudParams.TYPE_DUST -> 0.13f
         else -> 0.08f
     }
     val thickness = when (type) {
         CloudParams.TYPE_CUMULUS -> 0.15f
-        CloudParams.TYPE_ALPINE -> 1.0f
+        CloudParams.TYPE_ALPINE -> 0.30f
         CloudParams.TYPE_DUST -> 0.10f
         else -> 0.14f
     }

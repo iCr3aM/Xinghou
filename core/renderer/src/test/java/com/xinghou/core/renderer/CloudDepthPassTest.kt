@@ -79,8 +79,7 @@ class CloudDepthPassTest {
         assertFalse(CloudDepthPass.overlayActiveFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", SceneQuality.HIGH, false))
         assertFalse(CloudDepthPass.overlayActiveFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", SceneQuality.STATIC, true))
         assertFalse(CloudDepthPass.overlayActiveFor(SceneKind.MARS_TWILIGHT, "水冰云", SceneQuality.HIGH, true))
-        // 高山走 alpine 2D 云，禁用 3D 前景层并回退 AGSL
-        assertFalse(CloudDepthPass.overlayActiveFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", SceneQuality.HIGH, true, 5200.0))
-        assertTrue(CloudDepthPass.overlayActiveFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", SceneQuality.HIGH, true, 1000.0))
+        // 高山层积云已接入 3D 体积采样，不再按海拔禁用前景层
+        assertTrue(CloudDepthPass.overlayActiveFor(SceneKind.EARTH_NIGHT_CLOUD, "大雪", SceneQuality.HIGH, true))
     }
 }

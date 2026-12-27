@@ -739,11 +739,12 @@ def main() -> int:
           and "float cloudField" in shader_src and "volumeCloud" in shader_src
           and "float horizon = 0.60" not in shader_src and "flagY" not in shader_src and "lentY" not in shader_src
           and "below = uv.y - horizon" not in shader_src and "below = v - horizon" not in alpine_software
-          and "applyAlpineClouds" in alpine_gles and "applyGasBands" in alpine_gles
+          and "applyAlpineClouds" not in alpine_gles and "uCloudType > 3.5 && uCloudType < 4.5" in alpine_gles
+          and "applyGasBands" in alpine_gles
           and "val cloudField" in alpine_software and "gasField" in software_src
           and "heroPalette(body)" in home and "Brush.verticalGradient" in home
           and "heroSemanticsHidden = showHeader" in home and "clearAndSetSemantics" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt"),
-          "v3.10 R1-R6 scene guard: full-screen alpine and gas clouds, discrete solar prominences, climate gradient, Hero semantics",
+          "v3.10/v3.16 scene guard: true 3D alpine and gas clouds, discrete solar prominences, climate gradient, Hero semantics",
           "AGSL / GLES / software fallback / HomeScreen / HomeHero")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src

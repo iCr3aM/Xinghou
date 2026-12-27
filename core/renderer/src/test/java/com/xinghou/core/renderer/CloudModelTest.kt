@@ -42,8 +42,10 @@ class CloudModelTest {
         assertEquals(CloudParams.TYPE_BANDS, jupiterStorm.type)
 
         val alpine = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 0f, 5200.0, SceneQuality.HIGH)
-        assertEquals(0.0f, alpine.altitude, 1e-6f)
-        assertEquals(1.0f, alpine.thickness, 1e-6f)
+        // 高山层积云使用近地平线 3D 体积薄板，不再铺满整个高度区间做 2D 全屏云场
+        assertEquals(0.04f, alpine.altitude, 1e-6f)
+        assertEquals(0.30f, alpine.thickness, 1e-6f)
+        assertTrue(alpine.altitude + alpine.thickness < 0.62f)
         assertEquals(CloudParams.TYPE_ALPINE, alpine.type)
         val lowland = cloudParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "clear", 0f, 800.0, SceneQuality.HIGH)
         assertEquals(CloudParams.TYPE_CUMULUS, lowland.type)

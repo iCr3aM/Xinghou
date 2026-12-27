@@ -55,11 +55,8 @@ object CloudDepthPass {
         condition: String,
         quality: SceneQuality,
         glesAvailable: Boolean,
-        elevationM: Double = 0.0,
     ): Boolean = glesAvailable &&
         quality != SceneQuality.STATIC &&
         kind == SceneKind.EARTH_NIGHT_CLOUD &&
-        // 高山走 TYPE_ALPINE 2D 云层，无 3D 前景云可切；由 AGSL 云丝回退，避免空转与云消失。
-        elevationM < 3500.0 &&
         foregroundCloudFor(kind, condition) > 0.01f
 }
