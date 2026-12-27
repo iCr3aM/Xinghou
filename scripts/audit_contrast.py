@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """星候 v3 语义色对比度审计（WCAG 2.2，纯标准库）。
 
-从 `PrimitiveTokens.kt` 读取语义色初值，枚举 98 个基础目的地 + 30 个特殊对象的场景强调色，
+从 `PrimitiveTokens.kt` 读取语义色初值，枚举 98 个基础目的地 + 31 个特殊对象的场景强调色，
 对 `surface.plate = mix(Obsidian, sceneAccent, 0.06)` 等组合验算对比度。
 
 阈值：正文 ≥4.5:1，大号数字 / 图形标记 ≥3:1。
@@ -145,7 +145,7 @@ ACCENT_FIXED_VECTORS = [
 
 
 def load_scene_accent_colors() -> list[tuple[str, str, int]]:
-    """枚举目录全部场景的 start/mid/end 三个强调色（128 处 × 3 = 384 色）。"""
+    """枚举目录全部场景的 start/mid/end 三个强调色（129 处 × 3 = 387 色）。"""
     out: list[tuple[str, str, int]] = []
     for path in (CATALOG_BASE, CATALOG_SPECIAL):
         data = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -242,7 +242,7 @@ def run_audit(tokens_file_exists: bool = True) -> list[tuple[bool, str, str]]:
 
     scene_colors = load_scene_accent_colors()
     if not scene_colors:
-        checks.append((False, "功能色对比度枚举（目录 384 色）", "目录未读到场景强调色"))
+        checks.append((False, "功能色对比度枚举（目录 387 色）", "目录未读到场景强调色"))
     else:
         worst_accent = (999.0, "", "")
         worst_on = (999.0, "", "")
@@ -258,7 +258,7 @@ def run_audit(tokens_file_exists: bool = True) -> list[tuple[bool, str, str]]:
                 worst_accent = (min_bg, bid, key)
             if on_ratio < worst_on[0]:
                 worst_on = (on_ratio, bid, key)
-        checks.append((bad_count == 0 and len(scene_colors) == 384,
+        checks.append((bad_count == 0 and len(scene_colors) == 387,
                        "功能色对比度枚举：accentFunctional 对 plate/Basalt/Void 与 onAccent 对 accentFunctional ≥4.5",
                        f"{len(scene_colors)} 色，失败 {bad_count}，最差背景 {worst_accent[1]} {worst_accent[0]:.2f}:1，"
                        f"最差前景 {worst_on[1]} {worst_on[0]:.2f}:1"))

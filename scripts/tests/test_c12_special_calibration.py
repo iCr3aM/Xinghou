@@ -34,6 +34,7 @@ EXPECTED_PERIODS = {
     "kelt_9b": (35.547, 0.05, "ORBIT"),
     "wasp_76b": (43.44, 0.05, "ORBIT"),
     "cancri_55_e": (17.68, 0.05, "ORBIT"),
+    "k2_141b": (6.728, 0.02, "ORBIT"),
     "ceres": (9.07, 0.05, "SOLAR_DAY"),
 }
 
@@ -68,8 +69,8 @@ class C12SpecialCalibrationTest(unittest.TestCase):
         cls.catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
         cls.specs = {b["bodyId"]: b.get("specialSpec") or {} for b in cls.catalog["bodies"]}
 
-    def test_catalog_has_30_bodies_with_special_spec(self):
-        self.assertEqual(30, len(self.specs))
+    def test_catalog_has_31_bodies_with_special_spec(self):
+        self.assertEqual(31, len(self.specs))
         required = {
             "pattern", "baseTempK", "swingK", "periodHours", "phaseOffset", "forecastKind",
             "windText", "pillText", "pillKind", "periodKind", "orbitPeriodHours",
@@ -96,7 +97,7 @@ class C12SpecialCalibrationTest(unittest.TestCase):
     def test_swing_removed_for_unsubstantiated_cycles(self):
         for bid in ZERO_SWING_IDS:
             self.assertEqual(0.0, self.specs[bid]["swingK"], bid)
-        for bid in ("titan", "io", "kelt_9b", "wasp_76b", "cancri_55_e", "bh_ss433", "bh_v404_cyg"):
+        for bid in ("titan", "io", "kelt_9b", "wasp_76b", "cancri_55_e", "k2_141b", "bh_ss433", "bh_v404_cyg"):
             self.assertGreater(self.specs[bid]["swingK"], 0.0, bid)
 
     def test_event_rates_only_sgr_a_calibrated(self):

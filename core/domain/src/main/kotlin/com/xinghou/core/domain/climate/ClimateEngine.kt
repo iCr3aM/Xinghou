@@ -483,6 +483,14 @@ object ClimateEngine {
     /** 不可登陆系外天体（气态/亚海王星/成分未知）：主读数为云顶温度（= NASA Archive 平衡温度）。 */
     private fun computeEquilibrium(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
         val tempK = spec.referenceTempK
+        if (spec.bodyId == "exo_hd_189733b") {
+            // 玻璃雨行星：保持云顶平衡温度口径，条件与风速按 ESA/Hubble 公开资料；
+            // 观测为推断/争议口径，不写成已直接拍到下雨。
+            return steadySnapshot(
+                epochMillis, astro, kelvinToCelsius(tempK), "玻璃雨", WeatherGlyphKind.RAIN, "玻璃雨",
+                windText = "超音速风 2 km/s",
+            )
+        }
         val condition = when {
             tempK >= 1500.0 -> "炽热 云层"
             tempK >= 800.0 -> "高温 云层"

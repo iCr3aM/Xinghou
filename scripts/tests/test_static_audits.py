@@ -1447,7 +1447,7 @@ class AccentContrastMirrorTest(unittest.TestCase):
         for scene, expected_accent, expected_on in audit_contrast.ACCENT_FIXED_VECTORS:
             self.assertEqual((expected_accent, expected_on), audit_contrast.resolve_accent(scene), hex(scene))
         colors = audit_contrast.load_scene_accent_colors()
-        self.assertEqual(384, len(colors))
+        self.assertEqual(387, len(colors))
         for bid, key, color in colors:
             accent, on_accent = audit_contrast.resolve_accent(color)
             plate = audit_contrast.mix_double(audit_contrast.OBSIDIAN, color, audit_contrast.f32(0.06))
@@ -2501,9 +2501,10 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "runtime": (
             'const val EXTRA_GLES: String = "xinghou.gles"\n'
+            'const val EXTRA_AGSL: String = "xinghou.agsl"\n'
             'const val EXTRA_GLES30: String = "xinghou.gles30"\n'
             'const val EXTRA_QUALITY: String = "xinghou.quality"\n'
-            "var glesEnabled: Boolean = false\n"
+            "var glesEnabled: Boolean = true\n"
             "var forceGles30: Boolean = false\n"
             "var qualityOverride: SceneQuality? = null\n"
             "fun parseQuality(raw: String?): SceneQuality? = null\n"
@@ -2746,7 +2747,7 @@ def _good_renderer_guard_files() -> dict[str, str]:
             "    @Test fun gles31WithoutComputeFallsBackToGles30() {}\n"
             "    @Test fun preGles3FallsBackToAgsOnApi33AndStaticOnLegacy() {}\n"
             "    @Test fun belowMinSdkAlwaysStaticEvenWithGles31() {}\n"
-            "    @Test fun runtimeSwitchDefaultsOffAndRoutesToLegacyPath() {}\n"
+            "    @Test fun runtimeDefaultsToGlesAndAllowsExplicitAglFallback() {}\n"
             "    @Test fun surfaceSizeScalesByQualityTierAndStaticHasNoGlSurface() {}\n"
             "}\n"
         ),
@@ -2763,7 +2764,11 @@ def _good_renderer_guard_files() -> dict[str, str]:
         ),
         "main": (
             "if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {\n"
-            "    RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true\n"
+            "    val forceAgsL = intent?.getBooleanExtra(RendererRuntime.EXTRA_AGSL, false) == true\n"
+            "    val glesExtra = if (intent?.hasExtra(RendererRuntime.EXTRA_GLES) == true) {\n"
+            "        intent.getBooleanExtra(RendererRuntime.EXTRA_GLES, true)\n"
+            "    } else true\n"
+            "    RendererRuntime.glesEnabled = !forceAgsL && glesExtra\n"
             "    RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true\n"
             "    RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))\n"
             "}\n"
@@ -2810,7 +2815,7 @@ class RendererStaticGuardTest(unittest.TestCase):
                 "glVersion >= GLES_3_1 && hasCompute -> RendererBackend.GLES31",
                 "glVersion >= GLES_3_1 && hasCompute -> RendererBackend.GLES30",
             ), "渲染层模块边界"),
-            ("runtime", good["runtime"].replace("var glesEnabled: Boolean = false", "var glesEnabled: Boolean = true"), "渲染层模块边界"),
+            ("runtime", good["runtime"].replace("var glesEnabled: Boolean = true", "var glesEnabled: Boolean = false"), "渲染层模块边界"),
             ("main", good["main"].replace("FLAG_DEBUGGABLE", "FLAG_SYSTEM"), "渲染层模块边界"),
             ("renderer_test", good["renderer_test"].replace("belowMinSdkAlwaysStaticEvenWithGles31", "removedTest"), "渲染层模块边界"),
             ("weather_gradle", "", "渲染层模块边界"),

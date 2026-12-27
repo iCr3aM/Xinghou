@@ -120,7 +120,11 @@ internal object AtmosphericEnricher {
         ClimateModelKind.MOON, ClimateModelKind.MERCURY -> "无风"
         ClimateModelKind.DEEP_SEA -> "洋流 0.2 m/s"
         ClimateModelKind.EXOPLANET -> "恒星风"
-        ClimateModelKind.EQUILIBRIUM -> if (snap.temperatureC >= 527) "高空风" else "云层环流"
+        ClimateModelKind.EQUILIBRIUM -> when {
+            spec.bodyId == "exo_hd_189733b" -> "超音速风 2 km/s"
+            snap.temperatureC >= 527 -> "高空风"
+            else -> "云层环流"
+        }
         ClimateModelKind.GIANT -> when (spec.bodyId.substringBefore('_')) {
             "jupiter" -> "纬向风 120 m/s"
             "saturn" -> "极区风 160 m/s"
@@ -222,6 +226,8 @@ internal object AtmosphericEnricher {
                     snap.hourly.mapNotNull { it.precipitationMm }.maxOrNull() ?: 0.0
                 } else 0.0
             }
+            // 玻璃雨为硅酸盐凝结物，不是地球水雨量；避免出现 0% 概率 + 2.6 mm 的矛盾。
+            snap.condition.contains("玻璃雨") -> 0.0
             snap.condition.contains("雨") -> 2.6
             snap.condition.contains("雪") -> 1.8
             else -> 0.0

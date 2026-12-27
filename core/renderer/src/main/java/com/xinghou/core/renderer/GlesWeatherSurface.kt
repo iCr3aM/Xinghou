@@ -95,6 +95,8 @@ fun GlesWeatherSurface(
     paused: Boolean,
     modifier: Modifier = Modifier,
     phaseProvider: (() -> Float)? = null,
+    cloudCutProvider: (() -> Float)? = null,
+    onFallback: () -> Unit = {},
     fallback: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -113,17 +115,22 @@ fun GlesWeatherSurface(
     }
     val controller = remember { GlesSurfaceController(spec, quality, paused) }
     val latestPhase = rememberUpdatedState(phaseProvider)
+    val latestCloudCut = rememberUpdatedState(cloudCutProvider)
     LaunchedEffect(paused) { controller.setPaused(paused) }
     LaunchedEffect(quality) { controller.setQuality(quality) }
     LaunchedEffect(spec) { controller.setScene(spec) }
     DisposableEffect(Unit) {
         onDispose { controller.release() }
     }
+    val latestOnFallback = rememberUpdatedState(onFallback)
     val failOnce: (GlesRenderThread, Throwable) -> Unit = remember(controller, backend) {
         { thread, error ->
             if (controller.isActive(thread)) {
                 RendererDiagnostics.logFallback(backend, error)
-                Handler(Looper.getMainLooper()).post { failed = true }
+                Handler(Looper.getMainLooper()).post {
+                    failed = true
+                    latestOnFallback.value()
+                }
             }
         }
     }
@@ -145,6 +152,7 @@ fun GlesWeatherSurface(
                         initialQuality = controller.quality,
                         initialPaused = controller.paused,
                         phaseProvider = { latestPhase.value?.invoke() ?: 0f },
+                        cloudCutProvider = { latestCloudCut.value?.invoke() ?: 0f },
                         callbacks = object : GlesRenderThread.Callbacks {
                             override fun onReady(glVersion: String, glRenderer: String) {
                                 RendererDiagnostics.logGlReady(glVersion, glRenderer)

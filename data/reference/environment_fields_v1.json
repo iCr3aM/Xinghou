@@ -442,6 +442,18 @@
           "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
         }
       }
+    },
+    "k2_141b": {
+      "fields": {
+        "solarDayHours": {
+          "value": 6.728,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        },
+        "siderealRotationHours": {
+          "value": 6.728,
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/"
+        }
+      }
     }
   }
 }

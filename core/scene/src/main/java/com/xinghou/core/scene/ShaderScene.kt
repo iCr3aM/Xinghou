@@ -224,11 +224,15 @@ fun WeatherVeil(
     quality: SceneQuality = SceneQuality.HIGH,
     paused: Boolean = false,
     phaseProvider: (() -> Float)? = null,
+    suppressCloudVeil: Boolean = false,
 ) {
     val palette = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg) {
         heroPalette(body)
     }
-    val look = weatherVeilLook(body, palette) ?: return
+    val baseLook = weatherVeilLook(body, palette) ?: return
+    // GLES 3D 前景云激活时关闭 AGSL 前景云丝，避免两层云叠加；纯云 mode3 直接跳过，雨雪/尘霾仍保留。
+    if (suppressCloudVeil && baseLook.mode == 3f) return
+    val look = if (suppressCloudVeil) baseLook.copy(cloudVeil = 0f) else baseLook
     val sdkInt = Build.VERSION.SDK_INT
     val shader = remember(sdkInt) {
         if (sdkInt < Build.VERSION_CODES.TIRAMISU) null else takeShader("veil", VEIL_AGSL)
@@ -391,6 +395,7 @@ private fun CloudDeckShaderScene(
             "uPhenomena5",
             deckPhenomena.mercurySodiumTail, deckPhenomena.saturnRingGap, deckPhenomena.plutoHeart, deckPhenomena.solarActivity,
         )
+        shader.setFloatUniform("uGlassRain", deckPhenomena.glassRain)
         shader.setFloatUniform("uSkyHigh", deck.skyHigh.red, deck.skyHigh.green, deck.skyHigh.blue)
         shader.setFloatUniform("uSkyLow", deck.skyLow.red, deck.skyLow.green, deck.skyLow.blue)
         shader.setFloatUniform("uCloudLight", deck.cloudLight.red, deck.cloudLight.green, deck.cloudLight.blue)
@@ -1006,6 +1011,7 @@ uniform float4 uPhenomena;
 uniform float4 uPhenomena2;
 uniform float4 uPhenomena4;
 uniform float4 uPhenomena5;
+uniform float uGlassRain;
 uniform float3 uSkyHigh;
 uniform float3 uSkyLow;
 uniform float3 uCloudLight;
@@ -1066,6 +1072,18 @@ half4 main(float2 fragCoord) {
         float rd = length((rf - ro) * float2(1.5, 0.30));
         float iron = step(0.966, hash21(rc)) * smoothstep(0.15, 0.02, rd);
         col += float3(0.92, 0.86, 0.78) * iron * 0.55 * uPhenomena.z;
+    }
+    // 玻璃雨：蓝色斜向玻璃雨丝与碎片高光（程序化，无纹理）
+    if (uGlassRain > 0.01) {
+        float2 gr = float2(p.x * 84.0 + p.y * 8.0, p.y * 24.0 - t * 300.0);
+        float2 gc = floor(gr);
+        float2 gf = fract(gr) - 0.5;
+        float2 go = (float2(hash21(gc + 1.3), hash21(gc + 5.1)) - 0.5) * float2(0.5, 0.22);
+        float2 gq = (gf - go) * float2(1.7, 0.22);
+        float gd = length(gq);
+        float shard = step(0.958, hash21(gc + 9.7)) * smoothstep(0.14, 0.02, gd);
+        float glint = pow(1.0 - clamp(gd / 0.22, 0.0, 1.0), 3.0) * step(0.88, hash21(gc + 3.3));
+        col += float3(0.58, 0.84, 1.0) * (shard * 0.48 + glint * 0.22) * uGlassRain;
     }
     if (uPhenomena2.x > 0.01) {
         float lf = lightningFlash(uv, t, 5.1);

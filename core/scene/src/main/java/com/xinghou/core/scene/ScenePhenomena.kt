@@ -12,6 +12,7 @@ data class ScenePhenomena(
     val methaneRain: Float = 0f,
     val ironRain: Float = 0f,
     val rockRain: Float = 0f,
+    val glassRain: Float = 0f,
     val lightning: Float = 0f,
     val snowHeaviness: Float = 0f,
     val rainHeaviness: Float = 0f,
@@ -91,8 +92,9 @@ fun scenePhenomenaFor(
         // 火星稀薄 CO₂ 大气：太阳贴近地平线时细尘前向散射呈蓝调日落
         blueSunset = if (kind == SceneKind.MARS_TWILIGHT) (1f - daylight).coerceIn(0f, 1f) else 0f,
         methaneRain = if (kind == SceneKind.TITAN && (condition.contains("甲烷") && (rainy || condition.contains("暴")))) 1f else 0f,
-        ironRain = if ((kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && rainy) 1f else 0f,
-        rockRain = if (kind == SceneKind.LAVA_PLANET && (condition.contains("岩雨") || condition.contains("熔岩") || rainy)) 1f else 0f,
+        ironRain = if ((kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && condition.contains("铁雨")) 1f else 0f,
+        rockRain = if (kind == SceneKind.LAVA_PLANET && (condition.contains("岩雨") || condition.contains("熔岩") || condition.contains("岩浆") || rainy)) 1f else 0f,
+        glassRain = if ((kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && condition.contains("玻璃雨")) 1f else 0f,
         lightning = when {
             kind == SceneKind.VENUS_CLOUD ->
                 if (condition.contains("放电")) 0.35f else 0f

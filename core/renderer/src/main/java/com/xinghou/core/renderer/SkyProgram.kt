@@ -58,6 +58,10 @@ internal class SkyProgram {
     private var uCloudSteps = -1
     private var uCloudShadowSteps = -1
     private var uCloudWind = -1
+    private var uCloudCut = -1
+    private var uHorizonY = -1
+    private var uGlassRain = -1
+    private var uCloudColor = -1
     private var detailLayers = 3
     private var spec = SceneRenderSpec(
         sky = SkyFramePalette(
@@ -147,6 +151,10 @@ internal class SkyProgram {
         uCloudSteps = GLES20.glGetUniformLocation(program, "uCloudSteps")
         uCloudShadowSteps = GLES20.glGetUniformLocation(program, "uCloudShadowSteps")
         uCloudWind = GLES20.glGetUniformLocation(program, "uCloudWind")
+        uCloudCut = GLES20.glGetUniformLocation(program, "uCloudCut")
+        uHorizonY = GLES20.glGetUniformLocation(program, "uHorizonY")
+        uGlassRain = GLES20.glGetUniformLocation(program, "uGlassRain")
+        uCloudColor = GLES20.glGetUniformLocation(program, "uCloudColor")
         val arrays = IntArray(1)
         GLES30.glGenVertexArrays(1, arrays, 0)
         vao = arrays[0]
@@ -245,7 +253,7 @@ internal class SkyProgram {
         detailLayers = quality.tier().layerCount.coerceAtLeast(1)
     }
 
-    fun draw(width: Int, height: Int, phase: Float, moonPhase: Float, earthshine: Float) {
+    fun draw(width: Int, height: Int, phase: Float, moonPhase: Float, earthshine: Float, cloudCut: Float = 0f) {
         if (program == 0) return
         val sky = spec.sky
         val fog = spec.gpu.fog
@@ -299,6 +307,10 @@ internal class SkyProgram {
         if (uCloudSteps >= 0) GLES20.glUniform1f(uCloudSteps, cloud.steps.toFloat())
         if (uCloudShadowSteps >= 0) GLES20.glUniform1f(uCloudShadowSteps, cloud.shadowSteps.toFloat())
         if (uCloudWind >= 0) GLES20.glUniform1f(uCloudWind, cloud.wind)
+        if (uCloudCut >= 0) GLES20.glUniform1f(uCloudCut, cloudCut)
+        if (uHorizonY >= 0) GLES20.glUniform1f(uHorizonY, 0.62f)
+        if (uGlassRain >= 0) GLES20.glUniform1f(uGlassRain, ph.glassRain)
+        if (uCloudColor >= 0) setColor(uCloudColor, sky.hazeArgb)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
         GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, cloudNoiseTexture)
         if (uCloudNoise >= 0) GLES20.glUniform1i(uCloudNoise, 1)

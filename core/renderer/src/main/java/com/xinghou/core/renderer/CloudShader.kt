@@ -120,7 +120,8 @@ vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
     float sigma = mix(3.0, 12.0, clamp(uCloudDensity, 0.0, 1.0));
     float trans = 1.0;
     vec3 acc = vec3(0.0);
-    float t = t0;
+    // 预深度切割：主场景从切割面之后开始积分，近景云片段由文字上方前景云层绘制，避免双重叠加。
+    float t = mix(t0, t1, clamp(uCloudCut, 0.0, 0.95));
     for (int i = 0; i < 12; i++) {
         if (i >= steps || trans < 0.02 || t >= t1) break;
         vec3 p = rd * t;
@@ -152,6 +153,62 @@ vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
     // 近地平线淡出，与地形/气雾自然衔接
     float fade = smoothstep(0.014, 0.15, rd.y);
     return col * mix(1.0, trans, fade) + acc * fade;
+}
+
+// 前景云预深度采样：与主场景共用 3D 噪声、云层高度/厚度/风场与光照，仅积分到 uCloudCut 切割面；
+// 输出预乘颜色/alpha，并给出归一化近云深度（越接近 0 越靠近镜头），供 depthCuttingAlpha 合成。
+vec4 cloudForeground(vec2 uv, float aspect, out float cloudDepth) {
+    cloudDepth = 1.0;
+    if (uCloudType < 0.5 || uCloudType > 2.5 || uCloudSteps < 0.5) return vec4(0.0);
+    float y = 1.0 - uv.y;
+    float horizon = uHorizonY;
+    if (y > horizon + 0.02) return vec4(0.0);
+    float vy = max(horizon - y, 0.0);
+    vec3 rd = normalize(vec3((uv.x - 0.5) * aspect * 0.82, vy * 1.55 + 0.012, 0.55));
+    if (rd.y < 0.014) return vec4(0.0);
+    float y0 = uCloudAltitude;
+    float y1 = y0 + uCloudThickness;
+    float t0 = y0 / rd.y;
+    float t1 = min(y1 / rd.y, 9.0);
+    if (t0 >= t1) return vec4(0.0);
+    float tEnd = mix(t0, t1, clamp(uCloudCut, 0.0, 0.96));
+    int steps = int(clamp(uCloudSteps, 1.0, 6.0) + 0.5);
+    float stepLen = max(tEnd - t0, 0.0001) / float(steps);
+    float wind = uPhase * uCloudWind;
+    float coverage = clamp(uCloudCoverage, 0.0, 0.96);
+    float sigma = mix(3.0, 12.0, clamp(uCloudDensity, 0.0, 1.0));
+    vec3 sunDir = normalize(vec3(uLightDir.x, -uLightDir.y, uLightDir.z));
+    float cosTheta = dot(rd, sunDir);
+    float phase = mix(cloudHG(cosTheta, 0.62), cloudHG(cosTheta, -0.25), 0.30) * 4.4;
+    vec3 sunLight = uSunColor * mix(0.16, 1.12, uDaylight);
+    sunLight = mix(sunLight, sunLight * vec3(1.16, 0.80, 0.58), uTwilight * 0.7);
+    vec3 ambient = (mix(uBottom, uHazeColor, 0.55) * 0.80 + uMid * 0.22) * mix(0.55, 1.0, uDaylight);
+    float trans = 1.0;
+    vec3 acc = vec3(0.0);
+    float t = t0;
+    float frontT = tEnd;
+    bool hit = false;
+    for (int i = 0; i < 6; i++) {
+        if (i >= steps || trans < 0.04 || t >= tEnd) break;
+        vec3 p = rd * t;
+        float d = cloudSample(p, rd, t, coverage, wind, y0, y1);
+        if (d > 0.002) {
+            if (!hit) { frontT = t; hit = true; }
+            vec3 light = sunLight * max(phase, 0.12) + ambient * 0.95;
+            float a = 1.0 - exp(-d * sigma * stepLen);
+            acc += trans * a * light;
+            trans *= 1.0 - a;
+        }
+        t += stepLen;
+    }
+    float fade = smoothstep(0.014, 0.15, rd.y);
+    float alpha = (1.0 - trans) * fade;
+    if (!hit || alpha < 0.01) {
+        cloudDepth = 1.0;
+        return vec4(0.0);
+    }
+    cloudDepth = clamp((frontT - t0) / max(t1 - t0, 0.0001), 0.0, 1.0);
+    return vec4(acc * fade, alpha);
 }
 """
 }

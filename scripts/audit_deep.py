@@ -327,6 +327,49 @@ def audit_logic_guards() -> None:
           and "float strikeOn =" in shader_src and "float strikeOn =" in gles_src,
           "闪电守卫：局部云内多脉冲 + 程序化分支主干/两叉三路径同式、无击穿提前返回；DECK 由 uPhenomena2.x 门控，禁止常驻正弦亮带与铁雨常亮旧实现",
           "AGSL lightningFlash/lightningBolt + GlesShaders + 软件回退")
+    depth_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/CloudDepthPass.kt")
+    overlay_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
+    cloud_glsl_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
+    special_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt")
+    build_special = read("scripts/build_special_catalog.py")
+    build_base = read("scripts/build_catalog_v10.py")
+    check("object CloudDepthPass" in depth_src
+          and "fun cutProgress(phase: Float): Float" in depth_src
+          and "fun depthCuttingAlpha(depth: Float, progress: Float" in depth_src
+          and "fun overlayActiveFor(" in depth_src and "fun cutEnd(phase: Float): Float" in depth_src
+          and "if (overlayActiveState.value) CloudDepthPass.cutEnd(" in hero_src
+          and "elevationM < 3500.0" in depth_src
+          and "fun GlesCloudOverlay(" in overlay_src
+          and "if (!active) return" in overlay_src
+          and "GLES30.GL_DEPTH_ATTACHMENT" in overlay_src
+          and "gl_FragDepth = clamp(depth, 0.0, 1.0);" in overlay_src
+          and "depthCuttingAlpha(d, uProgress, uSmooth)" in overlay_src
+          and "vec4 cloudForeground(vec2 uv, float aspect, out float cloudDepth)" in cloud_glsl_src
+          and "float t = mix(t0, t1, clamp(uCloudCut, 0.0, 0.95));" in cloud_glsl_src
+          and "uCloudCut" in gles_src and "uHorizonY" in gles_src and "uCloudColor" in gles_src
+          and "suppressCloudVeil" in shader_src and "suppressCloudVeil = overlayActive" in hero_src
+          and "if (uGlassRain > 0.01)" in shader_src and "if (uGlassRain > 0.01)" in gles_src
+          and "if (look.phenomena.glassRain > 0.01f)" in soft_scene_src
+          and "first frame failed" in overlay_src and "highp sampler2D uDepthTexture" in overlay_src
+          and "GlesCloudOverlay(" in hero_src and "CloudDepthPass.overlayActiveFor(" in hero_src
+          and "var glesEnabled: Boolean = true" in read("core/renderer/src/main/java/com/xinghou/core/renderer/RendererRuntime.kt")
+          and "EXTRA_AGSL" in read("app/src/main/java/com/xinghou/weather/MainActivity.kt"),
+          "v3.15 守卫：GLES 默认后端 + 真 3D 云预深度 FBO（gl_FragDepth/depthCuttingAlpha/uCloudCut）+ 文字上方透明前景云与 AGSL 回退；禁止仅 2D 移动切割假实现",
+          "CloudDepthPass + GlesCloudOverlay + CloudShader + HomeHero + MainActivity")
+    check("val glassRain: Float = 0f" in phenomena_src
+          and "condition.contains(\"玻璃雨\")" in phenomena_src
+          and "uGlassRain" in shader_src and "uGlassRain" in gles_src
+          and "look.phenomena.glassRain" in soft_scene_src
+          and "exo_hd_189733b" in climate_src and "HD 189733 b" in build_base
+          and "玻璃雨" in build_base
+          and "Pattern.ROCK_RAIN" in special_src and "\"k2_141b\" to Profile(Pattern.ROCK_RAIN" in special_src
+          and "\"k2_141b\"" in build_special and "k2_141b" in read("scripts/build_environment_fields.py")
+          and "exo_rock_rain" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/ExoplanetRules.kt")
+          and "\"k2_141b\"" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HazardModels.kt")
+          and "k2_141b" in read("data/sources_manifest.csv")
+          and "esahubble.org/news/heic1312" in read("scripts/build_sources_manifest.py"),
+          "v3.15 天体守卫：HD 189733b 玻璃雨三路径（AGSL/GLES/软件）与 K2-141b 特殊档案（岩雨/岩浆海/超音速风）、告警、来源与计数同步",
+          "ScenePhenomena + ClimateEngine + SpecialWeatherEngine + ExoplanetRules + 生成脚本")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
     presentation_path = ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/forecast/FifteenDayPresentation.kt"
     presentation = presentation_path.read_text(encoding="utf-8-sig", errors="replace") if presentation_path.is_file() else ""
@@ -781,7 +824,7 @@ def audit_catalog_and_physics() -> None:
           and len(main_parents) == 11
           and all((b.get("category") or "").strip() and b.get("forecastKind", "NORMAL") != "NORMAL" for b in special_raw)
           and all(not (b.get("category") or "").strip() and b.get("forecastKind", "NORMAL") == "NORMAL" for b in bodies),
-          "推荐目的地 C9：会话分层随机替代静态列表，目录 11 主组 + exo + 30 特殊分组口径一致",
+          "推荐目的地 C9：会话分层随机替代静态列表，目录 11 主组 + exo + 31 特殊分组口径一致",
           f"{len(main_parents)} 主组 / {len(special_raw)} 特殊 / 静态 Ids 已移除")
     # v3.2 命名与文案长度预算（中文按 1em、拉丁按 0.55em；仅扫目录/生成数据）
     def _text_w(s: str) -> float:
@@ -2453,18 +2496,18 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "sdkInt >= API_TIRAMISU -> RendererBackend.AGSL" in caps
             and "else -> RendererBackend.STATIC" in caps
             and "deviceConfigurationInfo?.reqGlEsVersion" in caps,
-        "运行时开关默认关闭且仅调试构建可开启": "var glesEnabled: Boolean = false" in runtime
-            and 'const val EXTRA_GLES: String = "xinghou.gles"' in runtime
+        "GLES 默认后端且仅调试构建可强制回退 AGSL": "var glesEnabled: Boolean = true" in runtime
+            and 'const val EXTRA_AGSL: String = "xinghou.agsl"' in runtime
             and "if (glesEnabled) capabilities.select() else RendererBackend.AGSL" in runtime
             and "ApplicationInfo.FLAG_DEBUGGABLE" in main_activity
-            and "RendererRuntime.EXTRA_GLES" in main_activity
-            and "RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true" in main_activity,
+            and "RendererRuntime.EXTRA_AGSL" in main_activity
+            and "RendererRuntime.glesEnabled = !forceAgsL && glesExtra" in main_activity,
         "能力与档位单测存在": all(name in tests for name in (
             "gles31WithComputeSelectsGles31Backend",
             "gles31WithoutComputeFallsBackToGles30",
             "preGles3FallsBackToAgsOnApi33AndStaticOnLegacy",
             "belowMinSdkAlwaysStaticEvenWithGles31",
-            "runtimeSwitchDefaultsOffAndRoutesToLegacyPath",
+            "runtimeDefaultsToGlesAndAllowsExplicitAglFallback",
             "surfaceSizeScalesByQualityTierAndStaticHasNoGlSurface",
         )),
         "C1 天空调色板与透射率 LUT 单测存在": all(name in sky_model_test for name in (
@@ -2705,7 +2748,7 @@ def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
         )),
     }
     results.append((
-        "v3.7 C0 守卫：渲染层模块边界、能力回落链与默认关闭开关",
+        "v3.7/v3.15 C0 守卫：渲染层模块边界、能力回落链、GLES 默认启用与显式 AGSL A/B 回退",
         all(module_checks.values()),
         "缺项: " + ", ".join(k for k, v in module_checks.items() if not v) if not all(module_checks.values()) else "模块 / 回落链 / 开关 / 单测满足",
     ))

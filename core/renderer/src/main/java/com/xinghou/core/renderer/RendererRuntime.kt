@@ -4,17 +4,18 @@ import android.content.Context
 import com.xinghou.core.scene.SceneQuality
 
 /**
- * 渲染层运行时开关：默认关闭（沿用现有 AGSL/静态路径）；
- * 调试构建可通过启动 Intent extra [EXTRA_GLES] 开启 GLES 路径做验证，
- * 并通过 [EXTRA_QUALITY] 固定质量档位（用于档位对照验证，正式构建忽略）。
+ * 渲染层运行时开关：默认启用 GLES 3D 场景；GL 初始化失败或能力不足时自动回落 AGSL/STATIC。
+ * 调试构建可通过 [EXTRA_AGSL] 强制回退 AGSL 做 A/B 对照，通过 [EXTRA_GLES30] 验证 GLES 3.0 路径，
+ * 通过 [EXTRA_QUALITY] 固定质量档位（正式构建忽略）。
  */
 object RendererRuntime {
     const val EXTRA_GLES: String = "xinghou.gles"
+    const val EXTRA_AGSL: String = "xinghou.agsl"
     const val EXTRA_GLES30: String = "xinghou.gles30"
     const val EXTRA_QUALITY: String = "xinghou.quality"
 
     @Volatile
-    var glesEnabled: Boolean = false
+    var glesEnabled: Boolean = true
 
     @Volatile
     var forceGles30: Boolean = false
@@ -44,7 +45,7 @@ object RendererRuntime {
     }
 
     fun reset() {
-        glesEnabled = false
+        glesEnabled = true
         forceGles30 = false
         qualityOverride = null
     }

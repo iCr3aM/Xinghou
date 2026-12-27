@@ -619,6 +619,10 @@ def build_exoplanets() -> list[dict]:
                 condition = "高温 霾"
             else:
                 condition = "云层 反射"
+            # HD 189733b 原地升级为专属玻璃雨天气（保留主目录条目与云顶温度口径）。
+            glass_planet = name_en_raw == "HD 189733 b"
+            if glass_planet:
+                condition = "玻璃雨"
             hot_jupiter = pl["pl_rade"] > 10 and pl["pl_bmasse"] > 100
             scene_key = "exo_hot_jupiter" if hot_jupiter else "exo_sub_neptune"
             kind = "EQUILIBRIUM"
@@ -626,12 +630,12 @@ def build_exoplanets() -> list[dict]:
             details = [
                 ("日照与轨道", f"公转 {period:.2f} 天", f"距恒星 {a_au:.3f} AU", 0.50),
                 ("大气与气压", "无固体表面", "云顶观测", 0.50),
-                ("天气现象", condition, "云层主导", 0.65),
+                ("天气现象", condition, "硅酸盐云与玻璃雨（推断）" if glass_planet else "云层主导", 0.65),
                 ("辐射与紫外线", "恒星辐射", "远距观测", 0.70),
             ]
             advice = ["云顶观测", "高温防护", "强辐射", "关注风暴", "远距观测", "留意轨道"]
-            glyph, night_glyph, night_cond = "CLOUD", "CLOUD", condition
-            spec = {"model": "EQUILIBRIUM", "bodyId": "exoplanet", "referenceTempK": temp_k}
+            glyph, night_glyph, night_cond = ("RAIN", "RAIN", condition) if glass_planet else ("CLOUD", "CLOUD", condition)
+            spec = {"model": "EQUILIBRIUM", "bodyId": dest_id if glass_planet else "exoplanet", "referenceTempK": temp_k}
         result.append(make_destination(
             dest_id=dest_id, parent_body_id=scene_key, parent_name_zh="系外行星",
             name_zh=name_zh, name_en=name_en,
@@ -639,7 +643,10 @@ def build_exoplanets() -> list[dict]:
             temperature_c=temp_c, high_c=high_c, low_c=low_c,
             pill=("恒星辐射", "RADIATION"), scene_key=scene_key,
             details=details, advice=advice,
-            wind_text="恒星风" if landable else ("高空风" if scene_key == "exo_hot_jupiter" else "云层环流"),
+            wind_text="恒星风" if landable else (
+                "超音速风 2 km/s" if (not landable and name_en_raw == "HD 189733 b")
+                else ("高空风" if scene_key == "exo_hot_jupiter" else "云层环流")
+            ),
             glyph=glyph, night_glyph=night_glyph, night_condition=night_cond,
             spread=1 if landable and not locked else 0,
             climate_spec=spec,

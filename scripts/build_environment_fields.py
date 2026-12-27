@@ -176,6 +176,7 @@ def build_reference() -> dict:
         "wasp_76b": 1.81,
         "cancri_55_e": 0.7365,
         "kelt_9b": 1.481,
+        "k2_141b": 0.2803244,
     }
     for bid, period_days in exoplanets.items():
         hours = round(period_days * 24.0, 3)

@@ -151,6 +151,16 @@ class SceneModelTest {
         SceneSoftwareRenderer.render(rainLook, w, h, 0.3f, 2, 2, heavy)
         SceneSoftwareRenderer.render(rainLook.copy(phenomena = rainLook.phenomena.copy(rainHeaviness = 0.25f)), w, h, 0.3f, 2, 2, light)
         assertTrue("大雨雨丝应比小雨更密/更快/更亮", changed(heavy, light) > 12)
+
+        // HD 189733b 玻璃雨：DECK 软件回退应真正绘制蓝色玻璃雨丝
+        val hd = body(SceneKind.EXO_HOT_JUPITER, condition = "玻璃雨")
+        val hdLook = sceneLookFor(hd, heroPalette(hd))
+        assertEquals(1f, hdLook.phenomena.glassRain)
+        val glassOn = IntArray(w * h)
+        val glassOff = IntArray(w * h)
+        SceneSoftwareRenderer.render(hdLook, w, h, 0.3f, 2, 2, glassOn)
+        SceneSoftwareRenderer.render(hdLook.copy(phenomena = hdLook.phenomena.copy(glassRain = 0f)), w, h, 0.3f, 2, 2, glassOff)
+        assertTrue("玻璃雨应绘制可见蓝色雨丝", changed(glassOn, glassOff) > 6)
     }
 
     @Test

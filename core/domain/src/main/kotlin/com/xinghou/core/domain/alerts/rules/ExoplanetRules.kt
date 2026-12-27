@@ -35,6 +35,16 @@ object ExoplanetRules : HazardRule {
                 onsetHours = 2, durationHours = 8, ongoing = true,
             )
         }
+        if (ctx.condition.contains("岩雨")) {
+            out += HazardResult(
+                rule = "exo_rock_rain", kind = HazardKind.RISK, category = HazardCategory.ATMOSPHERE,
+                severity = AlertSeverity.WARN, certainty = AlertCertainty.LIKELY,
+                title = "岩雨风险",
+                body = "昼侧蒸发岩质在冷凝后形成岩雨，伴随超音速风与强热辐射。",
+                action = "避开岩雨时段与低洼地形，留在稳固遮蔽处。",
+                onsetHours = 2, durationHours = 6, ongoing = true,
+            )
+        }
         if (ctx.condition.contains("岩浆") || ctx.condition.contains("火山云")) {
             out += HazardResult(
                 rule = "exo_lava", kind = HazardKind.RISK, category = HazardCategory.ACTIVITY,

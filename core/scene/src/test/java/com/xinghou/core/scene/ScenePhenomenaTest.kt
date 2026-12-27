@@ -90,6 +90,16 @@ class ScenePhenomenaTest {
         assertEquals(1f, scenePhenomenaFor(SceneKind.JUPITER_BANDS, "氨云 雷暴", 10.0).lightning, 1e-6f)
         assertEquals(0f, scenePhenomenaFor(SceneKind.JUPITER_BANDS, "大红斑 风暴", 10.0).lightning, 1e-6f)
         assertEquals(0f, scenePhenomenaFor(SceneKind.JUPITER_BANDS, "极区 风暴", 10.0).lightning, 1e-6f)
+
+        val glass = scenePhenomenaFor(SceneKind.EXO_HOT_JUPITER, "玻璃雨", 10.0)
+        assertEquals(1f, glass.glassRain, 1e-6f)
+        assertEquals(0f, glass.ironRain, 1e-6f)
+        val iron = scenePhenomenaFor(SceneKind.EXO_HOT_JUPITER, "铁雨", 10.0)
+        assertEquals(1f, iron.ironRain, 1e-6f)
+        assertEquals(0f, iron.glassRain, 1e-6f)
+        val rock = scenePhenomenaFor(SceneKind.LAVA_PLANET, "岩雨", 10.0)
+        assertEquals(1f, rock.rockRain, 1e-6f)
+        assertEquals(0f, rock.glassRain, 1e-6f)
     }
 
     @Test

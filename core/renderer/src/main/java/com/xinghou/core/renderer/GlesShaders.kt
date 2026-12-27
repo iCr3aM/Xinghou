@@ -58,12 +58,42 @@ uniform float uCloudThickness;
 uniform float uCloudSteps;
 uniform float uCloudShadowSteps;
 uniform float uCloudWind;
+uniform float uCloudCut;
+uniform float uHorizonY;
+uniform float uGlassRain;
+uniform vec3 uCloudColor;
 out vec4 fragColor;
 
 float hash21(vec2 p) {
     vec3 p3 = fract(vec3(p.x, p.y, p.x) * 0.1031);
     p3 += dot(p3, p3.yzx + 33.33);
     return fract((p3.x + p3.y) * p3.z);
+}
+
+float tNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float tFbm(vec2 p) {
+    float v = 0.0;
+    float amp = 0.5;
+    for (int i = 0; i < 4; i++) {
+        v += tNoise(p) * amp;
+        p = p * 2.03 + vec2(17.1, 3.7);
+        amp *= 0.5;
+    }
+    return v;
+}
+
+vec2 tWarp(vec2 p) {
+    return p + vec2(tNoise(p + vec2(1.7, 9.2)), tNoise(p + vec2(8.3, 2.8))) - 0.5;
 }
 
 float starfield(vec2 p, float t, float thresh) {
@@ -206,19 +236,19 @@ void main() {
     }
     // 土星环 / 气态涡旋（大红斑 / 海王星暗斑 / 热斑）
     if (uMode > 1.5 && uMode < 2.5) {
-        if (uDeckStyle == 1) {
+        if (uDeckStyle == 1.0) {
             float ringDist = abs((y - 0.25) - 0.20 * (uv.x - 0.5) - 0.05);
             float ring = smoothstep(0.052, 0.0, ringDist) * (0.40 + 0.28 * sin(uv.x * 9.0));
             col += uSunColor * ring * 0.40 * smoothstep(0.0, 0.22, uv.x) * (1.0 - smoothstep(0.78, 1.0, uv.x));
-        } else if (uDeckStyle == 0) {
+        } else if (uDeckStyle == 0.0) {
             vec2 vp = vec2((uv.x - 0.62) * aspect, (y - 0.70) * 2.4);
             float vd = length(vp);
             float swirl = tFbm(vec2(atan(vp.y, vp.x) * 2.0 + uPhase * 0.6, vd * 5.0));
             col = mix(col, vec3(0.78, 0.36, 0.24), smoothstep(0.16, 0.04, vd) * (0.65 + 0.35 * swirl) * 0.55);
-        } else if (uDeckStyle == 3) {
+        } else if (uDeckStyle == 3.0) {
             vec2 vp = vec2((uv.x - 0.66) * aspect, (y - 0.68) * 2.2);
             col *= mix(1.0, 0.55, smoothstep(0.14, 0.04, length(vp)));
-        } else if (uDeckStyle == 4 || uDeckStyle == 6) {
+        } else if (uDeckStyle == 4.0 || uDeckStyle == 6.0) {
             vec2 vp = vec2((uv.x - 0.60) * aspect, (y - 0.68) * 2.4);
             float vd = length(vp);
             float swirl = tFbm(vec2(atan(vp.y, vp.x) * 2.0 - uPhase * 0.8, vd * 4.5));
@@ -301,6 +331,17 @@ void main() {
             : (uPhenomena.z > 0.01 ? vec3(0.92, 0.86, 0.78) : vec3(1.0, 0.56, 0.18));
         float rainAmt = max(max(uPhenomena.y, uPhenomena.z), uPhenomena.w);
         col += rainCol * rain * 0.45 * rainAmt * smoothstep(0.12, 0.32, y);
+    }
+    // 玻璃雨：蓝色斜向玻璃雨丝与碎片高光（与 AGSL DECK / 软件回退同式）
+    if (uGlassRain > 0.01) {
+        vec2 gr = vec2(uv.x * aspect * 84.0 + y * 8.0, y * 24.0 - uPhase * 300.0);
+        vec2 gc = floor(gr);
+        vec2 gf = fract(gr) - 0.5;
+        vec2 go = (vec2(hash21(gc + 1.3), hash21(gc + 5.1)) - 0.5) * vec2(0.5, 0.22);
+        float gd = length((gf - go) * vec2(1.7, 0.22));
+        float shard = step(0.958, hash21(gc + 9.7)) * smoothstep(0.14, 0.02, gd);
+        float glint = pow(1.0 - clamp(gd / 0.22, 0.0, 1.0), 3.0) * step(0.88, hash21(gc + 3.3));
+        col += vec3(0.58, 0.84, 1.0) * (shard * 0.48 + glint * 0.22) * uGlassRain;
     }
     col = applyFog(col, uv, aspect);
 

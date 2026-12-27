@@ -92,4 +92,14 @@ object RendererDiagnostics {
     fun logInit(ms: Long) {
         Log.i(TAG, "glInit ms=$ms")
     }
+
+    @Volatile
+    private var lastCloudOverlay: String? = null
+
+    fun logCloudOverlay(ready: Boolean, error: Throwable? = null) {
+        val key = if (ready) "ready" else "fallback:${error?.javaClass?.simpleName}:${error?.message}"
+        if (key == lastCloudOverlay) return
+        lastCloudOverlay = key
+        if (ready) Log.i(TAG, "cloudOverlay=$key") else Log.w(TAG, "cloudOverlay=$key")
+    }
 }

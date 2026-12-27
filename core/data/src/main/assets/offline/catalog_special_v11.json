@@ -3200,6 +3200,111 @@
    "distanceLy": null,
    "commDelayOneWaySecondsMin": null,
    "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "k2_141b",
+   "parentBodyId": "k2_141",
+   "parentNameZh": "K2-141",
+   "parentNameEn": "K2-141",
+   "nameZh": "K2-141b",
+   "nameEn": "K2-141 b",
+   "bodyType": "PLANET",
+   "landable": false,
+   "primaryMetricLabel": "昼侧表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "K2-141b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "岩雨 循环",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "LAVA_PLANET",
+    "topColor": "#1A0C06",
+    "midColor": "#8A3410",
+    "bottomColor": "#2A1206",
+    "contentTopColor": "#140A04",
+    "contentBottomColor": "#080402",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "昼侧约 2,049 K",
+     "caption": "A&A 2022 相位曲线；昼夜温差显著",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "0.28 天（约 6.7 小时）",
+     "caption": "超短周期，潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "天气",
+     "value": "岩雨与岩浆洋",
+     "caption": "超音速风约 5,000 km/h；岩浆洋深约 100 km",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2018 公布",
+     "caption": "K2 发现，Spitzer 相位曲线后续观测",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "K2-141b",
+    "K2-141 b",
+    "岩石雨行星"
+   ],
+   "tags": [
+    "系外行星",
+    "超短周期",
+    "岩雨",
+    "岩浆洋",
+    "潮汐锁定"
+   ],
+   "shortNameZh": "K2-141b",
+   "subtitleZh": "K2-141 恒星",
+   "extremeTemperatureK": 2049.0,
+   "extremeHighK": 2349.0,
+   "extremeLowK": 1749.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "ROCK_RAIN",
+    "baseTempK": 2049.0,
+    "swingK": 300.0,
+    "periodHours": 6.728,
+    "phaseOffset": 0.3,
+    "extremeHighK": 2349.0,
+    "extremeLowK": 1749.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "超音速风 1.4 km/s",
+    "pillText": "岩雨 循环",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": 6.728,
+   "siderealRotationHours": 6.728,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   }
  ]
 }

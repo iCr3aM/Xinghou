@@ -61,7 +61,7 @@ def main() -> int:
     print("星候 v3 数据深度审计（离线）")
     print("基线清单：" + json.dumps(inv, ensure_ascii=False))
     checks.append((inv["base_count"] == 98, "基础目录 98 处", str(inv["base_count"])))
-    checks.append((inv["special_count"] >= 30, "特殊目录 ≥30 个", str(inv["special_count"])))
+    checks.append((inv["special_count"] >= 31, "特殊目录 ≥31 个", str(inv["special_count"])))
     checks.append((inv["hourly_points"] == 98 * 25, "基础逐时 25 点/处", str(inv["hourly_points"])))
     checks.append((inv["aqi_non_null"] == 0, "目录 AQI 不伪造（全部 null）", str(inv["aqi_non_null"])))
 

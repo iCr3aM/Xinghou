@@ -32,7 +32,7 @@ object SpecialWeatherEngine {
 
     enum class Pattern {
         FLARE, MAGNETAR, SHOCK, STELLAR_WIND, PULSAR, JET, XRAY_BINARY, QUASAR,
-        TITAN, VOLCANO, GEYSER, IRON_RAIN, LAVA, NOVA, GALAXY, ICE,
+        TITAN, VOLCANO, GEYSER, IRON_RAIN, LAVA, ROCK_RAIN, NOVA, GALAXY, ICE,
     }
 
     data class Profile(
@@ -88,6 +88,8 @@ object SpecialWeatherEngine {
         "enceladus" to Profile(Pattern.GEYSER, 75.0, 12.0, 32.89, 0.40, "DETERMINISTIC", "喷泉 400 m/s", "虎纹 喷泉", PillKind.WIND, "ORBIT"),
         "wasp_76b" to Profile(Pattern.IRON_RAIN, 2200.0, 450.0, 43.44, 0.55, "DETERMINISTIC", "铁风 5 km/s", "铁雨 傍晚", PillKind.DUST, "ORBIT"),
         "cancri_55_e" to Profile(Pattern.LAVA, 2240.0, 430.0, 17.68, 0.25, "DETERMINISTIC", "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE, "ORBIT"),
+        // K2-141b：A&A 2022 相位曲线昼侧约 2049 K，轨道约 0.2803 天；MNRAS 2020 给出岩雨、岩浆洋与超音速风结果。
+        "k2_141b" to Profile(Pattern.ROCK_RAIN, 2049.0, 300.0, 6.728, 0.30, "DETERMINISTIC", "超音速风 1.4 km/s", "岩雨 循环", PillKind.TEMPERATURE, "ORBIT"),
         "bh_grs1915" to Profile(Pattern.XRAY_BINARY, 1.2e7, 3.0e6, 812.4, 0.28, "DETERMINISTIC", "伴星风 1200 km/s", "X射线 微类星体", PillKind.RADIATION, "ORBIT"),
         "bh_v404_cyg" to Profile(Pattern.XRAY_BINARY, 1.1e7, 3.0e6, 155.35, 0.44, "DETERMINISTIC", "伴星风 1400 km/s", "X射线 暴发", PillKind.RADIATION, "ORBIT"),
         "nova_rs_ophiuchi" to Profile(Pattern.NOVA, 8.0e6, 0.0, 24.0, 0.33, "EVENT", "新星包层风 4000 km/s", "再发新星 再发间隔约 15 年", PillKind.RADIATION, "NONE", null, null, watchRate(RS_OPH_URL)),
@@ -302,6 +304,11 @@ object SpecialWeatherEngine {
             Pattern.GEYSER -> if (phase in 0.25..0.65) "冰喷泉 增强" to WeatherGlyphKind.GEYSER else "冰喷泉 减弱" to WeatherGlyphKind.SNOW
             Pattern.IRON_RAIN -> if (phase in 0.42..0.68) "铁雨 傍晚" to WeatherGlyphKind.IRON_RAIN else "铁风" to WeatherGlyphKind.DUST
             Pattern.LAVA -> if (phase in 0.30..0.70) "岩浆海" to WeatherGlyphKind.LAVA else "火山云" to WeatherGlyphKind.CLOUD
+            Pattern.ROCK_RAIN -> when {
+                phase in 0.30..0.58 -> "岩雨" to WeatherGlyphKind.RAIN
+                phase in 0.58..0.82 -> "岩浆海" to WeatherGlyphKind.LAVA
+                else -> "超音速风" to WeatherGlyphKind.DUST
+            }
             Pattern.NOVA -> "低态观测中" to WeatherGlyphKind.SUN
             Pattern.GALAXY -> if (phase in 0.25..0.75) "银道面活跃" to WeatherGlyphKind.SUN else "银道面宁静" to WeatherGlyphKind.CLOUD
             Pattern.ICE -> if (phase in 0.35..0.65) "冰面升温" to WeatherGlyphKind.SUN else "冰面低温" to WeatherGlyphKind.SNOW
@@ -471,6 +478,20 @@ object SpecialWeatherEngine {
                     "热对流风猛烈时取消观景，改期出行。"),
                 LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "高温环境下易疲劳",
                     "观景与休息交替，保证睡眠环境凉爽。"),
+            )
+            Pattern.ROCK_RAIN -> listOf(
+                LifeAdvice("岩雨避让", "shield", AdviceIcon.SHIELD, condition,
+                    "岩雨时段留在遮蔽处，避开低洼与迎风坡面，等岩雨减弱再外出。"),
+                LifeAdvice("高温防护", "thermo", AdviceIcon.THERMO, "昼侧高温炽热",
+                    "昼侧活动尽量缩短，补足饮水并选择阴凉处休整。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "超音速风时段取消户外安排，固定好随身物品并远离陡坎。"),
+                LifeAdvice("岩浆远观", "observe", AdviceIcon.OBSERVE, "岩浆洋反照醒目",
+                    "选稳固高处远距离观赏岩浆海，不靠近发光的裂隙与熔岩边缘。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "天气按短周期快速变化",
+                    "行程按短周期留出弹性，岩雨或强风窗口结束后再出门。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "短周期节律紧凑",
+                    "把休息与外出错开高温与岩雨时段，保持体力。"),
             )
             Pattern.GALAXY -> listOf(
                 LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,

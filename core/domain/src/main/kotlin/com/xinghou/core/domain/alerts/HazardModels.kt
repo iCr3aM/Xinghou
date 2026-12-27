@@ -51,7 +51,7 @@ data class HazardContext(
     val isTitan: Boolean get() = bodyId == "titan" || parentBodyId == "titan"
     val isExoplanet: Boolean get() = model == "EXOPLANET" || model == "EQUILIBRIUM" ||
         bodyId.startsWith("exo_") || parentBodyId == "exo_rocky" || parentBodyId == "exo_hot_jupiter" ||
-        parentBodyId == "exo_sub_neptune" || bodyId in setOf("wasp_76b", "cancri_55_e", "kelt_9b")
+        parentBodyId == "exo_sub_neptune" || bodyId in setOf("wasp_76b", "cancri_55_e", "kelt_9b", "k2_141b")
     val windSpeedMps: Double? get() = wind?.takeIf { it.unit == WindUnit.MPS }?.speed
     val thermalRangeC: Int get() = (highC - lowC).coerceAtLeast(0)
 

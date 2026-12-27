@@ -41063,7 +41063,7 @@
       "primaryMetricLabel": "云顶温度",
       "temperatureKind": "EQUILIBRIUM",
       "locationName": "HD 189733b",
-      "condition": "高温 云层",
+      "condition": "玻璃雨",
       "temperatureC": 936,
       "highC": 936,
       "lowC": 936,
@@ -41086,347 +41086,347 @@
         {
           "label": "今天",
           "dateText": "12/23",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "明天",
           "dateText": "12/24",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周五",
           "dateText": "12/25",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         }
       ],
       "forecast15": [
         {
           "label": "今天",
           "dateText": "12/23",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "明天",
           "dateText": "12/24",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周五",
           "dateText": "12/25",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周六",
           "dateText": "12/26",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周日",
           "dateText": "12/27",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周一",
           "dateText": "12/28",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周二",
           "dateText": "12/29",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周三",
           "dateText": "12/30",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周四",
           "dateText": "12/31",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周五",
           "dateText": "01/01",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周六",
           "dateText": "01/02",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周日",
           "dateText": "01/03",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周一",
           "dateText": "01/04",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周二",
           "dateText": "01/05",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         },
         {
           "label": "周三",
           "dateText": "01/06",
-          "condition": "高温 云层",
-          "glyph": "CLOUD",
+          "condition": "玻璃雨",
+          "glyph": "RAIN",
           "lowC": 936,
           "highC": 936,
-          "nightCondition": "高温 云层",
-          "nightGlyph": "CLOUD",
+          "nightCondition": "玻璃雨",
+          "nightGlyph": "RAIN",
           "aqiText": null,
-          "windText": "高空风"
+          "windText": "超音速风 2 km/s"
         }
       ],
       "hourly": [
         {
           "timeLabel": "23:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "现在",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "01:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "02:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "03:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "04:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "05:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "06:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "07:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "08:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "09:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "10:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "11:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "12:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "13:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "14:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "15:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "16:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "17:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "18:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "19:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "20:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "21:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "22:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         },
         {
           "timeLabel": "23:00",
           "temperatureC": 935,
-          "glyph": "CLOUD"
+          "glyph": "RAIN"
         }
       ],
       "details": [
@@ -41444,8 +41444,8 @@
         },
         {
           "title": "天气现象",
-          "value": "高温 云层",
-          "caption": "云层主导",
+          "value": "玻璃雨",
+          "caption": "硅酸盐云与玻璃雨（推断）",
           "meterFraction": 0.65
         },
         {
@@ -41483,7 +41483,7 @@
       ],
       "climateSpec": {
         "model": "EQUILIBRIUM",
-        "bodyId": "exoplanet",
+        "bodyId": "exo_hd_189733b",
         "referenceTempK": 1209.0,
         "weatherSeed": 34655,
         "windVariability": 0.25,

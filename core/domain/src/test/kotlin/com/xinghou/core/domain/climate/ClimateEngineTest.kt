@@ -313,6 +313,24 @@ class ClimateEngineTest {
     }
 
     @Test
+    fun hd189733b_upgradesToGlassRainWithoutChangingCloudTopTemperature() {
+        val spec = ClimateSpec(model = ClimateModelKind.EQUILIBRIUM, bodyId = "exo_hd_189733b", referenceTempK = 1209.0)
+        val s = ClimateEngine.compute(spec, refEpoch)
+        assertEquals("玻璃雨", s.condition)
+        assertEquals("玻璃雨", s.nightCondition)
+        assertEquals(com.xinghou.core.model.WeatherGlyphKind.RAIN, s.glyph)
+        assertEquals(936, s.temperatureC)
+        assertTrue(s.forecast15.all { it.condition == "玻璃雨" })
+        assertTrue(s.forecast15.first().windText?.contains("超音速风") == true)
+        // 风场与雨量指标口径一致：风场不再被“高空风”覆盖，玻璃雨不伪造地球雨量
+        assertTrue(s.wind?.label?.contains("超音速风") == true)
+        assertEquals(0.0, s.metrics.precipMm ?: 0.0, 1e-6)
+        // 其他热木星仍保持云层/炽热条件，避免误伤
+        val other = ClimateEngine.compute(spec.copy(bodyId = "exoplanet"), refEpoch)
+        assertEquals("高温 云层", other.condition)
+    }
+
+    @Test
     fun marsLowDustSeasonShowsWaterIceCloudAndPolarFrost() {
         // 使用目录真实 τ=0.42 与北极高原纬度，防止合成低 τ 掩盖季节 τ 对霜/云的掩蔽。
         val equatorial = ClimateSpec(

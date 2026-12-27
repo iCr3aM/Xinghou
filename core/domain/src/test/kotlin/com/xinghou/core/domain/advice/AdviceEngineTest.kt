@@ -98,7 +98,7 @@ class AdviceEngineTest {
             "sn1987a", "crab_nebula", "cas_a", "tycho_snr", "sgr_1806_20", "sgr_j1935_2154", "titan", "io",
             "enceladus", "wasp_76b", "cancri_55_e", "bh_grs1915", "bh_v404_cyg", "nova_rs_ophiuchi",
             "nova_t_coronae_borealis", "sn1006", "kepler_snr", "crab_pulsar", "triton", "europa", "ceres",
-            "kelt_9b", "milky_way",
+            "kelt_9b", "k2_141b", "milky_way",
         )
         ids.forEach { id ->
             val profile = SpecialWeatherEngine.profileFor(id)

@@ -67,14 +67,20 @@ class RendererCapabilitiesTest {
     }
 
     @Test
-    fun runtimeSwitchDefaultsOffAndRoutesToLegacyPath() {
+    fun runtimeDefaultsToGlesAndAllowsExplicitAglFallback() {
         val modern = RendererCapabilities(RendererCapabilities.GLES_3_1, hasCompute = true, sdkInt = 35)
-        assertEquals(RendererBackend.AGSL, RendererRuntime.resolveBackend(modern, glesEnabled = false))
+        assertTrue("GLES 应默认启用", RendererRuntime.glesEnabled)
         assertEquals(RendererBackend.GLES31, RendererRuntime.resolveBackend(modern, glesEnabled = true))
+        // 显式 A/B 强制 AGSL 回退
+        assertEquals(RendererBackend.AGSL, RendererRuntime.resolveBackend(modern, glesEnabled = false))
 
         val legacy = RendererCapabilities(gl20, hasCompute = false, sdkInt = 30)
         assertEquals(RendererBackend.STATIC, RendererRuntime.resolveBackend(legacy, glesEnabled = true))
-        assertFalse(RendererRuntime.glesEnabled)
+        // 低版本 API33+ 无 GLES3 时仍回落 AGSL
+        val legacy33 = RendererCapabilities(gl20, hasCompute = false, sdkInt = 33)
+        assertEquals(RendererBackend.AGSL, RendererRuntime.resolveBackend(legacy33, glesEnabled = true))
+        RendererRuntime.reset()
+        assertTrue("reset 后保持默认 GLES", RendererRuntime.glesEnabled)
     }
 
     @Test

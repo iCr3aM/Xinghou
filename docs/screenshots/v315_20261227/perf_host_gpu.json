@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "environment": "Android Emulator 37.3.10 API35, -gpu host, NVIDIA GeForce RTX 3070, host GPU",
+  "backend": "gles31",
+  "gl_renderer": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3070/PCIe/SSE2)",
+  "gl_version": "OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+  "workload": "gfxinfo reset -> pager swipes + home scroll + pager settle (real offline catalog data, final build with ACES overlay)",
+  "frames": 654,
+  "janky_frames": 10,
+  "janky_percent": 1.53,
+  "p50_ms": 20,
+  "p90_ms": 26,
+  "p95_ms": 31,
+  "p99_ms": 48,
+  "gpu_p50_ms": 15,
+  "gpu_p90_ms": 19,
+  "gpu_p95_ms": 20,
+  "gpu_p99_ms": 24,
+  "cold_start_ms_range": [626, 770],
+  "note": "Host-GPU relative reference only; low-end phone / CPU-throttled baseline remains a follow-up."
+}

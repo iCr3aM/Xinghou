@@ -631,6 +631,17 @@ private class Ctx(
             val iron = (if (SceneNoise.hash21(rcx, rcy) >= 0.966f) 1f else 0f) * ss(0.15f, 0.02f, sqrt(((rfx - rox) * 1.5f).pow(2f) + ((rfy - roy) * 0.30f).pow(2f)))
             addIn(col, floatArrayOf(0.92f, 0.86f, 0.78f), iron * 0.55f * ironRain)
         }
+        if (look.phenomena.glassRain > 0.01f) {
+            val grx = px * 84f + py * 8f; val gry = py * 24f - t * 300f
+            val gcx = floor(grx); val gcy = floor(gry)
+            val gfx = (grx - gcx) - 0.5f; val gfy = (gry - gcy) - 0.5f
+            val gox = (SceneNoise.hash21(gcx + 1.3f, gcy + 1.3f) - 0.5f) * 0.5f
+            val goy = (SceneNoise.hash21(gcx + 5.1f, gcy + 5.1f) - 0.5f) * 0.22f
+            val gd = sqrt(((gfx - gox) * 1.7f).pow(2f) + ((gfy - goy) * 0.22f).pow(2f))
+            val shard = (if (SceneNoise.hash21(gcx + 9.7f, gcy + 9.7f) >= 0.958f) 1f else 0f) * ss(0.14f, 0.02f, gd)
+            val glint = (1f - (gd / 0.22f).coerceIn(0f, 1f)).pow(3f) * (if (SceneNoise.hash21(gcx + 3.3f, gcy + 3.3f) >= 0.88f) 1f else 0f)
+            addIn(col, floatArrayOf(0.58f, 0.84f, 1f), (shard * 0.48f + glint * 0.22f) * look.phenomena.glassRain)
+        }
         if (look.phenomena.lightning > 0.01f) {
             val lf = lightningFlash(u, v, 5.1f)
             addIn(col, floatArrayOf(0.86f, 0.92f, 1f), lf * (0.58f + 0.42f * gasField) * 0.86f * look.phenomena.lightning)

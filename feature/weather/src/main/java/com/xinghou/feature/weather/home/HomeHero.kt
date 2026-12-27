@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,8 @@ import com.xinghou.core.designsystem.component.sharedCityElement
 import com.xinghou.core.designsystem.component.adaptiveMinLineHeightDp
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.renderer.CloudDepthPass
+import com.xinghou.core.renderer.GlesCloudOverlay
 import com.xinghou.core.renderer.GlesWeatherSurface
 import com.xinghou.core.renderer.RendererRuntime
 import com.xinghou.core.scene.SceneHost
@@ -124,6 +127,28 @@ internal fun HomeHero(
     // 相位仅在绘制阶段经 provider 读取，避免每帧组合期解包触发 Hero 重组。
     // 相位为单调递增的连续周期计数（不回到 0），暂停或 STATIC 时停在当前相位，恢复后无缝续播。
     val scenePhaseProvider: () -> Float = { phase.value }
+    var glesFailed by remember(body.id) { mutableStateOf(false) }
+    var overlayReady by remember(body.id, body.condition, renderQuality, motionEnabled) { mutableStateOf(false) }
+    var overlayFailed by remember(body.id, body.condition) { mutableStateOf(false) }
+    // 真 3D 云穿字：仅在 GLES 可用、动画运行（前台且未暂停）、非静态且地球低海拔有云层时启用，
+    // 失败或关闭动效/高山场景自动恢复 AGSL 云切割。
+    val overlayEligible = glesBackend.isGles && !glesFailed && motionEnabled && !overlayFailed &&
+        CloudDepthPass.overlayActiveFor(
+            body.scene.kind, body.condition, renderQuality, true,
+            elevationM = body.climateSpec?.elevationM ?: 0.0,
+        )
+    val overlayActive = overlayEligible && overlayReady
+    val overlayActiveState = rememberUpdatedState(overlayActive)
+    val cloudCutProvider: () -> Float = remember {
+        { if (overlayActiveState.value) CloudDepthPass.cutEnd(scenePhaseProvider()) else 0f }
+    }
+    val sceneState = SceneState(
+        body = body,
+        sceneKind = body.scene.kind,
+        theme = scene,
+        phase = 0f,
+        daylight = scene.daylight,
+    )
     LaunchedEffect(sceneMotion) {
         if (sceneMotion) {
             while (isActive) {
@@ -167,13 +192,6 @@ internal fun HomeHero(
                     scaleY = 1f + drift.value * 0.012f
                 },
         ) {
-            val sceneState = SceneState(
-                body = body,
-                sceneKind = body.scene.kind,
-                theme = scene,
-                phase = 0f,
-                daylight = scene.daylight,
-            )
             if (glesBackend.isGles) {
                 GlesWeatherSurface(
                     state = sceneState,
@@ -181,6 +199,8 @@ internal fun HomeHero(
                     paused = !motionEnabled,
                     modifier = Modifier.matchParentSize(),
                     phaseProvider = scenePhaseProvider,
+                    cloudCutProvider = cloudCutProvider,
+                    onFallback = { glesFailed = true },
                     fallback = {
                         SceneHost(
                             state = sceneState,
@@ -372,6 +392,26 @@ internal fun HomeHero(
             quality = renderQuality,
             paused = !motionEnabled,
             phaseProvider = scenePhaseProvider,
+            suppressCloudVeil = overlayActive,
         )
+        if (overlayEligible) {
+            GlesCloudOverlay(
+                state = sceneState,
+                quality = renderQuality,
+                active = overlayEligible,
+                modifier = Modifier
+                    .matchParentSize()
+                    .fadeOutBottom(startFraction = 0.76f, endFraction = 0.98f)
+                    .graphicsLayer {
+                        translationX = drift.value * 10f
+                        translationY = drift.value * 5f
+                        scaleX = 1f + drift.value * 0.012f
+                        scaleY = 1f + drift.value * 0.012f
+                    },
+                phaseProvider = scenePhaseProvider,
+                onReady = { overlayReady = true },
+                onFailed = { overlayFailed = true },
+            )
+        }
     }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成硬科幻特殊天体目录 catalog_special_v11.json（18 个长期观测对象）。
+"""生成硬科幻特殊天体目录 catalog_special_v11.json（31 个长期观测对象）。
 运行：python scripts/build_special_catalog.py
 所有温度以 K 记录；运行期由 SpecialWeatherEngine 按当前时间重算。"""
 import io, json, math, datetime, os
@@ -102,6 +102,9 @@ OBJECTS = [
     ("milky_way","milky_way","银河系","Milky Way","银河系银核观测面","Milky Way","GALAXY",False,"银道面粒子温度","SURFACE","GALAXY","GALAXY",1.0e6,0.0,24.0,0.40,"DETERMINISTIC",0,"银道面粒子流","银河系 冬夏季观测","RADIATION",
      ["Milky Way","银河系","银道面","银心"],["银河系","星表","银道面","观测"],"GALAXY",("#080A18","#1E2A50","#0C1024","#080A12","#04050A"),
      [("温度基准","银道面粒子温度","非热粒子，非固体表面"),("观测面","银核与银道面","地面与太空望远镜"),("季节","冬夏季可视差异","由地球公转与夜晚方向决定"),("历史","长期观测","星表与星图综合")]),
+    ("k2_141b","k2_141","K2-141","K2-141","K2-141b","K2-141 b","PLANET",False,"昼侧表面温度","SURFACE","EXOPLANET","ROCK_RAIN",2049.0,300.0,6.728,0.30,"DETERMINISTIC",0,"超音速风 1.4 km/s","岩雨 循环","TEMPERATURE",
+     ["K2-141b","K2-141 b","岩石雨行星"],["系外行星","超短周期","岩雨","岩浆洋","潮汐锁定"],"LAVA_PLANET",("#1A0C06","#8A3410","#2A1206","#140A04","#080402"),
+     [("温度基准","昼侧约 2,049 K","A&A 2022 相位曲线；昼夜温差显著"),("轨道","0.28 天（约 6.7 小时）","超短周期，潮汐锁定"),("天气","岩雨与岩浆洋","超音速风约 5,000 km/h；岩浆洋深约 100 km"),("历史","2018 公布","K2 发现，Spitzer 相位曲线后续观测")]),
 ]
 
 def scene_colors(colors):
@@ -120,6 +123,7 @@ SHORT_LABELS = {
     "bh_grs1915": ("GRS 1915+105", "天鹰座"),
     "cancri_55_e": ("55 Cancri e", "巨蟹座"),
     "wasp_76b": ("WASP-76b", "飞马座"),
+    "k2_141b": ("K2-141b", "K2-141 恒星"),
     "sgr_1806_20": ("SGR 1806-20", "银河系"),
     "quasar_3c273": ("3C 273", "室女座"),
     "bh_ss433": ("SS 433", "天鹰座"),
@@ -133,7 +137,7 @@ PERIOD_KINDS = {
     "quasar_3c273": "NONE", "star_betelgeuse": "NONE", "star_eta_carinae": "ORBIT",
     "sn1987a": "NONE", "crab_nebula": "NONE", "cas_a": "NONE", "tycho_snr": "NONE",
     "sgr_1806_20": "NONE", "sgr_j1935_2154": "NONE", "titan": "SOLAR_DAY", "io": "ORBIT",
-    "enceladus": "ORBIT", "wasp_76b": "ORBIT", "cancri_55_e": "ORBIT", "bh_grs1915": "ORBIT",
+    "enceladus": "ORBIT", "wasp_76b": "ORBIT", "cancri_55_e": "ORBIT", "k2_141b": "ORBIT", "bh_grs1915": "ORBIT",
     "bh_v404_cyg": "ORBIT", "nova_rs_ophiuchi": "NONE", "nova_t_coronae_borealis": "NONE",
     "sn1006": "NONE", "kepler_snr": "NONE", "crab_pulsar": "NONE", "triton": "ORBIT",
     "europa": "ORBIT", "ceres": "SOLAR_DAY", "kelt_9b": "ORBIT", "milky_way": "NONE",

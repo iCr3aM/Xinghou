@@ -36,9 +36,14 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 调试构建可通过 `am start --ez xinghou.gles true` 开启 GLES 渲染层做验证；正式构建忽略该开关。
+        // GLES 默认启用；调试构建可通过 `am start --ez xinghou.agsl true` 强制回退 AGSL 做 A/B，
+        // `xinghou.gles false` 亦保留兼容；正式构建忽略这些开关。
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            RendererRuntime.glesEnabled = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES, false) == true
+            val forceAgsL = intent?.getBooleanExtra(RendererRuntime.EXTRA_AGSL, false) == true
+            val glesExtra = if (intent?.hasExtra(RendererRuntime.EXTRA_GLES) == true) {
+                intent.getBooleanExtra(RendererRuntime.EXTRA_GLES, true)
+            } else true
+            RendererRuntime.glesEnabled = !forceAgsL && glesExtra
             RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true
             RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))
         }

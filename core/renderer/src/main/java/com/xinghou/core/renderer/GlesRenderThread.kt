@@ -20,6 +20,7 @@ class GlesRenderThread(
     initialPaused: Boolean,
     private val phaseProvider: () -> Float,
     private val callbacks: Callbacks,
+    private val cloudCutProvider: (() -> Float)? = null,
 ) : WeatherRenderer {
 
     interface Callbacks {
@@ -244,7 +245,8 @@ class GlesRenderThread(
         val phase = phaseProvider().let { if (it.isFinite()) it else 0f }
         val moonPhase = com.xinghou.core.scene.MoonPhasePolicy.phaseFor(com.xinghou.core.scene.SceneTime.nowMillis())
         val earthshine = com.xinghou.core.scene.MoonPhasePolicy.earthshine(moonPhase)
-        sky.draw(width, height, phase, moonPhase, earthshine)
+        val cloudCut = cloudCutProvider?.invoke()?.takeIf { it.isFinite() }?.coerceIn(0f, 0.95f) ?: 0f
+        sky.draw(width, height, phase, moonPhase, earthshine, cloudCut)
         particles?.let { renderer ->
             val params = currentSpec.gpu.particle
             renderer.update(dt, elapsedSeconds, params)

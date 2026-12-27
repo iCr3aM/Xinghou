@@ -50,7 +50,7 @@ class SpecialWeatherEngineTest {
             "sn1987a","crab_nebula","cas_a","tycho_snr","sgr_1806_20","sgr_j1935_2154","titan","io",
             "enceladus","wasp_76b","cancri_55_e",
             "bh_grs1915","bh_v404_cyg","nova_rs_ophiuchi","nova_t_coronae_borealis",
-            "sn1006","kepler_snr","crab_pulsar","triton","europa","ceres","kelt_9b","milky_way",
+            "sn1006","kepler_snr","crab_pulsar","triton","europa","ceres","kelt_9b","k2_141b","milky_way",
         )
         ids.forEach { id ->
             assertNotNull("profile $id", SpecialWeatherEngine.profileFor(id))
@@ -93,6 +93,23 @@ class SpecialWeatherEngineTest {
             assertTrue("$id hourly", out.hourly.all { it.probability == null && !it.probabilityCalibrated })
             assertTrue("$id forecast", out.forecast15.all { it.probability == null && !it.probabilityCalibrated })
         }
+    }
+
+    @Test
+    fun k2_141b_rock_rain_cycle_reaches_risk_alert_and_advice() {
+        val baseTime = Instant.parse("2026-12-24T00:00:00Z").toEpochMilli()
+        val profile = SpecialWeatherEngine.profileFor("k2_141b")!!
+        val conditions = (0 until 16).map { k ->
+            val t = baseTime + (k * profile.periodHours * 3_600_000.0 / 16.0).toLong()
+            SpecialWeatherEngine.compute(base("k2_141b"), t)
+        }
+        assertTrue("岩雨应出现", conditions.any { it.condition == "岩雨" })
+        assertTrue("岩浆海应出现", conditions.any { it.condition == "岩浆海" })
+        assertTrue("超音速风应出现", conditions.any { it.condition == "超音速风" })
+        val rain = conditions.first { it.condition == "岩雨" }
+        assertTrue(rain.alerts.any { it.title == "岩雨风险" })
+        assertTrue(rain.advice.any { it.label == "岩雨避让" })
+        assertEquals(6, rain.advice.size)
     }
 
     @Test
@@ -156,6 +173,9 @@ class SpecialWeatherEngineTest {
         assertEquals(35.547, SpecialWeatherEngine.profileFor("kelt_9b")!!.periodHours, 0.01)
         assertEquals(43.44, SpecialWeatherEngine.profileFor("wasp_76b")!!.periodHours, 0.01)
         assertEquals(17.68, SpecialWeatherEngine.profileFor("cancri_55_e")!!.periodHours, 0.01)
+        assertEquals(6.728, SpecialWeatherEngine.profileFor("k2_141b")!!.periodHours, 0.01)
+        assertEquals(2049.0, SpecialWeatherEngine.profileFor("k2_141b")!!.baseTempK, 0.01)
+        assertEquals("ORBIT", SpecialWeatherEngine.profileFor("k2_141b")!!.periodKind)
         assertEquals("EVENT", SpecialWeatherEngine.profileFor("nova_t_coronae_borealis")!!.forecastKind)
         assertEquals("EVENT", SpecialWeatherEngine.profileFor("nova_rs_ophiuchi")!!.forecastKind)
         assertEquals("DETERMINISTIC", SpecialWeatherEngine.profileFor("bh_v404_cyg")!!.forecastKind)
@@ -237,7 +257,7 @@ class SpecialWeatherEngineTest {
         val text = file.readText(Charsets.UTF_8)
         val bodyPattern = Regex("\\{\\s*\"bodyId\": \"([a-z0-9_]+)\"")
         val ids = bodyPattern.findAll(text).map { it.groupValues[1] }.toList()
-        assertEquals(30, ids.size)
+        assertEquals(31, ids.size)
         ids.forEach { id ->
             val profile = SpecialWeatherEngine.profileFor(id) ?: error("缺少 profile $id")
             val block = text.substringAfter("\"bodyId\": \"$id\"")
@@ -270,7 +290,7 @@ class SpecialWeatherEngineTest {
     private fun allProfileIds(): List<String> = listOf(
         "bh_sgr_a", "bh_m87", "bh_cyg_x1", "bh_ss433", "quasar_3c273", "star_betelgeuse", "star_eta_carinae",
         "sn1987a", "crab_nebula", "cas_a", "tycho_snr", "sgr_1806_20", "sgr_j1935_2154", "titan", "io",
-        "enceladus", "wasp_76b", "cancri_55_e", "bh_grs1915", "bh_v404_cyg", "nova_rs_ophiuchi",
+        "enceladus", "wasp_76b", "cancri_55_e", "k2_141b", "bh_grs1915", "bh_v404_cyg", "nova_rs_ophiuchi",
         "nova_t_coronae_borealis", "sn1006", "kepler_snr", "crab_pulsar", "triton", "europa", "ceres",
         "kelt_9b", "milky_way",
     )
