@@ -41,6 +41,8 @@ uniform vec3 uCloudDark;
 uniform vec3 uCloudColor;
 uniform vec2 uSunPos;
 uniform float uSunAngularDeg;
+uniform float uIllumHalo;
+uniform float uIllumIntensity;
 uniform vec2 uMoonPos;
 uniform float uMode;
 uniform float uDeckStyle;
@@ -57,6 +59,7 @@ uniform float uDust;
 
 uniform int uFogSteps;
 uniform float uCloudCover;
+uniform float uCloudMorph;
 uniform float uSkyVisibility;
 uniform float uShowMoon;
 uniform float uSunVisible;
@@ -127,21 +130,35 @@ float dither8(vec2 fc) {
 
 // 现实太阳：按天体轨道距离换算视直径（垂直视场约 75°），边缘清晰、带临边昏暗与极窄日冕
 vec3 addSunDisc(vec3 col, vec2 uv, float aspect, float soft, float discStrength, float glowStrength, float sunVis) {
-    float R = max(uSunAngularDeg / 150.0, 0.0016);
+    // 直径来自 StarCatalog 的真实角直径压缩值：小星保留真实比例，巨恒星渐近可读上限
+    float R = max(uSunAngularDeg / 150.0, 0.00055);
     vec2 sd = vec2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
     float r = length(sd);
-    float inner = R * max(1.0 - soft * 0.72, 0.12);
-    float outer = R * (1.0 + soft);
+    float inner = R * max(1.0 - soft * 0.72, 0.10);
+    float outer = R * (1.0 + max(soft, 0.06));
     float disc = smoothstep(outer, inner, r);
     float rn = clamp(r / R, 0.0, 1.0);
     float mu = sqrt(max(1.0 - rn * rn, 0.0));
-    float limb = mix(0.66, 1.0, pow(mu, 0.42));
-    vec3 hot = mix(uSunColor, vec3(1.0, 0.985, 0.945), 0.58) * limb;
-    float corona = exp(-max(r - R, 0.0) / max(R * 1.9, 0.0018));
-    float haloWide = exp(-r * (soft > 0.8 ? 15.0 : 38.0));
-    float vis = sunVis * uSunVisible;
-    col += uSunColor * corona * glowStrength * 0.55 * vis;
-    col += uSunColor * haloWide * glowStrength * 0.34 * vis;
+    float limb = mix(0.76, 1.0, pow(mu, 0.42));
+    // 补偿低 exposure 场景：恒星核心保持高亮白热，避免在暗色主题里读成灰米色圆月
+    vec3 hot = mix(uSunColor, vec3(1.0, 0.99, 0.96), 0.90) * limb * 1.42;
+    float halo = max(uIllumHalo, 1.0);
+    float corona = exp(-max(r - R, 0.0) / max(R * 1.9 * halo, 0.0012));
+    float haloMid = exp(-r * (soft > 0.8 ? 12.0 : 26.0) / halo);
+    float haloWide = exp(-r * (soft > 0.8 ? 7.0 : 16.0) / halo);
+    float vis = sunVis * uSunVisible * max(uIllumIntensity, 0.0);
+    col += uSunColor * corona * glowStrength * 0.62 * vis;
+    col += uSunColor * haloMid * glowStrength * 0.30 * vis;
+    col += uSunColor * haloWide * glowStrength * 0.08 * vis;
+    // 近距巨恒星：增加十字星芒与暖色外冕，避免读成扁平灰白圆月
+    if (uSunAngularDeg > 0.9) {
+        vec2 q = sd / max(R, 0.0001);
+        float rays = exp(-abs(q.y) * 22.0) * exp(-abs(q.x) * 0.42)
+            + exp(-abs(q.x) * 22.0) * exp(-abs(q.y) * 0.42);
+        float hugeK = smoothstep(0.9, 2.5, uSunAngularDeg);
+        col += vec3(1.0, 0.90, 0.72) * rays * 0.34 * hugeK * glowStrength * vis;
+        col += vec3(1.0, 0.82, 0.56) * exp(-r * 5.2 / halo) * 0.18 * hugeK * vis;
+    }
     col = mix(col, hot, disc * discStrength * vis);
     return col;
 }
@@ -344,6 +361,53 @@ vec3 applyCloudBank(vec3 col, vec2 uv, float aspect) {
     return c;
 }
 
+// ---------- 非地球天体专属程序化云系：火山灰 / 硫化物烟羽 / 系外薄霾 ----------
+vec3 applyAshCloud(vec3 col, vec2 uv, float aspect) {
+    float cover = clamp(uCloudCover * 0.85 + 0.18, 0.0, 0.95);
+    vec2 p = vec2(uv.x * aspect, uv.y);
+    float t = uTime;
+    float n1 = fbm2(vec2(p.x * 1.35 + t * 0.018, p.y * 2.2 + sin(p.x * 2.2) * 0.35));
+    float n2 = fbm2(vec2(p.x * 2.9 - t * 0.028, p.y * 4.7 + n1 * 1.4));
+    float density = smoothstep(0.48 - cover * 0.24, 0.84, n1 * 0.66 + n2 * 0.34);
+    density *= 1.0 - smoothstep(0.44, 0.72, uv.y);
+    vec3 ashDark = mix(uCloudDark, vec3(0.09, 0.055, 0.045), 0.45);
+    vec3 ashLit = mix(uCloudLight, vec3(1.0, 0.52, 0.22), 0.55) * (0.72 + 0.28 * n2);
+    float under = smoothstep(0.06, 0.68, uv.y);
+    float lit = clamp(0.20 + 0.52 * under + 0.26 * (n1 - 0.5), 0.0, 1.0);
+    vec3 cc = mix(ashDark, ashLit, lit);
+    cc += vec3(1.0, 0.34, 0.10) * smoothstep(0.58, 0.84, n2) * under * 0.16;
+    return mix(col, cc, density * 0.86);
+}
+
+vec3 applySo2Plume(vec3 col, vec2 uv, float aspect) {
+    vec2 p = vec2(uv.x * aspect, uv.y);
+    float t = uTime;
+    float n1 = fbm2(vec2(p.x * 1.15 + t * 0.012, p.y * 2.4 + 0.8));
+    float n2 = fbm2(vec2(p.x * 2.5 - t * 0.02, p.y * 4.4 + n1 * 1.3));
+    float n3 = fbm2(vec2(p.x * 5.2 + t * 0.03, p.y * 7.2 - n2 * 0.9));
+    float cover = clamp(uCloudCover * 0.72 + 0.18, 0.0, 0.85);
+    float plume = smoothstep(0.46 - cover * 0.22, 0.82, n1 * 0.52 + n2 * 0.30 + n3 * 0.18);
+    plume *= smoothstep(0.06, 0.24, uv.y) * (1.0 - smoothstep(0.34, 0.62, uv.y));
+    vec3 cc = mix(uCloudDark, uCloudLight, clamp(0.48 + 0.52 * n2, 0.0, 1.0));
+    cc *= 0.72 + 0.28 * smoothstep(0.10, 0.55, uv.y);
+    cc = mix(cc, uSunColor, 0.10 + 0.10 * n1);
+    return mix(col, cc, clamp(plume * 0.58, 0.0, 0.72));
+}
+
+vec3 applyExoHaze(vec3 col, vec2 uv, float aspect) {
+    vec2 p = vec2(uv.x * aspect, uv.y);
+    float t = uTime;
+    float side = exp(-distance(uv, uSunPos) * 1.8);
+    float band = fbm2(vec2(p.x * 1.05 + t * 0.010, p.y * 3.4 + 0.4));
+    float fine = fbm2(vec2(p.x * 2.8 - t * 0.014, p.y * 5.8 + band * 1.1));
+    float cover = clamp(uCloudCover * 0.55 + 0.10, 0.0, 0.55);
+    float density = smoothstep(0.54 - cover * 0.22, 0.88, band * 0.68 + fine * 0.32);
+    density *= (1.0 - smoothstep(0.26, 0.56, uv.y)) * (0.45 + 0.55 * side);
+    vec3 cc = mix(uCloudDark, uCloudLight, clamp(0.50 + 0.42 * fine, 0.0, 1.0));
+    cc = mix(cc, uSunColor, 0.16 + 0.20 * side);
+    return mix(col, cc, clamp(density * 0.46, 0.0, 0.58));
+}
+
 // ---------- 闪电 ----------
 float lightningFlashG(vec2 uvTop, float phase, float seed) {
     float sec = phase;
@@ -491,27 +555,91 @@ vec4 rainLayer(vec2 uv, float aspect, float layerF, float intensity, float windS
     return vec4(uPrecipColor, alpha);
 }
 
-// 特殊天体降水（甲烷/铁/岩/玻璃雨）：统一斜向条纹与碎片高光，不新增第二位图。
-vec4 exoticPrecip(vec2 uv, float aspect, float intensity, float windSlope, vec2 scaleSeed) {
-    float layers = max(uPrecip.z, 1.0);
-    vec2 acc = vec2(0.0);
-    for (int i = 0; i < 3; i++) {
-        float fi = float(i);
-        if (fi >= layers) break;
-        float lf = fi / max(1.0, layers - 1.0);
-        vec2 p = vec2(uv.x * aspect + uv.y * windSlope, uv.y);
-        vec2 g = vec2(p.x * mix(28.0, 12.0, lf), p.y * mix(16.0, 9.0, lf) - uTime * mix(0.7, 1.4, lf));
-        vec2 cell = floor(g);
-        vec2 f = fract(g) - 0.5;
-        vec4 r = texture(uNoiseLut, cell * 0.083 + scaleSeed + vec2(lf * 0.27, 0.0));
-        f -= (r.xy - 0.5) * vec2(0.7, 0.3);
-        float d = length(f * vec2(1.45, 0.34));
-        float streak = (1.0 - smoothstep(0.06, 0.24, d)) * step(r.z, 0.35 + 0.45 * intensity);
-        float glint = pow(max(0.0, 1.0 - d / 0.30), 3.0) * step(r.w, 0.28);
-        float a = (streak * 0.42 + glint * 0.35) * (0.55 + 0.45 * intensity) * mix(0.85, 0.50, lf);
-        acc += vec2(a, streak * a);
-    }
-    return vec4(uPrecipColor * (0.85 + 0.15 * acc.y), clamp(acc.x, 0.0, 0.80));
+// ---------- 特殊材质降水：按真实形态分别着色（玻璃碎片/金属液滴/熔融岩滴/甲烷液滴） ----------
+vec4 glassRainLayer(vec2 uv, float aspect, float layerF, float intensity) {
+    // HD 189733b 玻璃雨：横向高速风携带的细长玻璃丝与锐利高光，稀疏闪烁
+    vec2 p = vec2(uv.x * aspect, uv.y);
+    vec2 axis = normalize(vec2(-1.0, mix(0.34, 0.48, layerF)));
+    vec2 perp = vec2(-axis.y, axis.x);
+    vec2 sp = vec2(dot(p, axis), dot(p, perp));
+    float cols = mix(9.0, 6.0, layerF);
+    float rows = mix(5.0, 3.5, layerF);
+    vec2 g = vec2(sp.x * cols - uTime * mix(1.35, 0.90, layerF), sp.y * rows);
+    vec2 cell = floor(g);
+    vec2 f = fract(g) - 0.5;
+    vec4 r = texture(uNoiseLut, cell * 0.081 + vec2(layerF * 0.29, 0.41));
+    if (r.z > 0.22 + 0.36 * intensity) return vec4(0.0);
+    f -= (r.xy - 0.5) * vec2(0.45, 0.25);
+    float len = mix(0.20, 0.44, r.w);
+    float wid = mix(0.014, 0.036, r.x) * (0.75 + 0.35 * layerF);
+    float band = 1.0 - smoothstep(wid * 0.30, wid, abs(f.y));
+    float taper = 1.0 - smoothstep(len * 0.55, len, abs(f.x));
+    float core = pow(max(0.0, 1.0 - abs(f.y) / max(wid, 0.001)), 3.0)
+        * (1.0 - smoothstep(len * 0.20, len, abs(f.x)));
+    float alpha = (band * taper * 0.40 + core * 0.62) * (0.55 + 0.45 * intensity) * mix(0.92, 0.64, layerF);
+    vec3 col = mix(uPrecipColor, vec3(0.92, 0.98, 1.0), 0.55 + 0.32 * core);
+    return vec4(col, clamp(alpha, 0.0, 0.82));
+}
+
+vec4 ironRainLayer(vec2 uv, float aspect, float layerF, float intensity, float windSlope) {
+    // WASP-76b 铁雨：炽热金属液滴与短促亮拖尾，昼侧风斜落
+    vec2 p = vec2(uv.x * aspect + uv.y * windSlope * 0.7, uv.y);
+    float cols = mix(13.0, 9.0, layerF);
+    float rows = mix(6.0, 4.2, layerF);
+    vec2 g = vec2(p.x * cols, p.y * rows - uTime * mix(1.35, 0.95, layerF) * rows);
+    vec2 cell = floor(g);
+    vec2 f = fract(g) - 0.5;
+    vec4 r = texture(uNoiseLut, cell * 0.073 + vec2(layerF * 0.37, 0.19));
+    if (r.w > 0.15 + 0.24 * intensity) return vec4(0.0);
+    vec2 q = f - vec2((r.x - 0.5) * 0.42, -0.08);
+    float head = exp(-(q.x * q.x) / 0.0012 - (q.y * q.y) / 0.0072);
+    float tailT = clamp(-q.y / mix(0.16, 0.30, r.z), 0.0, 1.0);
+    float tailW = mix(0.026, 0.007, tailT);
+    float tail = step(q.y, 0.03) * (1.0 - smoothstep(tailW * 0.35, tailW, abs(q.x))) * (1.0 - tailT * tailT);
+    float alpha = (head * 0.86 + tail * 0.42) * (0.55 + 0.45 * intensity) * mix(0.92, 0.60, layerF);
+    vec3 col = mix(uPrecipColor, vec3(1.0, 0.95, 0.86), 0.42 + 0.48 * head);
+    return vec4(col, clamp(alpha, 0.0, 0.86));
+}
+
+vec4 rockRainLayer(vec2 uv, float aspect, float layerF, float intensity, float windSlope) {
+    // 熔岩行星岩雨：明亮熔滴核心 + 暗色岩壳感 + 橙色余烬拖尾
+    vec2 p = vec2(uv.x * aspect + uv.y * windSlope, uv.y);
+    float cols = mix(11.0, 7.0, layerF);
+    float rows = mix(5.2, 3.6, layerF);
+    vec2 g = vec2(p.x * cols, p.y * rows - uTime * mix(1.20, 0.82, layerF) * rows);
+    vec2 cell = floor(g);
+    vec2 f = fract(g) - 0.5;
+    vec4 r = texture(uNoiseLut, cell * 0.067 + vec2(layerF * 0.31, 0.23));
+    if (r.w > 0.18 + 0.34 * intensity) return vec4(0.0);
+    vec2 q = f - vec2((r.x - 0.5) * 0.50, -0.10);
+    float head = exp(-(q.x * q.x) / 0.0032 - (q.y * q.y) / 0.016);
+    float tailT = clamp(-q.y / mix(0.20, 0.42, r.z), 0.0, 1.0);
+    float tailW = mix(0.034, 0.008, tailT);
+    float tail = step(q.y, 0.03) * (1.0 - smoothstep(tailW * 0.35, tailW, abs(q.x))) * (1.0 - tailT * tailT);
+    float ember = exp(-length(vec2(q.x * 9.0, q.y - 0.16)) * 12.0) * 0.35;
+    float alpha = (head * 0.92 + tail * 0.56 + ember) * (0.60 + 0.40 * intensity) * mix(0.94, 0.66, layerF);
+    vec3 col = mix(uPrecipColor, vec3(1.0, 0.93, 0.72), 0.28 + 0.58 * head);
+    return vec4(col, clamp(alpha, 0.0, 0.88));
+}
+
+vec4 methaneRainLayer(vec2 uv, float aspect, float layerF, float intensity) {
+    // 土卫六甲烷雨：低重力慢速琥珀色液滴，少量较大水滴与柔和高光
+    vec2 p = vec2(uv.x * aspect, uv.y);
+    float cols = mix(7.5, 5.5, layerF);
+    float rows = mix(3.8, 2.8, layerF);
+    vec2 g = vec2(p.x * cols, p.y * rows - uTime * mix(0.42, 0.30, layerF) * rows);
+    vec2 cell = floor(g);
+    vec2 f = fract(g) - 0.5;
+    vec4 r = texture(uNoiseLut, cell * 0.077 + vec2(layerF * 0.23, 0.53));
+    if (r.w > 0.22 + 0.28 * intensity) return vec4(0.0);
+    vec2 q = f - vec2((r.x - 0.5) * 0.45, (r.y - 0.5) * 0.20);
+    float rx = mix(0.030, 0.055, r.z);
+    float drop = exp(-(q.x * q.x) / (rx * rx) - (q.y * q.y) / (rx * rx * 2.8));
+    float rim = exp(-abs(length(vec2(q.x / rx, q.y / (rx * 1.5))) - 1.0) * 8.0) * 0.28;
+    float spec = exp(-((q.x + rx * 0.32) * (q.x + rx * 0.32) + (q.y + rx * 0.45) * (q.y + rx * 0.45)) / (rx * rx * 0.11));
+    float alpha = (drop * 0.62 + rim + spec * 0.8) * (0.50 + 0.50 * intensity) * mix(0.90, 0.60, layerF);
+    vec3 col = mix(uPrecipColor, vec3(1.0, 0.94, 0.72), 0.25 + 0.55 * spec);
+    return vec4(col, clamp(alpha, 0.0, 0.82));
 }
 
 vec4 applyPrecip(vec2 uv, float aspect) {
@@ -541,9 +669,23 @@ vec4 applyPrecip(vec2 uv, float aspect) {
             alpha = alpha + s.a * (1.0 - alpha);
         }
     } else {
-        vec4 s = exoticPrecip(uv, aspect, intensity, uPrecip.w, vec2(0.11, 0.57));
-        rgb = s.rgb * s.a;
-        alpha = s.a;
+        for (int i = 0; i < 4; i++) {
+            float fi = float(i);
+            if (fi >= layers) break;
+            float lf = layers > 1.5 ? fi / (layers - 1.0) : 0.35;
+            vec4 s;
+            if (kind < 3.5) {
+                s = methaneRainLayer(uv, aspect, lf, intensity);
+            } else if (kind < 4.5) {
+                s = ironRainLayer(uv, aspect, lf, intensity, uPrecip.w);
+            } else if (kind < 5.5) {
+                s = rockRainLayer(uv, aspect, lf, intensity, uPrecip.w);
+            } else {
+                s = glassRainLayer(uv, aspect, lf, intensity);
+            }
+            rgb = rgb * (1.0 - s.a) + s.rgb * s.a;
+            alpha = alpha + s.a * (1.0 - alpha);
+        }
     }
     if (alpha <= 0.001) return vec4(0.0);
     // 返回预乘颜色，与主流程 col*(1-a)+rgb 直接合成
@@ -648,6 +790,12 @@ vec3 gasDeckScene(vec2 uv, float aspect, float t) {
     float diffuse = exp(-dot(sd, sd) * 1.6);
     col *= limb;
     col += uSunColor * diffuse * 0.10;
+    // 云顶望向天空：宿主恒星只显示微小锐利亮星与柔光，仍保持全屏气体、无地平线/星空
+    if (uSunVisible > 0.5) {
+        // 近距热木星宿主恒星角直径远大于太阳系行星：保留锐利核心但增强冕光，避免像扁平月亮
+        float huge = smoothstep(1.0, 4.0, uSunAngularDeg);
+        col = addSunDisc(col, uv, aspect, mix(0.24, 0.46, huge), 0.96, mix(0.42, 1.05, huge), 0.95);
+    }
     if (uLightning > 0.01) {
         float sulfuricMask = step(0.5, uPhenB.z);
         col += vec3(0.84, 0.91, 1.0) * lightningFlashG(uv, uTime, 1.0) * (0.95 - 0.35 * sulfuricMask) * uLightning;
@@ -693,8 +841,8 @@ void main() {
             col = mix(col, uHazeColor, 0.30 + 0.16 * smoothstep(0.10, 0.80, sy));
         }
 
-        // 太阳：统一按天体实际视直径绘制（月球/水星为锐利日面，浓霾天体为透云柔日）
-        float sunVis = (hazy ? 0.90 : mix(0.45, 1.0, uDaylight)) * (1.0 - 0.45 * uDust);
+        // 太阳：统一按天体实际视直径绘制（通用光照天体，不再依赖天文高度角决定是否出现）
+        float sunVis = (hazy ? 0.90 : mix(0.80, 1.0, uDaylight)) * (1.0 - 0.45 * uDust);
         if (airless) {
             col = addSunDisc(col, sceneUv, aspect, 0.10, 1.0, 0.42, sunVis);
         } else if (!hazy) {
@@ -760,14 +908,25 @@ void main() {
 
         // 真实云型主图：开放天空与浓霾天体可见云层；真空天体与气态行星不叠加云图
         if (uSkyVisibility < 2.5 && !airless) {
-            col = applyCloudBank(col, sceneUv, aspect);
+            if (uCloudMorph > 1.5 && uCloudMorph < 2.5) {
+                col = applyAshCloud(col, sceneUv, aspect);
+            } else if (uCloudMorph > 2.5 && uCloudMorph < 3.5) {
+                col = applySo2Plume(col, sceneUv, aspect);
+            } else if (uCloudMorph > 3.5) {
+                col = applyExoHaze(col, sceneUv, aspect);
+            } else {
+                col = applyCloudBank(col, sceneUv, aspect);
+            }
             float trans = clamp(1.0 - 0.82 * uCloudCover, 0.0, 1.0);
-            // 云后光感：浓霾天体透出柔化毛玻璃日盘；开放天空仅保留克制光晕，避免把太阳糊成大光斑
+            float bigSun = smoothstep(0.8, 2.0, uSunAngularDeg);
+            // 云后光感：巨恒星（近距系外/熔岩行星）保持耀眼核心与强冕光；地球小雨日只保留克制光晕
+            float postDisc = hazy ? 0.48 : mix(0.14, 0.90, bigSun);
+            float postGlow = (hazy ? 0.90 : mix(0.40, 1.05, bigSun)) * (0.35 + 0.65 * trans);
             col = addSunDisc(
                 col, sceneUv, aspect,
-                hazy ? 1.55 : 0.78,
-                hazy ? 0.48 : 0.14,
-                (hazy ? 0.90 : 0.40) * (0.35 + 0.65 * trans),
+                hazy ? 1.55 : mix(0.78, 0.50, bigSun),
+                postDisc,
+                postGlow,
                 sunVis
             );
         }
@@ -797,11 +956,11 @@ void main() {
     float dissolve = smoothstep(uFadeStart, fadeEnd, y);
     float fade = 1.0 - dissolve;
     if (uFadeEnd <= 0.001) fade = 0.0;
-    // 与页面主题底色无缝衔接：渐隐后段先融向内容色板，再以柔和透明度收束，消除水平硬分界
+    // 与 Compose 整页背景完全一致的线性三停靠渐变（0/0.5/1），彻底消除双套 gradient 接缝
     vec3 scrim = y < 0.5
-        ? mix(uContentTop, uContentMid, smoothstep(0.0, 0.5, y))
-        : mix(uContentMid, uContentBottom, smoothstep(0.5, 1.0, y));
-    col = mix(col, scrim, smoothstep(0.55, 1.0, dissolve) * 0.95);
+        ? mix(uContentTop, uContentMid, clamp(y / 0.5, 0.0, 1.0))
+        : mix(uContentMid, uContentBottom, clamp((y - 0.5) / 0.5, 0.0, 1.0));
+    col = mix(col, scrim, smoothstep(0.22, 1.0, dissolve) * 0.98);
     fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);
 }
 """

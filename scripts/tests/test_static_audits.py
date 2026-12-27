@@ -879,7 +879,9 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("import androidx.compose.ui.platform.testTag", home_kt)
         dock_section = home_kt.split("val currentPage =", 1)[-1].split("FloatingDock(", 1)[0]
         self.assertIn('testTag("dock_bounds_anchor")', dock_section)
-        self.assertIn("height(LayoutTokens.dockOverlayHeight)", dock_section)
+        self.assertIn("height(LayoutTokens.dockOverlayHeight + LayoutTokens.dockScrimExtra)", dock_section)
+        self.assertIn("Brush.verticalGradient", dock_section)
+        self.assertIn("0.62f to canvas.copy(alpha = 0.78f)", dock_section)
         self.assertIn(".navigationBarsPadding()", dock_section)
 
         footer_kt = (ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/FooterNote.kt").read_text(encoding="utf-8")

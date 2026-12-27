@@ -211,13 +211,17 @@ class WeatherSceneModelTest {
         assertTrue(noon.second in 0.08f..0.46f)
         val dayBody = body(id = "sun-day", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = 25.0)
         val daySpec = WeatherSceneAdapter.from(dayBody, heroPalette(dayBody), epochMillis = 1_700_000_000_000L)
-        assertTrue(daySpec.sunVisible)
+        assertTrue(daySpec.illuminator.visible)
+        // 通用光照天体：只要场景存在照明就显示发光体，不再按太阳高度角隐藏
         val nightBody = body(id = "sun-night", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = -15.0)
         val nightSpec = WeatherSceneAdapter.from(nightBody, heroPalette(nightBody), epochMillis = 1_700_000_000_000L)
-        assertFalse(nightSpec.sunVisible)
+        assertTrue(nightSpec.illuminator.visible)
         val gasBody = body(id = "gas", kind = SceneKind.JUPITER_BANDS, condition = "氨云 雷暴", elevationDeg = 40.0)
+            .copy(parentBodyId = "jupiter")
         val gasSpec = WeatherSceneAdapter.from(gasBody, heroPalette(gasBody), epochMillis = 1_700_000_000_000L)
-        assertFalse(gasSpec.sunVisible)
+        assertTrue(gasSpec.illuminator.visible)
+        assertEquals(IlluminatorKind.STAR, gasSpec.illuminator.kind)
+        assertTrue(gasSpec.sunAngularDeg in 0.09f..0.11f)
         assertTrue(kotlin.math.abs(gasSpec.starIntensity) < 1e-4f)
         fun angular(parent: String): Float = WeatherSceneAdapter.sunAngularDiameterDeg(
             body(id = "sun-$parent", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = 20.0)
@@ -229,6 +233,14 @@ class WeatherSceneModelTest {
         assertTrue(angular("earth") > angular("mars"))
         assertTrue(angular("mars") > angular("jupiter"))
         assertTrue(angular("jupiter") > angular("saturn"))
+        // 系外宿主恒星按真实轨道/半径换算，并指数压缩到可读上限内保持排序
+        val wasp = StarCatalog.realAngularDiameterDeg("wasp_76b", "wasp_76b")
+        val k2 = StarCatalog.realAngularDiameterDeg("k2_141b", "k2_141b")
+        val hd = StarCatalog.realAngularDiameterDeg("exo_hd_189733b", "exo_hot_jupiter")
+        assertTrue(wasp > hd && k2 > wasp)
+        assertTrue(StarCatalog.displayAngularDeg(k2) <= StarCatalog.DISPLAY_CAP_DEG)
+        assertTrue(StarCatalog.displayAngularDeg(k2) > StarCatalog.displayAngularDeg(hd))
+        assertTrue(StarCatalog.displayAngularDeg(0.1f) < 0.13f)
         val venusBody = body(id = "venus-x", kind = SceneKind.VENUS_CLOUD, condition = "硫酸云", elevationDeg = 20.0)
         val venusPlan = FramePlanner.plan(
             WeatherSceneAdapter.from(venusBody, heroPalette(venusBody), epochMillis = 1_700_000_000_000L),
@@ -244,6 +256,32 @@ class WeatherSceneModelTest {
         )
         assertTrue(marsPlan.cloudBankLayers.none { it.bank == WeatherPresets.BANK_CUMULONIMBUS })
         assertTrue(marsPlan.sunAngularDeg < 0.5f)
+    }
+
+    @Test
+    fun universalClimateProfileSeparatesCloudAndPrecipByBody() {
+        val lava = body(id = "cancri_55_e", kind = SceneKind.LAVA_PLANET, condition = "岩浆海", elevationDeg = 20.0)
+        val lavaSpec = WeatherSceneAdapter.from(lava, heroPalette(lava), epochMillis = 1_700_000_000_000L)
+        val lavaPlan = FramePlanner.plan(lavaSpec, QualityTier.HIGH)
+        assertEquals(CloudMorph.ASH_PLUME, lavaPlan.cloudMorph)
+        assertTrue(lavaPlan.cloudBankLayers.isEmpty())
+        assertEquals(PrecipKind.ROCK_RAIN, lavaPlan.precip.kind)
+        assertEquals("rock_rain", lavaPlan.overlayName)
+        assertTrue(lavaPlan.illuminator.visible)
+
+        val io = body(id = "io", kind = SceneKind.IO, condition = "SO2 霜", elevationDeg = 20.0)
+        assertEquals(CloudMorph.SO2_PLUME, FramePlanner.plan(WeatherSceneAdapter.from(io, heroPalette(io), epochMillis = 1_700_000_000_000L), QualityTier.HIGH).cloudMorph)
+        val trappist = body(id = "exo_trappist_1e", kind = SceneKind.EXO_ROCKY, condition = "晴", elevationDeg = 20.0)
+        assertEquals(CloudMorph.EXO_HAZE, FramePlanner.plan(WeatherSceneAdapter.from(trappist, heroPalette(trappist), epochMillis = 1_700_000_000_000L), QualityTier.HIGH).cloudMorph)
+        val glass = body(id = "exo_hd_189733b", kind = SceneKind.EXO_HOT_JUPITER, condition = "玻璃雨", elevationDeg = 20.0)
+        val glassPlan = FramePlanner.plan(WeatherSceneAdapter.from(glass, heroPalette(glass), epochMillis = 1_700_000_000_000L), QualityTier.HIGH)
+        assertEquals(PrecipKind.GLASS_RAIN, glassPlan.precip.kind)
+        assertEquals("glass_rain", glassPlan.overlayName)
+        assertTrue(glassPlan.cloudBankLayers.isEmpty())
+        assertTrue(glassPlan.illuminator.visible)
+        assertEquals(11, TransitionMask.fadeRange(0.38f, 0f).second.let { if (it > 0.38f) 11 else 0 })
+        assertEquals(0f, TransitionMask.fadeRange(0.38f, 1f).second)
+        assertTrue(TransitionMask.fadeRange(0.38f, 0f).first < 0.22f)
     }
 
     @Test

@@ -242,7 +242,8 @@ def audit_logic_guards() -> None:
           and "condition.contains(\"玻璃雨\")" in phenomena_src
           and "PrecipKind.GLASS_RAIN" in presets_src and "GLASS_RAIN -> 6f" in read(
               "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneGlProgram.kt")
-          and "exoticPrecip(" in glass_src and "exo_hd_189733b" in climate_src and "HD 189733 b" in build_base
+          and "glassRainLayer(" in glass_src and "rockRainLayer(" in glass_src and "ironRainLayer(" in glass_src
+          and "methaneRainLayer(" in glass_src and "exo_hd_189733b" in climate_src and "HD 189733 b" in build_base
           and "玻璃雨" in build_base
           and "Pattern.ROCK_RAIN" in special_src and "\"k2_141b\" to Profile(Pattern.ROCK_RAIN" in special_src
           and "\"k2_141b\"" in build_special and "k2_141b" in read("scripts/build_environment_fields.py")
@@ -251,7 +252,7 @@ def audit_logic_guards() -> None:
           and "k2_141b" in read("data/sources_manifest.csv")
           and "esahubble.org/news/heic1312" in read("scripts/build_sources_manifest.py"),
           "天体守卫：HD 189733b 玻璃雨与 K2-141b 岩雨统一进入新引擎特殊降水通道，告警/来源/目录同步",
-          "ScenePhenomena + SpecialWeatherEngine + SceneShaders.exoticPrecip")
+          "ScenePhenomena + SpecialWeatherEngine + SceneShaders 材质独立降水着色器")
     ui_code = re.sub(r"/\*.*?\*/|//[^\n]*", "", ui_src, flags=re.S)
     check("WeatherSceneHost(" in home_src and "WeatherSceneSessionHolder" in read("app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
           and "sceneHolder.release()" in read("app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")

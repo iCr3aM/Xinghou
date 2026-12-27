@@ -225,7 +225,56 @@
       "height": 960,
       "bytes": 140464,
       "sha256": "c864460f646588fd48cfd0c14c4e19a6ea54286766c5c9e8447c4c0f9054935b"
+    },
+    {
+      "name": "overlay_ash.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 78541,
+      "sha256": "a259abb0f1d12d1cbb461a0e0486cadc1aba753fc7625fc14a294d5e2f49beca"
+    },
+    {
+      "name": "overlay_so2.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 35234,
+      "sha256": "2255f8bdec664895aad8411ec906e5e8fc7cf0b57c5c43adb6e6eeff6900eb3c"
+    },
+    {
+      "name": "overlay_exo_haze.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 52222,
+      "sha256": "b13cf2c74e8b50d06f15e813b4d16c555b826c4980316a8a71625f00b18279f1"
+    },
+    {
+      "name": "overlay_glass_rain.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 132819,
+      "sha256": "e3418391946a31ad4ac50cf72b0834aff4bac9a4bbb4f96a3972692411851cf4"
+    },
+    {
+      "name": "overlay_iron_rain.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 99811,
+      "sha256": "0e02797d913330c7e7cdeb9a046e9c2b0c31ade650ba10c32d9a76e6f6bd3a90"
+    },
+    {
+      "name": "overlay_rock_rain.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 89574,
+      "sha256": "7db1174db424c710161ebd56eb1689893f28bf578306b71ce2fc3d5e9a2ff4b6"
+    },
+    {
+      "name": "overlay_methane_rain.png",
+      "width": 540,
+      "height": 960,
+      "bytes": 111817,
+      "sha256": "48b9df2d8f41c1df3d7e690a0a620b06f991a00de4fcc9bbdb24726b21116afa"
     }
   ],
-  "totalBytes": 3470776
+  "totalBytes": 4070794
 }

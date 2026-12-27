@@ -444,10 +444,23 @@ fun HomeScreen(
                                 fraction = pagerState.currentPageOffsetFraction,
                             )
                             val bottomColor = backdrop?.bottom ?: heroPalette(body).contentBottom
-                            drawRect(Brush.verticalGradient(listOf(bottomColor, colors.canvas)))
+                            val canvas = colors.canvas
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0f to bottomColor.copy(alpha = 0f),
+                                        0.26f to bottomColor.copy(alpha = 0.30f),
+                                        0.62f to canvas.copy(alpha = 0.78f),
+                                        1f to canvas,
+                                    ),
+                                    startY = 0f,
+                                    endY = size.height,
+                                ),
+                                size = size,
+                            )
                         }
                         .navigationBarsPadding()
-                        .height(LayoutTokens.dockOverlayHeight)
+                        .height(LayoutTokens.dockOverlayHeight + LayoutTokens.dockScrimExtra)
                         .testTag("dock_bounds_anchor"),
                 )
                 FloatingDock(
@@ -627,7 +640,7 @@ private fun HomePageContent(
                         StaticSceneBackdrop(
                             plan = pagePlan,
                             modifier = Modifier.matchParentSize().alpha(fallbackAlpha.coerceIn(0f, 1f)),
-                            fadeOutProvider = { 0.72f to 1f },
+                            fadeOutProvider = { 0.58f to 1f },
                         )
                     }
                     HomeHero(

@@ -61,18 +61,24 @@ object WeatherSceneAdapter {
         val baseCloudLight = when {
             deck != null -> argbOf(deck.cloudLight.toArgb())
             kind == SceneKind.VENUS_CLOUD -> 0xFFF2D8A8.toInt()
+            kind == SceneKind.LAVA_PLANET -> 0xFFC45A22.toInt()
+            kind == SceneKind.IO -> 0xFFF2D29A.toInt()
             else -> 0xFFF2F6FF.toInt()
         }
         val baseCloudDark = when {
             deck != null -> argbOf(deck.cloudDark.toArgb())
             kind == SceneKind.VENUS_CLOUD -> 0xFFB88A48.toInt()
             kind == SceneKind.TITAN -> 0xFFB08A50.toInt()
+            kind == SceneKind.LAVA_PLANET -> 0xFF2A120A.toInt()
+            kind == SceneKind.IO -> 0xFF6A4A22.toInt()
             else -> 0xFF93A4BE.toInt()
         }
         val cloudColor = when {
             deck != null -> baseCloudLight
             kind == SceneKind.VENUS_CLOUD -> 0xFFE8C07A.toInt()
             kind == SceneKind.TITAN -> 0xFFFFC878.toInt()
+            kind == SceneKind.LAVA_PLANET -> 0xFFB84A1C.toInt()
+            kind == SceneKind.IO -> 0xFFE2B870.toInt()
             kind == SceneKind.EXO_ROCKY -> argbOf(palette.accentStart.toArgb())
             else -> 0xFFDCE6F5.toInt()
         }
@@ -81,12 +87,21 @@ object WeatherSceneAdapter {
             SceneKind.TITAN -> 0xFFD89048.toInt()
             else -> lerpArgb(colorOf(palette.bottom.toArgb()), sunColor, 0.35f)
         }
+        val illuminator = StarCatalog.illuminatorFor(
+            bodyId = body.id,
+            kind = kind,
+            parentBodyId = body.parentBodyId,
+            mode = mode,
+            skyVisibility = skyVisibility,
+            sunColorArgb = sunColor,
+            daylight = daylight,
+            twilight = twilight,
+            night = night,
+        )
         val sunPos = screenSunPosition(body.solarElevationDeg, body.solarAzimuthDeg)
-        val moonX = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.82f else sunPos.first
+        val moonX = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.80f else sunPos.first
         val moonY = if (kind == SceneKind.EARTH_NIGHT_CLOUD) 0.20f else sunPos.second
-        val sunVisible = skyVisibility == SkyVisibility.HAZE_SKY ||
-            (body.solarElevationDeg > -1.0 &&
-                skyVisibility != SkyVisibility.GAS_OPAQUE && skyVisibility != SkyVisibility.EMISSIVE)
+        val sunVisible = illuminator.visible
         return WeatherSceneSpec(
             bodyId = body.id,
             kind = kind,
@@ -104,8 +119,8 @@ object WeatherSceneAdapter {
             cloudLightArgb = baseCloudLight,
             cloudDarkArgb = baseCloudDark,
             cloudColorArgb = cloudColor,
-            sunX = sunPos.first,
-            sunY = sunPos.second,
+            sunX = illuminator.x,
+            sunY = illuminator.y,
             moonX = moonX,
             moonY = moonY,
             daylight = daylight,
@@ -123,7 +138,8 @@ object WeatherSceneAdapter {
             skyVisibility = skyVisibility,
             showMoon = showMoon,
             sunVisible = sunVisible,
-            sunAngularDeg = sunAngularDiameterDeg(body),
+            sunAngularDeg = illuminator.angularDeg,
+            illuminator = illuminator,
         )
     }
 
@@ -146,23 +162,8 @@ object WeatherSceneAdapter {
      * 太阳在该天体天空中的视直径（度）：以 1 AU 处 0.533° 为基准，按轨道半长轴反比换算。
      * 水星约 1.38°、金星约 0.74°、月球/地球约 0.53°、火星约 0.35°、木星约 0.10°、土星约 0.056°。
      */
-    fun sunAngularDiameterDeg(body: CelestialBody): Float {
-        val parent = body.parentBodyId.lowercase()
-        val au = when {
-            parent.startsWith("mercury") -> 0.387
-            parent.startsWith("venus") -> 0.723
-            parent.startsWith("earth") || parent.startsWith("moon") -> 1.0
-            parent.startsWith("mars") -> 1.524
-            parent.startsWith("jupiter") || parent == "io" || parent.startsWith("europa") ||
-                parent.startsWith("ganymede") || parent.startsWith("callisto") -> 5.203
-            parent.startsWith("saturn") || parent.startsWith("titan") || parent.startsWith("enceladus") -> 9.537
-            parent.startsWith("uranus") -> 19.191
-            parent.startsWith("neptune") -> 30.07
-            parent.startsWith("pluto") -> 39.482
-            else -> 1.0
-        }
-        return (0.5333 / au).toFloat()
-    }
+    fun sunAngularDiameterDeg(body: CelestialBody): Float =
+        StarCatalog.realAngularDiameterDeg(body.id, body.parentBodyId)
 
     /** 场景天空可见度：区分看得到天空、浓霾/云雾、真空无大气、气态行星全气体与自发光天体。 */
     fun visibilityFor(kind: SceneKind): SkyVisibility = when (kind) {

@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -109,8 +110,15 @@ private fun PageIndicator(
             .height(ComponentTokens.Dock.pillHeight)
             .testTag("dock_indicator")
             .clip(ShapeTokens.Full)
-            .background(colors.control.copy(alpha = 0.88f))
-            .border(1.dp, colors.hairlineStrong, ShapeTokens.Full)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        colors.control.copy(alpha = 0.66f),
+                        colors.control.copy(alpha = 0.84f),
+                    ),
+                ),
+            )
+            .border(1.dp, colors.inkPrimary.copy(alpha = 0.12f), ShapeTokens.Full)
             .xinghouClickable(
                 onClick = onClick,
                 pressedScale = 0.96f,
@@ -159,8 +167,15 @@ private fun DockCircle(icon: DockIcon, label: String, tag: String, onClick: () -
             .size(ComponentTokens.Dock.buttonSize)
             .testTag(tag)
             .clip(CircleShape)
-            .background(colors.control.copy(alpha = 0.88f))
-            .border(1.dp, colors.hairlineStrong, CircleShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        colors.control.copy(alpha = 0.66f),
+                        colors.control.copy(alpha = 0.84f),
+                    ),
+                ),
+            )
+            .border(1.dp, colors.inkPrimary.copy(alpha = 0.12f), CircleShape)
             .xinghouClickable(onClick = onClick, pressedScale = 0.92f, contentDescription = label),
         contentAlignment = Alignment.Center,
     ) {

@@ -25,6 +25,7 @@ object LayoutTokens {
 
     val topBlurBarHeight = 56.dp
     val dockOverlayHeight = 76.dp
+    val dockScrimExtra = 96.dp
     val listBottomInset = 16.dp
     val sheetContentBottomPadding = 20.dp
     val sectionLabelHeight = 20.dp

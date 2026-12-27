@@ -203,6 +203,37 @@ def main() -> int:
               and "GlesCloudOverlay" not in feature_home and "WeatherVeil" not in feature_home,
               "首页仅通过新宿主接入场景，无旧前景层/旧表面")
 
+    # 通用天体气候动画守卫（B1–B6）：发光体表、云型分流、材质降水、统一渐变与底部柔光
+    star_src = read(src_dir / "StarCatalog.kt")
+    planner_src = read(src_dir / "FramePlanner.kt")
+    program_src = read(src_dir / "gl/SceneGlProgram.kt")
+    shader_src2 = read(src_dir / "gl/SceneShaders.kt")
+    home_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    dock_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt")
+    check("fun illuminatorFor(" in star_src and "DISPLAY_CAP_DEG = 7f" in star_src
+          and "fun displayAngularDeg(" in star_src and "exo_hd_189733b" in star_src
+          and "wasp_76b" in star_src and "k2_141b" in star_src
+          and "col = addSunDisc(col, uv, aspect" in shader_src2
+          and "TransitionMask.fadeRange(" in ui_source and "TransitionMask.fadeRange(" in program_src
+          and "clamp(y / 0.5, 0.0, 1.0)" in shader_src2
+          and "smoothstep(0.0, 0.5, y)" not in shader_src2
+          and "uIllumHalo" in shader_src2 and "uIllumIntensity" in shader_src2,
+          "通用发光体守卫：宿主恒星表/可读上限/气态行星微小恒星、统一渐变停靠点与过渡范围")
+    check("fun cloudMorphFor(" in planner_src and "CloudMorph.ASH_PLUME" in planner_src
+          and "CloudMorph.SO2_PLUME" in planner_src and "CloudMorph.EXO_HAZE" in planner_src
+          and "fun overlayNameFor(" in planner_src and "PrecipKind.GLASS_RAIN -> \"glass_rain\"" in planner_src
+          and "applyAshCloud(" in shader_src2 and "applySo2Plume(" in shader_src2 and "applyExoHaze(" in shader_src2
+          and "uCloudMorph" in shader_src2 and "uCloudMorph" in program_src,
+          "通用气候云系守卫：熔岩/木卫一/系外专属程序化云系，禁止非地球天体误用地球云图")
+    check("glassRainLayer(" in shader_src2 and "ironRainLayer(" in shader_src2
+          and "rockRainLayer(" in shader_src2 and "methaneRainLayer(" in shader_src2
+          and "exoticPrecip(" not in shader_src2
+          and "uPrecip.x" in shader_src2 or "float kind = uPrecip.x;" in shader_src2,
+          "材质降水守卫：玻璃/铁/岩/甲烷雨独立着色器通道，不再共用粗条纹 exoticPrecip")
+    check("dockScrimExtra" in home_src and "colorStops = arrayOf(" in home_src
+          and "Brush.verticalGradient" in dock_src and "colors.control.copy(alpha = 0.66f)" in dock_src,
+          "底部渐变守卫：底部暗角 scrim 扩展区与柔光 Dock 渐变底")
+
     failed = [r for r in results if not r[0]]
     for ok, name, detail in results:
         status = "PASS" if ok else "FAIL"

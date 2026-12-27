@@ -36,7 +36,8 @@ object FramePlanner {
         val cloudColor = lerpArgb(spec.cloudColorArgb, sample.tintArgb, sample.tintAlpha * 0.25f)
 
         val cloudAlphaMul = sample.cloudAlphaMul.coerceIn(0f, 1.2f)
-        val layers = if (spec.mode in FULL_SCREEN_MODES || spec.skyVisibility == SkyVisibility.GAS_OPAQUE) {
+        val morph = cloudMorphFor(spec)
+        val layers = if (spec.mode in FULL_SCREEN_MODES || morph != CloudMorph.PHOTO_BANKS) {
             emptyList()
         } else {
             val recipe = when {
@@ -59,6 +60,21 @@ object FramePlanner {
 
         val precip = WeatherPresets.precipFor(spec.preset, spec.phenomena, tier)
         val lightning = tier.allowLightning && spec.phenomena.lightning > 0.01f
+        val illum = if (spec.illuminator.kind != IlluminatorKind.NONE || !spec.sunVisible) {
+            spec.illuminator
+        } else {
+            IlluminatorSpec(
+                kind = IlluminatorKind.SUN,
+                visible = spec.sunVisible,
+                angularDeg = spec.sunAngularDeg,
+                realAngularDeg = spec.sunAngularDeg,
+                colorArgb = spec.sunArgb,
+                intensity = 1f,
+                halo = 1f,
+                x = spec.sunX,
+                y = spec.sunY,
+            )
+        }
         return FramePlan(
             bodyId = spec.bodyId,
             preset = spec.preset,
@@ -101,8 +117,35 @@ object FramePlanner {
             fogSteps = tier.fogSteps,
             lightningEnabled = lightning,
             animated = tier.animated,
-            overlayName = spec.preset.overlayName,
+            overlayName = overlayNameFor(spec, precip),
+            illuminator = illum,
+            cloudMorph = morph,
         )
+    }
+
+    /** 云型按天体气候类型显式分流：真实云图只服务地球类/金星/火星/土卫六，其余走专属程序化云系。 */
+    fun cloudMorphFor(spec: WeatherSceneSpec): Int = when {
+        spec.mode in FULL_SCREEN_MODES || spec.skyVisibility == SkyVisibility.GAS_OPAQUE ||
+            spec.skyVisibility == SkyVisibility.EMISSIVE -> CloudMorph.NONE
+        spec.kind == SceneKind.LAVA_PLANET -> CloudMorph.ASH_PLUME
+        spec.kind == SceneKind.IO -> CloudMorph.SO2_PLUME
+        spec.kind == SceneKind.EXO_ROCKY -> CloudMorph.EXO_HAZE
+        spec.skyVisibility == SkyVisibility.AIRLESS -> CloudMorph.NONE
+        else -> CloudMorph.PHOTO_BANKS
+    }
+
+    /** 静态回退图名与主路径云型/降水材质一致，避免玻璃雨等 exotic 场景回退成地球雨天图。 */
+    fun overlayNameFor(spec: WeatherSceneSpec, precip: PrecipPlan): String = when (precip.kind) {
+        PrecipKind.GLASS_RAIN -> "glass_rain"
+        PrecipKind.ROCK_RAIN -> "rock_rain"
+        PrecipKind.IRON_RAIN -> "iron_rain"
+        PrecipKind.METHANE_RAIN -> "methane_rain"
+        else -> when (spec.kind) {
+            SceneKind.LAVA_PLANET -> "ash"
+            SceneKind.IO -> "so2"
+            SceneKind.EXO_ROCKY -> "exo_haze"
+            else -> spec.preset.overlayName
+        }
     }
 
     /** 极简真实配色的云幕覆盖度：只决定天空云幕浓淡，不再生成独立云团切片。 */

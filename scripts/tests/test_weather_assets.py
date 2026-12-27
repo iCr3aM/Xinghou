@@ -77,6 +77,8 @@ class WeatherAssetTests(unittest.TestCase):
             "cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png",
             "snow_atlas.png", "rain_streak.png", "noise_lut.png",
             "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png",
+            "overlay_ash.png", "overlay_so2.png", "overlay_exo_haze.png",
+            "overlay_glass_rain.png", "overlay_iron_rain.png", "overlay_rock_rain.png", "overlay_methane_rain.png",
         ]:
             self.assertIn(required, names)
         self.assertNotIn("cloud_atlas.png", names)

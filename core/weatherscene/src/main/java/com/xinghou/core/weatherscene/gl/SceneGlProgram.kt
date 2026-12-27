@@ -7,8 +7,10 @@ import android.opengl.GLES20
 import android.opengl.GLES30
 import android.opengl.GLUtils
 import com.xinghou.core.weatherscene.FramePlan
+import com.xinghou.core.weatherscene.IlluminatorKind
 import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
+import com.xinghou.core.weatherscene.TransitionMask
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -131,11 +133,9 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setFloat("uTime", timeSeconds)
         setFloat("uAspect", width.toFloat() / height.toFloat())
         setFloat("uParallax", (scrollFraction * 0.30f).coerceIn(0f, 0.30f))
-        val visibleEnd = (heroFraction - scrollFraction).coerceIn(0f, 1f)
-        // 沿用观测台前旧版 fadeOutBottom 节奏：英雄区后 30% 柔和淡出至整页主题背景。
-        val fadeWidth = (heroFraction * 0.30f).coerceIn(0.05f, 0.45f)
-        setFloat("uFadeEnd", visibleEnd)
-        setFloat("uFadeStart", (visibleEnd - fadeWidth).coerceAtLeast(0f))
+        val (fadeStart, fadeEnd) = TransitionMask.fadeRange(heroFraction, scrollFraction)
+        setFloat("uFadeEnd", fadeEnd)
+        setFloat("uFadeStart", fadeStart)
         setFloat("uLite", if (plan.tier == QualityTier.LITE) 1f else 0f)
 
         setColor3("uTop", plan.topArgb)
@@ -144,13 +144,16 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setColor3("uContentTop", plan.contentTopArgb)
         setColor3("uContentMid", plan.contentMidArgb)
         setColor3("uContentBottom", plan.contentBottomArgb)
-        setColor3("uSunColor", plan.sunArgb)
+        val illum = plan.illuminator
+        setColor3("uSunColor", if (illum.kind != IlluminatorKind.NONE) illum.colorArgb else plan.sunArgb)
         setColor3("uHazeColor", plan.hazeArgb)
         setColor3("uCloudLight", plan.cloudLightArgb)
         setColor3("uCloudDark", plan.cloudDarkArgb)
         setColor3("uCloudColor", plan.cloudColorArgb)
-        setVec2("uSunPos", plan.sunX, plan.sunY)
-        setFloat("uSunAngularDeg", plan.sunAngularDeg)
+        setVec2("uSunPos", if (illum.kind != IlluminatorKind.NONE) illum.x else plan.sunX, if (illum.kind != IlluminatorKind.NONE) illum.y else plan.sunY)
+        setFloat("uSunAngularDeg", illum.angularDeg)
+        setFloat("uIllumHalo", illum.halo)
+        setFloat("uIllumIntensity", illum.intensity)
         setVec2("uMoonPos", plan.moonX, plan.moonY)
         setFloat("uMode", plan.mode.toFloat())
         setFloat("uDeckStyle", plan.deckStyle.toFloat())
@@ -167,9 +170,10 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setInt("uFogSteps", plan.fogSteps)
 
         setFloat("uCloudCover", plan.cloudCover)
+        setFloat("uCloudMorph", plan.cloudMorph.toFloat())
         setFloat("uSkyVisibility", plan.skyVisibility.code)
         setFloat("uShowMoon", if (plan.showMoon) 1f else 0f)
-        setFloat("uSunVisible", if (plan.sunVisible) 1f else 0f)
+        setFloat("uSunVisible", if (illum.visible && illum.kind != IlluminatorKind.NONE) 1f else 0f)
         val layerA = FloatArray(3 * 4)
         val layerB = FloatArray(3 * 4)
         plan.cloudBankLayers.take(3).forEachIndexed { i, layer ->
@@ -309,7 +313,8 @@ internal class SceneGlProgram(private val assets: AssetManager) {
             "uSunColor", "uHazeColor", "uCloudLight", "uCloudDark", "uCloudColor",
             "uSunPos", "uSunAngularDeg", "uMoonPos", "uMode", "uDeckStyle", "uDaylight", "uTwilight", "uNight", "uExposure",
             "uSpin", "uMoonPhase", "uEarthshine", "uStarIntensity", "uHazeDensity", "uDust",
-            "uFogSteps", "uCloudCover", "uSkyVisibility", "uShowMoon", "uSunVisible",
+            "uFogSteps", "uCloudCover", "uCloudMorph", "uSkyVisibility", "uShowMoon", "uSunVisible",
+            "uIllumHalo", "uIllumIntensity",
             "uCloudLayerCount", "uCloudLayerA", "uCloudLayerB",
             "uPhenA", "uPhenB", "uPhenC", "uPhenD", "uPhenE", "uLightning", "uPrecip", "uPrecipColor",
             "uCloudOvercast", "uCloudCumulo", "uCloudThin", "uNoiseLut", "uSnowTex", "uRainTex",

@@ -243,12 +243,7 @@ fun WeatherSceneHost(
         derivedStateOf { !useGl || !status.surfaceReady }
     }
     val fadeRange: () -> Pair<Float, Float> = remember(heroFraction) {
-        {
-            val scroll = scrollFraction()
-            val end = (heroFraction - scroll).coerceIn(0f, 1f)
-            val start = (end - heroFraction * 0.28f).coerceAtLeast(0f)
-            start to end
-        }
+        { TransitionMask.fadeRange(heroFraction, scrollFraction()) }
     }
     LaunchedEffect(session, plan) {
         session?.setPlan(plan)

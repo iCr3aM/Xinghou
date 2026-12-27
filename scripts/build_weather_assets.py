@@ -35,7 +35,10 @@ NOISE_SIZE = 256
 OVERLAY_WIDTH = 540
 OVERLAY_HEIGHT = 960
 
-OVERLAY_NAMES = ["clear", "partly", "cloudy", "overcast", "fog", "haze", "dust", "rain", "snow", "thunder"]
+OVERLAY_NAMES = [
+    "clear", "partly", "cloudy", "overcast", "fog", "haze", "dust", "rain", "snow", "thunder",
+    "ash", "so2", "exo_haze", "glass_rain", "iron_rain", "rock_rain", "methane_rain",
+]
 
 
 # ---------- 确定性噪声 ----------
@@ -488,6 +491,108 @@ def _thunder_bolt_layers(w: int, h: int) -> tuple[Image.Image, Image.Image, Imag
     return wide, med, cr
 
 
+def _procedural_cloud_overlay(kind: str, w: int, h: int) -> Image.Image:
+    """非地球天体专属云系静态图：火山灰 / 硫烟羽 / 系外薄霾，无地球云图矩形边界。"""
+    gw, gh = w // 4, h // 4
+    mask = Image.new("L", (gw, gh), 0)
+    color = Image.new("RGB", (gw, gh), (0, 0, 0))
+    mp, cp = mask.load(), color.load()
+    for gy in range(gh):
+        vy = gy / max(1, gh - 1)
+        for gx in range(gw):
+            ux = gx / max(1, gw - 1)
+            if kind == "ash":
+                n1 = fbm(ux * 2.2 + 1.3, vy * 3.8 + 0.4, SEED + 701, 4)
+                n2 = fbm(ux * 4.8 - 0.7, vy * 7.6 + n1 * 1.4, SEED + 702, 3)
+                d = smoothstep(0.42, 0.82, n1 * 0.66 + n2 * 0.34) * (1.0 - smoothstep(0.46, 0.76, vy))
+                lit = max(0.0, min(1.0, 0.20 + 0.55 * smoothstep(0.10, 0.70, vy) + 0.25 * (n1 - 0.5)))
+                r = int(20 + 190 * lit)
+                g = int(14 + 86 * lit)
+                b = int(12 + 34 * lit)
+                cp[gx, gy] = (r, g, b)
+                mp[gx, gy] = int(235 * d)
+            elif kind == "so2":
+                n1 = fbm(ux * 1.9 + 0.5, vy * 3.2 + 0.9, SEED + 711, 4)
+                n2 = fbm(ux * 4.4 + 1.1, vy * 6.5 + n1 * 1.2, SEED + 712, 3)
+                d = smoothstep(0.46, 0.84, n1 * 0.6 + n2 * 0.4)
+                d *= smoothstep(0.08, 0.24, vy) * (1.0 - smoothstep(0.36, 0.58, vy))
+                v = 150 + int(70 * n2)
+                cp[gx, gy] = (min(255, v + 30), min(255, v + 8), min(255, v - 24))
+                mp[gx, gy] = int(170 * d)
+            else:
+                n1 = fbm(ux * 1.5 + 2.1, vy * 3.6 + 0.2, SEED + 721, 4)
+                n2 = fbm(ux * 3.6 - 0.4, vy * 6.0 + n1 * 1.1, SEED + 722, 3)
+                d = smoothstep(0.48, 0.86, n1 * 0.68 + n2 * 0.32)
+                d *= (1.0 - smoothstep(0.28, 0.58, vy))
+                lit = smoothstep(0.15, 0.75, n2)
+                cp[gx, gy] = (int(120 + 80 * lit), int(140 + 75 * lit), int(170 + 70 * lit))
+                mp[gx, gy] = int(125 * d)
+    mask = mask.resize((w, h), Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(5.0))
+    color = color.resize((w, h), Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(3.0))
+    out = color.convert("RGBA")
+    out.putalpha(mask)
+    return out
+
+
+def _exotic_precip_overlay(kind: str, w: int, h: int) -> Image.Image:
+    """特殊材质降水静态图：玻璃碎片 / 金属液滴 / 熔岩滴 / 甲烷雨滴。"""
+    s = 2
+    core = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(core)
+    n = {"glass_rain": 86, "iron_rain": 70, "rock_rain": 76, "methane_rain": 52}[kind]
+    for i in range(n):
+        hx = _hash2(i, 21, SEED + 811)
+        hy = _hash2(i, 22, SEED + 812)
+        hr = _hash2(i, 23, SEED + 813)
+        hl = _hash2(i, 24, SEED + 814)
+        x = hx * w * s
+        y = hy * h * 0.84 * s
+        if kind == "glass_rain":
+            ln = (18 + 54 * hl) * s
+            ang = math.radians(-22 + 12 * hr)
+            x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
+            col = (190 + int(45 * hl), 228, 255, 90 + int(100 * hr))
+            draw.line([(x, y), (x2, y2)], fill=col, width=max(1, int((0.9 + 1.1 * hr) * s)))
+            rr = (1.2 + 1.6 * hl) * s
+            draw.ellipse([(x - rr, y - rr), (x + rr, y + rr)], fill=(245, 252, 255, 190))
+        elif kind == "iron_rain":
+            ln = (14 + 34 * hl) * s
+            ang = math.radians(78 + 18 * hr)
+            x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
+            col = (225 + int(25 * hl), 205 + int(30 * hr), 170 + int(35 * hl), 80 + int(100 * hr))
+            draw.line([(x, y), (x2, y2)], fill=col, width=max(1, int((1.0 + 1.0 * hr) * s)))
+            rr = (1.4 + 1.8 * hl) * s
+            draw.ellipse([(x - rr, y - rr), (x + rr, y + rr)], fill=(255, 242, 214, 210))
+        elif kind == "rock_rain":
+            ln = (22 + 56 * hl) * s
+            for k in range(6):
+                t0 = k / 6.0
+                t1 = (k + 1) / 6.0
+                px0, py0 = x - math.sin(0.22) * ln * t0, y - math.cos(0.22) * ln * t0
+                px1, py1 = x - math.sin(0.22) * ln * t1, y - math.cos(0.22) * ln * t1
+                aa = int((150 - 110 * t0) * (0.7 + 0.3 * hr))
+                ww = max(1, int((2.0 - 1.4 * t0) * s))
+                draw.line([(px0, py0), (px1, py1)], fill=(255, 140 + int(60 * t0), 52, aa), width=ww)
+            rr = (2.4 + 2.2 * hl) * s
+            draw.ellipse([(x - rr, y - rr), (x + rr * 0.8, y + rr * 1.25)], fill=(255, 232, 176, 235))
+            draw.ellipse([(x - rr * 0.45, y - rr * 0.45), (x + rr * 0.15, y + rr * 0.15)], fill=(255, 250, 232, 245))
+        else:
+            rx = (4.5 + 3.5 * hr) * s
+            ry = rx * (1.3 + 0.5 * hl)
+            draw.ellipse([(x - rx, y - ry), (x + rx, y + ry)], fill=(216, 178, 106, 110 + int(70 * hl)))
+            gr = rx * 0.32
+            draw.ellipse([(x - rx * 0.45 - gr, y - ry * 0.45 - gr), (x - rx * 0.45 + gr, y - ry * 0.45 + gr)], fill=(255, 240, 196, 230))
+    core = core.filter(ImageFilter.GaussianBlur(0.7 * s)).resize((w, h), Image.Resampling.LANCZOS)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    glow = core.filter(ImageFilter.GaussianBlur(5.0))
+    out = Image.alpha_composite(out, glow)
+    out = Image.alpha_composite(out, core)
+    if kind == "rock_rain":
+        out = Image.alpha_composite(Image.new("RGBA", (w, h), (0, 0, 0, 0)), _radial_glow(w, h, 0.5, 0.62, 0.42, 0.22, (255, 118, 38), 46))
+        out = Image.alpha_composite(out, core)
+    return out
+
+
 def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Image, rain_sprite: Image.Image) -> Image.Image:
     """静态整景叠加图：三张真实云型主图按天气染色分层 + 四类雪/细雨精灵，与主路径同源。"""
     w, h = OVERLAY_WIDTH, OVERLAY_HEIGHT
@@ -630,6 +735,10 @@ def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Im
             img = Image.alpha_composite(img, med)
             img = Image.alpha_composite(img, core_layer)
         img = Image.alpha_composite(img, layer)
+    if kind in ("ash", "so2", "exo_haze"):
+        img = Image.alpha_composite(img, _procedural_cloud_overlay(kind, w, h))
+    if kind in ("glass_rain", "iron_rain", "rock_rain", "methane_rain"):
+        img = _exotic_precip_overlay(kind, w, h)
     return img
 
 

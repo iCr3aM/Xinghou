@@ -90,6 +90,47 @@ data class CloudBankLayer(
     val breatheSpeed: Float,
 )
 
+/** 通用云型：地球/金星等使用公开实拍云图，其余天体使用专属程序化云系。 */
+object CloudMorph {
+    const val NONE = 0
+    const val PHOTO_BANKS = 1
+    const val ASH_PLUME = 2
+    const val SO2_PLUME = 3
+    const val EXO_HAZE = 4
+}
+
+enum class IlluminatorKind { NONE, SUN, STAR, MOON }
+
+/** 光照天体：所有场景唯一发光体，位置按天气/场景锚定，大小按真实距离换算并受可读上限压缩。 */
+data class IlluminatorSpec(
+    val kind: IlluminatorKind = IlluminatorKind.NONE,
+    val visible: Boolean = false,
+    val angularDeg: Float = 0.533f,
+    val realAngularDeg: Float = 0.533f,
+    val colorArgb: Int = 0xFFFFF5E4.toInt(),
+    val intensity: Float = 1f,
+    val halo: Float = 1f,
+    val x: Float = 0.72f,
+    val y: Float = 0.20f,
+)
+
+/** 场景到内容区的统一渐隐策略：Compose / GL / 静态回退共用同一组停靠点。 */
+object TransitionMask {
+    const val EXTRA_FADE_FRACTION = 0.22f
+    const val FADE_WIDTH_RATIO = 0.58f
+
+    fun fadeRange(heroFraction: Float, scrollFraction: Float): Pair<Float, Float> {
+        val hero = heroFraction.coerceIn(0f, 1f)
+        val scroll = scrollFraction.coerceIn(0f, 1f)
+        val baseEnd = (hero - scroll).coerceIn(0f, 1f)
+        val extra = hero * EXTRA_FADE_FRACTION * (1f - scroll)
+        val end = (baseEnd + extra).coerceIn(0f, 1f)
+        val width = (end * FADE_WIDTH_RATIO).coerceAtLeast(0.08f)
+        val start = (end - width).coerceAtLeast(0f)
+        return start to end
+    }
+}
+
 /** 降水类型与强度；强度只影响密度/速度/透明度，不改变档位层数。 */
 enum class PrecipKind { NONE, RAIN, SNOW, METHANE_RAIN, IRON_RAIN, ROCK_RAIN, GLASS_RAIN }
 
@@ -206,6 +247,7 @@ data class WeatherSceneSpec(
     val showMoon: Boolean = false,
     val sunVisible: Boolean = true,
     val sunAngularDeg: Float = 0.533f,
+    val illuminator: IlluminatorSpec = IlluminatorSpec(),
 )
 
 /** 渲染帧计划：配置驱动后的确定性输出，GLES 引擎只读取该结构与资源清单。 */
@@ -252,4 +294,6 @@ data class FramePlan(
     val lightningEnabled: Boolean,
     val animated: Boolean,
     val overlayName: String,
+    val illuminator: IlluminatorSpec = IlluminatorSpec(),
+    val cloudMorph: Int = CloudMorph.PHOTO_BANKS,
 )
