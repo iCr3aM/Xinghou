@@ -45,11 +45,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -65,7 +69,10 @@ import com.xinghou.core.designsystem.component.FloatingDock
 import com.xinghou.core.designsystem.component.LocalGlyphMotionPaused
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
+import com.xinghou.core.designsystem.component.LocalSceneHeroTransition
 import com.xinghou.core.designsystem.component.PinnedBlurHeader
+import com.xinghou.core.designsystem.component.SceneHeroDirection
+import com.xinghou.core.designsystem.component.SceneHeroTransitionState
 import com.xinghou.core.designsystem.component.SectionHeader
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
@@ -82,6 +89,7 @@ import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
 import com.xinghou.core.designsystem.theme.xinghouAnimateColorAsState
+import com.xinghou.core.designsystem.theme.xinghouAnimateFloatAsState
 import com.xinghou.core.domain.alerts.HomeOverlay
 import com.xinghou.core.domain.alerts.adviceForOverlay
 import com.xinghou.core.domain.alerts.bodyForOverlay
@@ -270,6 +278,14 @@ fun HomeScreen(
             holder = sceneHolder,
         )
         val scrollBridge = remember { SceneScrollBridge() }
+        val heroTransition = LocalSceneHeroTransition.current
+        var heroBounds by remember { mutableStateOf(Rect.Zero) }
+        val openManageWithTransition: () -> Unit = {
+            if (motionEnabled && heroBounds.width > 0f && heroBounds.height > 0f) {
+                heroTransition?.playCollapse(heroBounds, activePlan)
+            }
+            onOpenManage()
+        }
         val lifecycleOwner = LocalLifecycleOwner.current
         var sceneForeground by remember(lifecycleOwner) { mutableStateOf(true) }
         LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { sceneForeground = true }
@@ -388,6 +404,8 @@ fun HomeScreen(
                                 val scale = 1f - 0.04f * distance
                                 scaleX = scale
                                 scaleY = scale
+                                translationY = 12.dp.toPx() * distance
+                                alpha = 1f - 0.35f * distance
                             },
                     ) {
                         HomePageContent(
@@ -398,9 +416,12 @@ fun HomeScreen(
                             pagePlan = pagePlans.getOrElse(pageIndex) { activePlan },
                             showStaticBackdrop = showStaticBackdrop,
                             scrollBridge = if (pageIndex == activePageIndex) scrollBridge else null,
+                            heroTransition = heroTransition,
+                            isActiveHero = pageIndex == activePageIndex,
+                            onHeroBoundsChanged = { bounds -> heroBounds = bounds },
                             paused = pagePaused,
                             pagerScrolling = pagerScrolling,
-                            onOpenManage = onOpenManage,
+                            onOpenManage = openManageWithTransition,
                             onToggleUnit = onToggleUnit,
                             onOpen15Day = { overlay = HomeOverlay.FifteenDay(pageBody.id) },
                             onOpenEnvironment = { overlay = HomeOverlay.Environment(pageBody.id) },
@@ -432,7 +453,7 @@ fun HomeScreen(
                 FloatingDock(
                     pageCount = pageCount,
                     currentPage = { pagerState.currentPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0)) },
-                    onManageClick = onOpenManage,
+                    onManageClick = openManageWithTransition,
                     onAddClick = onOpenAdd,
                     onNextClick = onSelectNext,
                     pageOffsetFraction = { if (pageCount > 1) pagerState.currentPageOffsetFraction else 0f },
@@ -489,6 +510,9 @@ private fun HomePageContent(
     pagePlan: FramePlan,
     showStaticBackdrop: Boolean,
     scrollBridge: SceneScrollBridge?,
+    heroTransition: SceneHeroTransitionState?,
+    isActiveHero: Boolean,
+    onHeroBoundsChanged: (Rect) -> Unit,
     paused: Boolean,
     pagerScrolling: Boolean,
     onOpenManage: () -> Unit,
@@ -539,6 +563,23 @@ private fun HomePageContent(
     val persistentAlerts = remember(body.alerts) { body.alerts.filter { it.persistent } }
     val process = processSummary(body)
     val heroHeightPx = with(density) { heroHeight.toPx() }.coerceAtLeast(1f)
+    var localHeroBounds by remember { mutableStateOf(Rect.Zero) }
+    LaunchedEffect(isActiveHero, localHeroBounds) {
+        if (isActiveHero && localHeroBounds.width > 0f) {
+            onHeroBoundsChanged(localHeroBounds)
+            heroTransition?.heroRect = localHeroBounds
+        }
+    }
+    val fallbackAlpha by xinghouAnimateFloatAsState(
+        targetValue = if (showStaticBackdrop) 1f else 0f,
+        animationSpec = tween(220, easing = MotionTokens.EasingEffects),
+        label = "sceneFallbackAlpha",
+    )
+    val expandProgress = heroTransition?.let { state ->
+        val active = state.active
+        if (active != null && active.direction == SceneHeroDirection.EXPAND_TO_HERO) state.progress else 1f
+    } ?: 1f
+    val heroTextAlpha = if (isActiveHero) ((expandProgress - 0.35f) / 0.65f).coerceIn(0f, 1f) else 1f
     // 滚动只把偏移与英雄区可见性写入桥接状态，不重组列表；出屏后会话停帧但保留 EGL 与最后一帧。
     LaunchedEffect(listState, scrollBridge, heroHeightPx) {
         if (scrollBridge == null) return@LaunchedEffect
@@ -571,12 +612,21 @@ private fun HomePageContent(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(heroHeight),
+                        .height(heroHeight)
+                        .onGloballyPositioned { coordinates ->
+                            val bounds = coordinates.boundsInRoot()
+                            if (bounds != localHeroBounds) {
+                                localHeroBounds = bounds
+                            }
+                            if (isActiveHero) {
+                                heroTransition?.heroRect = bounds
+                            }
+                        },
                 ) {
-                    if (showStaticBackdrop) {
+                    if (showStaticBackdrop || fallbackAlpha > 0.01f) {
                         StaticSceneBackdrop(
                             plan = pagePlan,
-                            modifier = Modifier.matchParentSize(),
+                            modifier = Modifier.matchParentSize().alpha(fallbackAlpha.coerceIn(0f, 1f)),
                             fadeOutProvider = { 0.72f to 1f },
                         )
                     }
@@ -592,7 +642,9 @@ private fun HomePageContent(
                         heroSemanticsHidden = showHeader,
                         onTitleClick = onOpenManage,
                         onToggleUnit = onToggleUnit,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { alpha = heroTextAlpha },
                     )
                 }
             }

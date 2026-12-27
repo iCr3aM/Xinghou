@@ -78,11 +78,16 @@ def main() -> int:
     check(all(p.parent == ASSETS and p.name in listed for p in module_images),
           "core/weatherscene 无清单外图片资产")
 
-    atlas = next((i for i in files if i.get("name") == "cloud_atlas.png"), None)
-    check(atlas is not None and atlas.get("width") == 1024 and atlas.get("height") == 512,
-          "云切片图集为 1024x512（4x2 张 256 切片）")
-    check(data.get("atlas") == {"columns": 4, "rows": 2, "spriteSize": 256},
-          "清单记录云图集网格配置")
+    bank = next((i for i in files if i.get("name") == "cloud_bank.png"), None)
+    check(bank is not None and bank.get("width") == 1080 and bank.get("height") == 631,
+          "云层主图为 1080x631 单张手绘感自研云图")
+    check(data.get("cloudBank", {}).get("width") == 1080 and data.get("cloudBank", {}).get("height") == 631,
+          "清单记录云层主图尺寸")
+    snow = next((i for i in files if i.get("name") == "snow_puff.png"), None)
+    rain = next((i for i in files if i.get("name") == "rain_streak.png"), None)
+    check(snow is not None and snow.get("width") == 64 and snow.get("height") == 64
+          and rain is not None and rain.get("width") == 32 and rain.get("height") == 128,
+          "降水粒子贴图：雪团 64x64 + 雨丝 32x128")
     lut = next((i for i in files if i.get("name") == "noise_lut.png"), None)
     check(lut is not None and lut.get("width") == 256 and lut.get("height") == 256,
           "噪声 LUT 为 256x256")
@@ -123,6 +128,10 @@ def main() -> int:
         shader_src = read(gl_dir / "SceneShaders.kt")
         check("sampler3D" not in shader_src and "gl_FragDepth" not in shader_src and "applyPrecip" in shader_src,
               "新着色器无 3D 步进与深度前景层，含统一屏幕降水")
+        check("applyCloudBank(" in shader_src and "uCloudBank" in shader_src
+              and "uSnowTex" in shader_src and "uRainTex" in shader_src
+              and "texture(uSnowTex, q).a" in shader_src and "texture(uRainTex, vec2(qx, qy)).a" in shader_src,
+              "云层为单张云图分层染色 + 雪/雨精灵贴图采样")
         check("GlesCloudOverlay" not in gl_all and "SkyProgram" not in gl_all,
               "GL 渲染层不引用旧引擎")
         check(gl_all.count("AndroidEmbeddedExternalSurface") == 0 and ui_source.count("AndroidEmbeddedExternalSurface(") == 1,

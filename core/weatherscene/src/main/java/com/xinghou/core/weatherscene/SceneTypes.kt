@@ -224,6 +224,7 @@ data class FramePlan(
     val earthshine: Float,
     val phenomena: ScenePhenomena,
     val cloudLayers: List<CloudLayerPlan>,
+    val cloudCover: Float,
     val precip: PrecipPlan,
     val fogSteps: Int,
     val lightningEnabled: Boolean,

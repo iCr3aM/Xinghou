@@ -18,9 +18,10 @@ class WeatherAssetTests(unittest.TestCase):
         self.assertFalse(data.get("thirdParty"), "资产不得包含第三方素材")
         self.assertEqual(data.get("generator"), "scripts/build_weather_assets.py")
         self.assertEqual(data.get("seed"), 20261227)
-        self.assertEqual(data.get("atlas", {}).get("columns"), 4)
-        self.assertEqual(data.get("atlas", {}).get("rows"), 2)
-        self.assertEqual(data.get("atlas", {}).get("spriteSize"), 256)
+        self.assertEqual(data.get("cloudBank", {}).get("width"), 1080)
+        self.assertEqual(data.get("cloudBank", {}).get("height"), 631)
+        self.assertEqual(data.get("sprites", {}).get("snow"), [64, 64])
+        self.assertEqual(data.get("sprites", {}).get("rain"), [32, 128])
 
     def test_manifest_hashes_and_budgets(self) -> None:
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -40,10 +41,10 @@ class WeatherAssetTests(unittest.TestCase):
             names.add(item["name"])
         self.assertEqual(data["totalBytes"], total)
         self.assertLessEqual(total, 3 * 1024 * 1024, "资产总体积超出 3MB 预算")
-        for required in ["cloud_atlas.png", "noise_lut.png", "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png"]:
+        for required in ["cloud_bank.png", "snow_puff.png", "rain_streak.png", "noise_lut.png", "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png"]:
             self.assertIn(required, names)
-        atlas = next(i for i in files if i["name"] == "cloud_atlas.png")
-        self.assertEqual((atlas["width"], atlas["height"]), (1024, 512))
+        bank = next(i for i in files if i["name"] == "cloud_bank.png")
+        self.assertEqual((bank["width"], bank["height"]), (1080, 631))
         lut = next(i for i in files if i["name"] == "noise_lut.png")
         self.assertEqual((lut["width"], lut["height"]), (256, 256))
 

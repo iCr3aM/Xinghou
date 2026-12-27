@@ -1,5 +1,7 @@
 # 气候展示引擎与交互转场彻底重写方案
 
+> 2026-12-27 追加：实机观感复盘与视觉重做。参考开源项目 flutter_weather_bg（MIT，单张手绘感云层图 + 雨雪粒子贴图 + 渐变底色，https://github.com/xiaweizi/flutter_weather_bg ）、Dark Sky Skycons（公有领域 Canvas 极简天气图形，http://darkskyapp.github.io/skycons/ ）、Meteocons（MIT 极简矢量天气图标，https://github.com/basmilius/weather-icons ）以及 Breezy Weather 等开源天气应用。放弃低分辨率云切片 billboard 与屏幕网格八边形雪；改为单张 1080×631 自研程序化手绘感积云主图（`cloud_bank.png`，RGB=受光灰度、A=覆盖）按天气覆盖度多层染色居中铺放，雪/雨改为自研精灵贴图粒子（`snow_puff.png` / `rain_streak.png`，粒子量与成熟实现同量级并带远近尺寸/速度/透明度差），静态整景叠加图同源复用云层主图重生成；修复预乘合成错误与云层平铺接缝。所有资产仍由 `scripts/build_weather_assets.py` 离线程序化烘焙，无第三方素材入库。
+
 日期：2026-12-27  
 状态：调研与方案，待用户拍板；本文不修改生产代码。  
 取代：[2026-12-27-climate-effects-stability-refactor-design.md](2026-12-27-climate-effects-stability-refactor-design.md)（该文档保留为问题定位与审计记录，本方案按用户要求抛弃当前实现方式，从零重建气候展示引擎与关键转场）。

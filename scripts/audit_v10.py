@@ -631,11 +631,12 @@ def main() -> int:
           and "class SceneSession(" in session_src and "detach()" in session_src
           and "AndroidEmbeddedExternalSurface" not in session_src,
           "单会话守卫：单线程 Choreographer + EGL 上下文跨 Surface 附着保活，仅 Holder release 销毁", "")
-    check("snowLayer(" in shader_src and "rainLayer(" in shader_src and "applyClouds(" in shader_src
-          and "applyFog(" in shader_src and "uCloudAtlas" in shader_src and "uNoiseLut" in shader_src
+    check("snowLayer(" in shader_src and "rainLayer(" in shader_src and "applyCloudBank(" in shader_src
+          and "applyFog(" in shader_src and "uCloudCover" in shader_src and "uNoiseLut" in shader_src
           and "sampler3D" not in shader_src and "gl_FragDepth" not in shader_src
-          and "bloom" not in shader_src.lower() and "grid" in shader_src and "tracks = 20.0" in shader_src,
-          "新着色器守卫：预烘焙云切片 + 屏幕八边形雪/20 轨雨 + 气雾；无实时 3D 步进/bloom/深度前景层",
+          and "bloom" not in shader_src.lower() and "float cols = 18.0;" in shader_src
+          and "texture(uSnowTex, q).a" in shader_src and "texture(uRainTex, vec2(qx, qy)).a" in shader_src,
+          "新着色器守卫：单张手绘感云层主图分层染色 + 雪团/雨丝精灵贴图 + 气雾；无独立云团切片、无 3D 步进/深度前景层",
           "SceneShaders 统一单通道")
     check("DeviceTierSelector" in read(weatherscene_dir / "DeviceTier.kt")
           and "SceneQualitySelector" not in read(weatherscene_dir / "DeviceTier.kt")
@@ -696,18 +697,27 @@ def main() -> int:
           and "launchSingleTop = true" in nav_src and "onAdded = { navController.navigateHomeClearingStack() }" in nav_src
           and "fun Modifier.sharedCityElement(" in shared_src and "fun sharedCityKey(" in shared_src
           and "sharedCityElement(body.id)" in hero_src and "sharedCityElement(body.id)" in manage_src
-          and "selectionFeedbackDelayMillis(motionEnabled)" in manage_src and "onAdded(body.id)" in add_src
-          and "selectBody(body.id)" in add_src,
-          "E1 交互衔接守卫：首页城市入口↔管理页卡片共享元素、选城返回 180ms 反馈直达首页、搜索添加直达首页与路由去重清栈",
-          "XinghouNavHost + SharedElement + HomeHero + ManageDestinations + AddDestination")
-    check("fun Modifier.predictiveBackPage(" in predictive_src and "PredictiveBackHandler(" in predictive_src
-          and "event.progress" in predictive_src and "predictiveBackPage(" in manage_src
+          and "selectionFeedbackDelayMillis(motionEnabled)" in manage_src and "onAdded(id)" in add_src
+          and "selectBody(body.id)" in add_src
+          and "SceneHeroTransitionState" in nav_src and "SceneHeroTransitionOverlay(" in nav_src
+          and "LocalSceneHeroTransition provides sceneTransition" in nav_src
+          and "onHeroBoundsChanged" in home and "playCollapse(" in home
+          and "playExpand(" in manage_src and "playExpand(" in add_src
+          and "pendingNavigate" in manage_src and "pendingAddId" in add_src,
+          "E1 交互衔接守卫：首页 Hero↔管理卡片共享容器转场、选城/搜索添加目标先行并清栈直达首页，共享元素仅作用于目标卡片",
+          "XinghouNavHost + SceneHeroTransition + HomeScreen + ManageDestinations + AddDestination")
+    check("fun Modifier.predictiveBackPage(" in predictive_src and "fun Modifier.predictiveBackDriven(" in predictive_src
+          and "PredictiveBackHandler(" in predictive_src and "event.progress" in predictive_src
+          and "predictiveBackDriven(" in manage_src and "beginBackGesture(" in manage_src
           and "predictiveBackPage(" in add_src and "predictiveBackPage(" in settings_page_src
           and "tween<Float>(320" in motion_tokens_src and "tween<Float>(240" in motion_tokens_src
           and "spring<Float>(dampingRatio = 0.88f, stiffness = 360f)" in motion_tokens_src
-          and "spring<Float>(dampingRatio = 1f, stiffness = 460f)" in motion_tokens_src,
-          "E2 转场守卫：进入慢/退出快与高阻尼短响应弹簧参数核对，管理/添加/设置页预测返回手势进度跟手",
-          "PredictiveBack + MotionTokens + 三页接入")
+          and "spring<Float>(dampingRatio = 1f, stiffness = 460f)" in motion_tokens_src
+          and "heroExpand = tween<Float>(320" in motion_tokens_src and "heroCollapse = tween<Float>(280" in motion_tokens_src
+          and "pageFade = tween<Float>(180" in motion_tokens_src and "listStaggerMs = 20" in motion_tokens_src
+          and "scale = 1f - 0.04f * p" in predictive_src and "alpha = 1f - 0.45f * p" in predictive_src,
+          "E2 转场守卫：Hero 展开/收拢与页面淡入淡出 token、管理页手势进度直接驱动共享容器，添加入口与设置页预测返回跟手",
+          "PredictiveBack + MotionTokens + SceneHeroTransition")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
     check("hazeChild" not in header and "HazeState" not in header and "colors.canvas.copy(alpha = 0.90f)" in header

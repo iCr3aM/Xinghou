@@ -221,7 +221,7 @@ class WeatherSceneModelTest {
         assertNotNull(moduleDir)
         val dir = File(moduleDir!!, "src/main/assets/weatherscene")
         assertTrue(File(dir, "assets_manifest.json").isFile)
-        for (name in listOf("cloud_atlas.png", "noise_lut.png", "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png")) {
+        for (name in listOf("cloud_bank.png", "snow_puff.png", "rain_streak.png", "noise_lut.png", "overlay_clear.png", "overlay_overcast.png", "overlay_snow.png", "overlay_thunder.png")) {
             val file = File(dir, name)
             assertTrue("missing $name", file.isFile && file.length() > 1000)
         }

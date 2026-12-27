@@ -21,6 +21,10 @@ object MotionTokens {
         val sheetIn = spring<Float>(dampingRatio = 0.88f, stiffness = 360f)
         val sheetOut = spring<Float>(dampingRatio = 1f, stiffness = 460f)
         val color = tween<Color>(300, easing = EasingEffects)
+        val heroExpand = tween<Float>(320, easing = EasingEmphasized)
+        val heroCollapse = tween<Float>(280, easing = EasingEmphasized)
+        val pageFade = tween<Float>(180, easing = EasingEffects)
+        val background = tween<Float>(280, easing = EasingEffects)
     }
 
     object Content {
@@ -28,6 +32,7 @@ object MotionTokens {
         val exit = tween<Float>(180, easing = EasingEmphasized)
         val expand = spring<IntSize>(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow)
         const val staggerStepMs = 28
+        const val listStaggerMs = 20
     }
 
     object Follow {

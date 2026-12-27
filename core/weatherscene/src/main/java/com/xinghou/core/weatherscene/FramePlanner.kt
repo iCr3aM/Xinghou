@@ -76,11 +76,33 @@ object FramePlanner {
             earthshine = spec.earthshine,
             phenomena = spec.phenomena,
             cloudLayers = layers,
+            cloudCover = cloudCoverFor(spec.preset),
             precip = precip,
             fogSteps = tier.fogSteps,
             lightningEnabled = lightning,
             animated = tier.animated,
             overlayName = spec.preset.overlayName,
         )
+    }
+
+    /** 极简真实配色的云幕覆盖度：只决定天空云幕浓淡，不再生成独立云团切片。 */
+    fun cloudCoverFor(preset: WeatherPreset): Float = when (preset) {
+        WeatherPreset.CLEAR_DAY -> 0.16f
+        WeatherPreset.CLEAR_NIGHT -> 0f
+        WeatherPreset.PARTLY -> 0.38f
+        WeatherPreset.CLOUDY -> 0.58f
+        WeatherPreset.OVERCAST -> 0.82f
+        WeatherPreset.FOG -> 0.55f
+        WeatherPreset.HAZE -> 0.40f
+        WeatherPreset.DUST -> 0.55f
+        WeatherPreset.RAIN_LIGHT -> 0.62f
+        WeatherPreset.RAIN_MID -> 0.72f
+        WeatherPreset.RAIN_HEAVY -> 0.82f
+        WeatherPreset.THUNDER -> 0.90f
+        WeatherPreset.SNOW_LIGHT -> 0.60f
+        WeatherPreset.SNOW_MID -> 0.70f
+        WeatherPreset.SNOW_HEAVY -> 0.80f
+        WeatherPreset.BLIZZARD -> 0.88f
+        WeatherPreset.EXOTIC -> 0.30f
     }
 }

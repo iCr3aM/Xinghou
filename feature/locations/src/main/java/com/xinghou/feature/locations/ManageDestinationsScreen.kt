@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -52,13 +53,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -66,12 +71,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xinghou.core.designsystem.component.LocalSceneHeroTransition
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
+import com.xinghou.core.designsystem.component.SceneHeroDirection
 import com.xinghou.core.designsystem.component.SceneThumbnail
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
-import com.xinghou.core.designsystem.component.predictiveBackPage
+import com.xinghou.core.designsystem.component.predictiveBackDriven
 import com.xinghou.core.designsystem.component.sharedCityElement
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
@@ -102,6 +109,11 @@ import com.xinghou.core.domain.theme.SceneThemeResolver
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
+import com.xinghou.core.scene.heroPalette
+import com.xinghou.core.weatherscene.FramePlan
+import com.xinghou.core.weatherscene.FramePlanner
+import com.xinghou.core.weatherscene.WeatherSceneAdapter
+import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -129,6 +141,52 @@ fun LocationsRoute(
     val selectionGate = remember { SelectionGate() }
     val motionEnabled = LocalMotionEnabled.current
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val tier = remember(context) { WeatherSceneRuntime.tierFor(context) }
+    val heroTransition = LocalSceneHeroTransition.current
+    val cardBounds = remember { mutableStateMapOf<String, Rect>() }
+    var pendingNavigate by remember { mutableStateOf(false) }
+    var pendingWasSaved by remember { mutableStateOf(false) }
+    var pendingPlan by remember { mutableStateOf<FramePlan?>(null) }
+    var pendingSourceRect by remember { mutableStateOf(Rect.Zero) }
+    fun planFor(body: CelestialBody): FramePlan =
+        FramePlanner.plan(WeatherSceneAdapter.from(body, heroPalette(body), SceneThemeResolver.resolve(body)), tier, body.id)
+    val selectedPlan = remember(selected, tier) {
+        selected?.let { body -> planFor(body) }
+    }
+    val handleBack: () -> Unit = {
+        val sel = selected
+        val bounds = sel?.let { cardBounds[it.id] } ?: Rect.Zero
+        val plan = selectedPlan
+        if (motionEnabled && plan != null && bounds.width > 0f && bounds.height > 0f) {
+            heroTransition?.playExpand(bounds, plan)
+        }
+        onBack()
+    }
+    LaunchedEffect(pendingNavigate, pendingSelectId, selected?.id, savedIds) {
+        val target = pendingSelectId
+        if (pendingNavigate && target != null && selected?.id == target && (pendingWasSaved || target in savedIds)) {
+            pendingNavigate = false
+            val plan = pendingPlan
+            val source = pendingSourceRect
+            if (motionEnabled && plan != null && source.width > 0f && source.height > 0f) {
+                heroTransition?.playExpand(source, plan)
+            }
+            pendingPlan = null
+            selectionGate.reset()
+            onSelected()
+        }
+    }
+    LaunchedEffect(heroTransition?.active, selected?.id, pendingSelectId) {
+        val active = heroTransition?.active
+        if (active != null && active.direction == SceneHeroDirection.COLLAPSE_TO_CARD) {
+            val id = pendingSelectId ?: selected?.id
+            val bounds = id?.let { cardBounds[it] } ?: Rect.Zero
+            if (bounds.width > 0f && bounds.height > 0f) {
+                heroTransition.collapseTargetRect = bounds
+            }
+        }
+    }
     val compactLargeHeader = LocalConfiguration.current.screenWidthDp < 360 && with(density) {
         AdaptiveTextTokens.RowLabel.base.lineHeight.toDp().value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
     } >= 1.5f
@@ -182,7 +240,30 @@ fun LocationsRoute(
         modifier = modifier
             .fillMaxSize()
             .background(pageBg)
-            .predictiveBackPage(enabled = !showResetConfirm, onBack = onBack),
+            .predictiveBackDriven(
+                enabled = !showResetConfirm,
+                onBack = onBack,
+                onGestureStart = {
+                    val sel = selected
+                    val bounds = sel?.let { cardBounds[it.id] } ?: Rect.Zero
+                    val plan = selectedPlan
+                    if (motionEnabled && plan != null && bounds.width > 0f && bounds.height > 0f) {
+                        heroTransition?.beginBackGesture(bounds, plan)
+                    } else {
+                        heroTransition?.clear()
+                    }
+                },
+                onProgress = { progress -> heroTransition?.setGestureProgress(progress) },
+                onCancel = {
+                    heroTransition?.setGestureProgress(0f)
+                    heroTransition?.finish()
+                },
+                onCommit = {
+                    heroTransition?.setGestureProgress(1f)
+                    heroTransition?.finish()
+                },
+                applyTransform = true,
+            ),
     ) {
         Column(
             modifier = Modifier
@@ -200,7 +281,7 @@ fun LocationsRoute(
                 Box(
                     modifier = Modifier
                         .size(LayoutTokens.touchTargetMin)
-                        .xinghouClickable(onClick = onBack, contentDescription = "返回"),
+                        .xinghouClickable(onClick = handleBack, contentDescription = "返回"),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     ObservatoryGlyph(ObservatoryIcon.BACK, Modifier.size(22.dp), color = colors.inkPrimary)
@@ -287,9 +368,20 @@ fun LocationsRoute(
                         items = rows,
                         key = { _, row -> row.joinToString(",") { it.id } },
                         contentType = { _, _ -> "destinationRow" },
-                    ) { _, rowBodies ->
+                    ) { rowIndex, rowBodies ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().then(xinghouAnimateItem()),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .graphicsLayer {
+                                    val state = heroTransition
+                                    val active = state?.active
+                                    if (active != null && active.direction == SceneHeroDirection.COLLAPSE_TO_CARD) {
+                                        val p = state.progress
+                                        val start = 0.22f + rowIndex * 0.04f
+                                        alpha = ((p - start) / 0.50f).coerceIn(0f, 1f)
+                                    }
+                                }
+                                .then(xinghouAnimateItem()),
                             horizontalArrangement = Arrangement.spacedBy(LayoutTokens.itemGap),
                         ) {
                             rowBodies.forEach { body ->
@@ -322,19 +414,25 @@ fun LocationsRoute(
                                                     notice = "最多添加 ${SavedDestinations.MaxCount} 个目的地，请先删除一个"
                                                 } else if (selectionGate.tryStart()) {
                                                     pendingSelectId = body.id
+                                                    pendingWasSaved = false
+                                                    pendingSourceRect = cardBounds[body.id] ?: Rect.Zero
+                                                    pendingPlan = planFor(displayBody)
+                                                    pendingNavigate = true
                                                     scope.launch {
                                                         delay(selectionFeedbackDelayMillis(motionEnabled))
                                                         weatherRepository.addSavedBody(body.id)
                                                         weatherRepository.selectBody(body.id)
-                                                        onSelected()
                                                     }
                                                 }
                                             } else if (selectionGate.tryStart()) {
                                                 pendingSelectId = body.id
+                                                pendingWasSaved = true
+                                                pendingSourceRect = cardBounds[body.id] ?: Rect.Zero
+                                                pendingPlan = planFor(displayBody)
+                                                pendingNavigate = true
                                                 scope.launch {
                                                     delay(selectionFeedbackDelayMillis(motionEnabled))
                                                     weatherRepository.selectBody(body.id)
-                                                    onSelected()
                                                 }
                                             }
                                         },
@@ -357,7 +455,25 @@ fun LocationsRoute(
                                         },
                                         modifier = Modifier
                                             .weight(1f)
-                                            .then(if (selected?.id == body.id) Modifier.sharedCityElement(body.id) else Modifier),
+                                            .onGloballyPositioned { coordinates ->
+                                                val bounds = coordinates.boundsInRoot()
+                                                cardBounds[body.id] = bounds
+                                                val state = heroTransition
+                                                val active = state?.active
+                                                val targetId = pendingSelectId ?: selected?.id
+                                                if (targetId == body.id && active != null &&
+                                                    active.direction == SceneHeroDirection.COLLAPSE_TO_CARD
+                                                ) {
+                                                    state.collapseTargetRect = bounds
+                                                }
+                                            }
+                                            .then(
+                                                if ((pendingSelectId ?: selected?.id) == body.id) {
+                                                    Modifier.sharedCityElement(body.id)
+                                                } else {
+                                                    Modifier
+                                                },
+                                            ),
                                     )
                                 }
                             }
@@ -366,21 +482,26 @@ fun LocationsRoute(
                     }
                     if (filtered.isEmpty()) {
                         item(key = "empty") {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Text(
-                                    text = if (query.isBlank()) "还没有添加目的地" else "未找到“${query.trim()}”",
-                                    color = colors.inkPrimary,
-                                    style = XinghouTypeScale.Body,
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                Text(
-                                    text = "试试：火星、木星、珠穆朗玛峰、黑洞、超新星、土卫六",
-                                    color = colors.inkSecondary,
-                                    style = XinghouTypeScale.Caption,
-                                )
+                            if (bodies.isEmpty()) {
+                                // 目录流尚未首帧到达时保留留白，避免转场瞬间闪现错误空态。
+                                Spacer(Modifier.fillMaxWidth().height(240.dp))
+                            } else {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        text = if (query.isBlank()) "还没有添加目的地" else "未找到“${query.trim()}”",
+                                        color = colors.inkPrimary,
+                                        style = XinghouTypeScale.Body,
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        text = "试试：火星、木星、珠穆朗玛峰、黑洞、超新星、土卫六",
+                                        color = colors.inkSecondary,
+                                        style = XinghouTypeScale.Caption,
+                                    )
+                                }
                             }
                         }
                     }

@@ -4,18 +4,42 @@
   "generator": "scripts/build_weather_assets.py",
   "procedural": true,
   "thirdParty": false,
-  "atlas": {
-    "columns": 4,
-    "rows": 2,
-    "spriteSize": 256
+  "cloudBank": {
+    "width": 1080,
+    "height": 631,
+    "aspect": 1.7116
+  },
+  "sprites": {
+    "snow": [
+      64,
+      64
+    ],
+    "rain": [
+      32,
+      128
+    ]
   },
   "files": [
     {
-      "name": "cloud_atlas.png",
-      "width": 1024,
-      "height": 512,
-      "bytes": 94395,
-      "sha256": "6da7c71883c08bd7807bea9b43cc7756714ebb0c7a0f7045e17b8f78bf77e798"
+      "name": "cloud_bank.png",
+      "width": 1080,
+      "height": 631,
+      "bytes": 173523,
+      "sha256": "c5b0b872f26819a2fa5fd10ab4e90137b13eef8743bd2025abc8127c5f4c294d"
+    },
+    {
+      "name": "snow_puff.png",
+      "width": 64,
+      "height": 64,
+      "bytes": 2347,
+      "sha256": "2ef8374b7c09d1ed1c4b75660ad14b42a46ae8c80e27326989a504e15037e5c3"
+    },
+    {
+      "name": "rain_streak.png",
+      "width": 32,
+      "height": 128,
+      "bytes": 1157,
+      "sha256": "9197aba6118042c66e64d6646f8ba2bfa271c420514f734f2f53e5f3c915a518"
     },
     {
       "name": "noise_lut.png",
@@ -26,74 +50,74 @@
     },
     {
       "name": "overlay_clear.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 12460,
-      "sha256": "2fb62d57824098a745add9a425302d375c35b20d047134eff8104cb3a1f38fed"
+      "width": 540,
+      "height": 960,
+      "bytes": 25376,
+      "sha256": "a63e898dd45fcfbb9579db261ae9c8a8f42e3f1553c6f294f514161de6be7672"
     },
     {
       "name": "overlay_partly.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 31862,
-      "sha256": "fc82afdfe5a6b1c5a006f041f67d5adeb6ae984684bc72c22de653441f79af72"
+      "width": 540,
+      "height": 960,
+      "bytes": 70130,
+      "sha256": "7142925c6abe5ed9323fafa69aeb3a5f83ced4956fbd2a202e4325e897021a0e"
     },
     {
       "name": "overlay_cloudy.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 41921,
-      "sha256": "332ee96ce130f10cc611e6581da2ca1fed7f85b9772837988b4101c92a8c3172"
+      "width": 540,
+      "height": 960,
+      "bytes": 81281,
+      "sha256": "bda4d3bdf079bcd33c2a49e62dc1454daf15e79b6a08aabd022da6d78f58906d"
     },
     {
       "name": "overlay_overcast.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 66353,
-      "sha256": "e13b8750e2e96a1a65f1b3587883f79936ea7db95771b6ab798ac25870310fbb"
+      "width": 540,
+      "height": 960,
+      "bytes": 147186,
+      "sha256": "698523f770964eb6a255c006d0f096c2ced75385e25305ef8102b6b9e14fc9cc"
     },
     {
       "name": "overlay_fog.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 30774,
-      "sha256": "aa576674a07787b68f73279ae5942e1594f2c9d443057cd9783f73189496ecf6"
+      "width": 540,
+      "height": 960,
+      "bytes": 100752,
+      "sha256": "a7e20ea2a6236677cdda9dd675eac3fac1f0f1cd660be8a3c23f1833a8c11178"
     },
     {
       "name": "overlay_haze.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 20451,
-      "sha256": "ae010fd0e0a1b35fcf5175ef1e91f292857998fdcd48fd70524311d13d206b5f"
+      "width": 540,
+      "height": 960,
+      "bytes": 90653,
+      "sha256": "c883b8a050192a83a711c2cddaf8bfbac7732dae3f6adaa22f216e638cdc1f09"
     },
     {
       "name": "overlay_dust.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 30620,
-      "sha256": "952e86e8080f9e2582279526e2b078dcaaf7ecd5c9d6cdbb0cf09b7e7127ded2"
+      "width": 540,
+      "height": 960,
+      "bytes": 89082,
+      "sha256": "4a866a8c4433e0bed58535408321a1ed3be44697fee1498fbfe5282111893eab"
     },
     {
       "name": "overlay_rain.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 123158,
-      "sha256": "7ac8666170ae94a5165d57e94f6de8d0453008405593f1bf3a287a61090c8d7c"
+      "width": 540,
+      "height": 960,
+      "bytes": 168014,
+      "sha256": "1add2a6a2232deef1189dce4e659fc843245c50b373beaa0c50f8109fc4db8ec"
     },
     {
       "name": "overlay_snow.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 84719,
-      "sha256": "777c1b61230132957a62f8958f5ea953852cfbee4c40b9416be3e4d9b712bb3e"
+      "width": 540,
+      "height": 960,
+      "bytes": 174362,
+      "sha256": "be61a8f71da5682d2564eb6c803c6b21d04ba853de26e6c304bf0e2037f666a1"
     },
     {
       "name": "overlay_thunder.png",
-      "width": 360,
-      "height": 640,
-      "bytes": 131302,
-      "sha256": "84d625e95980f5275df417671112729bb9196d0f327de52a3a57db8ae451a332"
+      "width": 540,
+      "height": 960,
+      "bytes": 169401,
+      "sha256": "4043430dfabe74bed18e04934da01449a8e05ff95d4fa4649572056a81ab5628"
     }
   ],
-  "totalBytes": 779664
+  "totalBytes": 1404913
 }

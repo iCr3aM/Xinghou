@@ -24,7 +24,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,15 +34,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.xinghou.core.designsystem.component.LocalSceneHeroTransition
 import com.xinghou.core.designsystem.component.ObservatoryGlyph
 import com.xinghou.core.designsystem.component.ObservatoryIcon
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.predictiveBackPage
 import com.xinghou.core.designsystem.component.xinghouClickable
+import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -57,7 +65,12 @@ import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.destinations.destinationLocationFor
 import com.xinghou.core.domain.destinations.destinationTitleFor
 import com.xinghou.core.domain.repository.WeatherRepository
+import com.xinghou.core.domain.theme.SceneThemeResolver
 import com.xinghou.core.model.CelestialBody
+import com.xinghou.core.scene.heroPalette
+import com.xinghou.core.weatherscene.FramePlanner
+import com.xinghou.core.weatherscene.WeatherSceneAdapter
+import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import kotlinx.coroutines.launch
 
 /** 添加目的地页：默认推荐 16 处；输入关键词检索全目录；上限 10 个。已添加项仅用高亮表示。 */
@@ -71,11 +84,25 @@ fun AddLocationsRoute(
 ) {
     val allBodies by weatherRepository.observeBodies().collectAsStateWithLifecycle(initialValue = emptyList())
     val savedIds by weatherRepository.observeSavedBodyIds().collectAsStateWithLifecycle(initialValue = emptyList())
+    val selected by weatherRepository.observeSelectedBody().collectAsStateWithLifecycle(initialValue = null)
     var query by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf("") }
+    var pendingAddId by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val colors = LocalXinghouColors.current
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val tier = remember(context) { WeatherSceneRuntime.tierFor(context) }
+    val motionEnabled = LocalMotionEnabled.current
+    val heroTransition = LocalSceneHeroTransition.current
+    val cardBounds = remember { mutableStateMapOf<String, Rect>() }
+    LaunchedEffect(pendingAddId, selected?.id, savedIds) {
+        val id = pendingAddId ?: return@LaunchedEffect
+        if (selected?.id == id && id in savedIds) {
+            pendingAddId = null
+            onAdded(id)
+        }
+    }
     val textScale = with(density) { AdaptiveTextTokens.RowLabel.base.lineHeight.toDp() }.value /
         AdaptiveTextTokens.RowLabel.base.lineHeight.value
     val cardPolicy = addDestinationCardPolicy(textScale)
@@ -193,6 +220,9 @@ fun AddLocationsRoute(
                         saved = saved,
                         enabled = !saved && !capReached,
                         policy = cardPolicy,
+                        modifier = Modifier.onGloballyPositioned { coordinates ->
+                            cardBounds[body.id] = coordinates.boundsInRoot()
+                        },
                         onClick = {
                             when {
                                 saved -> Unit
@@ -201,10 +231,19 @@ fun AddLocationsRoute(
                                 }
                                 else -> {
                                     notice = "已添加 ${body.displayTitle}"
+                                    val bounds = cardBounds[body.id] ?: Rect.Zero
+                                    if (motionEnabled && bounds.width > 0f && bounds.height > 0f) {
+                                        val plan = FramePlanner.plan(
+                                            WeatherSceneAdapter.from(body, heroPalette(body), SceneThemeResolver.resolve(body)),
+                                            tier,
+                                            body.id,
+                                        )
+                                        heroTransition?.playExpand(bounds, plan)
+                                    }
+                                    pendingAddId = body.id
                                     scope.launch {
                                         weatherRepository.addSavedBody(body.id)
                                         weatherRepository.selectBody(body.id)
-                                        onAdded(body.id)
                                     }
                                 }
                             }
@@ -225,6 +264,7 @@ private fun AddDestinationCard(
     saved: Boolean,
     enabled: Boolean,
     policy: AddDestinationCardPolicy,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val colors = LocalXinghouColors.current
@@ -243,7 +283,7 @@ private fun AddDestinationCard(
     val titleColor = if (enabled || saved) colors.inkPrimary else colors.inkTertiary
     val locationColor = if (enabled || saved) colors.inkSecondary else colors.inkTertiary.copy(alpha = 0.72f)
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = AddCardMinHeightDp.dp)
             .clip(ShapeTokens.PlateInset)

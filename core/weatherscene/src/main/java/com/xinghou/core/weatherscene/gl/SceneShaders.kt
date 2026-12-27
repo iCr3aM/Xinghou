@@ -52,9 +52,7 @@ uniform float uHazeDensity;
 uniform float uDust;
 
 uniform int uFogSteps;
-uniform int uCloudCount;
-uniform vec4 uCloudPos[12];
-uniform vec4 uCloudParam[12];
+uniform float uCloudCover;
 
 uniform vec4 uPhenA;
 uniform vec4 uPhenB;
@@ -65,8 +63,10 @@ uniform float uLightning;
 uniform vec4 uPrecip;
 uniform vec3 uPrecipColor;
 
-uniform sampler2D uCloudAtlas;
+uniform sampler2D uCloudBank;
 uniform sampler2D uNoiseLut;
+uniform sampler2D uSnowTex;
+uniform sampler2D uRainTex;
 
 float hash21(vec2 p) {
     vec3 p3 = fract(vec3(p.x, p.y, p.x) * 0.1031);
@@ -248,42 +248,36 @@ vec3 deepSpaceScene(vec2 uv, float aspect, float t, float mode) {
     return col;
 }
 
-// ---------- 预烘焙云切片 ----------
-vec3 applyClouds(vec3 col, vec2 uv, float aspect) {
+// ---------- 极简真实云层：单张手绘感自研云图按覆盖度分层染色平铺 ----------
+vec3 applyCloudBank(vec3 col, vec2 uv, float aspect) {
+    if (uCloudCover <= 0.02) return col;
+    float bankAspect = 1.7116;
+    float drift = uTime * 0.0032;
     vec2 p = vec2(uv.x * aspect, uv.y);
-    for (int i = 0; i < 12; i++) {
-        if (i >= uCloudCount) break;
-        vec4 cp = uCloudPos[i];
-        vec4 cm = uCloudParam[i];
-        float cx = cp.x * aspect + uTime * cm.z * 0.35;
-        float cy = cp.y;
-        vec2 center = vec2(cx, cy);
-        vec2 halfSize = max(cp.zw * 0.5, vec2(0.0001));
-        vec2 local = (p - center) / halfSize;
-        if (abs(local.x) > 0.5 || abs(local.y) > 0.5) continue;
-        float lx = cm.w > 0.5 ? -local.x : local.x;
-        float su = lx + 0.5;
-        float sv = local.y + 0.5;
-        float idx = cm.x;
-        float tileCol = mod(idx, 4.0);
-        float tileRow = floor(idx / 4.0);
-        vec2 auv = vec2((tileCol + clamp(su, 0.0, 1.0)) / 4.0, (tileRow + clamp(sv, 0.0, 1.0)) / 2.0);
-        vec4 tex = texture(uCloudAtlas, auv);
-        float grain = texture(uNoiseLut, auv * vec2(6.0, 5.0) + vec2(uTime * 0.004, 0.0)).g;
-        float a = tex.a * cm.y * (1.0 - smoothstep(0.78, 1.0, max(abs(local.x), abs(local.y))));
-        a *= 0.86 + 0.28 * grain;
-        if (a < 0.004) continue;
-        float shade;
-        if (uLite > 0.5) {
-            shade = clamp(0.42 + 0.46 * tex.r, 0.0, 1.0);
-        } else {
-            float lightTop = 1.0 - sv;
-            shade = clamp(tex.r * 0.86 + 0.14 * lightTop + (grain - 0.5) * 0.34 - 0.02, 0.0, 1.0);
-        }
-        vec3 cc = mix(uCloudDark, uCloudLight, shade);
-        col = mix(col, cc, clamp(a, 0.0, 1.0));
+    vec3 c = col;
+    for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float layerOn = (i == 0) ? 1.0 : ((i == 1) ? step(0.32, uCloudCover) : step(0.70, uCloudCover));
+        if (layerOn < 0.5) continue;
+        float wScale = (i == 0) ? 1.18 : ((i == 1) ? 1.62 : 2.08);
+        float yTop = (i == 0) ? -0.02 : ((i == 1) ? 0.06 : 0.15);
+        float layerAlpha = (i == 0) ? 0.94 : ((i == 1) ? 0.62 : 0.48);
+        float phase = (i == 0) ? 0.50 : ((i == 1) ? 0.46 : 0.55);
+        float breathe = sin(uTime * 0.055 * drift * 600.0 + float(i) * 1.7) * 0.010;
+        float bw = wScale * aspect;
+        float bh = bw / bankAspect;
+        vec2 buv = vec2(p.x / bw + phase + breathe, (p.y - yTop) / bh);
+        if (buv.x < 0.0 || buv.x > 1.0) continue;
+        float inV = step(0.0, buv.y) * step(buv.y, 1.0);
+        if (inV < 0.5) continue;
+        vec4 tex = texture(uCloudBank, buv);
+        float a = tex.a * layerAlpha * clamp(0.42 + 0.58 * uCloudCover, 0.0, 1.0);
+        if (a <= 0.004) continue;
+        float lum = clamp(tex.r * (1.0 - 0.14 * fi), 0.0, 1.0);
+        vec3 cc = mix(uCloudDark, uCloudLight, lum);
+        c = mix(c, cc, clamp(a, 0.0, 0.88));
     }
-    return col;
+    return c;
 }
 
 // ---------- 闪电 ----------
@@ -339,56 +333,62 @@ float lightningBoltG(vec2 uvTop, float phase, float seed) {
     return (core * 0.95 + glow * 0.32) * boltEnv;
 }
 
-// ---------- 屏幕空间八边形雪花 ----------
+// ---------- 极简真实雪花：柔和雪团贴图粒子，数量与参考实现同量级（轻/中/重 ≈ 30/100/200） ----------
 vec4 snowLayer(vec2 uv, float aspect, float layerF, float intensity, float windSlope) {
     vec2 p = vec2(uv.x * aspect, uv.y);
-    float speed = mix(0.16, 0.42, layerF) * (0.55 + 0.75 * intensity);
+    float speed = mix(0.09, 0.23, layerF) * (0.55 + 0.65 * intensity);
     p.y += uTime * speed;
-    p.x += p.y * windSlope * (0.5 + 0.7 * layerF);
-    float scale = mix(42.0, 22.0, layerF);
-    p.x += sin(uTime * 0.7 + layerF * 17.0 + floor(p.y * scale) * 0.31) * 0.0035;
+    p.x += p.y * windSlope * (0.45 + 0.60 * layerF);
+    float scale = mix(26.0, 12.0, layerF);
+    float cellsTotal = max(aspect * scale * scale, 1.0);
+    float target = mix(7.0, 24.0, layerF) * (0.35 + 1.55 * intensity);
+    float density = clamp(target / cellsTotal, 0.004, 0.42);
     vec2 grid = p * scale;
     vec2 cell = floor(grid);
     vec2 f = fract(grid) - 0.5;
     vec4 n1 = texture(uNoiseLut, cell * 0.091 + vec2(layerF * 0.37, 0.11));
-    vec4 n2 = texture(uNoiseLut, cell * 0.057 + vec2(0.23, layerF * 0.53));
-    f -= (n1.xy - 0.5) * 0.62;
-    float density = clamp(0.10 + 0.24 * intensity + 0.05 * layerF, 0.0, 0.55);
     if (n1.z > density) return vec4(0.0);
-    float size = mix(0.070, 0.110, layerF) * (0.72 + 0.52 * intensity) * (0.76 + 0.46 * n2.x);
-    float oct = max(max(abs(f.x), abs(f.y)), (abs(f.x) + abs(f.y)) * 0.7071);
-    float shape = 1.0 - smoothstep(size * 0.52, size, oct);
-    if (shape <= 0.001) return vec4(0.0);
-    // 中心亮核与轻微结晶纹理：小雪花清晰可辨，不发虚、不成大片光斑。
-    float core = 1.0 - smoothstep(0.0, size * 0.62, oct);
-    float twig = max(1.0 - abs(f.x) * 30.0, 1.0 - abs(f.y) * 30.0) * 0.12;
-    float sparkle = 0.85 + 0.15 * sin(uTime * 2.1 + n2.y * 12.0);
-    float alpha = shape * mix(0.80, 0.52, layerF) * (0.68 + 0.36 * intensity) * (0.78 + 0.22 * n2.z);
-    float lum = clamp(0.80 + core * 0.16 + twig + 0.06 * sparkle, 0.0, 1.0);
-    return vec4(uPrecipColor * lum, alpha);
+    vec4 n2 = texture(uNoiseLut, cell * 0.057 + vec2(0.23, layerF * 0.53));
+    float sz = mix(0.24, 0.36, layerF) * (0.72 + 0.45 * n2.x) * (0.82 + 0.35 * intensity);
+    float lim = max(0.0, 1.0 - sz) * 0.5;
+    vec2 center = vec2(
+        clamp((n1.x - 0.5) * (1.0 - sz) + sin(uTime * 0.75 + n2.y * 6.2832 + cell.y * 0.41) * 0.07, -lim, lim),
+        clamp((n1.y - 0.5) * (1.0 - sz), -lim, lim)
+    );
+    vec2 q = (f - center) / sz + 0.5;
+    if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return vec4(0.0);
+    float texA = texture(uSnowTex, q).a;
+    float alpha = texA * mix(0.74, 0.46, layerF) * (0.55 + 0.45 * intensity) * (0.72 + 0.28 * n2.z);
+    if (alpha <= 0.002) return vec4(0.0);
+    return vec4(uPrecipColor, alpha);
 }
 
 // ---------- 屏幕空间竖轨道雨丝 ----------
 vec4 rainLayer(vec2 uv, float aspect, float layerF, float intensity, float windSlope) {
     vec2 p = vec2(uv.x + (uv.y - 0.5) * windSlope * (0.6 + 0.5 * layerF), uv.y);
-    float tracks = 20.0;
-    float gx = p.x * tracks;
+    float cols = 18.0;
+    float gx = p.x * cols;
     float column = floor(gx);
     float fx = fract(gx) - 0.5;
     vec4 rnd = texture(uNoiseLut, vec2((column + layerF * 31.0) / 64.0, 0.37 + layerF * 0.21));
-    float cells = 2.0 + floor(layerF * 3.0);
-    float speed = mix(0.9, 1.75, layerF) * (0.62 + 0.55 * intensity);
-    float sy = fract(p.y * cells - uTime * speed * cells + rnd.x * 3.0);
-    float streakLen = clamp(mix(0.085, 0.165, layerF) * (0.70 + 0.50 * intensity) * cells, 0.05, 0.92);
-    float xoff = (rnd.y - 0.5) * 0.45;
-    float halfWidth = mix(0.030, 0.070, layerF) * (0.60 + 0.50 * intensity) * (0.7 + 0.5 * rnd.z);
-    float xa = 1.0 - smoothstep(halfWidth * 0.45, halfWidth, abs(fx - xoff));
-    float trail = 1.0 - smoothstep(streakLen * 0.15, streakLen, sy);
-    float head = 1.0 - smoothstep(0.0, streakLen * 0.22, sy);
-    float dropOn = step(rnd.w, 0.62 + 0.36 * intensity);
-    float alpha = xa * trail * dropOn * mix(0.52, 0.40, layerF) * (0.55 + 0.42 * intensity) * (0.72 + 0.28 * head);
-    if (alpha <= 0.001) return vec4(0.0);
-    return vec4(uPrecipColor * (0.82 + 0.18 * head), alpha);
+    vec4 rnd2 = texture(uNoiseLut, vec2((column + layerF * 47.0) / 64.0, 0.71 + layerF * 0.17));
+    float rows = 1.6 + floor(layerF * 2.4);
+    float speed = mix(0.65, 1.25, layerF) * (0.68 + 0.50 * intensity);
+    float sy = fract(p.y * rows - uTime * speed * rows + rnd.x * 3.0);
+    float len = mix(0.040, 0.072, layerF) * (0.72 + 0.48 * intensity);
+    float syLen = clamp(len * rows, 0.04, 0.86);
+    if (sy > syLen) return vec4(0.0);
+    float dropOn = step(rnd.w, 0.52 + 0.34 * intensity);
+    if (dropOn < 0.5) return vec4(0.0);
+    float qy = sy / syLen;
+    float xoff = (rnd.y - 0.5) * 0.42;
+    float halfW = mix(0.0035, 0.0065, layerF) * (0.70 + 0.40 * intensity);
+    float qx = (fx - xoff) / (halfW * 2.0 * cols) + 0.5;
+    if (qx < 0.0 || qx > 1.0) return vec4(0.0);
+    float texA = texture(uRainTex, vec2(qx, qy)).a;
+    float alpha = texA * mix(0.55, 0.38, layerF) * (0.60 + 0.40 * intensity) * (0.70 + 0.30 * rnd2.z);
+    if (alpha <= 0.002) return vec4(0.0);
+    return vec4(uPrecipColor, alpha);
 }
 
 // 特殊天体降水（甲烷/铁/岩/玻璃雨）：统一斜向条纹与碎片高光，不新增第二位图。
@@ -442,11 +442,12 @@ vec4 applyPrecip(vec2 uv, float aspect) {
         }
     } else {
         vec4 s = exoticPrecip(uv, aspect, intensity, uPrecip.w, vec2(0.11, 0.57));
-        rgb = s.rgb;
+        rgb = s.rgb * s.a;
         alpha = s.a;
     }
     if (alpha <= 0.001) return vec4(0.0);
-    return vec4(rgb / max(alpha, 0.0001), clamp(alpha, 0.0, 0.92));
+    // 返回预乘颜色，与主流程 col*(1-a)+rgb 直接合成
+    return vec4(rgb, clamp(alpha, 0.0, 0.92));
 }
 
 vec3 applyFog(vec3 col, vec2 uv, float aspect) {
@@ -600,8 +601,10 @@ void main() {
         float starBoost = atmosphere > 0.5 ? 0.55 : 0.9;
         col += vec3(0.82, 0.89, 1.0) * stars * uStarIntensity * starMask * starBoost;
 
-        // 预烘焙云切片
-        col = applyClouds(col, sceneUv, aspect);
+        // 极简真实云幕（仅地球/类地等大气模式；气态行星由上方云带参数化，无独立云团）
+        if (uMode < 0.5) {
+            col = applyCloudBank(col, sceneUv, aspect);
+        }
     }
 
     // 降水（所有档位共用同一着色器，仅层数裁剪；始终位于文字下方）

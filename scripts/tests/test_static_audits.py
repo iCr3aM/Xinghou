@@ -1792,6 +1792,7 @@ def _good_task10_guard_files() -> dict[str, str]:
         "add": (
             "val searchIndex = rememberSearchIndex(allBodies)\n"
             "val searchResults by rememberDestinationSearchResults(index = searchIndex, query = query, scope = SearchScope.ALL, savedIds = savedSet, featuredIds = featuredIds)\n"
+            "LaunchedEffect(pendingAddId, selected?.id, savedIds) { onAdded(id) }\n"
             "items(filtered, key = { it.id }, contentType = { \"destination\" }) { body -> }\n"
         ),
         "manage": (
@@ -1859,7 +1860,7 @@ class Task10StaticGuardTest(unittest.TestCase):
             ("search_entry", good["search_entry"].replace("DestinationSearchIndex.build(bodies).search(", "DestinationSearch.search("), "索引与实时预览"),
             ("repo_api", good["repo_api"].replace("fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? = null", "fun computeBodyWeather(bodyId: String)"), "索引与实时预览"),
             ("add", good["add"] + "val x = DestinationSearch.search(allBodies, query)\n", "两页防抖搜索"),
-            ("add", good["add"] + "LaunchedEffect(1) {}\n", "两页防抖搜索"),
+            ("add", good["add"].replace("LaunchedEffect(pendingAddId, selected?.id, savedIds)", "LaunchedEffect(Unit)"), "两页防抖搜索"),
             ("manage", good["manage"].replace("rememberSearchPreviewBodies(weatherRepository, previewTargets, query)", "emptyMap()"), "两页防抖搜索"),
             ("state", good["state"].replace("delay(debounceMillis)", "Unit"), "两页防抖搜索"),
         ]
@@ -2352,12 +2353,10 @@ def _good_task14_guard_files() -> dict[str, str]:
         ),
         P["main"]: "MotionAnimatedVisibility(visible = showSplash, exit = fadeOut(tween(260))) { Splash() }\n",
         P["navhost"]: (
-            "val pageIn = motionSpec(motionEnabled, MotionTokens.Transition.pageIn)\n"
-            "val pageOut = motionSpec(motionEnabled, MotionTokens.Transition.pageOut)\n"
-            "enterTransition = { slideInHorizontally(pageIn) { it } + fadeIn(pageIn) }\n"
-            "popEnterTransition = { scaleIn(pageIn, initialScale = 0.96f) + fadeIn(pageIn) }\n"
-            "popExitTransition = { scaleOut(pageOut, targetScale = 0.98f) + fadeOut(pageOut) }\n"
+            "val pageEnter = motionSpec(motionEnabled, tween<Float>(MotionTokens.Transition.pageFade.durationMillis))\n"
+            "enterTransition = { fadeIn(pageEnter) + scaleIn(pageEnter, initialScale = 0.985f) }\n"
             "val sceneHolder = remember { WeatherSceneSessionHolder() }\n"
+            "CompositionLocalProvider(LocalSceneHeroTransition provides sceneTransition) { Box { SceneHeroTransitionOverlay(state = sceneTransition) } }\n"
         ),
         P["hourly"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
         P["three_day"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
@@ -2437,7 +2436,7 @@ class Task14StaticGuardTest(unittest.TestCase):
             ("sheet", good[P["sheet"]] + "latestOnDismiss()\n", "交互过渡"),
             ("settings", good[P["settings"]].replace(".rotate(arrowDegrees)", ".rotate(0f)"), "交互过渡"),
             ("main", good[P["main"]].replace("MotionAnimatedVisibility(", "AnimatedVisibility("), "交互过渡"),
-            ("navhost", good[P["navhost"]].replace("initialScale = 0.96f", "initialScale = 0.90f"), "交互过渡"),
+            ("navhost", good[P["navhost"]].replace("initialScale = 0.985f", "initialScale = 0.90f"), "交互过渡"),
         ]
         for key, value, keyword in mutations:
             mutated = dict(good)

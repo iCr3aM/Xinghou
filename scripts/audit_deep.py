@@ -181,16 +181,19 @@ def audit_logic_guards() -> None:
           and "baseHighC <= -8.0 && intensityRoll >= 70 -> \"大雪\"" in climate_src
           and "private fun roll100(vararg parts: Long): Int" in climate_src
           and "snowHeavinessFor(" in adapter_src and "rainHeavinessFor(" in adapter_src
-          and "vec4 snowLayer(" in shader_src and "float oct = max(max(abs(f.x), abs(f.y))" in shader_src
-          and "0.7071" in shader_src
-          and "vec4 rainLayer(" in shader_src and "tracks = 20.0" in shader_src
+          and "vec4 snowLayer(" in shader_src and "texture(uSnowTex, q).a" in shader_src
+          and "vec4 rainLayer(" in shader_src and "float cols = 18.0;" in shader_src
+          and "texture(uRainTex, vec2(qx, qy)).a" in shader_src
+          and "applyCloudBank(" in shader_src and "texture(uCloudBank, buv)" in shader_src
+          and "uCloudCover" in shader_src
+          and "cloudCover = cloudCoverFor(spec.preset)" in planner_src
           and "float kind = uPrecip.x;" in shader_src and "PrecipKind.SNOW" in presets_src
           and "snowLayers" in types_src and "rainLayers" in types_src
           and "HIGH(\"high\", 1.0f, 12, 5, 4, 6" in types_src
           and "MEDIUM(\"medium\", 0.75f, 8, 4, 3, 4" in types_src
           and "LOW(\"low\", 0.5f, 4, 3, 2, 0" in types_src
           and "LITE(\"lite\", 0.6f, 3, 2, 2, 0" in types_src,
-          "气候强度与新降水守卫：ScenePhenomena 雨雪强度直通适配层；雪为八边形解析 2-5 层、雨为 20 轨解析，层数按档位裁剪、强度只改密度",
+          "气候强度与降水守卫：ScenePhenomena 雨雪强度直通适配层；雪为雪团精灵粒子、雨为 18 轨雨丝精灵，层数按档位裁剪、强度只改密度",
           "ScenePhenomena + WeatherSceneAdapter + SceneShaders")
     check("private fun marsCondition(tau: Double, lsDeg: Double, latDeg: Double)" in climate_src
           and "marsPolarFrost" in climate_src and "marsPolarHood" in climate_src
@@ -523,11 +526,13 @@ def audit_logic_guards() -> None:
           "旧引擎清理：core:renderer 与 AGSL/软件/前景层运行时已删除", "无旧引擎文件")
     assets_dir = ROOT / "core/weatherscene/src/main/assets/weatherscene"
     manifest_ok = (assets_dir / "assets_manifest.json").is_file()
-    check(manifest_ok and (assets_dir / "cloud_atlas.png").is_file()
+    check(manifest_ok and (assets_dir / "cloud_bank.png").is_file()
+          and (assets_dir / "snow_puff.png").is_file()
+          and (assets_dir / "rain_streak.png").is_file()
           and (assets_dir / "noise_lut.png").is_file()
           and (assets_dir / "overlay_snow.png").is_file()
           and (ROOT / "scripts/build_weather_assets.py").is_file(),
-          "新引擎资产：程序化生成云切片/噪声 LUT/整景叠加图与清单入库", "weatherscene assets")
+          "新引擎资产：程序化生成云层主图/雨雪精灵/噪声 LUT/整景叠加图与清单入库", "weatherscene assets")
 
 
 def audit_catalog_and_physics() -> None:
@@ -583,7 +588,9 @@ def audit_catalog_and_physics() -> None:
           and "GridCells.Adaptive(minSize = 120.dp)" in locations_src
           and "SavedDestinations.MaxCount" in locations_src
           and "ObservatoryIcon.PLUS" not in add_only and "ObservatoryIcon.CHECK" not in add_only
-          and "body.condition" not in add_only and "LaunchedEffect" not in add_only,
+          and "body.condition" not in add_only
+          and "LaunchedEffect(pendingAddId, selected?.id, savedIds)" in add_only
+          and "onAdded(id)" in add_only,
           "交互守卫 C9：添加页会话随机 16 推荐、索引防抖搜索、10 个上限、自适应网格与高亮态",
           "AddDestinationScreen + ManageDestinationsScreen")
 
@@ -1574,7 +1581,8 @@ def check_task10_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "rememberSearchIndex(" in add and "rememberSearchIndex(" in manage
             and "DestinationSearch.search" not in add and "DestinationSearch.search" not in manage,
         "预览只作用于有天气卡片的管理页": "rememberSearchPreviewBodies(" in manage and "selectCardDisplayBody(" in manage,
-        "添加页无 LaunchedEffect 且稳定键": "LaunchedEffect" not in add and 'contentType = { "destination" }' in add,
+        "添加页目标先行确认且稳定键": "LaunchedEffect(pendingAddId, selected?.id, savedIds)" in add
+            and 'contentType = { "destination" }' in add,
         "管理页稳定键与 contentType": 'contentType = { _, _ -> "destinationRow" }' in manage,
         "搜索状态 helper 防抖与并发": "delay(debounceMillis)" in state and "Dispatchers.Default" in state
             and "Semaphore(4)" in state,
@@ -2077,8 +2085,10 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "MotionAnimatedContent(" in settings
             and "rememberHaptics" not in settings,
         "开屏与导航转场走 Motion": "MotionAnimatedVisibility(" in main_activity
-            and "motionSpec(motionEnabled, MotionTokens.Transition.pageIn)" in navhost
-            and "initialScale = 0.96f" in navhost and "targetScale = 0.98f" in navhost,
+            and "motionSpec(" in navhost and "MotionTokens.Transition.pageFade" in navhost
+            and "fadeIn(pageEnter)" in navhost and "scaleIn(pageEnter, initialScale = 0.985f)" in navhost
+            and "SceneHeroTransitionOverlay(" in navhost
+            and "LocalSceneHeroTransition provides sceneTransition" in navhost,
         "重复手动触觉清零": "rememberHaptics" not in manage and "rememberHaptics" not in add
             and "rememberHaptics" not in settings and "performHapticFeedback" not in manage,
     }
