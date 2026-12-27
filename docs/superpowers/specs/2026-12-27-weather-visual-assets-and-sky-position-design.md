@@ -1,7 +1,7 @@
 # 气候视觉公开素材与天空光源落地方案
 
 日期：2026-12-27
-状态：调研完成，待用户确认后实施；本批次只输出方案，不修改生产代码。
+状态：已按用户确认的推荐项 A 落地 V1–V4，并完成实机视觉复验；V5 性能/回退实测与素材扩展列为后续。
 关联：[气候展示引擎与交互转场彻底重写方案](2026-12-27-weather-engine-motion-rewrite-design.md)
 
 ## 0. 本轮已确认方向
@@ -165,3 +165,29 @@ Poly Haven 许可页原文核验：全部 HDRI 为 CC0，可商用、可修改�
 5. **原始素材入库策略（推荐 A）**
    - A：原始大文件不入库，只入库派生资产、锁定清单与可复现脚本；构建/审计时按需下载并校验 SHA。
    - B：原始素材也随仓库保存（仓库体积增加约 50MB）。
+
+## 6. 实施结果（V1–V4 实机复验后回填）
+
+### 6.1 素材与许可
+- 云主图：Poly Haven CC0 三张纯天空源图离线提取为 `cloud_overcast.png` / `cloud_cumulonimbus.png` / `cloud_thin.png`（1440×810 RGBA，来源、作者、原始 SHA-256、裁切参数锁在 `scripts/weather_sources.lock.json`，原始大图不随库）。
+- 雪图集：`snow_atlas.png` 256×256 四格（六棱枝晶、细枝星晶、紧凑星形、柔化远点），形态参考 Skycons（公有领域）与 Meteocons（MIT，Bas Milius），随包附 `licenses/` 三份许可文本；所有美工为程序化烘焙，无外部动漫/像素插画混入。
+- 署名：`scripts/build_attribution.py` 从 `assets_manifest.json` 自动生成设置页「素材与许可」三行必需署名（字体、Poly Haven 云素材、Skycons/Meteocons 雪参考）。
+- 额外开源/公有领域素材复核结论（本轮未采用）：
+  - Kenney Particle Pack（CC0，`https://opengameart.org/content/particle-pack-80-sprites`）：实查压缩包 80 张为烟雾/火焰/圆弧/星点，无专用六棱雪花；烟尘柔团已被 mip 模糊与软点层覆盖，不引入。
+  - OpenGameArt `snow-animation`（Jordan Irwin，CC-BY 3.0/OGA-BY 3.0）：64×64 像素点阵降雪，与写实/精简风格不符；`clouds-4`、`clouds-0`、`clouds-3`、`sky-clouds` 等 CC0 云图均为手绘/卡通或简单渐变气泡，真实感低于 Poly Haven 实拍天空，不采用。
+  - Wikimedia Commons 雪晶实拍（如 CC0 `Newly_fallen_snow_crystals_accumulating_on_a_window_sill.jpg`）：为窗台积雪团簇，非单晶黑底剪影，直接切片会产生噪点与背景残留；保留为后续"真实雪晶摄影提取"的候选，需要单独制作抠图管线。
+  - NASA Blue Marble Clouds（公有领域，`https://visibleearth.nasa.gov/images/57747/blue-marble-clouds`）：为 2:1 全球瞬态云量地图，无法直接作为望向天空的透视云层；且 NASA 使用指南对商业与第三方内容有附加说明，优先保持 CC0 来源清晰可控。
+
+### 6.2 渲染与观感
+- 体积云：云主图改为硬件 mip 负偏置模糊 + 低频噪声翻涌扭曲 + 双采样（向阳/本体）体积明暗 + 云顶/云底高度受光 + 朝阳银边 + 地平线空气透视；云层纵向铺到英雄区淡出带之外，消除云图下缘水平硬边。
+- 场景特化：金星/土卫六固定为高覆盖阴天云幕 + 薄云上层（移除陆相积雨云块）；火星固定为柔薄高空云丝 + 淡霾（移除厚重积云），避免"贴图剪影/迷彩斑块"的违和观感。
+- 雪：近景以柔焦散景为主，中景保留少量细晶，远景针尖小点；近/中/远按景深分层、透明度和下落速度区分，雪图集四格按距离选型。
+- 气态行星：带纹对比、纬向卷云拖尾、木星大红斑/白椭圆、土星环与卡西尼缝、海王/天王暗斑与热木星亮斑；全屏仅气体云顶，无太阳/星空/地平线。
+- 太阳：新增 `sunAngularDeg`（`0.5333° / 轨道半长轴 AU`，木星/土星/天王/海王/冥王及卫星按母星距离），着色器按约 75° 垂直视场换算屏幕半径，统一绘制临边昏暗日盘、窄日冕与克制光晕；月球/水星为锐利小日面，金星为透云柔化日盘，火星/地球为小日盘 + 大气散射光晕，不再出现巨大模糊白斑。
+- 英雄区过渡：恢复观测台前旧版 `fadeOutBottom(0.72→1.0)` 节奏（英雄区后 30% 渐隐），并在后段将场景颜色先融向页面 `contentTop/contentMid/contentBottom` 主题梯度再透明收束，与 Compose 整页渐变同源，彻底消除水平色阶断层。
+- 文字可读性：为压在场景上的 Hero 标题、指标说明、温度、状态行添加柔和黑色阴影（Alpha 0.46、1.5dp 下偏、11dp 模糊），不改动场景层本身亮度与饱和度。
+
+### 6.3 验证证据
+- JVM 单测：`core:weatherscene:testDebugUnitTest` 10/10（新增太阳视直径排序、金星/火星云型特化、`sunAngularDeg` 传递断言）。
+- 静态守卫：`audit_weatherscene.py` 38/38、`audit_v10.py` 124/124、`audit_deep.py` 175/175。
+- 实机截图（模拟器 `xinghou_test`，host-GPU，1080×2340）：月球、金星、火星、地球玛瑙斯、珠峰大雪、木星、土星；单会话 `glInit#1`，无黑块/横线硬切，云色平滑过渡至主题色，月球太阳视直径约 17px、火星约 11px、金星约 23px（透云柔化）。
