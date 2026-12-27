@@ -14,6 +14,7 @@ data class ScenePhenomena(
     val rockRain: Float = 0f,
     val lightning: Float = 0f,
     val snowHeaviness: Float = 0f,
+    val rainHeaviness: Float = 0f,
     val foregroundCloud: Float = 0f,
     val frost: Float = 0f,
     val raindrop: Float = 0f,
@@ -48,6 +49,15 @@ fun snowHeavinessFor(condition: String): Float = when {
     else -> 0f
 }
 
+/** 雨强分档：驱动雨丝密度/速度/透明度与小/中/大雨及雷阵雨观感。 */
+fun rainHeavinessFor(condition: String): Float = when {
+    condition.contains("暴雨") || condition.contains("大雨") -> 1f
+    condition.contains("雷阵雨") || condition.contains("雷雨") || condition.contains("雷暴") -> 0.85f
+    condition.contains("中雨") || condition.contains("阵雨") -> 0.55f
+    condition.contains("小雨") || condition.contains("雨") -> 0.25f
+    else -> 0f
+}
+
 /** 地球云量 → 覆盖在温度文字之上的前景云丝强度（对齐小米 cloud-through-text 的轻量 2D 近似）。 */
 fun foregroundCloudFor(kind: SceneKind, condition: String): Float {
     if (kind != SceneKind.EARTH_NIGHT_CLOUD) return 0f
@@ -69,20 +79,30 @@ fun scenePhenomenaFor(
     val daylight = AstronomyLighting.daylightFor(solarElevationDeg)
     val rainy = condition.contains("雨") || condition.contains("雷")
     val snowy = condition.contains("雪") || condition.contains("霜") || condition.contains("极寒")
+    val cryoFrost = when (kind) {
+        SceneKind.EARTH_NIGHT_CLOUD -> snowy
+        SceneKind.MARS_TWILIGHT -> condition.contains("霜")
+        SceneKind.PLUTO_ICE -> condition.contains("极寒") || condition.contains("霜") || condition.contains("冰")
+        SceneKind.IO -> condition.contains("霜")
+        SceneKind.ENCELADUS -> condition.contains("冰") || condition.contains("霜")
+        else -> false
+    }
     return ScenePhenomena(
         // 火星稀薄 CO₂ 大气：太阳贴近地平线时细尘前向散射呈蓝调日落
         blueSunset = if (kind == SceneKind.MARS_TWILIGHT) (1f - daylight).coerceIn(0f, 1f) else 0f,
-        methaneRain = if (kind == SceneKind.TITAN && rainy) 1f else 0f,
+        methaneRain = if (kind == SceneKind.TITAN && (condition.contains("甲烷") && (rainy || condition.contains("暴")))) 1f else 0f,
         ironRain = if ((kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && rainy) 1f else 0f,
         rockRain = if (kind == SceneKind.LAVA_PLANET && (condition.contains("岩雨") || condition.contains("熔岩") || rainy)) 1f else 0f,
         lightning = when {
+            kind == SceneKind.VENUS_CLOUD ->
+                if (condition.contains("放电")) 0.35f else 0f
             condition.contains("雷") || condition.contains("闪电") -> 1f
-            kind == SceneKind.VENUS_CLOUD -> 0.55f
             else -> 0f
         },
         snowHeaviness = if (kind == SceneKind.EARTH_NIGHT_CLOUD && snowy) snowHeavinessFor(condition) else 0f,
+        rainHeaviness = if (kind == SceneKind.EARTH_NIGHT_CLOUD && rainy) rainHeavinessFor(condition) else 0f,
         foregroundCloud = foregroundCloudFor(kind, condition),
-        frost = if (kind == SceneKind.EARTH_NIGHT_CLOUD && snowy) 1f else 0f,
+        frost = if (cryoFrost) 1f else 0f,
         raindrop = if (kind == SceneKind.EARTH_NIGHT_CLOUD && rainy) 1f else 0f,
         sulfuric = if (kind == SceneKind.VENUS_CLOUD) 1f else 0f,
         methaneLake = if (kind == SceneKind.TITAN) 1f else 0f,
@@ -105,7 +125,9 @@ fun scenePhenomenaFor(
             condition.contains("扬尘") || condition.contains("高尘") || condition.contains("沙") -> 0.65f
             else -> 0.25f
         } else 0f,
-        venusSuperRotation = if (kind == SceneKind.VENUS_CLOUD) 1f else 0f,
+        venusSuperRotation = if (kind == SceneKind.VENUS_CLOUD) {
+            if (condition.contains("超旋")) 1.35f else 1f
+        } else 0f,
         mercurySodiumTail = if (kind == SceneKind.MERCURY_SOLAR) (1f - 0.45f * daylight).coerceIn(0.35f, 1f) else 0f,
         saturnRingGap = if (kind == SceneKind.SATURN_RINGS) 1f else 0f,
         plutoHeart = if (kind == SceneKind.PLUTO_ICE) 1f else 0f,

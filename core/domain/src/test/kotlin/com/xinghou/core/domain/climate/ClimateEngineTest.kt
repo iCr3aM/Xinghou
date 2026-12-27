@@ -313,6 +313,128 @@ class ClimateEngineTest {
     }
 
     @Test
+    fun marsLowDustSeasonShowsWaterIceCloudAndPolarFrost() {
+        // 使用目录真实 τ=0.42 与北极高原纬度，防止合成低 τ 掩盖季节 τ 对霜/云的掩蔽。
+        val equatorial = ClimateSpec(
+            model = ClimateModelKind.MARS, bodyId = "mars",
+            latitudeDeg = 10.0, longitudeEastDeg = 77.45, tau = 0.42,
+        )
+        val northPolar = equatorial.copy(bodyId = "mars_037", latitudeDeg = 87.32)
+        val eqConds = (0 until 700 step 5).map {
+            ClimateEngine.compute(equatorial, refEpoch + it * 86_400_000L).condition
+        }
+        val polarConds = (0 until 700 step 5).map {
+            ClimateEngine.compute(northPolar, refEpoch + it * 86_400_000L).condition
+        }
+        assertTrue("赤道远日点季应出现水冰云", eqConds.any { it == "水冰云" })
+        assertTrue("北极高原冬季应出现 CO₂ 霜", polarConds.any { it == "CO₂ 霜" })
+        assertTrue("北极高原秋季应出现极冠云", polarConds.any { it == "极冠云" })
+        // 沙尘优先：高 τ 仍必须显示尘暴
+        val dusty = equatorial.copy(tau = 3.2)
+        assertEquals("尘暴", ClimateEngine.compute(dusty, refEpoch).condition)
+    }
+
+    @Test
+    fun earthRainSnowIntensityAndMetricsStayConsistent() {
+        val warmHumid = ClimateSpec(
+            model = ClimateModelKind.EARTH, bodyId = "earth_test_intensity",
+            latitudeDeg = 23.1, longitudeEastDeg = 113.3,
+            earthBaseHighC = 28.0, humidityBasePct = 80.0,
+            precipBaseProbPct = 85.0, cloudBasePct = 62.0, weatherSeed = 42,
+        )
+        val wet = (0 until 120).map {
+            ClimateEngine.compute(warmHumid, refEpoch + it * 86_400_000L)
+        }.filter { it.condition in setOf("小雨", "中雨", "大雨", "雷阵雨") }
+        assertTrue("应出现大雨", wet.any { it.condition == "大雨" })
+        assertTrue("应出现中雨", wet.any { it.condition == "中雨" })
+        assertTrue("应出现小雨", wet.any { it.condition == "小雨" })
+        wet.forEach { s ->
+            val hourlyMax = s.hourly.mapNotNull { it.precipitationMm }.maxOrNull() ?: 0.0
+            assertEquals("指标雨量应与逐时同源 ${s.condition}", hourlyMax, s.metrics.precipMm ?: -1.0, 1e-6)
+        }
+
+        val coldSnow = ClimateSpec(
+            model = ClimateModelKind.EARTH, bodyId = "earth_test_snow",
+            latitudeDeg = 60.0, longitudeEastDeg = 10.0,
+            earthBaseHighC = -1.0, humidityBasePct = 75.0,
+            precipBaseProbPct = 85.0, cloudBasePct = 70.0, weatherSeed = 77,
+        )
+        val heavyCold = coldSnow.copy(bodyId = "earth_test_heavy_snow", earthBaseHighC = -10.0, weatherSeed = 91)
+        val snowConds = (0 until 120).flatMap { k ->
+            listOf(
+                ClimateEngine.compute(coldSnow, refEpoch + k * 86_400_000L),
+                ClimateEngine.compute(heavyCold, refEpoch + k * 86_400_000L),
+            )
+        }.filter { it.condition.contains("雪") }
+        assertTrue("应出现小雪", snowConds.any { it.condition == "小雪" })
+        assertTrue("应出现降雪", snowConds.any { it.condition == "降雪" })
+        assertTrue("应出现大雪", snowConds.any { it.condition == "大雪" })
+    }
+
+    @Test
+    fun dryColdPointDoesNotGetWarmSeasonIntensityLeak() {
+        val cold = ClimateSpec(
+            model = ClimateModelKind.EARTH, bodyId = "earth_test_cold_dry",
+            latitudeDeg = 42.0, longitudeEastDeg = 90.0,
+            earthBaseHighC = -12.0, humidityBasePct = 40.0,
+            precipBaseProbPct = 20.0, cloudBasePct = 30.0, weatherSeed = 19,
+        )
+        val conds = (0 until 90).map {
+            ClimateEngine.compute(cold, refEpoch + it * 86_400_000L).condition
+        }
+        assertTrue(conds.none { it.contains("雷") })
+        assertTrue(conds.none { it == "大雨" || it == "中雨" })
+    }
+
+    @Test
+    fun venusConditionsStaySulfuricWithWeakDischargeVariants() {
+        val spec = ClimateSpec(model = ClimateModelKind.VENUS, bodyId = "venus", referenceTempK = 737.0)
+        val conds = (0 until 40).map {
+            ClimateEngine.compute(spec, refEpoch + it * 12L * 3_600_000L).condition
+        }
+        assertTrue("所有金星条件都应属于硫酸云", conds.all { it.startsWith("硫酸云") })
+        assertTrue("应出现超旋变体", conds.any { it == "硫酸云 超旋" })
+        assertTrue("应出现云内放电变体", conds.any { it == "硫酸云 云内放电" })
+        assertTrue("应保留基础硫酸云", conds.any { it == "硫酸云" })
+        assertTrue("金星不应出现地球降雨条件", conds.none { it.contains("雨") })
+    }
+
+    @Test
+    fun giantConditionsCoverGreatRedSpotDarkSpotThunderAndPolarHaze() {
+        fun giant(bodyId: String, lat: Double): ClimateSpec = ClimateSpec(
+            model = ClimateModelKind.GIANT, bodyId = bodyId, latitudeDeg = lat,
+            referenceTempK = 165.0, reference01BarK = 112.0, latitudeAmpK = 3.0,
+            referencePressureBar = 1.0,
+        )
+        val epochs = (0 until 120).map { refEpoch + it * 6L * 3_600_000L }
+        fun conds(spec: ClimateSpec) = epochs.map { ClimateEngine.compute(spec, it).condition }.distinct()
+
+        val grs = ClimateEngine.compute(giant("jupiter", -22.0), refEpoch).condition
+        assertEquals("大红斑 风暴", grs)
+        assertEquals("极区 风暴", ClimateEngine.compute(giant("jupiter", 75.0), refEpoch).condition)
+        val jupiterBelt = conds(giant("jupiter", 0.0))
+        assertTrue("木星应出现氨云雷暴", jupiterBelt.any { it == "氨云 雷暴" })
+        assertTrue("木星应保留氨云", jupiterBelt.any { it == "氨云" })
+
+        assertEquals("六边形急流", ClimateEngine.compute(giant("saturn", 78.0), refEpoch).condition)
+        assertEquals("极区 风暴", ClimateEngine.compute(giant("saturn", -75.0), refEpoch).condition)
+        val saturnMid = conds(giant("saturn", 10.0))
+        assertTrue("土星应出现纬向云带", saturnMid.any { it == "纬向云带" })
+        assertTrue("土星应出现氨云雷暴", saturnMid.any { it == "氨云 雷暴" })
+
+        assertEquals("极区 甲烷霾", ClimateEngine.compute(giant("uranus", 80.0), refEpoch).condition)
+        assertEquals("极区 甲烷霾", ClimateEngine.compute(giant("uranus", -80.0), refEpoch).condition)
+        val uranusMid = conds(giant("uranus", 0.0))
+        assertTrue("天王星应出现甲烷云", uranusMid.any { it == "甲烷云" })
+        assertTrue("天王星应出现甲烷云风暴", uranusMid.any { it == "甲烷云 风暴" })
+
+        // 目录海王星南中纬带（-45°）应能出现大暗斑风暴
+        val neptuneSpot = conds(giant("neptune", -45.0))
+        assertTrue("海王星应出现大暗斑风暴", neptuneSpot.any { it == "大暗斑 风暴" })
+        assertTrue("海王星应保留强风", neptuneSpot.any { it == "强风" })
+    }
+
+    @Test
     fun forecast_wind_text_present_for_all_models() {
         val samples = listOf(
             ClimateModelKind.GIANT to ClimateSpec(

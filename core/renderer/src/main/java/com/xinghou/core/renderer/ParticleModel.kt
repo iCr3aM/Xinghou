@@ -2,6 +2,8 @@ package com.xinghou.core.renderer
 
 import com.xinghou.core.model.SceneKind
 import com.xinghou.core.scene.SceneQuality
+import com.xinghou.core.scene.rainHeavinessFor
+import com.xinghou.core.scene.snowHeavinessFor
 
 /** 粒子参数：类型、数量、下落速度（屏高/秒）、横风、点尺寸（px@900 高）、不透明度与颜色。 */
 data class ParticleParams(
@@ -42,10 +44,15 @@ fun particleCountFor(type: Int, quality: SceneQuality): Int {
     return base
 }
 
+private val GAS_GIANT_DECK_KINDS = setOf(
+    SceneKind.JUPITER_BANDS, SceneKind.SATURN_RINGS, SceneKind.URANUS_BANDS, SceneKind.NEPTUNE_BANDS,
+)
+
 /** 场景/天气/质量档 → 粒子参数纯函数；无粒子或 STATIC 时数量为 0，渲染器直接跳过。 */
 fun particleParamsFor(kind: SceneKind, condition: String, quality: SceneQuality): ParticleParams {
-    // 金星硫酸云大气无降水粒子（酸雨条件也不生成雨滴）
-    if (kind == SceneKind.VENUS_CLOUD) {
+    // 金星硫酸云大气无降水粒子（酸雨条件也不生成雨滴）；
+    // 气态巨行星云顶的氨云雷暴/极区甲烷霾由 DECK 与 AGSL 云层表现，不叠加地球式雨滴/尘粒。
+    if (kind == SceneKind.VENUS_CLOUD || kind in GAS_GIANT_DECK_KINDS) {
         return ParticleParams(ParticleParams.TYPE_NONE, 0, 0f, 0f, 0f, 0f, 0xFFFFFFFF.toInt())
     }
     val type = particleTypeFor(condition)
@@ -53,7 +60,11 @@ fun particleParamsFor(kind: SceneKind, condition: String, quality: SceneQuality)
     if (type == ParticleParams.TYPE_NONE || count <= 0) {
         return ParticleParams(type, 0, 0f, 0f, 0f, 0f, 0xFFFFFFFF.toInt())
     }
+    val rainHeavy = if (kind == SceneKind.EARTH_NIGHT_CLOUD) rainHeavinessFor(condition) else 0f
+    val snowHeavy = if (kind == SceneKind.EARTH_NIGHT_CLOUD) snowHeavinessFor(condition) else 0f
     val intensity = when {
+        type == ParticleParams.TYPE_RAIN && rainHeavy > 0f -> 0.68f + 0.32f * rainHeavy
+        type == ParticleParams.TYPE_SNOW && snowHeavy > 0f -> 0.55f + 0.45f * snowHeavy
         condition.contains("暴") || condition.contains("雷") || condition.contains("强风") -> 1f
         condition.contains("尘") || condition.contains("沙") || condition.contains("霾") -> 0.75f
         else -> 0.70f

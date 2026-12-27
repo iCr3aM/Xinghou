@@ -217,6 +217,11 @@ internal object AtmosphericEnricher {
         } else null
         val precipProb = snap.forecast.firstOrNull()?.probability ?: defaultPrecipProb(spec, snap)
         val precipMm = when {
+            spec.model == ClimateModelKind.EARTH -> {
+                if (snap.condition.contains("雨") || snap.condition.contains("雪")) {
+                    snap.hourly.mapNotNull { it.precipitationMm }.maxOrNull() ?: 0.0
+                } else 0.0
+            }
             snap.condition.contains("雨") -> 2.6
             snap.condition.contains("雪") -> 1.8
             else -> 0.0

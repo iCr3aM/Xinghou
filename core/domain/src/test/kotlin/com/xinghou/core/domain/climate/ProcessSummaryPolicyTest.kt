@@ -125,11 +125,15 @@ class ProcessSummaryPolicyTest {
         assertEquals("风场过程", strongWind.title)
         assertEquals(wind.shortText(), strongWind.caption)
 
+        val storm = processSummary(body("neptune_058", "neptune", "大暗斑 风暴", wind = wind))!!
+        assertEquals("风暴过程", storm.title)
+        assertEquals(wind.shortText(), storm.caption)
+
         val volcano = processSummary(body("io_test", "jupiter", "火山羽流"))!!
         assertEquals("喷发过程", volcano.title)
         assertEquals("火山羽流", volcano.headline)
 
-        for (s in listOf(dust, cloud, methane, strongWind, volcano)) assertClean(s)
+        for (s in listOf(dust, cloud, methane, strongWind, storm, volcano)) assertClean(s)
         assertNull(processSummary(body("mars_calm", "mars", "晴", AtmosphericMetrics(precipProbabilityPct = 70))))
         assertNull(processSummary(body("earth_calm", "earth", "晴", AtmosphericMetrics())))
     }

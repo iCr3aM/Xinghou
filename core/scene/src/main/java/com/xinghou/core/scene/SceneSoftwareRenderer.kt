@@ -82,6 +82,52 @@ private class Ctx(
         return env * exp(-(dx * dx + dy * dy) / r2)
     }
 
+    private fun boltSegDist(u: Float, v: Float, ax: Float, ay: Float, bx: Float, by: Float): Float {
+        val paX = u - ax; val paY = v - ay
+        val baX = bx - ax; val baY = by - ay
+        val h = ((paX * baX + paY * baY) / max(baX * baX + baY * baY, 0.0001f)).coerceIn(0f, 1f)
+        val dx = paX - baX * h
+        val dy = paY - baY * h
+        return sqrt(dx * dx + dy * dy)
+    }
+
+    /** 与 AGSL `lightningBolt` 同式：同槽位分支主干+两叉，只在击穿脉冲内计算 6 段距离。 */
+    private fun lightningBolt(u: Float, v: Float, seed: Float): Float {
+        val sec = t * 26f
+        val slotPos = sec / 6f + seed
+        val slot = floor(slotPos)
+        val local = (slotPos - slot) * 6f
+        if (SceneNoise.hash21(slot, seed + 1.7f) >= 0.38f) return 0f
+        val env = exp(-kotlin.math.abs(local - 0.18f) * 55f) +
+            exp(-kotlin.math.abs(local - 0.50f) * 65f) * 0.55f
+        if (env < 0.015f) return 0f
+        val cx = 0.26f + 0.48f * SceneNoise.hash21(slot, 3.1f)
+        val cy = 0.26f + 0.24f * SceneNoise.hash21(slot, 7.7f)
+        val len = 0.16f + 0.12f * SceneNoise.hash21(slot, 11.3f)
+        val dir = if (SceneNoise.hash21(slot, 13.9f) > 0.5f) 1f else -1f
+        val p1x = cx + (SceneNoise.hash21(slot, 17.1f) - 0.5f) * 0.10f
+        val p1y = cy + len * 0.34f * dir
+        val p2x = p1x + (SceneNoise.hash21(slot, 19.3f) - 0.5f) * 0.09f
+        val p2y = p1y + len * 0.32f * dir
+        val p3x = p2x + (SceneNoise.hash21(slot, 23.7f) - 0.5f) * 0.08f
+        val p3y = p2y + len * 0.34f * dir
+        val f1x = p1x + (SceneNoise.hash21(slot, 29.1f) - 0.5f) * 0.11f
+        val f1y = p1y + len * 0.30f * dir
+        val f2x = f1x + (SceneNoise.hash21(slot, 31.7f) - 0.5f) * 0.09f
+        val f2y = f1y + len * 0.26f * dir
+        val g1x = p2x + (SceneNoise.hash21(slot, 37.3f) - 0.5f) * 0.09f
+        val g1y = p2y + len * 0.22f * dir
+        var d = boltSegDist(u, v, cx, cy, p1x, p1y)
+        d = min(d, boltSegDist(u, v, p1x, p1y, p2x, p2y))
+        d = min(d, boltSegDist(u, v, p2x, p2y, p3x, p3y))
+        d = min(d, boltSegDist(u, v, p1x, p1y, f1x, f1y))
+        d = min(d, boltSegDist(u, v, f1x, f1y, f2x, f2y))
+        d = min(d, boltSegDist(u, v, p2x, p2y, g1x, g1y))
+        val core = 1f - ss(0.0002f, 0.0022f, d)
+        val glow = 1f - ss(0f, 0.018f, d)
+        return (core * 0.95f + glow * 0.32f) * env
+    }
+
     private val top = look.top.rgb()
     private val mid = look.mid.rgb()
     private val bot = look.bottom.rgb()
@@ -229,6 +275,14 @@ private class Ctx(
                 val grade = max(dust, ph.dustGrading * 0.45f)
                 cloudLayer(2.4f, grade, cloudC)
                 addIn(col, cloudC, n(px * 3.4f - t * 8f, py * 24f + t * 1.5f).pow(6f) * 0.30f * dust)
+                if (cloud > 0.01f) {
+                    val cw1 = n(px * 1.30f + t * 0.06f, py * 2.20f + 0.5f)
+                    val cw2 = n(px * 2.70f - t * 0.09f, py * 4.10f + 1.3f)
+                    val cf = cw1 * 0.66f + cw2 * 0.34f
+                    val cm = ss(0.52f, 0.78f, cf) * (0.30f + 0.45f * cloud)
+                    val cb = ss(0.10f, 0.40f, v) * (1f - ss(0.82f, 1f, v))
+                    col = mixc(col, mixc(mul(cloudC, 0.72f), mul(cloudC, 1.08f), cw1), cm * cb)
+                }
                 stars(0.992f, 0.55f * night)
             }
             1 -> {
@@ -245,28 +299,19 @@ private class Ctx(
                 if (ph.lightning > 0.01f) {
                     val lf = lightningFlash(u, v, 1f)
                     addIn(col, floatArrayOf(0.84f, 0.91f, 1f), lf * 0.95f * ph.lightning)
+                    addIn(col, floatArrayOf(0.93f, 0.97f, 1f), lightningBolt(u, v, 1f) * 1.10f * ph.lightning)
                 }
                 if (precip > 0.5f && precip < 1.5f) {
-                    val rgy = py * 26f - t * 290f
-                    val rcx = floor(px * 90f); val rcy = floor(rgy)
-                    val rfx = (px * 90f - rcx) - 0.5f; val rfy = (rgy - rcy) - 0.5f
+                    val rh = max(ph.rainHeaviness, 0.25f)
+                    val gx = px * (70f + 55f * rh)
+                    val rgy = py * (20f + 12f * rh) - t * (240f + 170f * rh)
+                    val rcx = floor(gx); val rcy = floor(rgy)
+                    val rfx = (gx - rcx) - 0.5f; val rfy = (rgy - rcy) - 0.5f
                     val rd = sqrt(((rfx - (SceneNoise.hash21(rcx + 1.7f, rcy + 1.7f) - 0.5f) * 0.6f) * 1.4f).pow(2f) + ((rfy - (SceneNoise.hash21(rcx + 4.3f, rcy + 4.3f) - 0.5f) * 0.2f) * 0.35f).pow(2f))
-                    val rain = ss(0.16f, 0.02f, rd) * (if (SceneNoise.hash21(rcx, rcy) >= 0.972f) 1f else 0f)
-                    addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * 0.34f * ss(0.12f, 0.32f, v))
+                    val rain = ss(0.16f, 0.02f, rd) * (if (SceneNoise.hash21(rcx, rcy) >= 0.986f - 0.024f * rh) 1f else 0f)
+                    addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * (0.22f + 0.20f * rh) * ss(0.12f, 0.32f, v))
                 } else if (precip > 1.5f) {
                     addIn(col, floatArrayOf(0.88f, 0.93f, 1f), snowField(ph.snowHeaviness, 0f) * 0.72f * ss(0.02f, 0.14f, v))
-                }
-                if (ph.lightning > 0.01f) {
-                    val lf = lightningFlash(u, v, 1f)
-                    addIn(col, floatArrayOf(0.84f, 0.91f, 1f), lf * 0.95f * ph.lightning)
-                }
-                if (ph.frost > 0.01f) {
-                    val fh = SceneNoise.hash21(floor(px * 36f) + 4.7f, floor(py * 36f) + 4.7f)
-                    addIn(col, floatArrayOf(0.86f, 0.94f, 1f), (if (fh >= 0.86f) 1f else 0f) * (ss(0.55f, 1f, v) + ss(0.35f, 0f, min(u, 1f - u))) * 0.16f * ph.frost)
-                }
-                if (ph.raindrop > 0.01f) {
-                    val dh = SceneNoise.hash21(floor(px * 26f) + 3.3f, floor(py * 26f) + 3.3f)
-                    addIn(col, floatArrayOf(0.72f, 0.86f, 1f), (if (dh >= 0.78f) 1f else 0f) * 0.14f * ph.raindrop)
                 }
             }
             2 -> {
@@ -372,20 +417,22 @@ private class Ctx(
                 col = mixc(col, volumeCloud, cloudMask * mix(0.72f, 0.92f, snowy))
                 addIn(col, cloudLight, exp(-cloudField * 7f) * (0.05f + 0.16f * cloud))
                 if (precip > 0.5f && precip < 1.5f) {
-                    val rgx = px * 90f; val rgy = py * 26f - t * 290f
+                    val rh = max(ph.rainHeaviness, 0.25f)
+                    val rgx = px * (68f + 54f * rh); val rgy = py * (20f + 12f * rh) - t * (240f + 170f * rh)
                     val rcx = floor(rgx); val rcy = floor(rgy)
                     val rfx = (rgx - rcx) - 0.5f; val rfy = (rgy - rcy) - 0.5f
                     val rox = (SceneNoise.hash21(rcx + 1.7f, rcy + 1.7f) - 0.5f) * 0.6f
                     val roy = (SceneNoise.hash21(rcx + 4.3f, rcy + 4.3f) - 0.5f) * 0.2f
                     val rd = sqrt(((rfx - rox) * 1.4f).pow(2f) + ((rfy - roy) * 0.35f).pow(2f))
-                    val rain = (if (SceneNoise.hash21(rcx, rcy) >= 0.972f) 1f else 0f) * ss(0.16f, 0.02f, rd)
-                    addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * 0.30f * ss(0.10f, 0.28f, v))
+                    val rain = (if (SceneNoise.hash21(rcx, rcy) >= 0.986f - 0.024f * rh) 1f else 0f) * ss(0.16f, 0.02f, rd)
+                    addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * (0.20f + 0.19f * rh) * ss(0.10f, 0.28f, v))
                 } else if (precip > 1.5f) {
                     addIn(col, floatArrayOf(0.90f, 0.94f, 1f), snowField(ph.snowHeaviness, 0f) * 0.78f * ss(0.02f, 0.12f, v))
                 }
                 if (ph.lightning > 0.01f) {
                     val lf = lightningFlash(u, v, 3.7f)
                     addIn(col, floatArrayOf(0.86f, 0.92f, 1f), lf * (0.45f + 0.65f * cloudMask) * 0.90f * ph.lightning)
+                    addIn(col, floatArrayOf(0.93f, 0.97f, 1f), lightningBolt(u, v, 3.7f) * 1.05f * ph.lightning)
                 }
             }
             9 -> {
@@ -501,6 +548,15 @@ private class Ctx(
                 cloudLayer(1.2f, cloud, cloudC)
             }
         }
+        // 霜花/雨滴：所有天体场景共用的表层，与 AGSL 尾部实现一致。
+        if (ph.frost > 0.01f) {
+            val fh = SceneNoise.hash21(floor(px * 36f) + 4.7f, floor(py * 36f) + 4.7f)
+            addIn(col, floatArrayOf(0.86f, 0.94f, 1f), (if (fh >= 0.86f) 1f else 0f) * (ss(0.55f, 1f, v) + ss(0.35f, 0f, min(u, 1f - u))) * 0.16f * ph.frost)
+        }
+        if (ph.raindrop > 0.01f) {
+            val dh = SceneNoise.hash21(floor(px * 26f) + 3.3f, floor(py * 26f) + 3.3f)
+            addIn(col, floatArrayOf(0.72f, 0.86f, 1f), (if (dh >= 0.78f) 1f else 0f) * 0.14f * ph.raindrop)
+        }
         // 与 AGSL 一致的收尾压暗（保留文字对比度）
         col = mixc(col, mul(cloudC, 0.5f), 0f)
         val shadeX = mix(0.70f, 1f, ss(0f, 0.62f, u))
@@ -578,6 +634,7 @@ private class Ctx(
         if (look.phenomena.lightning > 0.01f) {
             val lf = lightningFlash(u, v, 5.1f)
             addIn(col, floatArrayOf(0.86f, 0.92f, 1f), lf * (0.58f + 0.42f * gasField) * 0.86f * look.phenomena.lightning)
+            addIn(col, floatArrayOf(0.93f, 0.97f, 1f), lightningBolt(u, v, 5.1f) * look.phenomena.lightning)
         }
         col = mixc(col, mul(skyLow, 0.45f), ss(0.88f, 1f, v) * 0.5f)
         col = mul(col, mix(0.62f, 1f, ss(0f, 0.62f, u)) * mix(0.78f, 1f, ss(0f, 0.14f, v)))

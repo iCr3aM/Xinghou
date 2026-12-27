@@ -304,6 +304,7 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uCloud", look.cloud)
         shader.setFloatUniform("uPrecip", look.precip)
         shader.setFloatUniform("uSnowHeavy", look.phenomena.snowHeaviness)
+        shader.setFloatUniform("uRainHeavy", look.phenomena.rainHeaviness)
         shader.setFloatUniform("uTop", look.top.red, look.top.green, look.top.blue)
         shader.setFloatUniform("uMid", look.mid.red, look.mid.green, look.mid.blue)
         shader.setFloatUniform("uBot", look.bottom.red, look.bottom.green, look.bottom.blue)
@@ -523,6 +524,42 @@ float lightningFlash(float2 uv, float t, float seed) {
     float r2 = 0.04 + 0.02 * hash21(float2(slot, 9.4));
     return env * exp(-dot(d, d) / r2);
 }
+float boltSegDist(float2 p, float2 a, float2 b) {
+    float2 pa = p - a;
+    float2 ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+    return length(pa - ba * h);
+}
+// 程序化分支闪电（对齐小米 thunder_frag 的分支结构，不使用任何图片纹理）：
+// 仅在与 lightningFlash 同一击穿槽位与脉冲窗口内绘制主干 + 两条分叉；无击穿时提前返回，开销接近 0。
+float lightningBolt(float2 uv, float t, float seed) {
+    float sec = t * 26.0;
+    float slotPos = sec / 6.0 + seed;
+    float slot = floor(slotPos);
+    float local = fract(slotPos) * 6.0;
+    if (step(hash21(float2(slot, seed + 1.7)), 0.38) < 0.5) return 0.0;
+    float boltEnv = exp(-abs(local - 0.18) * 55.0) + exp(-abs(local - 0.50) * 65.0) * 0.55;
+    if (boltEnv < 0.015) return 0.0;
+    float2 c = float2(0.26 + 0.48 * hash21(float2(slot, 3.1)), 0.26 + 0.24 * hash21(float2(slot, 7.7)));
+    float len = 0.16 + 0.12 * hash21(float2(slot, 11.3));
+    float dir = hash21(float2(slot, 13.9)) > 0.5 ? 1.0 : -1.0;
+    float2 p0 = c;
+    float2 p1 = c + float2((hash21(float2(slot, 17.1)) - 0.5) * 0.10, len * 0.34 * dir);
+    float2 p2 = p1 + float2((hash21(float2(slot, 19.3)) - 0.5) * 0.09, len * 0.32 * dir);
+    float2 p3 = p2 + float2((hash21(float2(slot, 23.7)) - 0.5) * 0.08, len * 0.34 * dir);
+    float2 f1 = p1 + float2((hash21(float2(slot, 29.1)) - 0.5) * 0.11, len * 0.30 * dir);
+    float2 f2 = f1 + float2((hash21(float2(slot, 31.7)) - 0.5) * 0.09, len * 0.26 * dir);
+    float2 g1 = p2 + float2((hash21(float2(slot, 37.3)) - 0.5) * 0.09, len * 0.22 * dir);
+    float d = boltSegDist(uv, p0, p1);
+    d = min(d, boltSegDist(uv, p1, p2));
+    d = min(d, boltSegDist(uv, p2, p3));
+    d = min(d, boltSegDist(uv, p1, f1));
+    d = min(d, boltSegDist(uv, f1, f2));
+    d = min(d, boltSegDist(uv, p2, g1));
+    float core = 1.0 - smoothstep(0.0002, 0.0022, d);
+    float glow = 1.0 - smoothstep(0.0, 0.018, d);
+    return (core * 0.95 + glow * 0.32) * boltEnv;
+}
 float ridged(float2 p) {
     float total = 0.0;
     float amp = 0.5;
@@ -548,6 +585,7 @@ uniform float uDust;
 uniform float uCloud;
 uniform float uPrecip;
 uniform float uSnowHeavy;
+uniform float uRainHeavy;
 uniform float3 uTop;
 uniform float3 uMid;
 uniform float3 uBot;
@@ -600,6 +638,15 @@ half4 main(float2 fragCoord) {
         col = mix(col, uCloudColor * shade, band * (0.10 + 0.50 * dustGrade) * billow);
         float streaks = pow(vnoise(float2(p.x * 3.4 - t * 8.0, p.y * 24.0 + t * 1.5)), 6.0);
         col += uCloudColor * streaks * 0.30 * uDust * smoothstep(0.34, 0.66, uv.y);
+        // 远日点水冰云带/极冠云：低尘冷色云团，仅 2 次 vnoise，无额外 fBm
+        if (uCloud > 0.01) {
+            float cw1 = vnoise(float2(p.x * 1.30 + t * 0.06, p.y * 2.20 + 0.5));
+            float cw2 = vnoise(float2(p.x * 2.70 - t * 0.09, p.y * 4.10 + 1.3));
+            float cf = cw1 * 0.66 + cw2 * 0.34;
+            float cm = smoothstep(0.52, 0.78, cf) * (0.30 + 0.45 * uCloud);
+            float cb = smoothstep(0.10, 0.40, uv.y) * (1.0 - smoothstep(0.82, 1.0, uv.y));
+            col = mix(col, mix(uCloudColor * 0.72, uCloudColor * 1.08, cw1), cm * cb);
+        }
         col += float3(0.82, 0.88, 1.0) * starfield(p * 150.0, t, 0.992) * 0.55 * uNight * (1.0 - smoothstep(0.45, 0.78, uv.y));
         } else if (uMode < 1.5) {
         // 地球夜间云层 + 月光 + 雨雪
@@ -622,37 +669,19 @@ half4 main(float2 fragCoord) {
         if (uPhenomena2.x > 0.01) {
             float lf = lightningFlash(uv, t, 1.0);
             col += float3(0.84, 0.91, 1.0) * lf * (0.55 + 0.65 * cov) * 0.95 * uPhenomena2.x;
+            col += float3(0.93, 0.97, 1.0) * lightningBolt(uv, t, 1.0) * 1.10 * uPhenomena2.x;
         }
         if (uPrecip > 0.5 && uPrecip < 1.5) {
-            float2 rg = float2(p.x * 90.0, p.y * 26.0 - t * 290.0);
+            float rh = max(uRainHeavy, 0.25);
+            float2 rg = float2(p.x * (70.0 + 55.0 * rh), p.y * (20.0 + 12.0 * rh) - t * (240.0 + 170.0 * rh));
             float2 rc = floor(rg);
             float2 rf = fract(rg) - 0.5;
             float2 ro = (float2(hash21(rc + 1.7), hash21(rc + 4.3)) - 0.5) * float2(0.6, 0.2);
             float rd = length((rf - ro) * float2(1.4, 0.35));
-            float rain = step(0.972, hash21(rc)) * smoothstep(0.16, 0.02, rd);
-            col += float3(0.68, 0.85, 0.96) * rain * 0.34 * smoothstep(0.12, 0.32, uv.y);
+            float rain = step(0.986 - 0.024 * rh, hash21(rc)) * smoothstep(0.16, 0.02, rd);
+            col += float3(0.68, 0.85, 0.96) * rain * (0.22 + 0.20 * rh) * smoothstep(0.12, 0.32, uv.y);
         } else if (uPrecip > 1.5) {
             col += float3(0.88, 0.93, 1.0) * snowField(p, t, uSnowHeavy, 0.0) * 0.72 * smoothstep(0.02, 0.14, uv.y);
-        }
-        // 霜花/雨滴屏幕贴附（仅对应天气条件）
-        if (uPhenomena3.x > 0.01) {
-            float2 fg = p * 36.0;
-            float2 fc = floor(fg);
-            float2 ff = fract(fg) - 0.5;
-            float fh = hash21(fc + 4.7);
-            float edge = smoothstep(0.55, 1.0, uv.y) + smoothstep(0.35, 0.0, min(uv.x, 1.0 - uv.x));
-            float crystal = smoothstep(0.30, 0.0, length(ff - (float2(hash21(fc + 1.1), hash21(fc + 8.3)) - 0.5) * 0.5)) * step(0.82, fh);
-            col += float3(0.86, 0.94, 1.0) * crystal * edge * 0.30 * uPhenomena3.x;
-        }
-        if (uPhenomena3.y > 0.01) {
-            float2 dg = p * 26.0;
-            float2 dc = floor(dg);
-            float2 df = fract(dg) - 0.5;
-            float dh = hash21(dc + 3.3);
-            float2 doff = (float2(hash21(dc + 1.9), hash21(dc + 6.1)) - 0.5) * 0.4;
-            float drop = smoothstep(0.11, 0.03, length((df - doff) * float2(1.0, 1.25))) * step(0.72, dh);
-            float trail = smoothstep(0.03, 0.0, abs((df.x - doff.x) * 2.4)) * smoothstep(0.36, 0.14, df.y - doff.y) * step(0.72, dh);
-            col += float3(0.72, 0.86, 1.0) * (drop * 0.22 + trail * 0.12) * uPhenomena3.y;
         }
     } else if (uMode < 2.5) {
         // 金星：硫酸云大气覆盖 + 超旋云带 + 硫酸云闪电（无地表）
@@ -799,19 +828,21 @@ half4 main(float2 fragCoord) {
         col = mix(col, volumeCloud, cloudMask * mix(0.72, 0.92, snowy));
         col += cloudLight * exp(-cloudField * 7.0) * (0.05 + 0.16 * uCloud);
         if (uPrecip > 0.5 && uPrecip < 1.5) {
-            float2 rg = float2(p.x * 90.0, p.y * 26.0 - t * 290.0);
+            float rh = max(uRainHeavy, 0.25);
+            float2 rg = float2(p.x * (68.0 + 54.0 * rh), p.y * (20.0 + 12.0 * rh) - t * (240.0 + 170.0 * rh));
             float2 rc = floor(rg);
             float2 rf = fract(rg) - 0.5;
             float2 ro = (float2(hash21(rc + 1.7), hash21(rc + 4.3)) - 0.5) * float2(0.6, 0.2);
             float rd = length((rf - ro) * float2(1.4, 0.35));
-            float rain = step(0.972, hash21(rc)) * smoothstep(0.16, 0.02, rd);
-            col += float3(0.68, 0.85, 0.96) * rain * 0.30 * smoothstep(0.10, 0.28, uv.y);
+            float rain = step(0.986 - 0.024 * rh, hash21(rc)) * smoothstep(0.16, 0.02, rd);
+            col += float3(0.68, 0.85, 0.96) * rain * (0.20 + 0.19 * rh) * smoothstep(0.10, 0.28, uv.y);
         } else if (uPrecip > 1.5) {
             col += float3(0.90, 0.94, 1.0) * snowField(p, t, uSnowHeavy, 0.0) * 0.92 * smoothstep(0.02, 0.12, uv.y);
         }
         if (uPhenomena2.x > 0.01) {
             float lf = lightningFlash(uv, t, 3.7);
             col += float3(0.86, 0.92, 1.0) * lf * (0.45 + 0.65 * cloudMask) * 0.90 * uPhenomena2.x;
+            col += float3(0.93, 0.97, 1.0) * lightningBolt(uv, t, 3.7) * 1.05 * uPhenomena2.x;
         }
     } else if (uMode < 9.5) {
         // 黑洞：事件视界阴影、光子环、吸积盘透镜与轨道热斑
@@ -935,6 +966,26 @@ half4 main(float2 fragCoord) {
         col += float3(0.82, 0.89, 1.0) * starfield(p * 150.0, t, 0.988) * 0.85 * (1.0 - smoothstep(0.72, 1.0, uv.y));
         col += float3(1.0, 0.94, 0.84) * starfield(p * 92.0 + 31.7, t, 0.984) * 0.65 * (1.0 - smoothstep(0.70, 1.0, uv.y));
     }
+    // 霜花/雨滴屏幕贴附：所有天体场景共用的表层（火星 CO₂ 霜、冥王星/木卫一/土卫二霜冰与地球雨滴），仅条件命中时执行。
+    if (uPhenomena3.x > 0.01) {
+        float2 fg = p * 36.0;
+        float2 fc = floor(fg);
+        float2 ff = fract(fg) - 0.5;
+        float fh = hash21(fc + 4.7);
+        float edge = smoothstep(0.55, 1.0, uv.y) + smoothstep(0.35, 0.0, min(uv.x, 1.0 - uv.x));
+        float crystal = smoothstep(0.30, 0.0, length(ff - (float2(hash21(fc + 1.1), hash21(fc + 8.3)) - 0.5) * 0.5)) * step(0.82, fh);
+        col += float3(0.86, 0.94, 1.0) * crystal * edge * 0.30 * uPhenomena3.x;
+    }
+    if (uPhenomena3.y > 0.01) {
+        float2 dg = p * 26.0;
+        float2 dc = floor(dg);
+        float2 df = fract(dg) - 0.5;
+        float dh = hash21(dc + 3.3);
+        float2 doff = (float2(hash21(dc + 1.9), hash21(dc + 6.1)) - 0.5) * 0.4;
+        float drop = smoothstep(0.11, 0.03, length((df - doff) * float2(1.0, 1.25))) * step(0.72, dh);
+        float trail = smoothstep(0.03, 0.0, abs((df.x - doff.x) * 2.4)) * smoothstep(0.36, 0.14, df.y - doff.y) * step(0.72, dh);
+        col += float3(0.72, 0.86, 1.0) * (drop * 0.22 + trail * 0.12) * uPhenomena3.y;
+    }
     col *= mix(0.70, 1.0, smoothstep(0.0, 0.62, uv.x));
     col *= mix(0.80, 1.0, smoothstep(0.0, 0.10, uv.y));
     col *= uExposure;
@@ -1019,6 +1070,7 @@ half4 main(float2 fragCoord) {
     if (uPhenomena2.x > 0.01) {
         float lf = lightningFlash(uv, t, 5.1);
         col += float3(0.86, 0.92, 1.0) * lf * (0.58 + 0.42 * gasField) * 0.86 * uPhenomena2.x;
+        col += float3(0.93, 0.97, 1.0) * lightningBolt(uv, t, 5.1) * 1.0 * uPhenomena2.x;
     }
     col = mix(col, uSkyLow * 0.45, smoothstep(0.88, 1.0, uv.y) * 0.5);
     col *= mix(0.62, 1.0, smoothstep(0.0, 0.62, uv.x)) * mix(0.78, 1.0, smoothstep(0.0, 0.14, uv.y));
@@ -1116,13 +1168,17 @@ half4 main(float2 fragCoord) {
     float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
     float alpha = 0.0;
-    // 前景云丝：2 次 vnoise 叠出缓慢漂移的薄云，从温度文字上方掠过（仅 uCloudVeil>0 时执行）
+    // 前景云层（2D 深度切割近似小米 cloud through text）：两层 vnoise 构成云团，移动切割面决定哪些云在前景；
+    // 仅在 uCloudVeil>0 时执行，无全屏 fBm/贴图采样，云团经过温度文字上方但保持白字可读。
     if (uCloudVeil > 0.01) {
-        float w1 = vnoise(float2(p.x * 1.15 + t * 0.035, p.y * 2.05 + 0.4));
-        float w2 = vnoise(float2(p.x * 2.45 - t * 0.052, p.y * 4.10 + 1.1));
-        float wisps = smoothstep(0.42, 0.78, w1 * 0.72 + w2 * 0.34);
-        float band = smoothstep(0.04, 0.42, uv.y) * (1.0 - smoothstep(0.90, 1.0, uv.y));
-        alpha += uCloudVeil * wisps * band * 0.30;
+        float w1 = vnoise(float2(p.x * 1.10 + t * 0.045, p.y * 2.00 + 0.4));
+        float w2 = vnoise(float2(p.x * 2.35 - t * 0.070, p.y * 3.90 + 1.1));
+        float cloudField = w1 * 0.68 + w2 * 0.32;
+        float cut = 0.48 + 0.10 * sin(t * 2.1);
+        float density = smoothstep(cut, cut + 0.24, cloudField);
+        float rim = smoothstep(cut + 0.16, cut + 0.32, cloudField) * (1.0 - smoothstep(cut + 0.32, cut + 0.46, cloudField));
+        float band = smoothstep(0.04, 0.38, uv.y) * (1.0 - smoothstep(0.88, 0.99, uv.y));
+        alpha += uCloudVeil * band * (density * (0.30 + 0.14 * density) + rim * 0.08);
     }
     if (uDust > 0.01) {
         if (uVeilMode > 0.5 && uVeilMode < 1.5) {

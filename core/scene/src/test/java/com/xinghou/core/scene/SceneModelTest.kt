@@ -108,6 +108,64 @@ class SceneModelTest {
     }
 
     @Test
+    fun marsCryoFrostWaterIceCloudAndRainIntensityDrawInSoftwareFallback() {
+        fun changed(a: IntArray, b: IntArray): Int {
+            var n = 0
+            for (i in a.indices) {
+                val d = kotlin.math.abs(((a[i] shr 16) and 0xFF) - ((b[i] shr 16) and 0xFF)) +
+                    kotlin.math.abs(((a[i] shr 8) and 0xFF) - ((b[i] shr 8) and 0xFF)) +
+                    kotlin.math.abs((a[i] and 0xFF) - (b[i] and 0xFF))
+                if (d > 12) n++
+            }
+            return n
+        }
+        val w = 160
+        val h = 120
+
+        // 火星水冰云：同色板下仅切换 uCloud，验证云团真正绘制。
+        val marsCloud = body(SceneKind.MARS_TWILIGHT, condition = "水冰云")
+        val cloudLook = sceneLookFor(marsCloud, heroPalette(marsCloud))
+        assertEquals(0.55f, cloudLook.cloud)
+        val withCloud = IntArray(w * h)
+        val noCloud = IntArray(w * h)
+        SceneSoftwareRenderer.render(cloudLook, w, h, 0.3f, 2, 2, withCloud)
+        SceneSoftwareRenderer.render(cloudLook.copy(cloud = 0f), w, h, 0.3f, 2, 2, noCloud)
+        assertTrue("水冰云应产生可见云团", changed(withCloud, noCloud) > 40)
+
+        // 火星 CO₂ 霜 / 冥王星极寒霜：公共尾部贴附应在对应场景生效。
+        val marsFrost = body(SceneKind.MARS_TWILIGHT, condition = "CO₂ 霜")
+        val frostLook = sceneLookFor(marsFrost, heroPalette(marsFrost))
+        assertEquals(1f, frostLook.phenomena.frost)
+        val frostOn = IntArray(w * h)
+        val frostOff = IntArray(w * h)
+        SceneSoftwareRenderer.render(frostLook, w, h, 0.3f, 2, 2, frostOn)
+        SceneSoftwareRenderer.render(frostLook.copy(phenomena = frostLook.phenomena.copy(frost = 0f)), w, h, 0.3f, 2, 2, frostOff)
+        assertTrue("火星 CO₂ 霜应绘制可见霜花", changed(frostOn, frostOff) > 8)
+
+        // 雨强三档：同场景下 uRainHeavy 应改变雨丝密度/速度/亮度。
+        val rain = body(SceneKind.EARTH_NIGHT_CLOUD, condition = "大雨")
+        val rainLook = sceneLookFor(rain, heroPalette(rain))
+        assertEquals(1f, rainLook.phenomena.rainHeaviness)
+        val heavy = IntArray(w * h)
+        val light = IntArray(w * h)
+        SceneSoftwareRenderer.render(rainLook, w, h, 0.3f, 2, 2, heavy)
+        SceneSoftwareRenderer.render(rainLook.copy(phenomena = rainLook.phenomena.copy(rainHeaviness = 0.25f)), w, h, 0.3f, 2, 2, light)
+        assertTrue("大雨雨丝应比小雨更密/更快/更亮", changed(heavy, light) > 12)
+    }
+
+    @Test
+    fun stormConditionAffectsCloudCoverAndDeckStorm() {
+        assertEquals(1f, sceneCloudCoverFor("尘暴"))
+        assertEquals(0.92f, sceneCloudCoverFor("大红斑 风暴"))
+        assertEquals(0.95f, sceneCloudCoverFor("氨云 雷暴"))
+        assertEquals(0.86f, sceneCloudCoverFor("CO₂ 霜"))
+        assertEquals(0.92f, sceneStormFor("极区 风暴"))
+        assertEquals(0.92f, sceneStormFor("氨云 雷暴"))
+        assertEquals(0.82f, sceneStormFor("尘暴"))
+        assertEquals(0.38f, sceneStormFor("水冰云"))
+    }
+
+    @Test
     fun earthNightMoonStaysIndependentFromSunAndOutsideTextZones() {
         val night = body(SceneKind.EARTH_NIGHT_CLOUD)
         val look = sceneLookFor(night, heroPalette(night), moonPhase = 0.5f, earthshine = 0.2f)

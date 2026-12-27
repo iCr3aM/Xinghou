@@ -118,7 +118,10 @@ object ClimateEngine {
             ClimateModelKind.MARS -> computeMars(spec, epochMillis, astro)
             ClimateModelKind.MOON -> computeMoon(spec, epochMillis, astro)
             ClimateModelKind.MERCURY -> computeMercury(spec, epochMillis, astro)
-            ClimateModelKind.VENUS -> computeConstant(spec, epochMillis, astro, "硫酸云", "硫酸云", WeatherGlyphKind.CLOUD)
+            ClimateModelKind.VENUS -> {
+                val (vc, vg) = venusCondition(epochMillis, spec.longitudeEastDeg)
+                computeConstant(spec, epochMillis, astro, vc, vc, vg)
+            }
             ClimateModelKind.GIANT -> computeGiant(spec, epochMillis, astro)
             ClimateModelKind.SUN -> {
                 val (sunCond, sunGlyph) = when (spec.bodyId) {
@@ -180,11 +183,12 @@ object ClimateEngine {
             HourlyPoint(
                 timeLabel = hourLabel(k, epochMillis),
                 temperatureC = kelvinToCelsius(tempK),
-                glyph = marsGlyph(tau, isDay = cosz > 0),
+                glyph = marsGlyph(tau, isDay = cosz > 0, lsDeg = astro.lsDeg, latDeg = spec.latitudeDeg),
             )
         }
 
-        val (dayCond, nightCond, dayGlyph, nightGlyph) = marsCondition(tau)
+        val (dayCond, nightCond, dayGlyph, nightGlyph) =
+            marsCondition(tau, astro.lsDeg, spec.latitudeDeg)
         val forecast15 = (0 until 15).map { k ->
             val t = epochMillis + k * solarOffsetMs
             val futureAstro = AstronomyEngine.mars24(t, spec.latitudeDeg, spec.longitudeEastDeg)
@@ -194,7 +198,8 @@ object ClimateEngine {
             else marsCurveK(futureAstro.lsDeg, futureAstro.sunDistanceAu, spec.latitudeDeg, futureTau, nstep)
             val hi = kelvinToCelsius(curve.maxOrNull() ?: currentK)
             val lo = kelvinToCelsius(curve.minOrNull() ?: currentK)
-            val (fDayCond, fNightCond, fDayGlyph, fNightGlyph) = marsCondition(futureTau)
+            val (fDayCond, fNightCond, fDayGlyph, fNightGlyph) =
+                marsCondition(futureTau, futureAstro.lsDeg, spec.latitudeDeg)
             ForecastDay(
                 label = forecastLabel(k, t),
                 dateText = forecastDate(t),
@@ -309,15 +314,76 @@ object ClimateEngine {
         return out
     }
 
-    private fun marsCondition(tau: Double): Quadruple = when {
-        tau < 0.5 -> Quadruple("晴", "晴 低温", WeatherGlyphKind.SUN, WeatherGlyphKind.MOON)
-        tau < 1.2 -> Quadruple("扬尘", "扬尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
-        tau < 3.0 -> Quadruple("高尘", "高尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
-        else -> Quadruple("尘暴", "尘暴", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+    /**
+     * 火星天气分型：沙尘按 τ 分级；低尘季按季节/纬度出现极区 CO₂ 霜、极冠云与远日点水冰云带（ACB）。
+     * 沙尘优先，避免尘暴季被云/霜覆盖。
+     */
+    private fun marsCondition(tau: Double, lsDeg: Double, latDeg: Double): Quadruple = when {
+        tau >= 3.0 -> Quadruple("尘暴", "尘暴", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+        tau >= 1.2 -> Quadruple("高尘", "高尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+        // 极区冬季霜与极冠云为局地现象，不被全球平均 τ 的轻度扬尘掩盖；强尘（≥1.2）仍优先。
+        marsPolarFrost(lsDeg, latDeg) ->
+            Quadruple("CO₂ 霜", "CO₂ 霜", WeatherGlyphKind.SNOW, WeatherGlyphKind.SNOW)
+        marsPolarHood(lsDeg, latDeg) ->
+            Quadruple("极冠云", "极冠云", WeatherGlyphKind.CLOUD, WeatherGlyphKind.CLOUD)
+        tau >= 0.5 -> Quadruple("扬尘", "扬尘", WeatherGlyphKind.DUST, WeatherGlyphKind.DUST)
+        marsAphelionCloudBelt(lsDeg, latDeg) ->
+            Quadruple("水冰云", "水冰云", WeatherGlyphKind.CLOUD, WeatherGlyphKind.CLOUD)
+        else -> Quadruple("晴", "晴 低温", WeatherGlyphKind.SUN, WeatherGlyphKind.MOON)
     }
 
-    private fun marsGlyph(tau: Double, isDay: Boolean): WeatherGlyphKind =
-        if (tau >= 0.5) WeatherGlyphKind.DUST else if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON
+    private fun marsPolarFrost(lsDeg: Double, latDeg: Double): Boolean {
+        val northWinter = latDeg >= 55.0 && lsDeg >= 190.0 && lsDeg <= 330.0
+        val southWinter = latDeg <= -55.0 && (lsDeg >= 10.0 && lsDeg <= 150.0)
+        return northWinter || southWinter
+    }
+
+    private fun marsPolarHood(lsDeg: Double, latDeg: Double): Boolean {
+        val north = latDeg >= 45.0 && lsDeg >= 150.0 && lsDeg < 190.0
+        val south = latDeg <= -45.0 && (lsDeg >= 330.0 || lsDeg <= 10.0)
+        return north || south
+    }
+
+    /** 远日点水冰云带：赤道至北纬约 30° 在 Ls 40°–145° 形成，低尘时最清晰。 */
+    private fun marsAphelionCloudBelt(lsDeg: Double, latDeg: Double): Boolean =
+        latDeg in -10.0..30.0 && lsDeg in 40.0..145.0
+
+    private fun marsGlyph(tau: Double, isDay: Boolean, lsDeg: Double, latDeg: Double): WeatherGlyphKind {
+        if (tau >= 0.5) return WeatherGlyphKind.DUST
+        val cond = marsCondition(tau, lsDeg, latDeg)
+        return when (cond.dayGlyph) {
+            WeatherGlyphKind.CLOUD, WeatherGlyphKind.SNOW -> cond.dayGlyph
+            else -> if (isDay) WeatherGlyphKind.SUN else WeatherGlyphKind.MOON
+        }
+    }
+
+    /** SplitMix64 混淆：槽位/日期/位置混合，避免线性等差锯齿导致的“固定周期感”。 */
+    private fun mix64(value: Long): Long {
+        var z = value + 0x9E3779B97F4A7C15UL.toLong()
+        z = (z xor (z ushr 30)) * 0xBF58476D1CE4E5B9UL.toLong()
+        z = (z xor (z ushr 27)) * 0x94D049BB133111EBUL.toLong()
+        return z xor (z ushr 31)
+    }
+
+    private fun roll100(vararg parts: Long): Int {
+        var h = 0L
+        for (part in parts) h = mix64(h xor part)
+        return ((h ushr 33).toInt() and 0x7FFF) % 100
+    }
+
+    /**
+     * 金星条件由 12 小时确定性槽位哈希驱动：以硫酸云为底色，
+     * 偶发云内放电（真实闪电证据仍有争议，仅作弱概率呈现）与云顶超旋条纹。
+     */
+    private fun venusCondition(epochMillis: Long, longitudeEastDeg: Double): Pair<String, WeatherGlyphKind> {
+        val slot = Math.floorDiv(epochMillis, 12L * 3_600_000L)
+        val roll = roll100(slot, 0x56454E5553L, Math.round(longitudeEastDeg).toLong())
+        return when {
+            roll < 18 -> "硫酸云 云内放电" to WeatherGlyphKind.CLOUD
+            roll < 40 -> "硫酸云 超旋" to WeatherGlyphKind.CLOUD
+            else -> "硫酸云" to WeatherGlyphKind.CLOUD
+        }
+    }
 
     private fun computeMoon(spec: ClimateSpec, epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {
         val curve = airlessCurveK("moon", spec.latitudeDeg, nstep = 120, cycles = 4)
@@ -629,11 +695,40 @@ object ClimateEngine {
         val ref = t1 * Math.pow(p, alpha)
         val latTerm = spec.latitudeAmpK * (1.0 / 3.0 - sin(spec.latitudeDeg * DEG) * sin(spec.latitudeDeg * DEG))
         val tempC = kelvinToCelsius(ref + latTerm)
+        val slot = Math.floorDiv(epochMillis, 6L * 3_600_000L)
+        val roll = roll100(
+            slot,
+            spec.bodyId.hashCode().toLong(),
+            Math.round(spec.latitudeDeg * 10.0),
+            Math.round(spec.longitudeEastDeg * 10.0),
+        )
+        val lat = spec.latitudeDeg
         val condition = when (spec.bodyId) {
-            "jupiter" -> "氨云"
-            "saturn" -> if (kotlin.math.abs(spec.latitudeDeg) >= 70.0) "六边形急流" else "纬向云带"
-            "uranus" -> "甲烷云"
-            "neptune" -> "强风"
+            "jupiter" -> when {
+                // 大红斑位于约 22°S，随木星自转移动；此处按纬度带常驻。
+                lat in -28.0..-16.0 -> "大红斑 风暴"
+                // 两极为多气旋聚集的极区风暴群，不标成氨云雷暴。
+                kotlin.math.abs(lat) >= 70.0 -> "极区 风暴"
+                roll < 22 -> "氨云 雷暴"
+                else -> "氨云"
+            }
+            "saturn" -> when {
+                lat >= 70.0 -> "六边形急流"
+                lat <= -70.0 -> "极区 风暴"
+                roll < 20 -> "氨云 雷暴"
+                else -> "纬向云带"
+            }
+            "uranus" -> when {
+                kotlin.math.abs(lat) >= 60.0 -> "极区 甲烷霾"
+                roll < 18 -> "甲烷云 风暴"
+                else -> "甲烷云"
+            }
+            "neptune" -> when {
+                // 大暗斑在南半球中低纬（约 20°S–40°S）生消，按槽位偶发出现。
+                lat in -60.0..-10.0 && roll < 35 -> "大暗斑 风暴"
+                roll < 40 -> "甲烷云"
+                else -> "强风"
+            }
             else -> "云带"
         }
         val windText = when (spec.bodyId) {
@@ -757,23 +852,35 @@ object ClimateEngine {
         return when {
             roll < chance -> {
                 val prob = (chance + 18).coerceIn(20, 95)
+                val latKey = Math.round(spec.latitudeDeg * 100.0)
+                val lonKey = Math.round(spec.longitudeEastDeg * 100.0)
+                val intensityRoll = roll100(seed.toLong(), dateEpochDay, dayIndex.toLong(), latKey, lonKey, 1L)
                 if (snow) {
-                    EarthDayState("降雪", WeatherGlyphKind.SNOW, "降雪", WeatherGlyphKind.SNOW, prob, 1.8, 92)
+                    val (cond, mm) = when {
+                        baseHighC <= -8.0 && intensityRoll >= 70 -> "大雪" to 4.5
+                        baseHighC >= -3.0 && intensityRoll < 35 -> "小雪" to 1.0
+                        else -> "降雪" to 1.8
+                    }
+                    EarthDayState(cond, WeatherGlyphKind.SNOW, cond, WeatherGlyphKind.SNOW, prob, mm, 92)
                 } else {
                     // 暖湿地区的降雨中按确定性独立抽签生成雷阵雨：干燥/寒冷点位不出现，
                     // 避免所有雨天都变成雷暴；阈值随基温分档（约 20%–42% 的暖湿雨天）。
                     val warmHumid = baseHighC >= 18.0 && (spec.humidityBasePct ?: 55.0) >= 60.0
-                    val thunderHash = ((seed.toLong() * 2_654_435_761L + dateEpochDay * 40_503L + dayIndex * 913L) ushr 11)
-                        .toInt().and(0x7FFF)
                     val thunderChance = when {
                         baseHighC >= 26.0 -> 42
                         baseHighC >= 22.0 -> 32
                         else -> 20
                     }
-                    if (warmHumid && thunderHash % 100 < thunderChance) {
+                    val thunderRoll = roll100(seed.toLong(), dateEpochDay, dayIndex.toLong(), latKey, lonKey, 2L)
+                    if (warmHumid && thunderRoll < thunderChance) {
                         EarthDayState("雷阵雨", WeatherGlyphKind.RAIN, "雷阵雨", WeatherGlyphKind.RAIN, prob, 7.5, 96)
                     } else {
-                        EarthDayState("小雨", WeatherGlyphKind.RAIN, "小雨", WeatherGlyphKind.RAIN, prob, 2.6, 90)
+                        val (cond, mm) = when {
+                            intensityRoll < 15 -> "大雨" to 9.0
+                            intensityRoll < 48 -> "中雨" to 4.8
+                            else -> "小雨" to 2.6
+                        }
+                        EarthDayState(cond, WeatherGlyphKind.RAIN, cond, WeatherGlyphKind.RAIN, prob, mm, 90)
                     }
                 }
             }

@@ -52,6 +52,16 @@ class ParticleModelTest {
         val iron = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "铁雨 傍晚", SceneQuality.HIGH)
         assertEquals(ParticleParams.TYPE_RAIN, iron.type)
         assertTrue(rain.colorArgb != iron.colorArgb)
+
+        // 地球雨雪强度分档应驱动 GLES 粒子速度/不透明度
+        val lightRain = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.HIGH)
+        val heavyRain = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "大雨", SceneQuality.HIGH)
+        assertTrue(heavyRain.speed > lightRain.speed)
+        assertTrue(heavyRain.opacity > lightRain.opacity)
+        val smallSnow = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雪", SceneQuality.HIGH)
+        val bigSnow = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "大雪", SceneQuality.HIGH)
+        assertTrue(bigSnow.speed > smallSnow.speed)
+        assertTrue(bigSnow.opacity > smallSnow.opacity)
     }
 
     @Test
@@ -86,5 +96,11 @@ class ParticleModelTest {
         val venus = particleParamsFor(SceneKind.VENUS_CLOUD, "硫酸云 酸雨", SceneQuality.HIGH)
         assertEquals(ParticleParams.TYPE_NONE, venus.type)
         assertEquals(0, venus.count)
+        // 气态巨行星云顶的氨云雷暴/极区甲烷霾不叠加地球式雨滴或尘粒
+        listOf("氨云 雷暴", "极区 甲烷霾", "大红斑 风暴").forEach { cond ->
+            val jupiter = particleParamsFor(SceneKind.JUPITER_BANDS, cond, SceneQuality.HIGH)
+            assertEquals("$cond", ParticleParams.TYPE_NONE, jupiter.type)
+            assertEquals(0, jupiter.count)
+        }
     }
 }

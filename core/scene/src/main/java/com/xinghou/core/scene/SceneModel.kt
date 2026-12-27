@@ -55,14 +55,16 @@ data class SceneLook(
 /** 天气 → 云量/风暴强度（与质量档无关，AGSL/GLES/回退共用）。 */
 fun sceneCloudCoverFor(condition: String): Float = when {
     condition.contains("尘暴") -> 1f
+    condition.contains("风暴") -> 0.92f
     condition.contains("雷") || condition.contains("暴") -> 0.95f
     condition.contains("晴") -> 0.45f
-    condition.contains("云") || condition.contains("霾") || condition.contains("风") -> 0.86f
+    condition.contains("云") || condition.contains("霾") || condition.contains("霜") || condition.contains("风") -> 0.86f
     else -> 0.68f
 }
 
 fun sceneStormFor(condition: String): Float = when {
-    condition.contains("强风") || condition.contains("雷") || condition.contains("铁雨") ||
+    condition.contains("雷暴") || condition.contains("风暴") || condition.contains("雷") -> 0.92f
+    condition.contains("强风") || condition.contains("铁雨") ||
         condition.contains("熔岩") || condition.contains("尘暴") -> 0.82f
     condition.contains("云") || condition.contains("霾") -> 0.38f
     else -> 0.22f
@@ -87,8 +89,11 @@ fun sceneLookFor(
     val sunPos: Offset
     when (kind) {
         SceneKind.MARS_TWILIGHT -> {
-            mode = 0f; cloud = 0f; precip = 0f
-            cloudColor = Color(0xFFD2A066); sunColor = Color(0xFFF4C98E); sunPos = Offset(0.80f, 0.26f)
+            mode = 0f
+            cloud = if (cond.contains("云")) 0.55f else 0f
+            precip = 0f
+            cloudColor = if (cond.contains("云")) Color(0xFFB8CBE6) else Color(0xFFD2A066)
+            sunColor = Color(0xFFF4C98E); sunPos = Offset(0.80f, 0.26f)
         }
         SceneKind.EARTH_NIGHT_CLOUD -> {
             if (alpine) {

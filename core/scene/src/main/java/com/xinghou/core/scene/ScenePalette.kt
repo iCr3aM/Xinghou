@@ -83,6 +83,38 @@ fun heroPalette(body: CelestialBody): HeroPalette {
                 divider = GlassDivider,
                 textSecondary = Color(0xCCF3E6D8),
             )
+            condition.contains("水冰云") || condition.contains("极冠云") -> HeroPalette(
+                top = Color(0xFF2B2634),
+                mid = Color(0xFF6A5E72),
+                bottom = Color(0xFF1D1A26),
+                accentStart = accentStart,
+                accentMid = accentMid,
+                accentEnd = accentEnd,
+                dustLevel = 0.12f,
+                contentTop = Color(0xFF2A2532),
+                contentMid = Color(0xFF1E1A26),
+                contentBottom = Color(0xFF13101A),
+                cardTint = GlassCardTint,
+                cardStroke = GlassCardStroke,
+                divider = GlassDivider,
+                textSecondary = Color(0xCCE9E4F2),
+            )
+            condition.contains("霜") -> HeroPalette(
+                top = Color(0xFF232A38),
+                mid = Color(0xFF4C5A70),
+                bottom = Color(0xFF161C28),
+                accentStart = accentStart,
+                accentMid = accentMid,
+                accentEnd = accentEnd,
+                dustLevel = 0.06f,
+                contentTop = Color(0xFF222836),
+                contentMid = Color(0xFF181D29),
+                contentBottom = Color(0xFF10141D),
+                cardTint = GlassCardTint,
+                cardStroke = GlassCardStroke,
+                divider = GlassDivider,
+                textSecondary = Color(0xCCE2E9F4),
+            )
             else -> defaultPalette(scene.topColor, scene.midColor, scene.bottomColor,
                 accentStart, accentMid, accentEnd, 0f)
         }

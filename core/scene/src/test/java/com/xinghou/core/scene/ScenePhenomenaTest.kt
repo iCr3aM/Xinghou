@@ -33,7 +33,8 @@ class ScenePhenomenaTest {
         assertEquals(0f, scenePhenomenaFor(SceneKind.HOT_JUPITER, "铁雨", 10.0).lightning, 1e-6f)
         assertEquals(0f, scenePhenomenaFor(SceneKind.EXO_HOT_JUPITER, "铁雨", 10.0).lightning, 1e-6f)
         val venus = scenePhenomenaFor(SceneKind.VENUS_CLOUD, "硫酸云", 10.0)
-        assertTrue(venus.lightning in 0.2f..0.8f)
+        assertEquals(0f, venus.lightning, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.VENUS_CLOUD, "硫酸云 超旋", 10.0).lightning, 1e-6f)
     }
 
     @Test
@@ -62,6 +63,33 @@ class ScenePhenomenaTest {
         assertEquals(1f, scenePhenomenaFor(SceneKind.PLUTO_ICE, "晴", 10.0).icePlain, 1e-6f)
         assertEquals(1f, scenePhenomenaFor(SceneKind.JUPITER_BANDS, "晴", 10.0).vortex, 1e-6f)
         assertEquals(0f, scenePhenomenaFor(SceneKind.MOON_NIGHT, "晴", 10.0).ring, 1e-6f)
+    }
+
+    @Test
+    fun rainHeavinessAndCryoFrostCoverNewClimateConditions() {
+        assertEquals(0.25f, rainHeavinessFor("小雨"), 1e-6f)
+        assertEquals(0.55f, rainHeavinessFor("中雨"), 1e-6f)
+        assertEquals(1f, rainHeavinessFor("大雨"), 1e-6f)
+        assertEquals(0.85f, rainHeavinessFor("雷阵雨"), 1e-6f)
+        assertEquals(0f, rainHeavinessFor("晴"), 1e-6f)
+        assertEquals(0.25f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", 10.0).rainHeaviness, 1e-6f)
+        assertEquals(0.55f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "中雨", 10.0).rainHeaviness, 1e-6f)
+        assertEquals(1f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "大雨", 10.0).rainHeaviness, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.MARS_TWILIGHT, "大雨", 10.0).rainHeaviness, 1e-6f)
+
+        assertEquals(1f, scenePhenomenaFor(SceneKind.MARS_TWILIGHT, "CO₂ 霜", 10.0).frost, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.MARS_TWILIGHT, "水冰云", 10.0).frost, 1e-6f)
+        assertEquals(1f, scenePhenomenaFor(SceneKind.PLUTO_ICE, "极寒", 10.0).frost, 1e-6f)
+        assertEquals(1f, scenePhenomenaFor(SceneKind.IO, "SO₂ 霜", 10.0).frost, 1e-6f)
+        assertEquals(1f, scenePhenomenaFor(SceneKind.ENCELADUS, "冰喷泉 减弱", 10.0).frost, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.MOON_NIGHT, "晴", 10.0).frost, 1e-6f)
+
+        assertEquals(0.35f, scenePhenomenaFor(SceneKind.VENUS_CLOUD, "硫酸云 云内放电", 10.0).lightning, 1e-6f)
+        assertEquals(1.35f, scenePhenomenaFor(SceneKind.VENUS_CLOUD, "硫酸云 超旋", 10.0).venusSuperRotation, 1e-6f)
+        assertEquals(1f, scenePhenomenaFor(SceneKind.VENUS_CLOUD, "硫酸云", 10.0).venusSuperRotation, 1e-6f)
+        assertEquals(1f, scenePhenomenaFor(SceneKind.JUPITER_BANDS, "氨云 雷暴", 10.0).lightning, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.JUPITER_BANDS, "大红斑 风暴", 10.0).lightning, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.JUPITER_BANDS, "极区 风暴", 10.0).lightning, 1e-6f)
     }
 
     @Test

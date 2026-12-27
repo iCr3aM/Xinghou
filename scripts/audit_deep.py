@@ -195,10 +195,16 @@ def audit_logic_guards() -> None:
           "AGSL snowFlakeLayer/snowField + 软件回退 + SoftWeatherVeil")
     check("uniform float uCloudVeil;" in shader_src and "uniform float uSnowHeavy;" in shader_src
           and "if (uCloudVeil > 0.01)" in shader_src
-          and "alpha += uCloudVeil * wisps * band * 0.30;" in shader_src
+          and "float cloudField = w1 * 0.68 + w2 * 0.32;" in shader_src
+          and "float cut = 0.48 + 0.10 * sin(t * 2.1);" in shader_src
+          and "smoothstep(cut, cut + 0.24, cloudField)" in shader_src
+          and "alpha += uCloudVeil * band * (density * (0.30 + 0.14 * density) + rim * 0.08);" in shader_src
+          and "alpha += uCloudVeil * wisps * band * 0.30;" not in shader_src
           and "shader.setFloatUniform(\"uCloudVeil\", look.cloudVeil)" in shader_src
           and "shader.setFloatUniform(\"uSnowHeavy\", look.snowHeavy)" in shader_src
           and "shader.setFloatUniform(\"uSnowHeavy\", look.phenomena.snowHeaviness)" in shader_src
+          and "shader.setFloatUniform(\"uRainHeavy\", look.phenomena.rainHeaviness)" in shader_src
+          and "uniform float uRainHeavy;" in shader_src
           and "foregroundCloudFor(kind, cond)" in shader_src
           and "cloudVeil = cloudVeil" in shader_src
           and "snow = look.mode == 2f" in shader_src
@@ -208,8 +214,62 @@ def audit_logic_guards() -> None:
           and "val wetHigh = mixc(top, mid, 0.30f)" in soft_scene_src
           and "val clearSky = mixc(skyHigh, skyLow, skyVertical)" in soft_scene_src
           and "foregroundCloudFor(" in read("core/scene/src/main/java/com/xinghou/core/scene/ScenePhenomena.kt"),
-          "云遮字与高山雪天守卫：VEIL 前景云丝 uCloudVeil + 前景雪 uSnowHeavy + 高山雨雪切到 uTop/uMid/uBot 阴天色板",
+          "云遮字与高山雪天守卫：VEIL 深度切割云团（2 层 vnoise + 移动 cut，无全屏 fBm）+ 前景雪/雨强 uSnowHeavy/uRainHeavy + 高山雨雪切到阴天色板",
           "VEIL_AGSL + WeatherVeil + SKY mode 8 + SceneFallback + ScenePhenomena")
+    climate_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt")
+    phenomena_src = read("core/scene/src/main/java/com/xinghou/core/scene/ScenePhenomena.kt")
+    model_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneModel.kt")
+    check("val rainHeaviness: Float = 0f" in phenomena_src
+          and "fun rainHeavinessFor(condition: String): Float" in phenomena_src
+          and "condition.contains(\"大雨\") -> 1f" in phenomena_src
+          and "condition.contains(\"中雨\") || condition.contains(\"阵雨\") -> 0.55f" in phenomena_src
+          and "rainHeaviness = if (kind == SceneKind.EARTH_NIGHT_CLOUD && rainy) rainHeavinessFor(condition) else 0f" in phenomena_src
+          and shader_src.count("float rh = max(uRainHeavy, 0.25);") == 2
+          and "0.986 - 0.024 * rh" in shader_src
+          and "0.972" not in shader_src and "290.0" not in shader_src
+          and soft_scene_src.count("val rh = max(ph.rainHeaviness, 0.25f)") == 2
+          and "0.986f - 0.024f * rh" in soft_scene_src
+          and "0.972" not in soft_scene_src and "290f" not in soft_scene_src
+          and "EarthDayState(\"小雨\"" not in climate_src
+          and "intensityRoll < 15 -> \"大雨\"" in climate_src
+          and "baseHighC <= -8.0 && intensityRoll >= 70 -> \"大雪\"" in climate_src
+          and "baseHighC >= -3.0 && intensityRoll < 35 -> \"小雪\"" in climate_src
+          and "private fun roll100(vararg parts: Long): Int" in climate_src
+          and "snap.hourly.mapNotNull { it.precipitationMm }.maxOrNull()" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/AtmosphericEnricher.kt")
+          and "type == ParticleParams.TYPE_RAIN && rainHeavy > 0f -> 0.68f + 0.32f * rainHeavy" in read("core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt"),
+          "气候强度守卫：地球小/中/大雨与小雪/降雪/大雪分级，uRainHeavy 驱动雨丝密度/速度/透明度三路径一致；旧雨丝门限已移除；指标雨量与逐时同源、GLES 粒子接入强度",
+          "ClimateEngine earthDayState + ScenePhenomena rainHeaviness + AGSL/软件雨丝")
+    frost_shader_pos = shader_src.find("// 霜花/雨滴屏幕贴附：所有天体场景共用的表层")
+    frost_soft_pos = soft_scene_src.find("// 霜花/雨滴：所有天体场景共用的表层")
+    check("private fun marsCondition(tau: Double, lsDeg: Double, latDeg: Double)" in climate_src
+          and "marsPolarFrost" in climate_src and "marsPolarHood" in climate_src
+          and "marsAphelionCloudBelt" in climate_src
+          and "Quadruple(\"CO₂ 霜\"" in climate_src
+          and "Quadruple(\"水冰云\"" in climate_src
+          and "Quadruple(\"极冠云\"" in climate_src
+          and "private fun venusCondition(epochMillis: Long, longitudeEastDeg: Double)" in climate_src
+          and "\"硫酸云 云内放电\"" in climate_src and "\"硫酸云 超旋\"" in climate_src
+          and "\"大红斑 风暴\"" in climate_src and "\"大暗斑 风暴\"" in climate_src
+          and "\"极区 甲烷霾\"" in climate_src and "\"氨云 雷暴\"" in climate_src
+          and "lat >= 70.0 -> \"六边形急流\"" in climate_src and "lat <= -70.0 -> \"极区 风暴\"" in climate_src
+          and "if (condition.contains(\"放电\")) 0.35f else 0f" in phenomena_src
+          and "if (condition.contains(\"超旋\")) 1.35f else 1f" in phenomena_src
+          and "// 远日点水冰云带/极冠云：低尘冷色云团，仅 2 次 vnoise，无额外 fBm" in shader_src
+          and "if (uCloud > 0.01) {" in shader_src and "if (cloud > 0.01f) {" in soft_scene_src
+          and "cloud = if (cond.contains(\"云\")) 0.55f else 0f" in model_src
+          and "SceneKind.MARS_TWILIGHT -> condition.contains(\"霜\")" in phenomena_src
+          and "SceneKind.PLUTO_ICE -> condition.contains(\"极寒\") || condition.contains(\"霜\") || condition.contains(\"冰\")" in phenomena_src
+          and "SceneKind.IO -> condition.contains(\"霜\")" in phenomena_src
+          and "SceneKind.ENCELADUS -> condition.contains(\"冰\") || condition.contains(\"霜\")" in phenomena_src
+          and shader_src.count("if (uPhenomena3.x > 0.01)") == 1
+          and soft_scene_src.count("if (ph.frost > 0.01f)") == 1
+          and "// 霜花/雨滴屏幕贴附（仅对应天气条件）" not in shader_src
+          and frost_shader_pos > shader_src.find("} else if (uMode < 16.5)")
+          and frost_soft_pos > soft_scene_src.find("16 -> {")
+          and "// 霜花/雨滴屏幕贴附：所有天体场景共用的表层" in shader_src
+          and "// 霜花/雨滴：所有天体场景共用的表层" in soft_scene_src,
+          "天体气候扩展守卫：火星极区霜/极冠云优先于轻度扬尘、远日点水冰云（低尘冷色 2×vnoise）、金星云内放电/超旋、巨行星大红斑/暗斑/极区风暴/雷暴/极区甲烷霾；霜与雨滴位于所有 mode 分支之后的公共尾部（证伪旧 mode1 内嵌）",
+          "ClimateEngine + ScenePhenomena + SceneModel + ShaderScene/SceneSoftwareRenderer")
     check("float cloudHigh = vnoise(cloudUv * 2.9" in shader_src
           and "fbm(cloudUv * 3.1" not in shader_src
           and "fbm(cloudUv * 0.75 + float2(0.12, 0.78))" not in shader_src
@@ -236,11 +296,37 @@ def audit_logic_guards() -> None:
           and "style < 0.5f || (style > 3.5f && style < 4.5f) || storm > 0.72f" not in soft_scene_src
           and "look.phenomena.lightning > 0.01f" in soft_scene_src
           and "sin(uv.x * aspect * 9.0" not in gles_src
-          and "lightningFlashG(vec2(uv.x, 1.0 - uv.y), uPhase, 1.0)" in gles_src
+          and "vec2 uvTop = vec2(uv.x, 1.0 - uv.y);" in gles_src
+          and "lightningFlashG(uvTop, uPhase, 1.0)" in gles_src
+          and "lightningBoltG(uvTop, uPhase, 1.0)" in gles_src
+          and "float boltSegDist(" in shader_src
+          and "float lightningBolt(float2 uv, float t, float seed)" in shader_src
+          and "if (boltEnv < 0.015) return 0.0;" in shader_src
+          and "d = min(d, boltSegDist(uv, p1, f1));" in shader_src
+          and "d = min(d, boltSegDist(uv, p2, g1));" in shader_src
+          and "float core = 1.0 - smoothstep(0.0002, 0.0022, d);" in shader_src
+          and "float core = 1.0 - smoothstep(0.0002, 0.0022, d);" in gles_src
+          and "lightningBolt(uv, t, 3.7) * 1.05 * uPhenomena2.x" in shader_src
+          and "lightningBolt(uv, t, 5.1) * 1.0 * uPhenomena2.x" in shader_src
+          and "float boltSegDistG(" in gles_src
+          and "float lightningBoltG(vec2 uvTop, float phase, float seed)" in gles_src
+          and "if (boltEnv < 0.015) return 0.0;" in gles_src
+          and "d = min(d, boltSegDistG(uvTop, p1, f1));" in gles_src
+          and "float sulfuricMask = step(0.5, uPhenomena2.y);" in gles_src
+          and "float boltK = 1.10 * (1.0 - sulfuricMask);" in gles_src
+          and "private fun boltSegDist(" in soft_scene_src
+          and "private fun lightningBolt(u: Float, v: Float, seed: Float)" in soft_scene_src
+          and "if (env < 0.015f) return 0f" in soft_scene_src
+          and "d = min(d, boltSegDist(u, v, f1x, f1y, f2x, f2y))" in soft_scene_src
+          and "d = min(d, boltSegDist(u, v, p2x, p2y, g1x, g1y))" in soft_scene_src
+          and "val core = 1f - ss(0.0002f, 0.0022f, d)" in soft_scene_src
+          and "lightningBolt(u, v, 1f) * 1.10f * ph.lightning" in soft_scene_src
+          and "lightningBolt(u, v, 3.7f) * 1.05f * ph.lightning" in soft_scene_src
+          and "lightningBolt(u, v, 5.1f)" in soft_scene_src
           and "float active =" not in shader_src and "float active =" not in gles_src
           and "float strikeOn =" in shader_src and "float strikeOn =" in gles_src,
-          "闪电守卫：局部云内多脉冲三路径同式；DECK 由 uPhenomena2.x 门控，禁止常驻正弦亮带与铁雨常亮旧实现",
-          "AGSL lightningFlash + GlesShaders lightningFlashG + 软件回退")
+          "闪电守卫：局部云内多脉冲 + 程序化分支主干/两叉三路径同式、无击穿提前返回；DECK 由 uPhenomena2.x 门控，禁止常驻正弦亮带与铁雨常亮旧实现",
+          "AGSL lightningFlash/lightningBolt + GlesShaders + 软件回退")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
     presentation_path = ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/forecast/FifteenDayPresentation.kt"
     presentation = presentation_path.read_text(encoding="utf-8-sig", errors="replace") if presentation_path.is_file() else ""

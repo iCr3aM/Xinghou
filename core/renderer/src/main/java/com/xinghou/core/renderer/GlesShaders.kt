@@ -103,6 +103,42 @@ float lightningFlashG(vec2 uvTop, float phase, float seed) {
     return env * exp(-dot(d, d) / r2);
 }
 
+float boltSegDistG(vec2 p, vec2 a, vec2 b) {
+    vec2 pa = p - a;
+    vec2 ba = b - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+    return length(pa - ba * h);
+}
+
+float lightningBoltG(vec2 uvTop, float phase, float seed) {
+    float sec = phase * 26.0;
+    float slotPos = sec / 6.0 + seed;
+    float slot = floor(slotPos);
+    float local = fract(slotPos) * 6.0;
+    if (step(hash21(vec2(slot, seed + 1.7)), 0.38) < 0.5) return 0.0;
+    float boltEnv = exp(-abs(local - 0.18) * 55.0) + exp(-abs(local - 0.50) * 65.0) * 0.55;
+    if (boltEnv < 0.015) return 0.0;
+    vec2 c = vec2(0.26 + 0.48 * hash21(vec2(slot, 3.1)), 0.26 + 0.24 * hash21(vec2(slot, 7.7)));
+    float len = 0.16 + 0.12 * hash21(vec2(slot, 11.3));
+    float dir = hash21(vec2(slot, 13.9)) > 0.5 ? 1.0 : -1.0;
+    vec2 p0 = c;
+    vec2 p1 = c + vec2((hash21(vec2(slot, 17.1)) - 0.5) * 0.10, len * 0.34 * dir);
+    vec2 p2 = p1 + vec2((hash21(vec2(slot, 19.3)) - 0.5) * 0.09, len * 0.32 * dir);
+    vec2 p3 = p2 + vec2((hash21(vec2(slot, 23.7)) - 0.5) * 0.08, len * 0.34 * dir);
+    vec2 f1 = p1 + vec2((hash21(vec2(slot, 29.1)) - 0.5) * 0.11, len * 0.30 * dir);
+    vec2 f2 = f1 + vec2((hash21(vec2(slot, 31.7)) - 0.5) * 0.09, len * 0.26 * dir);
+    vec2 g1 = p2 + vec2((hash21(vec2(slot, 37.3)) - 0.5) * 0.09, len * 0.22 * dir);
+    float d = boltSegDistG(uvTop, p0, p1);
+    d = min(d, boltSegDistG(uvTop, p1, p2));
+    d = min(d, boltSegDistG(uvTop, p2, p3));
+    d = min(d, boltSegDistG(uvTop, p1, f1));
+    d = min(d, boltSegDistG(uvTop, f1, f2));
+    d = min(d, boltSegDistG(uvTop, p2, g1));
+    float core = 1.0 - smoothstep(0.0002, 0.0022, d);
+    float glow = 1.0 - smoothstep(0.0, 0.018, d);
+    return (core * 0.95 + glow * 0.32) * boltEnv;
+}
+
 ${CloudShader.GLSL}
 
 ${FogShader.GLSL}
@@ -158,10 +194,15 @@ void main() {
         col += vec3(0.42, 0.60, 1.0) * exp(-sd2 * 18.0) * 0.38 * uPhenomena.x * atmosphere;
         col = mix(col, vec3(0.70, 0.84, 1.0), smoothstep(0.020, 0.004, sd2) * 0.52 * uPhenomena.x * atmosphere);
     }
-    // 雷暴闪电：局部云内多脉冲闪光（仅真实雷暴/硫酸云条件）
+    // 雷暴闪电：局部云内多脉冲闪光（仅真实雷暴/金星云内放电条件；金星与 AGSL 一致只闪不画主干）
     if (uPhenomena2.x > 0.01) {
-        float lf = lightningFlashG(vec2(uv.x, 1.0 - uv.y), uPhase, 1.0);
-        col += vec3(0.84, 0.91, 1.0) * lf * 0.95 * uPhenomena2.x;
+        vec2 uvTop = vec2(uv.x, 1.0 - uv.y);
+        float sulfuricMask = step(0.5, uPhenomena2.y);
+        float flashK = mix(0.95, 0.60, sulfuricMask);
+        float boltK = 1.10 * (1.0 - sulfuricMask);
+        float lf = lightningFlashG(uvTop, uPhase, 1.0);
+        col += vec3(0.84, 0.91, 1.0) * lf * flashK * uPhenomena2.x;
+        col += vec3(0.93, 0.97, 1.0) * lightningBoltG(uvTop, uPhase, 1.0) * boltK * uPhenomena2.x;
     }
     // 土星环 / 气态涡旋（大红斑 / 海王星暗斑 / 热斑）
     if (uMode > 1.5 && uMode < 2.5) {
