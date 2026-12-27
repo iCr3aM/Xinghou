@@ -58,13 +58,19 @@ class AlertEngineTest {
         val noDrop = input.copy(yesterdayLowC = 1)
         val none = AlertEngine.generate(noDrop, now)
         assertTrue(none.none { it.title.contains("寒潮") })
-        assertTrue(none.any { it.title == "降温风险" && it.kind == HazardKind.RISK })
+        // 常年低温且无明显降温时不再生成「降温风险」卡
+        assertTrue(none.none { it.title == "降温风险" })
+        val steadyCold = AlertEngine.generate(
+            base("earth_x", "earth").copy(highC = 2, lowC = -3, yesterdayLowC = -2, forecastLowsC = List(15) { -3 }),
+            now,
+        )
+        assertTrue(steadyCold.none { it.title == "降温风险" || it.title.contains("寒潮") })
     }
 
     @Test
     fun `earth precipitation is a risk tip without fake probability and wind stays official blue`() {
         val input = base("earth_x", "earth").copy(
-            condition = "小雨", highC = 10, lowC = 6, precipProbabilityPct = 80,
+            condition = "中雨", highC = 10, lowC = 6, precipProbabilityPct = 80,
             wind = WindInfo(12.0, WindUnit.MPS, 135),
         )
         val alerts = AlertEngine.generate(input, now)
@@ -126,7 +132,7 @@ class AlertEngineTest {
     @Test
     fun `ongoing hazards say effective with end time while future hazards say expected onset`() {
         val raining = AlertEngine.generate(
-            base("earth_x", "earth").copy(condition = "小雨", highC = 10, lowC = 6, precipProbabilityPct = 80),
+            base("earth_x", "earth").copy(condition = "中雨", highC = 10, lowC = 6, precipProbabilityPct = 80),
             now,
         )
         val precipNow = raining.first { it.title == "降水风险" }
@@ -150,8 +156,15 @@ class AlertEngineTest {
         val rain = iron.first { it.title == "铁雨风险" }
         assertEquals("已生效", rain.onsetText)
 
-        val cold = AlertEngine.generate(base("moon", "moon").copy(model = "MOON", lowC = -180, highC = 110), now)
-        assertTrue(cold.filter { it.title == "夜间严寒风险" }.all { it.onsetText?.contains("已生效") == true })
+        val cold = AlertEngine.generate(
+            base("moon", "moon").copy(model = "MOON", lowC = -180, highC = 110, diurnalRangeK = 30.0),
+            now,
+        )
+        assertTrue(cold.filter { it.title == "夜面严寒风险" }.all { it.onsetText?.contains("已生效") == true })
+        // 无大气天体昼面持续高温，文案不使用地球式的「避开正午」
+        val heat = cold.first { it.title == "昼面高温风险" }
+        assertTrue("无大气高温提示不应出现正午口径: ${heat.action}", heat.action?.contains("正午") == false)
+        assertTrue(heat.action?.contains("昼面") == true)
     }
 
     @Test
@@ -196,9 +209,9 @@ class AlertEngineTest {
             forecastHighsC = List(15) { 111 }, forecastLowsC = List(15) { -183 },
         )
         val moonAlerts = AlertEngine.generate(moon, now)
-        assertTrue(moonAlerts.first { it.title == "昼间高温风险" }.longTerm)
         assertTrue(moonAlerts.first { it.title == "极端昼夜温差风险" }.longTerm)
-        assertTrue(moonAlerts.first { it.title == "夜间严寒风险" }.longTerm)
+        // 同一热环境只保留一条主风险，不再叠加昼面高温/夜面严寒
+        assertTrue(moonAlerts.none { it.title == "昼面高温风险" || it.title == "夜面严寒风险" })
         assertTrue(moonAlerts.first { it.title == "强辐射风险" }.persistent)
         assertTrue(moonAlerts.first { it.title == "无大气环境提示" }.persistent)
         // 限时风险排在长期风险之前，环境提示最后
@@ -206,8 +219,8 @@ class AlertEngineTest {
         assertEquals(order.sorted(), order)
 
         val nextDay = AlertEngine.generate(moon, now + 86_400_000L, previous = moonAlerts.associateBy { it.dedupeKey })
-        val before = moonAlerts.first { it.title == "昼间高温风险" }
-        val after = nextDay.first { it.title == "昼间高温风险" }
+        val before = moonAlerts.first { it.title == "极端昼夜温差风险" }
+        val after = nextDay.first { it.title == "极端昼夜温差风险" }
         assertEquals(before.dedupeKey, after.dedupeKey)
         assertEquals(before.updatedAtMillis, after.updatedAtMillis)
 
@@ -252,5 +265,20 @@ class AlertEngineTest {
         assertTrue(moon.any { it.title == "强辐射风险" && it.persistent })
         assertTrue(moon.any { it.title == "无大气环境提示" && it.persistent })
         assertFalse(moon.any { it.probabilityPct != null })
+    }
+
+    @Test
+    fun `ordinary light rain is not turned into an alert card`() {
+        val drizzle = AlertEngine.generate(
+            base("earth_x", "earth").copy(condition = "小雨", highC = 18, lowC = 12, precipProbabilityPct = 55),
+            now,
+        )
+        assertTrue(drizzle.none { it.title == "降水风险" })
+
+        val snow = AlertEngine.generate(
+            base("earth_x", "earth").copy(condition = "降雪", highC = -3, lowC = -8, precipProbabilityPct = 80),
+            now,
+        )
+        assertTrue(snow.any { it.title == "降雪风险" })
     }
 }

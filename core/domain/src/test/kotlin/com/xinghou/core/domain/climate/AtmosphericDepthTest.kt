@@ -149,7 +149,7 @@ class AtmosphericDepthTest {
         assertTrue(AlertEngine.generate(calm, refEpoch).none { it.title.contains("沙尘") })
 
         val earth = com.xinghou.core.model.AlertInput(
-            bodyId = "earth_everest", parentBodyId = "earth", condition = "小雨",
+            bodyId = "earth_everest", parentBodyId = "earth", condition = "中雨",
             temperatureC = 8, highC = 10, lowC = 6, precipProbabilityPct = 80,
             wind = com.xinghou.core.model.WindInfo(12.0, WindUnit.MPS, 135), localHour = 9,
         )

@@ -30,45 +30,53 @@ object AirlessRules : HazardRule {
         if (!ctx.isMoon && !ctx.isMercury) return emptyList()
 
         val rangeK = ctx.diurnalRangeK ?: ctx.thermalRangeC.toDouble()
-        if (rangeK >= 110.0) {
-            out += HazardResult(
-                rule = "airless_diurnal", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
-                severity = AlertSeverity.WARN, certainty = AlertCertainty.LIKELY,
-                title = "极端昼夜温差风险",
-                body = "昼间最高约 ${ctx.highC}°，夜间最低约 ${ctx.lowC}°，温差约 ${rangeK.toInt()} K。",
-                action = "昼间遮阳、夜间防寒，随身增减衣物。",
-                onsetHours = 2, durationHours = 12, ongoing = true,
-                longTerm = true,
-            )
-        } else if (rangeK >= 60.0) {
-            out += HazardResult(
-                rule = "airless_diurnal", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
-                severity = AlertSeverity.NOTICE, certainty = AlertCertainty.LIKELY,
-                title = "昼夜温差风险",
-                body = "昼夜温差约 ${rangeK.toInt()} K，昼间与夜间体感差异明显。",
-                action = "随身增减衣物，注意夜间保暖。",
-                onsetHours = 2, durationHours = 12, ongoing = true,
-                longTerm = true,
-            )
+        val diurnalEmitted = when {
+            rangeK >= 110.0 -> {
+                out += HazardResult(
+                    rule = "airless_diurnal", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
+                    severity = AlertSeverity.WARN, certainty = AlertCertainty.LIKELY,
+                    title = "极端昼夜温差风险",
+                    body = "昼面最高约 ${ctx.highC}°，夜面最低约 ${ctx.lowC}°，温差约 ${rangeK.toInt()} K。",
+                    action = "昼面遮阳、夜面防寒，随身增减衣物。",
+                    onsetHours = 2, durationHours = 12, ongoing = true,
+                    longTerm = true,
+                )
+                true
+            }
+            rangeK >= 60.0 -> {
+                out += HazardResult(
+                    rule = "airless_diurnal", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
+                    severity = AlertSeverity.NOTICE, certainty = AlertCertainty.LIKELY,
+                    title = "昼夜温差风险",
+                    body = "昼夜温差约 ${rangeK.toInt()} K，昼面与夜面体感差异明显。",
+                    action = "随身增减衣物，注意夜面保暖。",
+                    onsetHours = 2, durationHours = 12, ongoing = true,
+                    longTerm = true,
+                )
+                true
+            }
+            else -> false
         }
-        if (ctx.highC >= 100) {
+        // 无大气天体的一昼夜极长（月球约 29.5 个地球日），昼面/夜面持续受热或散热；
+        // 已由温差风险覆盖时不再重复叠加高温/严寒提示，避免同一热环境重复预警。
+        if (!diurnalEmitted && ctx.highC >= 100) {
             out += HazardResult(
                 rule = "airless_heat", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
                 severity = AlertSeverity.WARN, certainty = AlertCertainty.LIKELY,
-                title = "昼间高温风险",
-                body = "昼间最高约 ${ctx.highC}°，地表受日光直射升温明显。",
-                action = "避开正午时段的露天活动。",
+                title = "昼面高温风险",
+                body = "昼面最高约 ${ctx.highC}°，日照持续，地表受热明显。",
+                action = "减少昼面露天停留，做好遮阳防护。",
                 onsetHours = 1, durationHours = 8, ongoing = true,
                 longTerm = ctx.persistsAbove(ctx.forecastHighsC, 100),
             )
         }
-        if (ctx.lowC <= -100) {
+        if (!diurnalEmitted && ctx.lowC <= -100) {
             out += HazardResult(
                 rule = "airless_cold", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
                 severity = AlertSeverity.WARN, certainty = AlertCertainty.LIKELY,
-                title = "夜间严寒风险",
-                body = "夜间最低约 ${ctx.lowC}°，长时间停留在户外需注意防寒。",
-                action = "添衣保暖，缩短夜间停留。",
+                title = "夜面严寒风险",
+                body = "夜面最低约 ${ctx.lowC}°，持续散热，长时间停留在户外需注意防寒。",
+                action = "缩短夜面停留，做好防寒保暖。",
                 onsetHours = 1, durationHours = 10, ongoing = true,
                 longTerm = ctx.persistsBelow(ctx.forecastLowsC, -100),
             )

@@ -177,6 +177,20 @@ def audit_logic_guards() -> None:
           and "yAt(1), edgeY = yAt(0)" in sheet,
           "逻辑守卫 R1：15 日曲线单坐标绘制（stageTop 只加一次）+ 仅首末真实数据外推 + 可见列中心范围",
           "FifteenDaySheet + visibleDayColumnRange")
+    airless_rules = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/AirlessRules.kt")
+    earth_rules = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/EarthRules.kt")
+    check("val diurnalEmitted = when" in airless_rules
+          and "if (!diurnalEmitted && ctx.highC >= 100)" in airless_rules
+          and "if (!diurnalEmitted && ctx.lowC <= -100)" in airless_rules
+          and "避开正午时段的露天活动" not in airless_rules
+          and "昼面高温风险" in airless_rules and "减少昼面露天停留" in airless_rules
+          and "夜面严寒风险" in airless_rules
+          and "yesterdayLow - ctx.lowC >= 5" in earth_rules
+          and "title = \"降温风险\"" in earth_rules and "较昨日下降" in earth_rules
+          and "val lightRainOnly" in earth_rules and "precipProb >= 80" in earth_rules
+          and "precipProb >= 60" not in earth_rules,
+          "预警守卫：月球/水星无大气提示去重且不使用正午口径；降温风险需真实降温；小雨与低概率降水不再生成预警卡",
+          "AirlessRules diurnalEmitted + EarthRules real drop + light rain suppressed")
     shell_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
     check("XinghouSheetHeader(" in sheet and "onClose = dismiss" in sheet
           and "xinghouClickable(onClick = onClose" in shell_src and "closeTouch" in shell_src,

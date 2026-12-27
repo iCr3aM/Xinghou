@@ -87,15 +87,14 @@ object EarthRules : HazardRule {
                     onsetHours = 1, durationHours = 10, ongoing = true,
                     longTerm = ctx.persistsBelow(lows, -25),
                 )
-                ctx.lowC <= 0 -> out += HazardResult(
+                // 只有较昨日明显降温（5° 以上）才提示降温风险；常年低温并不等于降温。
+                yesterdayLow != null && ctx.lowC <= 0 && yesterdayLow - ctx.lowC >= 5 -> out += HazardResult(
                     rule = "earth_cold", kind = HazardKind.RISK, category = HazardCategory.THERMAL,
-                    severity = AlertSeverity.NOTICE,
-                    certainty = if (yesterdayLow == null) AlertCertainty.POSSIBLE else AlertCertainty.LIKELY,
+                    severity = AlertSeverity.NOTICE, certainty = AlertCertainty.LIKELY,
                     title = "降温风险",
-                    body = "今日最低气温 ${ctx.lowC}°，早晚体感偏冷。",
+                    body = "今日最低气温 ${ctx.lowC}°，较昨日下降 ${yesterdayLow - ctx.lowC}°，早晚体感偏冷。",
                     action = "添衣保暖，减少夜间外出。",
                     onsetHours = 3, durationHours = 12, ongoing = true,
-                    longTerm = ctx.persistsBelow(lows, 0),
                 )
             }
         }
@@ -123,11 +122,17 @@ object EarthRules : HazardRule {
             }
         }
 
-        // 降水/降雪：当前数据没有可靠雨量，不使用「暴雨/暴雪」官方名称
+        // 降水/降雪：当前数据没有可靠雨量，不使用「暴雨/暴雪」官方名称；
+        // 普通小雨与阴天属于日常天气，不单独生成预警卡，仅降雪、较强降水或高概率降水过程提示风险。
         val precipProb = ctx.precipProbabilityPct ?: 0
-        val raining = ctx.condition.contains("雨") || ctx.condition.contains("雪")
-        if (raining || precipProb >= 60) {
-            val snowy = ctx.highC <= 0 || ctx.condition.contains("雪")
+        val snowyCondition = ctx.condition.contains("雪")
+        val heavyRain = ctx.condition.contains("雷") || ctx.condition.contains("中雨") ||
+            ctx.condition.contains("大雨") || ctx.condition.contains("暴雨") || ctx.condition.contains("阵雨")
+        val lightRainOnly = ctx.condition.contains("雨") && !heavyRain
+        val raining = snowyCondition || heavyRain
+        val futurePrecip = !raining && !lightRainOnly && precipProb >= 80
+        if (raining || futurePrecip) {
+            val snowy = ctx.highC <= 0 || snowyCondition
             out += HazardResult(
                 rule = "earth_precip", kind = HazardKind.RISK, category = HazardCategory.ATMOSPHERE,
                 severity = AlertSeverity.NOTICE,
