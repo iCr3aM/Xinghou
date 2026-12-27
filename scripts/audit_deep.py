@@ -44,8 +44,10 @@ def audit_rules_and_outline() -> None:
     manifest_tree = ET.fromstring(read("app/src/main/AndroidManifest.xml"))
     perms = [p.attrib.get("{http://schemas.android.com/apk/res/android}name", "")
              for p in manifest_tree.findall("uses-permission")]
-    check(perms == ["android.permission.POST_NOTIFICATIONS"], "全局规则：零联网权限，仅声明通知权限",
-          "Manifest uses-permission 仅 POST_NOTIFICATIONS" if perms == ["android.permission.POST_NOTIFICATIONS"] else ", ".join(perms))
+    allowed_perms = {"android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED"}
+    check(set(perms) == allowed_perms, "全局规则：零联网权限，仅声明通知与重启提醒权限",
+          "Manifest uses-permission 仅 POST_NOTIFICATIONS + RECEIVE_BOOT_COMPLETED"
+          if set(perms) == allowed_perms else ", ".join(perms))
     net_patterns = [
         r"java\.net\.", r"HttpURLConnection", r"OkHttpClient", r"Retrofit",
         r"URL\(", r"Socket\(", r"openConnection", r"https?://api\.",
@@ -2806,6 +2808,73 @@ def audit_h2_guards() -> None:
         check(ok, name, detail)
 
 
+def audit_n1_guards() -> None:
+    import xml.etree.ElementTree as ET
+    policy = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertReminderPolicy.kt")
+    notifications = read("app/src/main/java/com/xinghou/weather/reminder/AlertReminderNotifications.kt")
+    runner = read("app/src/main/java/com/xinghou/weather/reminder/AlertReminderRunner.kt")
+    scheduler = read("app/src/main/java/com/xinghou/weather/reminder/AlertReminderScheduler.kt")
+    receiver = read("app/src/main/java/com/xinghou/weather/reminder/AlertReminderReceiver.kt")
+    boot_receiver = read("app/src/main/java/com/xinghou/weather/reminder/AlertReminderBootReceiver.kt")
+    store = read("app/src/main/java/com/xinghou/weather/reminder/AlertReminderStore.kt")
+    application = read("app/src/main/java/com/xinghou/weather/XinghouApplication.kt")
+    settings = read("feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
+    main_activity = read("app/src/main/java/com/xinghou/weather/MainActivity.kt")
+    manifest = read("app/src/main/AndroidManifest.xml")
+    all_src = "\n".join(t for _, t in kotlin_sources())
+
+    check(
+        all(x in policy for x in [
+            "QUIET_START_HOUR = 22", "QUIET_END_HOUR = 7", "AlertSeverity.INFO -> AlertReminderLevel.BLUE",
+            "AlertSeverity.NOTICE -> AlertReminderLevel.YELLOW", "AlertSeverity.WARN -> AlertReminderLevel.ORANGE",
+            "AlertSeverity.SEVERE -> AlertReminderLevel.RED", "!alert.persistent",
+        ]) and "AlertReminderPolicyTest.kt" in "\n".join(p.as_posix() for p in (ROOT / "core/domain/src/test").rglob("*.kt")),
+        "N1 守卫：预警提醒分级、静默时段与生效窗口纯策略",
+        "AlertReminderPolicy + AlertReminderPolicyTest",
+    )
+    check(
+        all(x in notifications for x in ["蓝色提示", "黄色提示", "橙色提醒", "红色预警", "NotificationChannel", "setSmallIcon", "BigTextStyle", "EXTRA_OPEN_BODY_ID"]) and "星候预警" not in notifications,
+        "N1 守卫：蓝/黄/橙/红四渠道与无品牌署名通知",
+        "AlertReminderNotifications",
+    )
+    check(
+        "POST_NOTIFICATIONS" in settings and "RequestPermission" in settings and "permissionLauncher.launch" in settings
+        and "requestPermissions(" not in all_src and "POST_NOTIFICATIONS" not in main_activity
+        and all(("POST_NOTIFICATIONS" not in t) for rel, t in kotlin_sources() if not rel.endswith("SettingsScreen.kt") and not rel.endswith("AlertReminderNotifications.kt")),
+        "N1 守卫：仅设置页主动开启时申请通知权限",
+        "SettingsScreen 唯一权限请求入口",
+    )
+    check(
+        all(x in scheduler for x in ["AlarmManager", "setAndAllowWhileIdle", "INTERVAL_MILLIS = 30L * 60L * 1000L"])
+        and "ACTION_CHECK" in receiver and "scheduleNext" in receiver and "AlertReminderRunner.run" in receiver
+        and "BOOT_COMPLETED" in boot_receiver and "AlertReminderBootReceiver" in manifest and "AlertReminderReceiver" in manifest,
+        "N1 守卫：离线平台定时检查与重启恢复",
+        "AlarmManager + BroadcastReceiver + BootReceiver",
+    )
+    check(
+        all(x in runner for x in ["AlertReminderPolicy.collect", "AlertReminderPolicy.nextNotifiedKeys", "snapshotSavedBodies", "isQuietHour", "canPost"])
+        and "AlertReminderStore" in runner and "notifiedKeys" in store
+        and "observeAlertRemindersEnabled" in application and "AlertReminderRunner.run" in application and "scheduleNext" in application and "cancel" in application,
+        "N1 守卫：去重键、静默时段与开关联动调度",
+        "AlertReminderRunner + AlertReminderStore + XinghouApplication",
+    )
+    check(
+        "EXTRA_OPEN_BODY_ID" in main_activity and "selectBody(bodyId)" in main_activity and "onNewIntent" in main_activity,
+        "N1 守卫：点击通知回到对应目的地",
+        "MainActivity reminder intent",
+    )
+    manifest_perms = {
+        p.attrib.get("{http://schemas.android.com/apk/res/android}name", "")
+        for p in ET.fromstring(manifest).findall("uses-permission")
+    }
+    check(
+        "androidx.work" not in read("app/build.gradle.kts")
+        and manifest_perms == {"android.permission.POST_NOTIFICATIONS", "android.permission.RECEIVE_BOOT_COMPLETED"},
+        "N1 守卫：不引入 WorkManager 合并权限，保持无网络权限",
+        "AlarmManager 方案替代 WorkManager",
+    )
+
+
 def main() -> int:
     audit_rules_and_outline()
     audit_logic_guards()
@@ -2822,6 +2891,7 @@ def main() -> int:
     audit_task14_guards()
     audit_h1_guards()
     audit_h2_guards()
+    audit_n1_guards()
     audit_renderer_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()

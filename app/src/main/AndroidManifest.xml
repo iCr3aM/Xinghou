@@ -4,8 +4,9 @@
     <!-- 完全离线版本：所有数据由本地物理气候引擎生成，不声明 INTERNET 权限。
          后续接入地球实时源时，由 data 层通过自有 BFF 代理访问，并在接入变更中补权限与网络安全配置。 -->
 
-    <!-- 仅用户主动开启「预警提醒」时申请；不申请任何网络权限。 -->
+    <!-- 仅用户主动开启「预警提醒」时申请通知权限；重启后恢复本地检查，不申请任何网络权限。 -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:enableOnBackInvokedCallback="true"
@@ -25,6 +26,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".reminder.AlertReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".reminder.AlertReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

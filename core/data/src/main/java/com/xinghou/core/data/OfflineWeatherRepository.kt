@@ -25,6 +25,7 @@ import com.xinghou.core.model.SpecialSpec
 import com.xinghou.core.model.TemperatureKind
 import com.xinghou.core.model.WeatherGlyphKind
 import com.xinghou.core.model.WindInfo
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -68,27 +69,32 @@ class OfflineWeatherRepository(
 
     private val weatherCache = mutableMapOf<Pair<String, Long>, CelestialBody>()
     private val alertMemory = mutableMapOf<String, Map<String, com.xinghou.core.model.WeatherAlert>>()
+    private val ready = CompletableDeferred<Unit>()
 
     init {
         scope.launch {
-            val catalog = CatalogAssetLoader.load(context, json)
-            val domainBodies = catalog.bodies.map { it.toDomain() }
-            bodiesFlow.value = domainBodies
-            val available = domainBodies.map { it.id }.toSet()
-            val persisted = preferences?.loadSelectedBody()
-            val initial = when {
-                persisted != null && persisted in available -> persisted
-                else -> catalog.defaultBodyId
+            try {
+                val catalog = CatalogAssetLoader.load(context, json)
+                val domainBodies = catalog.bodies.map { it.toDomain() }
+                bodiesFlow.value = domainBodies
+                val available = domainBodies.map { it.id }.toSet()
+                val persisted = preferences?.loadSelectedBody()
+                val initial = when {
+                    persisted != null && persisted in available -> persisted
+                    else -> catalog.defaultBodyId
+                }
+                val saved = SavedDestinations.ensureContains(
+                    SavedDestinations.normalize(preferences?.loadSavedBodies(), available),
+                    available,
+                    initial,
+                )
+                savedBodyIds.value = saved
+                selectedBodyId.value = initial
+                preferences?.saveSavedBodies(saved)
+                catalogState.value = catalog
+            } finally {
+                ready.complete(Unit)
             }
-            val saved = SavedDestinations.ensureContains(
-                SavedDestinations.normalize(preferences?.loadSavedBodies(), available),
-                available,
-                initial,
-            )
-            savedBodyIds.value = saved
-            selectedBodyId.value = initial
-            preferences?.saveSavedBodies(saved)
-            catalogState.value = catalog
             while (isActive) {
                 delay(60_000L)
                 clockTick.value = clock()
@@ -115,6 +121,7 @@ class OfflineWeatherRepository(
     override fun observeSavedBodyIds(): Flow<List<String>> = savedBodyIds
 
     override suspend fun selectBody(bodyId: String) {
+        ready.await()
         if (bodiesFlow.value.any { it.id == bodyId }) {
             selectedBodyId.value = bodyId
             preferences?.saveSelectedBody(bodyId)
@@ -164,6 +171,15 @@ class OfflineWeatherRepository(
     override fun computeBodyWeather(bodyId: String, epochMillis: Long): CelestialBody? {
         val base = bodiesFlow.value.firstOrNull { it.id == bodyId } ?: return null
         return bodyWithWeather(base, epochMillis)
+    }
+
+    override suspend fun snapshotSavedBodies(epochMillis: Long): List<CelestialBody> {
+        ready.await()
+        val bodies = bodiesFlow.value
+        val ids = (savedBodyIds.value + selectedBodyId.value).filter { it.isNotBlank() }.distinct()
+        return ids.mapNotNull { id ->
+            bodies.firstOrNull { it.id == id }?.let { bodyWithWeather(it, epochMillis) }
+        }
     }
 
     @Synchronized

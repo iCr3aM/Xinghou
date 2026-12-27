@@ -1,5 +1,6 @@
 package com.xinghou.weather
 
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.database.ContentObserver
 import android.os.Build
@@ -28,6 +29,8 @@ import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.XinghouTheme
 import com.xinghou.core.renderer.RendererRuntime
 import com.xinghou.core.scene.warmUpSceneShaders
+import com.xinghou.weather.reminder.AlertReminderNotifications
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
@@ -52,6 +55,7 @@ class MainActivity : ComponentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
         val container = (application as XinghouApplication).container
+        handleReminderIntent(intent, container)
         setContent {
             var motionEnabled by remember { mutableStateOf(readAnimatorScale()) }
             DisposableEffect(Unit) {
@@ -87,6 +91,21 @@ class MainActivity : ComponentActivity() {
         // GLES 路径：后台线程预热 3D 噪声与 LUT，避免首个 GL 帧等待噪声生成
         if (RendererRuntime.backendFor(this).isGles) {
             kotlin.concurrent.thread(name = "gles-warmup", isDaemon = true) { RendererRuntime.warmUp() }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleReminderIntent(intent, (application as XinghouApplication).container)
+    }
+
+    /** 点击预警通知进入：切换到对应目的地首页。 */
+    private fun handleReminderIntent(intent: Intent?, container: XinghouContainer) {
+        val bodyId = intent?.getStringExtra(AlertReminderNotifications.EXTRA_OPEN_BODY_ID) ?: return
+        intent.removeExtra(AlertReminderNotifications.EXTRA_OPEN_BODY_ID)
+        container.applicationScope.launch {
+            container.weatherRepository.selectBody(bodyId)
         }
     }
 

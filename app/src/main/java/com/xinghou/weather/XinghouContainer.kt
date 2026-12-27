@@ -6,6 +6,9 @@ import com.xinghou.core.data.XinghouData
 import com.xinghou.core.domain.destinations.RecommendationSession
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * 手动依赖装配入口。feature 只拿 domain 接口；正式开发如引入 Hilt，
@@ -47,6 +50,7 @@ class XinghouContainer(context: Context) {
     val weatherRepository: WeatherRepository = data.weatherRepository
     val settingsRepository: SettingsRepository = data.settingsRepository
     val recommendationSession = RecommendationSession(System.nanoTime())
+    val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private companion object {
         const val KEY_SELECTED_BODY = "selected_body_id"
