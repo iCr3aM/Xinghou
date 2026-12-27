@@ -45,7 +45,6 @@ object MotionTokens {
 
     object IconLoop {
         const val weatherPeriodMs = 16_000
-        const val advicePeriodMs = 6_400
         const val metricPeriodMs = 12_000
     }
 

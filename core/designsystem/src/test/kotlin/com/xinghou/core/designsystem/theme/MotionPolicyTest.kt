@@ -36,7 +36,6 @@ class MotionPolicyTest {
     fun iconLoopPeriodsStayWithinFourToTwentySeconds() {
         val periods = listOf(
             MotionTokens.IconLoop.weatherPeriodMs,
-            MotionTokens.IconLoop.advicePeriodMs,
             MotionTokens.IconLoop.metricPeriodMs,
         )
         periods.forEach { period ->

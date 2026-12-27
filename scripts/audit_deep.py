@@ -1123,7 +1123,8 @@ def check_sheet_and_probability_guards(files: dict[str, str]) -> list[tuple[str,
         "删除 dailyAdviceFor 标签策略": "dailyAdviceFor(" not in life_sheet and "DayAdvicePolicy" not in life_sheet,
         "不再渲染口号摘要/重复标签": "daily.summary" not in life_sheet and "life_day_summary_" not in life_sheet
             and "life_day_advice_" not in life_sheet and "daily.label" not in life_sheet,
-        "三日列按图标渲染并错峰": "life_day_icon_" in life_sheet and "advice.icon.ordinal + index * 5" in life_sheet,
+        "三日列按静态图标渲染": "life_day_icon_" in life_sheet and "AdviceGlyph(" in life_sheet
+            and "phaseOrdinal" not in life_sheet and "phase = advicePhase" not in life_sheet,
         "旧轮换 dayAdviceLabel 已移除": "dayAdviceLabel" not in life_sheet,
     }
     results.append((
@@ -1429,7 +1430,9 @@ def check_task8_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
             and "GlyphSpec.StrokeEmphasis" in weather,
         "旧杂散线宽已移除": all("GlyphTokens.GlyphStroke" not in text for text in (weather, advice, metric, observatory))
             and "0.073f" not in observatory,
-        "phase 参数签名": all("phase: () -> Float = { 0f }" in text for text in (weather, advice, metric)),
+        "phase 参数签名": "phase: () -> Float = { 0f }" in weather
+            and "phase: () -> Float = { 0f }" in metric
+            and "phase: () -> Float" not in advice and "phaseOrdinal" not in advice,
     }
     detail = []
     if missing_weather: detail.append("weather 缺 " + ",".join(missing_weather))
@@ -1437,7 +1440,7 @@ def check_task8_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     if missing_metric: detail.append("metric 缺 " + ",".join(missing_metric))
     if missing_obs: detail.append("observatory 缺 " + ",".join(missing_obs))
     results.append((
-        "Task 8 守卫：四类 Glyph 枚举分支穷尽、24 网格统一线宽与 phase 签名",
+        "Task 8 守卫：四类 Glyph 枚举分支穷尽、24 网格统一线宽与 phase 签名（生活建议为静态图标）",
         all(coverage_checks.values()),
         "; ".join(detail) if detail else (
             "缺项: " + ", ".join(k for k, v in coverage_checks.items() if not v) if not all(coverage_checks.values())
@@ -2037,8 +2040,8 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
         )),
         "MotionTokens 2.0 分组与图标周期": all(token in motion_tokens for token in (
             "object Feedback", "object Transition", "object Content", "object Follow",
-            "object Number", "object IconLoop", "weatherPeriodMs", "advicePeriodMs", "metricPeriodMs",
-        )),
+            "object Number", "object IconLoop", "weatherPeriodMs", "metricPeriodMs",
+        )) and "advicePeriodMs" not in motion_tokens,
         "主题减少动效开关": "const val DefaultMotionEnabled: Boolean = true" in theme
             and "val LocalMotionEnabled" in theme,
         "裸动画 API 白名单清零": not bare_hits,
@@ -2097,10 +2100,14 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
         "WeatherGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), kind.ordinal)" in weather_glyph
             and "sin(" in weather_glyph and "rotate(" in weather_glyph
             and "translate(" in weather_glyph and "scale(" in weather_glyph,
-        "AdviceGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), phaseOrdinal)" in advice_glyph
-            and "phaseOrdinal: Int = icon.ordinal" in advice_glyph
-            and "sin(" in advice_glyph and "translate(" in advice_glyph and "scale(" in advice_glyph
-            and "PHASE_OFFSET_FADE_CYCLES" in glyph_motion,
+        "AdviceGlyph 静态精致化（无循环动效）": "fun AdviceGlyph(" in advice_glyph
+            and "drawAdviceGlyph(icon, color)" in advice_glyph
+            and "glyphPhaseOffset" not in advice_glyph and "phase" not in advice_glyph
+            and "AdviceTau" not in advice_glyph and "wave" not in advice_glyph
+            and "withTransform(" not in advice_glyph,
+        "生活建议区块不复用图标相位源": "rememberGlyphPhaseSource" not in life_advice
+            and "rememberGlyphPhaseSource" not in life_sheet
+            and "advicePeriodMs" not in life_advice and "advicePeriodMs" not in life_sheet,
         "MetricGlyph 读取 phase 并循环绘制": "glyphPhaseOffset(phase(), kind.ordinal)" in metric_glyph
             and "sin(" in metric_glyph and "translate(" in metric_glyph and "scale(" in metric_glyph,
         "ObservatoryGlyph 与仪表不循环": "rememberInfiniteTransition" not in observatory_glyph
@@ -2110,7 +2117,7 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "withFrameMillis" not in gauges,
         "区块共享相位源": all(
             "rememberGlyphPhaseSource(" in text and "phase =" in text
-            for text in (hourly, three_day, fifteen_sheet, life_advice, life_sheet, instrument_grid)
+            for text in (hourly, three_day, fifteen_sheet, instrument_grid)
         ),
         "页面暂停传播": "LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress)" in home_screen
             and "val pagerScrolling = pagerState.isScrollInProgress" in home_screen,

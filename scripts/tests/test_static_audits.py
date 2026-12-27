@@ -963,7 +963,7 @@ def _good_task2_guard_files() -> dict[str, str]:
         "life_sheet": (
             "AdviceGlyph(\n"
             '    modifier = Modifier.size(ComponentTokens.Advice.iconSize).testTag("life_day_icon_$index"),\n'
-            "    phaseOrdinal = advice.icon.ordinal + index * 5,\n"
+            "    color = colors.inkSecondary,\n"
             ")\n"
         ),
         "design_gradle": 'implementation(project(":core:model"))\n',
@@ -1508,7 +1508,7 @@ def _good_task8_guard_files() -> dict[str, str]:
         ),
         "advice": (
             "\n".join(f"AdviceIcon.{m} -> Unit" for m in advice_members) + "\n"
-            "fun AdviceGlyph(icon: AdviceIcon, modifier: Modifier = Modifier, color: Color = Color.Unspecified, phase: () -> Float = { 0f }) {\n"
+            "fun AdviceGlyph(icon: AdviceIcon, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {\n"
             "    GlyphCanvas(modifier = modifier) { GlyphSpec.StrokePrimary }\n}\n"
         ),
         "metric": (
@@ -1588,7 +1588,7 @@ class Task8StaticGuardTest(unittest.TestCase):
             ("weather", good["weather"].replace("WeatherGlyphKind.LAVA -> Unit", ""), "枚举分支"),
             ("weather", good["weather"] + "else -> Unit\n", "枚举分支"),
             ("weather", good["weather"].replace("GlyphSpec.StrokeEmphasis", "1.5f"), "枚举分支"),
-            ("advice", good["advice"].replace("phase: () -> Float = { 0f }", ""), "枚举分支"),
+            ("advice", good["advice"].replace("fun AdviceGlyph(", "fun AdviceGlyph(phase: () -> Float = { 0f }, "), "枚举分支"),
             ("metric", good["metric"].replace("MetricGlyphKind.AIR -> Unit", ""), "枚举分支"),
             ("observatory", good["observatory"].replace("GlyphSpec.StrokePrimary", "GlyphTokens.GlyphStroke"), "枚举分支"),
             ("alert", good["alert"].replace("HazardCategory.ORBITAL -> Unit;", ""), "AlertGlyph"),
@@ -2261,7 +2261,7 @@ def _good_task14_guard_files() -> dict[str, str]:
         P["motion_tokens"]: (
             "object MotionTokens {\n"
             "    object Feedback\n    object Transition\n    object Content\n    object Follow\n    object Number\n"
-            "    object IconLoop { const val weatherPeriodMs = 16_000; const val advicePeriodMs = 6_400; const val metricPeriodMs = 12_000 }\n"
+            "    object IconLoop { const val weatherPeriodMs = 16_000; const val metricPeriodMs = 12_000 }\n"
             "}\n"
         ),
         P["theme"]: (
@@ -2303,12 +2303,8 @@ def _good_task14_guard_files() -> dict[str, str]:
             "}\n"
         ),
         P["advice_glyph"]: (
-            "@Composable fun AdviceGlyph(icon: AdviceIcon, modifier: Modifier = Modifier, phase: () -> Float = { 0f }, phaseOrdinal: Int = icon.ordinal) {\n"
-            "    GlyphCanvas(modifier = modifier) {\n"
-            "        val localPhase = { glyphPhaseOffset(phase(), phaseOrdinal) }\n"
-            "        val wave = sin(AdviceTau * localPhase())\n"
-            "        withTransform({ translate(left = 0f, top = wave * 0.55f); scale(1f + 0.015f * wave, 1f + 0.015f * wave) }) { drawAdviceGlyph(icon, color) }\n"
-            "    }\n"
+            "@Composable fun AdviceGlyph(icon: AdviceIcon, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {\n"
+            "    GlyphCanvas(modifier = modifier) { drawAdviceGlyph(icon, color) }\n"
             "}\n"
         ),
         P["metric_glyph"]: (
@@ -2369,9 +2365,9 @@ def _good_task14_guard_files() -> dict[str, str]:
         P["hourly"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
         P["three_day"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
         P["instrument_grid"]: "val metricPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.metricPeriodMs, enabled = LocalMotionEnabled.current)\nMetricGlyph(kind = kind, phase = metricPhase)\n",
-        P["life_advice"]: "val advicePhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.advicePeriodMs, enabled = LocalMotionEnabled.current)\nAdviceGlyph(icon = icon, phase = advicePhase)\n",
+        P["life_advice"]: "AdviceGlyph(icon = advice.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize), color = colors.inkSecondary)\n",
         P["fifteen_sheet"]: "val weatherPhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.weatherPeriodMs, enabled = LocalMotionEnabled.current)\nWeatherGlyph(kind = kind, phase = weatherPhase)\n",
-        P["life_sheet"]: "val advicePhase = rememberGlyphPhaseSource(MotionTokens.IconLoop.advicePeriodMs, enabled = LocalMotionEnabled.current)\nAdviceGlyph(icon = icon, phase = advicePhase)\n",
+        P["life_sheet"]: "AdviceGlyph(icon = advice.icon, modifier = Modifier.size(ComponentTokens.Advice.iconSize).testTag(\"life_day_icon_$index\"), color = colors.inkSecondary)\n",
         P["scene_runtime"]: (
             "interface SceneRenderer { fun Render(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier, phaseProvider: (() -> Float)? = null) }\n"
             "@Composable fun SceneHost(state: SceneState, quality: SceneQuality, paused: Boolean, modifier: Modifier = Modifier, phaseProvider: (() -> Float)? = null) {}\n"
@@ -2447,7 +2443,7 @@ class Task14StaticGuardTest(unittest.TestCase):
             ("glyph_motion", good[P["glyph_motion"]].replace("if (enabledState.value) phaseState.floatValue else 0f", "if (activeState.value) phaseState.floatValue else 0f"), "U19"),
             ("glyph_motion", good[P["glyph_motion"]].replace("if (!active) return@LaunchedEffect", "if (!active) { phaseState.floatValue = 0f; return@LaunchedEffect }"), "U19"),
             ("weather_glyph", good[P["weather_glyph"]].replace("glyphPhaseOffset(phase(), kind.ordinal)", "0f"), "U19"),
-            ("advice_glyph", good[P["advice_glyph"]].replace("glyphPhaseOffset(phase(), phaseOrdinal)", "0f"), "U19"),
+            ("advice_glyph", good[P["advice_glyph"]].replace("drawAdviceGlyph(icon, color)", "val wave = 0f; drawAdviceGlyph(icon, color)"), "U19"),
             ("metric_glyph", good[P["metric_glyph"]].replace("glyphPhaseOffset(phase(), kind.ordinal)", "0f"), "U19"),
             ("observatory_glyph", good[P["observatory_glyph"]] + "val loop = rememberInfiniteTransition()\n", "U19"),
             ("gauges", good[P["gauges"]] + "val loop = rememberInfiniteTransition()\n", "U19"),

@@ -18,14 +18,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.component.AdviceGlyph
 import com.xinghou.core.designsystem.component.XinghouText
-import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
 import com.xinghou.core.designsystem.component.xinghouClickable
-import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
-import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LifeAdvice
 
@@ -36,10 +33,6 @@ internal fun LifeAdviceSection(
     onAdviceClick: (LifeAdvice) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val advicePhase = rememberGlyphPhaseSource(
-        MotionTokens.IconLoop.advicePeriodMs,
-        enabled = LocalMotionEnabled.current,
-    )
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= 540.dp) ComponentTokens.Advice.columnsWide else ComponentTokens.Advice.columns
         val gap = ComponentTokens.Advice.tileGap
@@ -53,7 +46,6 @@ internal fun LifeAdviceSection(
                         AdviceTile(
                             advice = advice,
                             index = rowIndex * columns + columnIndex,
-                            phase = advicePhase,
                             modifier = Modifier.weight(1f),
                             onClick = { onAdviceClick(advice) },
                         )
@@ -70,7 +62,6 @@ private fun AdviceTile(
     advice: LifeAdvice,
     index: Int,
     onClick: () -> Unit,
-    phase: () -> Float = { 0f },
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -91,7 +82,6 @@ private fun AdviceTile(
             icon = advice.icon,
             modifier = Modifier.size(ComponentTokens.Advice.iconSize),
             color = colors.inkSecondary,
-            phase = phase,
         )
         Spacer(Modifier.height(LayoutTokens.rowGap))
         XinghouText(
