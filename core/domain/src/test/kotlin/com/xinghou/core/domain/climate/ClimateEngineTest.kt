@@ -153,6 +153,38 @@ class ClimateEngineTest {
     }
 
     @Test
+    fun earth_thunderstormOnlyAppearsInWarmHumidRainDays() {
+        val warmHumid = ClimateSpec(
+            model = ClimateModelKind.EARTH,
+            bodyId = "earth_test_warm",
+            latitudeDeg = 23.1,
+            longitudeEastDeg = 113.3,
+            earthBaseHighC = 28.0,
+            humidityBasePct = 78.0,
+            precipBaseProbPct = 45.0,
+            cloudBasePct = 62.0,
+            weatherSeed = 42,
+        )
+        val warmConditions = (0 until 365 step 2).map {
+            ClimateEngine.compute(warmHumid, refEpoch + it * 86_400_000L).condition
+        }
+        assertTrue("暖湿点位应出现雷阵雨", warmConditions.any { it.contains("雷") })
+
+        val cold = warmHumid.copy(
+            bodyId = "earth_test_cold",
+            latitudeDeg = 42.0,
+            earthBaseHighC = -6.0,
+            humidityBasePct = 82.0,
+            precipBaseProbPct = 50.0,
+            weatherSeed = 42,
+        )
+        val coldConditions = (0 until 365 step 2).map {
+            ClimateEngine.compute(cold, refEpoch + it * 86_400_000L).condition
+        }
+        assertTrue("寒冷点位不应出现雷阵雨", coldConditions.none { it.contains("雷") })
+    }
+
+    @Test
     fun earth_offline_curve_is_bounded() {
         val s = ClimateEngine.compute(
             ClimateSpec(

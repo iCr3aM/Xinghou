@@ -760,7 +760,21 @@ object ClimateEngine {
                 if (snow) {
                     EarthDayState("降雪", WeatherGlyphKind.SNOW, "降雪", WeatherGlyphKind.SNOW, prob, 1.8, 92)
                 } else {
-                    EarthDayState("小雨", WeatherGlyphKind.RAIN, "小雨", WeatherGlyphKind.RAIN, prob, 2.6, 90)
+                    // 暖湿地区的降雨中按确定性独立抽签生成雷阵雨：干燥/寒冷点位不出现，
+                    // 避免所有雨天都变成雷暴；阈值随基温分档（约 20%–42% 的暖湿雨天）。
+                    val warmHumid = baseHighC >= 18.0 && (spec.humidityBasePct ?: 55.0) >= 60.0
+                    val thunderHash = ((seed.toLong() * 2_654_435_761L + dateEpochDay * 40_503L + dayIndex * 913L) ushr 11)
+                        .toInt().and(0x7FFF)
+                    val thunderChance = when {
+                        baseHighC >= 26.0 -> 42
+                        baseHighC >= 22.0 -> 32
+                        else -> 20
+                    }
+                    if (warmHumid && thunderHash % 100 < thunderChance) {
+                        EarthDayState("雷阵雨", WeatherGlyphKind.RAIN, "雷阵雨", WeatherGlyphKind.RAIN, prob, 7.5, 96)
+                    } else {
+                        EarthDayState("小雨", WeatherGlyphKind.RAIN, "小雨", WeatherGlyphKind.RAIN, prob, 2.6, 90)
+                    }
                 }
             }
             roll < chance + 22 -> EarthDayState("阴", WeatherGlyphKind.CLOUD, "阴", WeatherGlyphKind.CLOUD,

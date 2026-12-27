@@ -13,6 +13,8 @@ data class ScenePhenomena(
     val ironRain: Float = 0f,
     val rockRain: Float = 0f,
     val lightning: Float = 0f,
+    val snowHeaviness: Float = 0f,
+    val foregroundCloud: Float = 0f,
     val frost: Float = 0f,
     val raindrop: Float = 0f,
     val sulfuric: Float = 0f,
@@ -36,6 +38,29 @@ data class ScenePhenomena(
     val deepSeaSnow: Float = 0f,
 )
 
+/** 雪强分档（对应小米 SnowUniform 的 Small/Middle/Big 思路）：驱动层密度、尺寸与间距。 */
+fun snowHeavinessFor(condition: String): Float = when {
+    condition.contains("暴雪") || condition.contains("强降雪") -> 1f
+    condition.contains("大雪") -> 0.85f
+    condition.contains("中雪") -> 0.60f
+    condition.contains("小雪") -> 0.25f
+    condition.contains("雪") || condition.contains("霜") || condition.contains("极寒") -> 0.55f
+    else -> 0f
+}
+
+/** 地球云量 → 覆盖在温度文字之上的前景云丝强度（对齐小米 cloud-through-text 的轻量 2D 近似）。 */
+fun foregroundCloudFor(kind: SceneKind, condition: String): Float {
+    if (kind != SceneKind.EARTH_NIGHT_CLOUD) return 0f
+    return when {
+        condition.contains("暴") || condition.contains("雷") || condition.contains("雾") ||
+            condition.contains("霾") -> 0.85f
+        condition.contains("雪") || condition.contains("雨") -> 0.72f
+        condition.contains("阴") -> 0.55f
+        condition.contains("云") -> 0.35f
+        else -> 0f
+    }
+}
+
 fun scenePhenomenaFor(
     kind: SceneKind,
     condition: String,
@@ -51,10 +76,12 @@ fun scenePhenomenaFor(
         ironRain = if ((kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && rainy) 1f else 0f,
         rockRain = if (kind == SceneKind.LAVA_PLANET && (condition.contains("岩雨") || condition.contains("熔岩") || rainy)) 1f else 0f,
         lightning = when {
-            condition.contains("雷") -> 1f
-            (kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && rainy -> 0.8f
+            condition.contains("雷") || condition.contains("闪电") -> 1f
+            kind == SceneKind.VENUS_CLOUD -> 0.55f
             else -> 0f
         },
+        snowHeaviness = if (kind == SceneKind.EARTH_NIGHT_CLOUD && snowy) snowHeavinessFor(condition) else 0f,
+        foregroundCloud = foregroundCloudFor(kind, condition),
         frost = if (kind == SceneKind.EARTH_NIGHT_CLOUD && snowy) 1f else 0f,
         raindrop = if (kind == SceneKind.EARTH_NIGHT_CLOUD && rainy) 1f else 0f,
         sulfuric = if (kind == SceneKind.VENUS_CLOUD) 1f else 0f,

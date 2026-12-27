@@ -133,17 +133,29 @@ object EarthRules : HazardRule {
         val futurePrecip = !raining && !lightRainOnly && precipProb >= 80
         if (raining || futurePrecip) {
             val snowy = ctx.highC <= 0 || snowyCondition
+            val thunder = ctx.condition.contains("雷") || ctx.condition.contains("闪电")
             out += HazardResult(
                 rule = "earth_precip", kind = HazardKind.RISK, category = HazardCategory.ATMOSPHERE,
                 severity = AlertSeverity.NOTICE,
                 certainty = if (raining) AlertCertainty.OBSERVED else AlertCertainty.LIKELY,
-                title = if (snowy) "降雪风险" else "降水风险",
-                body = if (raining) {
-                    if (snowy) "正在降雪，路面湿滑，能见度下降。" else "正在降水，低洼路段可能积水，路面湿滑。"
-                } else {
-                    if (snowy) "预计有降雪过程，路面可能湿滑，能见度下降。" else "预计有降水过程，低洼路段可能积水，路面湿滑。"
+                title = when {
+                    thunder -> "雷雨风险"
+                    snowy -> "降雪风险"
+                    else -> "降水风险"
                 },
-                action = if (snowy) "注意防滑，减少夜间外出。" else "携带雨具，避开低洼路段。",
+                body = when {
+                    thunder && raining -> "正在出现雷阵雨，雷电活跃、短时雨强较大，路面湿滑。"
+                    thunder -> "预计有雷阵雨过程，可能出现雷电与短时强降水。"
+                    raining && snowy -> "正在降雪，路面湿滑，能见度下降。"
+                    raining -> "正在降水，低洼路段可能积水，路面湿滑。"
+                    snowy -> "预计有降雪过程，路面可能湿滑，能见度下降。"
+                    else -> "预计有降水过程，低洼路段可能积水，路面湿滑。"
+                },
+                action = when {
+                    thunder -> "雷雨时段远离大树、水边与金属栏杆，勿在开阔处停留。"
+                    snowy -> "注意防滑，减少夜间外出。"
+                    else -> "携带雨具，避开低洼路段。"
+                },
                 onsetHours = 1, durationHours = 6, ongoing = raining,
             )
         }

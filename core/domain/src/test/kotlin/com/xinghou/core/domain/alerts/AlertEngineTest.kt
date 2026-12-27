@@ -281,4 +281,15 @@ class AlertEngineTest {
         )
         assertTrue(snow.any { it.title == "降雪风险" })
     }
+
+    @Test
+    fun `thunderstorm uses thunder risk copy with lightning safety action`() {
+        val thunder = AlertEngine.generate(
+            base("earth_x", "earth").copy(condition = "雷阵雨", highC = 28, lowC = 22, precipProbabilityPct = 85),
+            now,
+        )
+        val risk = thunder.first { it.title == "雷雨风险" }
+        assertTrue(risk.action?.contains("远离大树") == true)
+        assertTrue(risk.body?.contains("雷电") == true)
+    }
 }

@@ -29,6 +29,24 @@ class ScenePhenomenaTest {
         assertEquals(1f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "雷阵雨", 10.0).raindrop, 1e-6f)
         assertEquals(1f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "小雪", 10.0).frost, 1e-6f)
         assertEquals(0f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 10.0).frost, 1e-6f)
+        // 闪电必须有真实雷暴条件；普通铁雨不再常驻闪电（老实现为 0.8 常亮）
+        assertEquals(0f, scenePhenomenaFor(SceneKind.HOT_JUPITER, "铁雨", 10.0).lightning, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.EXO_HOT_JUPITER, "铁雨", 10.0).lightning, 1e-6f)
+        val venus = scenePhenomenaFor(SceneKind.VENUS_CLOUD, "硫酸云", 10.0)
+        assertTrue(venus.lightning in 0.2f..0.8f)
+    }
+
+    @Test
+    fun snowHeavinessFrontCloudAndLightningAreScoped() {
+        assertEquals(1f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "暴雪", 10.0).snowHeaviness, 1e-6f)
+        assertEquals(0.25f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "小雪", 10.0).snowHeaviness, 1e-6f)
+        assertTrue(scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "降雪", 10.0).snowHeaviness in 0.4f..0.8f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 10.0).snowHeaviness, 1e-6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "晴", 10.0).foregroundCloud, 1e-6f)
+        assertTrue(scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "多云", 10.0).foregroundCloud in 0.2f..0.5f)
+        assertTrue(scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "阴", 10.0).foregroundCloud > 0.45f)
+        assertTrue(scenePhenomenaFor(SceneKind.EARTH_NIGHT_CLOUD, "降雪", 10.0).foregroundCloud > 0.6f)
+        assertEquals(0f, scenePhenomenaFor(SceneKind.MOON_NIGHT, "晴", 10.0).foregroundCloud, 1e-6f)
     }
 
     @Test

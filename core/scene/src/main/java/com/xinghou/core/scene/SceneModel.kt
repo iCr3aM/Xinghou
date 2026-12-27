@@ -55,6 +55,7 @@ data class SceneLook(
 /** 天气 → 云量/风暴强度（与质量档无关，AGSL/GLES/回退共用）。 */
 fun sceneCloudCoverFor(condition: String): Float = when {
     condition.contains("尘暴") -> 1f
+    condition.contains("雷") || condition.contains("暴") -> 0.95f
     condition.contains("晴") -> 0.45f
     condition.contains("云") || condition.contains("霾") || condition.contains("风") -> 0.86f
     else -> 0.68f
@@ -92,7 +93,11 @@ fun sceneLookFor(
         SceneKind.EARTH_NIGHT_CLOUD -> {
             if (alpine) {
                 mode = 8f
-                cloud = if (cond == "晴" || cond.startsWith("晴 ")) 0.38f else 0.78f
+                cloud = when {
+                    cond == "晴" || cond.startsWith("晴 ") -> 0.38f
+                    cond.contains("雷") || cond.contains("暴") -> 0.94f
+                    else -> 0.78f
+                }
                 precip = when {
                     cond.contains("雨") || cond.contains("雷") -> 1f
                     cond.contains("雪") -> 2f
@@ -103,7 +108,11 @@ fun sceneLookFor(
                 sunPos = Offset(0.22f, 0.18f)
             } else {
                 mode = 1f
-                cloud = if (cond == "晴" || cond.startsWith("晴 ")) 0.32f else 0.72f
+                cloud = when {
+                    cond == "晴" || cond.startsWith("晴 ") -> 0.32f
+                    cond.contains("雷") || cond.contains("暴") -> 0.90f
+                    else -> 0.72f
+                }
                 precip = when {
                     cond.contains("雨") || cond.contains("雷") -> 1f
                     cond.contains("雪") -> 2f
