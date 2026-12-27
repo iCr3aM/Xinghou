@@ -1349,10 +1349,11 @@ def _good_task7_guard_files() -> dict[str, str]:
             "}\n"
         ),
         "home": (
-            "val settledAccentArgb = remember(pagerState.settledPage, pageAccents) { pageAccents.getOrElse(pagerState.settledPage) { 0L } }\n"
-            "val animatedAccent by xinghouAnimateColorAsState(targetValue = Color(settledAccentArgb), animationSpec = MotionTokens.Transition.color, label = \"sharedAccent\")\n"
+            "val targetAccentArgb = remember(pagerState.targetPage, pageAccents) { pageAccents.getOrElse(pagerState.targetPage) { 0L } }\n"
+            "val animatedAccent by xinghouAnimateColorAsState(targetValue = Color(targetAccentArgb), animationSpec = MotionTokens.Transition.color, label = \"sharedAccent\")\n"
             "val sharedColors = remember(animatedAccent) { xinghouColors(animatedAccent) }\n"
             "CompositionLocalProvider(LocalXinghouColors provides sharedColors) {\n"
+            "    Box(Modifier.matchParentSize().drawBehind { homeBackdropAt(pagePalettes, pagerState.currentPage, pagerState.currentPageOffsetFraction) })\n"
             "    HorizontalPager(state = pagerState) { pageIndex -> HomePageContent(body = pageBody) }\n"
             "    FloatingDock(pageCount = pageCount)\n"
             "    FifteenDaySheet(body = body)\n"
@@ -1419,7 +1420,7 @@ class Task7StaticGuardTest(unittest.TestCase):
             ("accent", good["accent"].replace("fun interpolatePagerAccent(", "fun interpolateAccent("), "U14 accentFunctional"),
             ("home", good["home"] + "val old = animateColorAsState(x)\n", "分页插值"),
             ("home", good["home"].replace("xinghouAnimateColorAsState(", "animateColorAsState("), "分页插值"),
-            ("home", good["home"].replace("pagerState.settledPage", "0"), "分页插值"),
+            ("home", good["home"].replace("pagerState.targetPage", "0"), "分页插值"),
             ("manage", good["manage"].replace("(pendingSelectId ?: selected?.id) == body.id", "selected?.id == body.id"), "选中 180ms"),
             ("selection", good["selection"].replace("180L", "200L"), "选中 180ms"),
             ("hourly", "fun HourlySection() {}\n", "U16"),

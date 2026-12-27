@@ -13,6 +13,8 @@ import com.xinghou.core.model.SceneSpec
 import com.xinghou.core.model.TemperatureKind
 import com.xinghou.core.model.TemperatureUnit
 import com.xinghou.core.model.WeatherAlert
+import androidx.compose.ui.graphics.Color
+import com.xinghou.core.scene.HeroPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -331,5 +333,40 @@ class HomeViewModelTest {
         assertTrue(viewModel.uiState.value.isLoading)
         assertNull(viewModel.uiState.value.selectedBody)
         assertEquals(0, viewModel.uiState.value.selectedIndex)
+    }
+
+    private fun palette(top: Long, mid: Long, bottom: Long) = HeroPalette(
+        top = Color(top),
+        mid = Color(mid),
+        bottom = Color(bottom),
+        accentStart = Color(0xFF888888),
+        accentMid = Color(0xFF888888),
+        accentEnd = Color(0xFF888888),
+        dustLevel = 0f,
+        contentTop = Color(top),
+        contentMid = Color(mid),
+        contentBottom = Color(bottom),
+        cardTint = Color.Transparent,
+        cardStroke = Color.Transparent,
+        divider = Color.Transparent,
+        textSecondary = Color.White,
+    )
+
+    @Test
+    fun homeBackdropInterpolatesBetweenPagesAndClampsEdges() {
+        val a = palette(0xFF000000, 0xFF000000, 0xFF000000)
+        val b = palette(0xFF646464, 0xFFC8C8C8, 0xFF646464)
+        val palettes = listOf(a, b)
+        val start = homeBackdropAt(palettes, 0, 0f)!!
+        assertEquals(Color(0xFF000000), start.top)
+        val half = homeBackdropAt(palettes, 0, 0.5f)!!
+        assertTrue(half.top != start.top && half.top != Color(0xFF646464))
+        assertTrue(half.mid != Color(0xFF000000) && half.mid != Color(0xFFC8C8C8))
+        val second = homeBackdropAt(palettes, 0, 1f)!!
+        assertEquals(Color(0xFFC8C8C8), second.mid)
+        // 越界偏移收敛到首尾页，不产生越界或跳色
+        assertEquals(start.bottom, homeBackdropAt(palettes, 0, -0.5f)!!.bottom)
+        assertEquals(second.bottom, homeBackdropAt(palettes, 1, 0.5f)!!.bottom)
+        assertNull(homeBackdropAt(emptyList(), 0, 0f))
     }
 }

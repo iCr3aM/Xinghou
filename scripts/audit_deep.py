@@ -99,6 +99,15 @@ def audit_rules_and_outline() -> None:
         check(needle in home, "设计大纲 v3：首页元素 " + needle, "")
     check("fadeOutBottom" in home_hero and "SceneThemeResolver" in home and ".background(colors.canvas)" in home,
           "设计大纲 v3：场景观测窗 + 内容区单色 canvas + 渐进衰减", "SceneThemeResolver + canvas")
+    check("fadeOutBottom" in home_hero
+          and "1f to palette.contentBottom.copy(alpha = 0.92f)" not in home_hero
+          and "1f to palette.contentBottom" not in home_hero
+          and "1f to androidx.compose.ui.graphics.Color.Transparent" in home_hero
+          and "homeBackdropAt(" in home
+          and "pagerState.currentPageOffsetFraction" in home
+          and "val climateBrush" not in home,
+          "背景衔接守卫：Hero 底缘不再叠加 contentBottom 遮罩，整页背景按分页偏移在两页气候色板间连续渐变，无硬边分割",
+          "HomeHero 顶部保护渐变 + HomeScreen 连续背景")
     check("96.dp" not in home, "旧 Hero 96dp 硬渐变层已移除", "")
 
 
@@ -139,7 +148,9 @@ def audit_logic_guards() -> None:
           "场景与传感器守卫：有界哈希消除精度接缝、高海拔第一视角天空基线（无山体/雪线，无 AGSL 不支持的导数函数）、传感器倾斜视差已移除",
           "ShaderScene + HomeHero")
     home_perf_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
-    check("val settledAccentArgb = remember(pagerState.settledPage, pageAccents)" in home_perf_src
+    check("val targetAccentArgb = remember(pagerState.targetPage, pageAccents)" in home_perf_src
+          and "pagerState.settledPage, pageAccents" not in home_perf_src
+          and "homeBackdropAt(" in home_perf_src
           and "interpolatePagerAccent(" not in home_perf_src
           and "alpha = 1f - 0.45f * distance" not in home_perf_src
           and "val pagePaused = paused || pagerState.currentPage != pageIndex || pagerScrolling" in home_perf_src
@@ -1345,9 +1356,11 @@ def check_task7_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     ))
 
     theme_checks = {
-        "首页按停稳页切换主题色": "pagerState.settledPage" in home and "xinghouAnimateColorAsState(" in home
+        "首页按目标页提前切换主题色": "pagerState.targetPage" in home and "xinghouAnimateColorAsState(" in home
             and "MotionTokens.Transition.color" in home and "interpolatePagerAccent(" not in home
             and "CompositionLocalProvider(LocalXinghouColors provides sharedColors)" in home,
+        "整页背景按分页偏移连续插值": "homeBackdropAt(" in home
+            and "pagerState.currentPageOffsetFraction" in home and "drawBehind {" in home,
         "移除每页孤立颜色动画": "animateColorAsState(" not in home and "pageColors" not in home,
         "Dock 与 Sheet 共享主题": "sharedColors" in home and "FloatingDock(" in home and "FifteenDaySheet(" in home,
     }

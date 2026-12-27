@@ -44,9 +44,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -92,6 +94,7 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.LifeAdvice
 import com.xinghou.core.model.SceneThemeSpec
 import com.xinghou.core.model.TemperatureUnit
+import com.xinghou.core.scene.HeroPalette
 import com.xinghou.core.scene.heroPalette
 import com.xinghou.feature.weather.home.AlertCarousel
 import com.xinghou.feature.weather.home.AlertDetailSheet
@@ -106,6 +109,26 @@ import com.xinghou.feature.weather.home.WeatherAlertCard
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.floor
+
+internal data class HomeBackdropColors(val top: Color, val mid: Color, val bottom: Color)
+
+/** 首页连续背景：按 Pager 跟手位置在两页气候色板之间插值，避免拖动中硬切与停稳后再补过渡。 */
+internal fun homeBackdropAt(palettes: List<HeroPalette>, page: Int, fraction: Float): HomeBackdropColors? {
+    if (palettes.isEmpty()) return null
+    val last = palettes.lastIndex
+    val continuous = (page.coerceIn(0, last) + fraction).coerceIn(0f, last.toFloat())
+    val left = floor(continuous).toInt().coerceIn(0, last)
+    val right = (left + 1).coerceAtMost(last)
+    val f = (continuous - left).coerceIn(0f, 1f)
+    val a = palettes[left]
+    val b = palettes[right]
+    return HomeBackdropColors(
+        top = lerp(a.contentTop, b.contentTop, f),
+        mid = lerp(a.contentMid, b.contentMid, f),
+        bottom = lerp(a.contentBottom, b.contentBottom, f),
+    )
+}
 
 private data class PagerSyncSnapshot(
     val ids: List<String>,
@@ -155,13 +178,10 @@ fun HomeScreen(
     val unit = state.temperatureUnit
     val body = state.selectedBody
     val motionEnabled = LocalMotionEnabled.current
-    val climateBrush = body?.let { heroPalette(it).let { palette ->
-        Brush.verticalGradient(listOf(palette.contentTop, palette.contentMid, palette.contentBottom))
-    } }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .then(if (climateBrush == null) Modifier.background(colors.canvas) else Modifier.background(climateBrush)),
+            .background(colors.canvas),
     ) {
         if (body == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -189,13 +209,14 @@ fun HomeScreen(
             }
         }
         val pageAccents = remember(pages) { pages.map { SceneThemeResolver.resolve(it).bodyAccentArgb } }
-        // 仅在停稳页变化时切换主题色并做 300ms 过渡，拖动过程不触发整页重组；Dock 仍按偏移连续插值。
-        val settledAccentArgb = remember(pagerState.settledPage, pageAccents) {
-            val index = pagerState.settledPage.coerceIn(0, (pageAccents.size - 1).coerceAtLeast(0))
+        val pagePalettes = remember(pages) { pages.map { heroPalette(it) } }
+        // 目标页一经确定即启动颜色过渡（拖过中点或松手 fling 时），不再等停稳后再补 300ms；背景按偏移连续插值。
+        val targetAccentArgb = remember(pagerState.targetPage, pageAccents) {
+            val index = pagerState.targetPage.coerceIn(0, (pageAccents.size - 1).coerceAtLeast(0))
             pageAccents.getOrElse(index) { AccentColorPolicy.resolve(null).accentArgb }
         }
         val animatedAccent by xinghouAnimateColorAsState(
-            targetValue = Color(settledAccentArgb),
+            targetValue = Color(targetAccentArgb),
             animationSpec = MotionTokens.Transition.color,
             label = "sharedAccent",
         )
@@ -257,6 +278,18 @@ fun HomeScreen(
 
         CompositionLocalProvider(LocalXinghouColors provides sharedColors) {
             Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .drawBehind {
+                            val backdrop = homeBackdropAt(
+                                palettes = pagePalettes,
+                                page = pagerState.currentPage,
+                                fraction = pagerState.currentPageOffsetFraction,
+                            ) ?: return@drawBehind
+                            drawRect(Brush.verticalGradient(listOf(backdrop.top, backdrop.mid, backdrop.bottom)))
+                        },
+                )
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
@@ -304,7 +337,15 @@ fun HomeScreen(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(heroPalette(body).contentBottom, colors.canvas)))
+                        .drawBehind {
+                            val backdrop = homeBackdropAt(
+                                palettes = pagePalettes,
+                                page = pagerState.currentPage,
+                                fraction = pagerState.currentPageOffsetFraction,
+                            )
+                            val bottomColor = backdrop?.bottom ?: heroPalette(body).contentBottom
+                            drawRect(Brush.verticalGradient(listOf(bottomColor, colors.canvas)))
+                        }
                         .navigationBarsPadding()
                         .height(LayoutTokens.dockOverlayHeight)
                         .testTag("dock_bounds_anchor"),
@@ -412,10 +453,6 @@ private fun HomePageContent(
         else -> LayoutTokens.pageHorizontalPadding
     }
     val contentWidthDp = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2
-    val climateBrush = remember(body) {
-        val palette = heroPalette(body)
-        Brush.verticalGradient(listOf(palette.contentTop, palette.contentMid, palette.contentBottom))
-    }
     val sectionModifier = Modifier
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
@@ -435,11 +472,7 @@ private fun HomePageContent(
     CompositionLocalProvider(
         LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress),
     ) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(climateBrush),
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
             modifier = Modifier

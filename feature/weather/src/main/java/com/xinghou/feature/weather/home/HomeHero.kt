@@ -203,6 +203,8 @@ internal fun HomeHero(
         }
 
         val palette = remember(body) { heroPalette(body) }
+        // 顶部文字保护渐变；底部保持透明，让场景经 fadeOutBottom 自然融入整页连续背景，
+        // 避免 Hero 底缘再压一层 contentBottom 形成硬边分割。
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -210,8 +212,7 @@ internal fun HomeHero(
                     Brush.verticalGradient(
                         0f to palette.contentTop.copy(alpha = 0.86f),
                         0.28f to androidx.compose.ui.graphics.Color.Transparent,
-                        0.68f to androidx.compose.ui.graphics.Color.Transparent,
-                        1f to palette.contentBottom.copy(alpha = 0.92f),
+                        1f to androidx.compose.ui.graphics.Color.Transparent,
                     ),
                 ),
         )
