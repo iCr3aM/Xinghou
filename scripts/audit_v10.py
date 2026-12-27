@@ -191,8 +191,8 @@ REQUIRED_FILES = [
     "docs/14_v10_全量交叉审计与下一步待办.md",
     "docs/19_v35_工作流切换交接文档.md",
     "docs/archive/18_v34_工作流切换交接文档.md",
-    "docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
-    "docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
+    "docs/archive/2026-12-25-v34-to-c13-execution-plan.md",
+    "docs/archive/2026-12-25-v34-to-c13-approved-design.md",
     "docs/archive/14_v10_历史审计与旧待办底稿.md",
     "docs/screenshots/README.md",
     "docs/screenshots/c13_20261225/01_home_mars_top.png",
@@ -353,9 +353,9 @@ def main() -> int:
         DOCS / "archive/10_v10_工程架构与骨架说明.md",
         DOCS / "14_v10_全量交叉审计与下一步待办.md",
         DOCS / "19_v35_工作流切换交接文档.md",
-        DOCS / "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
-        DOCS / "superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
-        DOCS / "superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md",
+        DOCS / "archive/2026-12-25-v34-to-c13-execution-plan.md",
+        DOCS / "archive/2026-12-25-v34-to-c13-approved-design.md",
+        DOCS / "archive/2026-12-24-xinghou-visual-language-v3-design.md",
         DOCS / "screenshots/README.md",
         DOCS / "ui_reference/README.md",
         DOCS / "ui_concept/README.md",
@@ -827,11 +827,19 @@ def main() -> int:
         "2026-12-25-v32-audit-implementation.md",
         "2026-12-25-v33-unified-plan.md",
         "2026-12-25-v33-editorial-layout-2-design.md",
+        "2026-12-25-v34-to-c13-execution-plan.md",
+        "2026-12-25-v34-to-c13-approved-design.md",
+        "2026-12-24-xinghou-visual-language-v3-design.md",
+        "2026-12-25-c12-evidence-notes.md",
     ]
     moved_old_paths = [
         DOCS / "superpowers/plans/2026-12-25-v32-audit-implementation.md",
         DOCS / "superpowers/plans/2026-12-25-v33-unified-plan.md",
         DOCS / "superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md",
+        DOCS / "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
+        DOCS / "superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
+        DOCS / "superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md",
+        DOCS / "superpowers/specs/2026-12-25-c12-evidence-notes.md",
     ]
     archived_docs_ok = all((DOCS / "archive" / name).is_file() for name in [
         "15_v10_交互重构交接文档.md",
@@ -870,7 +878,7 @@ def main() -> int:
     check(d14_path.is_file() and d14_text.startswith("# 14 星候下一步待办与批次台账")
           and "唯一" in d14_text and "下一步待办" in d14_text
           and "Plan List" in d14_text
-          and "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md" in d14_text
+          and "archive/2026-12-25-v34-to-c13-execution-plan.md" in d14_text
           and "19_v35_工作流切换交接文档.md" in d14_text
           and "archive/18_v34_工作流切换交接文档.md" in d14_text
           and "Task 1 至 Task 16 全部完成" in d14_text,

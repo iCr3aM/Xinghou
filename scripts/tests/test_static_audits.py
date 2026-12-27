@@ -637,8 +637,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertTrue(text.startswith("# 14 星候下一步待办与批次台账（唯一待办文档）\n"))
         for needle in [
             "Plan List",
-            "superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
-            "superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
+            "archive/2026-12-25-v34-to-c13-approved-design.md",
+            "archive/2026-12-25-v34-to-c13-execution-plan.md",
             "18_v34_工作流切换交接文档.md",
             "19_v35_工作流切换交接文档.md",
             "archive/18_v34_工作流切换交接文档.md",
@@ -681,6 +681,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             ("docs/superpowers/plans/2026-12-25-v32-audit-implementation.md", "2026-12-25-v32-audit-implementation.md"),
             ("docs/superpowers/plans/2026-12-25-v33-unified-plan.md", "2026-12-25-v33-unified-plan.md"),
             ("docs/superpowers/specs/2026-12-25-v33-editorial-layout-2-design.md", "2026-12-25-v33-editorial-layout-2-design.md"),
+            ("docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md", "2026-12-25-v34-to-c13-execution-plan.md"),
+            ("docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md", "2026-12-25-v34-to-c13-approved-design.md"),
+            ("docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md", "2026-12-24-xinghou-visual-language-v3-design.md"),
+            ("docs/superpowers/specs/2026-12-25-c12-evidence-notes.md", "2026-12-25-c12-evidence-notes.md"),
         ]
         for old_rel, name in moved:
             self.assertFalse((ROOT / old_rel).exists(), old_rel)
@@ -753,7 +757,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             "docs/archive/10_v10_工程架构与骨架说明.md",
             "docs/19_v35_工作流切换交接文档.md",
             "docs/archive/18_v34_工作流切换交接文档.md",
-            "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md",
+            "docs/archive/2026-12-24-xinghou-visual-language-v3-design.md",
             "docs/archive/README.md",
             "docs/screenshots/README.md",
         ]
@@ -771,14 +775,14 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             for old in old_paths:
                 self.assertNotIn(old, text, f"{rel} 仍引用 {old}")
 
-        for rel in ("README.md", "docs/archive/03_动态天空与主题规范.md", "docs/archive/08_v10_离线数据包与极简天气UI方案.md", "docs/19_v35_工作流切换交接文档.md", "docs/archive/18_v34_工作流切换交接文档.md", "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md"):
+        for rel in ("README.md", "docs/archive/03_动态天空与主题规范.md", "docs/archive/08_v10_离线数据包与极简天气UI方案.md", "docs/19_v35_工作流切换交接文档.md", "docs/archive/18_v34_工作流切换交接文档.md", "docs/archive/2026-12-24-xinghou-visual-language-v3-design.md"):
             text = (ROOT / rel).read_text(encoding="utf-8-sig")
             self.assertNotIn("docs/14 0A", text, rel)
             self.assertNotIn("docs/14 0B", text, rel)
             self.assertNotIn("第 0 节](14_v10", text, rel)
             self.assertNotIn("](14_v10_全量交叉审计与下一步待办.md) 第", text, rel)
 
-        v3 = (ROOT / "docs/superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md").read_text(encoding="utf-8-sig")
+        v3 = (ROOT / "docs/archive/2026-12-24-xinghou-visual-language-v3-design.md").read_text(encoding="utf-8-sig")
         v3_head = "\n".join(v3.splitlines()[:8])
         self.assertIn("[v3.4 至 C13 批准规格](2026-12-25-v34-to-c13-approved-design.md)", v3_head)
         self.assertIn("批准规格", v3_head)
@@ -787,7 +791,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         v3_dup_count = v3.count("本文仅保留未被覆盖的设计史")
 
         d18 = (ROOT / "docs/archive/18_v34_工作流切换交接文档.md").read_text(encoding="utf-8-sig")
-        self.assertIn("](../superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)", d18)
+        self.assertIn("](2026-12-25-v34-to-c13-execution-plan.md)", d18)
         self.assertIn("docs/19", d18)
         self.assertIn("取代", d18)
         self.assertIn("9 个 Gradle 模块", d18)
@@ -796,7 +800,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         for needle in (
             "本交接文档所在提交",
             "10 个 Gradle 模块",
-            "](superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)",
+            "](archive/2026-12-25-v34-to-c13-execution-plan.md)",
             "docs/screenshots/c13_20261225",
             "145/145",
             "166/166",
@@ -823,7 +827,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             "2026-12-25-v33-editorial-layout-2-design.md",
         ]:
             self.assertIn(name, archive_readme)
-        self.assertIn("](../superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)", archive_readme)
+        self.assertIn("](2026-12-25-v34-to-c13-execution-plan.md)", archive_readme)
         self.assertIn("C13", archive_readme)
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8-sig")
@@ -887,8 +891,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
     def test_audit_v10_assertions_and_live_docs_updated(self):
         required = audit_v10.REQUIRED_FILES
         for rel in [
-            "docs/superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md",
-            "docs/superpowers/specs/2026-12-25-v34-to-c13-approved-design.md",
+            "docs/archive/2026-12-25-v34-to-c13-execution-plan.md",
+            "docs/archive/2026-12-25-v34-to-c13-approved-design.md",
             "docs/archive/14_v10_历史审计与旧待办底稿.md",
         ]:
             self.assertIn(rel, required)

@@ -59,9 +59,9 @@
 - [14_v10_全量交叉审计与下一步待办.md](../14_v10_全量交叉审计与下一步待办.md)（唯一待办台账）
 - [19_v35_工作流切换交接文档.md](../19_v35_工作流切换交接文档.md)（唯一交接文档）
 - 绑定规格与执行计划（`docs/superpowers/`）：
-  - [2026-12-25-v34-to-c13-approved-design.md](../superpowers/specs/2026-12-25-v34-to-c13-approved-design.md)
-  - [2026-12-25-v34-to-c13-execution-plan.md](../superpowers/plans/2026-12-25-v34-to-c13-execution-plan.md)
-  - [2026-12-24-xinghou-visual-language-v3-design.md](../superpowers/specs/2026-12-24-xinghou-visual-language-v3-design.md)
+  - [2026-12-25-v34-to-c13-approved-design.md](2026-12-25-v34-to-c13-approved-design.md)
+  - [2026-12-25-v34-to-c13-execution-plan.md](2026-12-25-v34-to-c13-execution-plan.md)
+  - [2026-12-24-xinghou-visual-language-v3-design.md](2026-12-24-xinghou-visual-language-v3-design.md)
 
 > 2026-12-26 归档整理：原 `docs/` 根目录的方案、规格、批次方案与调研文档统一迁入本目录；根目录只保留唯一交接文档 `19_v35_工作流切换交接文档.md` 与唯一待办文档 `14_v10_全量交叉审计与下一步待办.md`。归档文档仅作历史追溯，不再作为开发依据。
 
@@ -72,6 +72,10 @@
 - [2026-12-25-v32-audit-implementation.md](2026-12-25-v32-audit-implementation.md)
 - [2026-12-25-v33-unified-plan.md](2026-12-25-v33-unified-plan.md)
 - [2026-12-25-v33-editorial-layout-2-design.md](2026-12-25-v33-editorial-layout-2-design.md)
+- [2026-12-24-xinghou-visual-language-v3-design.md](2026-12-24-xinghou-visual-language-v3-design.md)
+- [2026-12-25-c12-evidence-notes.md](2026-12-25-c12-evidence-notes.md)
+- [2026-12-25-v34-to-c13-approved-design.md](2026-12-25-v34-to-c13-approved-design.md)
+- [2026-12-25-v34-to-c13-execution-plan.md](2026-12-25-v34-to-c13-execution-plan.md)
 - [00_Android原生行星天气App详细方案.md](00_Android原生行星天气App详细方案.md)
 - [01_行星温度与气候建模规格.md](01_行星温度与气候建模规格.md)
 - [02_数据抓取与校对报告.md](02_数据抓取与校对报告.md)
