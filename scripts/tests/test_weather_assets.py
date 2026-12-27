@@ -5,6 +5,8 @@ import json
 import pathlib
 import unittest
 
+from PIL import Image
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / "core/weatherscene/src/main/assets/weatherscene"
 MANIFEST = ASSET_DIR / "assets_manifest.json"
@@ -88,6 +90,30 @@ class WeatherAssetTests(unittest.TestCase):
             raw = (ASSET_DIR / name).read_bytes()
             self.assertEqual(out["sha256"], hashlib.sha256(raw).hexdigest())
             self.assertEqual(out["bytes"], len(raw))
+
+    def test_thunder_overlay_has_branched_bolt_glow_and_soft_edges(self) -> None:
+        im = Image.open(ASSET_DIR / "overlay_thunder.png").convert("RGBA")
+        w, h = im.size
+        self.assertEqual((w, h), (540, 960))
+        px = im.load()
+        bright_core = 0
+        glow = 0
+        for y in range(int(h * 0.14), int(h * 0.56)):
+            for x in range(w):
+                r, g, b, a = px[x, y]
+                if a > 180 and min(r, g, b) > 200:
+                    bright_core += 1
+                if a > 40 and b > 120 and r > 70 and a < 250:
+                    glow += 1
+        self.assertGreater(bright_core, 60, "缺少清晰的闪电主干/分支白芯")
+        self.assertGreater(glow, 2000, "缺少云底散射与多级辉光")
+        # 云层区相邻像素透明度不应出现矩形硬切式跳变
+        max_jump = max(
+            abs(px[x + 1, y][3] - px[x, y][3])
+            for y in range(0, int(h * 0.15))
+            for x in range(60, 480)
+        )
+        self.assertLess(max_jump, 80, "云层出现矩形硬切，需要软窗口羽化")
 
     def test_no_extra_images_in_module(self) -> None:
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))

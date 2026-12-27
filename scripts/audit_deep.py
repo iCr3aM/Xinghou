@@ -223,7 +223,10 @@ def audit_logic_guards() -> None:
     check("float lightningFlashG(vec2 uvTop, float phase, float seed)" in shader_src
           and "float lightningBoltG(vec2 uvTop, float phase, float seed)" in shader_src
           and "float boltSegDistG(" in shader_src
-          and "float core = 1.0 - smoothstep(0.0002, 0.0022, d);" in shader_src
+          and "float coreMain = 1.0 - smoothstep(0.00015, 0.0016, dMain);" in shader_src
+          and "float coreBranch = 1.0 - smoothstep(0.00015, 0.0011, dBranch);" in shader_src
+          and "float halo = exp(-d * 120.0) * 0.50 + exp(-d * 32.0) * 0.18 + exp(-d * 10.0) * 0.05;" in shader_src
+          and shader_src.index("col = applyCloudBank(") < shader_src.index("col += vec3(0.93, 0.97, 1.0) * lightningBoltG(sceneUv")
           and "float sulfuricMask = step(0.5, uPhenB.z);" in shader_src
           and "float boltK = 1.10 * (1.0 - sulfuricMask);" in shader_src
           and "if (uLightning > 0.01)" in shader_src

@@ -160,72 +160,72 @@
       "name": "overlay_clear.png",
       "width": 540,
       "height": 960,
-      "bytes": 64281,
-      "sha256": "c41b6f837e151e686822d715f2ae753243aae0bd0dbab30d999dbf8c2bcc8d2a"
+      "bytes": 32982,
+      "sha256": "1100a80d28c1fea9c652417a6172637a839259ef778b2d5cf5e5611a3634093e"
     },
     {
       "name": "overlay_partly.png",
       "width": 540,
       "height": 960,
-      "bytes": 105793,
-      "sha256": "f4e11d84a4521b5ce02b71e37e6ec0fd1882650ac839c113a43a48691bf3ff10"
+      "bytes": 51953,
+      "sha256": "c01fef2e9c6efa8b5849726d0000d8eda34074c8ee93d6ddc7baf43378eac6d5"
     },
     {
       "name": "overlay_cloudy.png",
       "width": 540,
       "height": 960,
-      "bytes": 111958,
-      "sha256": "4c1c16dfaaeb9667b18b4ea02bdcc2c920e50cc7e9aa729c90979e78e5721d61"
+      "bytes": 56919,
+      "sha256": "82d548ab75734711f06d4af34cf33fa208e92560a48339730bcb1b3aafa0214b"
     },
     {
       "name": "overlay_overcast.png",
       "width": 540,
       "height": 960,
-      "bytes": 143243,
-      "sha256": "2c9df89c67dd18097dee97d744961806c88cf9319a5c9b5b9869d762d53520cc"
+      "bytes": 65059,
+      "sha256": "cf8343fc21577af0ce345cf5ab0fb6422526202a17a9ca32bdb75cc14c942a55"
     },
     {
       "name": "overlay_fog.png",
       "width": 540,
       "height": 960,
-      "bytes": 172224,
-      "sha256": "a00303e20d5d6c6f7f1c5e7932ebbccc1541f6928eb9f892a23a476efc884d92"
+      "bytes": 72838,
+      "sha256": "5eab455f3c29390810b68562464c16d061bea452f1cffa58b0b5de759ff673b1"
     },
     {
       "name": "overlay_haze.png",
       "width": 540,
       "height": 960,
-      "bytes": 163141,
-      "sha256": "f1e8f6c0d4b2c86762603f56a72b749b56797f7a03a35677418cb9d24f7374c6"
+      "bytes": 68434,
+      "sha256": "bee8ac04a12f05e05ab211ed9912ddf984c2c141f002210c30520a4d4929426c"
     },
     {
       "name": "overlay_dust.png",
       "width": 540,
       "height": 960,
-      "bytes": 144500,
-      "sha256": "3010ea1109e03e0dfd108e1a48e0b71e9448bf4a33645653fe76d3831249594b"
+      "bytes": 59828,
+      "sha256": "1029cd8003d41cd9c6d54f7bf28f46f5b3ebf19b753ccf36698ac0993afbe9ba"
     },
     {
       "name": "overlay_rain.png",
       "width": 540,
       "height": 960,
-      "bytes": 141824,
-      "sha256": "6eabd5d02d8c2c8d45b0489b57e976e6affa3dfce80f30a37936ef7eb70ee6fa"
+      "bytes": 76805,
+      "sha256": "1ebfa591761b6affa504459c16058489c4e9692491dbd61f36ca5adf63b58325"
     },
     {
       "name": "overlay_snow.png",
       "width": 540,
       "height": 960,
-      "bytes": 181266,
-      "sha256": "ef4c05656b16cd6ae403c1997a241a79e3e2ee5207ddbe84d9d400f6ed957bec"
+      "bytes": 98844,
+      "sha256": "ad017f62300359bbb83ea2b76ca8517b243a4e1338a307c3415d6ac780622283"
     },
     {
       "name": "overlay_thunder.png",
       "width": 540,
       "height": 960,
-      "bytes": 165116,
-      "sha256": "e2739640453f12438060030bee6e5812f72f1ac3f84d3a9a2d36ea026edce70a"
+      "bytes": 140464,
+      "sha256": "c864460f646588fd48cfd0c14c4e19a6ea54286766c5c9e8447c4c0f9054935b"
     }
   ],
-  "totalBytes": 4139996
+  "totalBytes": 3470776
 }

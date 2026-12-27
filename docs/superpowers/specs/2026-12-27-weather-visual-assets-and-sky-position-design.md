@@ -187,7 +187,14 @@ Poly Haven 许可页原文核验：全部 HDRI 为 CC0，可商用、可修改�
 - 英雄区过渡：恢复观测台前旧版 `fadeOutBottom(0.72→1.0)` 节奏（英雄区后 30% 渐隐），并在后段将场景颜色先融向页面 `contentTop/contentMid/contentBottom` 主题梯度再透明收束，与 Compose 整页渐变同源，彻底消除水平色阶断层。
 - 文字可读性：为压在场景上的 Hero 标题、指标说明、温度、状态行添加柔和黑色阴影（Alpha 0.46、1.5dp 下偏、11dp 模糊），不改动场景层本身亮度与饱和度。
 
-### 6.3 验证证据
+### 6.3 雷电重做（v3.19）
+- 公开实现参考：中点位移递归分形主干 + 概率侧分支（Godrich 中点位移闪电、腾讯云 Three.js 雷暴实现）、多层辉光与屏幕闪光（掘金 Kotlin/Compose 雷电雨、HarmonyOS Canvas `shadowBlur` 用法）、`Live Weather Wallpaper` 的 GFX 分形主通道 + 双分支 + 云层先于主干闪光时序。小米天气采用预制写实天空动画，闪电表现为"先云底散射亮起，再出现瞬时锯齿主干，主干未贯穿天空并快速衰减"，本实现按同一物理节奏以程序化方式复刻，不引入像素/卡通素材。
+- 静态回退 `overlay_thunder.png`：4× 超采样绘制主干与 4 条二级分支，生成宽/中/细三层蓝白辉光、云底椭圆散射与远侧片状微闪，主干顶端隐入云底；全部静态叠加图新增四周/底部软窗口羽化与 1.6px 柔焦，消除矩形云块硬切。
+- 实时渲染：`lightningBoltG` 改为主干 5 段 + 3 条折线分支、细白核心 + 三级柔光；闪电绘制移到云层之上、降水之下，并先叠加云底冷暖散射；金星/土卫六硫酸云只闪不画主干，LITE 关闭。
+- 回归：`test_weather_assets` 新增雷电白芯/辉光/云层无硬切守卫；模拟器实机 JVM 着色器编译无错误。
+
+### 6.4 验证证据
 - JVM 单测：`core:weatherscene:testDebugUnitTest` 10/10（新增太阳视直径排序、金星/火星云型特化、`sunAngularDeg` 传递断言）。
 - 静态守卫：`audit_weatherscene.py` 38/38、`audit_v10.py` 124/124、`audit_deep.py` 175/175。
 - 实机截图（模拟器 `xinghou_test`，host-GPU，1080×2340）：月球、金星、火星、地球玛瑙斯、珠峰大雪、木星、土星；单会话 `glInit#1`，无黑块/横线硬切，云色平滑过渡至主题色，月球太阳视直径约 17px、火星约 11px、金星约 23px（透云柔化）。
+- STATIC 回退与 LITE 档（v3.19 实机）：珠峰大雪 `--ez xinghou.scene_fallback true` 与 `--es xinghou.scene_tier lite` 均正常渲染，静态叠加图软窗口后无矩形云块硬边，LITE 保留单层云与散景雪，过渡自然；截图归档 `docs/screenshots/v319_20261227/`。

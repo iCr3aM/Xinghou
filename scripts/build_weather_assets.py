@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""气候展示引擎程序化资产生成脚本（自研、零第三方图片）。
+"""气候展示引擎资产生成脚本：烘焙雪花图集、雨丝、噪声 LUT 与静态整景叠加图。
 
-生成并写入 core/weatherscene/src/main/assets/weatherscene/：
-  - cloud_atlas.png    4x2 共 8 张云切片（RGB=内部明暗/灰度光照通道，A=覆盖密度）
+云主图由 scripts/import_reference_weather_assets.py 从 Poly Haven CC0 源素材派生后写入
+core/weatherscene/src/main/assets/weatherscene/，本脚本消费这些云主图生成：
+  - snow_atlas.png     256x256 四格雪花图集（六棱枝晶/细枝星晶/紧凑星形/柔化远点）
+  - rain_streak.png    32x128 雨丝精灵
   - noise_lut.png      256x256 四通道可平铺噪声 LUT
   - overlay_*.png      10 张天气整景叠加图（透明底，叠在色板渐变上构成静态回退）
-  - assets_manifest.json  种子、尺寸、字节数、SHA-256 与脚本版本
+  - assets_manifest.json  尺寸、字节数、SHA-256、来源/许可与体积汇总
 
-所有图像均由固定种子的确定噪声函数离线烘焙，结果可复现、可哈希校验。
+所有派生结果由固定种子离线烘焙，可复现、可哈希校验。
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ import math
 import pathlib
 import sys
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "core/weatherscene/src/main/assets/weatherscene"
@@ -385,6 +387,107 @@ def _atlas_cell(atlas: Image.Image, idx: int) -> Image.Image:
     return atlas.crop((col * SNOW_CELL, row * SNOW_CELL, (col + 1) * SNOW_CELL, (row + 1) * SNOW_CELL))
 
 
+def _bolt_path(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    seed: int,
+    displace: float,
+    depth: int,
+) -> list[tuple[float, float]]:
+    """中点位移分形闪电：同种子可复现，折线带自然抖动而非机械折角。"""
+    if depth <= 0:
+        return [a, b]
+    dx = b[0] - a[0]
+    dy = b[1] - a[1]
+    n = (_hash2(int(a[0] * 9173 + a[1] * 104729 + depth * 31), seed, seed + 17) - 0.5) * 2.0
+    mx = (a[0] + b[0]) * 0.5 - dy * displace * n
+    my = (a[1] + b[1]) * 0.5 + dx * displace * n
+    left = _bolt_path(a, (mx, my), seed, displace * 0.62, depth - 1)
+    right = _bolt_path((mx, my), b, seed, displace * 0.62, depth - 1)
+    return left[:-1] + right
+
+
+def _radial_glow(
+    w: int,
+    h: int,
+    cx: float,
+    cy: float,
+    rx: float,
+    ry: float,
+    color: tuple[int, int, int],
+    peak: int,
+) -> Image.Image:
+    mask = Image.new("L", (w, h), 0)
+    px = mask.load()
+    for y in range(h):
+        yy = (y / h - cy) / max(ry, 1e-4)
+        yy2 = yy * yy
+        if yy2 >= 1.0:
+            continue
+        for x in range(w):
+            xx = (x / w - cx) / max(rx, 1e-4)
+            d2 = xx * xx + yy2
+            if d2 < 1.0:
+                px[x, y] = int(peak * (1.0 - d2) ** 2)
+    out = Image.new("RGBA", (w, h), (color[0], color[1], color[2], 0))
+    out.putalpha(mask)
+    return out
+
+
+def _thunder_bolt_layers(w: int, h: int) -> tuple[Image.Image, Image.Image, Image.Image]:
+    """3x 超采样绘制分形闪电：底层大范围蓝白光晕、中层柔光、细白核心，顶端隐入云底。"""
+    s = 4
+    sw, sh = w * s, h * s
+    core = Image.new("L", (sw, sh), 0)
+    draw = ImageDraw.Draw(core)
+
+    def stroke(pts: list[tuple[float, float]], width: float, value: int) -> None:
+        draw.line(
+            [(int(x * w * s), int(y * h * s)) for x, y in pts],
+            fill=value,
+            width=max(1, int(round(width * s))),
+            joint="curve",
+        )
+
+    main = _bolt_path((0.452, 0.165), (0.505, 0.475), SEED + 911, 0.20, 5)
+    stroke(main, 1.9, 255)
+    for idx, (frac, ex, ey, width) in enumerate([
+        (0.34, 0.592, 0.355, 1.2),
+        (0.50, 0.402, 0.405, 1.1),
+        (0.66, 0.590, 0.452, 1.0),
+        (0.80, 0.452, 0.520, 0.85),
+    ]):
+        anchor = main[min(len(main) - 1, int(len(main) * frac))]
+        branch = _bolt_path(anchor, (ex, ey), SEED + 930 + idx, 0.18, 3)
+        stroke(branch, width, 205)
+
+    def down(mask: Image.Image, blur: float) -> Image.Image:
+        if blur > 0:
+            mask = mask.filter(ImageFilter.GaussianBlur(blur * s))
+        return mask.resize((w, h), Image.Resampling.LANCZOS)
+
+    def embed_top(mask: Image.Image) -> Image.Image:
+        px = mask.load()
+        for y in range(h):
+            k = smoothstep(0.115, 0.205, y / h)
+            if k >= 0.999:
+                continue
+            for x in range(w):
+                px[x, y] = int(px[x, y] * k)
+        return mask
+
+    core_s = embed_top(down(core, 0.38))
+    med_s = embed_top(down(core, 2.2))
+    wide_s = embed_top(down(core, 7.5))
+    wide = Image.new("RGBA", (w, h), (118, 164, 255, 0))
+    wide.putalpha(wide_s.point(lambda v: int(v * 0.52)))
+    med = Image.new("RGBA", (w, h), (180, 211, 255, 0))
+    med.putalpha(med_s.point(lambda v: int(v * 0.66)))
+    cr = Image.new("RGBA", (w, h), (247, 251, 255, 0))
+    cr.putalpha(core_s.point(lambda v: int(v * 0.98)))
+    return wide, med, cr
+
+
 def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Image, rain_sprite: Image.Image) -> Image.Image:
     """静态整景叠加图：三张真实云型主图按天气染色分层 + 四类雪/细雨精灵，与主路径同源。"""
     w, h = OVERLAY_WIDTH, OVERLAY_HEIGHT
@@ -437,10 +540,30 @@ def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Im
         if mirror:
             b = b.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         b = _tint_bank(b, color, alpha_mul)
+        # 轻微柔焦：与主路径的 mip 模糊体积云观感一致，弱化剪影硬边
+        b = b.filter(ImageFilter.GaussianBlur(1.6))
+        # 四周与底部软窗口：避免静态叠加图出现矩形云块切边
+        edge = Image.new("L", (bw, bh), 255)
+        ep = edge.load()
+        for ey in range(bh):
+            vy = ey / max(1, bh - 1)
+            ky = smoothstep(0.0, 0.14, vy) * smoothstep(1.0, 0.70, vy)
+            if ky <= 0.001:
+                continue
+            for ex in range(bw):
+                ux = ex / max(1, bw - 1)
+                kx = smoothstep(0.0, 0.14, ux) * smoothstep(1.0, 0.86, ux)
+                if kx > 0.001:
+                    ep[ex, ey] = int(255 * kx * ky)
+        b.putalpha(ImageChops.multiply(b.getchannel("A"), edge))
         padw = w + bw * 2
         padh = h + bh * 2
         tmp = Image.new("RGBA", (padw, padh), (0, 0, 0, 0))
-        ox = int(padw / 2 - bw / 2 + phase * w)
+        # 只在图像宽于屏幕时做有限水平偏移，保证左右边缘不出现在画面内形成硬切线
+        margin = 24
+        room = max(0.0, bw - w - margin * 2)
+        shift = (phase - 0.5) * room
+        ox = int(padw / 2 - bw / 2 + shift)
         oy = int(padh / 2 - bh / 2 + y_frac * h)
         tmp.alpha_composite(b, (ox, oy))
         img = Image.alpha_composite(img, tmp.crop((padw // 2, padh // 2, padw // 2 + w, padh // 2 + h)))
@@ -499,22 +622,13 @@ def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Im
                 py = max(0, min(int(h * 0.82) - dh, int(hy * (h - dh))))
                 layer.alpha_composite(sp, (px, py))
         if kind == "thunder":
-            def draw_seg(a, b, alpha):
-                steps = 26
-                for i in range(steps + 1):
-                    t = i / steps
-                    xx = int((a[0] + (b[0] - a[0]) * t) * w)
-                    yy = int((a[1] + (b[1] - a[1]) * t) * h)
-                    for dyy in (-2, -1, 0, 1, 2):
-                        for dxx in (-1, 0, 1):
-                            px = min(w - 1, max(0, xx + dxx))
-                            py = min(h - 1, max(0, yy + dyy))
-                            layer.putpixel((px, py), (238, 246, 255, max(layer.getpixel((px, py))[3], alpha)))
-            bolt = [(0.46, 0.20), (0.49, 0.28), (0.45, 0.34), (0.51, 0.42), (0.47, 0.50), (0.52, 0.58)]
-            for i in range(len(bolt) - 1):
-                draw_seg(bolt[i], bolt[i + 1], 225)
-            draw_seg(bolt[3], (0.57, 0.47), 180)
-            draw_seg(bolt[4], (0.43, 0.55), 160)
+            # 云底被闪电照亮的柔和散射 + 主闪电分形辉光 + 远处云间片状微闪（先于雨丝绘制）
+            img = Image.alpha_composite(img, _radial_glow(w, h, 0.455, 0.185, 0.34, 0.19, (176, 202, 238), 58))
+            img = Image.alpha_composite(img, _radial_glow(w, h, 0.76, 0.16, 0.20, 0.11, (164, 190, 230), 38))
+            wide, med, core_layer = _thunder_bolt_layers(w, h)
+            img = Image.alpha_composite(img, wide)
+            img = Image.alpha_composite(img, med)
+            img = Image.alpha_composite(img, core_layer)
         img = Image.alpha_composite(img, layer)
     return img
 

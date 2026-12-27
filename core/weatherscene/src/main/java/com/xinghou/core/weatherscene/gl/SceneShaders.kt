@@ -355,9 +355,9 @@ float lightningFlashG(vec2 uvTop, float phase, float seed) {
     float p2 = exp(-abs(local - 0.50) * 38.0) * 0.70;
     float p3 = exp(-abs(local - 0.84) * 48.0) * 0.42;
     float env = (p1 + p2 + p3) * strikeOn;
-    vec2 c = vec2(0.26 + 0.48 * hash21(vec2(slot, 3.1)), 0.26 + 0.24 * hash21(vec2(slot, 7.7)));
+    vec2 c = vec2(0.18 + 0.64 * hash21(vec2(slot, 3.1)), 0.17 + 0.09 * hash21(vec2(slot, 7.7)));
     vec2 d = vec2((uvTop.x - c.x) * 1.15, uvTop.y - c.y);
-    float r2 = 0.04 + 0.02 * hash21(vec2(slot, 9.4));
+    float r2 = 0.05 + 0.03 * hash21(vec2(slot, 9.4));
     return env * exp(-dot(d, d) / r2);
 }
 
@@ -376,25 +376,38 @@ float lightningBoltG(vec2 uvTop, float phase, float seed) {
     if (step(hash21(vec2(slot, seed + 1.7)), 0.38) < 0.5) return 0.0;
     float boltEnv = exp(-abs(local - 0.18) * 55.0) + exp(-abs(local - 0.50) * 65.0) * 0.55;
     if (boltEnv < 0.015) return 0.0;
-    vec2 c = vec2(0.26 + 0.48 * hash21(vec2(slot, 3.1)), 0.26 + 0.24 * hash21(vec2(slot, 7.7)));
-    float len = 0.16 + 0.12 * hash21(vec2(slot, 11.3));
-    float dir = hash21(vec2(slot, 13.9)) > 0.5 ? 1.0 : -1.0;
+    vec2 c = vec2(0.18 + 0.64 * hash21(vec2(slot, 3.1)), 0.16 + 0.09 * hash21(vec2(slot, 7.7)));
+    float len = 0.18 + 0.11 * hash21(vec2(slot, 11.3));
+    float dir = 1.0;
     vec2 p0 = c;
-    vec2 p1 = c + vec2((hash21(vec2(slot, 17.1)) - 0.5) * 0.10, len * 0.34 * dir);
-    vec2 p2 = p1 + vec2((hash21(vec2(slot, 19.3)) - 0.5) * 0.09, len * 0.32 * dir);
-    vec2 p3 = p2 + vec2((hash21(vec2(slot, 23.7)) - 0.5) * 0.08, len * 0.34 * dir);
-    vec2 f1 = p1 + vec2((hash21(vec2(slot, 29.1)) - 0.5) * 0.11, len * 0.30 * dir);
-    vec2 f2 = f1 + vec2((hash21(vec2(slot, 31.7)) - 0.5) * 0.09, len * 0.26 * dir);
-    vec2 g1 = p2 + vec2((hash21(vec2(slot, 37.3)) - 0.5) * 0.09, len * 0.22 * dir);
-    float d = boltSegDistG(uvTop, p0, p1);
-    d = min(d, boltSegDistG(uvTop, p1, p2));
-    d = min(d, boltSegDistG(uvTop, p2, p3));
-    d = min(d, boltSegDistG(uvTop, p1, f1));
-    d = min(d, boltSegDistG(uvTop, f1, f2));
-    d = min(d, boltSegDistG(uvTop, p2, g1));
-    float core = 1.0 - smoothstep(0.0002, 0.0022, d);
-    float glow = 1.0 - smoothstep(0.0, 0.018, d);
-    return (core * 0.95 + glow * 0.32) * boltEnv;
+    vec2 p1 = p0 + vec2((hash21(vec2(slot, 17.1)) - 0.5) * 0.070, len * 0.20 * dir);
+    vec2 p2 = p1 + vec2((hash21(vec2(slot, 19.3)) - 0.5) * 0.075, len * 0.22 * dir);
+    vec2 p3 = p2 + vec2((hash21(vec2(slot, 23.7)) - 0.5) * 0.065, len * 0.20 * dir);
+    vec2 p4 = p3 + vec2((hash21(vec2(slot, 27.5)) - 0.5) * 0.060, len * 0.20 * dir);
+    vec2 p5 = p4 + vec2((hash21(vec2(slot, 33.1)) - 0.5) * 0.055, len * 0.18 * dir);
+    vec2 b1a = p1 + vec2((hash21(vec2(slot, 41.3)) - 0.5) * 0.030, len * 0.12 * dir);
+    vec2 b1b = b1a + vec2(((hash21(vec2(slot, 43.9)) - 0.5) * 0.090) + 0.035 * sign(hash21(vec2(slot, 47.1)) - 0.5), len * 0.26 * dir);
+    vec2 b2a = p2 + vec2((hash21(vec2(slot, 53.3)) - 0.5) * 0.030, len * 0.10 * dir);
+    vec2 b2b = b2a + vec2(((hash21(vec2(slot, 59.7)) - 0.5) * 0.085) - 0.035 * sign(hash21(vec2(slot, 61.9)) - 0.5), len * 0.24 * dir);
+    vec2 b3a = p3 + vec2((hash21(vec2(slot, 67.1)) - 0.5) * 0.030, len * 0.09 * dir);
+    vec2 b3b = b3a + vec2((hash21(vec2(slot, 71.3)) - 0.5) * 0.075, len * 0.20 * dir);
+    float dMain = boltSegDistG(uvTop, p0, p1);
+    dMain = min(dMain, boltSegDistG(uvTop, p1, p2));
+    dMain = min(dMain, boltSegDistG(uvTop, p2, p3));
+    dMain = min(dMain, boltSegDistG(uvTop, p3, p4));
+    dMain = min(dMain, boltSegDistG(uvTop, p4, p5));
+    float dBranch = boltSegDistG(uvTop, p1, b1a);
+    dBranch = min(dBranch, boltSegDistG(uvTop, b1a, b1b));
+    dBranch = min(dBranch, boltSegDistG(uvTop, p2, b2a));
+    dBranch = min(dBranch, boltSegDistG(uvTop, b2a, b2b));
+    dBranch = min(dBranch, boltSegDistG(uvTop, p3, b3a));
+    dBranch = min(dBranch, boltSegDistG(uvTop, b3a, b3b));
+    float d = min(dMain, dBranch);
+    float coreMain = 1.0 - smoothstep(0.00015, 0.0016, dMain);
+    float coreBranch = 1.0 - smoothstep(0.00015, 0.0011, dBranch);
+    float halo = exp(-d * 120.0) * 0.50 + exp(-d * 32.0) * 0.18 + exp(-d * 10.0) * 0.05;
+    float embedTop = smoothstep(0.12, 0.20, uvTop.y);
+    return (coreMain * 0.95 + coreBranch * 0.55 + halo * 0.55) * boltEnv * embedTop;
 }
 
 // ---------- 极简真实雪花：柔和雪团贴图粒子，数量与参考实现同量级（轻/中/重 ≈ 30/100/200） ----------
@@ -704,14 +717,6 @@ void main() {
             col += vec3(0.42, 0.60, 1.0) * exp(-bd2 * 18.0) * 0.38 * uPhenA.x * atmosphere;
             col = mix(col, vec3(0.70, 0.84, 1.0), smoothstep(0.020, 0.004, bd2) * 0.52 * uPhenA.x * atmosphere);
         }
-        // 雷暴闪电（金星放电只闪不画主干；LITE 档关闭）
-        if (uLightning > 0.01) {
-            float sulfuricMask = step(0.5, uPhenB.z);
-            float flashK = mix(0.95, 0.60, sulfuricMask);
-            float boltK = 1.10 * (1.0 - sulfuricMask);
-            col += vec3(0.84, 0.91, 1.0) * lightningFlashG(sceneUv, uTime, 1.0) * flashK * uLightning;
-            col += vec3(0.93, 0.97, 1.0) * lightningBoltG(sceneUv, uTime, 1.0) * boltK * uLightning;
-        }
         // 霜花/雨滴屏幕贴附
         if (uPhenC.x > 0.01) {
             vec2 fg = vec2(sceneUv.x * aspect, sy) * 36.0;
@@ -765,6 +770,16 @@ void main() {
                 (hazy ? 0.90 : 0.40) * (0.35 + 0.65 * trans),
                 sunVis
             );
+        }
+        // 雷暴闪电：云底先被照亮，再绘制分形主干与多级柔光（位于云层之上、降水之下；金星放电只闪不画主干）
+        if (uLightning > 0.01) {
+            float sulfuricMask = step(0.5, uPhenB.z);
+            float flashK = mix(0.95, 0.60, sulfuricMask);
+            float boltK = 1.10 * (1.0 - sulfuricMask);
+            float flash = lightningFlashG(sceneUv, uTime, 1.0);
+            col += vec3(0.80, 0.88, 1.0) * flash * flashK * uLightning;
+            col += vec3(0.52, 0.60, 0.76) * flash * 0.12 * uLightning;
+            col += vec3(0.93, 0.97, 1.0) * lightningBoltG(sceneUv, uTime, 1.0) * boltK * uLightning;
         }
     }
 
