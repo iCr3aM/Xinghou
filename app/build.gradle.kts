@@ -43,7 +43,7 @@ android {
 
 dependencies {
     implementation(project(":core:scene"))
-    implementation(project(":core:renderer"))
+    implementation(project(":core:weatherscene"))
     implementation(project(":core:model"))
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
@@ -67,4 +67,12 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.benchmark.macro.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// 离线缓存仅有 ui-test 系列的 1.7.0 / 1.7.5 构件，统一对齐到 1.7.5 避免解析未缓存版本。
+configurations.configureEach {
+    resolutionStrategy.force(
+        "androidx.compose.ui:ui-test-manifest:1.7.5",
+        "androidx.compose.ui:ui-test-junit4:1.7.5",
+    )
 }

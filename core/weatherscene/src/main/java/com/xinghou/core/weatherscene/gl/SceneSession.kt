@@ -1,0 +1,367 @@
+package com.xinghou.core.weatherscene.gl
+
+import android.content.res.AssetManager
+import android.graphics.Bitmap
+import android.opengl.EGL14
+import android.opengl.GLES20
+import android.os.Handler
+import android.os.Looper
+import android.view.Choreographer
+import android.view.Surface
+import com.xinghou.core.weatherscene.FramePlan
+import com.xinghou.core.weatherscene.QualityTier
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+
+/** 页面级会话回调：仅用于首帧就绪与不可恢复错误（Surface 丢失由宿主自行用定格帧兜底）。 */
+interface SceneSessionCallbacks {
+    fun onReady(tier: QualityTier) {}
+    fun onSurfaceAttached() {}
+    fun onSurfaceLost() {}
+    fun onError(error: Throwable) {}
+}
+
+/**
+ * 新气候展示引擎的唯一会话：单线程 + 单 EGL 上下文 + 单窗口 Surface。
+ * - 页面滚动/切页/暂停只影响帧调度，不销毁上下文与纹理；
+ * - 只有会话 release 时才释放 EGL 与线程；
+ * - 启动时按 [tier] 定档，运行期不切换渲染器与质量档。
+ */
+class SceneSession(
+    val tier: QualityTier,
+    private val assets: AssetManager,
+    initialPlan: FramePlan,
+    private val callbacks: SceneSessionCallbacks = object : SceneSessionCallbacks {},
+) {
+    @Volatile
+    private var currentPlan: FramePlan = initialPlan
+
+    @Volatile
+    private var paused: Boolean = false
+
+    @Volatile
+    private var visible: Boolean = true
+
+    @Volatile
+    private var scrollFraction: Float = 0f
+
+    @Volatile
+    private var heroFraction: Float = 0.62f
+
+    @Volatile
+    var surfaceAttached: Boolean = false
+        private set
+
+    @Volatile
+    var failed: Boolean = false
+        private set
+
+    private val released = AtomicBoolean(false)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val lock = Any()
+    private val readyLatch = CountDownLatch(1)
+    private var handler: Handler? = null
+    private var thread: Thread? = null
+
+    // 以下字段仅 GL 线程访问
+    private var egl: SceneEglCore? = null
+    private var program: SceneGlProgram? = null
+    private var choreographer: Choreographer? = null
+    private var frameCallback: Choreographer.FrameCallback? = null
+    private var elapsedSeconds: Float = 0f
+    private var lastFrameNanos: Long = 0L
+    private var fallbackWidth: Int = 0
+    private var fallbackHeight: Int = 0
+    private var contextReady: Boolean = false
+    private var attached: Boolean = false
+
+    init {
+        if (tier.usesGl) {
+            val t = Thread({ runLoop() }, "xinghou-weatherscene")
+            thread = t
+            t.start()
+            readyLatch.await(2, TimeUnit.SECONDS)
+        }
+    }
+
+    fun setPlan(plan: FramePlan) {
+        if (currentPlan == plan) return
+        currentPlan = plan
+        post { if (attached && (paused || !visible || !tier.animated)) drawFrame() }
+    }
+
+    fun setPaused(value: Boolean) {
+        if (paused == value) return
+        paused = value
+        post {
+            if (released.get()) return@post
+            if (value) {
+                removeFrameCallback()
+                if (attached) drawFrame()
+            } else {
+                lastFrameNanos = 0L
+                if (attached && visible) scheduleNextFrame()
+            }
+        }
+    }
+
+    fun setVisible(value: Boolean) {
+        if (visible == value) return
+        visible = value
+        post {
+            if (released.get()) return@post
+            if (value) {
+                lastFrameNanos = 0L
+                if (attached && !paused) scheduleNextFrame()
+            } else {
+                removeFrameCallback()
+            }
+        }
+    }
+
+    fun setViewport(scrollFraction: Float, heroFraction: Float) {
+        val clampedHero = heroFraction.coerceIn(0.05f, 1f)
+        val clampedScroll = scrollFraction.coerceAtLeast(0f)
+        if (this.heroFraction == clampedHero && this.scrollFraction == clampedScroll) return
+        this.heroFraction = clampedHero
+        this.scrollFraction = clampedScroll
+        post { if (attached && (paused || !visible)) drawFrame() }
+    }
+
+    fun attachSurface(surface: Surface, width: Int, height: Int) {
+        if (released.get() || failed || !tier.usesGl) return
+        val w = width.coerceAtLeast(1)
+        val h = height.coerceAtLeast(1)
+        post { onAttach(surface, w, h) }
+    }
+
+    fun detachSurface() {
+        post { onDetach() }
+    }
+
+    /** 读取当前帧为位图（转场定格用），在 GL 线程读像素后主线程回调；无表面时返回 null。 */
+    fun requestSnapshot(callback: (Bitmap?) -> Unit) {
+        if (!tier.usesGl || released.get() || failed) {
+            mainHandler.post { callback(null) }
+            return
+        }
+        post {
+            if (released.get() || failed) {
+                mainHandler.post { callback(null) }
+                return@post
+            }
+            val bitmap = try {
+                drawSnapshot()
+            } catch (t: Throwable) {
+                WeatherSceneLog.error(tier, "snapshot failed: ${t.javaClass.simpleName}: ${t.message}")
+                null
+            }
+            mainHandler.post { callback(bitmap) }
+        }
+    }
+
+    fun release() {
+        if (!released.compareAndSet(false, true)) return
+        val h = synchronized(lock) { handler }
+        val t = synchronized(lock) { thread }
+        if (h != null) {
+            h.post {
+                cleanupGl()
+                Looper.myLooper()?.quitSafely()
+            }
+            if (t != null && Thread.currentThread() != t) {
+                runCatching { t.join(JOIN_TIMEOUT_MS) }
+            }
+        }
+    }
+
+    private fun post(block: () -> Unit) {
+        if (released.get()) return
+        val h = synchronized(lock) { handler }
+        if (h != null) h.post(block)
+    }
+
+    private fun runLoop() {
+        Looper.prepare()
+        val looper = Looper.myLooper()!!
+        synchronized(lock) { handler = Handler(looper) }
+        choreographer = Choreographer.getInstance()
+        readyLatch.countDown()
+        Looper.loop()
+    }
+
+    private fun onAttach(surface: Surface, requestedWidth: Int, requestedHeight: Int) {
+        if (released.get() || failed) return
+        fallbackWidth = requestedWidth
+        fallbackHeight = requestedHeight
+        try {
+            if (!contextReady) {
+                val startNanos = System.nanoTime()
+                val core = SceneEglCore()
+                try {
+                    core.createContext()
+                    egl = core
+                } catch (t: Throwable) {
+                    core.releaseContext()
+                    throw t
+                }
+            }
+            val core = egl ?: return
+            if (!core.attach(surface)) {
+                handleSurfaceAttachFailure(SceneGlException("eglCreateWindowSurface failed"))
+                return
+            }
+            attached = true
+            surfaceAttached = true
+            lastFrameNanos = 0L
+            if (!contextReady) {
+                val startNanos = System.nanoTime()
+                val prog = SceneGlProgram(assets)
+                prog.create()
+                program = prog
+                contextReady = true
+                val renderer = GLES20.glGetString(GLES20.GL_RENDERER) ?: "unknown"
+                WeatherSceneLog.glInit(tier, renderer, (System.nanoTime() - startNanos) / 1_000_000L)
+                mainHandler.post { callbacks.onReady(tier) }
+            }
+            val width = core.surfaceWidth().takeIf { it > 0 } ?: fallbackWidth
+            val height = core.surfaceHeight().takeIf { it > 0 } ?: fallbackHeight
+            WeatherSceneLog.surfaceAttach(tier, width, height)
+            if (!drawFrame()) {
+                handleSurfaceAttachFailure(SceneGlException("first frame draw failed"))
+                return
+            }
+            mainHandler.post { callbacks.onSurfaceAttached() }
+            if (!paused && visible && !released.get()) scheduleNextFrame()
+        } catch (t: Throwable) {
+            handleFatal(t)
+        }
+    }
+
+    private fun onDetach() {
+        removeFrameCallback()
+        if (attached) {
+            attached = false
+            surfaceAttached = false
+            runCatching { egl?.detach() }
+            WeatherSceneLog.surfaceDetach(tier)
+        }
+    }
+
+    private fun handleSurfaceAttachFailure(error: Throwable) {
+        attached = false
+        surfaceAttached = false
+        removeFrameCallback()
+        runCatching { egl?.detach() }
+        WeatherSceneLog.surfaceLost(tier, error.message ?: error.javaClass.simpleName)
+        mainHandler.post { callbacks.onSurfaceLost() }
+    }
+
+    private fun handleFatal(error: Throwable) {
+        failed = true
+        attached = false
+        surfaceAttached = false
+        removeFrameCallback()
+        cleanupGl()
+        WeatherSceneLog.error(tier, "${error.javaClass.simpleName}: ${error.message}")
+        mainHandler.post { callbacks.onError(error) }
+    }
+
+    private fun scheduleNextFrame() {
+        if (released.get() || paused || !visible || !attached) return
+        val c = choreographer ?: return
+        val cb = frameCallback ?: Choreographer.FrameCallback { frameTimeNanos -> onFrame(frameTimeNanos) }.also { frameCallback = it }
+        c.removeFrameCallback(cb)
+        c.postFrameCallback(cb)
+    }
+
+    private fun removeFrameCallback() {
+        val c = choreographer ?: return
+        val cb = frameCallback ?: return
+        c.removeFrameCallback(cb)
+    }
+
+    private fun onFrame(frameTimeNanos: Long) {
+        if (released.get() || paused || !visible || !attached) return
+        try {
+            val dt = if (lastFrameNanos == 0L) {
+                0f
+            } else {
+                ((frameTimeNanos - lastFrameNanos) / 1_000_000_000.0).toFloat().coerceIn(0f, MAX_DT)
+            }
+            lastFrameNanos = frameTimeNanos
+            elapsedSeconds += dt
+            if (drawFrame()) {
+                if (!released.get() && !paused && visible && attached) scheduleNextFrame()
+            } else {
+                handleSurfaceLostDuringDraw()
+            }
+        } catch (t: Throwable) {
+            if (released.get()) return
+            handleFatal(t)
+        }
+    }
+
+    private fun handleSurfaceLostDuringDraw() {
+        attached = false
+        surfaceAttached = false
+        removeFrameCallback()
+        runCatching { egl?.detach() }
+        WeatherSceneLog.surfaceLost(tier, "swapBuffers failed")
+        mainHandler.post { callbacks.onSurfaceLost() }
+    }
+
+    /** 绘制并提交一帧；返回 false 表示 Surface 已失效。 */
+    private fun drawFrame(): Boolean {
+        if (released.get() || !attached || failed) return false
+        val core = egl ?: return false
+        val prog = program ?: return false
+        if (!core.hasSurface) return false
+        val width = core.surfaceWidth().takeIf { it > 0 } ?: fallbackWidth
+        val height = core.surfaceHeight().takeIf { it > 0 } ?: fallbackHeight
+        if (width <= 0 || height <= 0) return false
+        prog.draw(currentPlan, width, height, elapsedSeconds, scrollFraction, heroFraction)
+        if (!core.swapBuffers()) {
+            val error = EGL14.eglGetError()
+            if (released.get() || error == EGL14.EGL_BAD_SURFACE || error == EGL14.EGL_BAD_NATIVE_WINDOW) {
+                return false
+            }
+            throw SceneGlException("eglSwapBuffers failed: $error")
+        }
+        return true
+    }
+
+    private fun drawSnapshot(): Bitmap? {
+        if (!attached || failed) return null
+        val core = egl ?: return null
+        val prog = program ?: return null
+        if (!core.hasSurface) return null
+        val width = core.surfaceWidth().takeIf { it > 0 } ?: fallbackWidth
+        val height = core.surfaceHeight().takeIf { it > 0 } ?: fallbackHeight
+        if (width <= 0 || height <= 0) return null
+        prog.draw(currentPlan, width, height, elapsedSeconds, scrollFraction, heroFraction)
+        val bitmap = prog.readPixels(width, height)
+        core.swapBuffers()
+        if (bitmap != null) WeatherSceneLog.snapshot(tier, width, height)
+        return bitmap
+    }
+
+    private fun cleanupGl() {
+        removeFrameCallback()
+        attached = false
+        surfaceAttached = false
+        runCatching { program?.release() }
+        program = null
+        runCatching { egl?.detach() }
+        runCatching { egl?.releaseContext() }
+        egl = null
+        contextReady = false
+        if (tier.usesGl) WeatherSceneLog.glRelease(tier)
+    }
+
+    private companion object {
+        const val JOIN_TIMEOUT_MS = 1500L
+        const val MAX_DT = 0.05f
+    }
+}

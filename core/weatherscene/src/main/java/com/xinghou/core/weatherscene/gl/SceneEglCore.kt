@@ -1,0 +1,138 @@
+package com.xinghou.core.weatherscene.gl
+
+import android.opengl.EGL14
+import android.opengl.EGLConfig
+import android.opengl.EGLContext
+import android.opengl.EGLDisplay
+import android.opengl.EGLSurface
+import android.opengl.GLES30
+import android.view.Surface
+
+internal class SceneGlException(message: String) : RuntimeException(message)
+
+/**
+ * 单会话 EGL14 封装：上下文与纹理/程序跨 Surface 附着保持存活；
+ * 窗口 Surface 可反复 attach/detach，只有会话 release 时才销毁上下文。
+ * 仅允许在持有该上下文的渲染线程上调用。
+ */
+internal class SceneEglCore {
+    private var display: EGLDisplay = EGL14.EGL_NO_DISPLAY
+    private var config: EGLConfig? = null
+    private var context: EGLContext = EGL14.EGL_NO_CONTEXT
+    private var windowSurface: EGLSurface = EGL14.EGL_NO_SURFACE
+    private var released = false
+
+    val hasContext: Boolean get() = display != EGL14.EGL_NO_DISPLAY && context != EGL14.EGL_NO_CONTEXT
+    val hasSurface: Boolean get() = windowSurface != EGL14.EGL_NO_SURFACE
+
+    fun createContext() {
+        if (hasContext) return
+        display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
+        if (display == EGL14.EGL_NO_DISPLAY) throw SceneGlException("eglGetDisplay failed")
+        val version = IntArray(2)
+        if (!EGL14.eglInitialize(display, version, 0, version, 1)) {
+            throw SceneGlException("eglInitialize failed: ${EGL14.eglGetError()}")
+        }
+        val configAttrs = intArrayOf(
+            EGL14.EGL_RED_SIZE, 8,
+            EGL14.EGL_GREEN_SIZE, 8,
+            EGL14.EGL_BLUE_SIZE, 8,
+            EGL14.EGL_ALPHA_SIZE, 8,
+            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
+            EGL14.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
+            EGL14.EGL_NONE,
+        )
+        val configs = arrayOfNulls<EGLConfig>(1)
+        val numConfigs = IntArray(1)
+        if (!EGL14.eglChooseConfig(display, configAttrs, 0, configs, 0, 1, numConfigs, 0) || numConfigs[0] <= 0) {
+            throw SceneGlException("eglChooseConfig failed: ${EGL14.eglGetError()}")
+        }
+        val chosen = configs[0] ?: throw SceneGlException("eglChooseConfig returned null")
+        config = chosen
+        val contextAttrs = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE)
+        context = EGL14.eglCreateContext(display, chosen, EGL14.EGL_NO_CONTEXT, contextAttrs, 0)
+        if (context == EGL14.EGL_NO_CONTEXT) {
+            releaseContext()
+            throw SceneGlException("eglCreateContext failed: ${EGL14.eglGetError()}")
+        }
+        released = false
+    }
+
+    fun attach(surface: Surface): Boolean {
+        if (!hasContext) createContext()
+        detachWindowOnly()
+        val attrs = intArrayOf(EGL14.EGL_NONE)
+        windowSurface = EGL14.eglCreateWindowSurface(display, config, surface, attrs, 0)
+        if (windowSurface == EGL14.EGL_NO_SURFACE) {
+            return false
+        }
+        if (!EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)) {
+            EGL14.eglDestroySurface(display, windowSurface)
+            windowSurface = EGL14.EGL_NO_SURFACE
+            return false
+        }
+        EGL14.eglSwapInterval(display, 1)
+        val major = IntArray(1)
+        GLES30.glGetIntegerv(GLES30.GL_MAJOR_VERSION, major, 0)
+        if (major[0] < 3) {
+            detachWindowOnly()
+            throw SceneGlException("GLES 3.0 required, got major=${major[0]}")
+        }
+        return true
+    }
+
+    /** 解除窗口 Surface 但保留 EGL 上下文与 GL 资源。 */
+    fun detach() {
+        if (!hasContext) return
+        if (hasSurface) {
+            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            EGL14.eglDestroySurface(display, windowSurface)
+            windowSurface = EGL14.EGL_NO_SURFACE
+        }
+    }
+
+    private fun detachWindowOnly() {
+        if (hasSurface) {
+            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            EGL14.eglDestroySurface(display, windowSurface)
+            windowSurface = EGL14.EGL_NO_SURFACE
+        }
+    }
+
+    fun makeCurrentAgain(): Boolean {
+        if (!hasContext || !hasSurface) return false
+        return EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)
+    }
+
+    fun surfaceWidth(): Int = querySurface(EGL14.EGL_WIDTH)
+
+    fun surfaceHeight(): Int = querySurface(EGL14.EGL_HEIGHT)
+
+    private fun querySurface(what: Int): Int {
+        if (!hasSurface) return 0
+        val value = IntArray(1)
+        return if (EGL14.eglQuerySurface(display, windowSurface, what, value, 0)) value[0] else 0
+    }
+
+    fun swapBuffers(): Boolean = hasSurface && EGL14.eglSwapBuffers(display, windowSurface)
+
+    fun releaseContext() {
+        if (released) return
+        released = true
+        if (display != EGL14.EGL_NO_DISPLAY) {
+            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+            if (windowSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, windowSurface)
+            if (context != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, context)
+            EGL14.eglReleaseThread()
+            EGL14.eglTerminate(display)
+        }
+        windowSurface = EGL14.EGL_NO_SURFACE
+        context = EGL14.EGL_NO_CONTEXT
+        config = null
+        display = EGL14.EGL_NO_DISPLAY
+    }
+
+    private companion object {
+        const val EGL_OPENGL_ES3_BIT_KHR = 0x0040
+    }
+}

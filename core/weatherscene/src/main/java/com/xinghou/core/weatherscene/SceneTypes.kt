@@ -1,0 +1,232 @@
+package com.xinghou.core.weatherscene
+
+import com.xinghou.core.model.SceneKind
+import com.xinghou.core.scene.ScenePhenomena
+
+/**
+ * 新气候展示引擎的纯数据模型：配置驱动的天气预设、时段关键帧、云布局、降水与帧计划。
+ * 不包含任何 Android/GL 依赖，供 JVM 黄金测试与 GLES 渲染层共同消费。
+ */
+object SceneMode {
+    const val ATMOSPHERE = 0
+    const val AIRLESS = 1
+    const val DECK = 2
+    const val SUN = 3
+    const val BLACK_HOLE = 4
+    const val SUPERNOVA = 5
+    const val MAGNETAR = 6
+    const val GALAXY = 7
+    const val DEEP_SEA = 8
+}
+
+/** 场景主路径渲染档位；启动时定档，运行期不再切换。 */
+enum class QualityTier(
+    val label: String,
+    val internalScale: Float,
+    val maxCloudLayers: Int,
+    val snowLayers: Int,
+    val rainLayers: Int,
+    val fogSteps: Int,
+    val allowLightning: Boolean,
+    val animated: Boolean,
+) {
+    HIGH("high", 1.0f, 12, 5, 4, 6, true, true),
+    MEDIUM("medium", 0.75f, 8, 4, 3, 4, true, true),
+    LOW("low", 0.5f, 4, 3, 2, 0, true, true),
+    LITE("lite", 0.6f, 3, 2, 2, 0, false, true),
+    STATIC("static", 0f, 0, 0, 0, 0, false, false),
+    ;
+
+    val usesGl: Boolean get() = this != STATIC
+}
+
+/** 天气预设：每种预设拥有独立关键帧、云布局数量、降水/氛围参数与静态回退图名。 */
+enum class WeatherPreset(
+    val overlayName: String,
+    val minClouds: Int,
+    val maxClouds: Int,
+    val cloudAlpha: Float,
+    val fogWeight: Float,
+    val dustWeight: Float,
+) {
+    CLEAR_DAY("clear", 0, 1, 0.50f, 0f, 0f),
+    CLEAR_NIGHT("clear", 0, 0, 0f, 0f, 0f),
+    PARTLY("partly", 3, 4, 0.70f, 0f, 0f),
+    CLOUDY("cloudy", 5, 6, 0.82f, 0.10f, 0f),
+    OVERCAST("overcast", 8, 10, 0.94f, 0.20f, 0f),
+    FOG("fog", 4, 6, 0.55f, 0.85f, 0f),
+    HAZE("haze", 3, 5, 0.45f, 0.75f, 0.30f),
+    DUST("dust", 4, 6, 0.50f, 0.35f, 0.95f),
+    RAIN_LIGHT("rain", 5, 7, 0.86f, 0.35f, 0f),
+    RAIN_MID("rain", 7, 9, 0.92f, 0.45f, 0f),
+    RAIN_HEAVY("rain", 9, 11, 0.97f, 0.55f, 0f),
+    THUNDER("thunder", 10, 12, 1.00f, 0.60f, 0f),
+    SNOW_LIGHT("snow", 5, 6, 0.82f, 0.35f, 0f),
+    SNOW_MID("snow", 6, 8, 0.88f, 0.45f, 0f),
+    SNOW_HEAVY("snow", 8, 10, 0.94f, 0.55f, 0f),
+    BLIZZARD("snow", 10, 12, 1.00f, 0.65f, 0f),
+    EXOTIC("partly", 2, 5, 0.60f, 0.15f, 0.10f),
+}
+
+/** 降水类型与强度；强度只影响密度/速度/透明度，不改变档位层数。 */
+enum class PrecipKind { NONE, RAIN, SNOW, METHANE_RAIN, IRON_RAIN, ROCK_RAIN, GLASS_RAIN }
+
+data class PrecipPlan(
+    val kind: PrecipKind,
+    val intensity: Float,
+    val layers: Int,
+    val windSlope: Float,
+    val colorArgb: Int,
+) {
+    companion object {
+        val None = PrecipPlan(PrecipKind.NONE, 0f, 0, 0f, 0xFFFFFFFF.toInt())
+    }
+}
+
+/** 单层云精灵：坐标为屏幕归一化中心点，宽高以视口高度为单位的比例表示。 */
+data class CloudLayerPlan(
+    val spriteIndex: Int,
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+    val depth: Float,
+    val alpha: Float,
+    val drift: Float,
+    val flip: Boolean,
+    val seed: Float,
+)
+
+/** 时段关键帧：云色、叠加色、雾/曝光/太阳强度；夜间/晨昏/白天连续插值。 */
+data class TimeKeyframe(
+    val tintArgb: Int,
+    val tintAlpha: Float,
+    val cloudLightArgb: Int,
+    val cloudDarkArgb: Int,
+    val cloudAlphaMul: Float,
+    val hazeAlpha: Float,
+    val sunAlpha: Float,
+    val starAlpha: Float,
+    val exposure: Float,
+)
+
+data class WeatherKeyframes(
+    val night: TimeKeyframe,
+    val dawn: TimeKeyframe,
+    val day: TimeKeyframe,
+    val dusk: TimeKeyframe,
+) {
+    /** 由现有天文输入（daylight/twilight）采样：夜↔昼插值，再按晨昏权重混入暖色关键帧。 */
+    fun sample(daylight: Float, twilight: Float): TimeKeyframe {
+        val d = daylight.coerceIn(0f, 1f)
+        val base = lerpTime(night, day, d)
+        val t = twilight.coerceIn(0f, 1f)
+        if (t <= 0f) return base
+        val warm = lerpTime(dawn, dusk, 0.5f)
+        return lerpTime(base, warm, t * 0.55f)
+    }
+}
+
+internal fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
+
+internal fun lerpChannel(a: Int, b: Int, t: Float, shift: Int): Int {
+    val ca = (a shr shift) and 0xFF
+    val cb = (b shr shift) and 0xFF
+    return (ca + (cb - ca) * t + 0.5f).toInt().coerceIn(0, 255)
+}
+
+internal fun lerpArgb(a: Int, b: Int, t: Float): Int {
+    val k = t.coerceIn(0f, 1f)
+    return (0xFF shl 24) or
+        (lerpChannel(a, b, k, 16) shl 16) or
+        (lerpChannel(a, b, k, 8) shl 8) or
+        lerpChannel(a, b, k, 0)
+}
+
+internal fun lerpTime(a: TimeKeyframe, b: TimeKeyframe, t: Float): TimeKeyframe {
+    val k = t.coerceIn(0f, 1f)
+    if (k <= 0f) return a
+    if (k >= 1f) return b
+    return TimeKeyframe(
+        tintArgb = lerpArgb(a.tintArgb, b.tintArgb, k),
+        tintAlpha = lerp(a.tintAlpha, b.tintAlpha, k),
+        cloudLightArgb = lerpArgb(a.cloudLightArgb, b.cloudLightArgb, k),
+        cloudDarkArgb = lerpArgb(a.cloudDarkArgb, b.cloudDarkArgb, k),
+        cloudAlphaMul = lerp(a.cloudAlphaMul, b.cloudAlphaMul, k),
+        hazeAlpha = lerp(a.hazeAlpha, b.hazeAlpha, k),
+        sunAlpha = lerp(a.sunAlpha, b.sunAlpha, k),
+        starAlpha = lerp(a.starAlpha, b.starAlpha, k),
+        exposure = lerp(a.exposure, b.exposure, k),
+    )
+}
+
+/** 天体输入参数：由现有气候/天文/现象纯数据转换而来，不重写气候物理。 */
+data class WeatherSceneSpec(
+    val bodyId: String,
+    val kind: SceneKind,
+    val mode: Int,
+    val deckStyle: Int,
+    val preset: WeatherPreset,
+    val topArgb: Int,
+    val midArgb: Int,
+    val bottomArgb: Int,
+    val sunArgb: Int,
+    val hazeArgb: Int,
+    val cloudLightArgb: Int,
+    val cloudDarkArgb: Int,
+    val cloudColorArgb: Int,
+    val sunX: Float,
+    val sunY: Float,
+    val moonX: Float,
+    val moonY: Float,
+    val daylight: Float,
+    val twilight: Float,
+    val night: Float,
+    val starIntensity: Float,
+    val hazeDensity: Float,
+    val dust: Float,
+    val exposure: Float,
+    val spin: Float,
+    val moonPhase: Float,
+    val earthshine: Float,
+    val phenomena: ScenePhenomena,
+    val keyframes: WeatherKeyframes,
+)
+
+/** 渲染帧计划：配置驱动后的确定性输出，GLES 引擎只读取该结构与资源清单。 */
+data class FramePlan(
+    val bodyId: String,
+    val preset: WeatherPreset,
+    val tier: QualityTier,
+    val mode: Int,
+    val deckStyle: Int,
+    val topArgb: Int,
+    val midArgb: Int,
+    val bottomArgb: Int,
+    val sunArgb: Int,
+    val hazeArgb: Int,
+    val cloudLightArgb: Int,
+    val cloudDarkArgb: Int,
+    val cloudColorArgb: Int,
+    val sunX: Float,
+    val sunY: Float,
+    val moonX: Float,
+    val moonY: Float,
+    val daylight: Float,
+    val twilight: Float,
+    val night: Float,
+    val starIntensity: Float,
+    val hazeDensity: Float,
+    val dust: Float,
+    val exposure: Float,
+    val spin: Float,
+    val moonPhase: Float,
+    val earthshine: Float,
+    val phenomena: ScenePhenomena,
+    val cloudLayers: List<CloudLayerPlan>,
+    val precip: PrecipPlan,
+    val fogSteps: Int,
+    val lightningEnabled: Boolean,
+    val animated: Boolean,
+    val overlayName: String,
+)

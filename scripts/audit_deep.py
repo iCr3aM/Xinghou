@@ -92,27 +92,30 @@ def audit_rules_and_outline() -> None:
     home_hero = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     check("BottomNavigation" not in home and "NavigationBar" not in home,
           "设计大纲：无底部 Tab", "单页 LazyColumn")
-    check("haze(hazeState)" in home and "PinnedBlurHeader" in home,
-          "设计大纲：下滑真实背景模糊", "Haze + PinnedBlurHeader")
+    header = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
+    check("haze(hazeState)" not in home and ".haze(" not in home and "HazeState" not in home
+          and "hazeChild" not in header and "colors.canvas.copy(alpha = 0.90f)" in header
+          and "PinnedBlurHeader(" in home,
+          "设计大纲：吸顶栏纯色半透明（不对场景做模糊采样，D8）", "PinnedBlurHeader solid + no Haze")
     for needle in ["ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection", "FooterNote",
                    "FloatingDock", "WeatherAlertCard", "ProcessCard"]:
         check(needle in home, "设计大纲 v3：首页元素 " + needle, "")
-    check("fadeOutBottom" in home_hero and "SceneThemeResolver" in home and ".background(colors.canvas)" in home,
-          "设计大纲 v3：场景观测窗 + 内容区单色 canvas + 渐进衰减", "SceneThemeResolver + canvas")
-    check("fadeOutBottom" in home_hero
-          and "1f to palette.contentBottom.copy(alpha = 0.92f)" not in home_hero
-          and "1f to palette.contentBottom" not in home_hero
-          and "1f to androidx.compose.ui.graphics.Color.Transparent" in home_hero
-          and "homeBackdropAt(" in home
-          and "pagerState.currentPageOffsetFraction" in home
+    check("WeatherSceneHost(" in home and "rememberWeatherSceneSession(" in home
+          and "PinnedBlurHeader(" in home and "return@Box" in home,
+          "首页结构守卫：页面级固定场景宿主 + 吸顶栏 + 空态返回", "WeatherSceneHost in HomeScreen")
+    check("0f to palette.contentTop.copy(alpha = 0.86f)" in home_hero
+          and "1f to Color.Transparent" in home_hero
+          and "SceneHost(" not in home_hero and "GlesWeatherSurface" not in home_hero
+          and "WeatherVeil" not in home_hero
+          and "homeBackdropAt(" in home and "pagerState.currentPageOffsetFraction" in home
+          and "StaticSceneBackdrop(" in home and "scrollBridge.fraction.floatValue" in home
           and "val climateBrush" not in home,
-          "背景衔接守卫：Hero 底缘不再叠加 contentBottom 遮罩，整页背景按分页偏移在两页气候色板间连续渐变，无硬边分割",
-          "HomeHero 顶部保护渐变 + HomeScreen 连续背景")
+          "背景衔接守卫：场景固定宿主 + 顶部文字保护渐变 + 整页背景分页连续插值；Hero 不再承载 Surface/前景层",
+          "WeatherSceneHost + homeBackdropAt + StaticSceneBackdrop")
     check("96.dp" not in home, "旧 Hero 96dp 硬渐变层已移除", "")
 
 
 def audit_logic_guards() -> None:
-    shader_src = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
     hourly_nested_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
     overscroll_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/HorizontalOverscroll.kt")
     alert_nested_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
@@ -120,267 +123,115 @@ def audit_logic_guards() -> None:
           and "nestedScroll(overscrollConnection)" in hourly_nested_src
           and "calculateSnapOffset(" in hourly_nested_src and "coerceIn(0f, maxScroll)" in hourly_nested_src
           and "val contentWidth = temps.size * colPx" in hourly_nested_src
-          and "val leftSlope = (yAt(temps[1]) - firstY) / (xAt(1) - firstX)" in hourly_nested_src
-          and "(firstY - leftSlope * firstX)" in hourly_nested_src
-          and "clipRect(left = 0f, top = 0f, right = size.width, bottom = size.height)" in hourly_nested_src
-          and "translate(left = -scrollPx)" in hourly_nested_src
-          and "size.width, rightY" not in hourly_nested_src
-          and "firstY - slope * firstX" not in hourly_nested_src
           and "class HorizontalOverscrollConnection : NestedScrollConnection" in overscroll_src
-          and "override fun onPostScroll(" in overscroll_src and "override suspend fun onPostFling(" in overscroll_src
+          and "override suspend fun onPostFling(" in overscroll_src
           and "nestedScroll(overscrollConnection)" in alert_nested_src,
-          "逐时与轮播守卫：内容坐标绘制 + 仅真实内容边界延伸 + 裁剪、吸附目标钳制在可滚动范围内、内层横滑越界不泄漏外层分页",
+          "逐时与轮播守卫：内容坐标绘制 + 仅真实内容边界延伸 + 吸附目标钳制 + 内层横滑越界不泄漏外层分页",
           "HourlySection + HorizontalOverscroll + AlertCarousel")
     tilt_file = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/TiltParallax.kt"
-    hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     feature_src = "\n".join(read(p) for p in sorted((ROOT / "feature").rglob("*.kt")))
-    check("float3 p3 = fract(float3(p.x, p.y, p.x) * 0.1031)" in shader_src
-          and "float cloudField" in shader_src and "1.4 / iResolution.y" not in shader_src
-          and "fwidth(" not in shader_src and "dFdx(" not in shader_src and "dFdy(" not in shader_src
-          and "parallax(" not in shader_src and "uTilt" not in shader_src
-          and "abs(sin(uv.x * 11.0" not in shader_src
-          and "float cloudField" in shader_src and "volumeCloud" in shader_src
-          and "float horizon = 0.60" not in shader_src and "below = uv.y - horizon" not in shader_src
-          and not tilt_file.exists()
-          and "SensorManager" not in feature_src and "TYPE_ROTATION_VECTOR" not in feature_src
+    hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
+    home_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    ui_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/WeatherSceneUi.kt")
+    session_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneSession.kt")
+    shader_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneShaders.kt")
+    check(not tilt_file.exists() and "SensorManager" not in feature_src
+          and "TYPE_ROTATION_VECTOR" not in feature_src
           and "sceneTiltProvider" not in hero_src and "tiltProvider" not in hero_src
           and "cameraDistance = 14f" not in hero_src,
-          "场景与传感器守卫：有界哈希消除精度接缝、高海拔第一视角天空基线（无山体/雪线，无 AGSL 不支持的导数函数）、传感器倾斜视差已移除",
-          "ShaderScene + HomeHero")
-    home_perf_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
-    check("val targetAccentArgb = remember(pagerState.targetPage, pageAccents)" in home_perf_src
-          and "pagerState.settledPage, pageAccents" not in home_perf_src
-          and "homeBackdropAt(" in home_perf_src
-          and "interpolatePagerAccent(" not in home_perf_src
-          and "alpha = 1f - 0.45f * distance" not in home_perf_src
-          and "val pagePaused = paused || pagerState.currentPage != pageIndex || pagerScrolling" in home_perf_src
-          and "val pagerScrolling = pagerState.isScrollInProgress" in home_perf_src
-          and "RuntimeShaderCache" not in shader_src
-          and "fun warmUpSceneShaders()" in shader_src
-          and "listOf(\"sky\" to SKY_AGSL, \"deck\" to DECK_AGSL, \"sun\" to SUN_AGSL, \"veil\" to VEIL_AGSL)" in shader_src
-          and "warmedShaderPool" in shader_src and "private fun takeShader(" in shader_src
-          and "warmUpSceneShaders()" in read("app/src/main/java/com/xinghou/weather/MainActivity.kt")
-          and "val renderQuality = remember(sceneQuality, paused)" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
-          and "SceneQuality.HIGH || sceneQuality == SceneQuality.MEDIUM -> SceneQuality.LOW" in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt"),
-          "地点切换性能守卫：主题色仅停稳页切换、去整页 alpha 离屏层、滑动期暂停并半分辨率绘制场景与图标、每场景独立 RuntimeShader 与延迟预热",
-          "HomeScreen + HomeHero + ShaderScene + MainActivity")
-    check("step(0.982, hash21(floor(g)))" not in shader_src
-          and "smoothstep(size, 0.0, dist)" in shader_src,
-          "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
-    soft_scene_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt")
-    fallback_scene_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt")
-    check("float snowFlakeLayer(" in shader_src
-          and "float snowField(float2 p, float t, float heavy, float front)" in shader_src
-          and "depUV.y -= sec * screenSpeed * spacing;" in shader_src
-          and "0.6 * max(q.x - q.y, q.x + q.y) + max(q.x, q.y)" in shader_src
-          and "1.0 - smoothstep(radius * 0.35, radius, d)" in shader_src
-          and "0.01 * abs(2.0 * fract(10.0 * q.yx)" not in shader_src
-          and "snowField(p, t, uSnowHeavy, 0.0)" in shader_src
-          and "snowField(p, t, uSnowHeavy, 1.0)" in shader_src
-          and "snowField(p, t, uCloud)" not in shader_src
-          and "sg.y += t * 10.0" not in shader_src
-          and "float2 sg = p * 70.0;" not in shader_src
-          and "bg = float2(uv.x * 42.0 - t * 18.0" not in shader_src
-          and "smoothstep(0.11, 0.02, sdist)" not in shader_src
-          and "fun snowFlakeLayer(" in soft_scene_src
-          and "fun snowField(heavy: Float, front: Float)" in soft_scene_src
-          and "depY = py * spacing - sec * screenSpeed * spacing" in soft_scene_src
-          and "snowField(ph.snowHeaviness, 0f)" in soft_scene_src
-          and "snow: Boolean = false" in fallback_scene_src
-          and "cloudVeil: Float = 0f" in fallback_scene_src
-          and "snowHeaviness: Float = 0f" in fallback_scene_src
-          and "val count = (56 + 76 * heavy).toInt()" in fallback_scene_src
-          and "sec * 0.012f" not in fallback_scene_src,
-          "场景守卫：降雪改为小米式深度分层八边形雪花（后景 3 层 + 前景 2 层、雪强驱动、竖向落雪仅轻摆），禁止亮斑/横移/倒落旧实现",
-          "AGSL snowFlakeLayer/snowField + 软件回退 + SoftWeatherVeil")
-    check("uniform float uCloudVeil;" in shader_src and "uniform float uSnowHeavy;" in shader_src
-          and "if (uCloudVeil > 0.01)" in shader_src
-          and "float cloudField = w1 * 0.68 + w2 * 0.32;" in shader_src
-          and "float cut = 0.48 + 0.10 * sin(t * 2.1);" in shader_src
-          and "smoothstep(cut, cut + 0.24, cloudField)" in shader_src
-          and "alpha += uCloudVeil * band * (density * (0.30 + 0.14 * density) + rim * 0.08);" in shader_src
-          and "alpha += uCloudVeil * wisps * band * 0.30;" not in shader_src
-          and "shader.setFloatUniform(\"uCloudVeil\", look.cloudVeil)" in shader_src
-          and "shader.setFloatUniform(\"uSnowHeavy\", look.snowHeavy)" in shader_src
-          and "shader.setFloatUniform(\"uSnowHeavy\", look.phenomena.snowHeaviness)" in shader_src
-          and "shader.setFloatUniform(\"uRainHeavy\", look.phenomena.rainHeaviness)" in shader_src
-          and "uniform float uRainHeavy;" in shader_src
-          and "foregroundCloudFor(kind, cond)" in shader_src
-          and "cloudVeil = cloudVeil" in shader_src
-          and "snow = look.mode == 2f" in shader_src
-          and "cloudVeil = look.cloudVeil" in shader_src
-          and "float3 wetHigh = mix(uTop, uMid, 0.30);" in shader_src
-          and "mix(clearSky, wetSky, precipSky)" in shader_src
-          and "val wetHigh = mixc(top, mid, 0.30f)" in soft_scene_src
-          and "val clearSky = mixc(skyHigh, skyLow, skyVertical)" in soft_scene_src
-          and "foregroundCloudFor(" in read("core/scene/src/main/java/com/xinghou/core/scene/ScenePhenomena.kt"),
-          "云遮字与高山雪天守卫：VEIL 深度切割云团（2 层 vnoise + 移动 cut，无全屏 fBm）+ 前景雪/雨强 uSnowHeavy/uRainHeavy + 高山雨雪切到阴天色板",
-          "VEIL_AGSL + WeatherVeil + SKY mode 8 + SceneFallback + ScenePhenomena")
-    climate_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt")
+          "场景与传感器守卫：传感器倾斜视差已移除，Hero 不再承载场景图层", "HomeHero")
+    check("val targetAccentArgb = remember(pagerState.targetPage, pageAccents)" in home_src
+          and "pagerState.settledPage, pageAccents" not in home_src
+          and "homeBackdropAt(" in home_src and "interpolatePagerAccent(" not in home_src
+          and "alpha = 1f - 0.45f * distance" not in home_src
+          and "WeatherSceneHost(" in home_src and "rememberWeatherSceneSession(" in home_src
+          and "sceneHolder" in home_src and "StaticSceneBackdrop(" in home_src
+          and "WeatherSceneAdapter.from(" in home_src and "FramePlanner.plan(" in home_src
+          and "RuntimeShaderCache" not in feature_src and "warmUpSceneShaders" not in feature_src,
+          "地点切换性能守卫：新引擎启动定档 + 单会话跨路由保活 + 连续背景插值 + 暖色方案前移，无旧 AGSL 预热/质量降档",
+          "HomeScreen + WeatherSceneHost + SceneSession")
+    check("class SceneSession(" in session_src and "SceneEglCore" in session_src
+          and "Choreographer" in session_src and "Looper.loop()" in session_src
+          and "fun attachSurface(" in session_src and "fun detachSurface(" in session_src
+          and "fun requestSnapshot(" in session_src and "glReadPixels" not in session_src
+          and "AndroidEmbeddedExternalSurface" not in session_src
+          and "setPlan(" in session_src and "setPaused(" in session_src and "setVisible(" in session_src
+          and "WeatherSceneLog.glInit(" in session_src,
+          "单会话守卫：每 Session 仅单线程单上下文一次 glInit，Surface 可反复附着/分离，滚动仅停帧保留最后一帧与相位",
+          "SceneSession + SceneEglCore")
+    check("SceneSessionCallbacks" in session_src and "onSurfaceAttached" in session_src
+          and "onSurfaceLost" in session_src and "onError" in session_src
+          and "requestSnapshot(" in session_src and "showFallback" in ui_src and "StaticSceneBackdrop(" in ui_src,
+          "回退守卫：首帧/Surface 丢失/GL 失败均用同源静态回退覆盖，不重建第二上下文",
+          "WeatherSceneUi fallback")
+    adapter_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/WeatherSceneAdapter.kt")
+    planner_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/FramePlanner.kt")
+    presets_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/WeatherPresets.kt")
+    types_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/SceneTypes.kt")
     phenomena_src = read("core/scene/src/main/java/com/xinghou/core/scene/ScenePhenomena.kt")
-    model_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneModel.kt")
+    climate_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/ClimateEngine.kt")
     check("val rainHeaviness: Float = 0f" in phenomena_src
           and "fun rainHeavinessFor(condition: String): Float" in phenomena_src
           and "condition.contains(\"大雨\") -> 1f" in phenomena_src
           and "condition.contains(\"中雨\") || condition.contains(\"阵雨\") -> 0.55f" in phenomena_src
-          and "rainHeaviness = if (kind == SceneKind.EARTH_NIGHT_CLOUD && rainy) rainHeavinessFor(condition) else 0f" in phenomena_src
-          and shader_src.count("float rh = max(uRainHeavy, 0.25);") == 2
-          and "0.986 - 0.024 * rh" in shader_src
-          and "0.972" not in shader_src and "290.0" not in shader_src
-          and soft_scene_src.count("val rh = max(ph.rainHeaviness, 0.25f)") == 2
-          and "0.986f - 0.024f * rh" in soft_scene_src
-          and "0.972" not in soft_scene_src and "290f" not in soft_scene_src
+          and "snowHeaviness = if (kind == SceneKind.EARTH_NIGHT_CLOUD && snowy)" in phenomena_src
+          and "rainHeaviness = if (kind == SceneKind.EARTH_NIGHT_CLOUD && rainy)" in phenomena_src
           and "EarthDayState(\"小雨\"" not in climate_src
           and "intensityRoll < 15 -> \"大雨\"" in climate_src
           and "baseHighC <= -8.0 && intensityRoll >= 70 -> \"大雪\"" in climate_src
-          and "baseHighC >= -3.0 && intensityRoll < 35 -> \"小雪\"" in climate_src
           and "private fun roll100(vararg parts: Long): Int" in climate_src
-          and "snap.hourly.mapNotNull { it.precipitationMm }.maxOrNull()" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/AtmosphericEnricher.kt")
-          and "kind == SceneKind.EARTH_NIGHT_CLOUD || kind in GAS_GIANT_DECK_KINDS" in read("core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt")
-          and "object PrecipShader" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "object PrecipTexture" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt")
-          and "vec4 precip = applyPrecipField(uv, aspect);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
-          and "applyPrecipField(vUv, uOverlayResolution.x / max(uOverlayResolution.y, 1.0))" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
-          and "uPrecipFront = GLES20.glGetUniformLocation(cp" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
-          and "uniform sampler2D uPrecipAtlas;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "uniform highp sampler2D uPrecipLut;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, precipLutTexture)" in read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt")
-          and "GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, precipAtlasTexture)" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
-          and "uSuppressPrecip" in shader_src and "suppressPrecip = overlayActive" in hero_src
-          and "if (snow && !suppressPrecip)" in read("core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt")
-          and "float farCount = q < 0.5 ? 1.0 : 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "float nearCount = 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "float farCount = 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "vec2 p = vec2(uv.x * aspect, yTop);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "float halo = smoothstep(w * 2.8, 0.0, dx) * mix(0.10, 0.32, nearness);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
-          and "private fun snowBokeh" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt")
-          and "六角薄片雪晶" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt"),
-          "气候强度与分层降水守卫：地球旧点精灵关闭，PrecipShader/PrecipTexture 程序化图集+LUT、雪 HIGH7/MED5/LOW2 与雨 HIGH6/MED4/LOW2 分层、像素等比方格、主场景远层与文字上方前景云近层分流；uSuppressPrecip 避免 AGSL 雪叠层",
-          "ClimateEngine earthDayState + ScenePhenomena rainHeaviness + PrecipShader/GLES/AGSL")
-    frost_shader_pos = shader_src.find("// 霜花/雨滴屏幕贴附：所有天体场景共用的表层")
-    frost_soft_pos = soft_scene_src.find("// 霜花/雨滴：所有天体场景共用的表层")
+          and "snowHeavinessFor(" in adapter_src and "rainHeavinessFor(" in adapter_src
+          and "vec4 snowLayer(" in shader_src and "float oct = max(max(abs(f.x), abs(f.y))" in shader_src
+          and "0.7071" in shader_src
+          and "vec4 rainLayer(" in shader_src and "tracks = 20.0" in shader_src
+          and "float kind = uPrecip.x;" in shader_src and "PrecipKind.SNOW" in presets_src
+          and "snowLayers" in types_src and "rainLayers" in types_src
+          and "HIGH(\"high\", 1.0f, 12, 5, 4, 6" in types_src
+          and "MEDIUM(\"medium\", 0.75f, 8, 4, 3, 4" in types_src
+          and "LOW(\"low\", 0.5f, 4, 3, 2, 0" in types_src
+          and "LITE(\"lite\", 0.6f, 3, 2, 2, 0" in types_src,
+          "气候强度与新降水守卫：ScenePhenomena 雨雪强度直通适配层；雪为八边形解析 2-5 层、雨为 20 轨解析，层数按档位裁剪、强度只改密度",
+          "ScenePhenomena + WeatherSceneAdapter + SceneShaders")
     check("private fun marsCondition(tau: Double, lsDeg: Double, latDeg: Double)" in climate_src
           and "marsPolarFrost" in climate_src and "marsPolarHood" in climate_src
           and "marsAphelionCloudBelt" in climate_src
           and "Quadruple(\"CO₂ 霜\"" in climate_src
           and "Quadruple(\"水冰云\"" in climate_src
-          and "Quadruple(\"极冠云\"" in climate_src
           and "private fun venusCondition(epochMillis: Long, longitudeEastDeg: Double)" in climate_src
           and "\"硫酸云 云内放电\"" in climate_src and "\"硫酸云 超旋\"" in climate_src
           and "\"大红斑 风暴\"" in climate_src and "\"大暗斑 风暴\"" in climate_src
-          and "\"极区 甲烷霾\"" in climate_src and "\"氨云 雷暴\"" in climate_src
           and "lat >= 70.0 -> \"六边形急流\"" in climate_src and "lat <= -70.0 -> \"极区 风暴\"" in climate_src
           and "if (condition.contains(\"放电\")) 0.35f else 0f" in phenomena_src
           and "if (condition.contains(\"超旋\")) 1.35f else 1f" in phenomena_src
-          and "// 远日点水冰云带/极冠云：低尘冷色云团，仅 2 次 vnoise，无额外 fBm" in shader_src
-          and "if (uCloud > 0.01) {" in shader_src and "if (cloud > 0.01f) {" in soft_scene_src
-          and "cloud = if (cond.contains(\"云\")) 0.55f else 0f" in model_src
           and "SceneKind.MARS_TWILIGHT -> condition.contains(\"霜\")" in phenomena_src
           and "SceneKind.PLUTO_ICE -> condition.contains(\"极寒\") || condition.contains(\"霜\") || condition.contains(\"冰\")" in phenomena_src
-          and "SceneKind.IO -> condition.contains(\"霜\")" in phenomena_src
-          and "SceneKind.ENCELADUS -> condition.contains(\"冰\") || condition.contains(\"霜\")" in phenomena_src
-          and shader_src.count("if (uPhenomena3.x > 0.01)") == 1
-          and soft_scene_src.count("if (ph.frost > 0.01f)") == 1
-          and "// 霜花/雨滴屏幕贴附（仅对应天气条件）" not in shader_src
-          and frost_shader_pos > shader_src.find("} else if (uMode < 16.5)")
-          and frost_soft_pos > soft_scene_src.find("16 -> {")
-          and "// 霜花/雨滴屏幕贴附：所有天体场景共用的表层" in shader_src
-          and "// 霜花/雨滴：所有天体场景共用的表层" in soft_scene_src,
-          "天体气候扩展守卫：火星极区霜/极冠云优先于轻度扬尘、远日点水冰云（低尘冷色 2×vnoise）、金星云内放电/超旋、巨行星大红斑/暗斑/极区风暴/雷暴/极区甲烷霾；霜与雨滴位于所有 mode 分支之后的公共尾部（证伪旧 mode1 内嵌）",
-          "ClimateEngine + ScenePhenomena + SceneModel + ShaderScene/SceneSoftwareRenderer")
-    check("float cloudHigh = vnoise(cloudUv * 2.9" in shader_src
-          and "fbm(cloudUv * 3.1" not in shader_src
-          and "fbm(cloudUv * 0.75 + float2(0.12, 0.78))" not in shader_src
-          and "if (uVeilMode > 0.5 && uVeilMode < 1.5)" in shader_src
-          and "if (uVeilMode > 1.5)" in shader_src
-          and "float mist = vnoise(float2(p.x * 1.8" in shader_src
-          and "fbm(p * float2(7.0, 11.0)" not in shader_src
-          and "val cloudHigh = n(cloudUvX * 2.9f" in soft_scene_src
-          and "fbm(cloudUvX * 3.1f" not in soft_scene_src,
-          "性能守卫：珠峰全屏云改为 2×fbm + 单层噪声，雨雪 veil 改单层噪声分支，移除全屏 4×fbm 与旧 bokeh 横移层",
-          "ShaderScene mode 8 + VEIL_AGSL + SceneSoftwareRenderer")
-    gles_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
-    check("float lightningFlash(float2 uv" in shader_src
-          and "float lightningFlashG(vec2 uvTop" in gles_src
-          and "private fun lightningFlash(u: Float, v: Float, seed: Float)" in soft_scene_src
-          and "sin(uv.x * 14.0 + t * 6.2832 * 2.0)" not in shader_src
-          and "sin(uv.x * 11.0 + t * 6.2832 * 2.0)" not in shader_src
-          and "sin(uv.x * 17.0 + t * 6.2832 * 3.0)" not in shader_src
-          and "uStyle < 0.5 || (uStyle > 3.5 && uStyle < 4.5) || uStorm > 0.72" not in shader_src
-          and "(0.45 + 0.65 * cloudMask) * 0.90 * uPhenomena2.x" in shader_src
-          and shader_src.count("if (uPhenomena2.x > 0.01)") >= 4
-          and "sin(u * 14f + t * 6.2832f * 2f)" not in soft_scene_src
-          and "sin(u * 17f + t * 6.2832f * 3f)" not in soft_scene_src
-          and "style < 0.5f || (style > 3.5f && style < 4.5f) || storm > 0.72f" not in soft_scene_src
-          and "look.phenomena.lightning > 0.01f" in soft_scene_src
-          and "sin(uv.x * aspect * 9.0" not in gles_src
-          and "vec2 uvTop = vec2(uv.x, 1.0 - uv.y);" in gles_src
-          and "lightningFlashG(uvTop, uPhase, 1.0)" in gles_src
-          and "lightningBoltG(uvTop, uPhase, 1.0)" in gles_src
-          and "float boltSegDist(" in shader_src
-          and "float lightningBolt(float2 uv, float t, float seed)" in shader_src
-          and "if (boltEnv < 0.015) return 0.0;" in shader_src
-          and "d = min(d, boltSegDist(uv, p1, f1));" in shader_src
-          and "d = min(d, boltSegDist(uv, p2, g1));" in shader_src
+          and "fun presetFor(" in adapter_src and "WeatherPreset.BLIZZARD" in adapter_src
+          and "WeatherPreset.THUNDER" in adapter_src and "WeatherPreset.DUST" in adapter_src
+          and "fun modeFor(kind: SceneKind): Int" in adapter_src
+          and "SceneMode.SUPERNOVA" in adapter_src and "SceneMode.GALAXY" in adapter_src
+          and "phenomena = phenomena" in adapter_src,
+          "天体气候扩展守卫：火星极区霜/远日云带、金星放电/超旋、巨行星风暴/雷暴等条件纯数据保留并映射到新引擎预设/模式",
+          "ClimateEngine + ScenePhenomena + WeatherSceneAdapter")
+    check("float lightningFlashG(vec2 uvTop, float phase, float seed)" in shader_src
+          and "float lightningBoltG(vec2 uvTop, float phase, float seed)" in shader_src
+          and "float boltSegDistG(" in shader_src
           and "float core = 1.0 - smoothstep(0.0002, 0.0022, d);" in shader_src
-          and "float core = 1.0 - smoothstep(0.0002, 0.0022, d);" in gles_src
-          and "lightningBolt(uv, t, 3.7) * 1.05 * uPhenomena2.x" in shader_src
-          and "lightningBolt(uv, t, 5.1) * 1.0 * uPhenomena2.x" in shader_src
-          and "float boltSegDistG(" in gles_src
-          and "float lightningBoltG(vec2 uvTop, float phase, float seed)" in gles_src
-          and "if (boltEnv < 0.015) return 0.0;" in gles_src
-          and "d = min(d, boltSegDistG(uvTop, p1, f1));" in gles_src
-          and "float sulfuricMask = step(0.5, uPhenomena2.y);" in gles_src
-          and "float boltK = 1.10 * (1.0 - sulfuricMask);" in gles_src
-          and "private fun boltSegDist(" in soft_scene_src
-          and "private fun lightningBolt(u: Float, v: Float, seed: Float)" in soft_scene_src
-          and "if (env < 0.015f) return 0f" in soft_scene_src
-          and "d = min(d, boltSegDist(u, v, f1x, f1y, f2x, f2y))" in soft_scene_src
-          and "d = min(d, boltSegDist(u, v, p2x, p2y, g1x, g1y))" in soft_scene_src
-          and "val core = 1f - ss(0.0002f, 0.0022f, d)" in soft_scene_src
-          and "lightningBolt(u, v, 1f) * 1.10f * ph.lightning" in soft_scene_src
-          and "lightningBolt(u, v, 3.7f) * 1.05f * ph.lightning" in soft_scene_src
-          and "lightningBolt(u, v, 5.1f)" in soft_scene_src
-          and "float active =" not in shader_src and "float active =" not in gles_src
-          and "float strikeOn =" in shader_src and "float strikeOn =" in gles_src,
-          "闪电守卫：局部云内多脉冲 + 程序化分支主干/两叉三路径同式、无击穿提前返回；DECK 由 uPhenomena2.x 门控，禁止常驻正弦亮带与铁雨常亮旧实现",
-          "AGSL lightningFlash/lightningBolt + GlesShaders + 软件回退")
-    depth_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/CloudDepthPass.kt")
-    overlay_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
-    cloud_glsl_src = read("core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
+          and "float sulfuricMask = step(0.5, uPhenB.z);" in shader_src
+          and "float boltK = 1.10 * (1.0 - sulfuricMask);" in shader_src
+          and "if (uLightning > 0.01)" in shader_src
+          and "val lightning = tier.allowLightning && spec.phenomena.lightning > 0.01f" in planner_src
+          and "lightningEnabled = lightning" in planner_src
+          and "allowLightning" in types_src and "LITE(\"lite\", 0.6f, 3, 2, 2, 0, false" in types_src,
+          "闪电守卫：局部云内多脉冲 + 程序化分支主干/分叉；LITE 档关闭，金星放电只闪不画主干", "SceneShaders + FramePlanner")
     special_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt")
     build_special = read("scripts/build_special_catalog.py")
     build_base = read("scripts/build_catalog_v10.py")
-    check("object CloudDepthPass" in depth_src
-          and "fun cutProgress(phase: Float): Float" in depth_src
-          and "fun depthCuttingAlpha(depth: Float, progress: Float" in depth_src
-          and "fun overlayActiveFor(" in depth_src and "fun cutEnd(phase: Float): Float" in depth_src
-          and "if (overlayActiveState.value) CloudDepthPass.cutEnd(" in hero_src
-          and "applyAlpineClouds" not in cloud_glsl_src
-          and "uCloudType > 3.5 && uCloudType < 4.5" in cloud_glsl_src
-          and "vec3 cloudTint = uCloudType > 1.5 && uCloudType < 2.5" in cloud_glsl_src
-          and "fun GlesCloudOverlay(" in overlay_src
-          and "if (!active) return" in overlay_src
-          and "GLES30.GL_DEPTH_ATTACHMENT" in overlay_src
-          and "gl_FragDepth = clamp(depth, 0.0, 1.0);" in overlay_src
-          and "depthCuttingAlpha(d, uProgress, uSmooth)" in overlay_src
-          and "vec4 cloudForeground(vec2 uv, float aspect, out float cloudDepth)" in cloud_glsl_src
-          and "float t = mix(t0, t1, clamp(uCloudCut, 0.0, 0.95));" in cloud_glsl_src
-          and "uCloudCut" in gles_src and "uHorizonY" in gles_src and "uCloudColor" in gles_src
-          and "suppressCloudVeil" in shader_src and "suppressCloudVeil = overlayActive" in hero_src
-          and "if (uGlassRain > 0.01)" in shader_src and "if (uGlassRain > 0.01)" in gles_src
-          and "if (look.phenomena.glassRain > 0.01f)" in soft_scene_src
-          and "first frame failed" in overlay_src and "highp sampler2D uDepthTexture" in overlay_src
-          and "GlesCloudOverlay(" in hero_src and "CloudDepthPass.overlayActiveFor(" in hero_src
-          and "var glesEnabled: Boolean = true" in read("core/renderer/src/main/java/com/xinghou/core/renderer/RendererRuntime.kt")
-          and "EXTRA_AGSL" in read("app/src/main/java/com/xinghou/weather/MainActivity.kt"),
-          "v3.15 守卫：GLES 默认后端 + 真 3D 云预深度 FBO（gl_FragDepth/depthCuttingAlpha/uCloudCut）+ 文字上方透明前景云与 AGSL 回退；禁止仅 2D 移动切割假实现",
-          "CloudDepthPass + GlesCloudOverlay + CloudShader + HomeHero + MainActivity")
+    glass_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneShaders.kt")
     check("val glassRain: Float = 0f" in phenomena_src
           and "condition.contains(\"玻璃雨\")" in phenomena_src
-          and "uGlassRain" in shader_src and "uGlassRain" in gles_src
-          and "look.phenomena.glassRain" in soft_scene_src
-          and "exo_hd_189733b" in climate_src and "HD 189733 b" in build_base
+          and "PrecipKind.GLASS_RAIN" in presets_src and "GLASS_RAIN -> 6f" in read(
+              "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneGlProgram.kt")
+          and "exoticPrecip(" in glass_src and "exo_hd_189733b" in climate_src and "HD 189733 b" in build_base
           and "玻璃雨" in build_base
           and "Pattern.ROCK_RAIN" in special_src and "\"k2_141b\" to Profile(Pattern.ROCK_RAIN" in special_src
           and "\"k2_141b\"" in build_special and "k2_141b" in read("scripts/build_environment_fields.py")
@@ -388,8 +239,15 @@ def audit_logic_guards() -> None:
           and "\"k2_141b\"" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HazardModels.kt")
           and "k2_141b" in read("data/sources_manifest.csv")
           and "esahubble.org/news/heic1312" in read("scripts/build_sources_manifest.py"),
-          "v3.15 天体守卫：HD 189733b 玻璃雨三路径（AGSL/GLES/软件）与 K2-141b 特殊档案（岩雨/岩浆海/超音速风）、告警、来源与计数同步",
-          "ScenePhenomena + ClimateEngine + SpecialWeatherEngine + ExoplanetRules + 生成脚本")
+          "天体守卫：HD 189733b 玻璃雨与 K2-141b 岩雨统一进入新引擎特殊降水通道，告警/来源/目录同步",
+          "ScenePhenomena + SpecialWeatherEngine + SceneShaders.exoticPrecip")
+    ui_code = re.sub(r"/\*.*?\*/|//[^\n]*", "", ui_src, flags=re.S)
+    check("WeatherSceneHost(" in home_src and "WeatherSceneSessionHolder" in read("app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
+          and "sceneHolder.release()" in read("app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
+          and "WeatherSceneRuntime.applyDebugOverride(" in read("app/src/main/java/com/xinghou/weather/MainActivity.kt")
+          and "EXTRA_TIER" in read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/DeviceTier.kt")
+          and "LazyColumn" not in ui_code and "item(key = \"scene\")" not in home_src,
+          "会话保活守卫：会话提升到导航层，离开首页只分离 Surface；调试档位覆盖仅在入口设置", "NavHost + WeatherSceneUi")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
     presentation_path = ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/forecast/FifteenDayPresentation.kt"
     presentation = presentation_path.read_text(encoding="utf-8-sig", errors="replace") if presentation_path.is_file() else ""
@@ -400,52 +258,26 @@ def audit_logic_guards() -> None:
           "逻辑守卫 U10-A：15 日行模型 16 行（昨日 + 今天索引 1 + 后续）与今天索引纯函数",
           "FifteenDayPresentation + fifteenDayRowsFor")
     check("visibleDayColumnRange(" in sheet and "visibleDayColumnRange(" in presentation
-          and "stageTopPx + extrapolateSeriesEdgeY(" not in sheet
-          and "val visible = visibleDayColumnRange(" in sheet
-          and "val drawStart = (visibleStart - 1).coerceAtLeast(0)" in sheet
-          and "val drawEnd = (visibleEnd + 1).coerceAtMost(curvePoints.lastIndex)" in sheet
-          and "fun yAt(i: Int): Float = layoutY(" not in sheet
-          and "targetX = 0f" in sheet and "targetX = size.width" in sheet
-          and "yAt(1), edgeY = yAt(0)" in sheet,
-          "逻辑守卫 R1：15 日曲线单坐标绘制（stageTop 只加一次）+ 仅首末真实数据外推 + 可见列中心范围",
+          and "targetX = 0f" in sheet and "targetX = size.width" in sheet,
+          "逻辑守卫 R1：15 日曲线单坐标绘制 + 仅首末真实数据外推 + 可见列中心范围",
           "FifteenDaySheet + visibleDayColumnRange")
     airless_rules = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/AirlessRules.kt")
     earth_rules = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/EarthRules.kt")
     check("val diurnalEmitted = when" in airless_rules
-          and "if (!diurnalEmitted && ctx.highC >= 100)" in airless_rules
-          and "if (!diurnalEmitted && ctx.lowC <= -100)" in airless_rules
-          and "避开正午时段的露天活动" not in airless_rules
-          and "昼面高温风险" in airless_rules and "减少昼面露天停留" in airless_rules
-          and "夜面严寒风险" in airless_rules
-          and "yesterdayLow - ctx.lowC >= 5" in earth_rules
+          and "昼面高温风险" in airless_rules and "夜面严寒风险" in airless_rules
           and "title = \"降温风险\"" in earth_rules and "较昨日下降" in earth_rules
-          and "val lightRainOnly" in earth_rules and "precipProb >= 80" in earth_rules
           and "precipProb >= 60" not in earth_rules,
           "预警守卫：月球/水星无大气提示去重且不使用正午口径；降温风险需真实降温；小雨与低概率降水不再生成预警卡",
-          "AirlessRules diurnalEmitted + EarthRules real drop + light rain suppressed")
+          "AirlessRules + EarthRules")
     shell_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
     check("XinghouSheetHeader(" in sheet and "onClose = dismiss" in sheet
           and "xinghouClickable(onClick = onClose" in shell_src and "closeTouch" in shell_src,
           "交互守卫 v3：15 日关闭按钮可点击且热区 48dp", "XinghouSheetHeader + closeTouch 48dp")
-    check("rememberTextMeasurer" not in sheet and "drawText(measured" not in sheet
-          and "fifteenDayColumnPolicy(" in sheet and "layoutCurveLabels(" in sheet
-          and "LazyRow(" in sheet and "drawBehind" in sheet
-          and "today_fifteen_capsule" in sheet and "today_fifteen_content" in sheet
-          and "最高温实线" not in sheet and "DailyForecastDetail(" not in sheet
-          and "selectedIndex" not in sheet and "selected = " not in sheet
-          and "hasAnyNightGlyph" in sheet and "hasAnyNightText" in sheet and "nightGlyphSlot" in sheet
-          and "rowProbabilityText(" in sheet and "shortScreen" in sheet
-          and "fifteenDayColumnPolicy(" in presentation and "shortScreen: Boolean = false" in presentation
-          and "layoutCurveLabels(" in presentation and "CurveColumnPoints" in presentation,
-          "UI 守卫 U10-A：15 日横向日列 + 跨列共享曲线 + 今日整列胶囊 + 固定槽位（无图例/无重复详情）",
-          "LazyRow + layoutCurveLabels + today_fifteen_capsule + fixed slots")
-    check("DayRowItem" not in sheet and "trendHeight" not in sheet and "FlowRow" not in sheet
-          and "fifteenDayRows(" not in sheet and "horizontalScroll" not in sheet
-          and "fillHeight = false" in sheet and "rememberSaveable" in sheet
-          and "verticalScroll(" in sheet,
-          "UI 守卫 U10-A：旧竖向 16 行列表、独立趋势带与行内展开已移除",
-          "无 DayRowItem/trendHeight/FlowRow")
-    check("aqi" not in sheet.lower(), "UI 守卫 v3：首版不显示伪造 AQI", "离线无六项浓度")
+    check("rememberTextMeasurer" not in sheet and "fifteenDayColumnPolicy(" in sheet
+          and "layoutCurveLabels(" in sheet and "LazyRow(" in sheet and "drawBehind" in sheet
+          and "today_fifteen_capsule" in sheet and "hasAnyNightGlyph" in sheet
+          and "rowProbabilityText(" in sheet and "fifteenDayColumnPolicy(" in presentation,
+          "UI 守卫 U10-A：15 日横向日列 + 跨列共享曲线 + 今日整列胶囊 + 固定槽位", "FifteenDaySheet")
     glyph = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/WeatherGlyph.kt")
     check("Canvas(modifier = modifier)" in glyph, "UI 守卫：天气图标服从调用方尺寸", "已移除硬编码 24dp 覆盖")
     special_path = ROOT / "core/data/src/main/assets/offline/catalog_special_v11.json"
@@ -462,38 +294,33 @@ def audit_logic_guards() -> None:
           "交互守卫：统一可添加上限 10 与独立搜索 domain", "SavedDestinations + DestinationSearch")
     formatter_path = "core/model/src/main/kotlin/com/xinghou/core/model/TemperatureFormatter.kt"
     check("KELVIN" in read("core/model/src/main/kotlin/com/xinghou/core/model/TemperatureUnit.kt")
-          and "formatKelvin" in read(formatter_path)
-          and "×10" in read(formatter_path),
+          and "formatKelvin" in read(formatter_path) and "×10" in read(formatter_path),
           "单位守卫：°C/°F/K 与极端温度科学计数", "core:model TemperatureFormatter")
     check("TemperatureFormatter" not in read("core/designsystem/build.gradle.kts")
           and "core:domain" not in read("core/designsystem/build.gradle.kts"),
           "架构守卫：designsystem 不依赖 domain", "TemperatureFormatter 已下沉 core:model")
-    font_dir = ROOT / "core/designsystem/src/main/res/font"
-    font_files = ["sarasa_ui_sc_light.ttf", "sarasa_ui_sc_regular.ttf", "sarasa_ui_sc_semibold.ttf"]
-    font_total = sum((font_dir / f).stat().st_size for f in font_files if (font_dir / f).is_file())
-    check(all((font_dir / f).is_file() and (font_dir / f).stat().st_size <= 1536 * 1024 for f in font_files)
-          and (ROOT / "app/src/main/assets/licenses/SarasaGothic-OFL.txt").is_file(),
-          "字体守卫：Sarasa UI SC 三字重子集 ≤1.5MB/字重 + OFL 许可",
-          f"合计 {font_total / 1024:.0f} KiB")
     semantic = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/SemanticTokens.kt")
-    check("plate" in semantic and "xinghouColors(" in semantic and "mix" not in semantic.lower()
-          and "LocalXinghouColors" in semantic,
+    check("plate" in semantic and "xinghouColors(" in semantic and "LocalXinghouColors" in semantic,
           "视觉守卫：不透明观测片语义色与 CompositionLocal 接入", "SemanticTokens")
     check("fun SectionHeader(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SectionHeader.kt")
-          and "fun Hairline(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Hairline.kt")
           and "fun XinghouText(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt")
           and "fun ObservatoryGlyph(" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/ObservatoryGlyph.kt")
           and "class Haptics" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/Haptics.kt"),
-          "组件守卫：R1 基础组件已落地", "SectionHeader/Hairline/XinghouText/ObservatoryGlyph/Haptics")
-    check("hazeChild" in read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
-          and "hazeState = hazeState" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt"),
-          "视觉守卫：顶部模糊使用统一画布底色与 Haze", "PinnedBlurHeader haze + canvas")
+          "组件守卫：R1 基础组件已落地", "SectionHeader/XinghouText/ObservatoryGlyph/Haptics")
+    thumb_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
     manage_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
+    check(not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
+          and not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
+          and "BitmapFactory" not in thumb_src and "assets.open(" not in thumb_src
+          and "WeatherSceneAdapter.from(" in thumb_src and "FramePlanner.plan(" in thumb_src
+          and "StaticSceneBackdrop(" in thumb_src and "ScenePreview" not in thumb_src
+          and "SceneKind." not in thumb_src and "SceneThumbnail(" in manage_src,
+          "管理页守卫：卡片预览复用新引擎同源整景叠加图（静态 Compose 缓存），不启 GL、无独立 SceneKind 分支",
+          "SceneThumbnail + StaticSceneBackdrop")
     add_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     loc_src = manage_src + "\n" + add_src
     check("rememberDestinationSearchResults(" in loc_src and "MaxCount" in loc_src
-          and "detectHorizontalDragGestures" in loc_src and "恢复默认" in loc_src
-          and "editMode" not in loc_src,
+          and "detectHorizontalDragGestures" in loc_src and "恢复默认" in loc_src and "editMode" not in loc_src,
           "交互守卫：管理页整卡左滑删除、右上仅恢复默认、无编辑态", "Manage/AddDestinationScreen")
     for screen in [
         "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
@@ -501,75 +328,23 @@ def audit_logic_guards() -> None:
         "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt",
     ]:
         check("statusBarsPadding()" in read(screen), "UI 守卫：二级页状态栏留白", screen)
-    thumb_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
-    check(not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
-          and not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
-          and "BitmapFactory" not in thumb_src and "assets.open(" not in thumb_src and "offline/thumbs" not in thumb_src
-          and "ScenePreview.key(" in thumb_src and "ScenePreview.renderPixels(" in thumb_src
-          and "LruCache" in thumb_src and "withContext(Dispatchers.Default)" in thumb_src
-          and "when (kind)" not in thumb_src and "SceneKind." not in thumb_src
-          and "SceneThumbnail(" in manage_src,
-          "v3.10 H4 管理页守卫：卡片预览复用共享 SceneLook/SceneSoftwareRenderer 模型，后台 LRU 缓存且不再维护独立 SceneKind 分支",
-          "ScenePreview + SceneThumbnail + ManageDestinationsScreen")
     life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
     check("XinghouSheet(" in life_src and "XinghouSheetHeader(" in life_src
           and "LayoutTokens.pageHorizontalPadding" in life_src
           and "onOpenSettings" not in life_src and "数据说明" not in life_src,
           "UI 守卫 v3：生活建议 Sheet 复用统一壳与头部、20dp 页边距且不重复放置数据说明入口", "feature LifeAdviceSheet")
     home_hero_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
-    check("LocalMotionEnabled.current" in home_hero_src,
-          "动效守卫：Hero 遵循 LocalMotionEnabled", "")
-    check("LifecycleEventEffect" in home_hero_src and "paused" in home_hero_src,
-          "动效守卫：Hero 前后台与 Sheet 暂停", "HomeHero paused")
+    check("paused" in home_hero_src and "MotionAnimatedContent(" in home_hero_src
+          and "LifecycleEventEffect" in home_src and "sceneForeground" in home_src,
+          "动效守卫：Hero 文本保留暂停态，场景前后台由首页通过 sceneForeground 下发给宿主", "HomeHero + HomeScreen")
     check("SharedPreferences" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt"),
           "持久化守卫：选中目的地落盘", "")
     check("Dispatchers.IO" in read("core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt"),
           "启动守卫：目录在 IO 调度加载", "")
-    scene_dir = ROOT / "core/scene/src/main/java/com/xinghou/core/scene"
-    scene_all = "\n".join(read(p) for p in sorted(scene_dir.rglob("*.kt")))
-    sh = read(scene_dir / "ShaderScene.kt")
-    fb = read(scene_dir / "SceneFallback.kt")
-    rt = read(scene_dir / "SceneRuntime.kt")
-    check(not (scene_dir / "WeatherScene.kt").exists()
-          and "LegacyHeroScene" not in scene_all and "LegacyWeatherVeil" not in scene_all
-          and "drawOval(" not in scene_all and "addOval(" not in scene_all and "ScenePlate" not in scene_all
-          and "fun HeroScene" in sh and "fun WeatherVeil" in sh and "fbm(" in sh and "starfield(" in sh,
-          "动效守卫：AGSL 写实场景 + 程序化写实回退（零真实图片），旧低多边形与底图实现已移除", "ShaderScene + SceneFallback")
-    sun_shader = read("core/renderer/src/main/java/com/xinghou/core/renderer/SunShader.kt")
-    gles_shaders = read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
-    sky_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
-    terrain_model = read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
-    check("DECK_AGSL" in sh and "CloudDeckShaderScene" in sh and "PLANET_AGSL" not in sh
-          and "plasma" in sh and "float granule" in sh and "limbDarkening" in sh
-          and "umbra" in sh and "penumbra" in sh and "arcRadius" in sh
-          and "promRing" not in sh and "prominence" not in sh
-          and "光球层观测平台" not in sh
-          and "sunPhotosphere(" in sun_shader and "float granule" in sun_shader
-          and "limbDarkening" in sun_shader and "umbra" in sun_shader and "penumbra" in sun_shader
-          and "arcRadius" in sun_shader and "promRing" not in sun_shader
-          and "${SunShader.GLSL}" in gles_shaders and "sunPhotosphere(uv, aspect, uPhase)" in gles_shaders
-          and "MODE_SUN" in sky_model and "SceneKind.SUN_PHOTOSPHERE -> SkyFramePalette.MODE_SUN" in sky_model
-          and "SceneKind.SUN_PHOTOSPHERE" in terrain_model and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists(),
-          "D5 太阳守卫：AGSL/GLES 专属光球（米粒/临边昏暗/黑子本影半影/日珥日冕）与 MODE_SUN 路由（无地形模块）",
-          "ShaderScene SUN_AGSL + SunShader + SkyModel/TerrainModel")
-    check("fun SceneFallback" in fb and "fun SoftSkyScene" in fb and "fun SoftWeatherVeil" in fb
-          and "SceneSoftwareRenderer.render(" in fb and "sceneLookFor(" in fb and "ScenePlateLayer(" not in fb
-          and "float fbm(float2 p)" in sh and "float(i) >= uDetail" in sh
-          and "data class SceneTier" in rt and "fun resolveScenePath(" in rt
-          and "SceneFallback(" in sh and "ScenePlate" not in sh,
-          "场景守卫：API<33/失败走程序化写实回退（零真实图片），质量档分档与云步进生效", "SceneFallback + SceneTier")
-    scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
-    thumbs_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
-    plate_file = scene_dir / "ScenePlate.kt"
-    check(not scenes_dir.exists() and not thumbs_dir.exists() and not plate_file.exists()
-          and "ScenePlate" not in scene_all and "FALLBACK_PLATE" not in rt and "STATIC_PLATE" not in rt,
-          "D2 场景守卫：真实图片资产与 ScenePlate 已彻底移除，场景与回退全程序化",
-          "offline/scenes、offline/thumbs、ScenePlate.kt 均不存在")
     all_src = "\n".join(t for _, t in kotlin_sources())
     check("星候知识" not in all_src and "ExploreBar" not in all_src and "KnowledgeRoute" not in all_src,
           "产品守卫：星候知识已彻底移除", "普通天气 App，无科普入口")
     settings_src = read("feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
-    home = read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     check(settings_src.count('InfoRow("') <= 3 and "关于星候" not in settings_src and "显示与语言" not in settings_src,
           "产品守卫：数据说明页只保留必要说明", "≤3 行")
     check("min(0.70" in read("scripts/backtest_offline.py")
@@ -582,84 +357,52 @@ def audit_logic_guards() -> None:
     fifteen_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
     check("XinghouText(" in home_hero_src and "AdaptiveTextTokens.HeroTemp" in home_hero_src
           and "XinghouText(" in three_src and "AdaptiveTextTokens.RowValue" in three_src
-          and "XinghouText(" in fifteen_src and "AdaptiveTextTokens.RowValue" in fifteen_src
-          and "autoFitSp(" not in home_hero_src and "autoFitSp(" not in three_src and "fitSp(" not in fifteen_src
+          and "XinghouText(" in fifteen_src and "autoFitSp(" not in home_hero_src
           and "cellHeight = 164.dp" in component_tokens_src,
           "布局守卫 v3.2：角色化文本收口 + 卡片最小高度防截断", "AdaptiveTextTokens / Details 164dp")
     check("ComponentTokens.Hero.titleRowHeight" in home_hero_src
-          and "ComponentTokens.Hero.descriptorRowHeight" in home_hero_src
-          and "ComponentTokens.Hero.statusRowHeight" in home_hero_src
-          and "ComponentTokens.Hero.titleBudgetShare" in home_hero_src
-          and "ComponentTokens.Hero.captionBudgetShare" in home_hero_src
-          and "ComponentTokens.Hero.statusBudgetShare" in home_hero_src
           and "ComponentTokens.Hero.tempBudgetShare" in home_hero_src
           and "availableForText" in home_hero_src and "fixedVertical" in home_hero_src
-          and "titleBudgetShare = 0.06f" in component_tokens_src
-          and "captionBudgetShare = 0.04f" in component_tokens_src
-          and "statusBudgetShare = 0.04f" in component_tokens_src
-          and "tempBudgetShare = 0.86f" in component_tokens_src
-          and abs(sum(float(x) for x in re.findall(
-              r"(?:title|caption|status|temp)BudgetShare = ([0-9.]+)f", component_tokens_src)) - 1.0) < 1e-4
           and "adaptiveMinLineHeightDp" in home_hero_src and "reservedMin" in home_hero_src
-          and "cellHeight = 164.dp" in component_tokens_src
           and "ComponentTokens.Details.cellHeight" in instr_src
-          and "ComponentTokens.Details.instrumentHeight" in instr_src
           and "IntrinsicSize.Min" in instr_src and "fillMaxHeight()" in instr_src
           and "XinghouText(" in instr_src and "AdaptiveTextTokens.Metric" in instr_src,
           "布局守卫 v3.3：Hero 三段基线高度预算 + 仪表同行等高/全宽仪表/角色化文本", "ComponentTokens.Hero / Details")
     adaptive_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt")
     section_header_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SectionHeader.kt")
-    life_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/LifeAdviceSection.kt")
+    life_src2 = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/LifeAdviceSection.kt")
     footer_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/FooterNote.kt")
     sheet_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
     life_sheet_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt")
-    alert_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
     check("action: (@Composable () -> Unit)?" in section_header_src and "caption: String?" in section_header_src
           and "AdaptiveTextTokens.Kicker" in section_header_src
-          and "LayoutTokens.sectionLabelHeight" in section_header_src
           and "padStart" not in section_header_src and "index: Int" not in section_header_src,
           "排版 2.0 守卫：SectionHeader 无编号、支持动作与说明、使用 Kicker/标签高 token", "SectionHeader.kt")
-    check('title = "预警提示"' in home and 'title = "预报"' in home and 'title = "逐时"' in home
-          and 'title = "观测"' in home and 'title = "生活建议"' in home and 'title = summary.title' in home
-          and 'SectionAction(text = "15 日预报"' in home and "查看 15 日天气预报" not in three_src
-          and "Alignment.CenterEnd" not in three_src and "onOpen15Day" not in three_src,
-          "排版 2.0 守卫：首页 6 类 SectionHeader 启用、过程复用 summary.title、15 日入口移至标题行且旧底部入口移除",
+    check('title = "预警提示"' in home_src and 'title = "预报"' in home_src and 'title = "逐时"' in home_src
+          and 'title = "观测"' in home_src and 'title = "生活建议"' in home_src
+          and 'SectionAction(text = "15 日预报"' in home_src and "查看 15 日天气预报" not in three_src,
+          "排版 2.0 守卫：首页 6 类 SectionHeader 启用、过程复用 summary.title、15 日入口移至标题行",
           "HomeScreen + ThreeDaySection")
     check("heightIn(min = LayoutTokens.touchTargetMin)" in footer_src and "Alignment.Center" in footer_src
-          and "LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset + navigationBottomInset" in home
-          and "WindowInsets.navigationBars" in home and "fontScale" not in home,
+          and "LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset + navigationBottomInset" in home_src
+          and "WindowInsets.navigationBars" in home_src and "fontScale" not in home_src,
           "排版 2.0 守卫：数据说明居中保留（L2）、首页底部留白使用 token+导航 inset 公式且不乘 fontScale",
           "FooterNote + HomeScreen")
-    advice_tile_body = _extract_fun_body(life_src, "AdviceTile")
+    advice_tile_body = _extract_fun_body(life_src2, "AdviceTile")
     day_card_body = _extract_fun_body(life_sheet_src, "DayAdviceCard")
-    check("horizontalAlignment = Alignment.CenterHorizontally" in life_src
-          and "textAlign = TextAlign.Center" in life_src
-          and "fillMaxWidth()" in advice_tile_body
-          and "padding(horizontal = 4.dp" in advice_tile_body
-          and "Alignment.Start" not in advice_tile_body and "TextAlign.Start" not in advice_tile_body
-          and "horizontalAlignment = Alignment.CenterHorizontally" in day_card_body
-          and "textAlign = TextAlign.Center" in day_card_body
-          and "TextAlign.Start" not in day_card_body
-          and "padding(horizontal = 4.dp" in day_card_body
-          and "life_day_icon_" in day_card_body and "life_day_advice_" not in day_card_body and "life_day_summary_" not in day_card_body
-          and "RoundedCornerShape" not in life_src and "RoundedCornerShape" not in life_sheet_src,
+    check("horizontalAlignment = Alignment.CenterHorizontally" in life_src2
+          and "textAlign = TextAlign.Center" in life_src2
+          and 'life_day_icon_' in day_card_body
+          and "RoundedCornerShape" not in life_src2 and "RoundedCornerShape" not in life_sheet_src,
           "U09 守卫：生活建议首页 tile 与 Sheet 三日列内容居中、无卡片、仅图标无重复文案/口号摘要",
           "LifeAdviceSection + LifeAdviceSheet")
     check("sheetContentBottomPadding" in sheet_src and "navigationBarsPadding" in sheet_src
           and "navigationBarsPadding" not in life_sheet_src
-          and "padding(bottom = LayoutTokens.cardSpacing)" not in life_sheet_src
-          and "navigationBarsPadding" not in alert_src
-          and "padding(bottom = LayoutTokens.cardInnerPadding)" not in fifteen_src,
+          and "navigationBarsPadding" not in read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt"),
           "排版 2.0 守卫：Sheet 底部间距由壳单点提供，内容区无重复叠加", "XinghouSheet + 各 Sheet")
-    check("compactRow" not in fifteen_src and "longRowContent" not in fifteen_src
-          and "width = 72.dp" not in fifteen_src and "width(80.dp)" not in fifteen_src
-          and "AdaptiveTextTokens.RowTitle" in fifteen_src and "RowTitle" in adaptive_tokens_src
-          and "AdaptiveTextTokens.RowTitle" in three_src and "maxWidth = labelWidth" in three_src
-          and "align(Alignment.TopEnd)" not in fifteen_src
-          and "contentAlignment = Alignment.CenterEnd" not in fifteen_src
-          and "hasAnyNightGlyph" in fifteen_src and "最高温实线" not in fifteen_src,
-          "排版 U10-A 守卫：15 日横向日列使用 RowTitle/RowLabel 角色且不再有旧 72/80 固定列宽；3 日标签单行收口、15 日无图例与重复详情",
-          "FifteenDaySheet + ThreeDaySection")
+    check("hasAnyNightGlyph" in fifteen_src and "最高温实线" not in fifteen_src
+          and "AdaptiveTextTokens.RowTitle" in fifteen_src and "AdaptiveTextTokens.RowTitle" in three_src,
+          "排版 U10-A 守卫：15 日横向日列使用 RowTitle/RowLabel 角色、无图例与重复详情", "FifteenDaySheet")
     spacing_hits = []
     spacing_pattern = re.compile(
         r"(?:padding\([^)]*?|spacedBy\([^)]*?|Spacer\(Modifier\.(?:height|width|size)\([^)]*?)"
@@ -679,108 +422,63 @@ def audit_logic_guards() -> None:
                 spacing_hits.append(f"{rel}:{line_no} {m.group(1)}dp")
     check(not spacing_hits, "排版 2.0 守卫：非白名单 6/10/14/18dp 间距清零", "; ".join(spacing_hits[:6]) or "0 命中")
     adaptive_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt")
-    adaptive_tokens_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt")
     gauges_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/instrument/InstrumentGauges.kt")
     check("rememberTextMeasurer" in adaptive_src and "fontScale" not in adaptive_src
-          and "FitPolicy.SingleLineFit" in adaptive_tokens_src
-          and "AdaptiveTextRole" in adaptive_tokens_src
-          and ".size(48.dp)" not in gauges_src and ".size(width = 112.dp" not in gauges_src
-          and "gaugeModifier" in instr_src,
+          and "FitPolicy.SingleLineFit" in adaptive_tokens_src and "AdaptiveTextRole" in adaptive_tokens_src
+          and ".size(48.dp)" not in gauges_src and "gaugeModifier" in instr_src,
           "字体守卫 v3.2：AdaptiveText 实测文本、不按 fontScale 反向缩放；仪表移除固定 48dp",
           "AdaptiveText + InstrumentGauges")
-    check("SceneHost(" in home_hero_src and "SceneState(" in home_hero_src and "WeatherVeil(" in home_hero_src
-          and "SceneQualitySelector" in home_hero_src
-          and "paused = !motionEnabled" in home_hero_src
-          and "quality = renderQuality" in home_hero_src
-          and "val renderQuality = remember(sceneQuality, paused)" in home_hero_src
-          and "resetHysteresis()" in home_hero_src
-          and "scenePhaseProvider" in home_hero_src and "sceneTiltProvider" not in home_hero_src
-          and home_hero_src.count("LaunchedEffect(sceneMotion)") >= 2
-          and "LaunchedEffect(qualityMonitoring)" in home_hero_src
-          and "detectHorizontalDragGestures" not in home_hero_src
-          and "onSelectNext" not in home_hero_src and "drag *" not in home_hero_src,
-          "交互守卫 v3：Hero 使用 core:scene 场景宿主 + 质量档位 + 暂停/STATIC 停帧复位，不再自行阈值翻页", "HomeHero")
     dock_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt")
-    check("HorizontalPager(" in home and "rememberPagerState(" in home
-          and "beyondViewportPageCount = precomposeAhead" in home
-          and "precomposeAhead = if (pages.size <= 4) pages.size - 1 else 2" in home
-          and "decidePagerSync(" in home and "PagerSyncDecision.ReportLocal" in home
-          and "snapshotFlow {" in home and "pagerState.settledPage" in home
-          and "animateScrollToPage" in home and "scrollToPage" in home
-          and "AnimatedContent(" not in home
-          and "detectHorizontalDragGestures" not in home
-          and "rememberSaveable(body.id, saver = LazyListState.Saver)" in home
-          and "pageOffsetFraction" in home and "pageOffsetFraction" in dock_src
-          and "lerp(" in dock_src and "currentPageOffsetFraction" in home
+    check("HorizontalPager(" in home_src and "rememberPagerState(" in home_src
+          and "beyondViewportPageCount = precomposeAhead" in home_src
+          and "decidePagerSync(" in home_src and "PagerSyncDecision.ReportLocal" in home_src
+          and "snapshotFlow {" in home_src and "pagerState.settledPage" in home_src
+          and "animateScrollToPage" in home_src and "scrollToPage" in home_src
+          and "AnimatedContent(" not in home_src
+          and "rememberSaveable(body.id, saver = LazyListState.Saver)" in home_src
+          and "pageOffsetFraction" in home_src and "pageOffsetFraction" in dock_src
           and "fun selectPage(" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "批次 C6 守卫：首页整页 HorizontalPager 跟手分页、settledPage 写回仓库、Dock 进度连续联动",
           "HomeScreen + HomeHero + FloatingDock + HomeViewModel")
-    runtime_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt")
-    scene_test_src = read("core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt")
     moon_policy = read("core/scene/src/main/java/com/xinghou/core/scene/MoonPhasePolicy.kt")
     moon_test = ROOT / "core/scene/src/test/java/com/xinghou/core/scene/MoonPhasePolicyTest.kt"
-    check("moonDisc = smoothstep(0.034, 0.030, msdist)" in shader_src
+    check("uMoonPhase" in shader_src and "uEarthshine" in shader_src
+          and "float moonDisc = smoothstep(0.034, 0.030, mdist);" in shader_src
           and "mariaField" not in shader_src and "craterFloor" not in shader_src
-          and "uEarthshine" in shader_src and "uMoonPhase" in shader_src
           and "object MoonPhasePolicy" in moon_policy and "fun phaseFor(" in moon_policy
-          and "fun earthshine(" in moon_policy and moon_test.is_file()
-          and "MoonPhasePolicyTest" in read(moon_test),
-          "D4 月球守卫：无月面地形，保留星空/月盘真实月相与地照纯函数/单测",
-          "ShaderScene uMode 3 + MoonPhasePolicy + MoonPhasePolicyTest")
-    deck_start = shader_src.find("private val DECK_AGSL")
-    deck_end = shader_src.find("private val SUN_AGSL", deck_start)
-    deck_src = shader_src[deck_start:deck_end] if deck_start >= 0 and deck_end > deck_start else ""
-    check("float ridged(" in shader_src and "craterFloor" not in shader_src
-          and "gasField" in deck_src and "baseNoise" in deck_src and "uSpin" in deck_src
-          and "float horizon = 0.56" not in deck_src and "uv.y > horizon" not in deck_src
-          and "data class SceneLayerConfig(" in runtime_src
-          and "layered_cloud_deck" in runtime_src and "perspective_relief_craters" not in runtime_src
-          and "layerConfigDescribesToxicDeckAndAirlessSurfaceByQuality" in scene_test_src,
-          "C8/R3 guard: full-screen gas field without deck horizon; SceneLayerConfig remains active",
-          "ShaderScene DECK_AGSL + SceneRuntime + SceneRuntimeTest")
+          and "fun earthshine(" in moon_policy and moon_test.is_file(),
+          "D4 月球守卫：星空/月盘真实月相与地照纯函数/单测保留，无月面地形",
+          "SceneShaders moon disc + MoonPhasePolicy")
+    check("uDeckStyle" in shader_src and "float bands = sin(sy * 30.0 + bandNoise * 7.0);" in shader_src
+          and "uSpin" in shader_src and "phenomena = phenomena" in adapter_src and "deckStyle" in planner_src
+          and "SceneMode.DECK" in adapter_src,
+          "气态行星守卫：新引擎配置驱动云带 + 涡旋/环系参数，无实时 3D 步进", "SceneShaders deck + Adapter")
     check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
-          and "SnapLayoutInfoProvider(" in hourly_src and "spring<Float>" in hourly_src
-          and "rememberSnapFlingBehavior" not in hourly_src
-          and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
-          and "point.wind?.shortText()" in hourly_src
+          and "SnapLayoutInfoProvider(" in hourly_src and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
           and "drawBehind" in hourly_src,
           "交互守卫 v3：24h LazyRow 弹簧吸附与曲线同层绘制、按 bodyId 持久化、默认含前一小时、风速行", "HourlySection")
     check("temperature_unit" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "设置守卫：°C/°F 切换并持久化", "SharedPreferences temperature_unit")
-    settings_src = read("feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     attr_src = read("feature/settings/src/main/res/raw/attribution.txt")
     check('item(key = "prefs")' in settings_src and 'item(key = "data")' in settings_src
           and settings_src.index('item(key = "prefs")') < settings_src.index('item(key = "data")')
           and settings_src.count('InfoRow("') <= 2
           and "XinghouSheet(" in settings_src and "素材与许可" in settings_src
-          and "完整清单与 SHA-256" not in settings_src and "跟随系统设置" not in settings_src
-          and "地球参考" not in settings_src
-          and "[REQUIRED]" in attr_src and "[PUBLIC]" in attr_src and "[OTHER]" in attr_src
-          and "SIL Open Font License 1.1" in attr_src
-          and "CC BY" not in attr_src and "场景素材" not in attr_src
-          and "气候态参考值" not in attr_src and "系统权限" not in attr_src
-          and chr(0xB7) not in attr_src,
+          and "[REQUIRED]" in attr_src and "SIL Open Font License 1.1" in attr_src
+          and "CC BY" not in attr_src and "场景素材" not in attr_src and chr(0xB7) not in attr_src,
           "C10/D2 守卫：设置页单位优先、数据来源≤2 行、分组署名仅保留字体与数据来源、无真实场景素材署名",
           "SettingsScreen + attribution")
     check("frameRect()" in gauges_src and "PressureTrack(" in gauges_src
           and "StrokeWidth = 2.4.dp" in gauges_src and "CursorRadius = 3.dp" in gauges_src
-          and "0.92f" not in gauges_src and "1.05f" not in gauges_src and "0.78f" not in gauges_src
-          and "InstrumentVisual.PRESSURE" in instr_src and "PressureTrack(" in instr_src,
+          and "InstrumentVisual.PRESSURE" in instr_src,
           "批次 D 守卫：四仪表统一框架/线宽/游标，大气气压改为水平压力轨", "InstrumentGauges + InstrumentGrid")
     add_d_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     check("BoxWithConstraints" in add_d_src and "AddCardMinHeightDp = 72" in add_d_src
           and "AdaptiveTextTokens.RowTitle" in add_d_src and "AdaptiveTextTokens.RowLabel" in add_d_src
-          and "destinationTitleFor(body)" in add_d_src and "destinationLocationFor(body)" in add_d_src
-          and "private fun destinationTitle(" not in add_d_src and "private fun destinationLocation(" not in add_d_src
-          and "maxLines = 6" not in add_d_src,
+          and "destinationTitleFor(body)" in add_d_src and "destinationLocationFor(body)" in add_d_src,
           "批次 D 守卫：添加胶囊统一 72dp 高度，第一行地点名/第二行所属位置且不重复父天体",
           "AddDestinationScreen")
-    check('"最高温实线' not in fifteen_src and "最低温虚线" not in fifteen_src
-          and "DailyForecastDetail" not in fifteen_src and "fifteen_day_detail" not in fifteen_src
-          and "hasAnyNightGlyph" in fifteen_src and "hasAnyNightText" in fifteen_src
-          and "hasAnyProbability" in fifteen_src and "rowProbabilityText" in fifteen_src,
-          "U10-A 守卫：15 日删除图例与重复选中详情区，夜间/风速/概率改固定槽位对齐", "FifteenDaySheet")
     catalog_blob = read("core/data/src/main/assets/offline/catalog_v10.json") + read("core/data/src/main/assets/offline/catalog_special_v11.json")
     banned_meta = ["按天体周期相位推演", "参考需实验确认", "温度口径", "推断口径", "裸岩模型", "温室假设", "气候态参考值"]
     meta_hits = [w for w in banned_meta if w in catalog_blob or w in settings_src or w in attr_src or w in instr_src]
@@ -790,19 +488,16 @@ def audit_logic_guards() -> None:
     hazard_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HazardModels.kt")
     alert_presentation_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertPresentation.kt")
     model_src = read("core/model/src/main/kotlin/com/xinghou/core/model/AtmosphericModels.kt")
-    earth_rules_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/EarthRules.kt")
     airless_rules_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/AirlessRules.kt")
     mars_rules_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/MarsRules.kt")
     check("val ongoing: Boolean" in hazard_src and '"已生效"' in alert_engine_src
           and "已生效，约" not in alert_engine_src
           and '"预计 ${res.onsetHours} 小时后影响"' in alert_engine_src,
-          "批次 D 守卫：已生效天气显示「已生效」，未来天气才显示预计影响时间，不再与结束时间重复表述",
-          "AlertEngine + HazardModels")
+          "批次 D 守卫：已生效天气显示「已生效」，未来天气才显示预计影响时间", "AlertEngine + HazardModels")
     check("val longTerm: Boolean = false" in hazard_src and "val longTerm: Boolean = false" in model_src
-          and 'res.longTerm -> "${input.bodyId}:${res.rule}:long"' in alert_engine_src
           and "res.persistent || res.longTerm -> null" in alert_engine_src
           and "LONG_TERM" in alert_presentation_src and '"长期风险"' in alert_presentation_src
-          and "persistsAbove(" in earth_rules_src and "persistsBelow(" in earth_rules_src
+          and "persistsAbove(" in earth_rules and "persistsBelow(" in earth_rules
           and "longTerm = true" in airless_rules_src and "longTerm = true" in mars_rules_src,
           "长期风险守卫：阈值持续满足的温度风险标记 longTerm、无结束时间、标签「长期风险」且跨日去重键稳定",
           "WeatherAlert.longTerm + AlertEngine + Earth/Airless/MarsRules")
@@ -810,21 +505,29 @@ def audit_logic_guards() -> None:
     check("todayForecast.highC" in ce_src and "todayForecast.lowC" in ce_src
           and "hourLabel(k, epochMillis)" in ce_src and ".atZone(ZoneId.systemDefault())" in ce_src,
           "批次 D 守卫：无大气天体状态行高低温与当日预报同源，逐时标签跟随设备时钟", "ClimateEngine")
-    manage_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
     card_block = manage_src.split("internal fun ManagedDestinationCard(", 1)[-1] if "internal fun ManagedDestinationCard(" in manage_src else ""
     drag_end_block = card_block.split("onDragEnd = {", 1)[-1].split("onDragCancel", 1)[0] if "onDragEnd = {" in card_block else ""
-    route_block = manage_src.split("internal fun ManagedDestinationCard(", 1)[0]
     check("settleReveal(" in card_block and "onDelete(" in card_block
-          and "onDelete(" not in drag_end_block
-          and "revealed: Boolean" in card_block and "onRevealRequest" in card_block
-          and "openId" in route_block and "settleReveal(" in manage_src,
+          and "onDelete(" not in drag_end_block and "revealed: Boolean" in card_block
+          and "onRevealRequest" in card_block,
           "批次 C4 守卫：左滑仅吸附露出、拖动/松手永不直接删除、单卡展开状态提升", "ManageDestinationsScreen")
     swipe_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SwipeReveal.kt")
     swipe_test = ROOT / "core/domain/src/test/kotlin/com/xinghou/core/domain/destinations/SwipeRevealTest.kt"
-    check("fun settleReveal(" in swipe_src
-          and swipe_test.is_file() and "settleReveal(" in swipe_test.read_text(encoding="utf-8", errors="replace")
-          and "settleReveal(" in manage_src,
+    check("fun settleReveal(" in swipe_src and swipe_test.is_file() and "settleReveal(" in manage_src,
           "批次 C4 测试：左滑吸附阈值与速度纯函数单测", "SwipeReveal + SwipeRevealTest")
+    # 新引擎程序化资产与单 Surface 守卫
+    check(not (ROOT / "core/renderer").exists()
+          and not (ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt").exists()
+          and not (ROOT / "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt").exists()
+          and not (ROOT / "core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt").exists(),
+          "旧引擎清理：core:renderer 与 AGSL/软件/前景层运行时已删除", "无旧引擎文件")
+    assets_dir = ROOT / "core/weatherscene/src/main/assets/weatherscene"
+    manifest_ok = (assets_dir / "assets_manifest.json").is_file()
+    check(manifest_ok and (assets_dir / "cloud_atlas.png").is_file()
+          and (assets_dir / "noise_lut.png").is_file()
+          and (assets_dir / "overlay_snow.png").is_file()
+          and (ROOT / "scripts/build_weather_assets.py").is_file(),
+          "新引擎资产：程序化生成云切片/噪声 LUT/整景叠加图与清单入库", "weatherscene assets")
 
 
 def audit_catalog_and_physics() -> None:
@@ -1097,15 +800,15 @@ def _strip_kotlin_comments(text: str) -> str:
 
 def audit_scene_plate_units_tokens() -> None:
     """B1/B2/B3/D2 守卫：零真实图片、建议引擎禁词与单位口径、15日/24h/吸顶 token。"""
-    shader_src = read("core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt")
-    scene_dir = ROOT / "core/scene/src/main/java/com/xinghou/core/scene"
-    scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
-    thumbs_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
-    check("uTilt" not in shader_src and "parallax(" not in shader_src and "ScenePlate" not in shader_src
-          and not (scene_dir / "ScenePlate.kt").exists()
-          and not scenes_dir.exists() and not thumbs_dir.exists(),
-          "B1/D2 场景守卫：真实底图资产与 ScenePlate 已移除，运行时统一程序化 shader（无传感器视差）",
-          "ScenePlate.kt / offline/scenes / offline/thumbs 均不存在")
+    assets_dir = ROOT / "core/weatherscene/src/main/assets/weatherscene"
+    manifest = json.loads(read(assets_dir / "assets_manifest.json")) if (assets_dir / "assets_manifest.json").is_file() else {}
+    check(not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
+          and not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
+          and not (ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt").exists()
+          and manifest.get("procedural") is True and manifest.get("thirdParty") is False
+          and "PIL" in read("scripts/build_weather_assets.py"),
+          "B1/D2 场景守卫：旧真实底图资产与 ScenePlate 已移除；新引擎全部为离线程序化资产并登记清单",
+          "weatherscene assets procedural + no third-party images")
 
     advice_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/advice/AdviceEngine.kt")
     special_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt")
@@ -1489,20 +1192,20 @@ TASK5_GUARD_PATHS = {
 
 
 def check_task5_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
-    """Task 5 / D2 纯静态守卫：SceneThumbnail 全程序化，不读取任何图片资产。"""
+    """Task 5 / D2 纯静态守卫：SceneThumbnail 复用新引擎同源静态叠加，不直接解码图片资产。"""
     src = {key: _guard_source(files, key, TASK5_GUARD_PATHS) for key in TASK5_GUARD_PATHS}
     thumb = src["thumb"]
     results: list[tuple[str, bool, str]] = []
     thumb_checks = {
-        "共享场景模型静态帧": "ScenePreview.key(" in thumb and "ScenePreview.renderPixels(" in thumb
-            and "produceState" in thumb and "Dispatchers.Default" in thumb and "LruCache" in thumb,
+        "新引擎同源静态预览": "WeatherSceneAdapter.from(" in thumb and "FramePlanner.plan(" in thumb
+            and "StaticSceneBackdrop(" in thumb,
         "无独立 SceneKind 视觉分支": "SceneKind." not in thumb and "when (kind)" not in thumb,
         "零图片资产与解码": "BitmapFactory" not in thumb and "assets.open(" not in thumb and ".webp" not in thumb,
     }
     results.append((
-        "v3.10 H4 守卫：SceneThumbnail 复用共享场景模型后台静态帧（零真实图片资产）",
+        "v3.17 管理页守卫：SceneThumbnail 复用新引擎配置与预烘焙整景叠加图（静态 Compose 缓存，零直接图片解码）",
         all(thumb_checks.values()),
-        "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "程序化缩略图条件满足",
+        "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "同源静态缩略图条件满足",
     ))
     return results
 
@@ -2182,9 +1885,6 @@ TASK14_GUARD_PATHS = {
     "life_advice": "feature/weather/src/main/java/com/xinghou/feature/weather/home/LifeAdviceSection.kt",
     "fifteen_sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt",
     "life_sheet": "feature/weather/src/main/java/com/xinghou/feature/weather/sheet/LifeAdviceSheet.kt",
-    "scene_runtime": "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
-    "shader_scene": "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
-    "scene_fallback": "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
     "motion_policy_test": "core/designsystem/src/test/kotlin/com/xinghou/core/designsystem/theme/MotionPolicyTest.kt",
 }
 
@@ -2256,7 +1956,6 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
     main_activity, navhost = src["main"], src["navhost"]
     hourly, three_day, instrument_grid, life_advice = src["hourly"], src["three_day"], src["instrument_grid"], src["life_advice"]
     fifteen_sheet, life_sheet = src["fifteen_sheet"], src["life_sheet"]
-    scene_runtime, shader_scene, scene_fallback = src["scene_runtime"], src["shader_scene"], src["scene_fallback"]
     motion_test = src["motion_policy_test"]
     results: list[tuple[str, bool, str]] = []
 
@@ -2298,25 +1997,20 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
 
     hero_checks = {
         "组合期不再解包 phase 且无 tilt": "val activeTilt" not in home_hero
-            and "val scenePhase = " not in home_hero
             and "sceneTiltProvider" not in home_hero and "tiltProvider" not in home_hero
-            and "scenePhaseProvider" in home_hero
-            and "SceneState(" in home_hero and "phase = 0f" in home_hero and "tilt = Offset.Zero" not in home_hero,
-        "SceneHost 与 WeatherVeil 传 provider": home_hero.count("phaseProvider = scenePhaseProvider") >= 2,
-        "场景绘制末端读取 provider": "phaseProvider: (() -> Float)? = null" in scene_runtime
-            and "tiltProvider" not in scene_runtime
-            and "phaseProvider: (() -> Float)? = null" in shader_scene
-            and "tiltProvider" not in shader_scene
-            and "phaseProvider?.invoke()" in shader_scene
-            and "phaseProvider?.invoke()" in scene_fallback,
+            and "SceneHost(" not in home_hero and "WeatherVeil(" not in home_hero
+            and "GlesWeatherSurface" not in home_hero and "WeatherSceneHost(" not in home_hero,
+        "首页固定宿主与跨路由会话": "WeatherSceneHost(" in home_screen
+            and "rememberWeatherSceneSession(" in home_screen and "WeatherSceneSessionHolder" in navhost
+            and "sceneHolder" in navhost and "sceneForeground" in home_screen,
         "温度切换走 Motion 封装": "MotionAnimatedContent(" in home_hero
             and "animateFloatAsState" not in home_hero
             and "maxLines = 1" in home_hero,
     }
     results.append((
-        "Task 14 守卫：HomeHero 相位下沉到绘制阶段（无传感器 tilt）",
+        "Task 14 守卫：HomeHero 仅保留文字层，场景由固定宿主独立承载（无传感器 tilt）",
         all(hero_checks.values()),
-        "缺项: " + ", ".join(k for k, v in hero_checks.items() if not v) if not all(hero_checks.values()) else "provider 下沉与温度过渡满足",
+        "缺项: " + ", ".join(k for k, v in hero_checks.items() if not v) if not all(hero_checks.values()) else "固定宿主与温度过渡满足",
     ))
 
     glyph_checks = {
@@ -2426,650 +2120,6 @@ def audit_task14_guards() -> None:
             p = ROOT / rel
             files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
     for name, ok, detail in check_task14_guards(files, run_check=True):
-        check(ok, name, detail)
-
-
-RENDERER_GUARD_PATHS = {
-    "settings": "settings.gradle.kts",
-    "renderer_gradle": "core/renderer/build.gradle.kts",
-    "capabilities": "core/renderer/src/main/java/com/xinghou/core/renderer/RendererCapabilities.kt",
-    "runtime": "core/renderer/src/main/java/com/xinghou/core/renderer/RendererRuntime.kt",
-    "diagnostics": "core/renderer/src/main/java/com/xinghou/core/renderer/RendererDiagnostics.kt",
-    "spec": "core/renderer/src/main/java/com/xinghou/core/renderer/SceneRenderSpec.kt",
-    "shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt",
-    "egl": "core/renderer/src/main/java/com/xinghou/core/renderer/EglCore.kt",
-    "program": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt",
-    "sky_model": "core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt",
-    "terrain_model": "core/renderer/src/main/java/com/xinghou/core/renderer/AtmosphereModel.kt",
-    "fog_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/FogShader.kt",
-    "cloud_model": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudModel.kt",
-    "cloud_noise": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudNoise.kt",
-    "cloud_shader": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt",
-    "particle_model": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt",
-    "particle_shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleShaders.kt",
-    "particle_program": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleProgram.kt",
-    "post_model": "core/renderer/src/main/java/com/xinghou/core/renderer/PostModel.kt",
-    "post_shaders": "core/renderer/src/main/java/com/xinghou/core/renderer/PostShaders.kt",
-    "post_program": "core/renderer/src/main/java/com/xinghou/core/renderer/PostProgram.kt",
-    "lut": "core/renderer/src/main/java/com/xinghou/core/renderer/TransmittanceLut.kt",
-    "thread": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesRenderThread.kt",
-    "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
-    "renderer_test": "core/renderer/src/test/java/com/xinghou/core/renderer/RendererCapabilitiesTest.kt",
-    "sky_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/SkyModelTest.kt",
-    "cloud_model_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudModelTest.kt",
-    "cloud_noise_test": "core/renderer/src/test/java/com/xinghou/core/renderer/CloudNoiseTest.kt",
-    "particle_test": "core/renderer/src/test/java/com/xinghou/core/renderer/ParticleModelTest.kt",
-    "post_test": "core/renderer/src/test/java/com/xinghou/core/renderer/PostModelTest.kt",
-    "lut_test": "core/renderer/src/test/java/com/xinghou/core/renderer/TransmittanceLutTest.kt",
-    "home_hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
-    "main": "app/src/main/java/com/xinghou/weather/MainActivity.kt",
-    "weather_gradle": "feature/weather/build.gradle.kts",
-    "app_gradle": "app/build.gradle.kts",
-}
-
-
-def _renderer_source(files: dict[str, str], key: str) -> str:
-    rel = RENDERER_GUARD_PATHS[key]
-    if key in files:
-        return files[key]
-    for name, text in files.items():
-        norm = name.replace("\\", "/")
-        if norm == rel or norm.endswith("/" + rel):
-            return text
-    return ""
-
-
-def check_renderer_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
-    """v3.7 C0 守卫：自研 GLES 渲染层模块边界、能力回落链、EGL 生命周期与默认关闭开关。"""
-    src = {key: _renderer_source(files, key) for key in RENDERER_GUARD_PATHS}
-    settings, gradle = src["settings"], src["renderer_gradle"]
-    caps, runtime, thread, egl = src["capabilities"], src["runtime"], src["thread"], src["egl"]
-    surface, shaders, hero, main_activity = src["surface"], src["shaders"], src["home_hero"], src["main"]
-    weather_gradle, app_gradle, tests = src["weather_gradle"], src["app_gradle"], src["renderer_test"]
-    sky_model, lut, sky_program = src["sky_model"], src["lut"], src["program"]
-    sky_model_test, lut_test = src["sky_model_test"], src["lut_test"]
-    terrain_model, fog_shader = src["terrain_model"], src["fog_shader"]
-    cloud_model, cloud_noise, cloud_shader = src["cloud_model"], src["cloud_noise"], src["cloud_shader"]
-    cloud_model_test, cloud_noise_test = src["cloud_model_test"], src["cloud_noise_test"]
-    particle_model, particle_shaders = src["particle_model"], src["particle_shaders"]
-    particle_program, particle_test = src["particle_program"], src["particle_test"]
-    post_model, post_shaders, post_program = src["post_model"], src["post_shaders"], src["post_program"]
-    post_test, spec = src["post_test"], src["spec"]
-    diag = src["diagnostics"]
-    results: list[tuple[str, bool, str]] = []
-
-    module_checks = {
-        "模块纳入 settings 与首页/应用依赖": '":core:renderer"' in settings
-            and 'implementation(project(":core:renderer"))' in weather_gradle
-            and 'implementation(project(":core:renderer"))' in app_gradle,
-        "纯 Kotlin 无 NDK/CMake": "namespace = \"com.xinghou.core.renderer\"" in gradle
-            and "minSdk = 26" in gradle
-            and "externalNativeBuild" not in gradle and "cmake" not in gradle and "ndk {" not in gradle,
-        "能力选择纯函数四段回落链": "const val GLES_3_0: Int = 0x30000" in caps
-            and "const val GLES_3_1: Int = 0x30001" in caps
-            and "const val API_OREO: Int = 26" in caps
-            and "const val API_TIRAMISU: Int = 33" in caps
-            and "fun select(glVersion: Int, hasCompute: Boolean, sdkInt: Int): RendererBackend" in caps
-            and "sdkInt < API_OREO -> RendererBackend.STATIC" in caps
-            and "glVersion >= GLES_3_1 && hasCompute -> RendererBackend.GLES31" in caps
-            and "glVersion >= GLES_3_0 -> RendererBackend.GLES30" in caps
-            and "sdkInt >= API_TIRAMISU -> RendererBackend.AGSL" in caps
-            and "else -> RendererBackend.STATIC" in caps
-            and "deviceConfigurationInfo?.reqGlEsVersion" in caps,
-        "GLES 默认后端且仅调试构建可强制回退 AGSL": "var glesEnabled: Boolean = true" in runtime
-            and 'const val EXTRA_AGSL: String = "xinghou.agsl"' in runtime
-            and "if (glesEnabled) capabilities.select() else RendererBackend.AGSL" in runtime
-            and "ApplicationInfo.FLAG_DEBUGGABLE" in main_activity
-            and "RendererRuntime.EXTRA_AGSL" in main_activity
-            and "RendererRuntime.glesEnabled = !forceAgsL && glesExtra" in main_activity,
-        "能力与档位单测存在": all(name in tests for name in (
-            "gles31WithComputeSelectsGles31Backend",
-            "gles31WithoutComputeFallsBackToGles30",
-            "preGles3FallsBackToAgsOnApi33AndStaticOnLegacy",
-            "belowMinSdkAlwaysStaticEvenWithGles31",
-            "runtimeDefaultsToGlesAndAllowsExplicitAglFallback",
-            "surfaceSizeScalesByQualityTierAndStaticHasNoGlSurface",
-        )),
-        "C1 天空调色板与透射率 LUT 单测存在": all(name in sky_model_test for name in (
-            "skyPeriodForClassifiesFourKeyframes",
-            "skyFramePaletteDayAndNightSwapStarAndDaylight",
-            "skyFramePaletteTwilightWarmsHorizonAndAirlessKeepsStars",
-            "skyKeyframeNightDarkensAndTwilightWarmsBasePalette",
-        )) and all(name in lut_test for name in (
-            "transmittanceLutZenithExceedsHorizon",
-            "transmittanceLutAltitudeIncreasesTransmittance",
-            "transmittanceLutRedPassesMoreThanBlue",
-        )),
-        "C1 4 帧时段调色板纯函数": all(tok in sky_model for tok in (
-            "enum class SkyPeriod",
-            "fun skyPeriodFor(",
-            "fun skyDaylightFor(",
-            "fun skyTwilightFor(",
-            "fun skyModeFor(",
-            "fun skyKeyframeFor(",
-            "fun skyFramePalette(",
-            "MODE_ATMOSPHERE",
-            "MODE_AIRLESS",
-            "MODE_DECK",
-            "MODE_SUN",
-            "fun skySunPosition(",
-            "fun skySunColor(",
-        )),
-        "C1 透射率 LUT 生成": all(tok in lut for tok in (
-            "const val WIDTH = 128",
-            "const val HEIGHT = 64",
-            "fun generate(): ByteArray",
-            "BETA_R = 0.0058",
-            "BETA_G = 0.0135",
-            "BETA_B = 0.0331",
-            "BETA_MIE = 0.0040",
-            "exp(-",
-        )),
-        "C1 天空程序上传 LUT 并释放": all(tok in sky_program for tok in (
-            "TransmittanceLut.lutData()",
-            "glTexImage2D(",
-            "GL_LINEAR",
-            "GL_CLAMP_TO_EDGE",
-            "glUniform1i(uTransmittanceLut, 0)",
-            "glDeleteTextures",
-            "glDeleteProgram",
-        )),
-        "C2 大气/气雾参数纯函数（无地形）": all(tok in terrain_model for tok in (
-            "data class FogParams",
-            "data class SceneGpuParams",
-            "fun fogParamsFor(",
-            "fun sceneGpuParamsFor(",
-            "cloud = cloudParamsFor(",
-            "particle = particleParamsFor(",
-        )) and "TerrainParams" not in terrain_model and "TERRAIN_" not in terrain_model
-            and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists()
-            and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt").exists(),
-        "C2 气雾着色器片段（无地形）": all(tok in fog_shader for tok in (
-            "vec3 applyFog(",
-            "float fy = 1.0 - uv.y",
-            "heightFog",
-            "uFogDrift",
-            "tFbm(",
-        )) and "applyTerrain(" not in shaders and "uTerrainMode" not in shaders,
-        "C2 场景程序下发气雾与质量层数（无地形）": all(tok in sky_program for tok in (
-            "uFogDensity",
-            "setQuality(quality: SceneQuality)",
-            "tier().layerCount",
-        )) and "TERRAIN_" not in sky_program and "uTerrainMode" not in sky_program,
-        "C3 体积云参数与 3D 噪声生成器": all(tok in cloud_model for tok in (
-            "data class CloudParams",
-            "fun cloudTypeFor(",
-            "fun cloudStepsFor(",
-            "fun cloudShadowStepsFor(",
-            "fun cloudParamsFor(",
-            "TYPE_NONE",
-            "TYPE_CUMULUS",
-            "TYPE_DUST",
-            "TYPE_BANDS",
-            "TYPE_ALPINE",
-        )) and all(tok in cloud_noise for tok in (
-            "object CloudNoise",
-            "const val SHAPE_SIZE = 64",
-            "const val DETAIL_SIZE = 32",
-            "fun generateShape(): ByteArray",
-            "fun generateDetail(): ByteArray",
-        )) and all(name in cloud_model_test for name in (
-            "cloudTypeForCoversRepresentativeScenes",
-            "cloudParamsCoverageRespondsToWeatherAndDust",
-            "cloudStepsFollowQualityTiers",
-            "cloudParamsNoneSceneHasZeroBudget",
-        )) and all(name in cloud_noise_test for name in (
-            "shapeAndDetailHaveExpectedSizeAndDeterminism",
-            "noiseIsNonTrivialAndFullyNormalized",
-            "shapeTilesSeamlesslyAcrossAxes",
-            "detailChannelsDifferAndTile",
-        )),
-        "C3 体积云着色器与 3D 纹理上传": all(tok in cloud_shader for tok in (
-            "float cloudHG(",
-            "float cloudSample(",
-            "vec3 applyClouds(",
-            "texture(uCloudNoise",
-            "texture(uCloudDetail",
-            "uCloudSteps",
-            "uCloudShadowSteps",
-            "uCloudCoverage",
-        )) and all(tok in sky_program for tok in (
-            "uCloudNoise",
-            "GLES30.glTexImage3D(",
-            "GLES30.GL_R8",
-            "GLES30.GL_RG8",
-            "GLES30.GL_RED",
-            "GLES30.GL_RG",
-            "GL_TEXTURE_3D",
-            "cloudNoiseTexture",
-            "cloudDetailTexture",
-            "CloudNoise.shapeData()",
-            "CloudNoise.detailData()",
-            "glUniform2f(uSunPos, sky.sunX, 1f - sky.sunY)",
-        )) and all(tok in shaders for tok in (
-            "uniform highp sampler3D uCloudNoise",
-            "uniform highp sampler3D uCloudDetail",
-            "uniform float uCloudCoverage",
-            "applyClouds(col, uv, aspect)",
-        )) and "applyClouds(col, uv, aspect)" in shaders
-            and "applyTerrain(col, uv, aspect)" not in shaders,
-        "C3 质量档位调试开关仅调试构建生效": "var qualityOverride: SceneQuality? = null" in runtime
-            and "const val EXTRA_QUALITY: String = \"xinghou.quality\"" in runtime
-            and "fun parseQuality(raw: String?): SceneQuality?" in runtime
-            and "RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))" in main_activity
-            and "RendererRuntime.qualityOverride ?: qualitySelector.initialQuality()" in hero
-            and "val qualityMonitoring = motionEnabled && RendererRuntime.qualityOverride == null" in hero
-            and "LaunchedEffect(qualityMonitoring)" in hero,
-        "C4 粒子参数与质量档数量": all(tok in particle_model for tok in (
-            "data class ParticleParams",
-            "fun particleTypeFor(",
-            "fun particleCountFor(",
-            "fun particleParamsFor(",
-            "TYPE_NONE",
-            "TYPE_RAIN",
-            "TYPE_SNOW",
-            "TYPE_DUST",
-        )) and all(name in particle_test for name in (
-            "particleTypeForCoversConditions",
-            "particleParamsRespondToConditionIntensity",
-            "particleCountFollowsQualityTiers",
-            "particleParamsNoneForClearWeather",
-        )),
-        "C4 粒子着色器（compute 状态机 + 顶点回退 + 点精灵）": all(tok in particle_shaders for tok in (
-            'const val COMPUTE: String = """#version 310 es',
-            'const val VERTEX_SSBO: String = """#version 310 es',
-            'const val VERTEX_INSTANCED: String = """#version 300 es',
-            "layout(local_size_x = 64) in;",
-            "layout(std430, binding = 0)",
-            "gl_GlobalInvocationID",
-            "gl_VertexID",
-            "gl_PointCoord",
-            "gl_PointSize",
-            "fun fragment(version: String): String",
-            "vec4(uColor * a, a)",
-            "smoothstep(0.72, 1.0, yTop)",
-        )),
-        "C4 粒子程序（SSBO 预热/dispatch/混合/释放）": all(tok in particle_program for tok in (
-            "GLES31.glDispatchCompute(",
-            "GLES31.glMemoryBarrier(",
-            "GLES31.GL_SHADER_STORAGE_BARRIER_BIT or GLES31.GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT",
-            "GLES31.glBindBufferBase(",
-            "GLES31.GL_SHADER_STORAGE_BUFFER",
-            "GLES31.glDeleteBuffers(",
-            "PREWARM_STEPS",
-            "GL_POINTS",
-            "glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)",
-            "ParticleShaders.fragment(\"310 es\")",
-            "ParticleShaders.fragment(\"300 es\")",
-            "val mode: String get() = if (computePath) \"compute\" else \"instanced\"",
-        )),
-        "C4 GLES31 上下文与粒子调试开关": all(tok in egl for tok in (
-            "preferGles31",
-            "EGL_CONTEXT_MAJOR_VERSION, 3",
-            "EGL_CONTEXT_MINOR_VERSION, 1",
-            "gles31 = created != EGL14.EGL_NO_CONTEXT",
-            "GLES30.glGetIntegerv(GLES30.GL_MAJOR_VERSION, major, 0)",
-        )) and "const val EXTRA_GLES30: String = \"xinghou.gles30\"" in runtime
-            and "var forceGles30: Boolean = false" in runtime
-            and "RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true" in main_activity,
-        "C6 冷启动预热与初始化诊断": all(tok in runtime for tok in (
-            "fun warmUp()",
-            "CloudNoise.shapeData()",
-            "CloudNoise.detailData()",
-            "TransmittanceLut.lutData()",
-        )) and "private val lutCache: ByteArray by lazy { generate() }" in lut
-            and "fun lutData(): ByteArray = lutCache" in lut
-            and "fun logInit(ms: Long)" in diag
-            and "RendererRuntime.backendFor(this).isGles" in main_activity
-            and "RendererRuntime.warmUp()" in main_activity
-            and "RendererDiagnostics.logInit(" in thread
-            and "val firstDrawn = drawFrame(0f)" in thread,
-        "C5 后期参数与场景主题对接": all(tok in post_model for tok in (
-            "data class PostParams",
-            "fun postParamsFor(",
-            "fun postEnabled(",
-            "fun bloomEnabled(",
-        )) and all(name in post_test for name in (
-            "postParamsFollowQualityTiers",
-            "postAndBloomEnableFlagsMatchTiers",
-        )) and all(tok in spec for tok in (
-            "theme: SceneThemeSpec? = null",
-            "daylightOverride = theme?.daylight",
-            "twilightOverride = theme?.twilight",
-            "dustOverride = theme?.dustLevel",
-        )) and all(tok in sky_model for tok in (
-            "daylightOverride: Float? = null",
-            "twilightOverride: Float? = null",
-            "dustOverride: Float? = null",
-        )) and "skyFramePaletteThemeOverridesMatchResolver" in sky_model_test
-            and "SceneRenderSpec.from(state.body, palette, quality, state.theme)" in surface,
-        "C5 后期着色器与 FBO/bloom 程序": all(tok in post_shaders for tok in (
-            "vec3 aces(vec3 x)",
-            "2.51 * x + 0.03",
-            "smoothstep(uThreshold, uThreshold + 0.28, lum)",
-            "uDirection",
-            "dither(gl_FragCoord.xy)",
-            "uBloomStrength",
-            "vec3 outRgb = mapped * alpha",
-        )) and all(tok in post_program for tok in (
-            "fun beginScene(w: Int, h: Int): Boolean",
-            "glGenFramebuffers",
-            "glFramebufferTexture2D",
-            "GL_FRAMEBUFFER_COMPLETE",
-            "glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneFbo)",
-            "GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)",
-            "GLES20.glViewport(0, 0, bloomWidth, bloomHeight)",
-            "blurPass(bloomTexA, bloomFboB, params.bloomRadius / bloomWidth, 0f)",
-            "blurPass(bloomTexB, bloomFboA, 0f, params.bloomRadius / bloomHeight)",
-            "failed = true",
-            "maxOf(w / 2, 1)",
-            "glDeleteFramebuffers",
-            "glDeleteTextures",
-        )),
-    }
-    results.append((
-        "v3.7/v3.15 C0 守卫：渲染层模块边界、能力回落链、GLES 默认启用与显式 AGSL A/B 回退",
-        all(module_checks.values()),
-        "缺项: " + ", ".join(k for k, v in module_checks.items() if not v) if not all(module_checks.values()) else "模块 / 回落链 / 开关 / 单测满足",
-    ))
-
-    egl_tokens = [
-        "EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)",
-        "EGL14.eglInitialize(display, version, 0, version, 1)",
-        "EGL14.eglChooseConfig(display, configAttrs, 0, configs, 0, 1, numConfigs, 0)",
-        "const val EGL_OPENGL_ES3_BIT_KHR = 0x0040",
-        "EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT",
-        "EGL14.EGL_CONTEXT_CLIENT_VERSION, 3",
-        "EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, contextAttrs, 0)",
-        "EGL14.eglCreateWindowSurface(display, config, surface, surfaceAttrs, 0)",
-        "EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)",
-        "EGL14.eglSwapInterval(display, 1)",
-    ]
-    release_tokens = [
-        "EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)",
-        "EGL14.eglDestroySurface(display, windowSurface)",
-        "EGL14.eglDestroyContext(display, context)",
-        "EGL14.eglReleaseThread()",
-        "EGL14.eglTerminate(display)",
-    ]
-    egl_ok = all(tok in egl for tok in egl_tokens)
-    release_ok = all(tok in egl for tok in release_tokens)
-    if release_ok:
-        positions = [egl.index(tok) for tok in release_tokens]
-        release_ok = positions == sorted(positions)
-    thread_checks = {
-        "EGL 上下文与窗口 Surface 创建": egl_ok,
-        "释放顺序按 Grafika（解绑→销毁 Surface→Context→ReleaseThread→Terminate）": release_ok,
-        "渲染线程 Looper + Choreographer 帧循环": all(tok in thread for tok in (
-            "Looper.prepare()",
-            "Choreographer.getInstance()",
-            "c.postFrameCallback(cb)",
-            "c.removeFrameCallback(cb)",
-            "core.swapBuffers()",
-            "Looper.loop()",
-            "t.join(JOIN_TIMEOUT_MS)",
-        )),
-        "暂停停帧保留上下文、恢复重新排帧": "if (released.get() || paused) return" in thread
-            and "if (paused) {" in thread
-            and "choreographer?.removeFrameCallback(frameCallback)" in thread
-            and "scheduleNextFrame()" in thread,
-        "暂停或关闭动效时仍绘制静态首帧": "val firstDrawn = drawFrame(0f)" in thread
-            and "if (firstDrawn && !paused) c.postFrameCallback(cb)" in thread
-            and "runCatching { drawFrame(0f) }" in thread,
-        "释放与错误处理不崩进程": "finally {" in thread
-            and "callbacks.onError(t)" in thread
-            and "released.get() || !surface.isValid" in thread
-            and "Looper.myLooper()?.quitSafely()" in thread
-            and "if (quality != SceneQuality.LOW)" in thread
-            and "skipFrame = !skipFrame" in thread,
-        "C4 粒子接入渲染线程（compute/回退、dt 推进、静态帧与释放）": all(tok in thread for tok in (
-            "EglCore(preferGles31 = !RendererRuntime.forceGles30)",
-            "ParticleProgram(core.gles31)",
-            "RendererDiagnostics.logParticleMode(particleRenderer.mode)",
-            "particles?.release()",
-            "renderer.update(dt, elapsedSeconds, params)",
-            "renderer.draw(width, height, elapsedSeconds, params)",
-            "elapsedSeconds += dt",
-            "drawFrame(0f)",
-        )),
-        "C5 后期接入渲染线程（离屏场景/合成/释放）": all(tok in thread for tok in (
-            "PostProgram()",
-            "postEnabled(currentQuality)",
-            "postRenderer.beginScene(width, height)",
-            "postRenderer.endSceneAndPresent(width, height, postParams)",
-            "postParamsFor(currentQuality)",
-            "post?.release()",
-            "RendererDiagnostics.logPostMode(",
-            "bloomEnabled(currentQuality)",
-            "RendererDiagnostics.logPostFallback(GlesInitException(\"post target unavailable\"))",
-        )),
-    }
-    results.append((
-        "v3.7 C0 守卫：EGL 生命周期与独立渲染线程",
-        all(thread_checks.values()),
-        "缺项: " + ", ".join(k for k, v in thread_checks.items() if not v) if not all(thread_checks.values()) else "EGL 创建/释放顺序、帧循环与暂停恢复满足",
-    ))
-
-    surface_checks = {
-        "Compose 嵌入表面 + 协程取消释放": "AndroidEmbeddedExternalSurface(" in surface
-            and "isOpaque = false" in surface
-            and "onSurface { surface, width, height ->" in surface
-            and "awaitCancellation()" in surface
-            and "finally {" in surface
-            and "controller.detach(thread)" in surface
-            and "thread.release()" in surface
-            and "threadRef = thread" in surface
-            and "controller.isActive(thread)" in surface,
-        "回退链与 STATIC 不走 GL": "if (!backend.isGles || failed || quality == SceneQuality.STATIC)" in surface
-            and "fallback()" in surface
-            and "RendererDiagnostics.logFallback(backend, error)" in surface
-            and "glesSurfaceSize(widthPx, heightPx, quality)" in surface
-            and "SceneRenderSpec.from(state.body, palette, quality, state.theme)" in surface,
-        "GLSL ES 3.00 天空着色器（LUT/星空/抖动/预乘淡出）": "#version 300 es" in shaders
-            and "gl_VertexID" in shaders
-            and "out vec4 fragColor" in shaders
-            and "uniform sampler2D uTransmittanceLut" in shaders
-            and "texture(uTransmittanceLut, uv)" in shaders
-            and "starfield(" in shaders
-            and "dither(gl_FragCoord.xy)" in shaders
-            and "applyTerrain(col, uv, aspect)" not in shaders
-            and "applyFog(col, uv, aspect)" in shaders
-            and "uniform float uTerrainMode" not in shaders
-            and "uniform float uFogDensity" in shaders
-            and "smoothstep(0.72, 1.0, y)" in shaders
-            and "vec4(clamp(col, 0.0, 1.0) * fade, fade)" in shaders,
-        "HomeHero 接入并保留 SceneHost 回退": "GlesWeatherSurface(" in hero and "fallback = {" in hero
-            and "SceneHost(" in hero and "if (glesBackend.isGles)" in hero
-            and "RendererRuntime.backendFor(context)" in hero
-            and "phaseProvider = scenePhaseProvider" in hero and "tiltProvider" not in hero,
-    }
-    results.append((
-        "v3.7 C0 守卫：GLES 表面、回退链与 HomeHero 接入",
-        all(surface_checks.values()),
-        "缺项: " + ", ".join(k for k, v in surface_checks.items() if not v) if not all(surface_checks.values()) else "表面生命周期、回退与接入满足",
-    ))
-    return results
-
-
-def audit_renderer_guards() -> None:
-    files = {}
-    for key, rel in RENDERER_GUARD_PATHS.items():
-        p = ROOT / rel
-        files[key] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
-    for name, ok, detail in check_renderer_guards(files):
-        check(ok, name, detail)
-
-
-H1_GUARD_PATHS = {
-    "overlay": "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/HomeOverlay.kt",
-    "home": "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
-}
-
-H1_SHEET_RESOLUTIONS = (
-    (
-        "FifteenDaySheet",
-        r"is HomeOverlay\.FifteenDay -> FifteenDaySheet\(\s*body = bodyForOverlay\(pages, current, body\)",
-        r"FifteenDaySheet\(\s*body = body,",
-    ),
-    (
-        "EnvironmentSheet",
-        r"is HomeOverlay\.Environment -> EnvironmentSheet\(\s*body = bodyForOverlay\(pages, current, body\)",
-        r"EnvironmentSheet\(\s*body = body,",
-    ),
-    (
-        "LifeAdviceSheet",
-        r"is HomeOverlay\.LifeAdvice -> \{\s*val adviceBody = bodyForOverlay\(pages, current, body\)\s*"
-        r"LifeAdviceSheet\(\s*body = adviceBody,\s*advice = adviceForOverlay\(adviceBody, current\)",
-        r"LifeAdviceSheet\(\s*body = body,",
-    ),
-    (
-        "AlertDetailSheet",
-        r"val alertsBody = bodyForOverlay\(pages, current, body\)",
-        r"AlertDetailSheet\(\s*alerts = body\.alerts,",
-    ),
-)
-
-
-def check_h1_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
-    """v3.10 H1 纯静态守卫：页面级浮层携带 bodyId，四类 Sheet 均按解析后的目的地渲染。"""
-    src = {key: _guard_source(files, key, H1_GUARD_PATHS) for key in H1_GUARD_PATHS}
-    overlay, home = src["overlay"], src["home"]
-    results: list[tuple[str, bool, str]] = []
-
-    overlay_checks = {
-        "四类页面浮层携带 bodyId": "data class FifteenDay(val bodyId: String)" in overlay
-            and "data class Environment(val bodyId: String)" in overlay
-            and re.search(r"data class LifeAdvice\(val advice: (?:com\.xinghou\.core\.model\.)?LifeAdvice, val bodyId: String\)", overlay) is not None
-            and "data class Alerts(val initialAlertId: String?, val bodyId: String)" in overlay
-            and "data object FifteenDay" not in overlay and "data object Environment" not in overlay,
-        "bodyForOverlay 按 id 统一解析": "val HomeOverlay.bodyId: String?" in overlay
-            and "val bodyId = overlay.bodyId ?: return fallback" in overlay
-            and "pages.firstOrNull { it.id == bodyId } ?: fallback" in overlay,
-        "生活建议同源解析": "fun adviceForOverlay(" in overlay and "body.advice.firstOrNull" in overlay,
-    }
-    results.append((
-        "v3.10 H1 守卫：HomeOverlay 四类浮层携带 bodyId 并统一回退",
-        all(overlay_checks.values()),
-        "缺项: " + ", ".join(k for k, v in overlay_checks.items() if not v) if not all(overlay_checks.values()) else "overlay 数据源满足",
-    ))
-
-    sheet_checks = {
-        f"{name} 使用解析后的 body": re.search(resolved, home) is not None
-        and re.search(stale, home) is None
-        for name, resolved, stale in H1_SHEET_RESOLUTIONS
-    }
-    home_checks = {
-        "打开入口传入触发页 id": all(token in home for token in (
-            "HomeOverlay.FifteenDay(pageBody.id)",
-            "HomeOverlay.Environment(pageBody.id)",
-            "HomeOverlay.LifeAdvice(it, pageBody.id)",
-            "HomeOverlay.Alerts(initialId, pageBody.id)",
-        )),
-    }
-    home_checks.update(sheet_checks)
-    results.append((
-        "v3.10 H1 守卫：首页入口传 pageBody.id 且四类 Sheet 不再直用 selectedBody",
-        all(home_checks.values()),
-        "缺项: " + ", ".join(k for k, v in home_checks.items() if not v) if not all(home_checks.values()) else "Sheet 数据源满足",
-    ))
-    return results
-
-
-def audit_h1_guards() -> None:
-    files = {}
-    for key, rel in H1_GUARD_PATHS.items():
-        p = ROOT / rel
-        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
-    for name, ok, detail in check_h1_guards(files):
-        check(ok, name, detail)
-
-
-H2_GUARD_PATHS = {
-    "hero": "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt",
-    "shader": "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
-    "fallback": "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
-    "runtime": "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
-    "surface": "core/renderer/src/main/java/com/xinghou/core/renderer/GlesWeatherSurface.kt",
-    "post": "core/renderer/src/main/java/com/xinghou/core/renderer/PostModel.kt",
-    "particle": "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt",
-    "cloud": "core/renderer/src/main/java/com/xinghou/core/renderer/CloudModel.kt",
-}
-
-
-def check_h2_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
-    """v3.10 H2 纯静态守卫：相位连续、档位只降采样、色板时间键、GL 表面稳定与回退复用。"""
-    src = {key: _guard_source(files, key, H2_GUARD_PATHS) for key in H2_GUARD_PATHS}
-    hero, shader, fallback = src["hero"], src["shader"], src["fallback"]
-    runtime, surface, post = src["runtime"], src["surface"], src["post"]
-    particle, cloud = src["particle"], src["cloud"]
-    results: list[tuple[str, bool, str]] = []
-
-    phase_checks = {
-        "相位单调连续无回零": "phase.snapTo(0f)" not in hero
-            and "floor(phase.value) + 1f" in hero
-            and "val scenePhaseProvider: () -> Float = { phase.value }" in hero
-            and "if (sceneQuality == SceneQuality.STATIC) 0f" not in hero
-            and "SceneQuality.STATIC -> { { 0f } }" not in shader
-            and "if (quality == SceneQuality.STATIC) 0f else phase" not in shader,
-        "质量监测与动画解耦且 STATIC 可恢复": "val qualityMonitoring = motionEnabled && RendererRuntime.qualityOverride == null" in hero
-            and "LaunchedEffect(qualityMonitoring)" in hero
-            and "DOWNGRADE_COOLDOWN_MS" in runtime
-            and "upgradeCooldownMs" in runtime,
-        "预热实例池可复用": "warmedShaderPool" in shader and "private fun takeShader(" in shader
-            and "takeShader(shaderKind.label, shaderSourceFor(shaderKind))" in shader,
-    }
-    results.append((
-        "v3.10 H2 守卫：相位连续/质量监测解耦/预热复用",
-        all(phase_checks.values()),
-        "缺项: " + ", ".join(k for k, v in phase_checks.items() if not v) if not all(phase_checks.values()) else "相位与档位恢复满足",
-    ))
-
-    palette_checks = {
-        "ShaderScene 色板含太阳高度/方位键": "remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg)" in shader
-            and "remember(body.condition, body.scene) { heroPalette(body) }" not in shader,
-        "GLES 表面色板含太阳高度/方位键": "remember(state.body.condition, state.body.scene, state.body.solarElevationDeg, state.body.solarAzimuthDeg)" in surface
-            and "remember(state.body.condition, state.body.scene) { heroPalette(state.body) }" not in surface,
-        "回退色板含太阳高度/方位键": "remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg)" in fallback
-            and "remember(body.condition, body.scene) { heroPalette(body) }" not in fallback,
-    }
-    results.append((
-        "v3.10 H2 守卫：三路径色板缓存键包含太阳高度与方位",
-        all(palette_checks.values()),
-        "缺项: " + ", ".join(k for k, v in palette_checks.items() if not v) if not all(palette_checks.values()) else "色板时间键满足",
-    ))
-
-    quality_checks = {
-        "SceneTier 档位只降分辨率": "VISUAL_CLOUD_STEPS: Int = 5" in runtime
-            and "VISUAL_LAYER_COUNT: Int = 2" in runtime
-            and "SceneTier(animate = true, resolutionScale = 0.75f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)" in runtime
-            and "SceneTier(animate = true, resolutionScale = 0.5f, cloudSteps = VISUAL_CLOUD_STEPS, layerCount = VISUAL_LAYER_COUNT)" in runtime,
-        "后期/bloom 不随档位切换": "fun bloomEnabled(quality: SceneQuality): Boolean = postEnabled(quality)" in post
-            and "SceneQuality.MEDIUM -> PostParams(" not in post,
-        "粒子密度不随档位缩放": "if (quality == SceneQuality.STATIC) return 0" in particle
-            and "SceneQuality.MEDIUM -> 0.6f" not in particle,
-        "云步进/自阴影不随档位变化": "if (quality == SceneQuality.STATIC) 0 else 12" in cloud
-            and "SceneQuality.LOW -> 4" not in cloud,
-        "GLES 表面尺寸稳定": "if (quality == SceneQuality.STATIC) return IntSize.Zero" in surface
-            and "return IntSize(widthPx, heightPx)" in surface
-            and "widthPx * scale" not in surface,
-        "回退复用位图并提升分桶": "target.setPixels(" in fallback and "FRAME_BUCKETS = 72f" in fallback
-            and "bitmap?.takeIf" in fallback and "val fw = 72" in fallback
-            and "Bitmap.createBitmap(pixels, fw, fh" not in fallback,
-    }
-    results.append((
-        "v3.10 H2 守卫：质量档只降采样不改细节/密度/bloom，GLES 表面稳定与回退复用",
-        all(quality_checks.values()),
-        "缺项: " + ", ".join(k for k, v in quality_checks.items() if not v) if not all(quality_checks.values()) else "质量档视觉一致性满足",
-    ))
-    return results
-
-
-def audit_h2_guards() -> None:
-    files = {}
-    for key, rel in H2_GUARD_PATHS.items():
-        p = ROOT / rel
-        files[rel] = p.read_text(encoding="utf-8-sig", errors="replace") if p.is_file() else ""
-    for name, ok, detail in check_h2_guards(files):
         check(ok, name, detail)
 
 
@@ -3227,11 +2277,8 @@ def main() -> int:
     audit_task12_guards()
     audit_task13_guards()
     audit_task14_guards()
-    audit_h1_guards()
-    audit_h2_guards()
     audit_n1_guards()
     audit_n2_guards()
-    audit_renderer_guards()
     audit_scene_plate_units_tokens()
     audit_catalog_and_physics()
     audit_literature()

@@ -27,8 +27,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.view.WindowCompat
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.XinghouTheme
-import com.xinghou.core.renderer.RendererRuntime
-import com.xinghou.core.scene.warmUpSceneShaders
+import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import com.xinghou.weather.reminder.AlertReminderNotifications
 import kotlinx.coroutines.launch
 
@@ -36,16 +35,13 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // GLES 默认启用；调试构建可通过 `am start --ez xinghou.agsl true` 强制回退 AGSL 做 A/B，
-        // `xinghou.gles false` 亦保留兼容；正式构建忽略这些开关。
+        // 调试构建可通过 `am start --es xinghou.scene_tier low` 固定启动档位，或 `--ez xinghou.scene_fallback true`
+        // 强制静态回退做对照；正式构建忽略这些开关。
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            val forceAgsL = intent?.getBooleanExtra(RendererRuntime.EXTRA_AGSL, false) == true
-            val glesExtra = if (intent?.hasExtra(RendererRuntime.EXTRA_GLES) == true) {
-                intent.getBooleanExtra(RendererRuntime.EXTRA_GLES, true)
-            } else true
-            RendererRuntime.glesEnabled = !forceAgsL && glesExtra
-            RendererRuntime.forceGles30 = intent?.getBooleanExtra(RendererRuntime.EXTRA_GLES30, false) == true
-            RendererRuntime.qualityOverride = RendererRuntime.parseQuality(intent?.getStringExtra(RendererRuntime.EXTRA_QUALITY))
+            WeatherSceneRuntime.applyDebugOverride(
+                tierRaw = intent?.getStringExtra(WeatherSceneRuntime.EXTRA_TIER),
+                fallback = intent?.getBooleanExtra(WeatherSceneRuntime.EXTRA_FORCE_FALLBACK, false) == true,
+            )
         }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -88,14 +84,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
-        // 首帧完成后延迟预热四份 AGSL 源码，既不拖慢冷启动，也避免首次切到云层/太阳天体时在滑动中编译。
-        Handler(Looper.getMainLooper()).postDelayed({
-            kotlin.concurrent.thread(name = "scene-shader-warmup", isDaemon = true) { warmUpSceneShaders() }
-        }, 1500L)
-        // GLES 路径：后台线程预热 3D 噪声与 LUT，避免首个 GL 帧等待噪声生成
-        if (RendererRuntime.backendFor(this).isGles) {
-            kotlin.concurrent.thread(name = "gles-warmup", isDaemon = true) { RendererRuntime.warmUp() }
         }
     }
 

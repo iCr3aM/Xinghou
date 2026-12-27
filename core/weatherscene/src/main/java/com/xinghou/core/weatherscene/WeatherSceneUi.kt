@@ -1,0 +1,308 @@
+package com.xinghou.core.weatherscene
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.LruCache
+import androidx.compose.foundation.AndroidEmbeddedExternalSurface
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.xinghou.core.weatherscene.gl.SceneSession
+import com.xinghou.core.weatherscene.gl.SceneSessionCallbacks
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.withContext
+
+/** 会话状态：Compose 只观察这些状态位，不参与 GL 线程调度。 */
+class WeatherSceneStatus {
+    var ready by mutableStateOf(false)
+    var surfaceReady by mutableStateOf(false)
+    var failed by mutableStateOf(false)
+    var surfaceLost by mutableStateOf(false)
+}
+
+private object WeatherOverlayCache {
+    private val lru = object : LruCache<String, ImageBitmap>(12) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int = 1
+    }
+
+    fun peek(name: String): ImageBitmap? = synchronized(lru) { lru.get(name) }
+
+    suspend fun load(context: Context, name: String): ImageBitmap? {
+        peek(name)?.let { return it }
+        val appContext = context.applicationContext
+        val image = withContext(Dispatchers.IO) {
+            runCatching {
+                appContext.assets.open("weatherscene/overlay_$name.png").use { stream ->
+                    BitmapFactory.decodeStream(stream)
+                }
+            }.getOrNull()
+        } ?: return null
+        val bitmap = image.asImageBitmap()
+        synchronized(lru) { lru.put(name, bitmap) }
+        return bitmap
+    }
+}
+
+/**
+ * 纯 Compose 静态回退/缩略图：色板渐变 + 预烘焙整景叠加图 + 底部淡出。
+ * 仅用于无 GL 兜底、管理页缩略图、切页拖动时的同源预览；不运行任何实时渲染。
+ */
+@Composable
+fun StaticSceneBackdrop(
+    plan: FramePlan,
+    modifier: Modifier = Modifier,
+    overlayAlpha: Float = 1f,
+    fadeOutProvider: (() -> Pair<Float, Float>)? = null,
+) {
+    val context = LocalContext.current
+    val overlayName = plan.overlayName
+    val image by produceState<ImageBitmap?>(initialValue = WeatherOverlayCache.peek(overlayName), overlayName) {
+        value = WeatherOverlayCache.load(context, overlayName) ?: value
+    }
+    val topColor = Color(plan.topArgb)
+    val midColor = Color(plan.midArgb)
+    val bottomColor = Color(plan.bottomArgb)
+    val layered = if (fadeOutProvider != null) {
+        modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    } else {
+        modifier
+    }
+    Canvas(modifier = layered) {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return@Canvas
+        drawRect(
+            brush = Brush.verticalGradient(
+                colorStops = arrayOf(0f to topColor, 0.52f to midColor, 1f to bottomColor),
+                startY = 0f,
+                endY = h,
+            ),
+            size = size,
+        )
+        val frame = image
+        if (frame != null) {
+            drawImage(
+                image = frame,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(frame.width, frame.height),
+                dstOffset = IntOffset.Zero,
+                dstSize = IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
+                alpha = overlayAlpha.coerceIn(0f, 1f),
+                filterQuality = FilterQuality.High,
+            )
+        } else {
+            // 位图尚未解码时先铺一层柔光保证不出现空白
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.35f to Color.White.copy(alpha = 0.10f),
+                    0.55f to Color.Transparent,
+                ),
+                size = size,
+            )
+        }
+        if (fadeOutProvider != null) {
+            val range = fadeOutProvider()
+            val start = range.first.coerceIn(0f, 1f)
+            val end = range.second.coerceIn(start, 1f)
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to Color.Black,
+                        start to Color.Black,
+                        end to Color.Transparent,
+                        1f to Color.Transparent,
+                    ),
+                    startY = 0f,
+                    endY = h,
+                ),
+                size = size,
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
+}
+
+/** 跨路由持有的会话容器：导航到管理/添加页时保持 EGL 上下文与纹理，返回首页只重挂 Surface。 */
+class WeatherSceneSessionHolder {
+    val status = WeatherSceneStatus()
+    var session: SceneSession? = null
+        private set
+    private var created: Boolean = false
+
+    fun ensure(context: Context, tier: QualityTier, initialPlan: FramePlan): SceneSession? {
+        if (created) return session
+        created = true
+        session = if (!tier.usesGl) {
+            null
+        } else {
+            SceneSession(
+                tier = tier,
+                assets = context.applicationContext.assets,
+                initialPlan = initialPlan,
+                callbacks = object : SceneSessionCallbacks {
+                    override fun onReady(tier: QualityTier) {
+                        status.ready = true
+                        status.failed = false
+                    }
+
+                    override fun onSurfaceAttached() {
+                        status.surfaceReady = true
+                        status.surfaceLost = false
+                    }
+
+                    override fun onSurfaceLost() {
+                        status.surfaceReady = false
+                        status.surfaceLost = true
+                    }
+
+                    override fun onError(error: Throwable) {
+                        status.failed = true
+                        status.surfaceReady = false
+                    }
+                },
+            )
+        }
+        return session
+    }
+
+    fun release() {
+        session?.release()
+        session = null
+        created = false
+        status.ready = false
+        status.surfaceReady = false
+        status.surfaceLost = false
+    }
+}
+
+/** 由首页/应用持有：启动时定档，整个会话生命周期内只创建一个 GL 会话。 */
+@Composable
+fun rememberWeatherSceneSession(
+    initialPlan: FramePlan,
+    tier: QualityTier,
+    holder: WeatherSceneSessionHolder? = null,
+): Pair<SceneSession?, WeatherSceneStatus> {
+    val context = LocalContext.current
+    val actualHolder = holder ?: remember { WeatherSceneSessionHolder() }
+    val session = remember(actualHolder, tier) { actualHolder.ensure(context, tier, initialPlan) }
+    if (holder == null) {
+        androidx.compose.runtime.DisposableEffect(actualHolder) {
+            onDispose { actualHolder.release() }
+        }
+    }
+    return session to actualHolder.status
+}
+
+/**
+ * 页面级固定场景宿主：独立于列表条目，不参与列表销毁；滚动只更新视差与淡出范围。
+ * 有 GL 会话时走单 Surface，首帧未就绪/Surface 丢失/GL 不可用时用同源静态回退覆盖。
+ */
+@Composable
+fun WeatherSceneHost(
+    plan: FramePlan,
+    session: SceneSession?,
+    status: WeatherSceneStatus,
+    heroFraction: Float,
+    scrollFraction: () -> Float,
+    visible: Boolean,
+    paused: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val tier = session?.tier ?: QualityTier.STATIC
+    val useGl = session != null && tier.usesGl && !status.failed
+    val showFallback by remember(useGl) {
+        derivedStateOf { !useGl || !status.surfaceReady }
+    }
+    val fadeRange: () -> Pair<Float, Float> = remember(heroFraction) {
+        {
+            val scroll = scrollFraction()
+            val end = (heroFraction - scroll).coerceIn(0f, 1f)
+            val start = (end - heroFraction * 0.28f).coerceAtLeast(0f)
+            start to end
+        }
+    }
+    LaunchedEffect(session, plan) {
+        session?.setPlan(plan)
+    }
+    LaunchedEffect(session, heroFraction) {
+        if (session != null) {
+            session.setViewport(scrollFraction(), heroFraction)
+            snapshotFlow { scrollFraction() }
+                .distinctUntilChanged()
+                .collect { value -> session.setViewport(value, heroFraction) }
+        }
+    }
+    LaunchedEffect(session, visible, paused) {
+        if (session != null) {
+            session.setVisible(visible)
+            session.setPaused(paused)
+        }
+    }
+    Box(modifier = modifier) {
+        if (useGl && session != null) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val density = LocalDensity.current
+                val widthPx = with(density) { maxWidth.roundToPx() }.coerceAtLeast(1)
+                val heightPx = with(density) { maxHeight.roundToPx() }.coerceAtLeast(1)
+                val surfaceSize = remember(widthPx, heightPx, tier) {
+                    IntSize(
+                        (widthPx * tier.internalScale).toInt().coerceAtLeast(1),
+                        (heightPx * tier.internalScale).toInt().coerceAtLeast(1),
+                    )
+                }
+                AndroidEmbeddedExternalSurface(
+                    modifier = Modifier.fillMaxSize(),
+                    isOpaque = false,
+                    surfaceSize = surfaceSize,
+                    onInit = {
+                        onSurface { surface, width, height ->
+                            session.attachSurface(surface, width, height)
+                            try {
+                                awaitCancellation()
+                            } finally {
+                                session.detachSurface()
+                            }
+                        }
+                    },
+                )
+            }
+        }
+        if (showFallback) {
+            StaticSceneBackdrop(
+                plan = plan,
+                overlayAlpha = 1f,
+                fadeOutProvider = fadeRange,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}

@@ -35,6 +35,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,10 +51,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.xinghou.core.designsystem.component.FloatingDock
@@ -96,6 +101,15 @@ import com.xinghou.core.model.SceneThemeSpec
 import com.xinghou.core.model.TemperatureUnit
 import com.xinghou.core.scene.HeroPalette
 import com.xinghou.core.scene.heroPalette
+import com.xinghou.core.weatherscene.FramePlan
+import com.xinghou.core.weatherscene.FramePlanner
+import com.xinghou.core.weatherscene.QualityTier
+import com.xinghou.core.weatherscene.StaticSceneBackdrop
+import com.xinghou.core.weatherscene.WeatherSceneAdapter
+import com.xinghou.core.weatherscene.WeatherSceneHost
+import com.xinghou.core.weatherscene.WeatherSceneRuntime
+import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
+import com.xinghou.core.weatherscene.rememberWeatherSceneSession
 import com.xinghou.feature.weather.home.AlertCarousel
 import com.xinghou.feature.weather.home.AlertDetailSheet
 import com.xinghou.feature.weather.home.FooterNote
@@ -106,12 +120,16 @@ import com.xinghou.feature.weather.home.LifeAdviceSection
 import com.xinghou.feature.weather.home.ProcessCard
 import com.xinghou.feature.weather.home.ThreeDaySection
 import com.xinghou.feature.weather.home.WeatherAlertCard
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.floor
 
 internal data class HomeBackdropColors(val top: Color, val mid: Color, val bottom: Color)
+
+/** 首页滚动到场景宿主的轻量桥：只传偏移与英雄区可见性，不触发列表重组。 */
+internal class SceneScrollBridge {
+    val fraction = mutableFloatStateOf(0f)
+    val heroVisible = mutableStateOf(true)
+}
 
 /** 首页连续背景：按 Pager 跟手位置在两页气候色板之间插值，避免拖动中硬切与停稳后再补过渡。 */
 internal fun homeBackdropAt(palettes: List<HeroPalette>, page: Int, fraction: Float): HomeBackdropColors? {
@@ -144,6 +162,7 @@ fun HomeRoute(
     onOpenManage: () -> Unit,
     onOpenAdd: () -> Unit,
     onOpenSettings: () -> Unit,
+    sceneHolder: WeatherSceneSessionHolder? = null,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: HomeViewModel = viewModel(
@@ -158,6 +177,7 @@ fun HomeRoute(
         onSelectNext = viewModel::selectNext,
         onSelectBody = viewModel::selectPage,
         onToggleUnit = viewModel::toggleTemperatureUnit,
+        sceneHolder = sceneHolder,
         modifier = modifier,
     )
 }
@@ -172,6 +192,7 @@ fun HomeScreen(
     onSelectNext: () -> Unit = {},
     onSelectBody: (String) -> Unit = {},
     onToggleUnit: () -> Unit = {},
+    sceneHolder: WeatherSceneSessionHolder? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalXinghouColors.current
@@ -210,6 +231,49 @@ fun HomeScreen(
         }
         val pageAccents = remember(pages) { pages.map { SceneThemeResolver.resolve(it).bodyAccentArgb } }
         val pagePalettes = remember(pages) { pages.map { heroPalette(it) } }
+        val context = LocalContext.current
+        val tier = remember(context) { WeatherSceneRuntime.tierFor(context) }
+        val pagePlans = remember(pages, tier) {
+            pages.map { pageBody ->
+                FramePlanner.plan(
+                    WeatherSceneAdapter.from(pageBody, heroPalette(pageBody), SceneThemeResolver.resolve(pageBody)),
+                    tier,
+                    pageBody.id,
+                )
+            }
+        }
+        val density = LocalDensity.current
+        val config = LocalConfiguration.current
+        val screenWidthDp = config.screenWidthDp.dp
+        val screenHeightDp = config.screenHeightDp.dp
+        val compact = config.screenWidthDp < 360
+        val wide = config.screenWidthDp >= 600
+        val landscape = config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val statusBarInset = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
+        val textScale = with(density) {
+            AdaptiveTextTokens.RowLabel.base.lineHeight.toDp()
+        }.value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
+        val heroHeight: Dp = heroHeightDp(
+            screenHeightDp = screenHeightDp.value,
+            compact = compact,
+            wide = wide,
+            landscape = landscape,
+            textScale = textScale,
+            statusBarInsetDp = statusBarInset.value,
+        )
+        val heroFraction = (heroHeight.value / screenHeightDp.value.coerceAtLeast(1f)).coerceIn(0.05f, 1f)
+        val activePageIndex = pagerState.settledPage.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
+        val activePlan = pagePlans.getOrElse(activePageIndex) { pagePlans.first() }
+        val (sceneSession, sceneStatus) = rememberWeatherSceneSession(
+            initialPlan = pagePlans.getOrElse(initialPage) { pagePlans.first() },
+            tier = tier,
+            holder = sceneHolder,
+        )
+        val scrollBridge = remember { SceneScrollBridge() }
+        val lifecycleOwner = LocalLifecycleOwner.current
+        var sceneForeground by remember(lifecycleOwner) { mutableStateOf(true) }
+        LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { sceneForeground = true }
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { sceneForeground = false }
         // 目标页一经确定即启动颜色过渡（拖过中点或松手 fling 时），不再等停稳后再补 300ms；背景按偏移连续插值。
         val targetAccentArgb = remember(pagerState.targetPage, pageAccents) {
             val index = pagerState.targetPage.coerceIn(0, (pageAccents.size - 1).coerceAtLeast(0))
@@ -290,6 +354,16 @@ fun HomeScreen(
                             drawRect(Brush.verticalGradient(listOf(backdrop.top, backdrop.mid, backdrop.bottom)))
                         },
                 )
+                WeatherSceneHost(
+                    plan = activePlan,
+                    session = sceneSession,
+                    status = sceneStatus,
+                    heroFraction = heroFraction,
+                    scrollFraction = { scrollBridge.fraction.floatValue },
+                    visible = scrollBridge.heroVisible.value,
+                    paused = paused || !sceneForeground,
+                    modifier = Modifier.fillMaxSize(),
+                )
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
@@ -303,6 +377,7 @@ fun HomeScreen(
                     val scene = remember(pageBody) { SceneThemeResolver.resolve(pageBody) }
                     val pagerScrolling = pagerState.isScrollInProgress
                     val pagePaused = paused || pagerState.currentPage != pageIndex || pagerScrolling
+                    val showStaticBackdrop = pagerScrolling || pagerState.settledPage != pageIndex
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -319,6 +394,10 @@ fun HomeScreen(
                             body = pageBody,
                             scene = scene,
                             unit = unit,
+                            heroHeight = heroHeight,
+                            pagePlan = pagePlans.getOrElse(pageIndex) { activePlan },
+                            showStaticBackdrop = showStaticBackdrop,
+                            scrollBridge = if (pageIndex == activePageIndex) scrollBridge else null,
                             paused = pagePaused,
                             pagerScrolling = pagerScrolling,
                             onOpenManage = onOpenManage,
@@ -406,6 +485,10 @@ private fun HomePageContent(
     body: CelestialBody,
     scene: SceneThemeSpec,
     unit: TemperatureUnit,
+    heroHeight: Dp,
+    pagePlan: FramePlan,
+    showStaticBackdrop: Boolean,
+    scrollBridge: SceneScrollBridge?,
     paused: Boolean,
     pagerScrolling: Boolean,
     onOpenManage: () -> Unit,
@@ -417,13 +500,13 @@ private fun HomePageContent(
     onOpenAlerts: (String?) -> Unit,
 ) {
     val colors = LocalXinghouColors.current
+    val density = LocalDensity.current
     val listState = rememberSaveable(body.id, saver = LazyListState.Saver) { LazyListState() }
-    val hazeState = remember { HazeState() }
-    val navigationBottomInset = with(LocalDensity.current) {
+    val navigationBottomInset = with(density) {
         WindowInsets.navigationBars.getBottom(this).toDp()
     }
     val listBottomPadding = LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset + navigationBottomInset
-    val headerThresholdPx = with(LocalDensity.current) { LayoutTokens.topBlurBarHeight.toPx() }.toInt()
+    val headerThresholdPx = with(density) { LayoutTokens.topBlurBarHeight.toPx() }.toInt()
     val showHeader by remember(headerThresholdPx) {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > headerThresholdPx
@@ -431,22 +514,9 @@ private fun HomePageContent(
     }
     val config = LocalConfiguration.current
     val screenWidthDp = config.screenWidthDp.dp
-    val screenHeightDp = config.screenHeightDp.dp
     val compact = config.screenWidthDp < 360
     val wide = config.screenWidthDp >= 600
     val landscape = config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val statusBarInset = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
-    val textScale = with(LocalDensity.current) {
-        AdaptiveTextTokens.RowLabel.base.lineHeight.toDp()
-    }.value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
-    val heroHeight: Dp = heroHeightDp(
-        screenHeightDp = screenHeightDp.value,
-        compact = compact,
-        wide = wide,
-        landscape = landscape,
-        textScale = textScale,
-        statusBarInsetDp = statusBarInset.value,
-    )
     val pagePadding = when {
         wide -> LayoutTokens.pageHorizontalPaddingWide
         compact -> LayoutTokens.pageHorizontalPaddingCompact
@@ -468,6 +538,22 @@ private fun HomePageContent(
     val activeAlerts = remember(body.alerts) { body.alerts.filterNot { it.persistent } }
     val persistentAlerts = remember(body.alerts) { body.alerts.filter { it.persistent } }
     val process = processSummary(body)
+    val heroHeightPx = with(density) { heroHeight.toPx() }.coerceAtLeast(1f)
+    // 滚动只把偏移与英雄区可见性写入桥接状态，不重组列表；出屏后会话停帧但保留 EGL 与最后一帧。
+    LaunchedEffect(listState, scrollBridge, heroHeightPx) {
+        if (scrollBridge == null) return@LaunchedEffect
+        snapshotFlow {
+            val heroGone = listState.firstVisibleItemIndex > 0
+            val offset = if (heroGone) heroHeightPx else listState.firstVisibleItemScrollOffset.toFloat()
+            val fraction = (offset / heroHeightPx).coerceIn(0f, 1f)
+            fraction to (fraction < 0.99f)
+        }
+            .distinctUntilChanged()
+            .collect { (fraction, visible) ->
+                scrollBridge.fraction.floatValue = fraction
+                scrollBridge.heroVisible.value = visible
+            }
+    }
 
     CompositionLocalProvider(
         LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress),
@@ -477,25 +563,38 @@ private fun HomePageContent(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .testTag("home_list")
-                .haze(hazeState),
+                .testTag("home_list"),
             contentPadding = PaddingValues(bottom = listBottomPadding),
             verticalArrangement = Arrangement.spacedBy(LayoutTokens.cardSpacing),
         ) {
             item(key = "hero") {
-                HomeHero(
-                    body = body,
-                    scene = scene,
-                    heroHeight = heroHeight,
-                    contentWidthDp = contentWidthDp,
-                    contentInset = pagePadding,
-                    maxTempOverride = if (landscape) 64f else null,
-                    unit = unit,
-                    paused = paused,
-                    heroSemanticsHidden = showHeader,
-                    onTitleClick = onOpenManage,
-                    onToggleUnit = onToggleUnit,
-                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(heroHeight),
+                ) {
+                    if (showStaticBackdrop) {
+                        StaticSceneBackdrop(
+                            plan = pagePlan,
+                            modifier = Modifier.matchParentSize(),
+                            fadeOutProvider = { 0.72f to 1f },
+                        )
+                    }
+                    HomeHero(
+                        body = body,
+                        scene = scene,
+                        heroHeight = heroHeight,
+                        contentWidthDp = contentWidthDp,
+                        contentInset = pagePadding,
+                        maxTempOverride = if (landscape) 64f else null,
+                        unit = unit,
+                        paused = paused,
+                        heroSemanticsHidden = showHeader,
+                        onTitleClick = onOpenManage,
+                        onToggleUnit = onToggleUnit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
             }
             if (activeAlerts.isNotEmpty() || persistentAlerts.isNotEmpty()) {
                 item(key = "alert") {
@@ -612,7 +711,6 @@ private fun HomePageContent(
         ) {
             PinnedBlurHeader(
                 title = body.displayTitle,
-                hazeState = hazeState,
                 onClick = onOpenManage,
             )
         }

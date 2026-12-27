@@ -11,6 +11,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -21,6 +23,7 @@ import com.xinghou.core.designsystem.component.LocalSharedTransitionScope
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.motionSpec
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
+import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
 import com.xinghou.feature.locations.AddLocationsRoute
 import com.xinghou.feature.locations.LocationsRoute
 import com.xinghou.feature.settings.SettingsRoute
@@ -56,6 +59,11 @@ fun XinghouNavHost(container: XinghouContainer) {
         motionEnabled,
         tween<IntOffset>(MotionTokens.Transition.pageOut.durationMillis, easing = MotionTokens.EasingEmphasized),
     )
+    // 会话提升到导航层：进入管理/添加页时仅分离 Surface，返回首页续用同一 EGL 上下文与纹理。
+    val sceneHolder = remember { WeatherSceneSessionHolder() }
+    DisposableEffect(sceneHolder) {
+        onDispose { sceneHolder.release() }
+    }
     SharedTransitionLayout {
         val sharedScope = this
         NavHost(
@@ -92,6 +100,7 @@ fun XinghouNavHost(container: XinghouContainer) {
                         onOpenSettings = {
                             navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
                         },
+                        sceneHolder = sceneHolder,
                     )
                 }
             }

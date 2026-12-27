@@ -29,7 +29,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
-    implementation("com.google.android.filament:filament-android:1.69.5")
     testImplementation(libs.junit)
 }
 

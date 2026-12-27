@@ -45,7 +45,7 @@ EXPECTED_MODULES = [
     ":core:domain",
     ":core:data",
     ":core:scene",
-    ":core:renderer",
+    ":core:weatherscene",
     ":core:designsystem",
     ":feature:weather",
     ":feature:locations",
@@ -147,15 +147,22 @@ REQUIRED_FILES = [
     "feature/weather/build.gradle.kts",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt",
     "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
-    "core/scene/src/main/java/com/xinghou/core/scene/SceneRuntime.kt",
-    "core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt",
-    "core/scene/src/main/java/com/xinghou/core/scene/ShaderScene.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/SceneModel.kt",
-    "core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/AstronomyLighting.kt",
     "core/scene/src/main/java/com/xinghou/core/scene/ScenePhenomena.kt",
-    "core/scene/src/main/java/com/xinghou/core/scene/SceneMask.kt",
-    "core/scene/src/test/java/com/xinghou/core/scene/SceneRuntimeTest.kt",
+    "core/weatherscene/build.gradle.kts",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/SceneTypes.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/WeatherPresets.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/WeatherSceneAdapter.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/FramePlanner.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/DeviceTier.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/WeatherSceneUi.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneSession.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneGlProgram.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneEglCore.kt",
+    "core/weatherscene/src/main/java/com/xinghou/core/weatherscene/gl/SceneShaders.kt",
+    "core/weatherscene/src/main/assets/weatherscene/assets_manifest.json",
+    "scripts/build_weather_assets.py",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/AdaptiveText.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/AdaptiveTextTokens.kt",
     "core/model/src/main/kotlin/com/xinghou/core/model/TextFitPolicy.kt",
@@ -283,7 +290,7 @@ def main() -> int:
     included = parse_included_modules(settings)
     expected_sorted = sorted(EXPECTED_MODULES)
     check(sorted(included) == expected_sorted and len(included) == len(EXPECTED_MODULES),
-          "settings 精确包含 10 个模块（含 core:scene 与 core:renderer，无 knowledge）",
+          "settings 精确包含 10 个模块（含 core:scene 与 core:weatherscene，无 knowledge）",
           "模块集合精确匹配" if sorted(included) == expected_sorted and len(included) == len(EXPECTED_MODULES)
           else f"实测 {len(included)} 项: {', '.join(sorted(included))}")
     toml = read(ROOT / "gradle/libs.versions.toml")
@@ -545,7 +552,7 @@ def main() -> int:
     home_dir = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home"
     home_hero = read(home_dir / "HomeHero.kt") if (home_dir / "HomeHero.kt").is_file() else ""
     for needle in ["PinnedBlurHeader", "FooterNote", "FloatingDock", "MotionAnimatedVisibility", "fadeIn", "fadeOut",
-                   "haze(hazeState)", "SceneThemeResolver", "return@Box", "WeatherAlertCard",
+                   "SceneThemeResolver", "return@Box", "WeatherAlertCard",
                    "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
     check("SectionHeader(" in home and "HomeSection(" in home
@@ -555,10 +562,10 @@ def main() -> int:
           and "sceneTiltProvider" not in home_hero and "tiltProvider" not in home_hero,
           "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器倾斜视差已移除",
           "SectionHeader + 无编号 + 无传感器视差")
-    for needle in ["SceneHost", "SceneState", "WeatherVeil", "XinghouText", "onToggleUnit", "LifecycleEventEffect",
-                   "LocalMotionEnabled.current", "fadeOutBottom", "ObservatoryGlyph",
-                   "paused = !motionEnabled", "quality = renderQuality", "val renderQuality = remember(sceneQuality, paused)"]:
+    for needle in ["XinghouText", "onToggleUnit", "ObservatoryGlyph", "MotionAnimatedContent", "sharedCityElement", "heroPalette"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
+    for legacy in ["com.xinghou.core.scene.SceneHost", "SceneHost(state", "GlesWeatherSurface", "GlesCloudOverlay", "WeatherVeil", "SceneQualitySelector", "SceneState("]:
+        check(legacy not in home_hero and legacy not in home, "首页不含旧引擎入口 " + legacy, "")
     section_files = [
         "home/HomeHero.kt", "home/WeatherAlertCard.kt", "home/ThreeDaySection.kt", "home/HourlySection.kt",
         "home/InstrumentGrid.kt", "home/ProcessCard.kt", "home/LifeAdviceSection.kt", "home/FooterNote.kt",
@@ -567,185 +574,93 @@ def main() -> int:
     check(not missing_sections, "R2 首页组件拆分齐全",
           "缺失: " + ", ".join(missing_sections) if missing_sections else f"{len(section_files)} 个 section 文件齐全")
     scene_dir = ROOT / "core/scene/src/main/java/com/xinghou/core/scene"
-    scene_all = "\n".join(read(p) for p in sorted(scene_dir.rglob("*.kt")))
+    weatherscene_dir = ROOT / "core/weatherscene/src/main/java/com/xinghou/core/weatherscene"
     scenes_dir = ROOT / "core/data/src/main/assets/offline/scenes"
     thumbs_dir = ROOT / "core/data/src/main/assets/offline/thumbs"
     scene_plate = scene_dir / "ScenePlate.kt"
     design_all = "\n".join(read(p) for p in sorted((ROOT / "core/designsystem/src/main/java").rglob("*.kt")))
     check(not scenes_dir.exists() and not thumbs_dir.exists() and not scene_plate.exists()
-          and "offline/scenes" not in scene_all and "offline/thumbs" not in design_all
-          and "ScenePlate" not in scene_all and "ScenePlate" not in design_all
-          and "BitmapFactory" not in design_all and "assets.open(" not in design_all,
-          "D2 零真实图片守卫：offline/scenes、offline/thumbs、ScenePlate 与资源解码已全部移除",
-          "scenes/thumbs 目录与 ScenePlate 均不存在，场景与缩略图全程序化")
-    fallback_src = read(scene_dir / "SceneFallback.kt")
-    shader_src = read(scene_dir / "ShaderScene.kt")
-    scene_runtime = read(scene_dir / "SceneRuntime.kt")
-    shader_chunks = shader_src.split('_AGSL = """')[1:]
-    noise_block = (shader_src.split('private val NOISE_COMMON = """')[1].split('"""')[0]
-                   if 'private val NOISE_COMMON = """' in shader_src else "")
-    u_detail_ready = (
-        len(shader_chunks) == 4 and shader_src.count("$NOISE_COMMON") == 4
-        and all(re.search(r"(?m)^\s*uniform\s+float\s+uDetail\s*;", chunk.split("$NOISE_COMMON")[0])
-                for chunk in shader_chunks)
-        and "float(i) >= uDetail" in noise_block
-    )
-    check(not (scene_dir / "WeatherScene.kt").exists()
-          and "LegacyHeroScene" not in scene_all and "LegacyWeatherVeil" not in scene_all
-          and "drawOval(" not in scene_all and "addOval(" not in scene_all
-          and "ScenePlateLayer(" not in scene_all,
-          "场景回退守卫：旧低多边形 Legacy 与真实底图实现已移除且不再可达",
-          "无 WeatherScene.kt / drawOval / ScenePlateLayer")
-    check(u_detail_ready,
-          "场景守卫：四份 AGSL 均在噪声库前声明 uDetail，云步进可用",
-          "sky / deck / sun / veil")
-    check("fun SceneFallback" in fallback_src and "fun SoftSkyScene" in fallback_src
-          and "fun SoftWeatherVeil" in fallback_src and "ScenePlateLayer(" not in fallback_src
-          and "SceneSoftwareRenderer.render(" in fallback_src and "sceneLookFor(" in fallback_src
-          and "FALLBACK_OCTAVES" in fallback_src,
-          "D3 场景写实回退：与 AGSL/GLES 共用 SceneLook/SceneNoise 同轮廓同材质，仅降采样/倍频/云层（零真实图片）", "SceneFallback.kt")
-    terrain_shader_src = ""
-    sun_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SunShader.kt")
+          and "offline/scenes" not in design_all and "offline/thumbs" not in design_all
+          and "ScenePlate" not in design_all,
+          "D2 资产守卫：旧真实场景底图目录与 ScenePlate 不存在；新引擎资产生成器为离线程序化脚本",
+          "offline/scenes、offline/thumbs、ScenePlate 均不存在")
+    check(not (ROOT / "core/renderer").exists()
+          and not (scene_dir / "ShaderScene.kt").exists()
+          and not (scene_dir / "SceneFallback.kt").exists()
+          and not (scene_dir / "SceneSoftwareRenderer.kt").exists()
+          and not (scene_dir / "SceneRuntime.kt").exists()
+          and not (scene_dir / "ScenePreview.kt").exists()
+          and not (scene_dir / "SceneMask.kt").exists()
+          and not (scene_dir / "FilamentProbeView.kt").exists(),
+          "旧引擎清理守卫：core:renderer 与 AGSL/软件/前景层/旧预览运行时全部删除",
+          "core/renderer 与旧 core:scene 运行时文件不存在")
     scene_model_src = read(scene_dir / "SceneModel.kt")
-    software_src = read(scene_dir / "SceneSoftwareRenderer.kt")
-    check("float layers = max(uDetail" not in terrain_shader_src
-          and "if (fi >= layers) break;" not in terrain_shader_src
-          and "clamp(uDetail" not in sun_shader_src
-          and "vec2 gq = sp * 8.0;" in sun_shader_src
-          and "alpineRidge" not in shader_src and "alpineHeight" not in shader_src
-          and "AlpineModel" not in shader_src and "AlpineModel" not in scene_model_src
-          and "AlpineModel" not in software_src
-          and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists()
-          and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainShader.kt").exists()
-          and "applyTerrain" not in read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
-          and "groundUV" not in shader_src and "albedo = mix(highland" not in shader_src
-          and "sp * (5.5 + 0.6 * clamp(uDetail" not in shader_src
-          and "sceneLookFor(" in shader_src and "cloudDeckLook(" in shader_src
-          and "data class SceneLook" in scene_model_src and "object SceneNoise" in scene_model_src
-          and "fun sceneLookFor(" in scene_model_src
-          and "object SceneSoftwareRenderer" in software_src and "float cloudField" in shader_src,
-          "v3.10 无地形守卫：TerrainModel/TerrainShader 已删除，AGSL/GLES/回退仅保留天空、日月/光源天体与天气气候特效",
-          "TerrainModel/TerrainShader 不存在 + GlesShaders/ShaderScene/SceneSoftwareRenderer 天空-only")
     astro_light_src = read(scene_dir / "AstronomyLighting.kt")
-    cloud_shader_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
-    gles_shaders_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
-    sky_program_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt")
-    sky_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SkyModel.kt")
-    celestial_model_src = read(ROOT / "core/model/src/main/kotlin/com/xinghou/core/model/CelestialBody.kt")
-    repo_src = read(ROOT / "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt")
-    check("data class SunLighting" in astro_light_src and "data class BodyRotation" in astro_light_src
-          and "fun sunLighting(" in astro_light_src and "fun bodyRotation(" in astro_light_src
-          and "fun rotationPhase(" in astro_light_src and "fun defaultSunPos(" in astro_light_src
-          and "AstronomyLighting.sunLighting(" in shader_src
-          and "uLightDir" in shader_src and "uExposure" in shader_src
-          and "normalize(float3(sunSide * 0.62" not in shader_src
-          and "normalize(float2(uLightDir.x, -uLightDir.y))" in shader_src
-          and "uLightDir" in cloud_shader_src and "uniform vec3 uLightDir;" in gles_shaders_src
-          and "uExposure" in gles_shaders_src and "uSpin" in gles_shaders_src
-          and "uLightDir" in sky_program_src and "uExposure" in sky_program_src and "uSpin" in sky_program_src
-          and "AstronomyLighting.sunLighting(" in sky_model_src and "AstronomyLighting.defaultSunPos(" in sky_model_src
-          and "solarAzimuthDeg" in celestial_model_src and "solarAzimuthDeg = snapshot.astronomy.solarAzimuthDeg" in repo_src,
-          "D6 天文光照守卫：太阳方位/高度→屏幕位置与统一光照方向/曝光/自转相位，AGSL/GLES/回退共用",
-          "AstronomyLighting + ShaderScene + AtmosphereModel + CloudShader + SkyModel/SkyProgram")
     phenomena_src = read(scene_dir / "ScenePhenomena.kt")
-    deep_space_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/DeepSpaceShader.kt")
-    particle_model_src = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt")
-    terrain_model_src = ""
-    check("data class ScenePhenomena" in phenomena_src and "fun scenePhenomenaFor(" in phenomena_src
-          and all(tok in phenomena_src for tok in (
-              "blueSunset", "methaneRain", "ironRain", "rockRain", "lightning", "frost", "raindrop",
-              "sulfuric", "methaneLake", "icePlain", "geyser", "plume", "ring", "vortex", "hazeLayers",
-          ))
-          and "uPhenomena" in shader_src and "uPhenomena2" in shader_src and "uHazeLayers" in shader_src
-          and all(field in shader_src for field in (
-              "uPhenomena3", "uPhenomena4", "uPhenomena5", "uPhenomena6", "uDeepSeaSnow",
-              "frost", "raindrop", "methaneLake", "geyser", "plume", "ring", "dustGrading",
-              "venusSuperRotation", "mercurySodiumTail", "saturnRingGap", "plutoHeart",
-              "solarActivity", "blackHoleBeaming", "supernovaFilaments", "magnetarArcs",
-              "galaxyArms", "deepSeaSnow",
-          ))
-          and all(field in gles_shaders_src for field in (
-              "uPhenomena3", "uPhenomena4", "uPhenomena5", "uPhenomena6", "uDeepSeaSnow",
-              "uPhenomena5.x", "uPhenomena5.y", "uPhenomena5.z", "uPhenomena5.w", "uHazeLayers",
-          ))
-          and all(field in sky_program_src for field in (
-              "uPhenomena3", "uPhenomena4", "uPhenomena5", "uPhenomena6", "uDeepSeaSnow",
-              "ph.frost", "ph.raindrop", "ph.methaneLake", "ph.geyser", "ph.plume", "ph.ring",
-              "ph.dustGrading", "ph.venusSuperRotation", "ph.mercurySodiumTail", "ph.saturnRingGap",
-              "ph.plutoHeart", "ph.solarActivity", "ph.blackHoleBeaming", "ph.supernovaFilaments",
-              "ph.magnetarArcs", "ph.galaxyArms", "ph.deepSeaSnow",
-          ))
-          and all(field in software_src for field in (
-              "ph.frost", "ph.raindrop", "ph.geyser", "ph.icePlain", "ph.plume", "ph.methaneRain",
-              "ph.dustGrading", "ph.venusSuperRotation", "ph.mercurySodiumTail", "ph.plutoHeart",
-              "ph.blackHoleBeaming", "ph.supernovaFilaments", "ph.magnetarArcs", "ph.galaxyArms",
-              "ph.deepSeaSnow", "look.phenomena.solarActivity", "look.phenomena.ring",
-              "look.phenomena.saturnRingGap", "look.phenomena.vortex",
-          ))
-          and "particleParamsFor(" in particle_model_src and "kind == SceneKind.VENUS_CLOUD" in particle_model_src
-          and "uVeilMode" in shader_src and "ScenePhenomena" in scene_model_src
-          and "MODE_BLACK_HOLE" in sky_model_src and "MODE_DEEP_SEA" in sky_model_src and "MODE_GALAXY" in sky_model_src
-          and "deepSpaceScene(" in gles_shaders_src and "object DeepSpaceShader" in deep_space_src
-          and "uPhenomena" in gles_shaders_src and "uDeckStyle" in gles_shaders_src and "uSpin" in cloud_shader_src
-          and "TERRAIN_" not in read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt")
-          and not (ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/TerrainModel.kt").exists()
-          and "uPhenomena" in sky_program_src and "uDeckStyle" in sky_program_src
-          and "0xFFE8C070" in particle_model_src and "ParticleParams.TYPE_RAIN" in particle_model_src,
-          "D7 全天体现象守卫：ScenePhenomena 条件映射 + AGSL/GLES/回退三路径（深空/深海专属模式、土星环与涡旋、甲烷雨/铁雨/岩雨/闪电/霜/雨滴；无地形模块）",
-          "ScenePhenomena + DeepSpaceShader + TerrainShader + GlesShaders + ShaderScene")
-    for needle in ["fun HeroScene", "fun WeatherVeil", "SKY_AGSL", "DECK_AGSL", "SUN_AGSL", "VEIL_AGSL",
-                   "starfield", "fbm", "uDetail", "ScaledShaderCanvas"]:
-        check(needle in shader_src, "ShaderScene 含 " + needle, "")
-    for needle in ["data class SceneTier", "fun SceneQuality.tier()", "enum class ScenePath",
-                   "fun resolveScenePath(", "object SceneDiagnostics", "FALLBACK_SOFT", "STATIC_SOFT"]:
-        check(needle in scene_runtime, "场景分档/诊断：" + needle, "")
-    check("FALLBACK_PLATE" not in scene_runtime and "STATIC_PLATE" not in scene_runtime
-          and "hasPlate" not in scene_runtime and "hasPlate" not in shader_src,
-          "D2 场景路径守卫：真实底图分支已移除，仅 AGSL 与程序化回退", "ScenePath")
-    scene_palette = read(ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePalette.kt")
-    for needle in ["interface SceneRenderer", "data class SceneState", "enum class SceneQuality",
-                   "object AgslSceneRenderer", "object FilamentSceneRenderer", "class SceneQualitySelector",
-                   "fun SceneHost(", "suspend fun attach", "downgrade", "upgrade"]:
-        if needle == "suspend fun attach":
-            check("fun attach(" in scene_runtime, "场景运行时接口：" + needle, "")
-        else:
-            check(needle in scene_runtime, "场景运行时接口：" + needle, "")
-    check("HeroPalette" in scene_palette and "fun heroPalette" in scene_palette,
+    check("data class SceneLook" in scene_model_src and "object SceneNoise" in scene_model_src
+          and "fun sceneLookFor(" in scene_model_src and "fun cloudDeckLook(" in scene_model_src
+          and "data class SunLighting" in astro_light_src and "fun sunLighting(" in astro_light_src
+          and "fun bodyRotation(" in astro_light_src and "fun rotationPhase(" in astro_light_src
+          and "data class ScenePhenomena" in phenomena_src and "fun scenePhenomenaFor(" in phenomena_src,
+          "纯数据模型保留：SceneModel/ScenePhenomena/AstronomyLighting 继续作为新引擎输入",
+          "core:scene 仅保留纯数据与天文/现象模型")
+    engine_files = ["SceneTypes.kt", "WeatherPresets.kt", "FramePlanner.kt", "WeatherSceneAdapter.kt",
+                    "DeviceTier.kt", "WeatherSceneUi.kt"]
+    check(all((weatherscene_dir / f).is_file() for f in engine_files)
+          and all((weatherscene_dir / "gl" / f).is_file() for f in
+                  ["SceneSession.kt", "SceneEglCore.kt", "SceneGlProgram.kt", "SceneShaders.kt"]),
+          "新引擎模块守卫：core:weatherscene 模型/预设/适配/帧计划/单会话 GL 渲染齐全",
+          "12 个核心源码文件齐全")
+    adapter_src = read(weatherscene_dir / "WeatherSceneAdapter.kt")
+    planner_src = read(weatherscene_dir / "FramePlanner.kt")
+    presets_src = read(weatherscene_dir / "WeatherPresets.kt")
+    shader_src = read(weatherscene_dir / "gl" / "SceneShaders.kt")
+    session_src = read(weatherscene_dir / "gl" / "SceneSession.kt")
+    ui_src = read(weatherscene_dir / "WeatherSceneUi.kt")
+    ui_code = __import__("re").sub(r"/\\*.*?\\*/|//[^\\n]*", "", ui_src, flags=__import__("re").S)
+    check('":core:weatherscene"' in read(ROOT / "settings.gradle.kts")
+          and 'implementation(project(":core:weatherscene"))' in read(ROOT / "feature/weather/build.gradle.kts")
+          and "WeatherSceneHost(" in home and "rememberWeatherSceneSession(" in home
+          and "rememberWeatherSceneSession(" in ui_src and "WeatherSceneSessionHolder" in ui_src
+          and "AndroidEmbeddedExternalSurface(" in ui_src and "LazyColumn" not in ui_code
+          and "GlesWeatherSurface" not in home and "WeatherVeil" not in home,
+          "新引擎接入守卫：首页仅通过固定页面级 WeatherSceneHost + 跨路由会话 Holder 承载，不放入列表条目",
+          "core:weatherscene + WeatherSceneUi + HomeScreen")
+    check("object WeatherSceneAdapter" in adapter_src and "fun from(" in adapter_src
+          and "FramePlanner.plan(" in home and "Choreographer" in session_src
+          and "class SceneSession(" in session_src and "detach()" in session_src
+          and "AndroidEmbeddedExternalSurface" not in session_src,
+          "单会话守卫：单线程 Choreographer + EGL 上下文跨 Surface 附着保活，仅 Holder release 销毁", "")
+    check("snowLayer(" in shader_src and "rainLayer(" in shader_src and "applyClouds(" in shader_src
+          and "applyFog(" in shader_src and "uCloudAtlas" in shader_src and "uNoiseLut" in shader_src
+          and "sampler3D" not in shader_src and "gl_FragDepth" not in shader_src
+          and "bloom" not in shader_src.lower() and "grid" in shader_src and "tracks = 20.0" in shader_src,
+          "新着色器守卫：预烘焙云切片 + 屏幕八边形雪/20 轨雨 + 气雾；无实时 3D 步进/bloom/深度前景层",
+          "SceneShaders 统一单通道")
+    check("DeviceTierSelector" in read(weatherscene_dir / "DeviceTier.kt")
+          and "SceneQualitySelector" not in read(weatherscene_dir / "DeviceTier.kt")
+          and "overrideTier" in read(weatherscene_dir / "DeviceTier.kt")
+          and "WeatherSceneRuntime.tierFor(context)" in home
+          and "WeatherSceneRuntime.applyDebugOverride(" in read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt"),
+          "启动定档守卫：HIGH/MEDIUM/LOW/LITE/STATIC 启动一次确定，运行期无降档/切档逻辑",
+          "DeviceTierSelector + WeatherSceneRuntime")
+    hero_palette_src = read(scene_dir / "ScenePalette.kt")
+    check("HeroPalette" in hero_palette_src and "fun heroPalette" in hero_palette_src,
           "场景色板已迁移至 :core:scene", "ScenePalette")
-    check("\":core:scene\"" in read(ROOT / "settings.gradle.kts")
-          and "implementation(project(\":core:scene\"))" in read(ROOT / "feature/weather/build.gradle.kts"),
+    check('":core:scene"' in read(ROOT / "settings.gradle.kts")
+          and 'implementation(project(":core:scene"))' in read(ROOT / "feature/weather/build.gradle.kts"),
           "R5 模块守卫：:core:scene 已纳入构建与首页依赖", "")
     legacy_scene_pkg = ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/scene"
     leftover = list(legacy_scene_pkg.glob("*.kt")) if legacy_scene_pkg.exists() else []
     check(not leftover,
           "R5 迁移守卫：designsystem 不再保留场景运行时文件", "已迁至 core:scene")
-    check("AgslSceneRenderer" in scene_runtime and "FilamentSceneRenderer" in scene_runtime
-          and "quality: SceneQuality" in scene_runtime and "paused: Boolean" in scene_runtime
-          and "available: Boolean = false" in scene_runtime,
-          "场景降级守卫：Filament 原型不可用时回退 AGSL/写实回退，质量档与暂停已下发", "")
-    deck_start = shader_src.find("private val DECK_AGSL")
-    deck_end = shader_src.find("private val SUN_AGSL", deck_start)
-    deck_src = shader_src[deck_start:deck_end] if deck_start >= 0 and deck_end > deck_start else ""
-    alpine_gles = read(ROOT / "core/renderer/src/main/java/com/xinghou/core/renderer/CloudShader.kt")
-    alpine_start = software_src.find("            8 -> {")
-    alpine_end = software_src.find("            9 -> {", alpine_start)
-    alpine_software = software_src[alpine_start:alpine_end] if alpine_start >= 0 and alpine_end > alpine_start else ""
-    check("CloudDeckShaderScene" in shader_src and "DECK_AGSL" in deck_src
-          and "gasField" in deck_src and "baseNoise" in deck_src and "uSpin" in deck_src
-          and "float horizon = 0.56" not in deck_src and "uv.y > horizon" not in deck_src
-          and "plasma" in shader_src and "float granule" in shader_src and "limbDarkening" in shader_src
-          and "umbra" in shader_src and "penumbra" in shader_src and "arcRadius" in shader_src
-          and "promRing" not in shader_src and "promRing" not in sun_shader_src
-          and "float cloudField" in shader_src and "volumeCloud" in shader_src
-          and "float horizon = 0.60" not in shader_src and "flagY" not in shader_src and "lentY" not in shader_src
-          and "below = uv.y - horizon" not in shader_src and "below = v - horizon" not in alpine_software
-          and "applyAlpineClouds" not in alpine_gles and "uCloudType > 3.5 && uCloudType < 4.5" in alpine_gles
-          and "applyGasBands" in alpine_gles
-          and "val cloudField" in alpine_software and "gasField" in software_src
-          and "heroPalette(body)" in home and "Brush.verticalGradient" in home
-          and "heroSemanticsHidden = showHeader" in home and "clearAndSetSemantics" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt"),
-          "v3.10/v3.16 scene guard: true 3D alpine and gas clouds, discrete solar prominences, climate gradient, Hero semantics",
-          "AGSL / GLES / software fallback / HomeScreen / HomeHero")
+    thumb_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
+    check("WeatherSceneAdapter.from(" in thumb_src and "FramePlanner.plan(" in thumb_src
+          and "StaticSceneBackdrop(" in thumb_src and "ScenePreview" not in thumb_src
+          and "BitmapFactory" not in thumb_src and "assets.open(" not in thumb_src
+          and "SceneThumbnail(" in read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt"),
+          "管理页缩略图守卫：复用新引擎预烘焙整景叠加图与配置，不启 GL、不直接解码图片",
+          "SceneThumbnail + StaticSceneBackdrop")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
           and settings_src.count('InfoRow("') <= 3,
@@ -795,9 +710,10 @@ def main() -> int:
           "PredictiveBack + MotionTokens + 三页接入")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
-    check("hazeChild" in header and "HazeStyle" in header and "HazeState" in header
-          and ".haze(hazeState)" in home, "吸顶栏真实背景模糊已接入",
-          "PinnedBlurHeader 使用 Haze 模糊，HomeScreen 提供 haze source")
+    check("hazeChild" not in header and "HazeState" not in header and "colors.canvas.copy(alpha = 0.90f)" in header
+          and ".haze(" not in home and "HazeState" not in home,
+          "吸顶栏守卫：纯色半透明底，不对场景 Surface 做模糊采样（D8）",
+          "PinnedBlurHeader solid translucent + no haze source")
     nav = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
     for route in ["home", "locations", "settings", "HomeRoute", "LocationsRoute", "SettingsRoute"]:
         check(route in nav, "导航含 " + route, "")

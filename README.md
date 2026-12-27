@@ -31,7 +31,7 @@
 ## 技术栈
 
 - Kotlin 2.0.21、Jetpack Compose（BOM 2024.09.00）、Material 3
-- 多模块 Gradle（10 个模块）：`app` / `core:model` / `core:domain` / `core:data` / `core:scene` / `core:renderer` / `core:designsystem` / `feature:weather` / `feature:locations` / `feature:settings`
+- 多模块 Gradle（10 个模块）：`app` / `core:model` / `core:domain` / `core:data` / `core:scene` / `core:weatherscene` / `core:designsystem` / `feature:weather` / `feature:locations` / `feature:settings`
 - minSdk 26、targetSdk / compileSdk 35、JDK 17、Gradle Wrapper 8.9、AGP 8.7.3
 - 离线气候与天文引擎、AGSL RuntimeShader、Compose Canvas 仪表与排版 token
 
@@ -42,7 +42,7 @@
 ```powershell
 $env:JAVA_HOME='C:\Users\DoAiN\.jdks\jdk-17.0.21.1+2'
 $env:ANDROID_HOME='F:\Cr3aM\Desktop\XingHou\.android-sdk'
-.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:data:testDebugUnitTest :core:scene:testDebugUnitTest :core:renderer:testDebugUnitTest :core:designsystem:testDebugUnitTest :feature:weather:testDebugUnitTest :feature:locations:testDebugUnitTest :feature:settings:testDebugUnitTest --offline --no-daemon --console=plain
+.\gradlew.bat :app:assembleDebug :core:model:test :core:domain:test :core:data:testDebugUnitTest :core:scene:testDebugUnitTest :core:weatherscene:testDebugUnitTest :core:designsystem:testDebugUnitTest :feature:weather:testDebugUnitTest :feature:locations:testDebugUnitTest :feature:settings:testDebugUnitTest --offline --no-daemon --console=plain
 ```
 
 静态守卫与全量验证（Python 3.12，全部离线）：

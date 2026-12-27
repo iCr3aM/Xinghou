@@ -1,8 +1,6 @@
 package com.xinghou.core.designsystem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,29 +17,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
 import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.HazeTint
-import dev.chrisbanes.haze.hazeChild
 
-/** 下滑后吸顶的极简标题栏：56dp、左对齐 20dp、纯文字 + 小箭头，无大圆角色块。 */
+/**
+ * 下滑后吸顶的极简标题栏：纯色半透明底，不对场景做模糊采样（场景为单 Surface，避免额外离屏层）。
+ */
 @Composable
 fun PinnedBlurHeader(
     title: String,
     modifier: Modifier = Modifier,
-    hazeState: HazeState? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = LocalXinghouColors.current
@@ -52,25 +42,10 @@ fun PinnedBlurHeader(
         LayoutTokens.pageHorizontalPadding
     }
     val interaction = remember { MutableInteractionSource() }
-    val backdrop = if (hazeState != null) {
-        Modifier.hazeChild(
-            state = hazeState,
-            shape = RectangleShape,
-            style = HazeStyle(
-                backgroundColor = colors.canvas,
-                tint = HazeTint(Color(0xFF0E1117).copy(alpha = 0.72f)),
-                blurRadius = 24.dp,
-                noiseFactor = 0f,
-            ),
-        )
-    } else {
-        Modifier
-    }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(backdrop)
-            .background(colors.canvas.copy(alpha = 0.96f))
+            .background(colors.canvas.copy(alpha = 0.90f))
             .statusBarsPadding()
             .height(LayoutTokens.topBlurBarHeight)
             .xinghouClickable(
