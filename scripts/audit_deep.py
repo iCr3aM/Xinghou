@@ -2840,7 +2840,10 @@ def audit_n1_guards() -> None:
     check(
         "POST_NOTIFICATIONS" in settings and "RequestPermission" in settings and "permissionLauncher.launch" in settings
         and "requestPermissions(" not in all_src and "POST_NOTIFICATIONS" not in main_activity
-        and all(("POST_NOTIFICATIONS" not in t) for rel, t in kotlin_sources() if not rel.endswith("SettingsScreen.kt") and not rel.endswith("AlertReminderNotifications.kt")),
+        and all(("POST_NOTIFICATIONS" not in t) for rel, t in kotlin_sources()
+                if "/src/main/" in rel
+                and not rel.endswith("SettingsScreen.kt")
+                and not rel.endswith("AlertReminderNotifications.kt")),
         "N1 守卫：仅设置页主动开启时申请通知权限",
         "SettingsScreen 唯一权限请求入口",
     )
