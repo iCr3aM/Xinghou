@@ -236,9 +236,27 @@ def audit_logic_guards() -> None:
           and "baseHighC >= -3.0 && intensityRoll < 35 -> \"小雪\"" in climate_src
           and "private fun roll100(vararg parts: Long): Int" in climate_src
           and "snap.hourly.mapNotNull { it.precipitationMm }.maxOrNull()" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/AtmosphericEnricher.kt")
-          and "type == ParticleParams.TYPE_RAIN && rainHeavy > 0f -> 0.68f + 0.32f * rainHeavy" in read("core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt"),
-          "气候强度守卫：地球小/中/大雨与小雪/降雪/大雪分级，uRainHeavy 驱动雨丝密度/速度/透明度三路径一致；旧雨丝门限已移除；指标雨量与逐时同源、GLES 粒子接入强度",
-          "ClimateEngine earthDayState + ScenePhenomena rainHeaviness + AGSL/软件雨丝")
+          and "kind == SceneKind.EARTH_NIGHT_CLOUD || kind in GAS_GIANT_DECK_KINDS" in read("core/renderer/src/main/java/com/xinghou/core/renderer/ParticleModel.kt")
+          and "object PrecipShader" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "object PrecipTexture" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt")
+          and "vec4 precip = applyPrecipField(uv, aspect);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesShaders.kt")
+          and "applyPrecipField(vUv, uOverlayResolution.x / max(uOverlayResolution.y, 1.0))" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
+          and "uPrecipFront = GLES20.glGetUniformLocation(cp" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
+          and "uniform sampler2D uPrecipAtlas;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "uniform highp sampler2D uPrecipLut;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, precipLutTexture)" in read("core/renderer/src/main/java/com/xinghou/core/renderer/SkyProgram.kt")
+          and "GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, precipAtlasTexture)" in read("core/renderer/src/main/java/com/xinghou/core/renderer/GlesCloudOverlay.kt")
+          and "uSuppressPrecip" in shader_src and "suppressPrecip = overlayActive" in hero_src
+          and "if (snow && !suppressPrecip)" in read("core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt")
+          and "float farCount = 2.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "float nearCount = 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "float farCount = 1.0 + q;" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "vec2 p = vec2(uv.x * aspect, yTop);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "float halo = smoothstep(w * 2.8, 0.0, dx) * mix(0.10, 0.32, nearness);" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipShader.kt")
+          and "private fun snowBokeh" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt")
+          and "六角薄片雪晶" in read("core/renderer/src/main/java/com/xinghou/core/renderer/PrecipTexture.kt"),
+          "气候强度与分层降水守卫：地球旧点精灵关闭，PrecipShader/PrecipTexture 程序化图集+LUT、雪 HIGH7/MED5/LOW3 与雨 HIGH6/MED4/LOW2 分层、像素等比方格、主场景远层与文字上方前景云近层分流；uSuppressPrecip 避免 AGSL 雪叠层",
+          "ClimateEngine earthDayState + ScenePhenomena rainHeaviness + PrecipShader/GLES/AGSL")
     frost_shader_pos = shader_src.find("// 霜花/雨滴屏幕贴附：所有天体场景共用的表层")
     frost_soft_pos = soft_scene_src.find("// 霜花/雨滴：所有天体场景共用的表层")
     check("private fun marsCondition(tau: Double, lsDeg: Double, latDeg: Double)" in climate_src

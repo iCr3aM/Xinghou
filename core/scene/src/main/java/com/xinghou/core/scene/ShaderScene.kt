@@ -225,6 +225,7 @@ fun WeatherVeil(
     paused: Boolean = false,
     phaseProvider: (() -> Float)? = null,
     suppressCloudVeil: Boolean = false,
+    suppressPrecip: Boolean = false,
 ) {
     val palette = remember(body.condition, body.scene, body.solarElevationDeg, body.solarAzimuthDeg) {
         heroPalette(body)
@@ -252,6 +253,7 @@ fun WeatherVeil(
             snow = look.mode == 2f,
             cloudVeil = look.cloudVeil,
             snowHeaviness = look.snowHeavy,
+            suppressPrecip = suppressPrecip,
         )
         return
     }
@@ -269,6 +271,7 @@ fun WeatherVeil(
         shader.setFloatUniform("uDust", look.strength)
         shader.setFloatUniform("uCloudVeil", look.cloudVeil)
         shader.setFloatUniform("uSnowHeavy", look.snowHeavy)
+        shader.setFloatUniform("uSuppressPrecip", if (suppressPrecip) 1f else 0f)
         shader.setFloatUniform("uPhenomena3", veilPhenomena.frost, veilPhenomena.raindrop, veilPhenomena.methaneLake, veilPhenomena.geyser)
         shader.setFloatUniform("uColor", veil.red, veil.green, veil.blue)
         shader.setFloatUniform("uVeilMode", look.mode)
@@ -1173,6 +1176,7 @@ uniform float uDetail;
 uniform float uDust;
 uniform float uCloudVeil;
 uniform float uSnowHeavy;
+uniform float uSuppressPrecip;
 uniform float4 uPhenomena3;
 uniform float uVeilMode;
 uniform float3 uColor;
@@ -1219,7 +1223,7 @@ half4 main(float2 fragCoord) {
             float frostN = vnoise(p * float2(5.0, 8.0) + float2(0.0, t * 0.03));
             float edge = smoothstep(0.22, 0.0, uv.y) + smoothstep(0.84, 1.0, uv.y);
             alpha += uDust * smoothstep(0.55, 0.88, frostN) * edge * 0.30 * max(uPhenomena3.x, 0.35);
-            alpha += snowField(p, t, uSnowHeavy, 1.0) * 0.92;
+            alpha += snowField(p, t, uSnowHeavy, 1.0) * 0.92 * (1.0 - uSuppressPrecip);
         } else {
             // 尘暴/硫酸霾/热辉/冷雾等既有雾团（非地球降水路径保持不变）
             float flow = t * 2.2;

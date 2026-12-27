@@ -390,6 +390,7 @@ internal fun HomeHero(
             paused = !motionEnabled,
             phaseProvider = scenePhaseProvider,
             suppressCloudVeil = overlayActive,
+            suppressPrecip = overlayActive,
         )
         if (overlayEligible) {
             GlesCloudOverlay(

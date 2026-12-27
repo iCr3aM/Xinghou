@@ -170,6 +170,7 @@ float lightningBoltG(vec2 uvTop, float phase, float seed) {
 }
 
 ${CloudShader.GLSL}
+${PrecipShader.GLSL}
 
 ${FogShader.GLSL}
 
@@ -319,6 +320,9 @@ void main() {
 
     // 体积云、地形/山脊与气雾分层合成（深度：天空/星 → 体积云 → 地形 → 气雾）
     col = applyClouds(col, uv, aspect);
+    // 程序化分层雨雪：主场景只画远层（文字下方），近层由文字上方前景云 Surface 绘制。
+    vec4 precip = applyPrecipField(uv, aspect);
+    col = col * (1.0 - precip.a) + precip.rgb * 1.12;
     // 甲烷雨 / 铁雨 / 岩雨：条件驱动的斜向雨丝（仅对应天体条件）
     if (uPhenomena.y > 0.01 || uPhenomena.z > 0.01 || uPhenomena.w > 0.01) {
         vec2 rg = vec2(uv.x * aspect * 70.0, y * 22.0 - uPhase * 240.0);

@@ -164,6 +164,7 @@ fun SoftWeatherVeil(
     snow: Boolean = false,
     cloudVeil: Float = 0f,
     snowHeaviness: Float = 0f,
+    suppressPrecip: Boolean = false,
 ) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
@@ -187,8 +188,9 @@ fun SoftWeatherVeil(
             }
         }
         if (strength <= 0.01f) return@Canvas
-        if (snow) {
+        if (snow && !suppressPrecip) {
             // 降雪回退：与 AGSL 同向的竖向落雪 + 正弦摆动；近景层在文字上方，远景层留给场景
+            // GLES 分层雨雪已接管时关闭此路径，避免前景雪叠层。
             val sec = p * 26f
             val heavy = snowHeaviness.coerceIn(0f, 1f)
             drawRect(

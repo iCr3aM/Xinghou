@@ -246,7 +246,28 @@ class GlesRenderThread(
         val moonPhase = com.xinghou.core.scene.MoonPhasePolicy.phaseFor(com.xinghou.core.scene.SceneTime.nowMillis())
         val earthshine = com.xinghou.core.scene.MoonPhasePolicy.earthshine(moonPhase)
         val cloudCut = cloudCutProvider?.invoke()?.takeIf { it.isFinite() }?.coerceIn(0f, 0.95f) ?: 0f
-        sky.draw(width, height, phase, moonPhase, earthshine, cloudCut)
+        val phenomena = spec.sky.phenomena
+        val precipMode = when {
+            phenomena.snowHeaviness > 0.01f -> 2f
+            phenomena.rainHeaviness > 0.01f -> 1f
+            else -> 0f
+        }
+        val precipHeavy = when (precipMode) {
+            2f -> phenomena.snowHeaviness
+            1f -> phenomena.rainHeaviness
+            else -> 0f
+        }
+        val precipQuality = when (quality) {
+            SceneQuality.HIGH -> 2f
+            SceneQuality.MEDIUM -> 1f
+            SceneQuality.LOW -> 0f
+            SceneQuality.STATIC -> 0f
+        }
+        sky.draw(
+            width, height, phase, moonPhase, earthshine, cloudCut,
+            precipMode = precipMode, precipHeavy = precipHeavy,
+            precipQuality = precipQuality, precipFront = 0f,
+        )
         particles?.let { renderer ->
             val params = currentSpec.gpu.particle
             renderer.update(dt, elapsedSeconds, params)

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "scene": "earth_everest_snow_high",
+  "host_gpu": "Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3070/PCIe/SSE2)",
+  "gl_version": "OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+  "backend": "gles31",
+  "frames": 307,
+  "janky_frames": 0,
+  "janky_percent": 0.0,
+  "frame_ms": {"p50": 20, "p90": 23, "p95": 24, "p99": 30},
+  "gpu_ms": {"p50": 17, "p90": 20, "p95": 20, "p99": 22},
+  "note": "host GPU relative reference only; low-end phone acceptance remains pending"
+}

@@ -42,6 +42,8 @@ object RendererRuntime {
         CloudNoise.shapeData()
         CloudNoise.detailData()
         TransmittanceLut.lutData()
+        PrecipTexture.lutBytes()
+        PrecipTexture.atlasBytes()
     }
 
     fun reset() {

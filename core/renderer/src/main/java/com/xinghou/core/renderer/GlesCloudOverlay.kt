@@ -314,6 +314,8 @@ internal class CloudOverlayProgram {
     private var compositeProgram = 0
     private var cloudNoiseTexture = 0
     private var cloudDetailTexture = 0
+    private var precipLutTexture = 0
+    private var precipAtlasTexture = 0
     private var fbo = 0
     private var colorTex = 0
     private var depthTex = 0
@@ -348,6 +350,14 @@ internal class CloudOverlayProgram {
     private var uProgress = -1
     private var uSmooth = -1
     private var uOverlayExposure = -1
+    private var uCompositeResolution = -1
+    private var uPrecipMode = -1
+    private var uPrecipHeavy = -1
+    private var uPrecipQuality = -1
+    private var uPrecipFront = -1
+    private var uPrecipTime = -1
+    private var uPrecipLut = -1
+    private var uPrecipAtlas = -1
 
     private var spec = SceneRenderSpec(
         sky = SkyFramePalette(
@@ -408,8 +418,36 @@ internal class CloudOverlayProgram {
         uProgress = GLES20.glGetUniformLocation(cp, "uProgress")
         uSmooth = GLES20.glGetUniformLocation(cp, "uSmooth")
         uOverlayExposure = GLES20.glGetUniformLocation(cp, "uExposure")
+        uCompositeResolution = GLES20.glGetUniformLocation(cp, "uOverlayResolution")
+        uPrecipMode = GLES20.glGetUniformLocation(cp, "uPrecipMode")
+        uPrecipHeavy = GLES20.glGetUniformLocation(cp, "uPrecipHeavy")
+        uPrecipQuality = GLES20.glGetUniformLocation(cp, "uPrecipQuality")
+        uPrecipFront = GLES20.glGetUniformLocation(cp, "uPrecipFront")
+        uPrecipTime = GLES20.glGetUniformLocation(cp, "uPrecipTime")
+        uPrecipLut = GLES20.glGetUniformLocation(cp, "uPrecipLut")
+        uPrecipAtlas = GLES20.glGetUniformLocation(cp, "uPrecipAtlas")
         cloudNoiseTexture = createCloudNoiseTexture(CloudNoise.shapeData(), CloudNoise.SHAPE_SIZE, GLES30.GL_RED, GLES30.GL_R8)
         cloudDetailTexture = createCloudNoiseTexture(CloudNoise.detailData(), CloudNoise.DETAIL_SIZE, GLES30.GL_RG, GLES30.GL_RG8)
+        precipLutTexture = createMatrixTexture(PrecipTexture.lutBytes(), PrecipTexture.SIZE, repeat = true)
+        precipAtlasTexture = createMatrixTexture(PrecipTexture.atlasBytes(), PrecipTexture.SIZE, repeat = false)
+    }
+
+    private fun createMatrixTexture(bytes: ByteArray, size: Int, repeat: Boolean): Int {
+        val textures = IntArray(1)
+        GLES20.glGenTextures(1, textures, 0)
+        val tex = textures[0]
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        val wrap = if (repeat) GLES20.GL_REPEAT else GLES20.GL_CLAMP_TO_EDGE
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, wrap)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap)
+        val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder())
+        buffer.put(bytes)
+        buffer.position(0)
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, size, size, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
+        return tex
     }
 
     private fun createCloudNoiseTexture(bytes: ByteArray, size: Int, format: Int, internalFormat: Int): Int {
@@ -499,10 +537,43 @@ internal class CloudOverlayProgram {
         if (uProgress >= 0) GLES20.glUniform1f(uProgress, progress)
         if (uSmooth >= 0) GLES20.glUniform1f(uSmooth, smooth)
         if (uOverlayExposure >= 0) GLES20.glUniform1f(uOverlayExposure, sky.exposure)
+        if (uCompositeResolution >= 0) GLES20.glUniform2f(uCompositeResolution, width.toFloat(), height.toFloat())
+        val ph = spec.sky.phenomena
+        val pMode = when {
+            ph.snowHeaviness > 0.01f -> 2f
+            ph.rainHeaviness > 0.01f -> 1f
+            else -> 0f
+        }
+        val pHeavy = when (pMode) {
+            2f -> ph.snowHeaviness
+            1f -> ph.rainHeaviness
+            else -> 0f
+        }
+        val pQuality = when (quality) {
+            SceneQuality.HIGH -> 2f
+            SceneQuality.MEDIUM -> 1f
+            SceneQuality.LOW -> 0f
+            SceneQuality.STATIC -> 0f
+        }
+        if (uPrecipMode >= 0) GLES20.glUniform1f(uPrecipMode, pMode)
+        if (uPrecipHeavy >= 0) GLES20.glUniform1f(uPrecipHeavy, pHeavy)
+        if (uPrecipQuality >= 0) GLES20.glUniform1f(uPrecipQuality, pQuality)
+        if (uPrecipFront >= 0) GLES20.glUniform1f(uPrecipFront, 1f)
+        if (uPrecipTime >= 0) GLES20.glUniform1f(uPrecipTime, phase)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE3)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, precipLutTexture)
+        if (uPrecipLut >= 0) GLES20.glUniform1i(uPrecipLut, 3)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE4)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, precipAtlasTexture)
+        if (uPrecipAtlas >= 0) GLES20.glUniform1i(uPrecipAtlas, 4)
         GLES30.glBindVertexArray(vao)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3)
         GLES30.glBindVertexArray(0)
 
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE4)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE3)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE2)
         GLES20.glBindTexture(GLES30.GL_TEXTURE_3D, 0)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
@@ -629,6 +700,14 @@ internal class CloudOverlayProgram {
 
     fun release() {
         releaseTargets()
+        if (precipAtlasTexture != 0) {
+            GLES20.glDeleteTextures(1, intArrayOf(precipAtlasTexture), 0)
+            precipAtlasTexture = 0
+        }
+        if (precipLutTexture != 0) {
+            GLES20.glDeleteTextures(1, intArrayOf(precipLutTexture), 0)
+            precipLutTexture = 0
+        }
         if (cloudNoiseTexture != 0) {
             GLES20.glDeleteTextures(1, intArrayOf(cloudNoiseTexture), 0)
             cloudNoiseTexture = 0
@@ -707,7 +786,9 @@ uniform highp sampler2D uDepthTexture;
 uniform float uProgress;
 uniform float uSmooth;
 uniform float uExposure;
+uniform vec2 uOverlayResolution;
 out vec4 fragColor;
+${PrecipShader.GLSL}
 
 vec3 aces(vec3 x) {
     return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
@@ -727,7 +808,13 @@ void main() {
     // 与主场景 PostProgram 同式 ACES 色调映射，避免前景云线性值过曝成白块。
     vec3 lin = c.rgb * uExposure / max(c.a, 0.001);
     vec3 mapped = aces(lin) * c.a;
-    fragColor = vec4(mapped * cut, c.a * cut);
+    vec3 baseRgb = mapped * cut;
+    float baseA = c.a * cut;
+    // 近景降水层（文字上方）：按 uPrecipFront=1 只画近层，与远层/云按预乘 alpha 正确合成。
+    vec4 nearP = applyPrecipField(vUv, uOverlayResolution.x / max(uOverlayResolution.y, 1.0));
+    vec3 pRgb = clamp(nearP.rgb * 1.12, 0.0, 1.0);
+    float pA = clamp(nearP.a, 0.0, 0.92);
+    fragColor = vec4(pRgb + (1.0 - pA) * baseRgb, pA + (1.0 - pA) * baseA);
 }
 """
 }

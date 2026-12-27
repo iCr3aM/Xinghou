@@ -26,8 +26,15 @@ class ParticleModelTest {
 
     @Test
     fun particleParamsRespondToConditionIntensity() {
-        val rain = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.HIGH)
-        val storm = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "雷暴", SceneQuality.HIGH)
+        // 地球雨雪改由 PrecipShader 分层绘制，旧点精灵对地球一律关闭
+        listOf("小雨", "雷暴", "降雪", "大雪").forEach { cond ->
+            val earth = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, cond, SceneQuality.HIGH)
+            assertEquals("地球 $cond 不再走旧粒子", ParticleParams.TYPE_NONE, earth.type)
+            assertEquals(0, earth.count)
+        }
+
+        val rain = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "小雨", SceneQuality.HIGH)
+        val storm = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "雷暴", SceneQuality.HIGH)
         assertEquals(ParticleParams.TYPE_RAIN, rain.type)
         assertTrue(storm.speed > rain.speed)
         assertTrue(storm.wind > rain.wind)
@@ -35,7 +42,7 @@ class ParticleModelTest {
         assertTrue(rain.count > 0)
         assertTrue(rain.opacity <= 1f)
 
-        val snow = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "降雪", SceneQuality.HIGH)
+        val snow = particleParamsFor(SceneKind.ENCELADUS, "降雪", SceneQuality.HIGH)
         assertEquals(ParticleParams.TYPE_SNOW, snow.type)
         assertTrue(snow.speed < rain.speed)
         assertTrue(snow.size < rain.size)
@@ -52,25 +59,15 @@ class ParticleModelTest {
         val iron = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "铁雨 傍晚", SceneQuality.HIGH)
         assertEquals(ParticleParams.TYPE_RAIN, iron.type)
         assertTrue(rain.colorArgb != iron.colorArgb)
-
-        // 地球雨雪强度分档应驱动 GLES 粒子速度/不透明度
-        val lightRain = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.HIGH)
-        val heavyRain = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "大雨", SceneQuality.HIGH)
-        assertTrue(heavyRain.speed > lightRain.speed)
-        assertTrue(heavyRain.opacity > lightRain.opacity)
-        val smallSnow = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雪", SceneQuality.HIGH)
-        val bigSnow = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "大雪", SceneQuality.HIGH)
-        assertTrue(bigSnow.speed > smallSnow.speed)
-        assertTrue(bigSnow.opacity > smallSnow.opacity)
     }
 
     @Test
     fun particleCountFollowsQualityTiers() {
         assertEquals(0, particleCountFor(ParticleParams.TYPE_NONE, SceneQuality.HIGH))
-        val high = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.HIGH)
-        val medium = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.MEDIUM)
-        val low = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.LOW)
-        val stat = particleParamsFor(SceneKind.EARTH_NIGHT_CLOUD, "小雨", SceneQuality.STATIC)
+        val high = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "小雨", SceneQuality.HIGH)
+        val medium = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "小雨", SceneQuality.MEDIUM)
+        val low = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "小雨", SceneQuality.LOW)
+        val stat = particleParamsFor(SceneKind.EXO_HOT_JUPITER, "小雨", SceneQuality.STATIC)
         // 动画档位共用完整密度（低档只降采样），STATIC 不走 GL 粒子
         assertEquals(high.count, medium.count)
         assertEquals(high.count, low.count)

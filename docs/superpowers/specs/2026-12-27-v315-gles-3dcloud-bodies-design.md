@@ -12,6 +12,15 @@
    - 原地升级已有主目录 `exo_hd_189733b` 为专属「玻璃雨」天气与视觉；
    - 新增真正未入目录的特殊天体 `k2_141b`（岩雨/岩浆洋/超音速风）。
 
+## 补充（v3.16 程序化分层雨雪与 LUT）
+
+用户后续授权生成程序化贴图/噪声 LUT，并要求彻底解决雨雪缺少分层与遮挡文字观感的问题。实现方案：
+
+- 新增 `core:renderer` 的 `PrecipTexture`（256×256 4×4 程序化雪晶/虚化光斑/雨滴/雨丝图集 + 256×256 可平铺噪声 LUT，零真实图片）与 `PrecipShader`（共享 GLSL，`uPrecipMode/Heavy/Quality/Front/Time/Lut/Atlas`）。
+- 雪分层：HIGH 7（远 4 + 近 3）、MEDIUM 5、LOW 3；雨分层：HIGH 6、MEDIUM 4、LOW 2；像素等比方格（`uv.x * aspect`），近层雪使用虚化光斑图集，雨丝使用核心 + 柔边光晕。
+- 前后景合成：主 GLES 场景 path `uPrecipFront=0` 画远层（文字下方）；`GlesCloudOverlay` 透明 Surface 在文字上方以 `uPrecipFront=1` 画近层，ACES 后按预乘 alpha over 合成；地球旧 `ParticleProgram` 雨雪关闭，`WeatherVeil`/`SoftWeatherVeil` 增加 `suppressPrecip` 防叠层；AGSL 强制回退保持既有雪景。
+- 实机验证：host-GPU 复测 `backend=gles31`、`cloudOverlay=ready`、无 GL/shader 错误；真实截图 5 张与性能记录归档 `docs/screenshots/v316_20261227/`。
+
 ## 2. 复测环境
 
 - 现状：无真机连接；AVD `xinghou_test` 配置 `hw.gpu.enabled=no`、`hw.gpu.mode=auto`，此前实际走 SwiftShader 软件 GPU 并反复崩溃；本机为 NVIDIA RTX 3070，WHPX 可用，emulator 37.3.10。
