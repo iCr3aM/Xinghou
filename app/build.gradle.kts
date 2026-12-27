@@ -1,7 +1,31 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+}
+
+// 每次打包构建自动升级版本：VERSION_CODE +1，VERSION_NAME 末尾位 +1，并写回根目录 version.properties。
+val versionFile = rootProject.file("version.properties")
+val versionProps = Properties().apply {
+    if (versionFile.isFile) versionFile.inputStream().use { load(it) }
+}
+val buildLikeTask = gradle.startParameter.taskNames.any { raw ->
+    val task = raw.substringAfterLast(':').lowercase()
+    task.startsWith("assemble") || task.startsWith("bundle") ||
+        task.startsWith("install") || task.startsWith("package")
+}
+if (buildLikeTask) {
+    val nextCode = (versionProps.getProperty("VERSION_CODE") ?: "1").toInt() + 1
+    val parts = (versionProps.getProperty("VERSION_NAME") ?: "0.1.0")
+        .split(".").map { it.toIntOrNull() ?: 0 }.toMutableList()
+    while (parts.size < 3) parts.add(0)
+    parts[parts.size - 1] = parts.last() + 1
+    versionProps.setProperty("VERSION_CODE", nextCode.toString())
+    versionProps.setProperty("VERSION_NAME", parts.joinToString("."))
+    versionFile.outputStream().use { versionProps.store(it, "Auto-incremented on build") }
+    logger.lifecycle("Xinghou version -> ${versionProps.getProperty("VERSION_NAME")} (${nextCode})")
 }
 
 android {
@@ -12,8 +36,8 @@ android {
         applicationId = "com.xinghou.weather"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = versionProps.getProperty("VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = versionProps.getProperty("VERSION_NAME") ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
