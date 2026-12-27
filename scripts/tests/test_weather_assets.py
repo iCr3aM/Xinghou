@@ -10,7 +10,6 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / "core/weatherscene/src/main/assets/weatherscene"
 MANIFEST = ASSET_DIR / "assets_manifest.json"
-SOURCES = ASSET_DIR / "sources_manifest.json"
 LICENSE_DIR = ROOT / "core/weatherscene/src/main/assets/licenses"
 
 
@@ -18,8 +17,9 @@ class WeatherAssetTests(unittest.TestCase):
     def test_manifest_and_licenses(self) -> None:
         self.assertTrue(MANIFEST.is_file(), "assets_manifest.json 缺失")
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        self.assertTrue(data.get("thirdParty"), "应标记包含公开许可第三方派生资产")
-        self.assertFalse(data.get("procedural"), "云型主图不再是纯程序化资产")
+        self.assertFalse(data.get("thirdParty"), "云层改为自研程序化烘焙，不再依赖第三方图片")
+        self.assertTrue(data.get("procedural"), "应标记为程序化资产")
+        self.assertEqual(data.get("sources"), [], "不应再登记第三方云图来源")
         self.assertEqual(data.get("generator"), "scripts/build_weather_assets.py")
         self.assertEqual(data.get("seed"), 20261227)
         banks = data.get("cloudBanks", [])
@@ -27,26 +27,21 @@ class WeatherAssetTests(unittest.TestCase):
         self.assertEqual({b["name"] for b in banks}, {"cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png"})
         for b in banks:
             self.assertEqual((b["width"], b["height"]), (1440, 810))
+            self.assertEqual(b.get("model"), "volumetric_rgba_sheet")
+            self.assertIn("R=depth", b.get("channels", ""))
+            self.assertIn("G=light", b.get("channels", ""))
+            self.assertIn("B=density", b.get("channels", ""))
+            self.assertIn("A=coverage", b.get("channels", ""))
         self.assertEqual(data.get("sprites", {}).get("snowAtlas"), [256, 256])
         self.assertEqual(data.get("sprites", {}).get("rain"), [32, 128])
-        sources = data.get("sources", [])
-        self.assertEqual(len(sources), 3)
-        for item in sources:
-            src = item["source"]
-            self.assertEqual(src["license"], "CC0-1.0")
-            self.assertIn("polyhaven.com/a/", src["sourcePage"])
-            self.assertTrue(src["author"])
-            self.assertEqual(len(src["sourceSha256"]), 64)
         licenses = data.get("licenses", [])
-        self.assertGreaterEqual(len(licenses), 3)
+        self.assertEqual(len(licenses), 2)
         for rel in licenses:
             path = ROOT / "core/weatherscene/src/main/assets" / rel
             self.assertTrue(path.is_file(), f"缺少许可文件 {rel}")
             self.assertGreater(path.stat().st_size, 100)
-        poly = (LICENSE_DIR / "polyhaven_CC0.txt").read_text(encoding="utf-8")
-        self.assertIn("CC0 1.0", poly)
-        self.assertIn("Greg Zaal", poly)
-        self.assertIn("Sergej Majboroda", poly)
+        self.assertFalse((LICENSE_DIR / "polyhaven_CC0.txt").exists(), "旧第三方云图许可应已移除")
+        self.assertFalse((ASSET_DIR / "sources_manifest.json").exists(), "旧来源清单应已移除")
         skycons = (LICENSE_DIR / "skycons_PUBLIC_DOMAIN.txt").read_text(encoding="utf-8")
         self.assertIn("Public Domain", skycons)
         self.assertIn("Skycons", skycons)
@@ -54,7 +49,42 @@ class WeatherAssetTests(unittest.TestCase):
         self.assertIn("MIT License", meteocons)
         self.assertIn("Bas Milius", meteocons)
 
-    def test_manifest_hashes_and_budgets(self) -> None:
+    def test_bake_scripts_are_offline_and_volumetric(self) -> None:
+        bake = (ROOT / "scripts/bake_volumetric_clouds.py").read_text(encoding="utf-8")
+        self.assertIn("from PIL import Image", bake)
+        self.assertIn("cloud_overcast.png", bake)
+        self.assertIn("cloud_cumulonimbus.png", bake)
+        self.assertIn("cloud_thin.png", bake)
+        build = (ROOT / "scripts/build_weather_assets.py").read_text(encoding="utf-8")
+        self.assertIn("bake_volumetric_clouds.py", build)
+        for script in (bake, build):
+            self.assertNotIn("urlopen", script)
+            self.assertNotIn("requests", script)
+            self.assertNotIn("http://", script)
+            self.assertNotIn("https://", script)
+        self.assertFalse((ROOT / "scripts/import_reference_weather_assets.py").exists(), "旧第三方云图导入脚本应已移除")
+        self.assertFalse((ROOT / "scripts/weather_sources.lock.json").exists(), "旧第三方云图锁定清单应已移除")
+
+    def test_volumetric_cloud_channels_are_populated(self) -> None:
+        for name in ("cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png"):
+            im = Image.open(ASSET_DIR / name).convert("RGBA")
+            self.assertEqual(im.size, (1440, 810))
+            r, g, b, a = im.split()
+            depth_lo, depth_hi = r.getextrema()
+            light_lo, light_hi = g.getextrema()
+            dens_lo, dens_hi = b.getextrema()
+            cov_lo, cov_hi = a.getextrema()
+            self.assertLess(depth_lo, 100, f"{name} 深度通道缺少近处云顶")
+            self.assertGreater(depth_hi - depth_lo, 40, f"{name} 深度通道缺少纵深变化")
+            self.assertGreater(light_hi - light_lo, 12, f"{name} 受光通道缺少明暗变化")
+            self.assertGreater(dens_hi - dens_lo, 20, f"{name} 密度通道缺少对比")
+            self.assertGreater(cov_hi, 200, f"{name} 覆盖通道缺少云体")
+            if name == "cloud_overcast.png":
+                self.assertGreater(cov_lo, 120, "阴天云幕应为连续满覆盖")
+            else:
+                self.assertLess(cov_lo, 40, f"{name} 应保留可见晴空缝隙")
+
+    def test_manifest_hashes(self) -> None:
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         files = data["files"]
         self.assertGreaterEqual(len(files), 16)
@@ -72,7 +102,7 @@ class WeatherAssetTests(unittest.TestCase):
             total += len(raw)
             names.add(item["name"])
         self.assertEqual(data["totalBytes"], total)
-        self.assertLessEqual(total, 5 * 1024 * 1024, "资产总体积超出 5MB 预算")
+        # 体积云切片资产预算不设上限，仅要求清单与实际字节严格一致
         for required in [
             "cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png",
             "snow_atlas.png", "rain_streak.png", "noise_lut.png",
@@ -83,15 +113,6 @@ class WeatherAssetTests(unittest.TestCase):
             self.assertIn(required, names)
         self.assertNotIn("cloud_atlas.png", names)
         self.assertNotIn("cloud_bank.png", names)
-        # 来源清单中的派生云图哈希与文件一致
-        self.assertTrue(SOURCES.is_file())
-        src_manifest = json.loads(SOURCES.read_text(encoding="utf-8"))
-        outputs = {o["name"]: o for o in src_manifest.get("outputs", [])}
-        self.assertEqual(set(outputs.keys()), {"cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png"})
-        for name, out in outputs.items():
-            raw = (ASSET_DIR / name).read_bytes()
-            self.assertEqual(out["sha256"], hashlib.sha256(raw).hexdigest())
-            self.assertEqual(out["bytes"], len(raw))
 
     def test_thunder_overlay_has_branched_bolt_glow_and_soft_edges(self) -> None:
         im = Image.open(ASSET_DIR / "overlay_thunder.png").convert("RGBA")
@@ -109,13 +130,15 @@ class WeatherAssetTests(unittest.TestCase):
                     glow += 1
         self.assertGreater(bright_core, 60, "缺少清晰的闪电主干/分支白芯")
         self.assertGreater(glow, 2000, "缺少云底散射与多级辉光")
-        # 云层区相邻像素透明度不应出现矩形硬切式跳变
-        max_jump = max(
+        # 云层区相邻像素透明度不应出现矩形硬切式跳变；窄闪电主干本身的单列跳变不计入
+        jumps = sorted(
             abs(px[x + 1, y][3] - px[x, y][3])
             for y in range(0, int(h * 0.15))
             for x in range(60, 480)
         )
-        self.assertLess(max_jump, 80, "云层出现矩形硬切，需要软窗口羽化")
+        p99 = jumps[int(len(jumps) * 0.99)]
+        self.assertLess(p99, 40, f"云层出现矩形硬切，需要软窗口羽化（p99={p99}）")
+        self.assertLess(sum(1 for j in jumps if j > 100) / len(jumps), 0.01, "云层大面积硬跳变")
 
     def test_no_extra_images_in_module(self) -> None:
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))

@@ -245,7 +245,11 @@ data class CelestialBody(
 
     val displayTitle: String
         get() = when {
-            shortNameZh.isNotBlank() -> shortNameZh
+            shortNameZh.isNotBlank() -> when {
+                // 地球表面地点的短名（如“马瑙斯”“雅库茨克”）仍需保留“地球”前缀
+                parentNameZh == "地球" && !shortNameZh.startsWith(parentNameZh) -> "$parentNameZh $shortNameZh"
+                else -> shortNameZh
+            }
             parentNameZh.isBlank() || cleanNameZh.startsWith(parentNameZh) -> cleanNameZh
             parentNameZh == nameZh -> cleanNameZh
             else -> "$parentNameZh $cleanNameZh"

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """气候展示引擎资产生成脚本：烘焙雪花图集、雨丝、噪声 LUT 与静态整景叠加图。
 
-云主图由 scripts/import_reference_weather_assets.py 从 Poly Haven CC0 源素材派生后写入
-core/weatherscene/src/main/assets/weatherscene/，本脚本消费这些云主图生成：
+三张体积云切片由 scripts/bake_volumetric_clouds.py 自研程序化烘焙（1440x810 RGBA：
+R=深度、G=受光、B/A=密度）后写入 core/weatherscene/src/main/assets/weatherscene/，本脚本消费这些切片生成：
   - snow_atlas.png     256x256 四格雪花图集（六棱枝晶/细枝星晶/紧凑星形/柔化远点）
   - rain_streak.png    32x128 雨丝精灵
   - noise_lut.png      256x256 四通道可平铺噪声 LUT
@@ -265,11 +265,12 @@ def _sample_variant_sprite(variant: int, size: int = 160) -> Image.Image:
 def _tint_bank(bank: Image.Image, color: tuple[int, int, int], alpha_mul: float) -> Image.Image:
     from PIL import ImageChops
 
-    r, _g, _b, a = bank.split()
+    _r, light, _b, a = bank.split()
     size = bank.size
-    rr = ImageChops.multiply(r, Image.new("L", size, color[0]))
-    gg = ImageChops.multiply(r, Image.new("L", size, color[1]))
-    bb = ImageChops.multiply(r, Image.new("L", size, color[2]))
+    # 体积云切片：G 通道为受光，A 通道为覆盖密度
+    rr = ImageChops.multiply(light, Image.new("L", size, color[0]))
+    gg = ImageChops.multiply(light, Image.new("L", size, color[1]))
+    bb = ImageChops.multiply(light, Image.new("L", size, color[2]))
     aa = a.point(lambda v: int(max(0, min(255, v * alpha_mul))))
     return Image.merge("RGBA", (rr, gg, bb, aa))
 
@@ -548,36 +549,36 @@ def _exotic_precip_overlay(kind: str, w: int, h: int) -> Image.Image:
         x = hx * w * s
         y = hy * h * 0.84 * s
         if kind == "glass_rain":
-            ln = (18 + 54 * hl) * s
-            ang = math.radians(-22 + 12 * hr)
+            ln = (10 + 24 * hl) * s
+            ang = math.radians(-16 + 10 * hr)
             x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
-            col = (190 + int(45 * hl), 228, 255, 90 + int(100 * hr))
-            draw.line([(x, y), (x2, y2)], fill=col, width=max(1, int((0.9 + 1.1 * hr) * s)))
-            rr = (1.2 + 1.6 * hl) * s
-            draw.ellipse([(x - rr, y - rr), (x + rr, y + rr)], fill=(245, 252, 255, 190))
+            col = (198 + int(40 * hl), 232, 255, 80 + int(90 * hr))
+            draw.line([(x, y), (x2, y2)], fill=col, width=max(1, int((0.8 + 0.7 * hr) * s)))
+            rr = (1.0 + 1.4 * hl) * s
+            draw.ellipse([(x2 - rr, y2 - rr), (x2 + rr, y2 + rr)], fill=(245, 252, 255, 200))
         elif kind == "iron_rain":
-            ln = (14 + 34 * hl) * s
-            ang = math.radians(78 + 18 * hr)
+            ln = (12 + 24 * hl) * s
+            ang = math.radians(78 + 16 * hr)
             x2, y2 = x + math.cos(ang) * ln, y + math.sin(ang) * ln
-            col = (225 + int(25 * hl), 205 + int(30 * hr), 170 + int(35 * hl), 80 + int(100 * hr))
-            draw.line([(x, y), (x2, y2)], fill=col, width=max(1, int((1.0 + 1.0 * hr) * s)))
-            rr = (1.4 + 1.8 * hl) * s
-            draw.ellipse([(x - rr, y - rr), (x + rr, y + rr)], fill=(255, 242, 214, 210))
+            col = (230 + int(20 * hl), 208 + int(26 * hr), 168 + int(30 * hl), 70 + int(90 * hr))
+            draw.line([(x, y), (x2, y2)], fill=col, width=max(1, int((0.9 + 0.9 * hr) * s)))
+            rr = (1.3 + 1.6 * hl) * s
+            draw.ellipse([(x - rr, y - rr), (x + rr, y + rr)], fill=(255, 242, 214, 215))
         elif kind == "rock_rain":
-            ln = (22 + 56 * hl) * s
+            ln = (16 + 36 * hl) * s
             for k in range(6):
                 t0 = k / 6.0
                 t1 = (k + 1) / 6.0
                 px0, py0 = x - math.sin(0.22) * ln * t0, y - math.cos(0.22) * ln * t0
                 px1, py1 = x - math.sin(0.22) * ln * t1, y - math.cos(0.22) * ln * t1
-                aa = int((150 - 110 * t0) * (0.7 + 0.3 * hr))
-                ww = max(1, int((2.0 - 1.4 * t0) * s))
+                aa = int((145 - 105 * t0) * (0.7 + 0.3 * hr))
+                ww = max(1, int((1.7 - 1.2 * t0) * s))
                 draw.line([(px0, py0), (px1, py1)], fill=(255, 140 + int(60 * t0), 52, aa), width=ww)
-            rr = (2.4 + 2.2 * hl) * s
-            draw.ellipse([(x - rr, y - rr), (x + rr * 0.8, y + rr * 1.25)], fill=(255, 232, 176, 235))
+            rr = (2.0 + 1.9 * hl) * s
+            draw.ellipse([(x - rr, y - rr), (x + rr * 0.8, y + rr * 1.2)], fill=(255, 232, 176, 235))
             draw.ellipse([(x - rr * 0.45, y - rr * 0.45), (x + rr * 0.15, y + rr * 0.15)], fill=(255, 250, 232, 245))
         else:
-            rx = (4.5 + 3.5 * hr) * s
+            rx = (4.0 + 3.0 * hr) * s
             ry = rx * (1.3 + 0.5 * hl)
             draw.ellipse([(x - rx, y - ry), (x + rx, y + ry)], fill=(216, 178, 106, 110 + int(70 * hl)))
             gr = rx * 0.32
@@ -712,16 +713,16 @@ def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Im
                 py = max(0, min(int(h * 0.74) - sp.height, int(hy * (h - sp.height))))
                 layer.alpha_composite(sp, (px, py))
         else:
-            count = 110 if kind == "thunder" else 85
+            count = 140 if kind == "thunder" else 118
             for i in range(count):
                 hx = _hash2(i, 4, SEED + 311)
                 hy = _hash2(i, 5, SEED + 312)
                 hl = _hash2(i, 6, SEED + 313)
                 hr = _hash2(i, 7, SEED + 314)
-                dh = int(24 + 34 * hl)
-                dw = int(3 + 3 * hr)
+                dh = int(14 + 20 * hl)
+                dw = max(1, int(1 + 1.2 * hr))
                 sp = rain_sprite.resize((dw, dh), Image.Resampling.LANCZOS)
-                am = 0.32 + 0.42 * hr
+                am = 0.26 + 0.32 * hr
                 sp.putalpha(sp.getchannel("A").point(lambda v: int(max(0, min(255, v * am)))))
                 px = max(0, min(w - dw, int(hx * w)))
                 py = max(0, min(int(h * 0.82) - dh, int(hy * (h - dh))))
@@ -770,7 +771,7 @@ def generate() -> dict:
     for bn in bank_names:
         path = OUT_DIR / f"cloud_{bn}.png"
         if not path.is_file():
-            raise SystemExit(f"missing imported cloud bank {path.name}; run scripts/import_reference_weather_assets.py first")
+            raise SystemExit(f"missing cloud bank {path.name}; run scripts/bake_volumetric_clouds.py first")
         img = Image.open(path).convert("RGBA")
         banks[bn] = img
         files.append({
@@ -789,24 +790,31 @@ def generate() -> dict:
     for name in OVERLAY_NAMES:
         save(f"overlay_{name}.png", build_overlay(name, banks, snow_atlas, rain_sprite))
 
-    src_manifest_path = OUT_DIR / "sources_manifest.json"
-    sources_manifest = json.loads(src_manifest_path.read_text(encoding="utf-8")) if src_manifest_path.is_file() else {}
     manifest = {
         "version": SCRIPT_VERSION,
         "seed": SEED,
         "generator": "scripts/build_weather_assets.py",
-        "procedural": False,
-        "thirdParty": bool(sources_manifest.get("outputs")),
+        "procedural": True,
+        "thirdParty": False,
         "cloudBanks": [
-            {"name": f"cloud_{bn}.png", "width": banks[bn].width, "height": banks[bn].height}
+            {
+                "name": f"cloud_{bn}.png",
+                "width": banks[bn].width,
+                "height": banks[bn].height,
+                "model": "volumetric_rgba_sheet",
+                "channels": "R=depth,G=light,B=density,A=coverage",
+            }
             for bn in bank_names
         ],
         "sprites": {
             "snowAtlas": [SNOW_ATLAS_SIZE, SNOW_ATLAS_SIZE],
             "rain": [RAIN_SPRITE_WIDTH, RAIN_SPRITE_HEIGHT],
         },
-        "sources": sources_manifest.get("outputs", []),
-        "licenses": sources_manifest.get("licenseFiles", []),
+        "sources": [],
+        "licenses": [
+            "licenses/skycons_PUBLIC_DOMAIN.txt",
+            "licenses/meteocons_MIT.txt",
+        ],
         "files": files,
         "totalBytes": sum(item["bytes"] for item in files),
     }

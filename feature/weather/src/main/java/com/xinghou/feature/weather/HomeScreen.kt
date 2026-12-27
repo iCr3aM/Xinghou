@@ -120,6 +120,7 @@ import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
 import com.xinghou.core.weatherscene.rememberWeatherSceneSession
 import com.xinghou.feature.weather.home.AlertCarousel
 import com.xinghou.feature.weather.home.AlertDetailSheet
+import com.xinghou.feature.weather.home.ClimateForegroundOverlay
 import com.xinghou.feature.weather.home.FooterNote
 import com.xinghou.feature.weather.home.HomeHero
 import com.xinghou.feature.weather.home.HourlySection
@@ -658,6 +659,11 @@ private fun HomePageContent(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer { alpha = heroTextAlpha },
+                    )
+                    ClimateForegroundOverlay(
+                        plan = pagePlan,
+                        paused = paused || pagerScrolling,
+                        modifier = Modifier.matchParentSize(),
                     )
                 }
             }

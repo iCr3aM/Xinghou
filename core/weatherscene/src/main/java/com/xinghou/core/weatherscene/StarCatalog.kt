@@ -8,8 +8,8 @@ import com.xinghou.core.model.SceneKind
  * 参考来源与数值记录于 docs/superpowers/specs/2026-12-28-universal-celestial-climate-design.md。
  */
 object StarCatalog {
-    /** 真实比例下的可读上限：指数压缩保留大小排序，超大恒星渐近 7°（约 9% 屏高）。 */
-    const val DISPLAY_CAP_DEG = 7f
+    /** 真实比例下的可读上限：指数压缩保留大小排序，巨恒星渐近 4.2°，避免遮挡温度文字与标题。 */
+    const val DISPLAY_CAP_DEG = 4.2f
 
     private data class HostStar(val radiusRsun: Float, val orbitAu: Float, val colorArgb: Int)
 
@@ -85,7 +85,7 @@ object StarCatalog {
     }
 
     fun haloScale(realDeg: Float): Float =
-        1f + (realDeg / DISPLAY_CAP_DEG).coerceIn(0f, 2.0f) * 0.35f
+        1f + (realDeg / 7f).coerceIn(0f, 2.0f) * 0.30f
 
     fun colorFor(bodyId: String, parentBodyId: String): Int {
         HOST_STARS[bodyId.lowercase()]?.let { return it.colorArgb }
@@ -120,8 +120,10 @@ object StarCatalog {
         val visible = !earthNight && (kind == SceneKind.EARTH_NIGHT_CLOUD ||
             skyVisibility == SkyVisibility.OPEN_SKY || skyVisibility == SkyVisibility.AIRLESS ||
             skyVisibility == SkyVisibility.HAZE_SKY || skyVisibility == SkyVisibility.GAS_OPAQUE)
+        val hugeDisc = displayDeg > 1.2f
         val (x, y) = when {
             earthNight -> 0.80f to 0.20f
+            hugeDisc -> 0.80f to 0.14f
             skyVisibility == SkyVisibility.GAS_OPAQUE -> 0.76f to 0.19f
             twilight > 0.35f -> 0.82f to 0.27f
             else -> 0.72f to 0.20f

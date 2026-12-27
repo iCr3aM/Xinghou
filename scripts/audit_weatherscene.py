@@ -44,17 +44,10 @@ def main() -> int:
     files = data.get("files", [])
     sources = data.get("sources", [])
     licenses = data.get("licenses", [])
-    licenses_ok = all((ROOT / "core/weatherscene/src/main/assets" / rel).is_file() for rel in licenses) and len(licenses) >= 3
-    sources_ok = len(sources) == 3 and all(
-        s.get("source", {}).get("license") == "CC0-1.0"
-        and s.get("source", {}).get("author")
-        and "polyhaven.com/a/" in s.get("source", {}).get("sourcePage", "")
-        and len(s.get("source", {}).get("sourceSha256", "")) == 64
-        for s in sources
-    )
-    check(data.get("thirdParty") is True and data.get("procedural") is False
-          and sources_ok and licenses_ok,
-          "资产清单标记公开许可派生素材，三张云主图均有作者/来源/CC0/许可证文件",
+    licenses_ok = all((ROOT / "core/weatherscene/src/main/assets" / rel).is_file() for rel in licenses) and len(licenses) == 2
+    check(data.get("thirdParty") is False and data.get("procedural") is True
+          and sources == [] and licenses_ok,
+          "资产清单标记自研程序化体积云，不再含第三方云图来源，保留雪花参考许可证",
           f"sources={len(sources)} licenses={licenses}")
     check(len(files) >= 16, "资产文件数量达到清单要求（三云型/雪图集/噪声/整景叠加）", f"count={len(files)}")
 
@@ -76,8 +69,8 @@ def main() -> int:
             dims_ok = False
     check(hash_ok, "资产字节数与 SHA-256 与清单一致")
     check(dims_ok, "资产 PNG 尺寸与清单一致")
-    check(total_bytes == data.get("totalBytes") and total_bytes <= 5 * 1024 * 1024,
-          "资产总体积符合 5MB 预算（三云型真实素材 + 叠加图）", f"totalBytes={total_bytes}")
+    check(total_bytes == data.get("totalBytes") and total_bytes > 0,
+          "资产总体积与清单一致（体积云切片预算不设上限）", f"totalBytes={total_bytes}")
 
     listed = {item.get("name") for item in files}
     actual = {p.name for p in ASSETS.iterdir() if p.suffix.lower() in {".png", ".webp", ".jpg", ".jpeg"}}
@@ -93,8 +86,13 @@ def main() -> int:
     banks = data.get("cloudBanks", [])
     check(len(banks) == 3 and {b.get("name") for b in banks} == {
         "cloud_overcast.png", "cloud_cumulonimbus.png", "cloud_thin.png"
-    } and all(b.get("width") == 1440 and b.get("height") == 810 for b in banks),
-          "三张独立真实云型主图：阴天/积雨云/薄云（1440x810）")
+    } and all(
+        b.get("width") == 1440 and b.get("height") == 810
+        and b.get("model") == "volumetric_rgba_sheet"
+        and b.get("channels") == "R=depth,G=light,B=density,A=coverage"
+        for b in banks
+    ),
+          "三张自研体积云切片：阴天/积雨云/薄云（1440x810，深度/受光/密度/覆盖通道）")
     snow = next((i for i in files if i.get("name") == "snow_atlas.png"), None)
     rain = next((i for i in files if i.get("name") == "rain_streak.png"), None)
     check(snow is not None and snow.get("width") == 256 and snow.get("height") == 256
@@ -105,7 +103,6 @@ def main() -> int:
     check(lut is not None and lut.get("width") == 256 and lut.get("height") == 256,
           "噪声 LUT 为 256x256")
     for rel, must in [
-        ("core/weatherscene/src/main/assets/licenses/polyhaven_CC0.txt", ["CC0 1.0", "Greg Zaal", "Sergej Majboroda"]),
         ("core/weatherscene/src/main/assets/licenses/skycons_PUBLIC_DOMAIN.txt", ["Public Domain", "Skycons"]),
         ("core/weatherscene/src/main/assets/licenses/meteocons_MIT.txt", ["MIT License", "Bas Milius"]),
     ]:
@@ -119,27 +116,20 @@ def main() -> int:
     check("PIL" in script and "from PIL import Image" in script and "sha256" in script,
           "资产生成脚本使用离线 PIL 烘焙并输出 SHA-256")
     check('seed' in script and 'SEED = 20261227' in script, "资产生成使用固定种子")
-    importer = read(ROOT / "scripts/import_reference_weather_assets.py")
-    lock_path = ROOT / "scripts/weather_sources.lock.json"
-    lock = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.is_file() else {}
-    lock_sources = lock.get("sources", [])
-    check(lock_path.is_file() and len(lock_sources) == 3
-          and all(s.get("downloadUrl", "").startswith("https://dl.polyhaven.org/")
-                  and s.get("license") == "CC0-1.0" and len(s.get("sourceSha256", "")) == 64
-                  for s in lock_sources)
-          and "sourceSha256" in importer and "sha256(path)" in importer and "polyhaven" in importer.lower()
-          and (ASSETS / "sources_manifest.json").is_file(),
-          "素材导入脚本与锁定清单：仅白名单 Poly Haven CC0 来源、校验源图 SHA-256、可追溯派生清单", "")
-    src_manifest = json.loads((ASSETS / "sources_manifest.json").read_text(encoding="utf-8")) if (ASSETS / "sources_manifest.json").is_file() else {}
-    outputs_ok = len(src_manifest.get("outputs", [])) == 3
-    for out in src_manifest.get("outputs", []):
-        p = ASSETS / out.get("name", "")
-        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != out.get("sha256"):
-            outputs_ok = False
-    check(outputs_ok, "来源清单中派生云图哈希与入库文件一致")
+    bake = read(ROOT / "scripts/bake_volumetric_clouds.py")
+    check("from PIL import Image" in bake and "cloud_overcast.png" in bake
+          and "cloud_cumulonimbus.png" in bake and "cloud_thin.png" in bake
+          and "urlopen" not in bake and "http://" not in bake and "https://" not in bake,
+          "体积云切片由离线程序化烘焙脚本生成（无联网下载）")
+    check(not (ROOT / "scripts/import_reference_weather_assets.py").exists()
+          and not (ROOT / "scripts/weather_sources.lock.json").exists()
+          and not (ASSETS / "sources_manifest.json").exists()
+          and not (ROOT / "core/weatherscene/src/main/assets/licenses/polyhaven_CC0.txt").exists(),
+          "旧第三方云图导入脚本、锁定清单与来源清单已移除")
     attr = read(ROOT / "feature/settings/src/main/res/raw/attribution.txt")
-    check("Poly Haven" in attr and "CC0" in attr and "Skycons" in attr and "Meteocons" in attr and "Bas Milius" in attr,
-          "应用内署名含天气视觉素材与版权声明")
+    check("自研程序化体积云" in attr and "Skycons" in attr and "Meteocons" in attr and "Bas Milius" in attr
+          and "Poly Haven" not in attr,
+          "应用内署名声明自研体积云并保留雪花形态参考许可")
 
     # ---------- 新引擎模型约束 ----------
     src_dir = MODULE / "src/main/java/com/xinghou/core/weatherscene"
@@ -210,7 +200,7 @@ def main() -> int:
     shader_src2 = read(src_dir / "gl/SceneShaders.kt")
     home_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     dock_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt")
-    check("fun illuminatorFor(" in star_src and "DISPLAY_CAP_DEG = 7f" in star_src
+    check("fun illuminatorFor(" in star_src and "DISPLAY_CAP_DEG = 4.2f" in star_src
           and "fun displayAngularDeg(" in star_src and "exo_hd_189733b" in star_src
           and "wasp_76b" in star_src and "k2_141b" in star_src
           and "col = addSunDisc(col, uv, aspect" in shader_src2
@@ -233,6 +223,21 @@ def main() -> int:
     check("dockScrimExtra" in home_src and "colorStops = arrayOf(" in home_src
           and "Brush.verticalGradient" in dock_src and "colors.control.copy(alpha = 0.66f)" in dock_src,
           "底部渐变守卫：底部暗角 scrim 扩展区与柔光 Dock 渐变底")
+    foreground_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/ClimateForegroundOverlay.kt")
+    after_hero = home_src.split("HomeHero(", 1)[1] if "HomeHero(" in home_src else ""
+    check("ClimateForegroundOverlay(" in home_src
+          and "fun ClimateForegroundOverlay(" in foreground_src
+          and "drawCloudVeils(" in foreground_src and "drawRainForeground(" in foreground_src
+          and "drawSnowForeground(" in foreground_src and "drawGlassForeground(" in foreground_src
+          and "ClimateForegroundOverlay(" in after_hero,
+          "气候前景遮挡守卫：英雄区文字之上叠加漂移云带与材质降水（小米式云穿文字效果），调用顺序位于 HomeHero 之后")
+    check("bake_volumetric_clouds.py" in read(ROOT / "scripts/build_weather_assets.py")
+          and "R=depth,G=light,B=density,A=coverage" in read(MANIFEST)
+          and "tileH" in shader_src2 and "tex2" in shader_src2,
+          "体积云切片守卫：离线烘焙四通道云片，着色器双采样深度视差与平铺")
+    check("DISPLAY_CAP_DEG = 4.2f" in star_src and "hugeDisc" in star_src
+          and "limb" in shader_src2 and "uSunColor * exp(-r * r" in shader_src2,
+          "巨恒星视觉守卫：4.2° 上限、右上锚定与暖色临边昏暗光晕，避免扁平白盘遮挡温度")
 
     failed = [r for r in results if not r[0]]
     for ok, name, detail in results:

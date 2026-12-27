@@ -69,6 +69,28 @@ class CatalogParserTest {
     }
 
     @Test
+    fun earthShortNamesKeepEarthPrefixAndDeepSpaceNamesStayShort() {
+        val bodies = parseMerged().bodies.map { it.toDomain() }.associateBy { it.id }
+        val earthShortNameLocations = listOf(
+            "earth_in_salah" to "地球 因萨拉赫",
+            "earth_south_pole" to "地球 南极点",
+            "earth_vostok" to "地球 东方站",
+            "earth_north_pole" to "地球 北极点",
+            "earth_longyearbyen" to "地球 朗伊尔城",
+            "earth_manaus" to "地球 马瑙斯",
+            "earth_bengal" to "地球 恒河三角洲",
+            "earth_yakutsk" to "地球 雅库茨克",
+            "earth_ushuaia" to "地球 乌斯怀亚",
+        )
+        for ((id, expected) in earthShortNameLocations) {
+            assertEquals(id, expected, bodies.getValue(id).displayTitle)
+        }
+        assertEquals("WASP-76b", bodies.getValue("wasp_76b").displayTitle)
+        assertEquals("M87*", bodies.getValue("bh_m87").displayTitle)
+        assertEquals("地球 珠穆朗玛峰", bodies.getValue("earth_everest").displayTitle)
+    }
+
+    @Test
     fun requiredFieldsPresentForEveryBody() {
         val base = parseBase()
         val special = parseSpecial()

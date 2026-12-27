@@ -182,7 +182,7 @@ def audit_logic_guards() -> None:
           and "private fun roll100(vararg parts: Long): Int" in climate_src
           and "snowHeavinessFor(" in adapter_src and "rainHeavinessFor(" in adapter_src
           and "vec4 snowLayer(" in shader_src and "texture(uSnowTex, (cellUV + q) * 0.5).a" in shader_src
-          and "vec4 rainLayer(" in shader_src and "float cols = 18.0;" in shader_src
+          and "vec4 rainLayer(" in shader_src and "float cols = 42.0;" in shader_src
           and "texture(uRainTex, vec2(qx, qy)).a" in shader_src
           and "applyCloudBank(" in shader_src and "uCloudOvercast" in shader_src
           and "uCloudCumulo" in shader_src and "uCloudThin" in shader_src
@@ -483,9 +483,9 @@ def audit_logic_guards() -> None:
           and "XinghouSheet(" in settings_src and "素材与许可" in settings_src
           and "[REQUIRED]" in attr_src and "SIL Open Font License 1.1" in attr_src
           and "CC BY" not in attr_src and "场景素材" not in attr_src and chr(0xB7) not in attr_src
-          and "Poly Haven" in attr_src and "CC0" in attr_src
+          and "自研程序化体积云" in attr_src and "Poly Haven" not in attr_src
           and "Skycons" in attr_src and "Meteocons" in attr_src and "Bas Milius" in attr_src,
-          "C10/D2 守卫：设置页单位优先、数据来源≤2 行、分组署名含字体与公开许可天气视觉素材及版权声明",
+          "C10/D2 守卫：设置页单位优先、数据来源≤2 行、分组署名含字体与自研体积云及雪花参考版权声明",
           "SettingsScreen + attribution")
     check("frameRect()" in gauges_src and "PressureTrack(" in gauges_src
           and "StrokeWidth = 2.4.dp" in gauges_src and "CursorRadius = 3.dp" in gauges_src
@@ -548,10 +548,11 @@ def audit_logic_guards() -> None:
           and (assets_dir / "rain_streak.png").is_file()
           and (assets_dir / "noise_lut.png").is_file()
           and (assets_dir / "overlay_snow.png").is_file()
-          and (assets_dir / "sources_manifest.json").is_file()
+          and not (assets_dir / "sources_manifest.json").exists()
           and (ROOT / "scripts/build_weather_assets.py").is_file()
-          and (ROOT / "scripts/import_reference_weather_assets.py").is_file(),
-          "新引擎资产：阴天/积雨云/薄云主图 + 四格雪图集 + 雨丝/噪声/整景叠加图与公开许可来源清单入库",
+          and (ROOT / "scripts/bake_volumetric_clouds.py").is_file()
+          and not (ROOT / "scripts/import_reference_weather_assets.py").exists(),
+          "新引擎资产：离线程序化体积云切片（阴天/积雨云/薄云）+ 四格雪图集 + 雨丝/噪声/整景叠加图，旧第三方云图清单已清理",
           "weatherscene assets")
 
 
@@ -832,14 +833,16 @@ def audit_scene_plate_units_tokens() -> None:
     check(not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
           and not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
           and not (ROOT / "core/scene/src/main/java/com/xinghou/core/scene/ScenePlate.kt").exists()
-          and manifest.get("thirdParty") is True and len(manifest.get("sources", [])) == 3
-          and all(s.get("source", {}).get("license") == "CC0-1.0" for s in manifest.get("sources", []))
+          and manifest.get("thirdParty") is False and manifest.get("procedural") is True
+          and manifest.get("sources", []) == []
           and len(manifest.get("cloudBanks", [])) == 3
+          and all(b.get("model") == "volumetric_rgba_sheet" for b in manifest.get("cloudBanks", []))
           and all((ROOT / "core/weatherscene/src/main/assets" / rel).is_file() for rel in manifest.get("licenses", []))
+          and "PIL" in read("scripts/bake_volumetric_clouds.py")
           and "PIL" in read("scripts/build_weather_assets.py")
-          and "sha256" in read("scripts/import_reference_weather_assets.py"),
-          "B1/D2 场景守卫：旧底图与 ScenePlate 已移除；三云型主图为公开 CC0 素材派生并登记来源/许可/哈希，随包附许可证",
-          "weatherscene assets licensed + provenance")
+          and "sha256" in read("scripts/build_weather_assets.py"),
+          "B1/D2 场景守卫：旧底图与 ScenePlate 已移除；三云型主图为离线程序化体积云切片并登记通道/许可/哈希，随包附雪花参考许可证",
+          "weatherscene assets procedural volumetric")
 
     advice_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/advice/AdviceEngine.kt")
     special_src = read("core/domain/src/main/kotlin/com/xinghou/core/domain/climate/SpecialWeatherEngine.kt")
@@ -1674,8 +1677,9 @@ def check_task11_guards(files: dict[str, str], run_check: bool = False) -> list[
         "无未授权素材署名": "CC BY" not in script and "ScenePlate" not in script,
         "必署 3 行（字体 + 天气视觉素材）": len(required) == 3
             and any("SIL Open Font License 1.1" in line for line in required)
-            and any("Poly Haven" in line and "CC0" in line for line in required)
+            and any("自研程序化体积云" in line and "第三方云层图片素材" in line for line in required)
             and any("Skycons" in line and "Meteocons" in line and "Bas Milius" in line for line in required),
+        "不再署名第三方云图": "Poly Haven" not in attr and "CC0" not in attr,
         "公有领域为空与其他 2 行": len(public) == 0 and len(other) == 2,
         "署名资源无禁用间隔号": chr(0xB7) not in attr and "气候态参考值" not in attr and "系统权限" not in attr,
     }

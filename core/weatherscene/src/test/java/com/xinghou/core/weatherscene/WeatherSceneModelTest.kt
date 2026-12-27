@@ -354,7 +354,11 @@ class WeatherSceneModelTest {
             val file = File(dir, name)
             assertTrue("missing $name", file.isFile && file.length() > 400)
         }
-        assertTrue(File(dir, "sources_manifest.json").isFile)
+        assertTrue(!File(dir, "sources_manifest.json").exists())
+        val manifest = File(dir, "assets_manifest.json").readText()
+        assertTrue("\"procedural\": true" in manifest)
+        assertTrue("\"thirdParty\": false" in manifest)
+        assertTrue("R=depth,G=light,B=density,A=coverage" in manifest)
     }
 
     private fun FramePlan.showLightning(): Boolean = lightningEnabled

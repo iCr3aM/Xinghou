@@ -2,7 +2,7 @@
 """生成设置页分组署名资源（feature/settings/src/main/res/raw/attribution.txt）。
 
 三段头：
-[REQUIRED] 字体许可 + 天气视觉素材署名（Poly Haven CC0、Skycons 公有领域、Meteocons MIT）
+[REQUIRED] 字体许可 + 自研体积云说明与雪花形态参考（Skycons 公有领域、Meteocons MIT）
 [PUBLIC]   0 条（保留空段以兼容解析器）
 [OTHER]    气候与天体基础资料汇总（2 行）
 
@@ -18,7 +18,7 @@ OUT = ROOT / "feature/settings/src/main/res/raw/attribution.txt"
 OFL_FILE = ROOT / "app/src/main/assets/licenses/SarasaGothic-OFL.txt"
 FONT_LINE = "界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。"
 WEATHER_LINES = [
-    "天气云型素材：Poly Haven CC0 1.0（Greg Zaal、Jarod Guest、Sergej Majboroda），随包附许可证文本。",
+    "云层为自研程序化体积云切片烘焙，不含第三方云层图片素材。",
     "雪花形态与运动参考：Skycons（公有领域，Dark Sky Company）、Meteocons（MIT，Copyright 2020-present Bas Milius）。",
 ]
 OTHER_LINES = [

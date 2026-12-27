@@ -634,7 +634,7 @@ def main() -> int:
     check("snowLayer(" in shader_src and "rainLayer(" in shader_src and "applyCloudBank(" in shader_src
           and "applyFog(" in shader_src and "uCloudCover" in shader_src and "uNoiseLut" in shader_src
           and "sampler3D" not in shader_src and "gl_FragDepth" not in shader_src
-          and "bloom" not in shader_src.lower() and "float cols = 18.0;" in shader_src
+          and "bloom" not in shader_src.lower() and "float cols = 42.0;" in shader_src
           and "texture(uSnowTex, (cellUV + q) * 0.5).a" in shader_src
           and "uCloudOvercast" in shader_src and "uCloudCumulo" in shader_src and "uCloudThin" in shader_src
           and "uCloudLayerA" in shader_src and "gasDeckScene(" in shader_src
