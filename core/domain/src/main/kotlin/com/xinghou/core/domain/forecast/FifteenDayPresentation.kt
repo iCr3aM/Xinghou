@@ -115,7 +115,7 @@ fun fifteenDayColumnPolicy(maxWidthDp: Float, textScale: Float, shortScreen: Boo
         textScale >= 1.35f -> 152f
         else -> 124f
     }
-    val curveStage = if (shortScreen) minOf(baseStage, 72f) else baseStage
+    val curveStage = if (shortScreen) minOf(baseStage, 52f) else baseStage
     return FifteenDayColumnPolicy(
         columnWidthDp = columnWidth,
         gapDp = gap,

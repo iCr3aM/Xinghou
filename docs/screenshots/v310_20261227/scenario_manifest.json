@@ -12,14 +12,6 @@
       "qemu_remaining": []
     },
     "stages": [
-      "default",
-      "life",
-      "extras",
-      "forms",
-      "daynight",
-      "frames",
-      "perf",
-      "lowend",
       "monkey",
       "talkback"
     ],
@@ -52,9 +44,206 @@
           "process_exited": true,
           "qemu_remaining": []
         }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 129.9,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 93.3,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 94.4,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 93.4,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 95.4,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 93.4,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 93.5,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 97.4,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 94.3,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 94.3,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [
+          "metrics FAIL: fifteen-today-padding on build/c13_raw/bounds/82_15day_landscape.xml"
+        ],
+        "seconds": 98.4,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "forms"
+        ],
+        "failures": [],
+        "seconds": 95.4,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "perf",
+          "lowend",
+          "monkey",
+          "talkback"
+        ],
+        "failures": [
+          "monkey: 压力测试后 App 不能正常交互",
+          "talkback: 首页未加载"
+        ],
+        "seconds": 312.2,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
+      },
+      {
+        "stages": [
+          "monkey",
+          "talkback"
+        ],
+        "failures": [],
+        "seconds": 364.7,
+        "cleanup": {
+          "adb_emu_kill": "OK: killing emulator, bye bye\r\r\nOK",
+          "process_exited": true,
+          "qemu_remaining": []
+        }
       }
     ],
-    "total_seconds": 3245.3
+    "total_seconds": 364.7
   },
   "life_advice_sheet": {
     "mars_day_icons": [
@@ -196,14 +385,6 @@
         "desc": ""
       },
       {
-        "text": "阿尔西亚山",
-        "desc": ""
-      },
-      {
-        "text": "火星",
-        "desc": ""
-      },
-      {
         "text": "奥林匹斯山",
         "desc": ""
       },
@@ -250,6 +431,14 @@
       {
         "text": "火星",
         "desc": ""
+      },
+      {
+        "text": "克律塞平原",
+        "desc": ""
+      },
+      {
+        "text": "火星",
+        "desc": ""
       }
     ],
     "太阳": [
@@ -270,7 +459,7 @@
         "desc": ""
       },
       {
-        "text": "太阳核心",
+        "text": "黑子本影",
         "desc": ""
       },
       {
@@ -278,7 +467,7 @@
         "desc": ""
       },
       {
-        "text": "黑子本影",
+        "text": "太阳核心",
         "desc": ""
       },
       {
@@ -416,7 +605,7 @@
     ]
   },
   "add_flow": {
-    "added_title": "阿尔西亚山",
+    "added_title": "奥林匹斯山",
     "direct_home_after_add": true
   },
   "credits": {
@@ -470,9 +659,9 @@
       "png": "45_home_everest_night.png"
     },
     "scene_region_differences": {
-      "day_vs_dusk": 17.456,
-      "dusk_vs_night": 40.765,
-      "day_vs_night": 54.199
+      "day_vs_dusk": 17.448,
+      "dusk_vs_night": 40.771,
+      "day_vs_night": 54.193
     }
   }
 }

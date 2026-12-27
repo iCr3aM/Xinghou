@@ -283,11 +283,11 @@ class FifteenDayPresentationTest {
         val normal = fifteenDayColumnPolicy(353f, 1.0f)
         val short = fifteenDayColumnPolicy(353f, 1.0f, shortScreen = true)
         assertEquals(124f, normal.curveStageHeightDp)
-        assertEquals(72f, short.curveStageHeightDp)
+        assertEquals(52f, short.curveStageHeightDp)
         assertEquals(normal.columnWidthDp, short.columnWidthDp)
         assertEquals(124f, fifteenDayColumnPolicy(353f, 1.0f, shortScreen = false).curveStageHeightDp)
-        // 大字号档短屏同样封顶 72dp，不抬高列宽
-        assertEquals(72f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).curveStageHeightDp)
+        // 大字号档短屏同样封顶 52dp，不抬高列宽
+        assertEquals(52f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).curveStageHeightDp)
         assertEquals(132f, fifteenDayColumnPolicy(353f, 2.0f, shortScreen = true).columnWidthDp)
     }
 }

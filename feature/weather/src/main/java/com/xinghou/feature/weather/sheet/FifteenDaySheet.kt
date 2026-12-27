@@ -151,17 +151,24 @@ private fun FifteenDayColumnStrip(
     val condLine = with(density) { AdaptiveTextTokens.Condition.base.lineHeight.toDp() }
     val metaLine = with(density) { AdaptiveTextTokens.Caption.base.lineHeight.toDp() }
     val valueLine = with(density) { AdaptiveTextTokens.RowValue.base.lineHeight.toDp() }
-    val topBlockHeight = labelLine + dateLine + 28.dp + condLine * 2f + 12.dp
+    val compact = shortScreen && textScale < 1.3f
+    val conditionLines = if (compact) 1 else 2
+    val captionLines = if (compact) 1 else 2
+    val glyphSize = if (compact) 20.dp else 28.dp
+    val topSpacer = if (compact) 2.dp else 4.dp
+    val topBlockHeight = labelLine + dateLine + glyphSize + topSpacer * 2f + condLine * conditionLines +
+        if (compact) 8.dp else 12.dp
     // 底部固定槽位：任一列存在夜间图标/夜间文案/风速/概率时，所有列统一预留等高槽位，保证风速基线一致。
     val hasAnyNightGlyph = rows.any { rowHasNight(it) }
     val hasAnyNightText = rows.any { stripNightPrefix(it.condition, it.nightCondition).isNotBlank() }
     val hasAnyWind = rows.any { it.wind?.shortText().orEmpty().isNotBlank() }
     val hasAnyProbability = rows.any { rowProbabilityText(it, special) != null }
-    val nightGlyphSlot = if (hasAnyNightGlyph) NightGlyphSlot else 0.dp
-    val nightTextSlot = if (hasAnyNightText) 2.dp + metaLine * 2f else 0.dp
-    val windSlot = if (hasAnyWind) 4.dp + metaLine * 2f else 0.dp
+    val nightGlyphSlot = if (hasAnyNightGlyph) (if (compact) 14.dp else NightGlyphSlot) else 0.dp
+    val nightTextSlot = if (hasAnyNightText) 2.dp + metaLine * captionLines else 0.dp
+    val windSlot = if (hasAnyWind) 4.dp + metaLine * captionLines else 0.dp
     val probabilitySlot = if (hasAnyProbability) 2.dp + metaLine else 0.dp
-    val bottomBlockHeight = nightGlyphSlot + nightTextSlot + windSlot + probabilitySlot + 12.dp
+    val bottomBlockHeight = nightGlyphSlot + nightTextSlot + windSlot + probabilitySlot +
+        if (compact) 8.dp else 12.dp
     val labelGapPx = with(density) { (valueLine + 4.dp).toPx() }
     val labelHalfPx = with(density) { (AdaptiveTextTokens.RowValue.base.lineHeight.toDp() / 2f).toPx() }
     val stageTopPx = with(density) { (12.dp + topBlockHeight).toPx() }
@@ -285,6 +292,11 @@ private fun FifteenDayColumnStrip(
                     hasAnyWind = hasAnyWind,
                     hasAnyProbability = hasAnyProbability,
                     captionLine = metaLine,
+                    conditionLines = conditionLines,
+                    captionLines = captionLines,
+                    glyphSize = glyphSize,
+                    topSpacer = topSpacer,
+                    nightGlyphSize = nightGlyphSlot,
                     phase = phase,
                 )
             }
@@ -310,6 +322,11 @@ private fun FifteenDayColumn(
     hasAnyWind: Boolean,
     hasAnyProbability: Boolean,
     captionLine: Dp,
+    conditionLines: Int = 2,
+    captionLines: Int = 2,
+    glyphSize: Dp = 28.dp,
+    topSpacer: Dp = 4.dp,
+    nightGlyphSize: Dp = NightGlyphSlot,
     phase: () -> Float = { 0f },
 ) {
     val colors = LocalXinghouColors.current
@@ -360,7 +377,7 @@ private fun FifteenDayColumn(
                         maxLines = 1,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(topSpacer))
                     XinghouText(
                         text = row.dateText,
                         role = AdaptiveTextTokens.RowMeta,
@@ -370,16 +387,16 @@ private fun FifteenDayColumn(
                         maxLines = 1,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Spacer(Modifier.height(4.dp))
-                    WeatherGlyph(kind = row.glyph, modifier = Modifier.size(28.dp), phase = phase)
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(topSpacer))
+                    WeatherGlyph(kind = row.glyph, modifier = Modifier.size(glyphSize), phase = phase)
+                    Spacer(Modifier.height(topSpacer))
                     XinghouText(
                         text = row.condition,
                         role = AdaptiveTextTokens.Condition,
                         color = colors.inkSecondary.copy(alpha = alpha),
                         textAlign = TextAlign.Center,
                         maxWidth = innerWidth,
-                        maxLines = 2,
+                        maxLines = conditionLines,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -422,9 +439,9 @@ private fun FifteenDayColumn(
                 ) {
                     if (hasAnyNightGlyph) {
                         if (hasNight) {
-                            WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(NightGlyphSlot), phase = phase)
+                            WeatherGlyph(kind = row.nightGlyph, modifier = Modifier.size(nightGlyphSize), phase = phase)
                         } else {
-                            Spacer(Modifier.height(NightGlyphSlot))
+                            Spacer(Modifier.height(nightGlyphSize))
                         }
                     }
                     if (hasAnyNightText) {
@@ -436,12 +453,12 @@ private fun FifteenDayColumn(
                                 color = colors.inkSecondary.copy(alpha = alpha),
                                 textAlign = TextAlign.Center,
                                 maxWidth = innerWidth,
-                                maxLines = 2,
-                                minLines = 2,
+                                maxLines = captionLines,
+                                minLines = captionLines,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         } else {
-                            Spacer(Modifier.height(captionLine * 2f))
+                            Spacer(Modifier.height(captionLine * captionLines))
                         }
                     }
                     if (hasAnyWind) {
@@ -453,12 +470,12 @@ private fun FifteenDayColumn(
                                 color = colors.inkSecondary.copy(alpha = alpha),
                                 textAlign = TextAlign.Center,
                                 maxWidth = innerWidth,
-                                maxLines = 2,
-                                minLines = 2,
+                                maxLines = captionLines,
+                                minLines = captionLines,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         } else {
-                            Spacer(Modifier.height(captionLine * 2f))
+                            Spacer(Modifier.height(captionLine * captionLines))
                         }
                     }
                     if (hasAnyProbability) {
