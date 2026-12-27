@@ -1,7 +1,7 @@
 # 气候特效稳定性重构审计与完整方案
 
 日期：2026-12-27  
-状态：审计与方案，待用户拍板；本文不修改任何生产代码。  
+状态：已被 [2026-12-27-weather-engine-motion-rewrite-design.md](2026-12-27-weather-engine-motion-rewrite-design.md) 取代，保留作问题定位与审计记录；本文不修改任何生产代码。  
 关联现状：`docs/14_v10_全量交叉审计与下一步待办.md` v3.16、`docs/superpowers/specs/2026-12-27-v315-gles-3dcloud-bodies-design.md`。
 
 ## 1. 结论摘要
