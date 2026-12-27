@@ -156,18 +156,47 @@ private fun ScaledShaderCanvas(
     }
 }
 
-private data class VeilLook(val strength: Float, val color: Color)
+private data class VeilLook(
+    val strength: Float,
+    val color: Color,
+    val cloudVeil: Float = 0f,
+    val snowHeavy: Float = 0f,
+    val mode: Float = 0f,
+)
 
-/** 按天气状态给温度区域叠加对应遮挡：尘暴尘幕、雨雪雨雾、金星硫酸霾、太阳热辉、深海冷雾等。 */
+/** 按天气状态给温度区域叠加对应遮挡：地球前景云丝/雨雾/近景雪，以及其他天体的尘霾/热辉/冷雾。 */
 private fun weatherVeilLook(body: CelestialBody, palette: HeroPalette): VeilLook? {
     val cond = body.condition
     if (palette.dustLevel > 0f) {
         return VeilLook(palette.dustLevel, Color(0xFFC58C52))
     }
     val kind = body.scene.kind
+    if (kind == SceneKind.EARTH_NIGHT_CLOUD) {
+        val phenomena = scenePhenomenaFor(kind, cond, body.solarElevationDeg)
+        val cloudVeil = foregroundCloudFor(kind, cond)
+        val rainy = cond.contains("雨") || cond.contains("雷")
+        val snowy = cond.contains("雪")
+        val mode = when {
+            rainy -> 1f
+            snowy -> 2f
+            cloudVeil > 0.01f -> 3f
+            else -> 0f
+        }
+        if (mode <= 0f) return null
+        val color = when {
+            snowy -> Color(0xFFD6E4F2)
+            rainy -> Color(0xFFB7D0EA)
+            else -> Color(0xFFB6C6DA)
+        }
+        return VeilLook(
+            strength = if (mode == 3f) 0f else 0.38f,
+            color = color,
+            cloudVeil = cloudVeil,
+            snowHeavy = phenomena.snowHeaviness,
+            mode = mode,
+        )
+    }
     return when {
-        kind == SceneKind.EARTH_NIGHT_CLOUD && (cond.contains("雨") || cond.contains("雪") || cond.contains("雷")) ->
-            VeilLook(0.38f, if (cond.contains("雪")) Color(0xFFD6E4F2) else Color(0xFFA9C8E6))
         kind == SceneKind.VENUS_CLOUD -> VeilLook(0.34f, Color(0xFFD49B55))
         kind == SceneKind.SUN_PHOTOSPHERE -> VeilLook(0.26f, Color(0xFFFFC46A))
         kind == SceneKind.DEEP_SEA -> VeilLook(0.30f, Color(0xFF7FB7DC))
@@ -216,18 +245,17 @@ fun WeatherVeil(
             modifier = modifier,
             layers = quality.tier().layerCount.coerceAtLeast(1),
             phaseProvider = phaseProvider,
-            snow = body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD && body.condition.contains("雪"),
+            snow = look.mode == 2f,
+            cloudVeil = look.cloudVeil,
+            snowHeaviness = look.snowHeavy,
         )
         return
     }
     val brush = remember(shader) { ShaderBrush(shader) }
     val veil = look.color
     val detail = quality.tier().cloudSteps.coerceAtLeast(1).toFloat()
-    val veilMode = when {
-        body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD &&
-            (body.condition.contains("雨") || body.condition.contains("雷")) -> 1f
-        body.scene.kind == SceneKind.EARTH_NIGHT_CLOUD && body.condition.contains("雪") -> 2f
-        else -> 0f
+    val veilPhenomena = remember(body.scene.kind, body.condition, body.solarElevationDeg) {
+        scenePhenomenaFor(body.scene.kind, body.condition, body.solarElevationDeg)
     }
     ScaledShaderCanvas(quality = quality, modifier = modifier) { widthPx, heightPx ->
         val effectivePhase = phaseProvider?.invoke() ?: phase
@@ -235,10 +263,11 @@ fun WeatherVeil(
         shader.setFloatUniform("iPhase", effectivePhase)
         shader.setFloatUniform("uDetail", detail)
         shader.setFloatUniform("uDust", look.strength)
-        val veilPhenomena = scenePhenomenaFor(body.scene.kind, body.condition, body.solarElevationDeg)
+        shader.setFloatUniform("uCloudVeil", look.cloudVeil)
+        shader.setFloatUniform("uSnowHeavy", look.snowHeavy)
         shader.setFloatUniform("uPhenomena3", veilPhenomena.frost, veilPhenomena.raindrop, veilPhenomena.methaneLake, veilPhenomena.geyser)
         shader.setFloatUniform("uColor", veil.red, veil.green, veil.blue)
-        shader.setFloatUniform("uVeilMode", veilMode)
+        shader.setFloatUniform("uVeilMode", look.mode)
         drawRect(brush = brush)
     }
 }
@@ -274,6 +303,7 @@ private fun SkyShaderScene(
         shader.setFloatUniform("uDust", look.dust)
         shader.setFloatUniform("uCloud", look.cloud)
         shader.setFloatUniform("uPrecip", look.precip)
+        shader.setFloatUniform("uSnowHeavy", look.phenomena.snowHeaviness)
         shader.setFloatUniform("uTop", look.top.red, look.top.green, look.top.blue)
         shader.setFloatUniform("uMid", look.mid.red, look.mid.green, look.mid.blue)
         shader.setFloatUniform("uBot", look.bottom.red, look.bottom.green, look.bottom.blue)
@@ -433,27 +463,47 @@ float starfield(float2 p, float t, float thresh) {
     float d = smoothstep(0.36, 0.0, length(f));
     return on * tw * d;
 }
-// 一层下落雪花：网格哈希 + 竖向落到屏幕下方 + 正弦左右摆动（不整体横移），无 fBm 采样成本。
-float snowLayer(float2 p, float sec, float scale, float speed, float sizeScale, float seed, float drift, float density) {
-    float2 lp = p * scale;
-    lp.y -= sec * speed * scale;
-    lp.x += sin(sec * 0.9 + seed + p.y * 2.4) * drift;
-    float2 cell = floor(lp);
-    float2 f = fract(lp) - 0.5;
+// 一层八边形雪花：对齐小米 snow_screen_fragment_shader 的“深度分层 + 八边形 + x 随 y 倾斜”思路，
+// 改用纯哈希避免贴图采样；front=1 为文字上层近景层（更大更快），front=0 为后景层。
+float snowFlakeLayer(float2 p, float sec, float layer, float heavy, float front) {
+    float depth = mix(4.8, 3.6, heavy);
+    float spacing = layer * depth;
+    float density = mix(1.25, 2.55, heavy) * (front > 0.5 ? 0.85 : 1.0);
+    float2 depUV = p * spacing;
+    float slant = (hash21(float2(layer, 7.3)) - 0.5) * 0.20;
+    depUV.x += depUV.y * slant;
+    depUV.x += sin(sec * (0.35 + 0.07 * layer) + layer * 2.7 + p.y * 1.6) * 0.10;
+    float screenSpeed = (front > 0.5 ? 0.20 : 0.115) * (0.72 + 0.28 * heavy)
+        * (front > 0.5 ? (1.22 - 0.16 * (layer - 1.0)) : (1.0 + 0.10 * (layer - 2.5)));
+    depUV.y -= sec * screenSpeed * spacing;
+    float2 cell = floor(depUV);
+    float2 f = fract(depUV) - 0.5;
+    float seed = layer * 13.7 + (front > 0.5 ? 37.0 : 0.0);
     float h = hash21(cell + seed);
-    float present = step(1.0 - density, h);
-    float2 off = (float2(hash21(cell + float2(2.1 + seed, 6.3 + seed)), hash21(cell + float2(8.1 + seed, 4.3 + seed))) - 0.5) * 0.5;
-    float radius = (0.075 + 0.045 * hash21(cell + float2(9.7 + seed, 1.3 + seed))) * sizeScale;
-    float flake = smoothstep(radius, radius * 0.18, length(f - off));
-    float twinkle = 0.82 + 0.18 * sin(sec * 2.0 + h * 6.2832);
-    return flake * present * twinkle;
+    float prob = clamp(0.58 * density / max(layer, 1.0), 0.0, 0.85);
+    float present = step(1.0 - prob, hash21(cell + float2(seed + 5.3, seed + 5.3)));
+    float2 posOff = (float2(hash21(cell + float2(seed + 1.7, seed + 1.7)), hash21(cell + float2(seed + 9.1, seed + 9.1))) - 0.5) * 0.55;
+    float2 q = abs(f - posOff);
+    float d = 0.6 * max(q.x - q.y, q.x + q.y) + max(q.x, q.y);
+    float depthSize = front > 0.5 ? (1.90 - 0.55 * (layer - 1.0)) : (0.55 - 0.07 * (layer - 2.5));
+    float radius = (0.0022 + 0.0024 * h) * spacing * depthSize * (1.0 + 0.30 * heavy);
+    float flake = 1.0 - smoothstep(radius * 0.35, radius, d);
+    float twinkle = 0.86 + 0.14 * sin(sec * 1.8 + h * 6.2832);
+    float alpha = (0.55 + 0.35 * h) / (1.0 + 0.055 * layer * depth);
+    return flake * present * twinkle * alpha;
 }
-float snowField(float2 p, float t, float cloud) {
+float snowField(float2 p, float t, float heavy, float front) {
     float sec = t * 26.0;
-    float density = 0.06 + 0.06 * cloud;
-    float s = snowLayer(p, sec, 30.0, 0.20, 1.0, 0.0, 0.42, density * 0.85) * 0.85;
-    s += snowLayer(p, sec, 44.0, 0.14, 0.78, 11.7, 0.34, density) * 1.0;
-    s += snowLayer(p, sec, 60.0, 0.10, 0.58, 23.1, 0.26, density * 1.3) * 1.15;
+    float h = clamp(heavy, 0.0, 1.0);
+    float s = 0.0;
+    if (front > 0.5) {
+        s += snowFlakeLayer(p, sec, 1.1, h, front) * 0.95;
+        s += snowFlakeLayer(p, sec, 1.8, h, front) * 0.78;
+    } else {
+        s += snowFlakeLayer(p, sec, 2.8, h, front) * 0.86;
+        s += snowFlakeLayer(p, sec, 3.8, h, front) * 0.70;
+        s += snowFlakeLayer(p, sec, 4.8, h, front) * 0.56;
+    }
     return clamp(s, 0.0, 1.0);
 }
 // 云内闪电（IC）：按 6 秒槽位哈希离散击穿，只在云体局部做 3 次指数衰减脉冲，
@@ -463,11 +513,11 @@ float lightningFlash(float2 uv, float t, float seed) {
     float slotPos = sec / 6.0 + seed;
     float slot = floor(slotPos);
     float local = fract(slotPos) * 6.0;
-    float active = step(hash21(float2(slot, seed + 1.7)), 0.38);
+    float strikeOn = step(hash21(float2(slot, seed + 1.7)), 0.38);
     float p1 = exp(-abs(local - 0.18) * 30.0);
     float p2 = exp(-abs(local - 0.50) * 38.0) * 0.70;
     float p3 = exp(-abs(local - 0.84) * 48.0) * 0.42;
-    float env = (p1 + p2 + p3) * active;
+    float env = (p1 + p2 + p3) * strikeOn;
     float2 c = float2(0.26 + 0.48 * hash21(float2(slot, 3.1)), 0.26 + 0.24 * hash21(float2(slot, 7.7)));
     float2 d = float2((uv.x - c.x) * 1.15, uv.y - c.y);
     float r2 = 0.04 + 0.02 * hash21(float2(slot, 9.4));
@@ -497,6 +547,7 @@ uniform float uMode;
 uniform float uDust;
 uniform float uCloud;
 uniform float uPrecip;
+uniform float uSnowHeavy;
 uniform float3 uTop;
 uniform float3 uMid;
 uniform float3 uBot;
@@ -564,7 +615,8 @@ half4 main(float2 fragCoord) {
         float c2 = fbm(q * 2.5 + float2(flow * 1.6, 0.8));
         float cov = smoothstep(0.54 - 0.16 * uCloud, 0.80, c1 * 0.76 + c2 * 0.32);
         float shade = clamp((c1 - fbm(q + float2(flow - 0.07, 0.06))) * 5.5 + 0.55, 0.18, 1.0);
-        float3 cc = mix(uCloudColor * 0.42, uCloudColor * 1.22, shade);
+        float snowy = smoothstep(1.5, 1.9, uPrecip);
+        float3 cc = mix(uCloudColor * 0.42, uCloudColor * 1.22, shade) * (1.0 - 0.18 * snowy);
         col = mix(col, cc, cov * (0.20 + 0.52 * uCloud));
         // 雷暴闪电：云内随机放电闪光（仅雷雨条件），局部多脉冲照亮云体
         if (uPhenomena2.x > 0.01) {
@@ -580,7 +632,7 @@ half4 main(float2 fragCoord) {
             float rain = step(0.972, hash21(rc)) * smoothstep(0.16, 0.02, rd);
             col += float3(0.68, 0.85, 0.96) * rain * 0.34 * smoothstep(0.12, 0.32, uv.y);
         } else if (uPrecip > 1.5) {
-            col += float3(0.92, 0.95, 1.0) * snowField(p, t, uCloud) * 0.62 * smoothstep(0.02, 0.14, uv.y);
+            col += float3(0.88, 0.93, 1.0) * snowField(p, t, uSnowHeavy, 0.0) * 0.72 * smoothstep(0.02, 0.14, uv.y);
         }
         // 霜花/雨滴屏幕贴附（仅对应天气条件）
         if (uPhenomena3.x > 0.01) {
@@ -692,12 +744,19 @@ half4 main(float2 fragCoord) {
     } else if (uMode < 8.5) {
         // ?????????????????????/????????
         float skyVertical = smoothstep(0.0, 1.0, uv.y);
+        float snowy = smoothstep(1.5, 1.9, uPrecip);
+        float precipSky = smoothstep(0.5, 1.5, uPrecip);
         float3 skyHigh = mix(float3(0.10, 0.26, 0.54), float3(0.015, 0.030, 0.082), uNight);
         float3 skyLow = mix(float3(0.56, 0.74, 0.92), float3(0.09, 0.15, 0.27), uNight);
-        col = mix(skyHigh, skyLow, skyVertical);
-        col += float3(0.95, 0.45, 0.22) * exp(-abs(uv.y - 0.52) * 7.0) * 0.18 * uDaylight * (1.0 - uDaylight);
+        float3 clearSky = mix(skyHigh, skyLow, skyVertical);
+        // 雨雪阴天改用页面气候色板（珠峰降雪从亮蓝晴天切到阴雪蓝灰，避免白雪点像星点）
+        float3 wetHigh = mix(uTop, uMid, 0.30);
+        float3 wetLow = mix(uMid, uBot, 0.22);
+        float3 wetSky = mix(wetHigh, wetLow, skyVertical) * (1.0 - 0.08 * snowy);
+        col = mix(clearSky, wetSky, precipSky);
+        col += float3(0.95, 0.45, 0.22) * exp(-abs(uv.y - 0.52) * 7.0) * 0.18 * uDaylight * (1.0 - uDaylight) * (1.0 - precipSky);
         if (uNight > 0.5) {
-            col += float3(0.85, 0.90, 1.0) * starfield(p * 140.0, t, 0.984) * 0.95;
+            col += float3(0.85, 0.90, 1.0) * starfield(p * 140.0, t, 0.984) * 0.95 * (1.0 - 0.75 * precipSky);
             float bd = (uv.y - 0.30 - 0.10 * sin(uv.x * 3.0 + 0.8)) * 4.6;
             float band = exp(-bd * bd);
             float dustBand = fbm(p * float2(3.0, 6.0) + float2(t * 0.02, 0.0));
@@ -715,11 +774,11 @@ half4 main(float2 fragCoord) {
         } else {
             float2 sd = float2((uv.x - uSunPos.x) * aspect, uv.y - uSunPos.y);
             float sdLen = length(sd);
-            col += uSunColor * exp(-sdLen * 3.6) * 0.42;
-            col = mix(col, uSunColor, smoothstep(0.055, 0.018, sdLen) * 0.80);
+            col += uSunColor * exp(-sdLen * 3.6) * 0.42 * (1.0 - 0.60 * precipSky);
+            col = mix(col, uSunColor, smoothstep(0.055, 0.018, sdLen) * 0.80 * (1.0 - 0.50 * precipSky));
             float halo = smoothstep(0.012, 0.0, abs(sdLen - 0.30)) * 0.32;
             float parhelia = smoothstep(0.022, 0.0, length(float2(abs(sd.x) - 0.32, sd.y * 1.4))) * 0.42;
-            col += uSunColor * (halo * 0.5 + parhelia * 0.7) * (0.35 + 0.65 * uCloud);
+            col += uSunColor * (halo * 0.5 + parhelia * 0.7) * (0.35 + 0.65 * uCloud) * (1.0 - 0.65 * precipSky);
         }
         // 全屏体积云：2 次 fbm + 2 次单层噪声，较旧 4 次 fbm 方案减少约 40% 噪声采样
         float2 cloudUv = float2(uv.x * 2.4 + t * 0.05, uv.y * 2.8 - t * 0.025);
@@ -729,13 +788,15 @@ half4 main(float2 fragCoord) {
         float cloudField = clamp(cloudLow * 0.58 + cloudMid * 0.30 + cloudHigh * 0.12, 0.0, 1.0);
         float cloudMask = smoothstep(0.30 - uCloud * 0.12, 0.80, cloudField) * (0.46 + 0.54 * uCloud);
         float cloudShade = clamp(0.38 + (cloudLow - vnoise(cloudUv * 0.75 + float2(0.12, 0.78))) * 2.6, 0.12, 1.0);
-        float3 cloudLight = mix(float3(0.94, 0.98, 1.0), float3(0.26, 0.34, 0.50), uNight);
-        float3 cloudDark = mix(float3(0.42, 0.54, 0.72), float3(0.035, 0.055, 0.11), uNight);
+        float3 dayCloudLight = mix(float3(0.94, 0.98, 1.0), float3(0.72, 0.79, 0.90), snowy);
+        float3 dayCloudDark = mix(float3(0.42, 0.54, 0.72), float3(0.34, 0.43, 0.58), snowy);
+        float3 cloudLight = mix(dayCloudLight, float3(0.26, 0.34, 0.50), uNight);
+        float3 cloudDark = mix(dayCloudDark, float3(0.035, 0.055, 0.11), uNight);
         float3 volumeCloud = mix(cloudDark, cloudLight, cloudShade);
         float2 lightVector = normalize(float2(uLightDir.x, -uLightDir.y));
         float cloudRim = smoothstep(0.18, 0.90, dot(normalize(float2(cloudMid - 0.5, cloudHigh - 0.5)), lightVector));
         volumeCloud *= mix(0.70, 1.18, cloudRim);
-        col = mix(col, volumeCloud, cloudMask * 0.72);
+        col = mix(col, volumeCloud, cloudMask * mix(0.72, 0.92, snowy));
         col += cloudLight * exp(-cloudField * 7.0) * (0.05 + 0.16 * uCloud);
         if (uPrecip > 0.5 && uPrecip < 1.5) {
             float2 rg = float2(p.x * 90.0, p.y * 26.0 - t * 290.0);
@@ -746,7 +807,7 @@ half4 main(float2 fragCoord) {
             float rain = step(0.972, hash21(rc)) * smoothstep(0.16, 0.02, rd);
             col += float3(0.68, 0.85, 0.96) * rain * 0.30 * smoothstep(0.10, 0.28, uv.y);
         } else if (uPrecip > 1.5) {
-            col += float3(0.94, 0.97, 1.0) * snowField(p, t, uCloud) * 0.68 * smoothstep(0.02, 0.12, uv.y);
+            col += float3(0.90, 0.94, 1.0) * snowField(p, t, uSnowHeavy, 0.0) * 0.92 * smoothstep(0.02, 0.12, uv.y);
         }
         if (uPhenomena2.x > 0.01) {
             float lf = lightningFlash(uv, t, 3.7);
@@ -1040,58 +1101,69 @@ uniform float2 iResolution;
 uniform float iPhase;
 uniform float uDetail;
 uniform float uDust;
+uniform float uCloudVeil;
+uniform float uSnowHeavy;
 uniform float4 uPhenomena3;
 uniform float uVeilMode;
 uniform float3 uColor;
 $NOISE_COMMON
 half4 main(float2 fragCoord) {
-    if (uDust <= 0.01) {
+    if (uDust <= 0.01 && uCloudVeil <= 0.01) {
         return half4(0.0);
     }
     float aspect = iResolution.x / iResolution.y;
     float2 uv = fragCoord / iResolution;
     float2 p = float2(uv.x * aspect, uv.y);
     float t = iPhase;
-    // 雨/雪雾化与贴屏：单层噪声 + 粒子网格，避免全屏 4 次 fbm 叠绘（珠峰降雪主路径）
-    if (uVeilMode > 0.5 && uVeilMode < 1.5) {
-        float mist = vnoise(float2(p.x * 1.6 + t * 0.05, p.y * 2.4 + t * 0.02));
-        float lower = smoothstep(0.16, 0.78, uv.y);
-        float alpha = uDust * (0.06 + 0.22 * smoothstep(0.35, 0.82, mist) * lower);
-        float2 dg = float2(p.x * 12.0, p.y * 18.0);
-        float2 dc = floor(dg);
-        float2 df = fract(dg) - 0.5;
-        float2 doff = (float2(hash21(dc + 2.3), hash21(dc + 5.9)) - 0.5) * 0.6;
-        float dd = length(df - doff);
-        alpha += uDust * smoothstep(0.16, 0.05, dd) * 0.20;
-        alpha += uDust * smoothstep(0.09, 0.0, dd) * 0.12;
-        alpha = clamp(alpha, 0.0, 0.86);
-        return half4(uColor * alpha, alpha);
+    float alpha = 0.0;
+    // 前景云丝：2 次 vnoise 叠出缓慢漂移的薄云，从温度文字上方掠过（仅 uCloudVeil>0 时执行）
+    if (uCloudVeil > 0.01) {
+        float w1 = vnoise(float2(p.x * 1.15 + t * 0.035, p.y * 2.05 + 0.4));
+        float w2 = vnoise(float2(p.x * 2.45 - t * 0.052, p.y * 4.10 + 1.1));
+        float wisps = smoothstep(0.42, 0.78, w1 * 0.72 + w2 * 0.34);
+        float band = smoothstep(0.04, 0.42, uv.y) * (1.0 - smoothstep(0.90, 1.0, uv.y));
+        alpha += uCloudVeil * wisps * band * 0.30;
     }
-    if (uVeilMode > 1.5) {
-        float mist = vnoise(float2(p.x * 1.8 + t * 0.04, p.y * 2.8 - t * 0.01));
-        float lower = smoothstep(0.10, 0.82, uv.y);
-        float alpha = uDust * (0.08 + 0.26 * smoothstep(0.32, 0.82, mist) * lower);
-        float frostN = vnoise(p * float2(5.0, 8.0) + float2(0.0, t * 0.03));
-        float edge = smoothstep(0.22, 0.0, uv.y) + smoothstep(0.84, 1.0, uv.y);
-        alpha += uDust * smoothstep(0.55, 0.88, frostN) * edge * 0.30 * max(uPhenomena3.x, 0.35);
-        alpha = clamp(alpha, 0.0, 0.86);
-        return half4(uColor * alpha, alpha);
+    if (uDust > 0.01) {
+        if (uVeilMode > 0.5 && uVeilMode < 1.5) {
+            // 雨：薄雾 + 玻璃水珠（单层噪声，避免全屏 4×fbm）
+            float mist = vnoise(float2(p.x * 1.6 + t * 0.05, p.y * 2.4 + t * 0.02));
+            float lower = smoothstep(0.16, 0.78, uv.y);
+            alpha += uDust * (0.06 + 0.22 * smoothstep(0.35, 0.82, mist) * lower);
+            float2 dg = float2(p.x * 12.0, p.y * 18.0);
+            float2 dc = floor(dg);
+            float2 df = fract(dg) - 0.5;
+            float2 doff = (float2(hash21(dc + 2.3), hash21(dc + 5.9)) - 0.5) * 0.6;
+            float dd = length(df - doff);
+            alpha += uDust * smoothstep(0.16, 0.05, dd) * 0.20;
+            alpha += uDust * smoothstep(0.09, 0.0, dd) * 0.12;
+        } else if (uVeilMode > 1.5) {
+            // 雪：薄雾 + 边角结霜 + 前景 2 层近景雪（覆盖文字）
+            float mist = vnoise(float2(p.x * 1.8 + t * 0.04, p.y * 2.8 - t * 0.01));
+            float lower = smoothstep(0.10, 0.82, uv.y);
+            alpha += uDust * (0.08 + 0.26 * smoothstep(0.32, 0.82, mist) * lower);
+            float frostN = vnoise(p * float2(5.0, 8.0) + float2(0.0, t * 0.03));
+            float edge = smoothstep(0.22, 0.0, uv.y) + smoothstep(0.84, 1.0, uv.y);
+            alpha += uDust * smoothstep(0.55, 0.88, frostN) * edge * 0.30 * max(uPhenomena3.x, 0.35);
+            alpha += snowField(p, t, uSnowHeavy, 1.0) * 0.92;
+        } else {
+            // 尘暴/硫酸霾/热辉/冷雾等既有雾团（非地球降水路径保持不变）
+            float flow = t * 2.2;
+            float2 q = p * float2(1.5, 2.8);
+            float w = fbm(q * 0.7 + float2(flow * 0.4, 0.0));
+            float n = fbm(q + float2(flow, 0.0) + float2(w, -w) * 1.3);
+            float n2 = fbm(q * 2.6 + float2(flow * 1.6, 1.2));
+            float cloud = smoothstep(0.30, 0.66, n * 0.8 + n2 * 0.28);
+            float lower = smoothstep(0.10, 0.46, uv.y);
+            float streak = pow(vnoise(float2(p.x * 3.2 - t * 8.0, p.y * 20.0 + t * 2.0)), 5.0);
+            float2 qNear = p * float2(2.4, 3.6);
+            float nearN = fbm(qNear + float2(flow * 1.4, 0.0) + float2(w, -w) * 1.1);
+            float nearCloud = smoothstep(0.36, 0.72, nearN);
+            float nearLower = smoothstep(0.18, 0.62, uv.y);
+            alpha += uDust * (0.18 + 0.64 * cloud * lower + 0.34 * streak * smoothstep(0.24, 0.50, uv.y));
+            alpha += uDust * (0.10 + 0.36 * nearCloud * nearLower);
+        }
     }
-    float flow = t * 2.2;
-    float2 q = p * float2(1.5, 2.8);
-    float w = fbm(q * 0.7 + float2(flow * 0.4, 0.0));
-    float n = fbm(q + float2(flow, 0.0) + float2(w, -w) * 1.3);
-    float n2 = fbm(q * 2.6 + float2(flow * 1.6, 1.2));
-    float cloud = smoothstep(0.30, 0.66, n * 0.8 + n2 * 0.28);
-    float lower = smoothstep(0.10, 0.46, uv.y);
-    float streak = pow(vnoise(float2(p.x * 3.2 - t * 8.0, p.y * 20.0 + t * 2.0)), 5.0);
-    // 第二层更近的雾团：视差更强，随天气强度抬升，形成"近景遮蔽 + 远景透出"的层次
-    float2 qNear = p * float2(2.4, 3.6);
-    float nearN = fbm(qNear + float2(flow * 1.4, 0.0) + float2(w, -w) * 1.1);
-    float nearCloud = smoothstep(0.36, 0.72, nearN);
-    float nearLower = smoothstep(0.18, 0.62, uv.y);
-    float alpha = uDust * (0.18 + 0.64 * cloud * lower + 0.34 * streak * smoothstep(0.24, 0.50, uv.y));
-    alpha += uDust * (0.10 + 0.36 * nearCloud * nearLower);
     alpha = clamp(alpha, 0.0, 0.86);
     return half4(uColor * alpha, alpha);
 }

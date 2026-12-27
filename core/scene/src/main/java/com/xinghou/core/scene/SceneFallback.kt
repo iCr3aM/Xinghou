@@ -162,14 +162,35 @@ fun SoftWeatherVeil(
     layers: Int = 2,
     phaseProvider: (() -> Float)? = null,
     snow: Boolean = false,
+    cloudVeil: Float = 0f,
+    snowHeaviness: Float = 0f,
 ) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         val p = phaseProvider?.invoke() ?: phase
+        if (cloudVeil > 0.01f) {
+            // 前景云丝（文字上层）：低透明度柔团横向缓移，对应 AGSL 的 uCloudVeil 分支
+            val count = 3
+            repeat(count) { i ->
+                val cx = softMod(w * (0.12f + i * 0.38f) + p * w * (0.30f + i * 0.08f), w * 1.35f) - w * 0.18f
+                val cy = h * (0.24f + i * 0.085f)
+                val rx = w * (0.58f - i * 0.07f) * 0.5f
+                val ry = h * (0.09f + 0.025f * cloudVeil) * 0.5f
+                drawSoftGlow(
+                    color = color,
+                    center = Offset(cx + rx, cy + ry),
+                    radiusX = rx,
+                    radiusY = ry,
+                    alpha = 0.16f * cloudVeil * (1f - i * 0.12f),
+                )
+            }
+        }
+        if (strength <= 0.01f) return@Canvas
         if (snow) {
-            // 降雪回退：与 AGSL 同向的竖向落雪 + 正弦摆动，不出现横向飘移或斜线雨丝。
+            // 降雪回退：与 AGSL 同向的竖向落雪 + 正弦摆动；近景层在文字上方，远景层留给场景
             val sec = p * 26f
+            val heavy = snowHeaviness.coerceIn(0f, 1f)
             drawRect(
                 brush = Brush.verticalGradient(
                     listOf(Color.Transparent, color.copy(alpha = 0.55f)),
@@ -180,18 +201,19 @@ fun SoftWeatherVeil(
                 size = Size(w, h * 0.65f),
                 alpha = (0.06f + 0.14f * strength).coerceAtMost(0.24f),
             )
-            repeat(108) { i ->
-                val layer = i % 3
-                val speed = 0.20f - layer * 0.045f
+            val count = (56 + 76 * heavy).toInt()
+            repeat(count) { i ->
+                val layer = i % 2
+                val speed = (0.20f - layer * 0.04f) * (0.75f + 0.25f * heavy)
                 val y = softMod(softRnd(i, 23) + sec * speed, 1f)
-                val x = softMod(softRnd(i, 17) + 0.045f * sin(sec * 0.9f + i * 1.7f) + sec * 0.012f, 1f)
-                val radiusDp = (1.1f + softRnd(i, 31) * 1.5f) * (1f - layer * 0.22f)
-                val twinkle = 0.78f + 0.22f * sin(sec * 2f + i * 2.3f)
+                val x = softMod(softRnd(i, 17) + 0.028f * sin(sec * 0.9f + i * 1.7f), 1f)
+                val radiusDp = (1.1f + softRnd(i, 31) * 1.5f) * (1.18f - layer * 0.28f) * (0.85f + 0.25f * heavy)
+                val twinkle = 0.86f + 0.14f * sin(sec * 1.8f + i * 2.3f)
                 drawCircle(
                     color = color,
                     radius = radiusDp.dp.toPx(),
                     center = Offset(x * w, y * h),
-                    alpha = (0.34f + 0.34f * softRnd(i, 41)) * twinkle * (1f - 0.18f * layer),
+                    alpha = (0.34f + 0.30f * softRnd(i, 41)) * twinkle * (1f - 0.16f * layer),
                 )
             }
             return@Canvas

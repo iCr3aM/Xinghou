@@ -92,11 +92,11 @@ float lightningFlashG(vec2 uvTop, float phase, float seed) {
     float slotPos = sec / 6.0 + seed;
     float slot = floor(slotPos);
     float local = fract(slotPos) * 6.0;
-    float active = step(hash21(vec2(slot, seed + 1.7)), 0.38);
+    float strikeOn = step(hash21(vec2(slot, seed + 1.7)), 0.38);
     float p1 = exp(-abs(local - 0.18) * 30.0);
     float p2 = exp(-abs(local - 0.50) * 38.0) * 0.70;
     float p3 = exp(-abs(local - 0.84) * 48.0) * 0.42;
-    float env = (p1 + p2 + p3) * active;
+    float env = (p1 + p2 + p3) * strikeOn;
     vec2 c = vec2(0.26 + 0.48 * hash21(vec2(slot, 3.1)), 0.26 + 0.24 * hash21(vec2(slot, 7.7)));
     vec2 d = vec2((uvTop.x - c.x) * 1.15, uvTop.y - c.y);
     float r2 = 0.04 + 0.02 * hash21(vec2(slot, 9.4));

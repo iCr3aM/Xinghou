@@ -169,21 +169,47 @@ def audit_logic_guards() -> None:
           "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
     soft_scene_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt")
     fallback_scene_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt")
-    check("float snowLayer(" in shader_src and "float snowField(" in shader_src
-          and "lp.y -= sec * speed * scale;" in shader_src
-          and "lp.x += sin(sec * 0.9 + seed + p.y * 2.4) * drift;" in shader_src
-          and "snowField(p, t, uCloud)" in shader_src
+    check("float snowFlakeLayer(" in shader_src
+          and "float snowField(float2 p, float t, float heavy, float front)" in shader_src
+          and "depUV.y -= sec * screenSpeed * spacing;" in shader_src
+          and "0.6 * max(q.x - q.y, q.x + q.y) + max(q.x, q.y)" in shader_src
+          and "1.0 - smoothstep(radius * 0.35, radius, d)" in shader_src
+          and "0.01 * abs(2.0 * fract(10.0 * q.yx)" not in shader_src
+          and "snowField(p, t, uSnowHeavy, 0.0)" in shader_src
+          and "snowField(p, t, uSnowHeavy, 1.0)" in shader_src
+          and "snowField(p, t, uCloud)" not in shader_src
           and "sg.y += t * 10.0" not in shader_src
           and "float2 sg = p * 70.0;" not in shader_src
           and "bg = float2(uv.x * 42.0 - t * 18.0" not in shader_src
           and "smoothstep(0.11, 0.02, sdist)" not in shader_src
-          and "fun snowLayer(" in soft_scene_src and "fun snowField(" in soft_scene_src
-          and "ly = py * scale - sec * speed * scale" in soft_scene_src
-          and "snowField(cloud)" in soft_scene_src
+          and "fun snowFlakeLayer(" in soft_scene_src
+          and "fun snowField(heavy: Float, front: Float)" in soft_scene_src
+          and "depY = py * spacing - sec * screenSpeed * spacing" in soft_scene_src
+          and "snowField(ph.snowHeaviness, 0f)" in soft_scene_src
           and "snow: Boolean = false" in fallback_scene_src
-          and "sec * speed" in fallback_scene_src and "sin(sec * 0.9f" in fallback_scene_src,
-          "场景守卫：降雪为多图层竖向匀速下落 + 轻幅正弦摆动，三路径同源，禁止整体横移/倒落/静态闪烁旧实现",
-          "AGSL snowLayer/snowField + 软件回退 + SoftWeatherVeil")
+          and "cloudVeil: Float = 0f" in fallback_scene_src
+          and "snowHeaviness: Float = 0f" in fallback_scene_src
+          and "val count = (56 + 76 * heavy).toInt()" in fallback_scene_src
+          and "sec * 0.012f" not in fallback_scene_src,
+          "场景守卫：降雪改为小米式深度分层八边形雪花（后景 3 层 + 前景 2 层、雪强驱动、竖向落雪仅轻摆），禁止亮斑/横移/倒落旧实现",
+          "AGSL snowFlakeLayer/snowField + 软件回退 + SoftWeatherVeil")
+    check("uniform float uCloudVeil;" in shader_src and "uniform float uSnowHeavy;" in shader_src
+          and "if (uCloudVeil > 0.01)" in shader_src
+          and "alpha += uCloudVeil * wisps * band * 0.30;" in shader_src
+          and "shader.setFloatUniform(\"uCloudVeil\", look.cloudVeil)" in shader_src
+          and "shader.setFloatUniform(\"uSnowHeavy\", look.snowHeavy)" in shader_src
+          and "shader.setFloatUniform(\"uSnowHeavy\", look.phenomena.snowHeaviness)" in shader_src
+          and "foregroundCloudFor(kind, cond)" in shader_src
+          and "cloudVeil = cloudVeil" in shader_src
+          and "snow = look.mode == 2f" in shader_src
+          and "cloudVeil = look.cloudVeil" in shader_src
+          and "float3 wetHigh = mix(uTop, uMid, 0.30);" in shader_src
+          and "mix(clearSky, wetSky, precipSky)" in shader_src
+          and "val wetHigh = mixc(top, mid, 0.30f)" in soft_scene_src
+          and "val clearSky = mixc(skyHigh, skyLow, skyVertical)" in soft_scene_src
+          and "foregroundCloudFor(" in read("core/scene/src/main/java/com/xinghou/core/scene/ScenePhenomena.kt"),
+          "云遮字与高山雪天守卫：VEIL 前景云丝 uCloudVeil + 前景雪 uSnowHeavy + 高山雨雪切到 uTop/uMid/uBot 阴天色板",
+          "VEIL_AGSL + WeatherVeil + SKY mode 8 + SceneFallback + ScenePhenomena")
     check("float cloudHigh = vnoise(cloudUv * 2.9" in shader_src
           and "fbm(cloudUv * 3.1" not in shader_src
           and "fbm(cloudUv * 0.75 + float2(0.12, 0.78))" not in shader_src
@@ -210,7 +236,9 @@ def audit_logic_guards() -> None:
           and "style < 0.5f || (style > 3.5f && style < 4.5f) || storm > 0.72f" not in soft_scene_src
           and "look.phenomena.lightning > 0.01f" in soft_scene_src
           and "sin(uv.x * aspect * 9.0" not in gles_src
-          and "lightningFlashG(vec2(uv.x, 1.0 - uv.y), uPhase, 1.0)" in gles_src,
+          and "lightningFlashG(vec2(uv.x, 1.0 - uv.y), uPhase, 1.0)" in gles_src
+          and "float active =" not in shader_src and "float active =" not in gles_src
+          and "float strikeOn =" in shader_src and "float strikeOn =" in gles_src,
           "闪电守卫：局部云内多脉冲三路径同式；DECK 由 uPhenomena2.x 门控，禁止常驻正弦亮带与铁雨常亮旧实现",
           "AGSL lightningFlash + GlesShaders lightningFlashG + 软件回退")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")

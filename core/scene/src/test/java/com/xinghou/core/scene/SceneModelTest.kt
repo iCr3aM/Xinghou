@@ -84,6 +84,30 @@ class SceneModelTest {
     }
 
     @Test
+    fun snowLayerDrawsVisibleFlakesInSoftwareFallback() {
+        val b = body(SceneKind.EARTH_NIGHT_CLOUD, condition = "降雪", elevationM = 5200.0)
+        val palette = heroPalette(b)
+        val snowLook = sceneLookFor(b, palette, moonPhase = 0.25f, earthshine = 0.3f)
+        val clearLook = snowLook.copy(precip = 0f)
+        val w = 160
+        val h = 120
+        val snowPixels = IntArray(w * h)
+        val clearPixels = IntArray(w * h)
+        SceneSoftwareRenderer.render(snowLook, w, h, phase = 0.3f, octaves = 2, cloudLayers = 2, out = snowPixels)
+        SceneSoftwareRenderer.render(clearLook, w, h, phase = 0.3f, octaves = 2, cloudLayers = 2, out = clearPixels)
+        var changed = 0
+        for (i in snowPixels.indices) {
+            val a = snowPixels[i]
+            val c = clearPixels[i]
+            val d = kotlin.math.abs(((a shr 16) and 0xFF) - ((c shr 16) and 0xFF)) +
+                kotlin.math.abs(((a shr 8) and 0xFF) - ((c shr 8) and 0xFF)) +
+                kotlin.math.abs((a and 0xFF) - (c and 0xFF))
+            if (d > 18) changed++
+        }
+        assertTrue("降雪应在场景中真正绘制可见雪花，变更像素=$changed", changed > 12)
+    }
+
+    @Test
     fun earthNightMoonStaysIndependentFromSunAndOutsideTextZones() {
         val night = body(SceneKind.EARTH_NIGHT_CLOUD)
         val look = sceneLookFor(night, heroPalette(night), moonPhase = 0.5f, earthshine = 0.2f)

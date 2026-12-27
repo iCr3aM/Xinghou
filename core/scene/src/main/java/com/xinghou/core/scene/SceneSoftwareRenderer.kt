@@ -165,30 +165,45 @@ private class Ctx(
             val cc = mixc(mul(tint, 0.42f), mul(tint, 1.22f), shade)
             col = mixc(col, cc, cov * (0.20f + 0.52f * cover))
         }
-        fun snowLayer(scale: Float, speed: Float, sizeScale: Float, seed: Float, drift: Float, density: Float): Float {
+        fun snowFlakeLayer(layer: Float, heavy: Float, front: Float): Float {
             val sec = t * 26f
-            val lx = px * scale + sin(sec * 0.9f + seed + py * 2.4f) * drift
-            val ly = py * scale - sec * speed * scale
-            val cx = floor(lx)
-            val cy = floor(ly)
+            val depth = mix(4.8f, 3.6f, heavy)
+            val spacing = layer * depth
+            val density = mix(1.25f, 2.55f, heavy) * (if (front > 0.5f) 0.85f else 1f)
+            val slant = (SceneNoise.hash21(layer, 7.3f) - 0.5f) * 0.20f
+            val depX = px * spacing + py * spacing * slant +
+                sin(sec * (0.35f + 0.07f * layer) + layer * 2.7f + py * 1.6f) * 0.10f
+            val screenSpeed = (if (front > 0.5f) 0.20f else 0.115f) * (0.72f + 0.28f * heavy) *
+                (if (front > 0.5f) (1.22f - 0.16f * (layer - 1f)) else (1.0f + 0.10f * (layer - 2.5f)))
+            val depY = py * spacing - sec * screenSpeed * spacing
+            val cx = floor(depX)
+            val cy = floor(depY)
+            val seed = layer * 13.7f + (if (front > 0.5f) 37f else 0f)
             val h = SceneNoise.hash21(cx + seed, cy + seed)
-            if (h < 1f - density) return 0f
-            val fx = (lx - cx) - 0.5f
-            val fy = (ly - cy) - 0.5f
-            val ox = (SceneNoise.hash21(cx + 2.1f + seed, cy + 6.3f + seed) - 0.5f) * 0.5f
-            val oy = (SceneNoise.hash21(cx + 8.1f + seed, cy + 4.3f + seed) - 0.5f) * 0.5f
-            val radius = (0.075f + 0.045f * SceneNoise.hash21(cx + 9.7f + seed, cy + 1.3f + seed)) * sizeScale
-            val dx = fx - ox
-            val dy = fy - oy
-            val flake = ss(radius, radius * 0.18f, sqrt(dx * dx + dy * dy))
-            val twinkle = 0.82f + 0.18f * sin(sec * 2f + h * 6.2832f)
-            return flake * twinkle
+            val prob = cl(0.58f * density / max(layer, 1f), 0f, 0.85f)
+            if (SceneNoise.hash21(cx + seed + 5.3f, cy + seed + 5.3f) < 1f - prob) return 0f
+            val fx = (depX - cx) - 0.5f
+            val fy = (depY - cy) - 0.5f
+            val ox = (SceneNoise.hash21(cx + seed + 1.7f, cy + seed + 1.7f) - 0.5f) * 0.55f
+            val oy = (SceneNoise.hash21(cx + seed + 9.1f, cy + seed + 9.1f) - 0.5f) * 0.55f
+            val qx = kotlin.math.abs(fx - ox)
+            val qy = kotlin.math.abs(fy - oy)
+            val d = 0.6f * max(qx - qy, qx + qy) + max(qx, qy)
+            val depthSize = if (front > 0.5f) (1.90f - 0.55f * (layer - 1f)) else (0.55f - 0.07f * (layer - 2.5f))
+            val radius = (0.0022f + 0.0024f * h) * spacing * depthSize * (1f + 0.30f * heavy)
+            val flake = 1f - ss(radius * 0.35f, radius, d)
+            val twinkle = 0.86f + 0.14f * sin(sec * 1.8f + h * 6.2832f)
+            val alpha = (0.55f + 0.35f * h) / (1f + 0.055f * layer * depth)
+            return flake * twinkle * alpha
         }
-        fun snowField(cover: Float): Float {
-            val density = 0.06f + 0.06f * cover
-            var s = snowLayer(30f, 0.20f, 1.0f, 0f, 0.42f, density * 0.85f) * 0.85f
-            s += snowLayer(44f, 0.14f, 0.78f, 11.7f, 0.34f, density) * 1.0f
-            s += snowLayer(60f, 0.10f, 0.58f, 23.1f, 0.26f, density * 1.3f) * 1.15f
+        fun snowField(heavy: Float, front: Float): Float {
+            val h = cl(heavy, 0f, 1f)
+            val s = if (front > 0.5f) {
+                snowFlakeLayer(1.1f, h, front) * 0.95f + snowFlakeLayer(1.8f, h, front) * 0.78f
+            } else {
+                snowFlakeLayer(2.8f, h, front) * 0.86f + snowFlakeLayer(3.8f, h, front) * 0.70f +
+                    snowFlakeLayer(4.8f, h, front) * 0.56f
+            }
             return cl(s, 0f, 1f)
         }
         fun moonDisc(cx: Float, cy: Float, radius: Float, phase: Float, earthshine: Float, addHalo: Boolean = true) {
@@ -239,7 +254,7 @@ private class Ctx(
                     val rain = ss(0.16f, 0.02f, rd) * (if (SceneNoise.hash21(rcx, rcy) >= 0.972f) 1f else 0f)
                     addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * 0.34f * ss(0.12f, 0.32f, v))
                 } else if (precip > 1.5f) {
-                    addIn(col, floatArrayOf(0.92f, 0.95f, 1f), snowField(cloud) * 0.62f * ss(0.02f, 0.14f, v))
+                    addIn(col, floatArrayOf(0.88f, 0.93f, 1f), snowField(ph.snowHeaviness, 0f) * 0.72f * ss(0.02f, 0.14f, v))
                 }
                 if (ph.lightning > 0.01f) {
                     val lf = lightningFlash(u, v, 1f)
@@ -317,18 +332,24 @@ private class Ctx(
             8 -> {
                 // ?????????????????????/????????
                 val skyVertical = ss(0f, 1f, v)
+                val snowy = ss(1.5f, 1.9f, precip)
+                val precipSky = ss(0.5f, 1.5f, precip)
                 val skyHigh = mixc(floatArrayOf(0.10f, 0.26f, 0.54f), floatArrayOf(0.015f, 0.030f, 0.082f), night)
                 val skyLow = mixc(floatArrayOf(0.56f, 0.74f, 0.92f), floatArrayOf(0.09f, 0.15f, 0.27f), night)
-                col = mixc(skyHigh, skyLow, skyVertical)
-                addIn(col, floatArrayOf(0.95f, 0.45f, 0.22f), exp(-abs(v - 0.52f) * 7f) * 0.18f * daylight * (1f - daylight))
+                val clearSky = mixc(skyHigh, skyLow, skyVertical)
+                val wetHigh = mixc(top, mid, 0.30f)
+                val wetLow = mixc(mid, bot, 0.22f)
+                val wetSky = mul(mixc(wetHigh, wetLow, skyVertical), 1f - 0.08f * snowy)
+                col = mixc(clearSky, wetSky, precipSky)
+                addIn(col, floatArrayOf(0.95f, 0.45f, 0.22f), exp(-abs(v - 0.52f) * 7f) * 0.18f * daylight * (1f - daylight) * (1f - precipSky))
                 if (night > 0.5f) {
-                    stars(0.984f, 0.95f, 1f)
+                    stars(0.984f, 0.95f * (1f - 0.75f * precipSky), 1f)
                     moonDisc(0.82f, 0.46f, 0.032f, look.moonPhase, look.earthshine)
                 } else {
-                    sunGlow(0.9f)
+                    sunGlow(0.9f * (1f - 0.60f * precipSky))
                     val sdx = (u - sunX) * aspect; val sdy = v - sunY
                     val sdLen = sqrt(sdx * sdx + sdy * sdy)
-                    addIn(col, sunC, (ss(0.012f, 0f, abs(sdLen - 0.30f)) * 0.32f * 0.5f + ss(0.022f, 0f, sqrt((abs(sdx) - 0.32f).pow(2f) + (sdy * 1.4f).pow(2f))) * 0.42f * 0.7f) * (0.35f + 0.65f * cloud))
+                    addIn(col, sunC, (ss(0.012f, 0f, abs(sdLen - 0.30f)) * 0.32f * 0.5f + ss(0.022f, 0f, sqrt((abs(sdx) - 0.32f).pow(2f) + (sdy * 1.4f).pow(2f))) * 0.42f * 0.7f) * (0.35f + 0.65f * cloud) * (1f - 0.65f * precipSky))
                 }
                 val cloudUvX = u * 2.4f + t * 0.05f
                 val cloudUvY = v * 2.8f - t * 0.025f
@@ -338,15 +359,17 @@ private class Ctx(
                 val cloudField = cl(cloudLow * 0.58f + cloudMid * 0.30f + cloudHigh * 0.12f, 0f, 1f)
                 val cloudMask = ss(0.30f - cloud * 0.12f, 0.80f, cloudField) * (0.46f + 0.54f * cloud)
                 val cloudShade = cl(0.38f + (cloudLow - n(cloudUvX * 0.75f + 0.12f, cloudUvY * 0.75f + 0.78f)) * 2.6f, 0.12f, 1f)
-                val cloudLight = mixc(floatArrayOf(0.94f, 0.98f, 1f), floatArrayOf(0.26f, 0.34f, 0.50f), night)
-                val cloudDark = mixc(floatArrayOf(0.42f, 0.54f, 0.72f), floatArrayOf(0.035f, 0.055f, 0.11f), night)
+                val dayCloudLight = mixc(floatArrayOf(0.94f, 0.98f, 1f), floatArrayOf(0.72f, 0.79f, 0.90f), snowy)
+                val dayCloudDark = mixc(floatArrayOf(0.42f, 0.54f, 0.72f), floatArrayOf(0.34f, 0.43f, 0.58f), snowy)
+                val cloudLight = mixc(dayCloudLight, floatArrayOf(0.26f, 0.34f, 0.50f), night)
+                val cloudDark = mixc(dayCloudDark, floatArrayOf(0.035f, 0.055f, 0.11f), night)
                 var volumeCloud = mixc(cloudDark, cloudLight, cloudShade)
                 val lightX = look.lightX
                 val lightY = -look.lightY
                 val lightLength = sqrt(lightX * lightX + lightY * lightY).coerceAtLeast(0.0001f)
                 val cloudRim = ss(0.18f, 0.90f, ((cloudMid - 0.5f) / lightLength) * lightX + ((cloudHigh - 0.5f) / lightLength) * lightY)
                 volumeCloud = mul(volumeCloud, mix(0.70f, 1.18f, cloudRim))
-                col = mixc(col, volumeCloud, cloudMask * 0.72f)
+                col = mixc(col, volumeCloud, cloudMask * mix(0.72f, 0.92f, snowy))
                 addIn(col, cloudLight, exp(-cloudField * 7f) * (0.05f + 0.16f * cloud))
                 if (precip > 0.5f && precip < 1.5f) {
                     val rgx = px * 90f; val rgy = py * 26f - t * 290f
@@ -358,7 +381,7 @@ private class Ctx(
                     val rain = (if (SceneNoise.hash21(rcx, rcy) >= 0.972f) 1f else 0f) * ss(0.16f, 0.02f, rd)
                     addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * 0.30f * ss(0.10f, 0.28f, v))
                 } else if (precip > 1.5f) {
-                    addIn(col, floatArrayOf(0.94f, 0.97f, 1f), snowField(cloud) * 0.68f * ss(0.02f, 0.12f, v))
+                    addIn(col, floatArrayOf(0.90f, 0.94f, 1f), snowField(ph.snowHeaviness, 0f) * 0.78f * ss(0.02f, 0.12f, v))
                 }
                 if (ph.lightning > 0.01f) {
                     val lf = lightningFlash(u, v, 3.7f)
