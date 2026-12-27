@@ -77,7 +77,8 @@ fun particleParamsFor(kind: SceneKind, condition: String, quality: SceneQuality)
             type = type,
             count = count,
             speed = 0.26f + 0.10f * intensity,
-            wind = 0.08f + 0.06f * intensity,
+            // 雪以竖向飘落为主，仅保留极轻横风，避免整体横移观感
+            wind = 0.025f + 0.015f * intensity,
             size = 7.5f,
             opacity = (0.70f + 0.20f * intensity).coerceAtMost(1f),
             colorArgb = 0xFFEAF2FC.toInt(),

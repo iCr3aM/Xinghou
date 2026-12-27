@@ -48,8 +48,8 @@ void main() {
         pos.x += uWind * (0.7 + 0.6 * kind) * dt;
         pos.y += uSpeed * (0.85 + 0.30 * seed) * dt;
     } else if (uType < 2.5) {
-        // 雪：慢速下落 + 正弦摆动
-        pos.x += (uWind * (0.6 + 0.8 * kind) + 0.055 * sin(uTime * 1.7 + seed * 37.0)) * dt;
+        // 雪：慢速下落 + 正弦摆动（横风极轻，不可盖过下落）
+        pos.x += (uWind * (0.6 + 0.8 * kind) + 0.065 * sin(uTime * 1.7 + seed * 37.0)) * dt;
         pos.y += uSpeed * (0.70 + 0.60 * seed) * dt;
     } else {
         // 尘：横向漂移 + 轻微湍流起伏
@@ -112,12 +112,13 @@ void main() {
     float seed = hash11(i * 1.37 + 3.1);
     float kind = hash11(i * 2.71 + 7.3);
     float y = fract(seed + uTime * uSpeed * (0.7 + 0.6 * seed));
-    float sway = (uType > 1.5 && uType < 2.5) ? 0.03 * sin(uTime * 1.7 + seed * 37.0) : 0.0;
+    float sway = (uType > 1.5 && uType < 2.5) ? 0.045 * sin(uTime * 1.7 + seed * 37.0) : 0.0;
     float x = fract(hash11(i * 4.13 + 1.7) + uTime * uWind * (0.6 + 0.8 * kind) + sway);
     vec2 ndc = vec2(x * 2.0 - 1.0, 1.0 - y * 2.0);
     gl_Position = vec4(ndc, 0.0, 1.0);
     float scale = uResolution.y / 900.0;
-    gl_PointSize = max(uSize * (0.6 + 0.8 * kind) * scale, 1.0);
+    float sizeScale = (uType > 1.5 && uType < 2.5) ? (0.55 + 0.75 * kind) : (0.6 + 0.8 * kind);
+    gl_PointSize = max(uSize * sizeScale * scale, 1.0);
     vAlpha = 0.55 + 0.45 * seed;
     vSeed = seed + kind;
 }

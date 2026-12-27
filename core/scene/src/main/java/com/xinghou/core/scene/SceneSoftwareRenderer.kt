@@ -146,6 +146,32 @@ private class Ctx(
             val cc = mixc(mul(tint, 0.42f), mul(tint, 1.22f), shade)
             col = mixc(col, cc, cov * (0.20f + 0.52f * cover))
         }
+        fun snowLayer(scale: Float, speed: Float, sizeScale: Float, seed: Float, drift: Float, density: Float): Float {
+            val sec = t * 26f
+            val lx = px * scale + sin(sec * 0.9f + seed + py * 2.4f) * drift
+            val ly = py * scale - sec * speed * scale
+            val cx = floor(lx)
+            val cy = floor(ly)
+            val h = SceneNoise.hash21(cx + seed, cy + seed)
+            if (h < 1f - density) return 0f
+            val fx = (lx - cx) - 0.5f
+            val fy = (ly - cy) - 0.5f
+            val ox = (SceneNoise.hash21(cx + 2.1f + seed, cy + 6.3f + seed) - 0.5f) * 0.5f
+            val oy = (SceneNoise.hash21(cx + 8.1f + seed, cy + 4.3f + seed) - 0.5f) * 0.5f
+            val radius = (0.075f + 0.045f * SceneNoise.hash21(cx + 9.7f + seed, cy + 1.3f + seed)) * sizeScale
+            val dx = fx - ox
+            val dy = fy - oy
+            val flake = ss(radius, radius * 0.18f, sqrt(dx * dx + dy * dy))
+            val twinkle = 0.82f + 0.18f * sin(sec * 2f + h * 6.2832f)
+            return flake * twinkle
+        }
+        fun snowField(cover: Float): Float {
+            val density = 0.06f + 0.06f * cover
+            var s = snowLayer(30f, 0.20f, 1.0f, 0f, 0.42f, density * 0.85f) * 0.85f
+            s += snowLayer(44f, 0.14f, 0.78f, 11.7f, 0.34f, density) * 1.0f
+            s += snowLayer(60f, 0.10f, 0.58f, 23.1f, 0.26f, density * 1.3f) * 1.15f
+            return cl(s, 0f, 1f)
+        }
         fun moonDisc(cx: Float, cy: Float, radius: Float, phase: Float, earthshine: Float, addHalo: Boolean = true) {
             val mdx = (u - cx) * aspect
             val mdy = v - cy
@@ -194,13 +220,7 @@ private class Ctx(
                     val rain = ss(0.16f, 0.02f, rd) * (if (SceneNoise.hash21(rcx, rcy) >= 0.972f) 1f else 0f)
                     addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * 0.34f * ss(0.12f, 0.32f, v))
                 } else if (precip > 1.5f) {
-                    val sgx = px * 70f; val sgy = py * 70f + t * 10f
-                    val scx = floor(sgx); val scy = floor(sgy)
-                    val sfx = (sgx - scx) - 0.5f; val sfy = (sgy - scy) - 0.5f
-                    val sdist = sqrt((sfx - (SceneNoise.hash21(scx + 2.1f, scy + 2.1f) - 0.5f) * 0.6f).pow(2f) + (sfy - (SceneNoise.hash21(scx + 6.3f, scy + 6.3f) - 0.5f) * 0.6f).pow(2f))
-                    val flake = ss(0.11f, 0.02f, sdist) * (if (SceneNoise.hash21(scx, scy) >= 0.982f) 1f else 0f)
-                    val tw = 0.55f + 0.45f * sin(t * 3.1416f + SceneNoise.hash21(scx + 9.1f, scy + 9.1f) * 6.28f)
-                    addIn(col, floatArrayOf(0.92f, 0.95f, 1f), flake * tw * 0.55f * ss(0.14f, 0.32f, v))
+                    addIn(col, floatArrayOf(0.92f, 0.95f, 1f), snowField(cloud) * 0.62f * ss(0.02f, 0.14f, v))
                 }
                 if (ph.frost > 0.01f) {
                     val fh = SceneNoise.hash21(floor(px * 36f) + 4.7f, floor(py * 36f) + 4.7f)
@@ -291,10 +311,10 @@ private class Ctx(
                 val cloudUvY = v * 2.8f - t * 0.025f
                 val cloudLow = fbm(cloudUvX * 0.75f, cloudUvY * 0.75f + 0.7f)
                 val cloudMid = fbm(cloudUvX * 1.55f - t * 0.08f, cloudUvY * 1.55f + 1.9f)
-                val cloudHigh = fbm(cloudUvX * 3.1f + t * 0.13f, cloudUvY * 3.1f - 2.4f)
-                val cloudField = cl(cloudLow * 0.52f + cloudMid * 0.32f + cloudHigh * 0.16f, 0f, 1f)
+                val cloudHigh = n(cloudUvX * 2.9f + t * 0.13f, cloudUvY * 2.9f - 2.4f)
+                val cloudField = cl(cloudLow * 0.58f + cloudMid * 0.30f + cloudHigh * 0.12f, 0f, 1f)
                 val cloudMask = ss(0.30f - cloud * 0.12f, 0.80f, cloudField) * (0.46f + 0.54f * cloud)
-                val cloudShade = cl(0.38f + (cloudLow - fbm(cloudUvX * 0.75f + 0.12f, cloudUvY * 0.75f + 0.78f)) * 2.6f, 0.12f, 1f)
+                val cloudShade = cl(0.38f + (cloudLow - n(cloudUvX * 0.75f + 0.12f, cloudUvY * 0.75f + 0.78f)) * 2.6f, 0.12f, 1f)
                 val cloudLight = mixc(floatArrayOf(0.94f, 0.98f, 1f), floatArrayOf(0.26f, 0.34f, 0.50f), night)
                 val cloudDark = mixc(floatArrayOf(0.42f, 0.54f, 0.72f), floatArrayOf(0.035f, 0.055f, 0.11f), night)
                 var volumeCloud = mixc(cloudDark, cloudLight, cloudShade)
@@ -305,13 +325,17 @@ private class Ctx(
                 volumeCloud = mul(volumeCloud, mix(0.70f, 1.18f, cloudRim))
                 col = mixc(col, volumeCloud, cloudMask * 0.72f)
                 addIn(col, cloudLight, exp(-cloudField * 7f) * (0.05f + 0.16f * cloud))
-                if (precip > 1.5f) {
-                    val bgx = u * 42f - t * 18f; val bgy = v * 26f + t * 3f
-                    val bcx = floor(bgx); val bcy = floor(bgy)
-                    val bfx = (bgx - bcx) - 0.5f; val bfy = (bgy - bcy) - 0.5f
-                    val bo = SceneNoise.hash21(bcx + 7.1f, bcy + 7.1f)
-                    val bd = sqrt(((bfx - bo * 0.4f) * 1.6f).pow(2f) + ((bfy - SceneNoise.hash21(bcx + 2.3f, bcy + 2.3f) * 0.3f) * 0.5f).pow(2f))
-                    addIn(col, floatArrayOf(0.92f, 0.96f, 1f), ss(0.16f, 0.02f, bd) * (if (SceneNoise.hash21(bcx + 5.7f, bcy + 5.7f) >= 0.74f) 1f else 0f) * 0.34f)
+                if (precip > 0.5f && precip < 1.5f) {
+                    val rgx = px * 90f; val rgy = py * 26f - t * 290f
+                    val rcx = floor(rgx); val rcy = floor(rgy)
+                    val rfx = (rgx - rcx) - 0.5f; val rfy = (rgy - rcy) - 0.5f
+                    val rox = (SceneNoise.hash21(rcx + 1.7f, rcy + 1.7f) - 0.5f) * 0.6f
+                    val roy = (SceneNoise.hash21(rcx + 4.3f, rcy + 4.3f) - 0.5f) * 0.2f
+                    val rd = sqrt(((rfx - rox) * 1.4f).pow(2f) + ((rfy - roy) * 0.35f).pow(2f))
+                    val rain = (if (SceneNoise.hash21(rcx, rcy) >= 0.972f) 1f else 0f) * ss(0.16f, 0.02f, rd)
+                    addIn(col, floatArrayOf(0.68f, 0.85f, 0.96f), rain * 0.30f * ss(0.10f, 0.28f, v))
+                } else if (precip > 1.5f) {
+                    addIn(col, floatArrayOf(0.94f, 0.97f, 1f), snowField(cloud) * 0.68f * ss(0.02f, 0.12f, v))
                 }
             }
             9 -> {

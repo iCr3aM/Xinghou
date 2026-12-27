@@ -156,8 +156,34 @@ def audit_logic_guards() -> None:
     check("step(0.982, hash21(floor(g)))" not in shader_src
           and "smoothstep(size, 0.0, dist)" in shader_src,
           "场景守卫：深海粒子为圆形柔边海雪", "已移除按格点亮方块旧实现")
-    check("smoothstep(0.11, 0.02, sdist)" in shader_src,
-          "场景守卫：雪片为圆形柔边粒子", "已移除按格方块雪")
+    soft_scene_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneSoftwareRenderer.kt")
+    fallback_scene_src = read("core/scene/src/main/java/com/xinghou/core/scene/SceneFallback.kt")
+    check("float snowLayer(" in shader_src and "float snowField(" in shader_src
+          and "lp.y -= sec * speed * scale;" in shader_src
+          and "lp.x += sin(sec * 0.9 + seed + p.y * 2.4) * drift;" in shader_src
+          and "snowField(p, t, uCloud)" in shader_src
+          and "sg.y += t * 10.0" not in shader_src
+          and "float2 sg = p * 70.0;" not in shader_src
+          and "bg = float2(uv.x * 42.0 - t * 18.0" not in shader_src
+          and "smoothstep(0.11, 0.02, sdist)" not in shader_src
+          and "fun snowLayer(" in soft_scene_src and "fun snowField(" in soft_scene_src
+          and "ly = py * scale - sec * speed * scale" in soft_scene_src
+          and "snowField(cloud)" in soft_scene_src
+          and "snow: Boolean = false" in fallback_scene_src
+          and "sec * speed" in fallback_scene_src and "sin(sec * 0.9f" in fallback_scene_src,
+          "场景守卫：降雪为多图层竖向匀速下落 + 轻幅正弦摆动，三路径同源，禁止整体横移/倒落/静态闪烁旧实现",
+          "AGSL snowLayer/snowField + 软件回退 + SoftWeatherVeil")
+    check("float cloudHigh = vnoise(cloudUv * 2.9" in shader_src
+          and "fbm(cloudUv * 3.1" not in shader_src
+          and "fbm(cloudUv * 0.75 + float2(0.12, 0.78))" not in shader_src
+          and "if (uVeilMode > 0.5 && uVeilMode < 1.5)" in shader_src
+          and "if (uVeilMode > 1.5)" in shader_src
+          and "float mist = vnoise(float2(p.x * 1.8" in shader_src
+          and "fbm(p * float2(7.0, 11.0)" not in shader_src
+          and "val cloudHigh = n(cloudUvX * 2.9f" in soft_scene_src
+          and "fbm(cloudUvX * 3.1f" not in soft_scene_src,
+          "性能守卫：珠峰全屏云改为 2×fbm + 单层噪声，雨雪 veil 改单层噪声分支，移除全屏 4×fbm 与旧 bokeh 横移层",
+          "ShaderScene mode 8 + VEIL_AGSL + SceneSoftwareRenderer")
     sheet = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
     presentation_path = ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/forecast/FifteenDayPresentation.kt"
     presentation = presentation_path.read_text(encoding="utf-8-sig", errors="replace") if presentation_path.is_file() else ""

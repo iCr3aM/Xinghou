@@ -161,11 +161,41 @@ fun SoftWeatherVeil(
     modifier: Modifier = Modifier,
     layers: Int = 2,
     phaseProvider: (() -> Float)? = null,
+    snow: Boolean = false,
 ) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         val p = phaseProvider?.invoke() ?: phase
+        if (snow) {
+            // 降雪回退：与 AGSL 同向的竖向落雪 + 正弦摆动，不出现横向飘移或斜线雨丝。
+            val sec = p * 26f
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color.Transparent, color.copy(alpha = 0.55f)),
+                    startY = h * 0.35f,
+                    endY = h,
+                ),
+                topLeft = Offset(0f, h * 0.35f),
+                size = Size(w, h * 0.65f),
+                alpha = (0.06f + 0.14f * strength).coerceAtMost(0.24f),
+            )
+            repeat(108) { i ->
+                val layer = i % 3
+                val speed = 0.20f - layer * 0.045f
+                val y = softMod(softRnd(i, 23) + sec * speed, 1f)
+                val x = softMod(softRnd(i, 17) + 0.045f * sin(sec * 0.9f + i * 1.7f) + sec * 0.012f, 1f)
+                val radiusDp = (1.1f + softRnd(i, 31) * 1.5f) * (1f - layer * 0.22f)
+                val twinkle = 0.78f + 0.22f * sin(sec * 2f + i * 2.3f)
+                drawCircle(
+                    color = color,
+                    radius = radiusDp.dp.toPx(),
+                    center = Offset(x * w, y * h),
+                    alpha = (0.34f + 0.34f * softRnd(i, 41)) * twinkle * (1f - 0.18f * layer),
+                )
+            }
+            return@Canvas
+        }
         val puffCount = layers.coerceIn(1, 3)
         val alpha = (0.08f + 0.26f * strength).coerceAtMost(0.42f)
         // 下半部扬起的柔雾
