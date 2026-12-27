@@ -5,6 +5,8 @@ import com.xinghou.core.model.DayActual
 import com.xinghou.core.model.ForecastDay
 import com.xinghou.core.model.WeatherGlyphKind
 import com.xinghou.core.model.WindInfo
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
@@ -129,6 +131,25 @@ fun extrapolateSeriesEdgeY(previousY: Float, edgeY: Float, previousX: Float, edg
     val span = edgeX - previousX
     if (span == 0f) return edgeY
     return edgeY + (edgeY - previousY) / span * (targetX - edgeX)
+}
+
+/** 可见日列中心范围（闭区间）：只把中心落在视口 [0, width] 内的列视为可见。 */
+data class VisibleDayRange(val first: Int, val last: Int)
+
+fun visibleDayColumnRange(
+    count: Int,
+    stepPx: Float,
+    colPx: Float,
+    scrollPx: Float,
+    viewportWidthPx: Float,
+): VisibleDayRange {
+    if (count <= 0 || stepPx <= 0f || viewportWidthPx <= 0f) return VisibleDayRange(0, -1)
+    val halfCol = colPx * 0.5f
+    val first = ceil(((scrollPx - halfCol) / stepPx).toDouble()).toInt().coerceIn(0, count - 1)
+    val last = floor(((scrollPx + viewportWidthPx - halfCol) / stepPx).toDouble())
+        .toInt()
+        .coerceIn(first, count - 1)
+    return VisibleDayRange(first, last)
 }
 
 data class CurveColumnPoints(

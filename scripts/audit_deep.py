@@ -167,6 +167,16 @@ def audit_logic_guards() -> None:
           and "DayActual" in presentation,
           "逻辑守卫 U10-A：15 日行模型 16 行（昨日 + 今天索引 1 + 后续）与今天索引纯函数",
           "FifteenDayPresentation + fifteenDayRowsFor")
+    check("visibleDayColumnRange(" in sheet and "visibleDayColumnRange(" in presentation
+          and "stageTopPx + extrapolateSeriesEdgeY(" not in sheet
+          and "val visible = visibleDayColumnRange(" in sheet
+          and "val drawStart = (visibleStart - 1).coerceAtLeast(0)" in sheet
+          and "val drawEnd = (visibleEnd + 1).coerceAtMost(curvePoints.lastIndex)" in sheet
+          and "fun yAt(i: Int): Float = layoutY(" not in sheet
+          and "targetX = 0f" in sheet and "targetX = size.width" in sheet
+          and "yAt(1), edgeY = yAt(0)" in sheet,
+          "逻辑守卫 R1：15 日曲线单坐标绘制（stageTop 只加一次）+ 仅首末真实数据外推 + 可见列中心范围",
+          "FifteenDaySheet + visibleDayColumnRange")
     shell_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")
     check("XinghouSheetHeader(" in sheet and "onClose = dismiss" in sheet
           and "xinghouClickable(onClick = onClose" in shell_src and "closeTouch" in shell_src,

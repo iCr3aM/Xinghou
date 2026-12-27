@@ -279,6 +279,27 @@ class FifteenDayPresentationTest {
     }
 
     @Test
+    fun visibleDayRangeFollowsColumnCentersAcrossScroll() {
+        // 16 列，列宽 80、间距 8 → step 88；视口 353
+        val initial = visibleDayColumnRange(16, 88f, 80f, 0f, 353f)
+        assertEquals(0, initial.first)
+        assertEquals(3, initial.last)
+        // 滚动 300：第 2 列中心 88+40-300=-172 不可见，第 3 列中心 -84 不可见，第 4 列中心 4 可见
+        val scrolled = visibleDayColumnRange(16, 88f, 80f, 300f, 353f)
+        assertEquals(3, scrolled.first)
+        assertEquals(6, scrolled.last)
+        // 12 列内容宽 12*88-8=1048，最大滚动 695：末列中心 12*88-40-695=321 可见
+        val end = visibleDayColumnRange(12, 88f, 80f, 695f, 353f)
+        assertEquals(8, end.first)
+        assertEquals(11, end.last)
+        // 越界滚动仍收敛到合法闭区间
+        val clamped = visibleDayColumnRange(4, 88f, 80f, 9999f, 353f)
+        assertTrue(clamped.first in 0..3)
+        assertTrue(clamped.last in clamped.first..3)
+        assertEquals(VisibleDayRange(0, -1), visibleDayColumnRange(0, 88f, 80f, 0f, 353f))
+    }
+
+    @Test
     fun shortScreenCapsCurveStageWhileKeepingColumnWidthPolicy() {
         val normal = fifteenDayColumnPolicy(353f, 1.0f)
         val short = fifteenDayColumnPolicy(353f, 1.0f, shortScreen = true)

@@ -65,6 +65,7 @@ import com.xinghou.core.domain.forecast.fifteenDayRowsFor
 import com.xinghou.core.domain.forecast.extrapolateSeriesEdgeY
 import com.xinghou.core.domain.forecast.layoutCurveLabels
 import com.xinghou.core.domain.forecast.stripNightPrefix
+import com.xinghou.core.domain.forecast.visibleDayColumnRange
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
@@ -203,34 +204,51 @@ private fun FifteenDayColumnStrip(
                 .clipToBounds()
                 .drawBehind {
                     if (curvePoints.size < 2) return@drawBehind
-                    val baseX = -(listState.firstVisibleItemIndex * stepPx + listState.firstVisibleItemScrollOffset)
-                    fun xAt(i: Int): Float = baseX + i * stepPx + colPx * 0.5f
+                    val scrollPx = listState.firstVisibleItemIndex * stepPx + listState.firstVisibleItemScrollOffset
+                    fun contentX(i: Int): Float = i * stepPx + colPx * 0.5f
+                    fun xAt(i: Int): Float = contentX(i) - scrollPx
                     fun highYAt(i: Int): Float = stageTopPx + curvePoints[i].lineHighY
                     fun lowYAt(i: Int): Float = stageTopPx + curvePoints[i].lineLowY
-                    val visibleStart = ((-baseX - colPx * 0.5f) / stepPx).toInt().coerceIn(0, curvePoints.lastIndex - 1)
-                    val visibleEnd = ((size.width - baseX + colPx * 0.5f) / stepPx).toInt().coerceIn(visibleStart + 1, curvePoints.lastIndex)
+                    val visible = visibleDayColumnRange(
+                        count = curvePoints.size,
+                        stepPx = stepPx,
+                        colPx = colPx,
+                        scrollPx = scrollPx,
+                        viewportWidthPx = size.width,
+                    )
+                    val visibleStart = visible.first
+                    val visibleEnd = visible.last
+                    val drawStart = (visibleStart - 1).coerceAtLeast(0)
+                    val drawEnd = (visibleEnd + 1).coerceAtMost(curvePoints.lastIndex)
                     fun drawSeries(yAt: (Int) -> Float, color: Color, dashed: Boolean) {
-                        val path = Path().apply {
-                            val firstY = stageTopPx + extrapolateSeriesEdgeY(
-                                previousY = yAt(visibleStart + 1), edgeY = yAt(visibleStart),
-                                previousX = xAt(visibleStart + 1), edgeX = xAt(visibleStart),
-                                targetX = baseX,
+                        val path = Path()
+                        val startX = xAt(drawStart)
+                        if (drawStart == 0 && startX > 0f) {
+                            val firstY = extrapolateSeriesEdgeY(
+                                previousY = yAt(1), edgeY = yAt(0),
+                                previousX = xAt(1), edgeX = startX,
+                                targetX = 0f,
                             )
-                            val lastY = stageTopPx + extrapolateSeriesEdgeY(
-                                previousY = yAt(visibleEnd - 1), edgeY = yAt(visibleEnd),
-                                previousX = xAt(visibleEnd - 1), edgeX = xAt(visibleEnd),
-                                targetX = size.width - baseX,
+                            path.moveTo(0f, firstY)
+                            path.lineTo(startX, yAt(0))
+                        } else {
+                            path.moveTo(startX, yAt(drawStart))
+                        }
+                        for (i in drawStart until drawEnd) {
+                            val px = xAt(i)
+                            val py = yAt(i)
+                            val cx = xAt(i + 1)
+                            val cy = yAt(i + 1)
+                            path.cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
+                        }
+                        val endX = xAt(drawEnd)
+                        if (drawEnd == curvePoints.lastIndex && endX < size.width) {
+                            val lastY = extrapolateSeriesEdgeY(
+                                previousY = yAt(curvePoints.lastIndex - 1), edgeY = yAt(curvePoints.lastIndex),
+                                previousX = xAt(curvePoints.lastIndex - 1), edgeX = endX,
+                                targetX = size.width,
                             )
-                            moveTo(baseX, firstY)
-                            lineTo(xAt(visibleStart), yAt(visibleStart))
-                            for (i in visibleStart + 1..visibleEnd) {
-                                val px = xAt(i - 1)
-                                val py = yAt(i - 1)
-                                val cx = xAt(i)
-                                val cy = yAt(i)
-                                cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
-                            }
-                            lineTo(size.width - baseX, lastY)
+                            path.lineTo(size.width, lastY)
                         }
                         drawPath(
                             path = path,
