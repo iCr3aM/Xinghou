@@ -62,7 +62,7 @@ object WeatherWidgetUpdater {
         return snapshot
     }
 
-    private fun buildRemoteViews(
+    internal fun buildRemoteViews(
         context: Context,
         snapshot: WidgetSnapshot,
         layout: WeatherWidgetLayout,

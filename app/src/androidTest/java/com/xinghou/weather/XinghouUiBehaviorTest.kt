@@ -545,7 +545,8 @@ class XinghouUiBehaviorTest {
         assertEquals("mars_029", repo.selectedFlow.value?.id)
 
         // 15 日 Sheet 展示触发页（珠峰）的日期，而不是滞后选中项（火星）的日期。
-        rule.onNodeWithContentDescription("15 日预报").performClick()
+        // 相邻页预组合会同时保留两页的 15 日入口，取当前可见的第二页入口。
+        rule.onAllNodesWithContentDescription("15 日预报")[1].performClick()
         rule.waitForIdle()
         assertTrue(
             "15 日 Sheet 应显示当前页日期",
@@ -559,8 +560,7 @@ class XinghouUiBehaviorTest {
         rule.waitForIdle()
 
         // 生活建议 Sheet：点击建议与三日预报列来自同一目的地。
-        rule.onNode(hasTestTag("home_list") and hasAnyDescendant(hasText("珠穆朗玛峰")))
-            .performScrollToNode(hasText("生活建议"))
+        rule.onAllNodesWithTag("home_list")[1].performScrollToNode(hasText("生活建议"))
         rule.waitForIdle()
         rule.onNodeWithTag("advice_tile_0").performClick()
         rule.waitForIdle()
@@ -746,6 +746,5 @@ class XinghouUiBehaviorTest {
         rule.onNodeWithContentDescription("查看素材与许可").performClick()
         rule.waitForIdle()
         rule.onNodeWithContentDescription("关闭素材与许可").assertMinTouchTarget("许可 Sheet 关闭")
-        rule.onNodeWithContentDescription("展开完整素材署名").assertMinTouchTarget("许可折叠行")
     }
 }

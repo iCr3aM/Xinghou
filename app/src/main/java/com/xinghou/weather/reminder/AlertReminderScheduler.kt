@@ -8,7 +8,7 @@ import android.content.Intent
 /** 开启预警提醒时登记本地周期检查，关闭时撤销；使用平台定时器，不申请网络权限。 */
 object AlertReminderScheduler {
     const val INTERVAL_MILLIS = 30L * 60L * 1000L
-    private const val REQUEST_CODE = 4201
+    internal const val REQUEST_CODE = 4201
 
     fun enabledNow(context: Context): Boolean {
         val container = (context.applicationContext as? com.xinghou.weather.XinghouApplication)?.container
@@ -28,7 +28,9 @@ object AlertReminderScheduler {
     fun cancel(context: Context) {
         val appContext = context.applicationContext
         val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        runCatching { alarmManager.cancel(alarmIntent(appContext)) }
+        val pendingIntent = alarmIntent(appContext)
+        runCatching { alarmManager.cancel(pendingIntent) }
+        pendingIntent.cancel()
     }
 
     private fun alarmIntent(context: Context): PendingIntent {
