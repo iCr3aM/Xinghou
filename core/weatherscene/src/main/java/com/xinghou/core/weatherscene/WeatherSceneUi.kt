@@ -238,7 +238,7 @@ fun WeatherSceneHost(
     status: WeatherSceneStatus,
     heroFraction: Float,
     scrollFraction: () -> Float,
-    visible: Boolean,
+    visible: () -> Boolean,
     paused: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -261,10 +261,13 @@ fun WeatherSceneHost(
                 .collect { value -> session.setViewport(value, heroFraction) }
         }
     }
-    LaunchedEffect(session, visible, paused) {
+    LaunchedEffect(session, paused) {
         if (session != null) {
-            session.setVisible(visible)
+            session.setVisible(visible())
             session.setPaused(paused)
+            snapshotFlow { visible() }
+                .distinctUntilChanged()
+                .collect { value -> session.setVisible(value) }
         }
     }
     Box(modifier = modifier) {

@@ -141,15 +141,16 @@ def audit_logic_guards() -> None:
           and "sceneTiltProvider" not in hero_src and "tiltProvider" not in hero_src
           and "cameraDistance = 14f" not in hero_src,
           "场景与传感器守卫：传感器倾斜视差已移除，Hero 不再承载场景图层", "HomeHero")
-    check("val targetAccentArgb = remember(pagerState.targetPage, pageAccents)" in home_src
-          and "pagerState.settledPage, pageAccents" not in home_src
+    check("val themeColors = remember(activePageIndex, pageAccents)" in home_src
+          and "xinghouAnimateColorAsState(" not in home_src
+          and "CompositionLocalProvider(LocalXinghouColors provides themeColors)" in home_src
           and "homeBackdropAt(" in home_src and "interpolatePagerAccent(" not in home_src
           and "alpha = 1f - 0.45f * distance" not in home_src
           and "WeatherSceneHost(" in home_src and "rememberWeatherSceneSession(" in home_src
           and "sceneHolder" in home_src and "PageSwipeBackdrop(" in home_src
           and "WeatherSceneAdapter.from(" in home_src and "FramePlanner.plan(" in home_src
           and "RuntimeShaderCache" not in feature_src and "warmUpSceneShaders" not in feature_src,
-          "地点切换性能守卫：新引擎启动定档 + 单会话跨路由保活 + 连续背景插值 + 暖色方案前移，无旧 AGSL 预热/质量降档",
+          "地点切换性能守卫：静态主题色派发无逐帧全局重组 + 单会话跨路由保活 + 同源定格帧跟手背景，无旧 AGSL 预热/质量降档",
           "HomeScreen + WeatherSceneHost + SceneSession")
     check("class SceneSession(" in session_src and "SceneEglCore" in session_src
           and "Choreographer" in session_src and "Looper.loop()" in session_src
@@ -444,7 +445,7 @@ def audit_logic_guards() -> None:
     dock_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt")
     check("HorizontalPager(" in home_src and "rememberPagerState(" in home_src
           and "PageSwipeBackdrop(" in home_src
-          and "beyondViewportPageCount = precomposeAhead.coerceAtMost(1)" in home_src
+          and "beyondViewportPageCount = 1" in home_src
           and "showStaticBackdrop" not in home_src
           and "decidePagerSync(" in home_src and "PagerSyncDecision.ReportLocal" in home_src
           and "snapshotFlow {" in home_src and "pagerState.settledPage" in home_src
@@ -1291,18 +1292,19 @@ def check_task7_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     ))
 
     theme_checks = {
-        "首页按目标页提前切换主题色": "pagerState.targetPage" in home and "xinghouAnimateColorAsState(" in home
-            and "MotionTokens.Transition.color" in home and "interpolatePagerAccent(" not in home
-            and "CompositionLocalProvider(LocalXinghouColors provides sharedColors)" in home,
+        "主题色按停稳页静态派发": "val themeColors = remember(activePageIndex, pageAccents)" in home
+            and "xinghouColors(" in home
+            and "CompositionLocalProvider(LocalXinghouColors provides themeColors)" in home,
+        "移除逐帧全局颜色动画": "xinghouAnimateColorAsState(" not in home and "animateColorAsState(" not in home
+            and "MotionTokens.Transition.color" not in home and "sharedColors" not in home,
         "整页背景按分页偏移连续插值": "homeBackdropAt(" in home
             and "pagerState.currentPageOffsetFraction" in home and "drawBehind {" in home,
-        "移除每页孤立颜色动画": "animateColorAsState(" not in home and "pageColors" not in home,
-        "Dock 与 Sheet 共享主题": "sharedColors" in home and "FloatingDock(" in home and "FifteenDaySheet(" in home,
+        "Dock 与 Sheet 共享主题": "themeColors" in home and "FloatingDock(" in home and "FifteenDaySheet(" in home,
     }
     results.append((
-        "Task 7 守卫：U14 首页共享主题随分页插值且无每页孤立动画",
+        "Task 7 守卫：U14 首页主题静态派发无逐帧全局重组且无每页孤立动画",
         all(theme_checks.values()),
-        "缺项: " + ", ".join(k for k, v in theme_checks.items() if not v) if not all(theme_checks.values()) else "分页主题插值满足",
+        "缺项: " + ", ".join(k for k, v in theme_checks.items() if not v) if not all(theme_checks.values()) else "分页主题静态派发满足",
     ))
 
     feedback_checks = {
@@ -2088,8 +2090,9 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             "rememberGlyphPhaseSource(" in text and "phase =" in text
             for text in (hourly, three_day, fifteen_sheet, instrument_grid)
         ),
-        "页面暂停传播": "LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress)" in home_screen
-            and "val pagerScrolling = pagerState.isScrollInProgress" in home_screen,
+        "页面暂停传播": "LocalGlyphMotionPaused provides paused" in home_screen
+            and "pagerScrolling" not in home_screen
+            and "pagePaused = paused || pageIndex != activePageIndex" in home_screen,
     }
     results.append((
         "Task 14 守卫：U19 图标循环与暂停规则",

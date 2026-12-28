@@ -31,6 +31,7 @@ fun ClimateForegroundOverlay(
     plan: FramePlan,
     paused: Boolean,
     modifier: Modifier = Modifier,
+    scrolling: () -> Boolean = { false },
 ) {
     if (!plan.animated || plan.tier == QualityTier.STATIC) return
     val motionEnabled = LocalMotionEnabled.current
@@ -43,7 +44,10 @@ fun ClimateForegroundOverlay(
             val now = withFrameNanos { it }
             val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.1f)
             last = now
-            time.floatValue = (time.floatValue + dt) % 240f
+            // 拖动/落位期间冻结前景计时但不重启协程、不重组页面。
+            if (!scrolling()) {
+                time.floatValue = (time.floatValue + dt) % 240f
+            }
         }
     }
     val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW

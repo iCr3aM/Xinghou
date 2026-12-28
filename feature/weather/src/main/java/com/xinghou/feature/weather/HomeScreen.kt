@@ -37,7 +37,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,8 +90,6 @@ import com.xinghou.core.designsystem.theme.tokens.LocalXinghouColors
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.designsystem.theme.tokens.xinghouColors
-import com.xinghou.core.designsystem.theme.xinghouAnimateColorAsState
-import com.xinghou.core.designsystem.theme.xinghouAnimateFloatAsState
 import com.xinghou.core.domain.alerts.HomeOverlay
 import com.xinghou.core.domain.alerts.adviceForOverlay
 import com.xinghou.core.domain.alerts.bodyForOverlay
@@ -235,26 +232,22 @@ fun HomeScreen(
         }
         val initialPage = remember(pages) { pages.indexOfFirst { it.id == body.id }.coerceAtLeast(0) }
         val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pages.size })
-        // 首帧只组合当前页与相邻一页，空闲 700ms 后再预热其余目的地页，避免冷启动变慢又能让切换不再现算整页。
-        var precomposeAhead by remember { mutableIntStateOf(1) }
-        LaunchedEffect(pages.size) {
-            precomposeAhead = 1
-            if (pages.size > 1) {
-                kotlinx.coroutines.delay(700)
-                precomposeAhead = if (pages.size <= 4) pages.size - 1 else 2
-            }
-        }
         val pageAccents = remember(pages) { pages.map { SceneThemeResolver.resolve(it).bodyAccentArgb } }
         val pagePalettes = remember(pages) { pages.map { heroPalette(it) } }
         val context = LocalContext.current
         val tier = remember(context) { WeatherSceneRuntime.tierFor(context) }
+        val planCache = remember { mutableMapOf<String, FramePlan>() }
         val pagePlans = remember(pages, tier) {
+            if (planCache.size > 128) planCache.clear()
             pages.map { pageBody ->
-                FramePlanner.plan(
-                    WeatherSceneAdapter.from(pageBody, heroPalette(pageBody), SceneThemeResolver.resolve(pageBody)),
-                    tier,
-                    pageBody.id,
-                )
+                val key = "${pageBody.id}|${pageBody.hashCode()}|${tier.label}"
+                planCache.getOrPut(key) {
+                    FramePlanner.plan(
+                        WeatherSceneAdapter.from(pageBody, heroPalette(pageBody), SceneThemeResolver.resolve(pageBody)),
+                        tier,
+                        pageBody.id,
+                    )
+                }
             }
         }
         val density = LocalDensity.current
@@ -304,17 +297,11 @@ fun HomeScreen(
         var sceneForeground by remember(lifecycleOwner) { mutableStateOf(true) }
         LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { sceneForeground = true }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { sceneForeground = false }
-        // 目标页一经确定即启动颜色过渡（拖过中点或松手 fling 时），不再等停稳后再补 300ms；背景按偏移连续插值。
-        val targetAccentArgb = remember(pagerState.targetPage, pageAccents) {
-            val index = pagerState.targetPage.coerceIn(0, (pageAccents.size - 1).coerceAtLeast(0))
-            pageAccents.getOrElse(index) { AccentColorPolicy.resolve(null).accentArgb }
+        // 主题色按停稳页静态派发：不再在拖动/落位期间每帧驱动全局 CompositionLocal 重组。
+        val themeColors = remember(activePageIndex, pageAccents) {
+            val index = activePageIndex.coerceIn(0, (pageAccents.size - 1).coerceAtLeast(0))
+            xinghouColors(Color(pageAccents.getOrElse(index) { AccentColorPolicy.resolve(null).accentArgb }))
         }
-        val animatedAccent by xinghouAnimateColorAsState(
-            targetValue = Color(targetAccentArgb),
-            animationSpec = MotionTokens.Transition.color,
-            label = "sharedAccent",
-        )
-        val sharedColors = remember(animatedAccent) { xinghouColors(animatedAccent) }
         val selectedId by rememberUpdatedState(body.id)
 
         val pageIds = remember(pages) { pages.map { it.id } }
@@ -378,17 +365,21 @@ fun HomeScreen(
         val pageSnapshots = remember { mutableStateMapOf<String, ImageBitmap>() }
         val swipeCover = remember { Animatable(0f) }
 
-        // 跟手背景覆盖层生命周期：拖动/落位期间保持不透明，停稳后短暂延迟淡出，
-        // 等 GL 目标场景首帧就绪后再交还，避免硬切与残影。
-        LaunchedEffect(pagerState) {
+        // 跟手背景覆盖层生命周期：拖动/落位期间保持不透明并暂停 GL 重绘；
+        // 停稳后先让 GL 画好目标首帧，再淡出覆盖层交还，避免硬切、残影与 GPU 争用。
+        val sceneCoveredPause by rememberUpdatedState(paused || !sceneForeground)
+        LaunchedEffect(pagerState, sceneSession) {
             snapshotFlow {
-                Triple(pagerState.isScrollInProgress, pagerState.currentPageOffsetFraction, pagerState.settledPage)
-            }.collect { (scrolling, offset, _) ->
-                if (scrolling || abs(offset) > 0.001f) {
+                val covered = pagerState.isScrollInProgress || abs(pagerState.currentPageOffsetFraction) > 0.001f
+                covered to pagerState.settledPage
+            }.distinctUntilChanged().collect { (covered, _) ->
+                if (covered) {
                     swipeCover.snapTo(1f)
+                    if (!sceneCoveredPause) sceneSession?.setPaused(true)
                 } else {
                     kotlinx.coroutines.delay(60)
                     if (!pagerState.isScrollInProgress && abs(pagerState.currentPageOffsetFraction) <= 0.001f) {
+                        if (!sceneCoveredPause) sceneSession?.setPaused(false)
                         swipeCover.animateTo(0f, tween(140, easing = MotionTokens.EasingEffects))
                     }
                 }
@@ -426,7 +417,7 @@ fun HomeScreen(
             }
         }
 
-        CompositionLocalProvider(LocalXinghouColors provides sharedColors) {
+        CompositionLocalProvider(LocalXinghouColors provides themeColors) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
@@ -446,7 +437,7 @@ fun HomeScreen(
                     status = sceneStatus,
                     heroFraction = heroFraction,
                     scrollFraction = { scrollBridge.fraction.floatValue },
-                    visible = scrollBridge.heroVisible.value,
+                    visible = { scrollBridge.heroVisible.value },
                     paused = paused || !sceneForeground,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -461,16 +452,15 @@ fun HomeScreen(
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
-                    // 预组合页数收敛为相邻 1 页，配合全屏定格帧减少整页组合成本。
-                    beyondViewportPageCount = precomposeAhead.coerceAtMost(1),
+                    // 预组合页数固定为相邻 1 页，配合全屏定格帧减少整页组合成本。
+                    beyondViewportPageCount = 1,
                     pageSpacing = 0.dp,
                     userScrollEnabled = pages.size > 1,
                     key = { pages[it].id },
                 ) { pageIndex ->
                     val pageBody = pages[pageIndex]
                     val scene = remember(pageBody) { SceneThemeResolver.resolve(pageBody) }
-                    val pagerScrolling = pagerState.isScrollInProgress
-                    val pagePaused = paused || pagerState.currentPage != pageIndex || pagerScrolling
+                    val pagePaused = paused || pageIndex != activePageIndex
                     Box(modifier = Modifier.fillMaxSize()) {
                         HomePageContent(
                             body = pageBody,
@@ -483,7 +473,7 @@ fun HomeScreen(
                             isActiveHero = pageIndex == activePageIndex,
                             onHeroBoundsChanged = { bounds -> heroBounds = bounds },
                             paused = pagePaused,
-                            pagerScrolling = pagerScrolling,
+                            isScrolling = { pagerState.isScrollInProgress },
                             onOpenManage = openManageWithTransition,
                             onToggleUnit = onToggleUnit,
                             onOpen15Day = { overlay = HomeOverlay.FifteenDay(pageBody.id) },
@@ -589,7 +579,7 @@ private fun HomePageContent(
     isActiveHero: Boolean,
     onHeroBoundsChanged: (Rect) -> Unit,
     paused: Boolean,
-    pagerScrolling: Boolean,
+    isScrolling: () -> Boolean,
     onOpenManage: () -> Unit,
     onToggleUnit: () -> Unit,
     onOpen15Day: () -> Unit,
@@ -662,7 +652,7 @@ private fun HomePageContent(
     }
 
     CompositionLocalProvider(
-        LocalGlyphMotionPaused provides (paused || pagerScrolling || listState.isScrollInProgress),
+        LocalGlyphMotionPaused provides paused,
     ) {
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
@@ -717,7 +707,8 @@ private fun HomePageContent(
                     )
                     ClimateForegroundOverlay(
                         plan = pagePlan,
-                        paused = paused || pagerScrolling,
+                        paused = paused,
+                        scrolling = isScrolling,
                         modifier = Modifier.matchParentSize(),
                     )
                 }

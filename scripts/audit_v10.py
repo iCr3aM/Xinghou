@@ -556,7 +556,7 @@ def main() -> int:
         check(needle in home, "HomeScreen 含 " + needle, "")
     check("SectionHeader(" in home and "HomeSection(" in home
           and "01 " not in home and "02 " not in home and "03 " not in home
-          and "val pagePaused = paused || pagerState.currentPage != pageIndex" in home
+          and "val pagePaused = paused || pageIndex != activePageIndex" in home
           and "tiltEnabled" not in home and "rememberTiltParallax" not in home
           and "sceneTiltProvider" not in home_hero and "tiltProvider" not in home_hero,
           "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器倾斜视差已移除",

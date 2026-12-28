@@ -68,9 +68,10 @@ fun Modifier.predictiveBackDriven(
         onCommit()
         onBack()
     }
-    val p = progress.value
     return if (applyTransform) {
         graphicsLayer {
+            // 进度只在 layer 阶段读取，预测返回手势期间不重组页面。
+            val p = progress.value
             val scale = 1f - 0.04f * p
             scaleX = scale
             scaleY = scale
