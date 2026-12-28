@@ -73,6 +73,8 @@ fun FloatingDock(
                     val scale = 1f - 0.04f * distance
                     scaleX = scale
                     scaleY = scale
+                    alpha = 1f - 0.10f * distance
+                    translationY = -2.dp.toPx() * distance
                 },
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,

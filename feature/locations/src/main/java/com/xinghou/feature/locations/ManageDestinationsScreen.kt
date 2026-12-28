@@ -207,7 +207,8 @@ fun LocationsRoute(
             }
         }
     }
-    val compactLargeHeader = LocalConfiguration.current.screenWidthDp < 360 && with(density) {
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val compactLargeHeader = screenWidthDp < 360 && with(density) {
         AdaptiveTextTokens.RowLabel.base.lineHeight.toDp().value / AdaptiveTextTokens.RowLabel.base.lineHeight.value
     } >= 1.5f
     val listState = rememberLazyListState()
@@ -251,14 +252,27 @@ fun LocationsRoute(
     )
     val filtered = if (query.trim().isEmpty()) savedBodies else searchResults
     val liveSavedById = remember(savedBodies) { savedBodies.associateBy { it.id } }
+    // 进入管理页时若目标卡片不在视口内（收起过渡需要其真实几何），先无动画定位到目标卡片。
+    LaunchedEffect(heroTransition?.active, savedBodies, query) {
+        val active = heroTransition?.active ?: return@LaunchedEffect
+        if (active.direction != SceneHeroDirection.COLLAPSE_TO_CARD || query.isNotBlank()) return@LaunchedEffect
+        val index = savedBodies.indexOfFirst { it.id == active.plan.bodyId }
+        if (index < 0) return@LaunchedEffect
+        val columns = if ((screenWidthDp - 32) >= 540) 2 else 1
+        val rowIndex = index / columns
+        val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == rowIndex }
+        if (!visible && rowIndex > 0) listState.scrollToItem(rowIndex)
+    }
     val previewTargets = remember(filtered, savedSet, query) {
         if (query.trim().isEmpty()) emptyList() else previewTargetIds(filtered, savedSet, 16)
     }
     val previews = rememberSearchPreviewBodies(weatherRepository, previewTargets, query)
     val currentMinuteBucket = System.currentTimeMillis() / 60_000L
-    val pageBg = remember(colors, selectedScene) {
-        val top = selectedScene?.let { Color(it.skyTopArgb) } ?: baseColors.canvas
-        Brush.verticalGradient(listOf(top.copy(alpha = 0.72f), colors.canvas, colors.canvas))
+    // 背景渐变在进入管理页时即固定（对应入场前预准备渐变色），选中变化离场时不再重算闪色。
+    val entryScene = remember { selectedScene }
+    val pageBg = remember(entryScene, baseColors.canvas) {
+        val top = entryScene?.let { Color(it.skyTopArgb) } ?: baseColors.canvas
+        Brush.verticalGradient(listOf(top.copy(alpha = 0.72f), baseColors.canvas, baseColors.canvas))
     }
     LaunchedEffect(listState.isScrollInProgress) {
         if (listState.isScrollInProgress) openId = null
