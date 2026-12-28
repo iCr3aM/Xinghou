@@ -82,24 +82,6 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         }
     }
 
-    /** 仅当缓存中已存在时回调，不触发排队渲染（用于预加载后按需取图）。 */
-    fun peekOrRequest(
-        plan: FramePlan,
-        width: Int,
-        height: Int,
-        heroFraction: Float,
-        prefetch: Boolean,
-        onReady: ((ImageBitmap?) -> Unit)? = null,
-    ): ImageBitmap? {
-        val cached = peek(plan, width, height, heroFraction)
-        if (cached != null) {
-            onReady?.invoke(cached)
-            return cached
-        }
-        if (!prefetch) return null
-        return request(plan, width, height, heroFraction, onReady)
-    }
-
     private fun processNext() {
         val task: Task?
         val activeSession: SceneSession?

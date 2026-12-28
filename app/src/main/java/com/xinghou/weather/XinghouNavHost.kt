@@ -100,13 +100,7 @@ fun XinghouNavHost(container: XinghouContainer) {
                     }
                 },
                 exitTransition = {
-                    if (initialState.destination.route == Routes.HOME &&
-                        targetState.destination.route == Routes.MANAGE
-                    ) {
-                        fadeOut(pageOut)
-                    } else {
-                        fadeOut(pageOut)
-                    }
+                    fadeOut(pageOut)
                 },
                 popEnterTransition = {
                     if (initialState.destination.route == Routes.MANAGE &&

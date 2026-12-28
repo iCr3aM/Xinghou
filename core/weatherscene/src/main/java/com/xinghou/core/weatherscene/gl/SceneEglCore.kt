@@ -34,21 +34,28 @@ internal class SceneEglCore {
         if (!EGL14.eglInitialize(display, version, 0, version, 1)) {
             throw SceneGlException("eglInitialize failed: ${EGL14.eglGetError()}")
         }
-        val configAttrs = intArrayOf(
-            EGL14.EGL_RED_SIZE, 8,
-            EGL14.EGL_GREEN_SIZE, 8,
-            EGL14.EGL_BLUE_SIZE, 8,
-            EGL14.EGL_ALPHA_SIZE, 8,
-            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL_PBUFFER_BIT,
-            EGL14.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
-            EGL14.EGL_NONE,
-        )
-        val configs = arrayOfNulls<EGLConfig>(1)
-        val numConfigs = IntArray(1)
-        if (!EGL14.eglChooseConfig(display, configAttrs, 0, configs, 0, 1, numConfigs, 0) || numConfigs[0] <= 0) {
-            throw SceneGlException("eglChooseConfig failed: ${EGL14.eglGetError()}")
+        // 优先选同时支持 Window+Pbuffer 的配置；个别设备不支持组合时退回 Window-only，
+        // 此时去掉离屏定格帧能力但不影响正常主场景渲染。
+        fun chooseConfig(surfaceType: Int): EGLConfig? {
+            val attrs = intArrayOf(
+                EGL14.EGL_RED_SIZE, 8,
+                EGL14.EGL_GREEN_SIZE, 8,
+                EGL14.EGL_BLUE_SIZE, 8,
+                EGL14.EGL_ALPHA_SIZE, 8,
+                EGL14.EGL_SURFACE_TYPE, surfaceType,
+                EGL14.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
+                EGL14.EGL_NONE,
+            )
+            val configs = arrayOfNulls<EGLConfig>(1)
+            val numConfigs = IntArray(1)
+            if (!EGL14.eglChooseConfig(display, attrs, 0, configs, 0, 1, numConfigs, 0) || numConfigs[0] <= 0) {
+                return null
+            }
+            return configs[0]
         }
-        val chosen = configs[0] ?: throw SceneGlException("eglChooseConfig returned null")
+        val combined = chooseConfig(EGL14.EGL_WINDOW_BIT or EGL_PBUFFER_BIT)
+        val chosen = combined ?: chooseConfig(EGL14.EGL_WINDOW_BIT)
+            ?: throw SceneGlException("eglChooseConfig failed: ${EGL14.eglGetError()}")
         config = chosen
         val contextAttrs = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE)
         context = EGL14.eglCreateContext(display, chosen, EGL14.EGL_NO_CONTEXT, contextAttrs, 0)
@@ -57,12 +64,14 @@ internal class SceneEglCore {
             throw SceneGlException("eglCreateContext failed: ${EGL14.eglGetError()}")
         }
         // 1x1 pbuffer 仅用于 Surface 分离期间保持上下文可用，以便离屏渲染转场定格帧。
-        val pbufferAttrs = intArrayOf(
-            EGL14.EGL_WIDTH, 1,
-            EGL14.EGL_HEIGHT, 1,
-            EGL14.EGL_NONE,
-        )
-        pbufferSurface = EGL14.eglCreatePbufferSurface(display, chosen, pbufferAttrs, 0)
+        if (combined != null) {
+            val pbufferAttrs = intArrayOf(
+                EGL14.EGL_WIDTH, 1,
+                EGL14.EGL_HEIGHT, 1,
+                EGL14.EGL_NONE,
+            )
+            pbufferSurface = EGL14.eglCreatePbufferSurface(display, chosen, pbufferAttrs, 0)
+        }
         released = false
     }
 

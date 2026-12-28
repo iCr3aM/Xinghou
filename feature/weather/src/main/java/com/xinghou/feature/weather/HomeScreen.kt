@@ -402,12 +402,16 @@ fun HomeScreen(
             val targets = listOf(activePageIndex - 1, activePageIndex, activePageIndex + 1)
                 .filter { it in pages.indices }
                 .distinct()
+            // 只保留当前与相邻页的定格帧引用，避免随访问页数累积额外位图内存。
+            val keepIds = targets.map { pages[it].id }.toSet()
+            pageSnapshots.keys.retainAll(keepIds)
             for (index in targets) {
                 val page = pages[index]
                 val plan = pagePlans.getOrNull(index) ?: continue
                 val (snapshotWidth, snapshotHeight) =
                     sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp, plan.tier)
                 val cached = snapshots.peek(plan, snapshotWidth, snapshotHeight, heroFraction)
+                // 缓存命中/未命中分支都会回填当前可见页映射
                 if (cached != null) {
                     pageSnapshots[page.id] = cached
                 } else {

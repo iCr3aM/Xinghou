@@ -239,6 +239,76 @@ def main() -> int:
           and "limb" in shader_src2 and "uSunColor * exp(-r * r" in shader_src2,
           "巨恒星视觉守卫：4.2° 上限、右上锚定与暖色临边昏暗光晕，避免扁平白盘遮挡温度")
 
+    # R1–R5 交互、过渡与性能收口守卫
+    home_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
+    manage_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
+    nav_src = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
+    hero_trans_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneHeroTransition.kt")
+    thumb_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
+    swipe_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/PageSwipeBackdrop.kt")
+    snap_src = read(src_dir / "WeatherSceneSnapshots.kt")
+    pred_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PredictiveBack.kt")
+    ui_callbacks_src = read(src_dir / "WeatherSceneUi.kt")
+    session_gl_src = read(src_dir / "gl/SceneSession.kt")
+    program_gl_src = read(src_dir / "gl/SceneGlProgram.kt")
+    egl_src = read(src_dir / "gl/SceneEglCore.kt")
+    motion_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/MotionTokens.kt")
+    selection_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/selection/SelectionFeedbackPolicy.kt")
+
+    check(not (ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SharedElement.kt").exists()
+          and "SharedTransitionLayout" not in nav_src and "sharedCityElement" not in nav_src
+          and "EnterTransition.None" in nav_src and "scaleIn(" not in nav_src
+          and "selectionFeedbackDelayMillis" not in manage_src and "beginSelection(" in manage_src
+          and "consumeInstantPagerSelect(" in home_src and "instantSelectBodyId" in hero_trans_src
+          and "playExpand(" in manage_src and "playExpand(" in read(
+              ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt"),
+          "R1 单一城市过渡守卫：无共享元素/整页缩放并存、无 180ms 延迟，管理页选城返回直接对齐 Pager")
+
+    check("Canvas(" in hero_trans_src and "val p = state.progress.coerceIn(0f, 1f)" in hero_trans_src
+          and "val p = if (targetReady) state.progress" not in hero_trans_src
+          and "withTimeoutOrNull(600)" in hero_trans_src
+          and "heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 420f)" in motion_src
+          and "heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 460f)" in motion_src
+          and "snapshots.request(" in hero_trans_src,
+          "R1 转场绘制守卫：进度只在 Canvas 绘制阶段读取、弹簧 token、定格帧源，不逐帧重组/重排")
+
+    check("fun onSurfaceDetached()" in session_gl_src and "callbacks.onSurfaceDetached()" in session_gl_src
+          and "plan: FramePlan? = null" in session_gl_src
+          and "session.attachSurface(surface, width, height, latestPlan)" in ui_callbacks_src
+          and "override fun onSurfaceDetached()" in ui_callbacks_src
+          and "requestSnapshotFor(" in session_gl_src and "renderSnapshot(" in program_gl_src
+          and "GL_FRAMEBUFFER_COMPLETE" in program_gl_src and "EGL_PBUFFER_BIT" in egl_src,
+          "R1/R5 表面生命周期与定格帧引擎守卫：分离状态回调、首帧带计划、pbuffer/FBO 离屏渲染")
+
+    check("class WeatherSceneSnapshotCache" in snap_src and "DEFAULT_MAX_ENTRIES = 6" in snap_src
+          and "QualityTier.LOW || tier == QualityTier.LITE) 180 else 270" in snap_src
+          and "sceneSnapshotSize(" in hero_trans_src and "sceneSnapshotSize(" in thumb_src
+          and "LocalWeatherSceneSnapshots" in thumb_src and "snapshots.request(" in thumb_src
+          and "LruCache<String, ImageBitmap>(6)" in ui_callbacks_src and "keepIds" in home_src,
+          "R5 定格帧与内存预算守卫：缓存 6 张、低档位 180 宽、首页只保留相邻引用、静态回退缓存 6 张")
+
+    check("PageSwipeBackdrop(" in home_src and "showStaticBackdrop" not in home_src
+          and "fallbackAlpha" not in home_src and "beyondViewportPageCount = 1" in home_src
+          and "scale = 1f - 0.04f * distance" not in home_src and "alpha = 1f - 0.35f * distance" not in home_src
+          and "snapshots: Map<String, ImageBitmap>" in swipe_src and "drawImage(" in swipe_src
+          and "animationPaused" not in swipe_src,
+          "R2 横滑跟手守卫：全屏同源定格帧位移/视差/交叉淡化，无页内静态回退与整页缩放透明残留")
+
+    check("xinghouAnimateColorAsState(" not in home_src and "themeColors = remember(activePageIndex" in home_src
+          and "CompositionLocalProvider(LocalXinghouColors provides themeColors)" in home_src
+          and "LocalGlyphMotionPaused provides paused" in home_src and "pagerScrolling" not in home_src
+          and "pagerState.currentPage != pageIndex" not in home_src
+          and "visible = { scrollBridge.heroVisible.value }" in home_src
+          and "graphicsLayer {\n            // 进度只在 layer 阶段读取" in pred_src
+          and "scrolling: () -> Boolean" in foreground_src,
+          "R3 重组隔离守卫：静态主题派发、无逐帧全局颜色动画、Pager 状态不进 composition、预测返回在 layer 读取")
+
+    check("listState.scrollToItem(rowIndex)" in manage_src and "entryScene = remember(" in manage_src
+          and "planCache" in manage_src and "pendingSelectId ?: selected?.id" in manage_src
+          and "alpha = 1f - 0.10f * distance" in dock_src and "translationY = -2.dp.toPx() * distance" in dock_src
+          and "selectionFeedbackDelayMillis" not in selection_src,
+          "R4 管理页与 Dock 守卫：目标卡片先定位、入场背景渐变固定、计划缓存、Dock 透明度/位移跟手、无阻塞延迟")
+
     failed = [r for r in results if not r[0]]
     for ok, name, detail in results:
         status = "PASS" if ok else "FAIL"

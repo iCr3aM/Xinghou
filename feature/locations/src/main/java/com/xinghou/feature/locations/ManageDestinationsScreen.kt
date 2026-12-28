@@ -269,7 +269,7 @@ fun LocationsRoute(
     val previews = rememberSearchPreviewBodies(weatherRepository, previewTargets, query)
     val currentMinuteBucket = System.currentTimeMillis() / 60_000L
     // 背景渐变在进入管理页时即固定（对应入场前预准备渐变色），选中变化离场时不再重算闪色。
-    val entryScene = remember { selectedScene }
+    val entryScene = remember(selectedScene == null) { selectedScene }
     val pageBg = remember(entryScene, baseColors.canvas) {
         val top = entryScene?.let { Color(it.skyTopArgb) } ?: baseColors.canvas
         Brush.verticalGradient(listOf(top.copy(alpha = 0.72f), baseColors.canvas, baseColors.canvas))
