@@ -1,12 +1,8 @@
 package com.xinghou.weather
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -18,15 +14,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.xinghou.core.designsystem.component.LocalNavAnimatedVisibilityScope
+import androidx.compose.animation.core.tween
 import com.xinghou.core.designsystem.component.LocalSceneHeroTransition
-import com.xinghou.core.designsystem.component.LocalSharedTransitionScope
 import com.xinghou.core.designsystem.component.SceneHeroTransitionOverlay
 import com.xinghou.core.designsystem.component.SceneHeroTransitionState
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.motionSpec
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
+import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
 import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
+import com.xinghou.core.weatherscene.WeatherSceneSnapshotCache
 import com.xinghou.feature.locations.AddLocationsRoute
 import com.xinghou.feature.locations.LocationsRoute
 import com.xinghou.feature.settings.SettingsRoute
@@ -47,7 +44,6 @@ private fun NavHostController.navigateHomeClearingStack() {
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun XinghouNavHost(container: XinghouContainer) {
     val navController = rememberNavController()
@@ -75,95 +71,100 @@ fun XinghouNavHost(container: XinghouContainer) {
     // 会话提升到导航层：进入管理/添加页时仅分离 Surface，返回首页续用同一 EGL 上下文与纹理。
     val sceneHolder = remember { WeatherSceneSessionHolder() }
     val sceneTransition = remember { SceneHeroTransitionState() }
+    val snapshotCache = remember { WeatherSceneSnapshotCache() }
     DisposableEffect(sceneHolder) {
         onDispose {
             sceneTransition.clear()
+            snapshotCache.updateSession(null)
             sceneHolder.release()
         }
     }
-    SharedTransitionLayout {
-        val sharedScope = this
-        CompositionLocalProvider(LocalSceneHeroTransition provides sceneTransition) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                NavHost(
-                    navController = navController,
-                    startDestination = Routes.HOME,
-                    enterTransition = {
-                        fadeIn(pageEnter) + scaleIn(pageEnter, initialScale = 0.985f)
-                    },
-                    exitTransition = {
-                        fadeOut(pageOut) + scaleOut(pageOut, targetScale = 0.99f)
-                    },
-                    popEnterTransition = {
-                        fadeIn(pageBackEnter) + scaleIn(pageBackEnter, initialScale = 0.985f)
-                    },
-                    popExitTransition = {
-                        fadeOut(pageOut) + scaleOut(pageOut, targetScale = 0.985f)
-                    },
-                ) {
-                    composable(Routes.HOME) {
-                        val navVisibility = this
-                        CompositionLocalProvider(
-                            LocalSharedTransitionScope provides sharedScope,
-                            LocalNavAnimatedVisibilityScope provides navVisibility,
-                        ) {
-                            HomeRoute(
-                                weatherRepository = container.weatherRepository,
-                                settingsRepository = container.settingsRepository,
-                                onOpenManage = {
-                                    navController.navigate(Routes.MANAGE) { launchSingleTop = true }
-                                },
-                                onOpenAdd = {
-                                    navController.navigate(Routes.ADD) { launchSingleTop = true }
-                                },
-                                onOpenSettings = {
-                                    navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
-                                },
-                                sceneHolder = sceneHolder,
-                            )
-                        }
+    CompositionLocalProvider(
+        LocalSceneHeroTransition provides sceneTransition,
+        LocalWeatherSceneSnapshots provides snapshotCache,
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            NavHost(
+                navController = navController,
+                startDestination = Routes.HOME,
+                // 城市场景过渡统一由 SceneHeroTransitionOverlay 驱动：
+                // 管理页→首页时首页直接作为目标底层出现，不再叠加整页淡入/缩放；
+                // 管理页退场只做轻量淡出，避免与卡片放大形成双动画。
+                enterTransition = {
+                    if (initialState.destination.route == Routes.MANAGE &&
+                        targetState.destination.route == Routes.HOME
+                    ) {
+                        EnterTransition.None
+                    } else {
+                        fadeIn(pageEnter)
                     }
-                    composable(Routes.MANAGE) {
-                        val navVisibility = this
-                        CompositionLocalProvider(
-                            LocalSharedTransitionScope provides sharedScope,
-                            LocalNavAnimatedVisibilityScope provides navVisibility,
-                        ) {
-                            LocationsRoute(
-                                weatherRepository = container.weatherRepository,
-                                settingsRepository = container.settingsRepository,
-                                onBack = { navController.popBackStack() },
-                                onSelected = { navController.navigateHomeClearingStack() },
-                                recommendationSession = container.recommendationSession,
-                            )
-                        }
+                },
+                exitTransition = {
+                    if (initialState.destination.route == Routes.HOME &&
+                        targetState.destination.route == Routes.MANAGE
+                    ) {
+                        fadeOut(pageOut)
+                    } else {
+                        fadeOut(pageOut)
                     }
-                    composable(Routes.ADD) {
-                        val navVisibility = this
-                        CompositionLocalProvider(
-                            LocalSharedTransitionScope provides sharedScope,
-                            LocalNavAnimatedVisibilityScope provides navVisibility,
-                        ) {
-                            AddLocationsRoute(
-                                weatherRepository = container.weatherRepository,
-                                onBack = { navController.popBackStack() },
-                                recommendationSession = container.recommendationSession,
-                                onAdded = { navController.navigateHomeClearingStack() },
-                            )
-                        }
+                },
+                popEnterTransition = {
+                    if (initialState.destination.route == Routes.MANAGE &&
+                        targetState.destination.route == Routes.HOME
+                    ) {
+                        EnterTransition.None
+                    } else {
+                        fadeIn(pageBackEnter)
                     }
-                    composable(Routes.SETTINGS) {
-                        SettingsRoute(
-                            onBack = { navController.popBackStack() },
-                            settingsRepository = container.settingsRepository,
-                        )
-                    }
+                },
+                popExitTransition = {
+                    fadeOut(pageOut)
+                },
+            ) {
+                composable(Routes.HOME) {
+                    HomeRoute(
+                        weatherRepository = container.weatherRepository,
+                        settingsRepository = container.settingsRepository,
+                        onOpenManage = {
+                            navController.navigate(Routes.MANAGE) { launchSingleTop = true }
+                        },
+                        onOpenAdd = {
+                            navController.navigate(Routes.ADD) { launchSingleTop = true }
+                        },
+                        onOpenSettings = {
+                            navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
+                        },
+                        sceneHolder = sceneHolder,
+                    )
                 }
-                SceneHeroTransitionOverlay(
-                    state = sceneTransition,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                composable(Routes.MANAGE) {
+                    LocationsRoute(
+                        weatherRepository = container.weatherRepository,
+                        settingsRepository = container.settingsRepository,
+                        onBack = { navController.popBackStack() },
+                        onSelected = { navController.navigateHomeClearingStack() },
+                        recommendationSession = container.recommendationSession,
+                    )
+                }
+                composable(Routes.ADD) {
+                    AddLocationsRoute(
+                        weatherRepository = container.weatherRepository,
+                        onBack = { navController.popBackStack() },
+                        recommendationSession = container.recommendationSession,
+                        onAdded = { navController.navigateHomeClearingStack() },
+                    )
+                }
+                composable(Routes.SETTINGS) {
+                    SettingsRoute(
+                        onBack = { navController.popBackStack() },
+                        settingsRepository = container.settingsRepository,
+                    )
+                }
             }
+            SceneHeroTransitionOverlay(
+                state = sceneTransition,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }

@@ -111,6 +111,7 @@ import com.xinghou.core.scene.HeroPalette
 import com.xinghou.core.scene.heroPalette
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.FramePlanner
+import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.StaticSceneBackdrop
 import com.xinghou.core.weatherscene.WeatherSceneAdapter
@@ -118,6 +119,7 @@ import com.xinghou.core.weatherscene.WeatherSceneHost
 import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
 import com.xinghou.core.weatherscene.rememberWeatherSceneSession
+import com.xinghou.core.weatherscene.sceneSnapshotSize
 import com.xinghou.feature.weather.home.AlertCarousel
 import com.xinghou.feature.weather.home.AlertDetailSheet
 import com.xinghou.feature.weather.home.ClimateForegroundOverlay
@@ -280,6 +282,13 @@ fun HomeScreen(
         )
         val scrollBridge = remember { SceneScrollBridge() }
         val heroTransition = LocalSceneHeroTransition.current
+        val snapshots = LocalWeatherSceneSnapshots.current
+        LaunchedEffect(sceneSession, snapshots) {
+            snapshots?.updateSession(sceneSession)
+        }
+        LaunchedEffect(heroTransition, heroFraction) {
+            heroTransition?.updateHeroFraction(heroFraction)
+        }
         var heroBounds by remember { mutableStateOf(Rect.Zero) }
         val openManageWithTransition: () -> Unit = {
             if (motionEnabled && heroBounds.width > 0f && heroBounds.height > 0f) {
@@ -345,7 +354,13 @@ fun HomeScreen(
                             pendingLocalId = null
                             localBaseSelectedId = null
                             previousSettledId = settledId
-                            if (motionEnabled) pagerState.animateScrollToPage(decision.pageIndex) else pagerState.scrollToPage(decision.pageIndex)
+                            val targetId = snap.ids.getOrNull(decision.pageIndex).orEmpty()
+                            val instant = heroTransition?.consumeInstantPagerSelect(targetId) == true
+                            if (instant || !motionEnabled) {
+                                pagerState.scrollToPage(decision.pageIndex)
+                            } else {
+                                pagerState.animateScrollToPage(decision.pageIndex)
+                            }
                         }
                         PagerSyncDecision.None -> {
                             previousSettledId = nextPreviousSettledId(previousSettledId, settledId, snap.scrolling)
@@ -356,6 +371,21 @@ fun HomeScreen(
 
         var overlay by remember { mutableStateOf<HomeOverlay>(HomeOverlay.None) }
         val paused = overlay.isVisible
+        // 空闲时预取当前场景定格帧：进入管理页收起过渡与切页跟手背景可直接命中缓存。
+        LaunchedEffect(
+            sceneSession,
+            snapshots,
+            activePlan,
+            sceneStatus.ready,
+            heroFraction,
+            config.screenWidthDp,
+            config.screenHeightDp,
+        ) {
+            if (sceneSession == null || snapshots == null || !sceneStatus.ready) return@LaunchedEffect
+            kotlinx.coroutines.delay(260)
+            val (snapshotWidth, snapshotHeight) = sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp)
+            snapshots.request(activePlan, snapshotWidth, snapshotHeight, heroFraction)
+        }
 
         CompositionLocalProvider(LocalXinghouColors provides sharedColors) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -589,11 +619,6 @@ private fun HomePageContent(
         animationSpec = tween(220, easing = MotionTokens.EasingEffects),
         label = "sceneFallbackAlpha",
     )
-    val expandProgress = heroTransition?.let { state ->
-        val active = state.active
-        if (active != null && active.direction == SceneHeroDirection.EXPAND_TO_HERO) state.progress else 1f
-    } ?: 1f
-    val heroTextAlpha = if (isActiveHero) ((expandProgress - 0.35f) / 0.65f).coerceIn(0f, 1f) else 1f
     // 滚动只把偏移与英雄区可见性写入桥接状态，不重组列表；出屏后会话停帧但保留 EGL 与最后一帧。
     LaunchedEffect(listState, scrollBridge, heroHeightPx) {
         if (scrollBridge == null) return@LaunchedEffect
@@ -658,7 +683,18 @@ private fun HomePageContent(
                         onToggleUnit = onToggleUnit,
                         modifier = Modifier
                             .fillMaxSize()
-                            .graphicsLayer { alpha = heroTextAlpha },
+                            .graphicsLayer {
+                                // 仅在 layer 阶段读取转场进度：卡片放大时首页文字渐入，不重组整页内容。
+                                val state = heroTransition
+                                val active = state?.active
+                                alpha = if (isActiveHero && state != null && active != null &&
+                                    active.direction == SceneHeroDirection.EXPAND_TO_HERO
+                                ) {
+                                    ((state.progress - 0.35f) / 0.65f).coerceIn(0f, 1f)
+                                } else {
+                                    1f
+                                }
+                            },
                     )
                     ClimateForegroundOverlay(
                         plan = pagePlan,

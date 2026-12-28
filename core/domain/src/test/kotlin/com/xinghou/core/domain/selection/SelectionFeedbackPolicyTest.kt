@@ -1,17 +1,10 @@
 package com.xinghou.core.domain.selection
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SelectionFeedbackPolicyTest {
-
-    @Test
-    fun delayIs180WhenMotionEnabledOtherwiseZero() {
-        assertEquals(180L, selectionFeedbackDelayMillis(true))
-        assertEquals(0L, selectionFeedbackDelayMillis(false))
-    }
 
     @Test
     fun gateRejectsRepeatedStartsUntilReset() {

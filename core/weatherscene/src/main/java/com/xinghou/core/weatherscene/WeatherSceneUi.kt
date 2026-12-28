@@ -179,6 +179,11 @@ class WeatherSceneSessionHolder {
                         status.surfaceLost = false
                     }
 
+                    override fun onSurfaceDetached() {
+                        status.surfaceReady = false
+                        status.surfaceLost = false
+                    }
+
                     override fun onSurfaceLost() {
                         status.surfaceReady = false
                         status.surfaceLost = true
@@ -274,13 +279,14 @@ fun WeatherSceneHost(
                         (heightPx * tier.internalScale).toInt().coerceAtLeast(1),
                     )
                 }
+                val latestPlan by androidx.compose.runtime.rememberUpdatedState(plan)
                 AndroidEmbeddedExternalSurface(
                     modifier = Modifier.fillMaxSize(),
                     isOpaque = false,
                     surfaceSize = surfaceSize,
                     onInit = {
                         onSurface { surface, width, height ->
-                            session.attachSurface(surface, width, height)
+                            session.attachSurface(surface, width, height, latestPlan)
                             try {
                                 awaitCancellation()
                             } finally {

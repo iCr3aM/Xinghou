@@ -27,6 +27,10 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     private var noiseLut = 0
     private var snowTex = 0
     private var rainTex = 0
+    private var fbo = 0
+    private var fboTexture = 0
+    private var fboWidth = 0
+    private var fboHeight = 0
     private val uniformMap = HashMap<String, Int>()
 
     fun create() {
@@ -96,6 +100,81 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     }
 
     fun draw(
+        plan: FramePlan,
+        width: Int,
+        height: Int,
+        timeSeconds: Float,
+        scrollFraction: Float,
+        heroFraction: Float,
+    ) {
+        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction)
+    }
+
+    /**
+     * 离屏渲染单帧定格帧（用于卡片预览、转场源/目标与横滑跟手背景）。
+     * 调用前必须由持有上下文的线程绑定可用 EGLSurface（窗口或 pbuffer）；不触碰窗口默认帧缓冲。
+     */
+    fun renderSnapshot(
+        plan: FramePlan,
+        width: Int,
+        height: Int,
+        heroFraction: Float,
+        scrollFraction: Float = 0f,
+        timeSeconds: Float = 0f,
+    ): Bitmap? {
+        if (program == 0 || width <= 0 || height <= 0) return null
+        if (!ensureFramebuffer(width, height)) return null
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo)
+        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction)
+        val bitmap = readPixels(width, height)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+        return bitmap
+    }
+
+    private fun ensureFramebuffer(width: Int, height: Int): Boolean {
+        if (fbo == 0) {
+            val ids = IntArray(1)
+            GLES20.glGenFramebuffers(1, ids, 0)
+            fbo = ids[0]
+            GLES20.glGenTextures(1, ids, 0)
+            fboTexture = ids[0]
+        }
+        if (fbo == 0 || fboTexture == 0) return false
+        if (fboWidth == width && fboHeight == height) return true
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, fboTexture)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+        GLES20.glTexImage2D(
+            GLES20.GL_TEXTURE_2D,
+            0,
+            GLES20.GL_RGBA,
+            width,
+            height,
+            0,
+            GLES20.GL_RGBA,
+            GLES20.GL_UNSIGNED_BYTE,
+            null,
+        )
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo)
+        GLES20.glFramebufferTexture2D(
+            GLES20.GL_FRAMEBUFFER,
+            GLES20.GL_COLOR_ATTACHMENT0,
+            GLES20.GL_TEXTURE_2D,
+            fboTexture,
+            0,
+        )
+        val complete = GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
+        if (!complete) return false
+        fboWidth = width
+        fboHeight = height
+        return true
+    }
+
+    private fun drawInternal(
         plan: FramePlan,
         width: Int,
         height: Int,
@@ -281,6 +360,16 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     }
 
     fun release() {
+        if (fbo != 0) {
+            GLES20.glDeleteFramebuffers(1, intArrayOf(fbo), 0)
+            fbo = 0
+        }
+        if (fboTexture != 0) {
+            GLES20.glDeleteTextures(1, intArrayOf(fboTexture), 0)
+            fboTexture = 0
+        }
+        fboWidth = 0
+        fboHeight = 0
         for (tex in intArrayOf(cloudOvercast, cloudCumulo, cloudThin, noiseLut)) {
             if (tex != 0) GLES20.glDeleteTextures(1, intArrayOf(tex), 0)
         }
@@ -307,6 +396,8 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     }
 
     private companion object {
+        const val GL_FRAMEBUFFER_COMPLETE = 0x8CD5
+
         val UNIFORM_NAMES = arrayOf(
             "uResolution", "uTime", "uAspect", "uParallax", "uFadeStart", "uFadeEnd", "uLite",
             "uTop", "uMid", "uBottom", "uContentTop", "uContentMid", "uContentBottom",

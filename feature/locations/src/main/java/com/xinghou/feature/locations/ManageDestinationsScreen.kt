@@ -79,7 +79,6 @@ import com.xinghou.core.designsystem.component.SceneThumbnail
 import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.predictiveBackDriven
-import com.xinghou.core.designsystem.component.sharedCityElement
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
@@ -104,7 +103,6 @@ import com.xinghou.core.domain.destinations.settleReveal
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.selection.SelectionGate
-import com.xinghou.core.domain.selection.selectionFeedbackDelayMillis
 import com.xinghou.core.domain.theme.SceneThemeResolver
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureFormatter
@@ -149,8 +147,28 @@ fun LocationsRoute(
     var pendingWasSaved by remember { mutableStateOf(false) }
     var pendingPlan by remember { mutableStateOf<FramePlan?>(null) }
     var pendingSourceRect by remember { mutableStateOf(Rect.Zero) }
-    fun planFor(body: CelestialBody): FramePlan =
-        FramePlanner.plan(WeatherSceneAdapter.from(body, heroPalette(body), SceneThemeResolver.resolve(body)), tier, body.id)
+    val planCache = remember { mutableMapOf<String, FramePlan>() }
+    fun planFor(body: CelestialBody): FramePlan {
+        val key = buildString {
+            append(body.id)
+            append('|')
+            append(tier.label)
+            append('|')
+            append(body.condition)
+            append('|')
+            append(body.temperatureC)
+            append('|')
+            append(body.scene.kind)
+            append('|')
+            append(body.solarElevationDeg.toInt())
+            append('|')
+            append(body.solarAzimuthDeg.toInt())
+        }
+        if (planCache.size > 96) planCache.clear()
+        return planCache.getOrPut(key) {
+            FramePlanner.plan(WeatherSceneAdapter.from(body, heroPalette(body), SceneThemeResolver.resolve(body)), tier, body.id)
+        }
+    }
     val selectedPlan = remember(selected, tier) {
         selected?.let { body -> planFor(body) }
     }
@@ -159,7 +177,7 @@ fun LocationsRoute(
         val bounds = sel?.let { cardBounds[it.id] } ?: Rect.Zero
         val plan = selectedPlan
         if (motionEnabled && plan != null && bounds.width > 0f && bounds.height > 0f) {
-            heroTransition?.playExpand(bounds, plan)
+            heroTransition?.playExpand(bounds, plan, instantPagerSelect = false)
         }
         onBack()
     }
@@ -169,7 +187,9 @@ fun LocationsRoute(
             pendingNavigate = false
             val plan = pendingPlan
             val source = pendingSourceRect
-            if (motionEnabled && plan != null && source.width > 0f && source.height > 0f) {
+            if (motionEnabled && plan != null && source.width > 0f && source.height > 0f &&
+                heroTransition?.active == null
+            ) {
                 heroTransition?.playExpand(source, plan)
             }
             pendingPlan = null
@@ -192,6 +212,23 @@ fun LocationsRoute(
     } >= 1.5f
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    fun beginSelection(bodyId: String, displayBody: CelestialBody, wasSaved: Boolean) {
+        val source = cardBounds[bodyId] ?: Rect.Zero
+        val plan = planFor(displayBody)
+        pendingSelectId = bodyId
+        pendingWasSaved = wasSaved
+        pendingSourceRect = source
+        pendingPlan = plan
+        pendingNavigate = true
+        // 点击即启动过渡，不等待人为延迟；仓库写入并行执行，选中流追上后立刻导航。
+        if (motionEnabled && source.width > 0f && source.height > 0f) {
+            heroTransition?.playExpand(source, plan)
+        }
+        scope.launch {
+            if (!wasSaved) weatherRepository.addSavedBody(bodyId)
+            weatherRepository.selectBody(bodyId)
+        }
+    }
     val baseColors = LocalXinghouColors.current
     val selectedScene = remember(selected) { selected?.let { SceneThemeResolver.resolve(it) } }
     val colors = remember(selectedScene) { xinghouColors(selectedScene?.let { Color(it.bodyAccentArgb) }) }
@@ -401,6 +438,7 @@ fun LocationsRoute(
                                         isSelected = (pendingSelectId ?: selected?.id) == body.id,
                                         isSaved = isSaved,
                                         canRemove = isSaved && savedIds.size > 1,
+                                        scenePlan = planFor(displayBody),
                                         revealed = openId == body.id,
                                         onRevealRequest = { reveal ->
                                             if (reveal) openId = body.id else if (openId == body.id) openId = null
@@ -413,27 +451,10 @@ fun LocationsRoute(
                                                 if (savedIds.size >= SavedDestinations.MaxCount) {
                                                     notice = "最多添加 ${SavedDestinations.MaxCount} 个目的地，请先删除一个"
                                                 } else if (selectionGate.tryStart()) {
-                                                    pendingSelectId = body.id
-                                                    pendingWasSaved = false
-                                                    pendingSourceRect = cardBounds[body.id] ?: Rect.Zero
-                                                    pendingPlan = planFor(displayBody)
-                                                    pendingNavigate = true
-                                                    scope.launch {
-                                                        delay(selectionFeedbackDelayMillis(motionEnabled))
-                                                        weatherRepository.addSavedBody(body.id)
-                                                        weatherRepository.selectBody(body.id)
-                                                    }
+                                                    beginSelection(body.id, displayBody, wasSaved = false)
                                                 }
                                             } else if (selectionGate.tryStart()) {
-                                                pendingSelectId = body.id
-                                                pendingWasSaved = true
-                                                pendingSourceRect = cardBounds[body.id] ?: Rect.Zero
-                                                pendingPlan = planFor(displayBody)
-                                                pendingNavigate = true
-                                                scope.launch {
-                                                    delay(selectionFeedbackDelayMillis(motionEnabled))
-                                                    weatherRepository.selectBody(body.id)
-                                                }
+                                                beginSelection(body.id, displayBody, wasSaved = true)
                                             }
                                         },
                                         onDelete = {
@@ -467,13 +488,6 @@ fun LocationsRoute(
                                                     state.collapseTargetRect = bounds
                                                 }
                                             }
-                                            .then(
-                                                if ((pendingSelectId ?: selected?.id) == body.id) {
-                                                    Modifier.sharedCityElement(body.id)
-                                                } else {
-                                                    Modifier
-                                                },
-                                            ),
                                     )
                                 }
                             }
@@ -635,6 +649,7 @@ internal fun ManagedDestinationCard(
     isSelected: Boolean,
     isSaved: Boolean,
     canRemove: Boolean,
+    scenePlan: FramePlan,
     revealed: Boolean,
     onRevealRequest: (Boolean) -> Unit,
     onDragStarted: () -> Unit = {},
@@ -786,11 +801,8 @@ internal fun ManagedDestinationCard(
                 ),
         ) {
             SceneThumbnail(
-                body = body,
+                plan = scenePlan,
                 modifier = Modifier.matchParentSize(),
-                fallbackColors = {
-                    listOf(Color(body.scene.topColor), Color(body.scene.midColor), Color(body.scene.bottomColor))
-                },
             )
             Box(
                 modifier = Modifier

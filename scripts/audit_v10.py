@@ -138,7 +138,6 @@ REQUIRED_FILES = [
     "core/data/src/main/assets/offline/catalog_v10.json",
     "core/designsystem/build.gradle.kts",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SharedElement.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PredictiveBack.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/TempRangeBar.kt",
@@ -562,7 +561,7 @@ def main() -> int:
           and "sceneTiltProvider" not in home_hero and "tiltProvider" not in home_hero,
           "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器倾斜视差已移除",
           "SectionHeader + 无编号 + 无传感器视差")
-    for needle in ["XinghouText", "onToggleUnit", "ObservatoryGlyph", "MotionAnimatedContent", "sharedCityElement", "heroPalette"]:
+    for needle in ["XinghouText", "onToggleUnit", "ObservatoryGlyph", "MotionAnimatedContent", "heroPalette"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
     for legacy in ["com.xinghou.core.scene.SceneHost", "SceneHost(state", "GlesWeatherSurface", "GlesCloudOverlay", "WeatherVeil", "SceneQualitySelector", "SceneState("]:
         check(legacy not in home_hero and legacy not in home, "首页不含旧引擎入口 " + legacy, "")
@@ -659,12 +658,12 @@ def main() -> int:
     check(not leftover,
           "R5 迁移守卫：designsystem 不再保留场景运行时文件", "已迁至 core:scene")
     thumb_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneThumbnail.kt")
-    check("WeatherSceneAdapter.from(" in thumb_src and "FramePlanner.plan(" in thumb_src
+    check("LocalWeatherSceneSnapshots" in thumb_src and "snapshots.request(" in thumb_src
           and "StaticSceneBackdrop(" in thumb_src and "ScenePreview" not in thumb_src
           and "BitmapFactory" not in thumb_src and "assets.open(" not in thumb_src
           and "SceneThumbnail(" in read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt"),
-          "管理页缩略图守卫：复用新引擎预烘焙整景叠加图与配置，不启 GL、不直接解码图片",
-          "SceneThumbnail + StaticSceneBackdrop")
+          "管理页缩略图守卫：优先使用与首页同源的 GL 场景快照，快照未就绪退回整景叠加图；不启额外 GL、不直接解码图片",
+          "SceneThumbnail + WeatherSceneSnapshotCache + StaticSceneBackdrop")
     settings_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     check("数据说明" in settings_src and "关于星候" not in settings_src and "显示与语言" not in settings_src
           and settings_src.count('InfoRow("') <= 3,
@@ -687,28 +686,29 @@ def main() -> int:
     check("settingsRepository = container.settingsRepository" in read(
         ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt"),
           "设置路由已注入 SettingsRepository", "")
-    shared_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SharedElement.kt")
+    shared_path = ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SharedElement.kt"
     predictive_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PredictiveBack.kt")
     manage_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
     add_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     hero_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/HomeHero.kt")
     settings_page_src = read(ROOT / "feature/settings/src/main/java/com/xinghou/feature/settings/SettingsScreen.kt")
     motion_tokens_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/MotionTokens.kt")
-    check("SharedTransitionLayout" in nav_src and "LocalSharedTransitionScope provides sharedScope" in nav_src
-          and "LocalNavAnimatedVisibilityScope provides navVisibility" in nav_src
+    check("SharedTransitionLayout" not in nav_src and "sharedCityElement" not in nav_src
+          and not shared_path.exists()
+          and "LocalWeatherSceneSnapshots provides snapshotCache" in nav_src
           and "navigateHomeClearingStack()" in nav_src and "popUpTo(Routes.HOME)" in nav_src
           and "launchSingleTop = true" in nav_src and "onAdded = { navController.navigateHomeClearingStack() }" in nav_src
-          and "fun Modifier.sharedCityElement(" in shared_src and "fun sharedCityKey(" in shared_src
-          and "sharedCityElement(body.id)" in hero_src and "sharedCityElement(body.id)" in manage_src
-          and "selectionFeedbackDelayMillis(motionEnabled)" in manage_src and "onAdded(id)" in add_src
+          and "sharedCityElement" not in hero_src and "sharedCityElement" not in manage_src
+          and "selectionFeedbackDelayMillis" not in manage_src and "onAdded(id)" in add_src
           and "selectBody(body.id)" in add_src
           and "SceneHeroTransitionState" in nav_src and "SceneHeroTransitionOverlay(" in nav_src
           and "LocalSceneHeroTransition provides sceneTransition" in nav_src
           and "onHeroBoundsChanged" in home and "playCollapse(" in home
-          and "playExpand(" in manage_src and "playExpand(" in add_src
+          and "beginSelection(" in manage_src and "playExpand(" in add_src
+          and "consumeInstantPagerSelect(" in home and "updateHeroFraction(" in home
           and "pendingNavigate" in manage_src and "pendingAddId" in add_src,
-          "E1 交互衔接守卫：首页 Hero↔管理卡片共享容器转场、选城/搜索添加目标先行并清栈直达首页，共享元素仅作用于目标卡片",
-          "XinghouNavHost + SceneHeroTransition + HomeScreen + ManageDestinations + AddDestination")
+          "E1 交互衔接守卫：单一城市过渡状态机（同源 GL 快照+弹簧），移除共享元素/整页缩放双动画与 180ms 延迟，管理页选城返回直接对齐 Pager",
+          "XinghouNavHost + SceneHeroTransition + WeatherSceneSnapshots + HomeScreen + ManageDestinations + AddDestination")
     check("fun Modifier.predictiveBackPage(" in predictive_src and "fun Modifier.predictiveBackDriven(" in predictive_src
           and "PredictiveBackHandler(" in predictive_src and "event.progress" in predictive_src
           and "predictiveBackDriven(" in manage_src and "beginBackGesture(" in manage_src
@@ -716,10 +716,11 @@ def main() -> int:
           and "tween<Float>(320" in motion_tokens_src and "tween<Float>(240" in motion_tokens_src
           and "spring<Float>(dampingRatio = 0.88f, stiffness = 360f)" in motion_tokens_src
           and "spring<Float>(dampingRatio = 1f, stiffness = 460f)" in motion_tokens_src
-          and "heroExpand = tween<Float>(320" in motion_tokens_src and "heroCollapse = tween<Float>(280" in motion_tokens_src
+          and "heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 420f)" in motion_tokens_src
+          and "heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 460f)" in motion_tokens_src
           and "pageFade = tween<Float>(180" in motion_tokens_src and "listStaggerMs = 20" in motion_tokens_src
           and "scale = 1f - 0.04f * p" in predictive_src and "alpha = 1f - 0.45f * p" in predictive_src,
-          "E2 转场守卫：Hero 展开/收拢与页面淡入淡出 token、管理页手势进度直接驱动共享容器，添加入口与设置页预测返回跟手",
+          "E2 转场守卫：Hero 展开/收拢采用弹簧 token、页面淡入淡出 token、管理页手势进度直接驱动共享容器，添加入口与设置页预测返回跟手",
           "PredictiveBack + MotionTokens + SceneHeroTransition")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")

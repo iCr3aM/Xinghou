@@ -20,6 +20,7 @@ internal class SceneEglCore {
     private var config: EGLConfig? = null
     private var context: EGLContext = EGL14.EGL_NO_CONTEXT
     private var windowSurface: EGLSurface = EGL14.EGL_NO_SURFACE
+    private var pbufferSurface: EGLSurface = EGL14.EGL_NO_SURFACE
     private var released = false
 
     val hasContext: Boolean get() = display != EGL14.EGL_NO_DISPLAY && context != EGL14.EGL_NO_CONTEXT
@@ -38,7 +39,7 @@ internal class SceneEglCore {
             EGL14.EGL_GREEN_SIZE, 8,
             EGL14.EGL_BLUE_SIZE, 8,
             EGL14.EGL_ALPHA_SIZE, 8,
-            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
+            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL_PBUFFER_BIT,
             EGL14.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR,
             EGL14.EGL_NONE,
         )
@@ -55,7 +56,24 @@ internal class SceneEglCore {
             releaseContext()
             throw SceneGlException("eglCreateContext failed: ${EGL14.eglGetError()}")
         }
+        // 1x1 pbuffer 仅用于 Surface 分离期间保持上下文可用，以便离屏渲染转场定格帧。
+        val pbufferAttrs = intArrayOf(
+            EGL14.EGL_WIDTH, 1,
+            EGL14.EGL_HEIGHT, 1,
+            EGL14.EGL_NONE,
+        )
+        pbufferSurface = EGL14.eglCreatePbufferSurface(display, chosen, pbufferAttrs, 0)
         released = false
+    }
+
+    /** 将上下文绑定到当前可用的表面（窗口或 pbuffer），供离屏定格帧渲染调用。 */
+    fun makeCurrent(): Boolean {
+        if (!hasContext) return false
+        if (hasSurface) return EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)
+        if (pbufferSurface != EGL14.EGL_NO_SURFACE) {
+            return EGL14.eglMakeCurrent(display, pbufferSurface, pbufferSurface, context)
+        }
+        return false
     }
 
     fun attach(surface: Surface): Boolean {
@@ -81,13 +99,19 @@ internal class SceneEglCore {
         return true
     }
 
-    /** 解除窗口 Surface 但保留 EGL 上下文与 GL 资源。 */
+    /** 解除窗口 Surface 但保留 EGL 上下文与 GL 资源；切到 pbuffer 以支持离屏定格帧。 */
     fun detach() {
         if (!hasContext) return
         if (hasSurface) {
-            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            if (pbufferSurface != EGL14.EGL_NO_SURFACE) {
+                EGL14.eglMakeCurrent(display, pbufferSurface, pbufferSurface, context)
+            } else {
+                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            }
             EGL14.eglDestroySurface(display, windowSurface)
             windowSurface = EGL14.EGL_NO_SURFACE
+        } else if (pbufferSurface != EGL14.EGL_NO_SURFACE) {
+            EGL14.eglMakeCurrent(display, pbufferSurface, pbufferSurface, context)
         }
     }
 
@@ -99,10 +123,7 @@ internal class SceneEglCore {
         }
     }
 
-    fun makeCurrentAgain(): Boolean {
-        if (!hasContext || !hasSurface) return false
-        return EGL14.eglMakeCurrent(display, windowSurface, windowSurface, context)
-    }
+    fun makeCurrentAgain(): Boolean = makeCurrent()
 
     fun surfaceWidth(): Int = querySurface(EGL14.EGL_WIDTH)
 
@@ -122,11 +143,13 @@ internal class SceneEglCore {
         if (display != EGL14.EGL_NO_DISPLAY) {
             EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
             if (windowSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, windowSurface)
+            if (pbufferSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, pbufferSurface)
             if (context != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, context)
             EGL14.eglReleaseThread()
             EGL14.eglTerminate(display)
         }
         windowSurface = EGL14.EGL_NO_SURFACE
+        pbufferSurface = EGL14.EGL_NO_SURFACE
         context = EGL14.EGL_NO_CONTEXT
         config = null
         display = EGL14.EGL_NO_DISPLAY
@@ -134,5 +157,6 @@ internal class SceneEglCore {
 
     private companion object {
         const val EGL_OPENGL_ES3_BIT_KHR = 0x0040
+        const val EGL_PBUFFER_BIT = 0x0001
     }
 }

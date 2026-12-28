@@ -1264,7 +1264,8 @@ class Task3StaticGuardTest(unittest.TestCase):
 def _good_task5_guard_files() -> dict[str, str]:
     return {
         "thumb": (
-            "val plan = remember(body) { FramePlanner.plan(WeatherSceneAdapter.from(body, heroPalette(body)), QualityTier.LITE) }\n"
+            "val snapshots = LocalWeatherSceneSnapshots.current\n"
+            "snapshots.request(plan, width, height, heroFraction) { image -> snapshot = image }\n"
             "StaticSceneBackdrop(plan = plan, modifier = Modifier.matchParentSize())\n"
         ),
     }
@@ -1303,7 +1304,7 @@ class Task5StaticGuardTest(unittest.TestCase):
         mutations = [
             ("thumb", good["thumb"] + "val old = BitmapFactory.decodeStream(stream)\n", "SceneThumbnail"),
             ("thumb", good["thumb"] + "when (kind) { SceneKind.EARTH_NIGHT_CLOUD -> drawPath(ridge, brush) }\n", "SceneThumbnail"),
-            ("thumb", good["thumb"].replace("FramePlanner.plan(", "plan("), "SceneThumbnail"),
+            ("thumb", good["thumb"].replace("snapshots.request(", "plan("), "SceneThumbnail"),
         ]
         for key, value, keyword in mutations:
             mutated = dict(good)
@@ -1363,10 +1364,9 @@ def _good_task7_guard_files() -> dict[str, str]:
             "val selectionGate = remember { SelectionGate() }\n"
             "var pendingSelectId by remember { mutableStateOf<String?>(null) }\n"
             "isSelected = (pendingSelectId ?: selected?.id) == body.id,\n"
-            "delay(selectionFeedbackDelayMillis(motionEnabled))\n"
+            "beginSelection(body.id, displayBody, wasSaved = true)\n"
         ),
         "selection": (
-            "fun selectionFeedbackDelayMillis(motionEnabled: Boolean): Long = if (motionEnabled) 180L else 0L\n"
             "class SelectionGate {\n"
             "    private var active = false\n"
             "    fun tryStart(): Boolean = synchronized(this) { if (active) false else { active = true; true } }\n"
@@ -1410,7 +1410,7 @@ class Task7StaticGuardTest(unittest.TestCase):
         old["selection"] = ""
         old["hero"] = "fun HomeHero() { detectHorizontalDragGestures { } }\n"
         old_results = fn(old)
-        for keyword in ("U14 accentFunctional", "分页插值", "选中 180ms", "U16"):
+        for keyword in ("U14 accentFunctional", "分页插值", "即时启动过渡", "U16"):
             self.assertFalse(self.find_ok(old_results, keyword), f"旧实现应使 {keyword} 守卫 FAIL")
 
         mutations = [
@@ -1419,8 +1419,8 @@ class Task7StaticGuardTest(unittest.TestCase):
             ("home", good["home"] + "val old = animateColorAsState(x)\n", "分页插值"),
             ("home", good["home"].replace("xinghouAnimateColorAsState(", "animateColorAsState("), "分页插值"),
             ("home", good["home"].replace("pagerState.targetPage", "0"), "分页插值"),
-            ("manage", good["manage"].replace("(pendingSelectId ?: selected?.id) == body.id", "selected?.id == body.id"), "选中 180ms"),
-            ("selection", good["selection"].replace("180L", "200L"), "选中 180ms"),
+            ("manage", good["manage"].replace("beginSelection(", "selectBody("), "即时启动过渡"),
+            ("selection", good["selection"].replace("synchronized(", "plain("), "即时启动过渡"),
             ("hourly", "fun HourlySection() {}\n", "U16"),
             ("home", good["home"].replace("HomePageContent(body = pageBody)", "HomePageContent(body = pageBody) // LazyRow(\n"), "U16"),
         ]
@@ -2361,7 +2361,7 @@ def _good_task14_guard_files() -> dict[str, str]:
         P["main"]: "MotionAnimatedVisibility(visible = showSplash, exit = fadeOut(tween(260))) { Splash() }\n",
         P["navhost"]: (
             "val pageEnter = motionSpec(motionEnabled, tween<Float>(MotionTokens.Transition.pageFade.durationMillis))\n"
-            "enterTransition = { fadeIn(pageEnter) + scaleIn(pageEnter, initialScale = 0.985f) }\n"
+            "enterTransition = { if (initialState.destination.route == Routes.MANAGE) EnterTransition.None else fadeIn(pageEnter) }\n"
             "val sceneHolder = remember { WeatherSceneSessionHolder() }\n"
             "CompositionLocalProvider(LocalSceneHeroTransition provides sceneTransition) { Box { SceneHeroTransitionOverlay(state = sceneTransition) } }\n"
         ),
@@ -2443,7 +2443,7 @@ class Task14StaticGuardTest(unittest.TestCase):
             ("sheet", good[P["sheet"]] + "latestOnDismiss()\n", "交互过渡"),
             ("settings", good[P["settings"]].replace(".rotate(arrowDegrees)", ".rotate(0f)"), "交互过渡"),
             ("main", good[P["main"]].replace("MotionAnimatedVisibility(", "AnimatedVisibility("), "交互过渡"),
-            ("navhost", good[P["navhost"]].replace("initialScale = 0.985f", "initialScale = 0.90f"), "交互过渡"),
+            ("navhost", good[P["navhost"]] + "scaleIn(pageEnter, initialScale = 0.985f)\n", "交互过渡"),
         ]
         for key, value, keyword in mutations:
             mutated = dict(good)

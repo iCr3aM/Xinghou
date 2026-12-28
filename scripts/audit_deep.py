@@ -324,11 +324,11 @@ def audit_logic_guards() -> None:
     check(not (ROOT / "core/data/src/main/assets/offline/thumbs").exists()
           and not (ROOT / "core/data/src/main/assets/offline/scenes").exists()
           and "BitmapFactory" not in thumb_src and "assets.open(" not in thumb_src
-          and "WeatherSceneAdapter.from(" in thumb_src and "FramePlanner.plan(" in thumb_src
+          and "LocalWeatherSceneSnapshots" in thumb_src and "snapshots.request(" in thumb_src
           and "StaticSceneBackdrop(" in thumb_src and "ScenePreview" not in thumb_src
           and "SceneKind." not in thumb_src and "SceneThumbnail(" in manage_src,
-          "管理页守卫：卡片预览复用新引擎同源整景叠加图（静态 Compose 缓存），不启 GL、无独立 SceneKind 分支",
-          "SceneThumbnail + StaticSceneBackdrop")
+          "管理页守卫：卡片预览优先使用同源 GL 离屏快照并退回整景叠加图，不直接解码图片、无独立 SceneKind 分支",
+          "SceneThumbnail + WeatherSceneSnapshotCache + StaticSceneBackdrop")
     add_src = read("feature/locations/src/main/java/com/xinghou/feature/locations/AddDestinationScreen.kt")
     loc_src = manage_src + "\n" + add_src
     check("rememberDestinationSearchResults(" in loc_src and "MaxCount" in loc_src
@@ -1231,15 +1231,15 @@ def check_task5_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     thumb = src["thumb"]
     results: list[tuple[str, bool, str]] = []
     thumb_checks = {
-        "新引擎同源静态预览": "WeatherSceneAdapter.from(" in thumb and "FramePlanner.plan(" in thumb
+        "新引擎同源预览": "LocalWeatherSceneSnapshots" in thumb and "snapshots.request(" in thumb
             and "StaticSceneBackdrop(" in thumb,
         "无独立 SceneKind 视觉分支": "SceneKind." not in thumb and "when (kind)" not in thumb,
         "零图片资产与解码": "BitmapFactory" not in thumb and "assets.open(" not in thumb and ".webp" not in thumb,
     }
     results.append((
-        "v3.17 管理页守卫：SceneThumbnail 复用新引擎配置与预烘焙整景叠加图（静态 Compose 缓存，零直接图片解码）",
+        "v3.17 管理页守卫：SceneThumbnail 复用同源 GL 定格帧并退回整景叠加图（零直接图片解码）",
         all(thumb_checks.values()),
-        "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "同源静态缩略图条件满足",
+        "缺项: " + ", ".join(k for k, v in thumb_checks.items() if not v) if not all(thumb_checks.values()) else "同源缩略图条件满足",
     ))
     return results
 
@@ -1303,13 +1303,13 @@ def check_task7_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     ))
 
     feedback_checks = {
-        "选中延迟纯函数 180/0": "fun selectionFeedbackDelayMillis(" in selection and "180L" in selection and "0L" in selection,
+        "点击无阻塞延迟": "selectionFeedbackDelayMillis" not in selection and "selectionFeedbackDelayMillis" not in manage,
         "SelectionGate 防连点": "class SelectionGate" in selection and "synchronized" in selection,
-        "管理页接入 pending 高亮与门控": "SelectionGate()" in manage and "pendingSelectId" in manage
-            and "selectionFeedbackDelayMillis(" in manage and "pendingSelectId ?: selected?.id" in manage,
+        "管理页点击即启动过渡": "SelectionGate()" in manage and "pendingSelectId" in manage
+            and "beginSelection(" in manage and "pendingSelectId ?: selected?.id" in manage,
     }
     results.append((
-        "Task 7 守卫：U14 管理页选中 180ms 高亮过渡与防连点",
+        "Task 7 守卫：U14 管理页选中即时启动过渡与防连点",
         all(feedback_checks.values()),
         "缺项: " + ", ".join(k for k, v in feedback_checks.items() if not v) if not all(feedback_checks.values()) else "选中反馈满足",
     ))
@@ -2116,7 +2116,8 @@ def check_task14_guards(files: dict[str, str], run_check: bool = False) -> list[
             and "rememberHaptics" not in settings,
         "开屏与导航转场走 Motion": "MotionAnimatedVisibility(" in main_activity
             and "motionSpec(" in navhost and "MotionTokens.Transition.pageFade" in navhost
-            and "fadeIn(pageEnter)" in navhost and "scaleIn(pageEnter, initialScale = 0.985f)" in navhost
+            and "fadeIn(pageEnter)" in navhost and "EnterTransition.None" in navhost
+            and "scaleIn(" not in navhost
             and "SceneHeroTransitionOverlay(" in navhost
             and "LocalSceneHeroTransition provides sceneTransition" in navhost,
         "重复手动触觉清零": "rememberHaptics" not in manage and "rememberHaptics" not in add

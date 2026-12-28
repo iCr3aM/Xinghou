@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 interface SceneSessionCallbacks {
     fun onReady(tier: QualityTier) {}
     fun onSurfaceAttached() {}
+    fun onSurfaceDetached() {}
     fun onSurfaceLost() {}
     fun onError(error: Throwable) {}
 }
@@ -129,15 +130,60 @@ class SceneSession(
         post { if (attached && (paused || !visible)) drawFrame() }
     }
 
-    fun attachSurface(surface: Surface, width: Int, height: Int) {
+    fun attachSurface(surface: Surface, width: Int, height: Int, plan: FramePlan? = null) {
         if (released.get() || failed || !tier.usesGl) return
+        if (plan != null) currentPlan = plan
         val w = width.coerceAtLeast(1)
         val h = height.coerceAtLeast(1)
-        post { onAttach(surface, w, h) }
+        post {
+            if (plan != null) currentPlan = plan
+            onAttach(surface, w, h)
+        }
     }
 
     fun detachSurface() {
         post { onDetach() }
+    }
+
+    /**
+     * 离屏渲染指定 [plan] 的定格帧（卡片预览/转场/横滑跟手背景），不要求窗口 Surface 处于附着状态；
+     * 通过 pbuffer 保持 EGL 上下文可用，不破坏当前窗口帧。
+     */
+    fun requestSnapshotFor(
+        plan: FramePlan,
+        width: Int,
+        height: Int,
+        heroFraction: Float,
+        callback: (Bitmap?) -> Unit,
+    ) {
+        if (!tier.usesGl || released.get() || failed || width <= 0 || height <= 0) {
+            mainHandler.post { callback(null) }
+            return
+        }
+        post {
+            if (released.get() || failed) {
+                mainHandler.post { callback(null) }
+                return@post
+            }
+            val core = egl
+            val prog = program
+            if (!contextReady || core == null || prog == null || !core.makeCurrent()) {
+                mainHandler.post { callback(null) }
+                return@post
+            }
+            val bitmap = try {
+                prog.renderSnapshot(
+                    plan = plan,
+                    width = width.coerceAtMost(MAX_SNAPSHOT_WIDTH),
+                    height = height.coerceAtMost(MAX_SNAPSHOT_HEIGHT),
+                    heroFraction = heroFraction.coerceIn(0.05f, 1f),
+                )
+            } catch (t: Throwable) {
+                WeatherSceneLog.error(tier, "snapshot render failed: ${t.javaClass.simpleName}: ${t.message}")
+                null
+            }
+            mainHandler.post { callback(bitmap) }
+        }
     }
 
     /** 读取当前帧为位图（转场定格用），在 GL 线程读像素后主线程回调；无表面时返回 null。 */
@@ -246,6 +292,7 @@ class SceneSession(
             surfaceAttached = false
             runCatching { egl?.detach() }
             WeatherSceneLog.surfaceDetach(tier)
+            mainHandler.post { callbacks.onSurfaceDetached() }
         }
     }
 
@@ -363,5 +410,7 @@ class SceneSession(
     private companion object {
         const val JOIN_TIMEOUT_MS = 1500L
         const val MAX_DT = 0.05f
+        const val MAX_SNAPSHOT_WIDTH = 540
+        const val MAX_SNAPSHOT_HEIGHT = 1170
     }
 }
