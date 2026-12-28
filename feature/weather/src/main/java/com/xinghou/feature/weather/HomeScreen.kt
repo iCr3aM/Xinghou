@@ -1,5 +1,6 @@
 package com.xinghou.feature.weather
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,6 +38,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -50,6 +52,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.boundsInRoot
@@ -113,7 +116,6 @@ import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.FramePlanner
 import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
 import com.xinghou.core.weatherscene.QualityTier
-import com.xinghou.core.weatherscene.StaticSceneBackdrop
 import com.xinghou.core.weatherscene.WeatherSceneAdapter
 import com.xinghou.core.weatherscene.WeatherSceneHost
 import com.xinghou.core.weatherscene.WeatherSceneRuntime
@@ -126,12 +128,14 @@ import com.xinghou.feature.weather.home.ClimateForegroundOverlay
 import com.xinghou.feature.weather.home.FooterNote
 import com.xinghou.feature.weather.home.HomeHero
 import com.xinghou.feature.weather.home.HourlySection
+import com.xinghou.feature.weather.home.PageSwipeBackdrop
 import com.xinghou.feature.weather.home.InstrumentGrid
 import com.xinghou.feature.weather.home.LifeAdviceSection
 import com.xinghou.feature.weather.home.ProcessCard
 import com.xinghou.feature.weather.home.ThreeDaySection
 import com.xinghou.feature.weather.home.WeatherAlertCard
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 import kotlin.math.floor
 
 internal data class HomeBackdropColors(val top: Color, val mid: Color, val bottom: Color)
@@ -371,20 +375,55 @@ fun HomeScreen(
 
         var overlay by remember { mutableStateOf<HomeOverlay>(HomeOverlay.None) }
         val paused = overlay.isVisible
-        // 空闲时预取当前场景定格帧：进入管理页收起过渡与切页跟手背景可直接命中缓存。
+        val pageSnapshots = remember { mutableStateMapOf<String, ImageBitmap>() }
+        val swipeCover = remember { Animatable(0f) }
+
+        // 跟手背景覆盖层生命周期：拖动/落位期间保持不透明，停稳后短暂延迟淡出，
+        // 等 GL 目标场景首帧就绪后再交还，避免硬切与残影。
+        LaunchedEffect(pagerState) {
+            snapshotFlow {
+                Triple(pagerState.isScrollInProgress, pagerState.currentPageOffsetFraction, pagerState.settledPage)
+            }.collect { (scrolling, offset, _) ->
+                if (scrolling || abs(offset) > 0.001f) {
+                    swipeCover.snapTo(1f)
+                } else {
+                    kotlinx.coroutines.delay(60)
+                    if (!pagerState.isScrollInProgress && abs(pagerState.currentPageOffsetFraction) <= 0.001f) {
+                        swipeCover.animateTo(0f, tween(140, easing = MotionTokens.EasingEffects))
+                    }
+                }
+            }
+        }
+        // 空闲时为当前与相邻目的地预取同源 GL 定格帧：收起过渡与横向跟手背景直接命中缓存。
         LaunchedEffect(
             sceneSession,
             snapshots,
-            activePlan,
+            pages,
+            pagePlans,
+            activePageIndex,
             sceneStatus.ready,
             heroFraction,
             config.screenWidthDp,
             config.screenHeightDp,
         ) {
             if (sceneSession == null || snapshots == null || !sceneStatus.ready) return@LaunchedEffect
-            kotlinx.coroutines.delay(260)
+            kotlinx.coroutines.delay(180)
             val (snapshotWidth, snapshotHeight) = sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp)
-            snapshots.request(activePlan, snapshotWidth, snapshotHeight, heroFraction)
+            val targets = listOf(activePageIndex - 1, activePageIndex, activePageIndex + 1)
+                .filter { it in pages.indices }
+                .distinct()
+            for (index in targets) {
+                val page = pages[index]
+                val plan = pagePlans.getOrNull(index) ?: continue
+                val cached = snapshots.peek(plan, snapshotWidth, snapshotHeight, heroFraction)
+                if (cached != null) {
+                    pageSnapshots[page.id] = cached
+                } else {
+                    snapshots.request(plan, snapshotWidth, snapshotHeight, heroFraction) { image ->
+                        if (image != null) pageSnapshots[page.id] = image
+                    }
+                }
+            }
         }
 
         CompositionLocalProvider(LocalXinghouColors provides sharedColors) {
@@ -411,11 +450,19 @@ fun HomeScreen(
                     paused = paused || !sceneForeground,
                     modifier = Modifier.fillMaxSize(),
                 )
+                PageSwipeBackdrop(
+                    pagerState = pagerState,
+                    pages = pages,
+                    pagePlans = pagePlans,
+                    snapshots = pageSnapshots,
+                    coverAlpha = { swipeCover.value },
+                    modifier = Modifier.fillMaxSize(),
+                )
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
-                    // 预组合页数由空闲预热逐步放开：相邻目的地提前组合完成，切换时不再现算整页导致掉帧。
-                    beyondViewportPageCount = precomposeAhead,
+                    // 预组合页数收敛为相邻 1 页，配合全屏定格帧减少整页组合成本。
+                    beyondViewportPageCount = precomposeAhead.coerceAtMost(1),
                     pageSpacing = 0.dp,
                     userScrollEnabled = pages.size > 1,
                     key = { pages[it].id },
@@ -424,28 +471,13 @@ fun HomeScreen(
                     val scene = remember(pageBody) { SceneThemeResolver.resolve(pageBody) }
                     val pagerScrolling = pagerState.isScrollInProgress
                     val pagePaused = paused || pagerState.currentPage != pageIndex || pagerScrolling
-                    val showStaticBackdrop = pagerScrolling || pagerState.settledPage != pageIndex
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                val offset = ((pagerState.currentPage - pageIndex) + pagerState.currentPageOffsetFraction)
-                                    .coerceIn(-1f, 1f)
-                                val distance = kotlin.math.abs(offset)
-                                val scale = 1f - 0.04f * distance
-                                scaleX = scale
-                                scaleY = scale
-                                translationY = 12.dp.toPx() * distance
-                                alpha = 1f - 0.35f * distance
-                            },
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         HomePageContent(
                             body = pageBody,
                             scene = scene,
                             unit = unit,
                             heroHeight = heroHeight,
                             pagePlan = pagePlans.getOrElse(pageIndex) { activePlan },
-                            showStaticBackdrop = showStaticBackdrop,
                             scrollBridge = if (pageIndex == activePageIndex) scrollBridge else null,
                             heroTransition = heroTransition,
                             isActiveHero = pageIndex == activePageIndex,
@@ -552,7 +584,6 @@ private fun HomePageContent(
     unit: TemperatureUnit,
     heroHeight: Dp,
     pagePlan: FramePlan,
-    showStaticBackdrop: Boolean,
     scrollBridge: SceneScrollBridge?,
     heroTransition: SceneHeroTransitionState?,
     isActiveHero: Boolean,
@@ -614,11 +645,6 @@ private fun HomePageContent(
             heroTransition?.heroRect = localHeroBounds
         }
     }
-    val fallbackAlpha by xinghouAnimateFloatAsState(
-        targetValue = if (showStaticBackdrop) 1f else 0f,
-        animationSpec = tween(220, easing = MotionTokens.EasingEffects),
-        label = "sceneFallbackAlpha",
-    )
     // 滚动只把偏移与英雄区可见性写入桥接状态，不重组列表；出屏后会话停帧但保留 EGL 与最后一帧。
     LaunchedEffect(listState, scrollBridge, heroHeightPx) {
         if (scrollBridge == null) return@LaunchedEffect
@@ -662,13 +688,6 @@ private fun HomePageContent(
                             }
                         },
                 ) {
-                    if (showStaticBackdrop || fallbackAlpha > 0.01f) {
-                        StaticSceneBackdrop(
-                            plan = pagePlan,
-                            modifier = Modifier.matchParentSize().alpha(fallbackAlpha.coerceIn(0f, 1f)),
-                            fadeOutProvider = { 0.58f to 1f },
-                        )
-                    }
                     HomeHero(
                         body = body,
                         scene = scene,

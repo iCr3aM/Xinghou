@@ -108,10 +108,11 @@ def audit_rules_and_outline() -> None:
           and "SceneHost(" not in home_hero and "GlesWeatherSurface" not in home_hero
           and "WeatherVeil" not in home_hero
           and "homeBackdropAt(" in home and "pagerState.currentPageOffsetFraction" in home
-          and "StaticSceneBackdrop(" in home and "scrollBridge.fraction.floatValue" in home
+          and "PageSwipeBackdrop(" in home and "scrollBridge.fraction.floatValue" in home
+          and "showStaticBackdrop" not in home and "fallbackAlpha" not in home
           and "val climateBrush" not in home,
-          "背景衔接守卫：场景固定宿主 + 顶部文字保护渐变 + 整页背景分页连续插值；Hero 不再承载 Surface/前景层",
-          "WeatherSceneHost + homeBackdropAt + StaticSceneBackdrop")
+          "背景衔接守卫：场景固定宿主 + 顶部文字保护渐变 + 整页背景分页连续插值；横滑使用同源定格帧跟手背景，Hero 不承载静态回退层",
+          "WeatherSceneHost + homeBackdropAt + PageSwipeBackdrop")
     check("96.dp" not in home, "旧 Hero 96dp 硬渐变层已移除", "")
 
 
@@ -145,7 +146,7 @@ def audit_logic_guards() -> None:
           and "homeBackdropAt(" in home_src and "interpolatePagerAccent(" not in home_src
           and "alpha = 1f - 0.45f * distance" not in home_src
           and "WeatherSceneHost(" in home_src and "rememberWeatherSceneSession(" in home_src
-          and "sceneHolder" in home_src and "StaticSceneBackdrop(" in home_src
+          and "sceneHolder" in home_src and "PageSwipeBackdrop(" in home_src
           and "WeatherSceneAdapter.from(" in home_src and "FramePlanner.plan(" in home_src
           and "RuntimeShaderCache" not in feature_src and "warmUpSceneShaders" not in feature_src,
           "地点切换性能守卫：新引擎启动定档 + 单会话跨路由保活 + 连续背景插值 + 暖色方案前移，无旧 AGSL 预热/质量降档",
@@ -442,7 +443,9 @@ def audit_logic_guards() -> None:
           "AdaptiveText + InstrumentGauges")
     dock_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/FloatingDock.kt")
     check("HorizontalPager(" in home_src and "rememberPagerState(" in home_src
-          and "beyondViewportPageCount = precomposeAhead" in home_src
+          and "PageSwipeBackdrop(" in home_src
+          and "beyondViewportPageCount = precomposeAhead.coerceAtMost(1)" in home_src
+          and "showStaticBackdrop" not in home_src
           and "decidePagerSync(" in home_src and "PagerSyncDecision.ReportLocal" in home_src
           and "snapshotFlow {" in home_src and "pagerState.settledPage" in home_src
           and "animateScrollToPage" in home_src and "scrollToPage" in home_src
