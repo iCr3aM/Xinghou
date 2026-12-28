@@ -49,7 +49,8 @@ class WeatherSceneStatus {
 }
 
 private object WeatherOverlayCache {
-    private val lru = object : LruCache<String, ImageBitmap>(12) {
+    // 管理页/首页优先使用 GL 定格帧，静态叠加图仅作无 GL/首帧回退；6 张上限约 12MB。
+    private val lru = object : LruCache<String, ImageBitmap>(6) {
         override fun sizeOf(key: String, value: ImageBitmap): Int = 1
     }
 

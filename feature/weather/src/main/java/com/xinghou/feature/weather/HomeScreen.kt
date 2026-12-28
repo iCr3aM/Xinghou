@@ -399,13 +399,14 @@ fun HomeScreen(
         ) {
             if (sceneSession == null || snapshots == null || !sceneStatus.ready) return@LaunchedEffect
             kotlinx.coroutines.delay(180)
-            val (snapshotWidth, snapshotHeight) = sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp)
             val targets = listOf(activePageIndex - 1, activePageIndex, activePageIndex + 1)
                 .filter { it in pages.indices }
                 .distinct()
             for (index in targets) {
                 val page = pages[index]
                 val plan = pagePlans.getOrNull(index) ?: continue
+                val (snapshotWidth, snapshotHeight) =
+                    sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp, plan.tier)
                 val cached = snapshots.peek(plan, snapshotWidth, snapshotHeight, heroFraction)
                 if (cached != null) {
                     pageSnapshots[page.id] = cached

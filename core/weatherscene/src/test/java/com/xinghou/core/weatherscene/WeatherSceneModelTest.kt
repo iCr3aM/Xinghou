@@ -361,5 +361,22 @@ class WeatherSceneModelTest {
         assertTrue("R=depth,G=light,B=density,A=coverage" in manifest)
     }
 
+    @Test
+    fun snapshotSizesKeepAspectAndShrinkOnLowTiers() {
+        val (highW, highH) = sceneSnapshotSize(1080, 2340, QualityTier.HIGH)
+        assertEquals(270, highW)
+        assertTrue("high snapshot height=${highH}", highH in 580..590)
+        val (mediumW, mediumH) = sceneSnapshotSize(1080, 2340, QualityTier.MEDIUM)
+        assertEquals(highW, mediumW)
+        assertEquals(highH, mediumH)
+        val (liteW, liteH) = sceneSnapshotSize(1080, 2340, QualityTier.LITE)
+        assertEquals(180, liteW)
+        assertTrue("lite snapshot must be smaller", liteH < highH)
+        val (lowW, lowH) = sceneSnapshotSize(1080, 2340, QualityTier.LOW)
+        assertEquals(180, lowW)
+        assertEquals(liteH, lowH)
+        assertEquals(6, WeatherSceneSnapshotCache.DEFAULT_MAX_ENTRIES)
+    }
+
     private fun FramePlan.showLightning(): Boolean = lightningEnabled
 }

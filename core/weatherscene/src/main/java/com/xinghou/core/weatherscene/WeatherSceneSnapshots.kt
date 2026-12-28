@@ -15,6 +15,7 @@ import kotlin.math.roundToInt
  * 所有请求在主线程串行排队，在 GL 线程逐张渲染，回调回主线程；不创建额外 EGL 会话。
  */
 class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
+    // 内存预算：默认最多 6 张；标准档 270×~585 ARGB 约 0.63MB/张，低档位 180 宽更小，总量控制在约 4–7MB。
     private data class Task(
         val key: String,
         val plan: FramePlan,
@@ -165,18 +166,22 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
     }
 
     companion object {
-        const val DEFAULT_MAX_ENTRIES = 8
+        const val DEFAULT_MAX_ENTRIES = 6
         const val MAX_WIDTH = 360
         const val MAX_HEIGHT = 780
     }
 }
 
-/** 统一定格帧尺寸（保持整屏纵横比，上限 360×780），首页预取、卡片预览与转场共用同一缓存键。 */
-fun sceneSnapshotSize(screenWidthDp: Int, screenHeightDp: Int): Pair<Int, Int> {
-    val width = 270
-    val height = (270f * screenHeightDp.coerceAtLeast(1) / screenWidthDp.coerceAtLeast(1))
+/** 统一定格帧尺寸（保持整屏纵横比，上限 360×780）；低档位用 180 宽降低离屏渲染与内存成本。 */
+fun sceneSnapshotSize(
+    screenWidthDp: Int,
+    screenHeightDp: Int,
+    tier: QualityTier = QualityTier.HIGH,
+): Pair<Int, Int> {
+    val width = if (tier == QualityTier.LOW || tier == QualityTier.LITE) 180 else 270
+    val height = (width.toFloat() * screenHeightDp.coerceAtLeast(1) / screenWidthDp.coerceAtLeast(1))
         .roundToInt()
-        .coerceIn(270, WeatherSceneSnapshotCache.MAX_HEIGHT)
+        .coerceIn(width, WeatherSceneSnapshotCache.MAX_HEIGHT)
     return width to height
 }
 

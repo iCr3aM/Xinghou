@@ -35,8 +35,8 @@ fun SceneThumbnail(
     val snapshots = LocalWeatherSceneSnapshots.current
     val heroTransition = LocalSceneHeroTransition.current
     val config = LocalConfiguration.current
-    val (snapshotWidth, snapshotHeight) = remember(config.screenWidthDp, config.screenHeightDp) {
-        sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp)
+    val (snapshotWidth, snapshotHeight) = remember(config.screenWidthDp, config.screenHeightDp, plan.tier) {
+        sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp, plan.tier)
     }
     val heroFraction = heroTransition?.heroFraction ?: 0.38f
     var snapshot by remember(plan, snapshotWidth, snapshotHeight, heroFraction) {

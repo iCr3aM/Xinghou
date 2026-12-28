@@ -189,8 +189,12 @@ fun SceneHeroTransitionOverlay(
     val snapshots = LocalWeatherSceneSnapshots.current
     val density = LocalDensity.current
     val config = LocalConfiguration.current
-    val (snapshotWidth, snapshotHeight) = remember(config.screenWidthDp, config.screenHeightDp) {
-        com.xinghou.core.weatherscene.sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp)
+    val (snapshotWidth, snapshotHeight) = remember(config.screenWidthDp, config.screenHeightDp, active?.plan?.tier) {
+        com.xinghou.core.weatherscene.sceneSnapshotSize(
+            config.screenWidthDp,
+            config.screenHeightDp,
+            active?.plan?.tier ?: com.xinghou.core.weatherscene.QualityTier.HIGH,
+        )
     }
     var snapshot by remember(active?.plan?.bodyId) { mutableStateOf<ImageBitmap?>(null) }
 
