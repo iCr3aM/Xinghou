@@ -739,8 +739,12 @@ vec3 applyFog(vec3 col, vec2 uv, float aspect) {
 
 // ---------- 气态行星：全屏气体云顶（无太阳/无星空/无地平线） ----------
 vec3 gasDeckScene(vec2 uv, float aspect, float t) {
-    float y = clamp(uv.y * 1.85, 0.0, 1.0);
+    // 卡片宽幅不透明帧铺满整张画面；竖屏首页保持上半幅气体带构图。
+    float opaqueCard = step(0.999, uFadeStart);
+    float y = opaqueCard > 0.5 ? clamp(uv.y, 0.0, 1.0) : clamp(uv.y * 1.85, 0.0, 1.0);
+    float yPhys = y / (opaqueCard > 0.5 ? 1.0 : 1.85);
     vec2 p = vec2(uv.x * aspect, y);
+    vec2 phys = vec2(uv.x * aspect, yPhys);
     float flow = uSpin * 1.6 + t * 0.006;
     float nLow = fbm2(vec2(p.x * 1.25 + flow, p.y * 4.8 + sin(p.x * 2.4) * 0.65));
     float nMid = fbm2(vec2(p.x * 2.60 - flow * 1.4, p.y * 10.5 + nLow * 1.9));
@@ -760,8 +764,11 @@ vec3 gasDeckScene(vec2 uv, float aspect, float t) {
     col += uCloudLight * 0.10 * smoothstep(0.62, 0.86, wisp) * (0.4 + 0.6 * shade);
 
     if (uDeckStyle < 0.5) {
-        // 木星：大红斑 + 白色椭圆风暴 + 带间暗纹
-        vec2 sp = vec2((uv.x - 0.64) / 0.135, (y - 0.52) / 0.085);
+        // 木星：大红斑 + 白色椭圆风暴 + 带间暗纹（按物理宽高比定位，宽幅卡片不拉成胶囊）
+        vec2 sp = vec2(
+            (phys.x - 0.64 * aspect) / (0.135 * 0.4615),
+            (phys.y - 0.52 / 1.85) / (0.085 / 1.85)
+        );
         float sd = length(sp);
         float swirl = fbm2(vec2(atan(sp.y, sp.x) * 1.8 - sd * 4.2 + t * 0.12, sd * 5.5 + y * 9.0));
         float spot = smoothstep(1.0, 0.32, sd);
@@ -769,7 +776,10 @@ vec3 gasDeckScene(vec2 uv, float aspect, float t) {
         col = mix(col, vec3(0.99, 0.90, 0.74), smoothstep(1.06, 0.80, sd) * smoothstep(0.38, 0.78, sd) * 0.32);
         for (int i = 0; i < 3; i++) {
             float fi = float(i);
-            vec2 op = vec2((uv.x - (0.18 + fi * 0.21)) / 0.060, (y - (0.40 + fi * 0.055)) / 0.026);
+            vec2 op = vec2(
+                (phys.x - (0.18 + fi * 0.21) * aspect) / (0.060 * 0.4615),
+                (phys.y - (0.40 + fi * 0.055) / 1.85) / (0.026 / 1.85)
+            );
             float os = smoothstep(1.0, 0.25, length(op));
             col = mix(col, vec3(0.95, 0.91, 0.82), os * 0.55 * (0.65 + 0.35 * sin(fi * 2.3 + t * 0.2)));
         }
@@ -789,16 +799,25 @@ vec3 gasDeckScene(vec2 uv, float aspect, float t) {
     } else if (uDeckStyle == 2.0 || uDeckStyle == 3.0) {
         // 天王星/海王星：窄带 + 大暗斑与亮云
         col *= 0.88 + 0.20 * (bandMain - 0.5);
-        vec2 dp = vec2((uv.x - 0.66) / 0.120, (y - 0.50) / 0.070);
+        vec2 dp = vec2(
+            (phys.x - 0.66 * aspect) / (0.120 * 0.4615),
+            (phys.y - 0.50 / 1.85) / (0.070 / 1.85)
+        );
         float dd = length(dp);
         float swirl = fbm2(vec2(atan(dp.y, dp.x) * 2.2 + t * 0.08, dd * 5.2));
         col = mix(col, uCloudDark * 0.50, smoothstep(1.0, 0.25, dd) * (0.68 + 0.32 * swirl) * 0.82);
-        vec2 lp = vec2((uv.x - 0.56) / 0.042, (y - 0.42) / 0.020);
+        vec2 lp = vec2(
+            (phys.x - 0.56 * aspect) / (0.042 * 0.4615),
+            (phys.y - 0.42 / 1.85) / (0.020 / 1.85)
+        );
         col += vec3(0.88, 0.95, 1.0) * smoothstep(1.0, 0.2, length(lp)) * 0.42;
     } else {
         // 热木星：高对比条带 + 炽热亮斑
         col *= 0.86 + 0.28 * (bandMain - 0.5);
-        vec2 hp = vec2((uv.x - 0.60) / 0.110, (y - 0.52) / 0.080);
+        vec2 hp = vec2(
+            (phys.x - 0.60 * aspect) / (0.110 * 0.4615),
+            (phys.y - 0.52 / 1.85) / (0.080 / 1.85)
+        );
         float hd = length(hp);
         float swirl = fbm2(vec2(atan(hp.y, hp.x) * 2.2 - t * 0.12, hd * 4.8));
         col = mix(col, uSunColor, smoothstep(1.0, 0.25, hd) * (0.36 + 0.32 * swirl));

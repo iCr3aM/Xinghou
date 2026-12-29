@@ -3,7 +3,9 @@ package com.xinghou.feature.weather.home
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -11,15 +13,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.weatherscene.CloudMorph
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.WeatherPreset
+import com.xinghou.core.weatherscene.drawImageCover
+import com.xinghou.core.weatherscene.loadForegroundCloudTexture
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
@@ -53,26 +62,32 @@ fun ClimateForegroundOverlay(
     val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW
     val seed = remember(plan.bodyId) { plan.bodyId.hashCode() }
     val cloudLight = Color(plan.cloudLightArgb)
-    val cloudDark = Color(plan.cloudDarkArgb)
     val precipColor = Color(plan.precip.colorArgb)
-    val cloudCount = when {
-        plan.cloudMorph == CloudMorph.NONE -> 0
-        reduced -> 2
-        else -> 4
+    val context = LocalContext.current
+    val cloudBankName = remember(plan.cloudMorph) {
+        if (plan.cloudMorph == CloudMorph.NONE) "" else "cloud_thin.png"
+    }
+    val cloudTexture by produceState<ImageBitmap?>(initialValue = null, cloudBankName) {
+        value = if (cloudBankName.isBlank()) null else loadForegroundCloudTexture(context, cloudBankName)
     }
     val cloudStrength = when (plan.preset) {
         WeatherPreset.CLEAR_DAY, WeatherPreset.CLEAR_NIGHT -> 0f
-        WeatherPreset.PARTLY -> 0.52f
-        WeatherPreset.CLOUDY, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST -> 0.78f
+        WeatherPreset.PARTLY -> 0.46f
+        WeatherPreset.CLOUDY, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST -> 0.68f
+        else -> 0.86f
+    } * when (plan.cloudMorph) {
+        CloudMorph.NONE -> 0f
+        CloudMorph.VENUS_DECK -> 0.55f
         else -> 1f
-    } * if (plan.cloudMorph == CloudMorph.NONE) 0f else 1f
+    } * if (reduced) 0.82f else 1f
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
         val t = time.floatValue
-        if (cloudCount > 0 && cloudStrength > 0.01f) {
-            drawCloudVeils(w, h, t, cloudCount, cloudStrength, cloudLight, cloudDark, seed)
+        val texture = cloudTexture
+        if (texture != null && cloudStrength > 0.01f) {
+            drawTexturedCloudVeil(texture, w, h, t, cloudStrength, cloudLight)
         }
         val precip = plan.precip
         if (precip.kind == PrecipKind.NONE || precip.intensity <= 0.01f) return@Canvas
@@ -96,51 +111,26 @@ private fun unit(index: Int, salt: Int): Float {
     return (m % 10_000) / 10_000f
 }
 
-private fun DrawScope.drawCloudVeils(
+private fun DrawScope.drawTexturedCloudVeil(
+    image: ImageBitmap,
     w: Float,
     h: Float,
     t: Float,
-    count: Int,
     strength: Float,
-    cloudLight: Color,
-    cloudDark: Color,
-    seed: Int,
+    tint: Color,
 ) {
-    // 前景云带：多个宽扁云团沿水平方向层叠漂移，形成自然云影掠过标题与温度文字
-    val banks = if (count <= 2) 1 else 2
-    val puffs = if (count <= 2) 4 else 6
-    for (bank in 0 until banks) {
-        val bankSeed = seed + bank * 131
-        val speed = 0.012f + 0.009f * unit(bank, bankSeed + 1)
-        val bankY = (if (bank == 0) 0.20f else 0.46f) * h
-        val drift = ((t * speed) % 1.35f) - 0.35f
-        for (p in 0 until puffs) {
-            val fx = (p / puffs.toFloat() + drift) % 1.35f - 0.18f
-            val cx = (fx + (unit(p, bankSeed + 2) - 0.5f) * 0.06f) * w
-            val cy = bankY + (unit(p, bankSeed + 3) - 0.5f) * 0.13f * h
-            val rx = (0.12f + 0.10f * unit(p, bankSeed + 4)) * w
-            val ry = (0.045f + 0.045f * unit(p, bankSeed + 5)) * h
-            val alpha = (0.13f + 0.08f * unit(p, bankSeed + 6)) * strength
-            val tint = lerp(cloudLight, cloudDark, 0.15f + 0.45f * unit(p, bankSeed + 7))
-            // 上缘受光偏亮、下缘偏暗，叠加出体积感而非单一平椭圆
-            val topTint = lerp(tint, Color.White, 0.18f)
-            val brush = Brush.radialGradient(
-                colorStops = arrayOf(
-                    0f to tint.copy(alpha = alpha),
-                    0.42f to topTint.copy(alpha = alpha * 0.78f),
-                    0.76f to cloudDark.copy(alpha = alpha * 0.42f),
-                    1f to Color.Transparent,
-                ),
-                center = Offset(cx, cy - ry * 0.15f),
-                radius = rx.coerceAtLeast(1f),
-            )
-            drawOval(
-                brush = brush,
-                topLeft = Offset(cx - rx, cy - ry),
-                size = Size(rx * 2f, ry * 2f),
-            )
-        }
-    }
+    // 使用真实体积云切片（覆盖+受光通道）生成的前景云絮纹理，等比过扫描漂移，替代手绘椭圆雾块。
+    val drift = ((t * 0.010f) % 1f)
+    val dstW = (w * 1.32f).roundToInt().coerceAtLeast(1)
+    val dstH = (h * 1.18f).roundToInt().coerceAtLeast(1)
+    val left = (-w * 0.16f - drift * w * 0.09f).roundToInt()
+    drawImageCover(
+        image = image,
+        dstOffset = IntOffset(left, (-h * 0.06f).roundToInt()),
+        dstSize = IntSize(dstW, dstH),
+        anchorY = 0f,
+        alpha = (strength * 0.42f).coerceIn(0f, 0.42f),
+    )
 }
 
 private fun DrawScope.drawRainForeground(

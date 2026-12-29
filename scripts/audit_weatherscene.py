@@ -227,7 +227,8 @@ def main() -> int:
     after_hero = home_src.split("HomeHero(", 1)[1] if "HomeHero(" in home_src else ""
     check("ClimateForegroundOverlay(" in home_src
           and "fun ClimateForegroundOverlay(" in foreground_src
-          and "drawCloudVeils(" in foreground_src and "drawRainForeground(" in foreground_src
+          and "drawTexturedCloudVeil(" in foreground_src and "drawRainForeground(" in foreground_src
+          and "drawCloudVeils(" not in foreground_src and "drawOval(" not in foreground_src
           and "drawSnowForeground(" in foreground_src and "drawGlassForeground(" in foreground_src
           and "ClimateForegroundOverlay(" in after_hero,
           "气候前景遮挡守卫：英雄区文字之上叠加漂移云带与材质降水（小米式云穿文字效果），调用顺序位于 HomeHero 之后")

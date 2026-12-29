@@ -1,5 +1,6 @@
 package com.xinghou.core.weatherscene
 
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.ImageBitmap
@@ -39,6 +40,7 @@ fun DrawScope.drawImageCover(
     anchorY: Float = 0.5f,
     alpha: Float = 1f,
     filterQuality: FilterQuality = FilterQuality.Medium,
+    colorFilter: ColorFilter? = null,
 ) {
     if (dstSize.width <= 0 || dstSize.height <= 0) return
     val crop = cropRectForAspect(image.width, image.height, dstSize.width, dstSize.height, anchorY) ?: return
@@ -50,5 +52,6 @@ fun DrawScope.drawImageCover(
         dstSize = dstSize,
         alpha = alpha,
         filterQuality = filterQuality,
+        colorFilter = colorFilter,
     )
 }
