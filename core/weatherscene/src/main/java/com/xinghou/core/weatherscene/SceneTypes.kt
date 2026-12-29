@@ -90,13 +90,14 @@ data class CloudBankLayer(
     val breatheSpeed: Float,
 )
 
-/** 通用云型：地球/金星等使用公开实拍云图，其余天体使用专属程序化云系。 */
+/** 通用云型：地球/火星/土卫六使用体积云切片，金星与其余天体使用专属程序化云系。 */
 object CloudMorph {
     const val NONE = 0
     const val PHOTO_BANKS = 1
     const val ASH_PLUME = 2
     const val SO2_PLUME = 3
     const val EXO_HAZE = 4
+    const val VENUS_DECK = 5
 }
 
 enum class IlluminatorKind { NONE, SUN, STAR, MOON }

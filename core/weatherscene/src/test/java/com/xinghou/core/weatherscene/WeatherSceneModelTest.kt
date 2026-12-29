@@ -248,6 +248,8 @@ class WeatherSceneModelTest {
             QualityTier.HIGH,
         )
         assertTrue(venusPlan.cloudBankLayers.none { it.bank == WeatherPresets.BANK_CUMULONIMBUS })
+        assertEquals(CloudMorph.VENUS_DECK, venusPlan.cloudMorph)
+        assertTrue(venusPlan.cloudBankLayers.isEmpty())
         assertTrue(venusPlan.sunVisible)
         val marsBody = body(id = "mars-x", kind = SceneKind.MARS_TWILIGHT, condition = "水冰云", elevationDeg = 20.0)
             .copy(parentBodyId = "mars")

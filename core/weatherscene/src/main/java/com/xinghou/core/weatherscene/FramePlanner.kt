@@ -129,6 +129,7 @@ object FramePlanner {
             spec.skyVisibility == SkyVisibility.EMISSIVE -> CloudMorph.NONE
         spec.kind == SceneKind.LAVA_PLANET -> CloudMorph.ASH_PLUME
         spec.kind == SceneKind.IO -> CloudMorph.SO2_PLUME
+        spec.kind == SceneKind.VENUS_CLOUD -> CloudMorph.VENUS_DECK
         spec.kind == SceneKind.EXO_ROCKY -> CloudMorph.EXO_HAZE
         spec.skyVisibility == SkyVisibility.AIRLESS -> CloudMorph.NONE
         else -> CloudMorph.PHOTO_BANKS

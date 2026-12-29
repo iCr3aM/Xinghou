@@ -648,8 +648,8 @@ def build_overlay(kind: str, banks: dict[str, Image.Image], snow_atlas: Image.Im
         b = _tint_bank(b, color, alpha_mul)
         # 轻微柔焦：与主路径的 mip 模糊体积云观感一致，弱化剪影硬边
         b = b.filter(ImageFilter.GaussianBlur(1.6))
-        # 四周与底部软窗口：避免静态叠加图出现矩形云块切边
-        edge = Image.new("L", (bw, bh), 255)
+        # 四周与底部软窗口：从全透明起步，避免边缘未赋值残留不透明像素形成矩形硬切线
+        edge = Image.new("L", (bw, bh), 0)
         ep = edge.load()
         for ey in range(bh):
             vy = ey / max(1, bh - 1)

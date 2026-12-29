@@ -381,6 +381,34 @@ vec3 applySo2Plume(vec3 col, vec2 uv, float aspect) {
     return mix(col, cc, clamp(plume * 0.58, 0.0, 0.72));
 }
 
+// 金星：超自转硫酸云幕，纬向细带 + 多级湍流波纹，避免低频云片被放大成椭圆团块/平涂雾面
+vec3 applyVenusDeck(vec3 col, vec2 uv, float aspect) {
+    float y = clamp(uv.y, 0.0, 1.0);
+    vec2 p = vec2(uv.x * aspect, y);
+    float superRot = 0.35 + 0.65 * uPhenD.x;
+    float shear = sin(p.y * 11.0 + uSpin * 1.6 + uTime * 0.018 * superRot) * 0.085;
+    float n1 = fbm2(vec2(p.x * 1.6 + uTime * 0.012 * superRot + shear + uSpin * 0.9,
+                         p.y * 7.5 + sin(p.x * 2.3 + uSpin) * 0.26));
+    float n2 = fbm2(vec2(p.x * 3.6 - uTime * 0.026 * superRot + n1 * 0.85,
+                         p.y * 18.0 + n1 * 2.5));
+    float n3 = fbm2(vec2(p.x * 8.0 + uTime * 0.036 * superRot,
+                         p.y * 38.0 + n2 * 3.4));
+    float band = sin(p.y * 30.0 + n1 * 5.2 + uSpin * 0.6) * 0.5 + 0.5;
+    float ripple = sin(p.y * 78.0 + n2 * 6.5 - p.x * 2.2 + uTime * 0.045 * superRot) * 0.5 + 0.5;
+    float detail = n1 * 0.44 + n2 * 0.34 + n3 * 0.22;
+    float shade = clamp(
+        0.42 + 0.22 * (band - 0.5) + 0.09 * (ripple - 0.5) + 0.46 * (detail - 0.5),
+        0.0, 1.0
+    );
+    shade = smoothstep(0.10, 0.92, shade);
+    vec3 deck = mix(uCloudDark, uCloudLight, shade);
+    float sunSide = exp(-abs((uv.x - uSunPos.x) * aspect) * 1.15);
+    deck += uSunColor * (0.05 + 0.13 * sunSide) * smoothstep(0.28, 0.95, shade);
+    deck = mix(deck, uHazeColor, smoothstep(0.10, 0.88, y) * 0.34);
+    float cover = clamp(0.74 + 0.20 * uCloudCover, 0.0, 0.94);
+    return mix(col, deck, cover);
+}
+
 vec3 applyExoHaze(vec3 col, vec2 uv, float aspect) {
     vec2 p = vec2(uv.x * aspect, uv.y);
     float t = uTime;
@@ -905,8 +933,10 @@ void main() {
                 col = applyAshCloud(col, sceneUv, aspect);
             } else if (uCloudMorph > 2.5 && uCloudMorph < 3.5) {
                 col = applySo2Plume(col, sceneUv, aspect);
-            } else if (uCloudMorph > 3.5) {
+            } else if (uCloudMorph > 3.5 && uCloudMorph < 4.5) {
                 col = applyExoHaze(col, sceneUv, aspect);
+            } else if (uCloudMorph > 4.5) {
+                col = applyVenusDeck(col, sceneUv, aspect);
             } else {
                 col = applyCloudBank(col, sceneUv, aspect);
             }
