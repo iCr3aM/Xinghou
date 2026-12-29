@@ -32,15 +32,35 @@ private val dayTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("M
 
 /**
  * 预警元信息片段（不含分隔符，UI 用 " / " 连接）：
- * 更新时间、生效描述、结束时间与经校准过滤后的概率。
+ * 以风险发生/预测生效时刻为起点，而非进入页面时的生成时间；随后是结束时间与经校准过滤后的概率。
+ * - 预测型（未来生效）：显示绝对生效时刻「HH:mm 预计生效」；
+ * - 已发生型：显示「已生效」或规则自带生效描述；
+ * - 常驻环境/长期风险：用「常驻」「持续生效」表达持续状态，不显示入口生成时间。
  */
 fun alertMetaParts(alert: WeatherAlert, nowMillis: Long): List<String> {
     val zone = ZoneId.systemDefault()
     val parts = mutableListOf<String>()
-    val updated = Instant.ofEpochMilli(alert.updatedAtMillis).atZone(zone)
     val now = Instant.ofEpochMilli(nowMillis).atZone(zone)
-    parts += "${timeFormatter.format(updated)} 更新"
-    alert.onsetText?.trim()?.takeIf { it.isNotBlank() }?.let { parts += it }
+    val onset = alert.validFromMillis
+    val onsetText = alert.onsetText?.trim()?.takeIf { it.isNotBlank() }
+    when {
+        alert.persistent -> parts += "常驻"
+        alert.longTerm -> parts += "持续生效"
+        onset != null && onset > nowMillis + 60_000L -> {
+            val start = Instant.ofEpochMilli(onset).atZone(zone)
+            parts += if (start.toLocalDate() == now.toLocalDate()) {
+                "${timeFormatter.format(start)} 预计生效"
+            } else {
+                "${dayTimeFormatter.format(start)} 预计生效"
+            }
+        }
+        onsetText != null && !onsetText.contains("预计") -> parts += onsetText
+        onset != null || onsetText != null -> parts += "已生效"
+        else -> {
+            val updated = Instant.ofEpochMilli(alert.updatedAtMillis).atZone(zone)
+            parts += "${timeFormatter.format(updated)} 更新"
+        }
+    }
     alert.expiresAtMillis?.let { expiresMillis ->
         val end = Instant.ofEpochMilli(expiresMillis).atZone(zone)
         parts += if (end.toLocalDate() == now.toLocalDate()) {

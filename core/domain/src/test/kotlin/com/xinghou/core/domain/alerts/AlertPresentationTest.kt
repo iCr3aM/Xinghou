@@ -20,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class AlertPresentationTest {
 
@@ -31,6 +32,7 @@ class AlertPresentationTest {
         probabilityPct: Int? = null,
         calibrated: Boolean = false,
         updatedAtMillis: Long = 1_767_196_800_000L,
+        validFromMillis: Long? = null,
         expiresAtMillis: Long? = null,
         onsetText: String? = null,
     ): WeatherAlert = WeatherAlert(
@@ -39,6 +41,7 @@ class AlertPresentationTest {
         title = "标题 $id",
         severity = AlertSeverity.NOTICE,
         updatedAtMillis = updatedAtMillis,
+        validFromMillis = validFromMillis,
         expiresAtMillis = expiresAtMillis,
         onsetText = onsetText,
         probabilityPct = probabilityPct,
@@ -90,13 +93,14 @@ class AlertPresentationTest {
     }
 
     @Test
-    fun longTermAlertMetaKeepsOnlyUpdateTime() {
+    fun longTermAndPersistentMetaAvoidEntryUpdateTime() {
         val now = Instant.parse("2026-01-01T10:00:00Z").toEpochMilli()
         val lt = alert("lt", kind = HazardKind.RISK, longTerm = true)
         val parts = alertMetaParts(lt, now)
-        assertEquals(1, parts.size)
-        assertTrue(parts.single().endsWith("更新"))
+        assertEquals(listOf("持续生效"), parts)
         assertFalse(parts.joinToString(" / ").contains("结束"))
+        assertFalse(parts.joinToString(" / ").contains("更新"))
+        assertEquals(listOf("常驻"), alertMetaParts(alert("env", persistent = true), now))
     }
 
     @Test
@@ -127,6 +131,35 @@ class AlertPresentationTest {
         assertFalse(all.contains('\u00B7'))
         assertFalse(all.contains("预计"))
         assertFalse(all.contains("模" + "拟"))
+    }
+
+    @Test
+    fun metaPartsAnchorOnPredictedOnsetInsteadOfEntryUpdateTime() {
+        val zone = ZoneId.systemDefault()
+        val now = Instant.parse("2026-01-01T10:00:00Z").toEpochMilli()
+        val predicted = now + 3 * 3_600_000L
+        val future = alert(
+            "f",
+            updatedAtMillis = now,
+            validFromMillis = predicted,
+            expiresAtMillis = predicted + 6 * 3_600_000L,
+            onsetText = "预计 3 小时后影响",
+        )
+        val futureParts = alertMetaParts(future, now)
+        val startText = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(predicted).atZone(zone))
+        assertTrue(futureParts.any { it == "$startText 预计生效" })
+        assertTrue(futureParts.none { it.contains("更新") })
+        assertTrue(futureParts.none { it.contains("小时后影响") })
+
+        // 生效时刻已过：历史相对文案不得再显示「预计」，改为已发生状态。
+        val passed = alertMetaParts(future, predicted + 60_000L)
+        assertTrue(passed.contains("已生效"))
+        assertTrue(passed.none { it.contains("预计") || it.contains("更新") })
+
+        // 已生效风险：不把入口生成时间伪装成更新时间。
+        val ongoing = alert("o", updatedAtMillis = now, validFromMillis = now, onsetText = "已生效")
+        assertTrue(alertMetaParts(ongoing, now).contains("已生效"))
+        assertTrue(alertMetaParts(ongoing, now).none { it.contains("更新") })
     }
 
     @Test
