@@ -1,7 +1,7 @@
 # 目的地管理卡片气候样式拉伸：小米天气对齐审计（仅方案）
 
 日期：2026-12-28
-状态：仅审计与方案，未改代码。
+状态：已落地（含预警时间锚点与金星云层修复），交叉审计通过。
 
 ## 1. 现象与直接根因
 
@@ -82,11 +82,16 @@
 - **B（P1）**：卡片宽幅定格帧渲染（含不透明/无渐隐参数、缓存键与预取），转场改为卡片宽幅帧 + Hero 顶部裁剪帧衔接。
 - **C（P2）**：补纯函数单测、静态守卫、模拟器/实机截图与文档更新，全量 `verify_all` 后提交。
 
-## 6. 需拍板
+## 6. 拍板结论
 
-1. **卡片画面方案**
-   - A（推荐）：按卡片宽高比用 GL 离屏渲染宽幅定格帧（贴合小米独立视口渲染；构图完整、比例正确）。
-   - B：仅把现有整屏竖图 `ContentScale.Crop` 居中裁剪（改动最小，但卡片只露出竖图中间一条，构图不如 A）。
-2. **卡片无渐隐模式**
-   - A（推荐）：卡片帧关闭底部渐隐与内容色 scrim，输出不透明场景图，卡片自行叠黑色渐变保证文字对比。
-   - B：沿用整屏渐隐帧裁剪（卡片下部会偏暗、构图不完整）。
+1. **卡片画面方案**：采纳 A——`cardSnapshotSize` 按卡片实际宽高比（约 3.06）用 GL FBO 渲染宽幅定格帧。
+2. **卡片无渐隐模式**：采纳 A——`opaque = true` 将 fade/scrim 窗口移出可见范围，输出不透明场景帧，卡片自带黑色渐变承担文字对比。
+
+## 7. 落地与交叉审计
+
+- **等比绘制契约**：`SceneImageDraw.kt` 提供 `cropRectForAspect` / `drawImageCover`；`SceneThumbnail`、`StaticSceneBackdrop`、`SceneHeroTransitionOverlay`、`PageSwipeBackdrop` 全部走 cover，禁止把竖屏定格帧直接铺满宽幅矩形。
+- **转场衔接**：卡片宽幅不透明帧与整屏 Hero 顶部裁剪帧按进度交叉淡入，矩形插值期间始终等比覆盖裁剪。
+- **预警时间锚点**：`alertMetaParts` 以 `validFromMillis` 为起点，预测型显示「HH:mm 预计生效」、已发生显示「已生效」、长期/常驻显示「持续生效」「常驻」，不再把进入页面时的生成时间显示成「HH:mm 更新」。
+- **金星云层与叠加图**：确认 `build_weather_assets.py` 软边窗口初值为 255 且边界 `continue` 留下全不透明像素，形成矩形硬切线；改为从 0 起步并重烘焙 11 张叠加图与清单。金星 GL 云系新增 `CloudMorph.VENUS_DECK` / `applyVenusDeck`（纬向超自转硫酸云带 + 多级湍流），替代低频云片放大形成的椭圆雾块。
+- **守卫与验证**：`audit_weatherscene.py` 新增等比裁剪、卡片宽幅不透明帧、预警时间锚点、金星云幕与软边窗口守卫；`WeatherSceneModelTest` 补 `cropRectForAspect` / `cardSnapshotSize` 与金星云型断言，`AlertPresentationTest` 补预测生效/已发生/常驻断言。`verify_all.py` 全绿（Python 73、audit_v10 123、audit_deep 175、audit_weatherscene 54、JVM 257/0）。
+- **模拟器实机截图**：`build/aspect_verify/`（真实数据，无注入）——管理页 4 张卡片云带/星空比例正常、金星首页为连续纬向云带、预警元信息显示「常驻」「持续生效」而非入口时间。

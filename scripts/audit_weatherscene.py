@@ -282,15 +282,53 @@ def main() -> int:
 
     check("class WeatherSceneSnapshotCache" in snap_src and "DEFAULT_MAX_ENTRIES = 6" in snap_src
           and "QualityTier.LOW || tier == QualityTier.LITE) 180 else 270" in snap_src
-          and "sceneSnapshotSize(" in hero_trans_src and "sceneSnapshotSize(" in thumb_src
+          and "sceneSnapshotSize(" in hero_trans_src and "cardSnapshotSize(" in hero_trans_src
+          and "cardSnapshotSize(" in thumb_src
           and "LocalWeatherSceneSnapshots" in thumb_src and "snapshots.request(" in thumb_src
           and "LruCache<String, ImageBitmap>(6)" in ui_callbacks_src and "keepIds" in home_src,
           "R5 定格帧与内存预算守卫：缓存 6 张、低档位 180 宽、首页只保留相邻引用、静态回退缓存 6 张")
 
+    # 卡片等比裁剪与宽幅不透明定格帧守卫（修复竖屏帧横向拉伸回归）
+    draw_src = read(src_dir / "SceneImageDraw.kt")
+    check("fun cropRectForAspect(" in draw_src and "fun DrawScope.drawImageCover(" in draw_src
+          and "max(dstW.toFloat() / srcW.toFloat(), dstH.toFloat() / srcH.toFloat())" in draw_src
+          and draw_src.count("drawImage(") == 1
+          and "drawImageCover(" in thumb_src and "opaque = true" in thumb_src
+          and "drawImageCover(" in ui_callbacks_src
+          and hero_trans_src.count("drawImageCover(") >= 4
+          and "drawImageCover(" in swipe_src and "srcOffset = IntOffset.Zero" not in swipe_src
+          and "srcOffset = IntOffset.Zero" not in thumb_src
+          and "srcOffset = IntOffset.Zero" not in ui_callbacks_src
+          and "srcOffset = IntOffset.Zero" not in hero_trans_src
+          and "opaque: Boolean = false" in session_gl_src
+          and "opaque = opaque" in program_gl_src
+          and "if (opaque) 1f else fadeStart" in program_gl_src,
+          "卡片宽高比守卫：统一 cover 等比裁剪、卡片宽幅不透明定格帧，禁止竖屏定格帧直接铺满卡片/转场矩形")
+
+    # 金星硫酸云幕与静态叠加图软边守卫（修复椭圆雾块与矩形硬边）
+    asset_script = read(ROOT / "scripts/build_weather_assets.py")
+    check('Image.new("L", (bw, bh), 0)' in asset_script
+          and "CloudMorph.VENUS_DECK" in planner_src
+          and "applyVenusDeck(" in shader_src2
+          and "uPhenD.x" in shader_src2,
+          "金星云幕与叠加图守卫：软边窗口从全透明起步，金星走纬向超自转硫酸云带而非低频椭圆雾块")
+
+    # 预警时间锚点守卫：按发生/预测生效时刻显示，不用入口生成时间冒充更新
+    presentation_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertPresentation.kt")
+    meta_body = presentation_src.split("fun alertMetaParts", 1)[1].split("return parts", 1)[0]
+    check("alert.validFromMillis" in meta_body
+          and "onset != null && onset > nowMillis + 60_000L" in meta_body
+          and "预计生效" in meta_body
+          and '"已生效"' in meta_body
+          and '"持续生效"' in meta_body
+          and '"常驻"' in meta_body
+          and 'parts += "${timeFormatter.format(updated)} 更新"' not in meta_body.split("when {", 1)[0],
+          "预警时间锚点守卫：元信息以预测生效/已发生时刻为起点，长期/常驻不显示入口生成时间更新")
+
     check("PageSwipeBackdrop(" in home_src and "showStaticBackdrop" not in home_src
           and "fallbackAlpha" not in home_src and "beyondViewportPageCount = 1" in home_src
           and "scale = 1f - 0.04f * distance" not in home_src and "alpha = 1f - 0.35f * distance" not in home_src
-          and "snapshots: Map<String, ImageBitmap>" in swipe_src and "drawImage(" in swipe_src
+          and "snapshots: Map<String, ImageBitmap>" in swipe_src and "drawImageCover(" in swipe_src
           and "animationPaused" not in swipe_src,
           "R2 横滑跟手守卫：全屏同源定格帧位移/视差/交叉淡化，无页内静态回退与整页缩放透明残留")
 
