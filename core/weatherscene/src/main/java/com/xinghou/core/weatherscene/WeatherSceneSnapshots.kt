@@ -22,6 +22,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         val width: Int,
         val height: Int,
         val heroFraction: Float,
+        val opaque: Boolean,
     )
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -45,13 +46,15 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         width: Int,
         height: Int,
         heroFraction: Float,
+        opaque: Boolean = false,
     ): ImageBitmap? {
-        val key = keyFor(plan, width, height, heroFraction)
+        val key = keyFor(plan, width, height, heroFraction, opaque)
         return synchronized(lru) { lru.get(key) }
     }
 
     /**
      * 请求指定 [plan] 的定格帧；命中缓存时同步回调，未命中时后台排队渲染。
+     * [opaque] = true 时关闭底部渐隐与内容色 scrim，输出不透明场景帧（卡片宽幅预览用）。
      * 返回已缓存位图（或 null）。
      */
     fun request(
@@ -59,9 +62,10 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         width: Int,
         height: Int,
         heroFraction: Float,
+        opaque: Boolean = false,
         onReady: ((ImageBitmap?) -> Unit)? = null,
     ): ImageBitmap? {
-        val key = keyFor(plan, width, height, heroFraction)
+        val key = keyFor(plan, width, height, heroFraction, opaque)
         synchronized(this) {
             lru.get(key)?.let { cached ->
                 if (onReady != null) mainHandler.post { onReady(cached) }
@@ -72,7 +76,16 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
             }
             if (key !in queuedKeys) {
                 queuedKeys.add(key)
-                queue.addLast(Task(key, plan, width.coerceIn(1, MAX_WIDTH), height.coerceIn(1, MAX_HEIGHT), heroFraction))
+                queue.addLast(
+                    Task(
+                        key = key,
+                        plan = plan,
+                        width = width.coerceIn(1, MAX_WIDTH),
+                        height = height.coerceIn(1, MAX_HEIGHT),
+                        heroFraction = heroFraction,
+                        opaque = opaque,
+                    ),
+                )
             }
             if (!processing) {
                 processing = true
@@ -103,6 +116,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
             width = currentTask.width,
             height = currentTask.height,
             heroFraction = currentTask.heroFraction,
+            opaque = currentTask.opaque,
         ) { bitmap ->
             val image = bitmap?.asImageBitmap()
             if (image != null) {
@@ -135,6 +149,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         width: Int,
         height: Int,
         heroFraction: Float,
+        opaque: Boolean,
     ): String = buildString {
         append(plan.bodyId)
         append('|')
@@ -145,6 +160,8 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         append(height)
         append('|')
         append((heroFraction.coerceIn(0.05f, 1f) * 100f).roundToInt())
+        append('|')
+        append(if (opaque) 'o' else 'f')
     }
 
     companion object {
@@ -164,6 +181,19 @@ fun sceneSnapshotSize(
     val height = (width.toFloat() * screenHeightDp.coerceAtLeast(1) / screenWidthDp.coerceAtLeast(1))
         .roundToInt()
         .coerceIn(width, WeatherSceneSnapshotCache.MAX_HEIGHT)
+    return width to height
+}
+
+/** 按卡片实际宽高比生成宽幅定格帧尺寸（高/中档 360 宽、低档 240 宽），避免竖屏帧被拉伸或裁成窄条。 */
+fun cardSnapshotSize(
+    cardWidthPx: Int,
+    cardHeightPx: Int,
+    tier: QualityTier = QualityTier.HIGH,
+): Pair<Int, Int> {
+    val aspect = (cardWidthPx.coerceAtLeast(1).toFloat() / cardHeightPx.coerceAtLeast(1))
+        .coerceIn(1.1f, 4.0f)
+    val width = if (tier == QualityTier.LOW || tier == QualityTier.LITE) 240 else 360
+    val height = (width / aspect).roundToInt().coerceIn(48, WeatherSceneSnapshotCache.MAX_HEIGHT)
     return width to height
 }
 

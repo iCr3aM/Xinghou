@@ -107,11 +107,12 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         scrollFraction: Float,
         heroFraction: Float,
     ) {
-        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction)
+        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction, opaque = false)
     }
 
     /**
      * 离屏渲染单帧定格帧（用于卡片预览、转场源/目标与横滑跟手背景）。
+     * [opaque] = true 时关闭底部渐隐与内容色 scrim，输出不透明场景帧；
      * 调用前必须由持有上下文的线程绑定可用 EGLSurface（窗口或 pbuffer）；不触碰窗口默认帧缓冲。
      */
     fun renderSnapshot(
@@ -121,11 +122,12 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         heroFraction: Float,
         scrollFraction: Float = 0f,
         timeSeconds: Float = 0f,
+        opaque: Boolean = false,
     ): Bitmap? {
         if (program == 0 || width <= 0 || height <= 0) return null
         if (!ensureFramebuffer(width, height)) return null
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo)
-        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction)
+        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction, opaque = opaque)
         val bitmap = readPixels(width, height)
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         return bitmap
@@ -181,6 +183,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         timeSeconds: Float,
         scrollFraction: Float,
         heroFraction: Float,
+        opaque: Boolean,
     ) {
         if (program == 0 || width <= 0 || height <= 0) return
         GLES20.glViewport(0, 0, width, height)
@@ -213,8 +216,9 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setFloat("uAspect", width.toFloat() / height.toFloat())
         setFloat("uParallax", (scrollFraction * 0.30f).coerceIn(0f, 0.30f))
         val (fadeStart, fadeEnd) = TransitionMask.fadeRange(heroFraction, scrollFraction)
-        setFloat("uFadeEnd", fadeEnd)
-        setFloat("uFadeStart", fadeStart)
+        // 不透明卡片帧：让 fade/scrim 溶解窗口落在屏幕之外，保留完整云层与光照。
+        setFloat("uFadeStart", if (opaque) 1f else fadeStart)
+        setFloat("uFadeEnd", if (opaque) 2f else fadeEnd)
         setFloat("uLite", if (plan.tier == QualityTier.LITE) 1f else 0f)
 
         setColor3("uTop", plan.topArgb)

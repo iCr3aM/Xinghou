@@ -18,19 +18,20 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
+import com.xinghou.core.weatherscene.cardSnapshotSize
+import com.xinghou.core.weatherscene.drawImageCover
+import com.xinghou.core.weatherscene.sceneSnapshotSize
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
@@ -189,23 +190,46 @@ fun SceneHeroTransitionOverlay(
     val snapshots = LocalWeatherSceneSnapshots.current
     val density = LocalDensity.current
     val config = LocalConfiguration.current
-    val (snapshotWidth, snapshotHeight) = remember(config.screenWidthDp, config.screenHeightDp, active?.plan?.tier) {
-        com.xinghou.core.weatherscene.sceneSnapshotSize(
+    val (heroWidth, heroHeight) = remember(config.screenWidthDp, config.screenHeightDp, active?.plan?.tier) {
+        sceneSnapshotSize(
             config.screenWidthDp,
             config.screenHeightDp,
             active?.plan?.tier ?: com.xinghou.core.weatherscene.QualityTier.HIGH,
         )
     }
-    var snapshot by remember(active?.plan?.bodyId) { mutableStateOf<ImageBitmap?>(null) }
+    var heroSnapshot by remember(active?.plan?.bodyId) { mutableStateOf<ImageBitmap?>(null) }
+    var cardSnapshot by remember(active?.plan?.bodyId) { mutableStateOf<ImageBitmap?>(null) }
 
-    LaunchedEffect(active, snapshots, snapshotWidth, snapshotHeight, state.heroFraction) {
+    LaunchedEffect(active, snapshots, heroWidth, heroHeight, state.heroFraction, state.collapseTargetRect) {
         val current = active ?: return@LaunchedEffect
         val heroFraction = state.heroFraction
-        val cached = snapshots?.peek(current.plan, snapshotWidth, snapshotHeight, heroFraction)
-        snapshot = cached
-        if (cached == null && snapshots != null) {
-            snapshots.request(current.plan, snapshotWidth, snapshotHeight, heroFraction) { image ->
-                if (state.active === current) snapshot = image
+        val cardRect = when (current.direction) {
+            SceneHeroDirection.EXPAND_TO_HERO -> current.fromRect
+            SceneHeroDirection.COLLAPSE_TO_CARD -> state.collapseTargetRect
+        }
+        // 卡片目标尚未布局时按管理页卡片常规宽高比 (约 3.06) 预取，避免首帧等待。
+        val cardAspect = if (cardRect.width > 0f && cardRect.height > 0f) {
+            cardRect.width / cardRect.height
+        } else {
+            3.06f
+        }
+        val (cardWidth, cardHeight) = cardSnapshotSize(
+            (cardAspect * 112f).roundToInt().coerceAtLeast(1),
+            112,
+            current.plan.tier,
+        )
+        val cachedHero = snapshots?.peek(current.plan, heroWidth, heroHeight, heroFraction)
+        heroSnapshot = cachedHero
+        if (cachedHero == null && snapshots != null) {
+            snapshots.request(current.plan, heroWidth, heroHeight, heroFraction) { image ->
+                if (state.active === current) heroSnapshot = image
+            }
+        }
+        val cachedCard = snapshots?.peek(current.plan, cardWidth, cardHeight, heroFraction, opaque = true)
+        cardSnapshot = cachedCard
+        if (cachedCard == null && snapshots != null) {
+            snapshots.request(current.plan, cardWidth, cardHeight, heroFraction, opaque = true) { image ->
+                if (state.active === current) cardSnapshot = image
             }
         }
     }
@@ -240,7 +264,8 @@ fun SceneHeroTransitionOverlay(
     }
 
     if (active == null) return
-    val image = snapshot
+    val heroImage = heroSnapshot
+    val wideCardImage = cardSnapshot
     Canvas(modifier = modifier.fillMaxSize()) {
         // 仅在绘制阶段读取 progress / 目标矩形，避免每帧重组与重排。
         val p = state.progress.coerceIn(0f, 1f)
@@ -268,33 +293,50 @@ fun SceneHeroTransitionOverlay(
                 topLeft = rect.topLeft,
                 size = rect.size,
             )
-            if (image != null) {
-                drawImage(
-                    image = image,
-                    srcOffset = IntOffset.Zero,
-                    srcSize = IntSize(image.width, image.height),
-                    dstOffset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt()),
-                    dstSize = IntSize(
-                        rect.width.roundToInt().coerceAtLeast(1),
-                        rect.height.roundToInt().coerceAtLeast(1),
-                    ),
-                    filterQuality = FilterQuality.Medium,
-                )
+            val dstOffset = androidx.compose.ui.unit.IntOffset(rect.left.roundToInt(), rect.top.roundToInt())
+            val dstSize = IntSize(
+                rect.width.roundToInt().coerceAtLeast(1),
+                rect.height.roundToInt().coerceAtLeast(1),
+            )
+            // 卡片宽幅帧与整屏 Hero 顶部裁剪帧按进度交叉淡入，始终等比覆盖裁剪，不改变画面宽高比。
+            val heroMix = if (active.direction == SceneHeroDirection.EXPAND_TO_HERO) {
+                ((p - 0.35f) / 0.50f).coerceIn(0f, 1f)
             } else {
-                // 定格帧尚未就绪时保持轻量场景感，不出现空白框。
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.10f),
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.18f),
+                ((0.65f - p) / 0.50f).coerceIn(0f, 1f)
+            }
+            if (wideCardImage != null && heroImage != null) {
+                if (active.direction == SceneHeroDirection.EXPAND_TO_HERO) {
+                    drawImageCover(wideCardImage, dstOffset, dstSize)
+                    drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f, alpha = heroMix)
+                } else {
+                    drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f)
+                    drawImageCover(wideCardImage, dstOffset, dstSize, alpha = 1f - heroMix)
+                }
+            } else {
+                val fallback = heroImage ?: wideCardImage
+                if (fallback != null) {
+                    drawImageCover(
+                        image = fallback,
+                        dstOffset = dstOffset,
+                        dstSize = dstSize,
+                        anchorY = if (fallback === heroImage) 0f else 0.5f,
+                    )
+                } else {
+                    // 定格帧尚未就绪时保持轻量场景感，不出现空白框。
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.10f),
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.18f),
+                            ),
+                            startY = rect.top,
+                            endY = rect.bottom,
                         ),
-                        startY = rect.top,
-                        endY = rect.bottom,
-                    ),
-                    topLeft = rect.topLeft,
-                    size = rect.size,
-                )
+                        topLeft = rect.topLeft,
+                        size = rect.size,
+                    )
+                }
             }
         }
     }

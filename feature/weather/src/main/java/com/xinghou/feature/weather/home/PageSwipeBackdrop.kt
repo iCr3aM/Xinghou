@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.weatherscene.FramePlan
+import com.xinghou.core.weatherscene.drawImageCover
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
@@ -66,10 +67,8 @@ internal fun PageSwipeBackdrop(
         val imageA = snapshots[pages[a].id]
         if (imageA != null) {
             val shiftA = (-t * overscan).roundToInt()
-            drawImage(
+            drawImageCover(
                 image = imageA,
-                srcOffset = IntOffset.Zero,
-                srcSize = IntSize(imageA.width, imageA.height),
                 dstOffset = IntOffset((-overscan).roundToInt() + shiftA, 0),
                 dstSize = IntSize(dstWidth, dstHeight),
                 alpha = cover,
@@ -80,10 +79,8 @@ internal fun PageSwipeBackdrop(
             val imageB = snapshots[pages[b].id]
             if (imageB != null) {
                 val shiftB = ((1f - t) * overscan).roundToInt()
-                drawImage(
+                drawImageCover(
                     image = imageB,
-                    srcOffset = IntOffset.Zero,
-                    srcSize = IntSize(imageB.width, imageB.height),
                     dstOffset = IntOffset((-overscan).roundToInt() + shiftB, 0),
                     dstSize = IntSize(dstWidth, dstHeight),
                     alpha = (cover * t).coerceIn(0f, 1f),

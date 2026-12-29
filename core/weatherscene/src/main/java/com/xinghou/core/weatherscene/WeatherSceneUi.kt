@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.xinghou.core.weatherscene.gl.SceneSession
 import com.xinghou.core.weatherscene.gl.SceneSessionCallbacks
@@ -82,6 +81,7 @@ fun StaticSceneBackdrop(
     modifier: Modifier = Modifier,
     overlayAlpha: Float = 1f,
     fadeOutProvider: (() -> Pair<Float, Float>)? = null,
+    anchorY: Float = 0.5f,
 ) {
     val context = LocalContext.current
     val overlayName = plan.overlayName
@@ -110,12 +110,10 @@ fun StaticSceneBackdrop(
         )
         val frame = image
         if (frame != null) {
-            drawImage(
+            drawImageCover(
                 image = frame,
-                srcOffset = IntOffset.Zero,
-                srcSize = IntSize(frame.width, frame.height),
-                dstOffset = IntOffset.Zero,
                 dstSize = IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
+                anchorY = anchorY,
                 alpha = overlayAlpha.coerceIn(0f, 1f),
                 filterQuality = FilterQuality.High,
             )

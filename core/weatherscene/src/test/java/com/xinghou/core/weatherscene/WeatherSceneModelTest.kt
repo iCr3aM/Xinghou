@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -376,6 +377,46 @@ class WeatherSceneModelTest {
         assertEquals(180, lowW)
         assertEquals(liteH, lowH)
         assertEquals(6, WeatherSceneSnapshotCache.DEFAULT_MAX_ENTRIES)
+        val (cardW, cardH) = cardSnapshotSize(720, 236, QualityTier.HIGH)
+        assertEquals(360, cardW)
+        assertEquals(118, cardH)
+        val (lowCardW, lowCardH) = cardSnapshotSize(720, 236, QualityTier.LOW)
+        assertEquals(240, lowCardW)
+        assertTrue(lowCardH < cardH)
+    }
+
+    @Test
+    fun coverCropKeepsAspectAndAnchorWithinBounds() {
+        val cases = listOf(
+            intArrayOf(270, 585, 720, 236), // 竖屏定格帧 → 宽幅卡片
+            intArrayOf(270, 585, 360, 296), // 竖屏定格帧 → Hero
+            intArrayOf(360, 118, 686, 224), // 宽幅卡片帧 → 实际卡片
+            intArrayOf(4, 4, 8, 4), // 极小源
+        )
+        for (case in cases) {
+            val srcW = case[0]
+            val srcH = case[1]
+            val dstW = case[2]
+            val dstH = case[3]
+            for (anchor in listOf(0f, 0.5f, 1f)) {
+                val crop = cropRectForAspect(srcW, srcH, dstW, dstH, anchor)
+                assertNotNull(crop)
+                crop!!
+                assertTrue(crop.left >= 0 && crop.top >= 0)
+                assertTrue(crop.left + crop.width <= srcW && crop.top + crop.height <= srcH)
+                assertTrue(crop.width >= 1 && crop.height >= 1)
+                val srcRatio = crop.width.toFloat() / crop.height.toFloat()
+                val dstRatio = dstW.toFloat() / dstH.toFloat()
+                assertTrue("src=$srcRatio dst=$dstRatio", kotlin.math.abs(srcRatio - dstRatio) / dstRatio < 0.02f)
+                if (anchor == 0f) assertEquals(0, crop.top)
+                if (anchor == 1f) assertEquals(srcH - crop.height, crop.top)
+            }
+        }
+        val tiny = cropRectForAspect(1, 1, 4, 2)
+        assertNotNull(tiny)
+        assertTrue(tiny!!.width in 1..1 && tiny.height in 1..1)
+        assertNull(cropRectForAspect(0, 10, 10, 10))
+        assertNull(cropRectForAspect(10, 10, 0, 10))
     }
 
     private fun FramePlan.showLightning(): Boolean = lightningEnabled
