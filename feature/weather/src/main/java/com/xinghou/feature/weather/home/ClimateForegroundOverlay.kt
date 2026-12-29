@@ -119,15 +119,12 @@ private fun DrawScope.drawTexturedCloudVeil(
     strength: Float,
     tint: Color,
 ) {
-    // 使用真实体积云切片（覆盖+受光通道）生成的前景云絮纹理，等比过扫描漂移，替代手绘椭圆雾块。
-    val drift = ((t * 0.010f) % 1f)
-    val dstW = (w * 1.32f).roundToInt().coerceAtLeast(1)
-    val dstH = (h * 1.18f).roundToInt().coerceAtLeast(1)
-    val left = (-w * 0.16f - drift * w * 0.09f).roundToInt()
+    // 使用真实体积云切片（覆盖+受光通道）生成的前景云絮纹理，等比铺满英雄区，替代手绘椭圆雾块；
+    // 禁止负偏移过扫描绘制，避免硬件合成产生竖向切边。
     drawImageCover(
         image = image,
-        dstOffset = IntOffset(left, (-h * 0.06f).roundToInt()),
-        dstSize = IntSize(dstW, dstH),
+        dstOffset = IntOffset.Zero,
+        dstSize = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
         anchorY = 0f,
         alpha = (strength * 0.42f).coerceIn(0f, 0.42f),
     )
