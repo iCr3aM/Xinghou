@@ -466,7 +466,9 @@ def audit_logic_guards() -> None:
           "D4 月球守卫：星空/月盘真实月相与地照纯函数/单测保留，无月面地形",
           "SceneShaders moon disc + MoonPhasePolicy")
     check("gasDeckScene(" in shader_src and "uDeckStyle" in shader_src
-          and "float bandMain = sin(y * 24.0" in shader_src and "float y = clamp(uv.y * 1.85" in shader_src
+          and "float bandMain = sin(y * 24.0" in shader_src
+          and "float y = clamp(uv.y, 0.0, 1.0);" in shader_src
+          and "float worldCenterX = 0.64 * 0.4615;" in shader_src
           and "float wisp = fbm2(" in shader_src
           and "uSpin" in shader_src and "phenomena = phenomena" in adapter_src and "deckStyle" in planner_src
           and "SceneMode.DECK" in adapter_src and "SkyVisibility.GAS_OPAQUE" in adapter_src

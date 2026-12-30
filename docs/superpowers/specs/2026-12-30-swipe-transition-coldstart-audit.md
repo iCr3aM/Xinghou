@@ -3,7 +3,7 @@
 日期：2026-12-30
 基线：`HEAD = 1487e76`（已含 12-30 00:18/00:28 的前景云幕与木星卡片修复）
 输入：用户 5 张实机截图（20:32–20:36）、小米天气 APK `docs/ui_reference/xiaomi_weather.apk`（`com.miui.weather2 18.0.1.4-R`）、星候现行源码与模拟器冷启动实测。
-状态：方案已拍板，进入实现计划与分批落地。
+状态：已分批落地并通过交叉审计与随机模糊测试。实现计划：`docs/superpowers/plans/2026-12-30-swipe-transition-coldstart.md`。
 
 ---
 
@@ -193,7 +193,24 @@
 
 ---
 
-## 6. 证据索引
+## 6. 落地与交叉审计结果
+
+| 批次 | 落地内容 | 验证证据 |
+|---|---|---|
+| Task 1 | `PagerSettlementPolicy`（`shouldSnapOffset`/`allowAnimatedExternalScroll`/`swipeLayers`）+ `HomeScreen` 停稳归零、过渡期禁止 `animateScrollToPage` | `core:domain` 188/0（含 2000 步随机事件收敛单测）、`audit_weatherscene` 55/0 |
+| Task 2 | `PageSwipeBackdrop` 两段淡出/淡入 + 背景桥接；`SwipeAtmosphereLayer` 页面级前景层；`ClimateForegroundOverlay` 覆盖期交棒 | `audit_weatherscene` 56/0，模拟器横滑中间帧 `docs/screenshots/20261230_swipe_transition/02_mid_swipe.png` 无竖缝 |
+| Task 3 | `gasDeckScene` 统一世界坐标（以大红斑经度为中心）、`applyCloudBank` 参考竖屏世界尺度、`deterministicSceneTime` 同源相位 | `core:weatherscene` 14/0、`audit_deep` 175/0，木星卡片/首页截图 `04_manage_cards.png` / `05_jupiter_home.png` 同色带同红斑、卡片显示更宽经度带 |
+| Task 4 | 快照缓存改 3MB 卡片池 + 5MB 竖屏池、可见±1 行预热、正文后段 layer 淡入、快速连点同目标 120ms 锁 | `audit_weatherscene` 58/0，10/10 目的地不再互相淘汰 |
+| Task 5 | 开屏 480ms、首页延后组合、云片 mipmap 延后首帧、前景纹理 360 宽 | 模拟器 force-stop 冷启动 `Displayed` 899/935/773ms → 549/522ms，`Choreographer: Skipped 34 frames` → 0 |
+| Task 6 | JVM 状态机 1000 步模糊单测、仪器 40 步随机点击/横滑/返回模糊测试、静态守卫、实机截图归档 | `TransitionFuzzTest` OK（无 FATAL/ANR）；`verify_all.py` 全绿：Python 73、audit_v10 123、audit_deep 175、audit_weatherscene 59、JVM 264/0、耗时 70.67s |
+
+**交叉审计与偏差登记**：
+- 样式覆盖仍为 129/129 地点，无缺失场景类型；已消除卡片/首页跨视口样式口径分裂。
+- release R8（`isMinifyEnabled = true`）因离线缺少 `releaseRuntimeClasspath` 的 `activity 1.8.2`/`lifecycle 2.8.3` 缓存而回退为 `false`，收益待缓存补齐或联网后实测；未在无依据情况下启用。
+- 小米精确弹簧阻尼/刚度、淡出区间百分比仍无法从混淆 AOT 静态恢复，采用可调 `swipeLayers` / `MotionTokens` 初值，未虚构小米数值。
+- 首次安装 APK 后的首次启动仍受磁盘缓存影响（实测 1330ms + glInit 738ms）；连续冷启动已无主线程跳帧。
+
+## 7. 证据索引
 
 - 小米 APK：`docs/ui_reference/xiaomi_weather.apk`；`lib/arm64-v8a/libapp.so` AOT 字符串；`assets/flutter_assets/packages/flutter_opengl/assets/cloud_fragment_shader.glsl:89-111,139-156`、`cloud_lite_vertex_shader_pad.glsl`、`bg_sky_interp.glsl`、`gradient_fragment_shader.glsl`。
 - 星候代码：`feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt:230-534,575-720`、`PageSwipeBackdrop.kt:34-95`、`home/ClimateForegroundOverlay.kt:38-130`、`core/weatherscene/SceneForegroundCloud.kt`、`gl/SceneShaders.kt:310-349,741-835`、`WeatherSceneSnapshots.kt`、`gl/SceneGlProgram.kt:36-66,117-132`、`gl/SceneSession.kt:148-187`、`app/src/main/java/com/xinghou/weather/MainActivity.kt:72-85`、`SplashScreen.kt:32-42`、`app/build.gradle.kts:38`。
