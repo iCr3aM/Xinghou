@@ -23,6 +23,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         val height: Int,
         val heroFraction: Float,
         val opaque: Boolean,
+        val timeSeconds: Float,
     )
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -47,14 +48,16 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         height: Int,
         heroFraction: Float,
         opaque: Boolean = false,
+        timeSeconds: Float? = null,
     ): ImageBitmap? {
-        val key = keyFor(plan, width, height, heroFraction, opaque)
+        val key = keyFor(plan, width, height, heroFraction, opaque, timeSeconds ?: deterministicSceneTime(plan.bodyId, clock()))
         return synchronized(lru) { lru.get(key) }
     }
 
     /**
      * 请求指定 [plan] 的定格帧；命中缓存时同步回调，未命中时后台排队渲染。
      * [opaque] = true 时关闭底部渐隐与内容色 scrim，输出不透明场景帧（卡片宽幅预览用）。
+     * [timeSeconds] 为空时使用 [deterministicSceneTime] 保证卡片/首页/转场同源同相位。
      * 返回已缓存位图（或 null）。
      */
     fun request(
@@ -63,9 +66,11 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         height: Int,
         heroFraction: Float,
         opaque: Boolean = false,
+        timeSeconds: Float? = null,
         onReady: ((ImageBitmap?) -> Unit)? = null,
     ): ImageBitmap? {
-        val key = keyFor(plan, width, height, heroFraction, opaque)
+        val effectiveTime = timeSeconds ?: deterministicSceneTime(plan.bodyId, clock())
+        val key = keyFor(plan, width, height, heroFraction, opaque, effectiveTime)
         synchronized(this) {
             lru.get(key)?.let { cached ->
                 if (onReady != null) mainHandler.post { onReady(cached) }
@@ -84,6 +89,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
                         height = height.coerceIn(1, MAX_HEIGHT),
                         heroFraction = heroFraction,
                         opaque = opaque,
+                        timeSeconds = effectiveTime,
                     ),
                 )
             }
@@ -117,6 +123,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
             height = currentTask.height,
             heroFraction = currentTask.heroFraction,
             opaque = currentTask.opaque,
+            timeSeconds = currentTask.timeSeconds,
         ) { bitmap ->
             val image = bitmap?.asImageBitmap()
             if (image != null) {
@@ -150,6 +157,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         height: Int,
         heroFraction: Float,
         opaque: Boolean,
+        timeSeconds: Float,
     ): String = buildString {
         append(plan.bodyId)
         append('|')
@@ -162,6 +170,8 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         append((heroFraction.coerceIn(0.05f, 1f) * 100f).roundToInt())
         append('|')
         append(if (opaque) 'o' else 'f')
+        append('|')
+        append((timeSeconds * 10f).roundToInt())
     }
 
     companion object {
@@ -170,6 +180,12 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         const val MAX_HEIGHT = 780
     }
 }
+
+/** 定格帧确定性动画相位：同一 10 分钟桶内稳定，卡片/首页/过渡取同源云动画面且不频繁失效缓存。 */
+fun deterministicSceneTime(bodyId: String, epochMillis: Long): Float =
+    ((bodyId.hashCode().toLong() xor (epochMillis / 600_000L)) and 0xFFFF).toFloat() / 60f
+
+internal fun clock(): Long = System.currentTimeMillis()
 
 /** 统一定格帧尺寸（保持整屏纵横比，上限 360×780）；低档位用 180 宽降低离屏渲染与内存成本。 */
 fun sceneSnapshotSize(

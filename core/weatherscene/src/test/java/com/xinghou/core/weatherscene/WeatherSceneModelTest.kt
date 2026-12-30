@@ -421,5 +421,16 @@ class WeatherSceneModelTest {
         assertNull(cropRectForAspect(10, 10, 0, 10))
     }
 
+    @Test
+    fun deterministicSceneTimeIsStableWithinBucketAndSeparatesBodies() {
+        val base = 1_767_196_800_000L
+        val t1 = deterministicSceneTime("jupiter_044", base)
+        val t2 = deterministicSceneTime("jupiter_044", base + 120_000L)
+        assertEquals(t1, t2, 0.0001f)
+        assertTrue(t1 in 0f..1092f)
+        assertTrue(deterministicSceneTime("venus_009", base) != t1)
+        assertTrue(deterministicSceneTime("jupiter_044", base + 600_000L) != t1)
+    }
+
     private fun FramePlan.showLightning(): Boolean = lightningEnabled
 }

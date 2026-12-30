@@ -155,6 +155,7 @@ class SceneSession(
         height: Int,
         heroFraction: Float,
         opaque: Boolean = false,
+        timeSeconds: Float? = null,
         callback: (Bitmap?) -> Unit,
     ) {
         if (!tier.usesGl || released.get() || failed || width <= 0 || height <= 0) {
@@ -179,6 +180,7 @@ class SceneSession(
                     height = height.coerceAtMost(MAX_SNAPSHOT_HEIGHT),
                     heroFraction = heroFraction.coerceIn(0.05f, 1f),
                     opaque = opaque,
+                    timeSeconds = timeSeconds ?: elapsedSeconds,
                 )
             } catch (t: Throwable) {
                 WeatherSceneLog.error(tier, "snapshot render failed: ${t.javaClass.simpleName}: ${t.message}")

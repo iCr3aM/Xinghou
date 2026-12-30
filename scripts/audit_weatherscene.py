@@ -306,6 +306,17 @@ def main() -> int:
           and "if (opaque) 1f else fadeStart" in program_gl_src,
           "卡片宽高比守卫：统一 cover 等比裁剪、卡片宽幅不透明定格帧，禁止竖屏定格帧直接铺满卡片/转场矩形")
 
+    # 跨视口统一投影与确定性相位守卫
+    check("float refAspect = 0.4615;" in shader_src2
+          and "float worldU = (uv.x - 0.5) * (aspect / refAspect) + 0.5;" in shader_src2
+          and "float tileW = tileH * sheetAspect / refAspect;" in shader_src2
+          and "float worldCenterX = 0.64 * 0.4615;" in shader_src2
+          and "opaqueCard" not in shader_src2
+          and "fun deterministicSceneTime(" in snap_src
+          and "timeSeconds = currentTask.timeSeconds" in snap_src
+          and "timeSeconds: Float? = null" in session_gl_src,
+          "跨视口投影守卫：卡片/首页统一世界坐标与云纹密度、定格帧同源确定性相位")
+
     # 金星硫酸云幕与静态叠加图软边守卫（修复椭圆雾块与矩形硬边）
     asset_script = read(ROOT / "scripts/build_weather_assets.py")
     check('Image.new("L", (bw, bh), 0)' in asset_script
