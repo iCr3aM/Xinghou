@@ -42,6 +42,8 @@ android {
     }
 
     buildTypes {
+        // 离线环境缺少 releaseRuntimeClasspath 的 activity 1.8.2 / lifecycle 2.8.3 缓存，
+        // R8 收益待缓存补齐或联网后实测，不在无依据情况下启用。
         release {
             isMinifyEnabled = false
             proguardFiles(
