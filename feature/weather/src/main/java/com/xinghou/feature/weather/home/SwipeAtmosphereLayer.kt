@@ -1,0 +1,102 @@
+package com.xinghou.feature.weather.home
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import com.xinghou.core.domain.destinations.swipeLayers
+import com.xinghou.core.model.CelestialBody
+import com.xinghou.core.weatherscene.FramePlan
+import com.xinghou.core.weatherscene.CloudMorph
+import com.xinghou.core.weatherscene.PrecipKind
+import com.xinghou.core.weatherscene.QualityTier
+import com.xinghou.core.weatherscene.WeatherPreset
+import com.xinghou.core.weatherscene.loadForegroundCloudTexture
+import kotlin.math.floor
+import kotlin.math.roundToInt
+
+/**
+ * 页面级气候前景层：横滑期间统一绘制旧/新目的地的前景云幕与降水，按两段深度淡变权重交替，
+ * 避免每页前景在 HorizontalPager 边界被裁出硬竖缝。所有 pager 状态只在 Canvas draw 阶段读取。
+ */
+@Composable
+internal fun SwipeAtmosphereLayer(
+    pagerState: PagerState,
+    pages: List<CelestialBody>,
+    pagePlans: List<FramePlan>,
+    coverAlpha: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val cloudTexture by produceState<ImageBitmap?>(initialValue = null) {
+        value = loadForegroundCloudTexture(context, "cloud_thin.png")
+    }
+    Canvas(modifier = modifier) {
+        val cover = coverAlpha().coerceIn(0f, 1f)
+        val w = size.width
+        val h = size.height
+        val texture = cloudTexture
+        if (cover <= 0.001f || pages.isEmpty() || pagePlans.isEmpty() || w <= 0f || h <= 0f || texture == null) return@Canvas
+        val last = pages.lastIndex
+        val continuous = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, last.toFloat())
+        val a = floor(continuous).toInt().coerceIn(0, last)
+        val b = (a + 1).coerceAtMost(last)
+        val t = (continuous - a).coerceIn(0f, 1f)
+        val layers = swipeLayers(t)
+        val padPx = 24.dp.toPx().roundToInt()
+        val entries = listOf(
+            Triple(pagePlans.getOrNull(a), layers.oldFade, (-t * padPx).roundToInt()),
+            Triple(pagePlans.getOrNull(b).takeIf { b != a }, layers.newFade, ((1f - t) * padPx).roundToInt()),
+        )
+        for ((plan, layerFade, parallax) in entries) {
+            if (plan == null || layerFade <= 0.001f) continue
+            val strength = foregroundCloudStrength(plan) * cover * layerFade
+            if (strength > 0.01f) {
+                drawTexturedCloudVeil(
+                    image = texture,
+                    w = w,
+                    h = h,
+                    t = 2.4f,
+                    strength = strength,
+                    tint = androidx.compose.ui.graphics.Color(plan.cloudLightArgb),
+                    parallaxDx = parallax,
+                    padPx = padPx,
+                )
+            }
+            val precip = plan.precip
+            if (precip.kind != PrecipKind.NONE && precip.intensity > 0.01f && layerFade > 0.5f) {
+                val intensity = (precip.intensity.coerceIn(0f, 1f) * cover * layerFade).coerceIn(0f, 1f)
+                val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW
+                val seed = plan.bodyId.hashCode()
+                when (precip.kind) {
+                    PrecipKind.RAIN -> drawRainForeground(w, h, 2.4f, intensity * if (reduced) 0.62f else 1f, precip.windSlope, androidx.compose.ui.graphics.Color(precip.colorArgb), seed)
+                    PrecipKind.SNOW -> drawSnowForeground(w, h, 2.4f, intensity * if (reduced) 0.62f else 1f, precip.windSlope, seed)
+                    PrecipKind.GLASS_RAIN -> drawGlassForeground(w, h, 2.4f, intensity * if (reduced) 0.62f else 1f, seed)
+                    PrecipKind.IRON_RAIN -> drawMoltenForeground(w, h, 2.4f, intensity * if (reduced) 0.62f else 1f, precip.windSlope, seed, metallic = true)
+                    PrecipKind.ROCK_RAIN -> drawMoltenForeground(w, h, 2.4f, intensity * if (reduced) 0.62f else 1f, precip.windSlope, seed, metallic = false)
+                    PrecipKind.METHANE_RAIN -> drawMethaneForeground(w, h, 2.4f, intensity * if (reduced) 0.62f else 1f, seed)
+                    PrecipKind.NONE -> Unit
+                }
+            }
+        }
+    }
+}
+
+private fun foregroundCloudStrength(plan: FramePlan): Float {
+    if (plan.cloudMorph == CloudMorph.NONE || !plan.animated || plan.tier == QualityTier.STATIC) return 0f
+    val base = when (plan.preset) {
+        WeatherPreset.CLEAR_DAY, WeatherPreset.CLEAR_NIGHT -> 0f
+        WeatherPreset.PARTLY -> 0.46f
+        WeatherPreset.CLOUDY, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST -> 0.68f
+        else -> 0.86f
+    }
+    val morph = if (plan.cloudMorph == CloudMorph.VENUS_DECK) 0.55f else 1f
+    val reduced = if (plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW) 0.82f else 1f
+    return base * morph * reduced
+}

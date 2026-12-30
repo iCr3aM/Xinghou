@@ -314,6 +314,18 @@ def main() -> int:
           and "uPhenD.x" in shader_src2,
           "金星云幕与叠加图守卫：软边窗口从全透明起步，金星走纬向超自转硫酸云带而非低频椭圆雾块")
 
+    # 横滑两段淡变与页面级前景层守卫（消除中间竖缝，对齐小米先淡出后淡入层次）
+    atmosphere_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/SwipeAtmosphereLayer.kt")
+    check("swipeLayers(" in swipe_src
+          and "alpha = (cover * layers.oldFade).coerceIn(0f, 1f)" in swipe_src
+          and "alpha = (cover * layers.newFade).coerceIn(0f, 1f)" in swipe_src
+          and "layers.bridgeBlur" in swipe_src
+          and "SwipeAtmosphereLayer(" in home_src
+          and "coverAlpha = { swipeCover.value }" in home_src
+          and "val ownAlpha = (1f - coverAlpha().coerceIn(0f, 1f))" in foreground_src
+          and "fun SwipeAtmosphereLayer(" in atmosphere_src,
+          "横滑层次守卫：两段淡出/淡入 + 页面级前景层，禁止每页前景在页边界硬裁断")
+
     # 停稳偏移归零与过渡期同步守卫
     domain_settle_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/PagerSettlementPolicy.kt")
     check("fun shouldSnapOffset(" in domain_settle_src

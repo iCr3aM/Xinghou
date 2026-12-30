@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.xinghou.core.domain.destinations.swipeLayers
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.drawImageCover
@@ -64,18 +65,20 @@ internal fun PageSwipeBackdrop(
         val overscan = w * 0.08f
         val dstWidth = (w + overscan * 2f).roundToInt().coerceAtLeast(1)
         val dstHeight = h.roundToInt().coerceAtLeast(1)
+        // 小米式两段淡变：旧天气先按层淡出，中段由同源背景渐变桥接，新天气后按层淡入。
+        val layers = swipeLayers(t)
         val imageA = snapshots[pages[a].id]
-        if (imageA != null) {
+        if (imageA != null && layers.oldFade > 0.001f) {
             val shiftA = (-t * overscan).roundToInt()
             drawImageCover(
                 image = imageA,
                 dstOffset = IntOffset((-overscan).roundToInt() + shiftA, 0),
                 dstSize = IntSize(dstWidth, dstHeight),
-                alpha = cover,
+                alpha = (cover * layers.oldFade).coerceIn(0f, 1f),
                 filterQuality = FilterQuality.Medium,
             )
         }
-        if (b != a && t > 0.001f) {
+        if (b != a && t > 0.001f && layers.newFade > 0.001f) {
             val imageB = snapshots[pages[b].id]
             if (imageB != null) {
                 val shiftB = ((1f - t) * overscan).roundToInt()
@@ -83,10 +86,21 @@ internal fun PageSwipeBackdrop(
                     image = imageB,
                     dstOffset = IntOffset((-overscan).roundToInt() + shiftB, 0),
                     dstSize = IntSize(dstWidth, dstHeight),
-                    alpha = (cover * t).coerceIn(0f, 1f),
+                    alpha = (cover * layers.newFade).coerceIn(0f, 1f),
                     filterQuality = FilterQuality.Medium,
                 )
             }
+        }
+        if (layers.bridgeBlur > 0.001f) {
+            // 中段桥接：轻微柔化层遮盖两页交界，消除硬竖缝，保持中性背景色。
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(0f to top.copy(alpha = 0.32f), 0.5f to mid.copy(alpha = 0.24f), 1f to bottom.copy(alpha = 0.42f)),
+                    startY = 0f,
+                    endY = h,
+                ),
+                alpha = (cover * layers.bridgeBlur).coerceIn(0f, 1f),
+            )
         }
     }
 }

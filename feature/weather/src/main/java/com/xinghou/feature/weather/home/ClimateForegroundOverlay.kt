@@ -41,6 +41,7 @@ fun ClimateForegroundOverlay(
     paused: Boolean,
     modifier: Modifier = Modifier,
     scrolling: () -> Boolean = { false },
+    coverAlpha: () -> Float = { 0f },
 ) {
     if (!plan.animated || plan.tier == QualityTier.STATIC) return
     val motionEnabled = LocalMotionEnabled.current
@@ -85,13 +86,16 @@ fun ClimateForegroundOverlay(
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
         val t = time.floatValue
+        // 横滑覆盖期交棒给页面级 SwipeAtmosphereLayer，避免每页前景在页边界被硬裁断。
+        val ownAlpha = (1f - coverAlpha().coerceIn(0f, 1f)).coerceIn(0f, 1f)
+        if (ownAlpha <= 0.001f) return@Canvas
         val texture = cloudTexture
         if (texture != null && cloudStrength > 0.01f) {
-            drawTexturedCloudVeil(texture, w, h, t, cloudStrength, cloudLight)
+            drawTexturedCloudVeil(texture, w, h, t, cloudStrength * ownAlpha, cloudLight)
         }
         val precip = plan.precip
         if (precip.kind == PrecipKind.NONE || precip.intensity <= 0.01f) return@Canvas
-        val intensity = precip.intensity.coerceIn(0f, 1f)
+        val intensity = (precip.intensity.coerceIn(0f, 1f) * ownAlpha).coerceIn(0f, 1f)
         val countScale = if (reduced) 0.62f else 1f
         when (precip.kind) {
             PrecipKind.RAIN -> drawRainForeground(w, h, t, intensity * countScale, precip.windSlope, precipColor, seed)
@@ -111,26 +115,28 @@ private fun unit(index: Int, salt: Int): Float {
     return (m % 10_000) / 10_000f
 }
 
-private fun DrawScope.drawTexturedCloudVeil(
+internal fun DrawScope.drawTexturedCloudVeil(
     image: ImageBitmap,
     w: Float,
     h: Float,
     t: Float,
     strength: Float,
     tint: Color,
+    parallaxDx: Int = 0,
+    padPx: Int = 0,
 ) {
-    // 使用真实体积云切片（覆盖+受光通道）生成的前景云絮纹理，等比铺满英雄区，替代手绘椭圆雾块；
-    // 禁止负偏移过扫描绘制，避免硬件合成产生竖向切边。
+    // 使用真实体积云切片生成的云絮纹理等比铺满英雄区；pad 保证视差位移下始终覆盖整幅，不出现竖向切边。
+    val pad = padPx.coerceAtLeast(0)
     drawImageCover(
         image = image,
-        dstOffset = IntOffset.Zero,
-        dstSize = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
+        dstOffset = IntOffset(parallaxDx - pad, 0),
+        dstSize = IntSize((w.toInt() + pad * 2).coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
         anchorY = 0f,
         alpha = (strength * 0.42f).coerceIn(0f, 0.42f),
     )
 }
 
-private fun DrawScope.drawRainForeground(
+internal fun DrawScope.drawRainForeground(
     w: Float,
     h: Float,
     t: Float,
@@ -167,7 +173,7 @@ private fun DrawScope.drawRainForeground(
     }
 }
 
-private fun DrawScope.drawSnowForeground(
+internal fun DrawScope.drawSnowForeground(
     w: Float,
     h: Float,
     t: Float,
@@ -213,7 +219,7 @@ private fun DrawScope.drawSnowForeground(
     }
 }
 
-private fun DrawScope.drawGlassForeground(
+internal fun DrawScope.drawGlassForeground(
     w: Float,
     h: Float,
     t: Float,
@@ -270,7 +276,7 @@ private fun DrawScope.drawGlassForeground(
     }
 }
 
-private fun DrawScope.drawMoltenForeground(
+internal fun DrawScope.drawMoltenForeground(
     w: Float,
     h: Float,
     t: Float,
@@ -315,7 +321,7 @@ private fun DrawScope.drawMoltenForeground(
     }
 }
 
-private fun DrawScope.drawMethaneForeground(
+internal fun DrawScope.drawMethaneForeground(
     w: Float,
     h: Float,
     t: Float,

@@ -131,6 +131,7 @@ import com.xinghou.feature.weather.home.PageSwipeBackdrop
 import com.xinghou.feature.weather.home.InstrumentGrid
 import com.xinghou.feature.weather.home.LifeAdviceSection
 import com.xinghou.feature.weather.home.ProcessCard
+import com.xinghou.feature.weather.home.SwipeAtmosphereLayer
 import com.xinghou.feature.weather.home.ThreeDaySection
 import com.xinghou.feature.weather.home.WeatherAlertCard
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -492,6 +493,7 @@ fun HomeScreen(
                             onHeroBoundsChanged = { bounds -> heroBounds = bounds },
                             paused = pagePaused,
                             isScrolling = { pagerState.isScrollInProgress },
+                            coverAlpha = { swipeCover.value },
                             onOpenManage = openManageWithTransition,
                             onToggleUnit = onToggleUnit,
                             onOpen15Day = { overlay = HomeOverlay.FifteenDay(pageBody.id) },
@@ -502,6 +504,14 @@ fun HomeScreen(
                         )
                     }
                 }
+
+                SwipeAtmosphereLayer(
+                    pagerState = pagerState,
+                    pages = pages,
+                    pagePlans = pagePlans,
+                    coverAlpha = { swipeCover.value },
+                    modifier = Modifier.fillMaxSize(),
+                )
 
                 val pageCount = pages.size
                 Box(
@@ -598,6 +608,7 @@ private fun HomePageContent(
     onHeroBoundsChanged: (Rect) -> Unit,
     paused: Boolean,
     isScrolling: () -> Boolean,
+    coverAlpha: () -> Float,
     onOpenManage: () -> Unit,
     onToggleUnit: () -> Unit,
     onOpen15Day: () -> Unit,
@@ -727,6 +738,7 @@ private fun HomePageContent(
                         plan = pagePlan,
                         paused = paused,
                         scrolling = isScrolling,
+                        coverAlpha = coverAlpha,
                         modifier = Modifier.matchParentSize(),
                     )
                 }
