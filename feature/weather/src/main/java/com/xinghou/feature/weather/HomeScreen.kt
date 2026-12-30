@@ -97,8 +97,10 @@ import com.xinghou.core.domain.alerts.isVisible
 import com.xinghou.core.domain.alerts.resolveAlertInitialIndex
 import com.xinghou.core.domain.climate.processSummary
 import com.xinghou.core.domain.destinations.PagerSyncDecision
+import com.xinghou.core.domain.destinations.allowAnimatedExternalScroll
 import com.xinghou.core.domain.destinations.decidePagerSync
 import com.xinghou.core.domain.destinations.nextPreviousSettledId
+import com.xinghou.core.domain.destinations.shouldSnapOffset
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -346,7 +348,8 @@ fun HomeScreen(
                             localBaseSelectedId = null
                             previousSettledId = settledId
                             val targetId = snap.ids.getOrNull(decision.pageIndex).orEmpty()
-                            val instant = heroTransition?.consumeInstantPagerSelect(targetId) == true
+                            val instant = heroTransition?.consumeInstantPagerSelect(targetId) == true ||
+                                !allowAnimatedExternalScroll(heroTransition?.active != null, pagerState.isScrollInProgress)
                             if (instant || !motionEnabled) {
                                 pagerState.scrollToPage(decision.pageIndex)
                             } else {
@@ -365,6 +368,16 @@ fun HomeScreen(
         val pageSnapshots = remember { mutableStateMapOf<String, ImageBitmap>() }
         val swipeCover = remember { Animatable(0f) }
 
+        // 停稳残留偏移瞬时归零：禁止未滑动时页面停在几像素偏移上（图 1/2 位移 BUG）。
+        LaunchedEffect(pagerState) {
+            snapshotFlow {
+                pagerState.currentPageOffsetFraction to pagerState.isScrollInProgress
+            }.distinctUntilChanged().collect { (offset, scrolling) ->
+                if (shouldSnapOffset(offset, scrolling)) {
+                    pagerState.scrollToPage(pagerState.currentPage)
+                }
+            }
+        }
         // 跟手背景覆盖层生命周期：拖动/落位期间保持不透明并暂停 GL 重绘；
         // 停稳后先让 GL 画好目标首帧，再淡出覆盖层交还，避免硬切、残影与 GPU 争用。
         val sceneCoveredPause by rememberUpdatedState(paused || !sceneForeground)

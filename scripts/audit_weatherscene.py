@@ -314,6 +314,15 @@ def main() -> int:
           and "uPhenD.x" in shader_src2,
           "金星云幕与叠加图守卫：软边窗口从全透明起步，金星走纬向超自转硫酸云带而非低频椭圆雾块")
 
+    # 停稳偏移归零与过渡期同步守卫
+    domain_settle_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/PagerSettlementPolicy.kt")
+    check("fun shouldSnapOffset(" in domain_settle_src
+          and "fun allowAnimatedExternalScroll(" in domain_settle_src
+          and "fun swipeLayers(" in domain_settle_src
+          and "shouldSnapOffset(offset, scrolling)" in home_src
+          and "allowAnimatedExternalScroll(heroTransition?.active != null" in home_src,
+          "Pager 归零守卫：停稳残留瞬时归零、过渡期禁止 animateScrollToPage、两段淡变纯函数")
+
     # 预警时间锚点守卫：按发生/预测生效时刻显示，不用入口生成时间冒充更新
     presentation_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/AlertPresentation.kt")
     meta_body = presentation_src.split("fun alertMetaParts", 1)[1].split("return parts", 1)[0]
