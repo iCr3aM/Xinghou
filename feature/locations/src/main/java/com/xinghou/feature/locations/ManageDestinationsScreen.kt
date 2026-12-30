@@ -110,9 +110,13 @@ import com.xinghou.core.model.TemperatureUnit
 import com.xinghou.core.scene.heroPalette
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.FramePlanner
+import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
 import com.xinghou.core.weatherscene.WeatherSceneAdapter
 import com.xinghou.core.weatherscene.WeatherSceneRuntime
+import com.xinghou.core.weatherscene.cardSnapshotSize
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /** 目的地管理页：整卡天气缩略背景、搜索全目录、恢复默认确认、左滑露出删除、撤销。 */
@@ -213,6 +217,7 @@ fun LocationsRoute(
     } >= 1.5f
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val snapshots = LocalWeatherSceneSnapshots.current
     fun beginSelection(bodyId: String, displayBody: CelestialBody, wasSaved: Boolean) {
         val source = cardBounds[bodyId] ?: Rect.Zero
         val plan = planFor(displayBody)
@@ -404,6 +409,29 @@ fun LocationsRoute(
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 val columns = if (maxWidth >= 540.dp) 2 else 1
                 val rows = remember(filtered, columns) { filtered.chunked(columns) }
+                // 可见行及相邻行的卡片宽幅帧提前预热，点击时只从缓存取图，杜绝现渲染 FBO 卡顿。
+                LaunchedEffect(snapshots, rows, columns, density, heroTransition) {
+                    if (snapshots == null) return@LaunchedEffect
+                    val cardWidthDp = (maxWidth - LayoutTokens.pageHorizontalPadding * 2 -
+                        if (columns >= 2) LayoutTokens.itemGap else 0.dp) / columns.coerceAtLeast(1)
+                    val (w, h) = cardSnapshotSize(
+                        with(density) { cardWidthDp.roundToPx() },
+                        with(density) { ComponentTokens.Manage.cardHeight.roundToPx() },
+                        tier,
+                    )
+                    val heroFraction = heroTransition?.heroFraction ?: 0.38f
+                    snapshotFlow { listState.layoutInfo.visibleItemsInfo.map { it.index } }
+                        .distinctUntilChanged()
+                        .collect { visible ->
+                            val from = (visible.minOrNull() ?: 0) - 1
+                            val to = (visible.maxOrNull() ?: 0) + 1
+                            for (rowIndex in maxOf(0, from)..minOf(rows.lastIndex, to)) {
+                                for (body in rows[rowIndex]) {
+                                    snapshots.request(planFor(body), w, h, heroFraction, opaque = true)
+                                }
+                            }
+                        }
+                }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),

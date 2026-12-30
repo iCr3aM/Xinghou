@@ -281,7 +281,8 @@ def main() -> int:
           and "GL_FRAMEBUFFER_COMPLETE" in program_gl_src and "EGL_PBUFFER_BIT" in egl_src,
           "R1/R5 表面生命周期与定格帧引擎守卫：分离状态回调、首帧带计划、pbuffer/FBO 离屏渲染")
 
-    check("class WeatherSceneSnapshotCache" in snap_src and "DEFAULT_MAX_ENTRIES = 6" in snap_src
+    check("class WeatherSceneSnapshotCache" in snap_src and "DEFAULT_CARD_BYTES = 3 * 1024 * 1024" in snap_src
+          and "DEFAULT_PORTRAIT_BYTES = 5 * 1024 * 1024" in snap_src
           and "QualityTier.LOW || tier == QualityTier.LITE) 180 else 270" in snap_src
           and "sceneSnapshotSize(" in hero_trans_src and "cardSnapshotSize(" in hero_trans_src
           and "cardSnapshotSize(" in thumb_src
@@ -305,6 +306,16 @@ def main() -> int:
           and "opaque = opaque" in program_gl_src
           and "if (opaque) 1f else fadeStart" in program_gl_src,
           "卡片宽高比守卫：统一 cover 等比裁剪、卡片宽幅不透明定格帧，禁止竖屏定格帧直接铺满卡片/转场矩形")
+
+    # 管理点击预热与快速连点守卫
+    manage_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
+    hero_state_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneHeroTransition.kt")
+    check("snapshotFlow { listState.layoutInfo.visibleItemsInfo.map { it.index } }" in manage_src
+          and "snapshots.request(planFor(body), w, h, heroFraction, opaque = true)" in manage_src
+          and "val contentReveal: () -> Float =" in home_src
+          and ".graphicsLayer { alpha = contentReveal() }" in home_src
+          and "RAPID_TAP_LOCK_NANOS" in hero_state_src,
+          "管理点击守卫：可见卡片预热、正文后段 layer 淡入、快速连点同目标锁")
 
     # 跨视口统一投影与确定性相位守卫
     check("float refAspect = 0.4615;" in shader_src2

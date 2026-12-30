@@ -78,6 +78,8 @@ class SceneHeroTransitionState {
      */
     private var instantSelectBodyId: String? = null
     private var instantSelectSetAtNanos: Long = 0L
+    private var lastStartNanos: Long = 0L
+    private var lastStartedBodyId: String? = null
 
     fun updateHeroFraction(value: Float) {
         heroFraction = value.coerceIn(0.05f, 1f)
@@ -85,6 +87,13 @@ class SceneHeroTransitionState {
 
     fun playExpand(fromRect: Rect, plan: FramePlan, instantPagerSelect: Boolean = true) {
         if (fromRect.width <= 0f || fromRect.height <= 0f) return
+        // 快速连点同一卡片：过渡已在进行时忽略重复启动，避免双动画叠加；不同目标允许打断重启。
+        val now = System.nanoTime()
+        if (active?.direction == SceneHeroDirection.EXPAND_TO_HERO &&
+            lastStartedBodyId == plan.bodyId && now - lastStartNanos < RAPID_TAP_LOCK_NANOS
+        ) return
+        lastStartNanos = now
+        lastStartedBodyId = plan.bodyId
         collapseTargetRect = Rect.Zero
         instantSelectBodyId = if (instantPagerSelect) plan.bodyId else null
         instantSelectSetAtNanos = System.nanoTime()
@@ -100,6 +109,8 @@ class SceneHeroTransitionState {
 
     fun playCollapse(fromRect: Rect, plan: FramePlan) {
         if (fromRect.width <= 0f || fromRect.height <= 0f) return
+        lastStartNanos = System.nanoTime()
+        lastStartedBodyId = plan.bodyId
         collapseTargetRect = Rect.Zero
         instantSelectBodyId = null
         progress = 0f
@@ -161,6 +172,7 @@ class SceneHeroTransitionState {
 
     private companion object {
         const val INSTANT_SELECT_WINDOW_NANOS = 2_000_000_000L
+        const val RAPID_TAP_LOCK_NANOS = 120_000_000L
     }
 }
 

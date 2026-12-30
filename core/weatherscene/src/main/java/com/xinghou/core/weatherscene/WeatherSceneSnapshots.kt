@@ -14,8 +14,11 @@ import kotlin.math.roundToInt
  * 供目的地管理卡片预览、管理↔首页过渡源/目标画面与横向切页跟手背景复用。
  * 所有请求在主线程串行排队，在 GL 线程逐张渲染，回调回主线程；不创建额外 EGL 会话。
  */
-class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
-    // 内存预算：默认最多 6 张；标准档 270×~585 ARGB 约 0.63MB/张，低档位 180 宽更小，总量控制在约 4–7MB。
+class WeatherSceneSnapshotCache(
+    private val maxCardBytes: Int = DEFAULT_CARD_BYTES,
+    private val maxPortraitBytes: Int = DEFAULT_PORTRAIT_BYTES,
+) {
+    // 按字节预算分池：卡片宽幅帧池与竖屏帧池互不淘汰，保证 10/10 目的地点击时只取预热缓存。
     private data class Task(
         val key: String,
         val plan: FramePlan,
@@ -27,8 +30,14 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
     )
 
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val lru = object : LruCache<String, ImageBitmap>(maxEntries) {
-        override fun sizeOf(key: String, value: ImageBitmap): Int = 1
+    private fun lruFor(opaque: Boolean): LruCache<String, ImageBitmap> =
+        if (opaque) cardLru else portraitLru
+
+    private val cardLru = object : LruCache<String, ImageBitmap>(maxCardBytes) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4
+    }
+    private val portraitLru = object : LruCache<String, ImageBitmap>(maxPortraitBytes) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4
     }
     private val queue = ArrayDeque<Task>()
     private val queuedKeys = HashSet<String>()
@@ -51,6 +60,7 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         timeSeconds: Float? = null,
     ): ImageBitmap? {
         val key = keyFor(plan, width, height, heroFraction, opaque, timeSeconds ?: deterministicSceneTime(plan.bodyId, clock()))
+        val lru = lruFor(opaque)
         return synchronized(lru) { lru.get(key) }
     }
 
@@ -72,7 +82,8 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         val effectiveTime = timeSeconds ?: deterministicSceneTime(plan.bodyId, clock())
         val key = keyFor(plan, width, height, heroFraction, opaque, effectiveTime)
         synchronized(this) {
-            lru.get(key)?.let { cached ->
+            val lru = lruFor(opaque)
+            synchronized(lru) { lru.get(key) }?.let { cached ->
                 if (onReady != null) mainHandler.post { onReady(cached) }
                 return cached
             }
@@ -127,7 +138,8 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
         ) { bitmap ->
             val image = bitmap?.asImageBitmap()
             if (image != null) {
-                synchronized(this) { lru.put(currentTask.key, image) }
+                val lru = lruFor(currentTask.opaque)
+                synchronized(lru) { lru.put(currentTask.key, image) }
             }
             finish(currentTask.key, image)
         }
@@ -175,7 +187,8 @@ class WeatherSceneSnapshotCache(private val maxEntries: Int = DEFAULT_MAX_ENTRIE
     }
 
     companion object {
-        const val DEFAULT_MAX_ENTRIES = 6
+        const val DEFAULT_CARD_BYTES = 3 * 1024 * 1024
+        const val DEFAULT_PORTRAIT_BYTES = 5 * 1024 * 1024
         const val MAX_WIDTH = 360
         const val MAX_HEIGHT = 780
     }

@@ -641,12 +641,23 @@ private fun HomePageContent(
         else -> LayoutTokens.pageHorizontalPadding
     }
     val contentWidthDp = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2
+    // 首页正文在场景基本铺开后按 layer 阶段淡入，不触发整页重组（对齐小米 _contentOpacity 时序）。
+    val contentReveal: () -> Float = {
+        val state = heroTransition
+        val active = state?.active
+        if (isActiveHero && state != null && active != null &&
+            active.direction == SceneHeroDirection.EXPAND_TO_HERO
+        ) {
+            ((state.progress - 0.42f) / 0.58f).coerceIn(0f, 1f)
+        } else 1f
+    }
     val sectionModifier = Modifier
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = LayoutTokens.contentMaxWidth)
         .padding(horizontal = pagePadding)
         .fillMaxWidth()
+        .graphicsLayer { alpha = contentReveal() }
     val nowMillis by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
         while (true) {
             kotlinx.coroutines.delay(60_000L)
