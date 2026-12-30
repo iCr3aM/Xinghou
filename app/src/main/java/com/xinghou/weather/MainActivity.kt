@@ -70,12 +70,19 @@ class MainActivity : ComponentActivity() {
                 onDispose { runCatching { contentResolver.unregisterContentObserver(observer) } }
             }
             var showSplash by remember { mutableStateOf(true) }
+            var navReady by remember { mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                if (motionEnabled) kotlinx.coroutines.delay(480L)
+                navReady = true
+                showSplash = false
+            }
             XinghouTheme(motionEnabled = motionEnabled) {
                 Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                    XinghouNavHost(container = container)
+                    // 开屏覆盖期间不组合首页十个目的地的完整页面，消除启动期主线程阻塞。
+                    if (navReady) XinghouNavHost(container = container)
                     MotionAnimatedVisibility(
                         visible = showSplash,
-                        exit = fadeOut(tween(260)),
+                        exit = fadeOut(tween(160)),
                     ) {
                         SplashScreen(
                             motionEnabled = motionEnabled,

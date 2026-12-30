@@ -35,7 +35,7 @@ fun SplashScreen(
             progress.snapTo(1f)
             onFinished()
         } else {
-            progress.animateTo(1f, tween(760, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)))
+            progress.animateTo(1f, tween(480, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)))
             onFinished()
         }
     }

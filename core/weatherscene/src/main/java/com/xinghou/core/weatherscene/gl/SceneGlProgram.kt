@@ -31,6 +31,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     private var fboTexture = 0
     private var fboWidth = 0
     private var fboHeight = 0
+    private var mipmapsReady = false
     private val uniformMap = HashMap<String, Int>()
 
     fun create() {
@@ -57,9 +58,10 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         for (name in UNIFORM_NAMES) {
             uniformMap[name] = GLES20.glGetUniformLocation(program, name)
         }
-        cloudOvercast = loadTexture("weatherscene/cloud_overcast.png", repeat = true, mipmap = true)
-        cloudCumulo = loadTexture("weatherscene/cloud_cumulonimbus.png", repeat = true, mipmap = true)
-        cloudThin = loadTexture("weatherscene/cloud_thin.png", repeat = true, mipmap = true)
+        // 首帧先以 GL_LINEAR 解码云片，mipmap 延后到首帧之后空闲补齐，缩短冷启动 GL 阻塞。
+        cloudOvercast = loadTexture("weatherscene/cloud_overcast.png", repeat = true, mipmap = false)
+        cloudCumulo = loadTexture("weatherscene/cloud_cumulonimbus.png", repeat = true, mipmap = false)
+        cloudThin = loadTexture("weatherscene/cloud_thin.png", repeat = true, mipmap = false)
         noiseLut = loadTexture("weatherscene/noise_lut.png", repeat = true, mipmap = false)
         snowTex = loadTexture("weatherscene/snow_atlas.png", repeat = false, mipmap = false)
         rainTex = loadTexture("weatherscene/rain_streak.png", repeat = false, mipmap = false)
@@ -361,6 +363,19 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         val g = ((argb shr 8) and 0xFF) / 255f
         val b = (argb and 0xFF) / 255f
         GLES20.glUniform3f(l, r, g, b)
+    }
+
+    /** 首帧绘制完成后补齐三张云片的 mipmap，避免阻塞启动第一帧。 */
+    fun ensureMipmaps() {
+        if (mipmapsReady) return
+        for (tex in intArrayOf(cloudOvercast, cloudCumulo, cloudThin)) {
+            if (tex == 0) return
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)
+            GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR_MIPMAP_LINEAR)
+        }
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
+        mipmapsReady = true
     }
 
     fun release() {

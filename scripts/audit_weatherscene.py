@@ -307,6 +307,18 @@ def main() -> int:
           and "if (opaque) 1f else fadeStart" in program_gl_src,
           "卡片宽高比守卫：统一 cover 等比裁剪、卡片宽幅不透明定格帧，禁止竖屏定格帧直接铺满卡片/转场矩形")
 
+    # 冷启动分层与纹理延迟解码守卫
+    main_src = read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt")
+    splash_src = read(ROOT / "app/src/main/java/com/xinghou/weather/SplashScreen.kt")
+    foreground_src2 = read(src_dir / "SceneForegroundCloud.kt")
+    check("if (navReady) XinghouNavHost(container = container)" in main_src
+          and "kotlinx.coroutines.delay(480L)" in main_src
+          and "tween(480, easing =" in splash_src
+          and "fun ensureMipmaps()" in program_gl_src
+          and "post { runCatching { program?.ensureMipmaps() } }" in session_gl_src
+          and "if (src.width > 360)" in foreground_src2,
+          "冷启动守卫：开屏 ≤480ms 且首页延后组合、云片 mipmap 延后首帧、前景纹理 360 宽低开销")
+
     # 管理点击预热与快速连点守卫
     manage_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
     hero_state_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneHeroTransition.kt")

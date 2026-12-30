@@ -21,8 +21,8 @@ suspend fun loadForegroundCloudTexture(context: Context, bankName: String): Imag
             val src = context.assets.open("weatherscene/$bankName").use { stream ->
                 BitmapFactory.decodeStream(stream)
             } ?: return@runCatching null
-            val scaled = if (src.width > 720) {
-                Bitmap.createScaledBitmap(src, 720, (src.height * 720f / src.width).toInt().coerceAtLeast(1), true)
+            val scaled = if (src.width > 360) {
+                Bitmap.createScaledBitmap(src, 360, (src.height * 360f / src.width).toInt().coerceAtLeast(1), true)
             } else {
                 src
             }

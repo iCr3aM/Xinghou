@@ -282,6 +282,8 @@ class SceneSession(
                 handleSurfaceAttachFailure(SceneGlException("first frame draw failed"))
                 return
             }
+            // 首帧提交后再补 mipmap，不阻塞启动首帧。
+            post { runCatching { program?.ensureMipmaps() } }
             mainHandler.post { callbacks.onSurfaceAttached() }
             if (!paused && visible && !released.get()) scheduleNextFrame()
         } catch (t: Throwable) {
