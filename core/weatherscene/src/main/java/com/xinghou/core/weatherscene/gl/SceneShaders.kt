@@ -26,6 +26,7 @@ uniform float uAspect;
 uniform float uParallax;
 uniform float uFadeStart;
 uniform float uFadeEnd;
+uniform float uFullBleed;
 uniform float uLite;
 
 uniform vec3 uTop;
@@ -993,19 +994,26 @@ void main() {
     // 气雾
     col = applyFog(col, sceneUv, aspect);
 
-    // 曝光、抖动与底部淡出
+    // 曝光、抖动与底部过渡。
+    // uFullBleed=1（live 主窗口，小米式一体过渡）：天空按滚动深度溶解进内容背景渐变后，
+    // 整屏保持不透明、由 GL 继续绘制内容背景（含抖动防 banding）——不再回落 alpha=0
+    // 露出 Compose 双源背景，色差接缝从构造上消失。
+    // uFullBleed=0（离屏定格帧）：保持旧的透明淡出语义，供横滑跟手背景/转场自由组合。
     col *= uExposure;
     col += dither8(gl_FragCoord.xy) / 255.0;
     float fadeEnd = max(uFadeEnd, uFadeStart + 0.0001);
     float dissolve = smoothstep(uFadeStart, fadeEnd, y);
-    float fade = 1.0 - dissolve;
-    if (uFadeEnd <= 0.001) fade = 0.0;
-    // 与 Compose 整页背景完全一致的线性三停靠渐变（0/0.5/1），彻底消除双套 gradient 接缝
     vec3 scrim = y < 0.5
         ? mix(uContentTop, uContentMid, clamp(y / 0.5, 0.0, 1.0))
         : mix(uContentMid, uContentBottom, clamp((y - 0.5) / 0.5, 0.0, 1.0));
-    col = mix(col, scrim, smoothstep(0.22, 1.0, dissolve) * 0.98);
-    fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);
+    if (uFullBleed > 0.5) {
+        col = mix(scrim, col, 1.0 - dissolve);
+        fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    } else {
+        float fade = 1.0 - dissolve;
+        col = mix(col, scrim, smoothstep(0.22, 1.0, dissolve) * 0.98);
+        fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);
+    }
 }
 """
 }

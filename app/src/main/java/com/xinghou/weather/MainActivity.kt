@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
+        requestPeakRefreshRate()
         val container = (application as XinghouApplication).container
         handleReminderIntent(intent, container)
         setContent {
@@ -103,6 +104,26 @@ class MainActivity : ComponentActivity() {
                         SplashScreen(motionEnabled = motionEnabled)
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * 高帧率适配（小米式跟随 + 封顶）：GL 场景挂 Choreographer 帧回调天然跟随显示刷新率，
+     * 但系统省电策略可能把窗口切到低刷新档（60Hz）；这里把窗口请求到设备支持的最高刷新率
+     * 显示模式（同分辨率），120Hz 设备即以 120fps 驱动 GL/Compose 全链路。
+     * 粒子/动画均为变步长 deltaTime 补偿，帧率波动不改变运动观感。
+     */
+    private fun requestPeakRefreshRate() {
+        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else return
+        runCatching {
+            val current = display.mode
+            val best = display.supportedModes
+                .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+                .maxByOrNull { it.refreshRate }
+                ?: return
+            if (best.refreshRate > current.refreshRate + 0.5f) {
+                window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
             }
         }
     }

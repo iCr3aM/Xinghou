@@ -109,7 +109,8 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         scrollFraction: Float,
         heroFraction: Float,
     ) {
-        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction, opaque = false)
+        // live 主窗口走全出血一体过渡（小米式）；离屏定格帧保持透明语义供自由组合。
+        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction, opaque = false, fullBleed = true)
     }
 
     /**
@@ -186,6 +187,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         scrollFraction: Float,
         heroFraction: Float,
         opaque: Boolean,
+        fullBleed: Boolean = false,
     ) {
         if (program == 0 || width <= 0 || height <= 0) return
         GLES20.glViewport(0, 0, width, height)
@@ -221,6 +223,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         // 不透明卡片帧：让 fade/scrim 溶解窗口落在屏幕之外，保留完整云层与光照。
         setFloat("uFadeStart", if (opaque) 1f else fadeStart)
         setFloat("uFadeEnd", if (opaque) 2f else fadeEnd)
+        setFloat("uFullBleed", if (fullBleed && !opaque) 1f else 0f)
         setFloat("uLite", if (plan.tier == QualityTier.LITE) 1f else 0f)
 
         setColor3("uTop", plan.topArgb)

@@ -1,4 +1,4 @@
-﻿# Xinghou (星候)
+# Xinghou (星候)
 
 **Xinghou** 是一款 Android 原生、完全离线、零网络权限的行星与特殊天体天气 App。它把地球与太阳系、系外行星及硬科幻深空天体放进同一套日常天气界面里，用「观测台」编辑式排版和 GLES 体积云场景呈现实时天气、预报、预警与出行建议。
 
@@ -34,7 +34,7 @@
 - 冷启动对齐小米：目录二进制缓存（release 缓存命中 6ms，原 JSON 解析 101ms）、两段式首屏、非关键初始化后置、`configChanges` 防重建、Baseline Profile + profileinstaller（APK 内含 `assets/dexopt/baseline.prof`）。
 - release 构建：R8 收缩/优化启用；APK 约 6.2MB（debug 约 14.6MB）；实测模拟器 `Displayed` 约 200ms、冷启动到可交互首页约 1.2s。
 - 验证基线：`verify_all.py` 全绿（Python 73、audit_v10 123、audit_deep 175、audit_weatherscene 69、JVM 269、androidTest 汇总 16 项 0 失败）；详细审计与实测见 [docs/superpowers/specs/2026-12-30-full-cross-audit.md](docs/superpowers/specs/2026-12-30-full-cross-audit.md)、[docs/superpowers/specs/2026-12-31-xiaomi-startup-alignment.md](docs/superpowers/specs/2026-12-31-xiaomi-startup-alignment.md) 与 [docs/14_v10_全量交叉审计与下一步待办.md](docs/14_v10_全量交叉审计与下一步待办.md)。
-- 实机截图：横滑过渡与冷启动序列见 [docs/screenshots/20261231_cross_audit_fix/](docs/screenshots/20261231_cross_audit_fix/) 与 [docs/screenshots/20261231_startup_align/](docs/screenshots/20261231_startup_align/)；v3.15 GLES 复测见 [docs/screenshots/v315_20261227/README.md](docs/screenshots/v315_20261227/README.md)；C13 历史矩阵见 [docs/screenshots/c13_20261225/](docs/screenshots/c13_20261225/01_home_mars_top.png)；更早归档见 [docs/archive/README.md](docs/archive/README.md)。
+- 实机截图：新卡与一体过渡验证见 docs/screenshots/new_cards_20261231/（批次 B/C/D 25 卡搜索/渲染 50 张）；C13 历史矩阵见 [docs/screenshots/c13_20261225/](docs/screenshots/c13_20261225/01_home_mars_top.png)；UI/交互样式基线见 docs/screenshots/v36_20261226/；更早归档见 [docs/archive/README.md](docs/archive/README.md)。
 
 ## 技术栈
 

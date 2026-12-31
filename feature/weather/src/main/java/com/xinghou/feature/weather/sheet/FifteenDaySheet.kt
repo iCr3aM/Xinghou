@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -70,6 +71,7 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
@@ -250,15 +252,21 @@ private fun FifteenDayColumnStrip(
                             )
                             path.lineTo(size.width, lastY)
                         }
-                        drawPath(
-                            path = path,
-                            color = color,
-                            style = Stroke(
-                                width = 1.6.dp.toPx(),
-                                cap = StrokeCap.Round,
-                                pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 6f)) else null,
-                            ),
-                        )
+                        // 曲线整体裁剪在曲线带内 + 首列左边界止步：
+                        // 首列外推的斜率尾巴不得越过"昨天"列左边界，也不得逃出曲线带逃进日期/天气标签区。
+                        val bandBottom = stageTopPx + with(density) { policy.curveStageHeightDp.dp.toPx() }
+                        val stageLeft = if (drawStart == 0) max(0f, xAt(0) - colPx * 0.5f) else 0f
+                        clipRect(left = stageLeft, top = stageTopPx, right = size.width, bottom = bandBottom) {
+                            drawPath(
+                                path = path,
+                                color = color,
+                                style = Stroke(
+                                    width = 1.6.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                    pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 6f)) else null,
+                                ),
+                            )
+                        }
                         for (i in visibleStart..visibleEnd) {
                             drawCircle(color, radius = 2.2.dp.toPx(), center = Offset(xAt(i), yAt(i)))
                         }
