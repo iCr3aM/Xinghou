@@ -202,10 +202,9 @@ REQUIRED_FILES = [
     "docs/archive/14_v10_历史审计与旧待办底稿.md",
     "docs/screenshots/README.md",
     # 2027-01-01 截图清理后保留的必要 UI 基线页（目的地页面/目的地管理页面），其余历史截图已移除
-    "docs/screenshots/v36_20261226/01_home_everest.png",
+    "docs/screenshots/v36_20261226/01_home_default.png",
     "docs/screenshots/v36_20261226/10_home_moon.png",
-    "docs/screenshots/v36_20261226/12_manage_393_200.png",
-    "docs/screenshots/v36_20261226/13_manage_320_200.png",
+    "docs/screenshots/v36_20261226/12_manage_default.png",
     "docs/screenshots/v36_20261226/report.json",
     "docs/icon_preview.png",
     "README.md",

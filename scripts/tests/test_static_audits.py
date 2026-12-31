@@ -716,7 +716,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             self.assertFalse((ROOT / gone).exists(), gone)
         baseline = ROOT / "docs/screenshots/v36_20261226"
         self.assertEqual(sorted(p.name for p in baseline.glob("*.png")),
-                         ["01_home_everest.png", "10_home_moon.png", "12_manage_393_200.png", "13_manage_320_200.png"])
+                         ["01_home_default.png", "10_home_moon.png", "12_manage_default.png"])
         self.assertTrue((baseline / "report.json").is_file())
 
     def test_docs_root_only_handover_and_todo(self):
@@ -910,8 +910,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("docs/19_v35_工作流切换交接文档.md", required)
         self.assertIn("docs/archive/18_v34_工作流切换交接文档.md", required)
         self.assertNotIn("docs/18_v34_工作流切换交接文档.md", required)
-        self.assertIn("docs/screenshots/v36_20261226/01_home_everest.png", required)
-        self.assertIn("docs/screenshots/v36_20261226/12_manage_393_200.png", required)
+        self.assertIn("docs/screenshots/v36_20261226/01_home_default.png", required)
+        self.assertIn("docs/screenshots/v36_20261226/12_manage_default.png", required)
         self.assertNotIn("docs/screenshots/c13_20261225/metrics_results.json", required)
         self.assertNotIn("docs/archive/screenshots_v33_20261225/01_home_mars_top.png", required)
 
