@@ -203,12 +203,12 @@ def main() -> int:
     check("fun illuminatorFor(" in star_src and "DISPLAY_CAP_DEG = 4.2f" in star_src
           and "fun displayAngularDeg(" in star_src and "exo_hd_189733b" in star_src
           and "wasp_76b" in star_src and "k2_141b" in star_src
-          and "col = addSunDisc(col, uv, aspect" in shader_src2
+          and "vec3 skyIrradiance(" in shader_src2 and "skyIrradiance(sceneUv, aspect)" in shader_src2
           and "TransitionMask.fadeRange(" in ui_source and "TransitionMask.fadeRange(" in program_src
           and "clamp(y / 0.5, 0.0, 1.0)" in shader_src2
           and "smoothstep(0.0, 0.5, y)" not in shader_src2
           and "uIllumHalo" in shader_src2 and "uIllumIntensity" in shader_src2,
-          "通用发光体守卫：宿主恒星表/可读上限/气态行星微小恒星、统一渐变停靠点与过渡范围")
+          "通用发光体守卫：宿主恒星表/可读上限/气态行星漫射照度、统一渐变停靠点与过渡范围")
     check("fun cloudMorphFor(" in planner_src and "CloudMorph.ASH_PLUME" in planner_src
           and "CloudMorph.SO2_PLUME" in planner_src and "CloudMorph.EXO_HAZE" in planner_src
           and "fun overlayNameFor(" in planner_src and "PrecipKind.GLASS_RAIN -> \"glass_rain\"" in planner_src
@@ -218,7 +218,7 @@ def main() -> int:
     check("glassRainLayer(" in shader_src2 and "ironRainLayer(" in shader_src2
           and "rockRainLayer(" in shader_src2 and "methaneRainLayer(" in shader_src2
           and "exoticPrecip(" not in shader_src2
-          and "uPrecip.x" in shader_src2 or "float kind = uPrecip.x;" in shader_src2,
+          and "uPrecip.x" in shader_src2,
           "材质降水守卫：玻璃/铁/岩/甲烷雨独立着色器通道，不再共用粗条纹 exoticPrecip")
     check("dockScrimExtra" in home_src and "colorStops = arrayOf(" in home_src
           and "Brush.verticalGradient" in dock_src and "colors.control.copy(alpha = 0.66f)" in dock_src,
@@ -236,9 +236,20 @@ def main() -> int:
           and "R=depth,G=light,B=density,A=coverage" in read(MANIFEST)
           and "tileH" in shader_src2 and "tex2" in shader_src2,
           "体积云切片守卫：离线烘焙四通道云片，着色器双采样深度视差与平铺")
-    check("DISPLAY_CAP_DEG = 4.2f" in star_src and "hugeDisc" in star_src
-          and "limb" in shader_src2 and "uSunColor * exp(-r * r" in shader_src2,
-          "巨恒星视觉守卫：4.2° 上限、右上锚定与暖色临边昏暗光晕，避免扁平白盘遮挡温度")
+    check("solarEnvelope(sceneUv, aspect, uTime)" in shader_src2
+          and "float activity = uPhenD.z" in shader_src2
+          and all(term not in shader_src2 for term in ("addSunDisc", "sunPhotosphere", "moonDisc",
+                  "discPresence", "discR", "diskMask", "photonRing"))
+          and "drawLocalAtmosphere(" in ui_source and "key(overlayName)" in ui_source,
+          "第一人称守卫：活动度驱动局部喷发，静态图隔离，不允许日月盘或天体模型回流")
+    check("if (air > 0.0)" in shader_src2 and "float fast = vnoise(" in shader_src2
+          and "float slow = vnoise(" in shader_src2 and "uScintillation, low" in shader_src2
+          and 'setFloat("uScintillation", plan.scintillation)' in program_src,
+          "星闪守卫：逐星快慢噪声，由大气参数开启而非真空同步呼吸")
+    check("TransitionMask.foregroundAlpha(y)" in read(src_dir / "SceneForegroundCloud.kt")
+          and "anchorY = 1f" in foreground_src and "continuousPan = true" in foreground_src
+          and foreground_src.count("TransitionMask.foregroundAlpha(") >= 6,
+          "交接守卫：前景纹理底缘与各材质粒子提前羽化，浮点平移不丢底边")
 
     # R1–R5 交互、过渡与性能收口守卫
     home_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
@@ -294,7 +305,8 @@ def main() -> int:
     draw_src = read(src_dir / "SceneImageDraw.kt")
     check("fun cropRectForAspect(" in draw_src and "fun DrawScope.drawImageCover(" in draw_src
           and "max(dstW.toFloat() / srcW.toFloat(), dstH.toFloat() / srcH.toFloat())" in draw_src
-          and draw_src.count("drawImage(") == 2
+          and draw_src.count("drawImage(") == 3
+          and "translate(left = -shift)" in draw_src and "IntSize(crop.width + 2, crop.height)" in draw_src
           and "fun panCoverCrop(" in draw_src
           and draw_src.count("srcOffset = IntOffset(crop.left, crop.top)") == 2
           and "drawImageCover(" in thumb_src and "opaque = true" in thumb_src
@@ -380,7 +392,7 @@ def main() -> int:
           "温度守卫：formatKelvin 取整不出现小数点，特殊目录土卫六 94 K")
     check("p.y -= uTime * speed;" in shader_src2
           and "p.y += uTime * speed" not in shader_src2
-          and "uv.x * aspect + uv.y * windSlope" in shader_src2,
+          and "uv.x * aspect - uv.y * windSlope" in shader_src2,
           "降雪方向守卫：GL 背景雪随时间向下飘落（与雨/前景雪一致）")
     check("background(colors.canvas)" in header_src
           and "copy(alpha = 0.90f)" not in header_src
@@ -435,7 +447,7 @@ def main() -> int:
           and '"uSwipeOffset"' in program_gl_src.split("val UNIFORM_NAMES =", 1)[-1]
           and "abs(uSwipeOffset)" in shader_src2 and "density *= layerPresence(" in shader_src2
           and "s.a *= layerPresence(lf)" in shader_src2 and "weight * layerPresence(depth)" in shader_src2
-          and "discPresence()" in shader_src2 and "LiveCloudVeil(" in home_src
+          and "discPresence()" not in shader_src2 and "LiveCloudVeil(" in home_src
           and "session.sceneTime(" in live_veil and "drawRainForeground(" not in live_veil
           and re.search(r"if \(!pagePlan.tier.liveSwipe\) \{\s*ClimateForegroundOverlay\(", home_src),
           "气候层守卫：偏移 uniform 注册/下发、逐像素云深、雾层与粒子分层退场，日月不双曝、实时前景不重复降水")

@@ -1,6 +1,7 @@
 package com.xinghou.weather
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -33,6 +35,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import com.xinghou.core.designsystem.component.LocalGlyphMotionPaused
 import com.xinghou.core.designsystem.theme.XinghouTheme
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
@@ -55,18 +58,22 @@ import com.xinghou.core.model.TemperatureKind
 import com.xinghou.core.model.TemperatureUnit
 import com.xinghou.core.model.WeatherAlert
 import com.xinghou.core.model.WeatherGlyphKind
+import com.xinghou.core.weatherscene.FramePlanner
+import com.xinghou.core.weatherscene.QualityTier
+import com.xinghou.core.weatherscene.WeatherSceneAdapter
 import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
 import com.xinghou.feature.locations.LocationsRoute
 import com.xinghou.feature.settings.SettingsRoute
 import com.xinghou.feature.weather.HomeRoute
+import com.xinghou.feature.weather.sheet.FifteenDaySheet
+import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import kotlin.math.abs
 
 @OptIn(ExperimentalTestApi::class)
 class XinghouUiBehaviorTest {
@@ -374,6 +381,105 @@ class XinghouUiBehaviorTest {
     }
 
     @Test
+    fun sheetTitleFollowsTheFingerAndShortDragSpringsBack() {
+        val body = testBody("mars_029", "火星")
+        var dismissals = 0
+        rule.setContent {
+            XinghouTheme(motionEnabled = true) {
+                CompositionLocalProvider(LocalGlyphMotionPaused provides true) {
+                    FifteenDaySheet(body, onDismiss = { dismissals++ })
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        val title = rule.onNodeWithText("15 日预报", useUnmergedTree = true)
+        fun y() = title.getUnclippedBoundsInRoot().top.value
+        val top = y()
+        title.performTouchInput {
+            down(center)
+            moveBy(Offset(0f, 24.dp.toPx()), 75)
+            moveBy(Offset(0f, 36.dp.toPx()), 75)
+        }
+        rule.mainClock.advanceTimeBy(32)
+        assertTrue("标题也应可下拉：$top -> ${y()}", y() - top in 40f..61f)
+        title.performTouchInput { up() }
+        rule.mainClock.advanceTimeBy(360)
+        assertEquals(top, y(), 0.8f)
+        assertEquals(0, dismissals)
+        title.performTouchInput { swipe(center, center + Offset(0f, 136.dp.toPx()), 240) }
+        rule.mainClock.advanceTimeBy(1200)
+        rule.runOnIdle { assertEquals(1, dismissals) }
+    }
+
+    @Test
+    fun reducedMotionKeepsTheFirstColumnAnchoredDuringOverdrag() {
+        val body = testBody("mars_029", "火星")
+        rule.setContent { XinghouTheme(motionEnabled = false) { FifteenDaySheet(body, onDismiss = {}) } }
+        val column = rule.onNodeWithTag("fifteen_day_col_0")
+        val origin = column.getUnclippedBoundsInRoot().left.value
+        val row = rule.onNodeWithContentDescription("15 日预报横向日列，横向滑动查看")
+        row.performTouchInput {
+            down(Offset(width * 0.1f, height * 0.5f))
+            moveTo(Offset(width * 0.9f, height * 0.5f), 140)
+        }
+        assertEquals(origin, column.getUnclippedBoundsInRoot().left.value, 0.1f)
+        row.performTouchInput { up() }
+    }
+
+    @Test
+    fun forecastEdgesResistThenReturnWithoutMovingTheRestingColumn() {
+        val body = testBody("mars_029", "火星")
+        rule.setContent {
+            XinghouTheme(motionEnabled = true) {
+                CompositionLocalProvider(LocalGlyphMotionPaused provides true) {
+                    FifteenDaySheet(body, onDismiss = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        val row = rule.onNodeWithContentDescription("15 日预报横向日列，横向滑动查看")
+        fun edge(index: Int, sign: Int) {
+            val column = rule.onNodeWithTag("fifteen_day_col_$index")
+            fun x() = column.getUnclippedBoundsInRoot().left.value
+            val start = x()
+            row.performTouchInput {
+                down(Offset(width * (0.5f - sign * 0.42f), height * 0.5f))
+                moveTo(Offset(width * 0.5f, height * 0.5f), 110)
+                moveTo(Offset(width * (0.5f + sign * 0.42f), height * 0.5f), 110)
+            }
+            rule.mainClock.advanceTimeBy(48)
+            val held = (x() - start) * sign
+            row.performTouchInput { up() }
+            rule.mainClock.advanceTimeBy(224)
+            assertTrue("边界应有短阻尼而非拉长整表：$held dp", held in 2f..18.1f)
+            assertEquals("松手后应迅速回到真实数据端点", start, x(), 0.8f)
+        }
+        edge(0, 1)
+        val first = rule.onNodeWithTag("fifteen_day_col_0")
+        val origin = first.getUnclippedBoundsInRoot().left.value
+        // 大幅拉到极限后只回拖一小段，应该已经可以滚入下一列，不能要求原路拖回。
+        row.performTouchInput {
+            down(Offset(width * 0.08f, height * 0.5f))
+            moveTo(Offset(width * 0.90f, height * 0.5f), 170)
+            moveTo(Offset(width * 0.79f, height * 0.5f), 80)
+        }
+        rule.mainClock.advanceTimeBy(48)
+        assertTrue("反拖不应有空行程", first.getUnclippedBoundsInRoot().left.value < origin)
+        row.performTouchInput { up() }
+        rule.mainClock.autoAdvance = true
+        row.performScrollToIndex(15)
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        rule.mainClock.advanceTimeBy(100)
+        edge(15, -1)
+        rule.onNodeWithContentDescription("回到今天").performClick()
+        rule.mainClock.advanceTimeBy(1800)
+        rule.onNodeWithTag("today_fifteen_capsule").assertIsDisplayed()
+    }
+
+    @Test
     fun fifteenDayHorizontalColumnsCapsulePaddingAndSelectionDetail() {
         val body = testBody("mars_029", "火星")
         val repo = FakeWeatherRepository(listOf(body), "mars_029", listOf("mars_029"))
@@ -514,6 +620,56 @@ class XinghouUiBehaviorTest {
             rule.onAllNodesWithText("环境提示").fetchSemanticsNodes().isNotEmpty(),
         )
         rule.onAllNodesWithText("预警与风险").assertCountEquals(0)
+    }
+
+    @Test
+    fun firstPersonAtmosphereSnapshotsDistinguishAirlessSkyFromScintillation() {
+        rule.mainClock.autoAdvance = false
+        val base = testBody("earth_a", "夜空")
+        val holder = WeatherSceneSessionHolder()
+        val repo = FakeWeatherRepository(listOf(base), base.id, listOf(base.id))
+        val settings = FakeSettingsRepository()
+        WeatherSceneRuntime.applyDebugOverride("high", false)
+        try {
+            rule.setContent {
+                XinghouTheme(motionEnabled = true) { HomeRoute(repo, settings, {}, {}, {}, sceneHolder = holder) }
+            }
+            rule.waitUntil(12_000) {
+                rule.mainClock.advanceTimeBy(48)
+                holder.status.surfaceReady
+            }
+            val session = checkNotNull(holder.session)
+            fun pixels(kind: SceneKind, t: Float, stars: Boolean = true): IntArray {
+                val body = base.copy(scene = base.scene.copy(kind = kind), solarElevationDeg = -36.0, condition = "晴")
+                val spec = WeatherSceneAdapter.from(body, epochMillis = 0L)
+                val plan = FramePlanner.plan(spec, QualityTier.HIGH)
+                val ready = java.util.concurrent.ArrayBlockingQueue<android.graphics.Bitmap>(1)
+                session.requestSnapshotFor(plan.copy(
+                    starIntensity = if (stars) plan.starIntensity else 0f,
+                    cloudBankLayers = emptyList(), hazeDensity = 0f,
+                ), 360, 720, 1f, opaque = true, timeSeconds = t) { if (it != null) ready.offer(it) }
+                val bitmap = checkNotNull(ready.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+                return IntArray(360 * 360).also {
+                    bitmap.getPixels(it, 0, 360, 0, 0, 360, 360)
+                    bitmap.recycle()
+                }
+            }
+            fun changed(a: IntArray, b: IntArray) = a.indices.count {
+                kotlin.math.abs((a[it] and 255) - (b[it] and 255)) > 3
+            }
+            val vacuum = SceneKind.MOON_NIGHT
+            val air = SceneKind.EARTH_NIGHT_CLOUD
+            val moon = pixels(vacuum, 0f)
+            assertTrue("无大气星空必须有星", changed(moon, pixels(vacuum, 0f, false)) > 20)
+            assertEquals("真空恒星不应呼吸", 0, changed(moon, pixels(vacuum, 0.43f)))
+            val night = pixels(air, 0f)
+            assertTrue("不能整片按秒循环", changed(night, pixels(air, 1f)) > 10)
+            val sun = SceneKind.SUN_PHOTOSPHERE
+            assertTrue("外层等离子体应持续流动", changed(pixels(sun, 0f), pixels(sun, 0.6f)) > 1000)
+        } finally {
+            rule.runOnIdle { holder.release() }
+            WeatherSceneRuntime.reset()
+        }
     }
 
     @Test
@@ -755,6 +911,12 @@ class XinghouUiBehaviorTest {
             "24 小时横滑应产生内部滚动；rowBounds=$rowBounds selectCalls=${repo.selectCalls} times=$visibleTimes",
             rule.onAllNodesWithText("18时").fetchSemanticsNodes().isNotEmpty(),
         )
+        hourlyRow.performScrollToIndex(24)
+        rule.waitForIdle()
+        hourlyRow.performTouchInput {
+            swipe(Offset(width * 0.9f, height * 0.5f), Offset(width * 0.1f, height * 0.5f), 170)
+        }
+        rule.waitForIdle()
         assertEquals("24 小时横滑不应切页", selectCallsBefore, repo.selectCalls)
         rule.onNodeWithContentDescription("第 1 个目的地，共 2 个，点击切换到下一个").assertExists()
     }

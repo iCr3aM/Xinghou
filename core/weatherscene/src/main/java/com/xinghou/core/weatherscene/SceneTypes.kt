@@ -118,14 +118,20 @@ data class IlluminatorSpec(
 
 /** 场景到内容区的统一渐隐策略：Compose / GL / 静态回退共用同一组停靠点。 */
 object TransitionMask {
-    const val EXTRA_FADE_FRACTION = 0.22f
-    const val FADE_WIDTH_RATIO = 0.58f
+    const val EXTRA_FADE_FRACTION = 0.30f
+    const val FADE_WIDTH_RATIO = 0.67f
+
+    /** 顶部云幕和近景粒子的垂直软边。裁切前已经归零，避免 Hero 末行直接截断。 */
+    fun foregroundAlpha(y: Float): Float {
+        val t = ((0.98f - y) / 0.38f).coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
 
     fun fadeRange(heroFraction: Float, scrollFraction: Float): Pair<Float, Float> {
         val hero = heroFraction.coerceIn(0f, 1f)
         val scroll = scrollFraction.coerceIn(0f, 1f)
         // scroll 是已滚过的 Hero 比例，不是屏幕比例。按剩余高度收缩，横滑回来也沿用同一视口。
-        val end = (hero * (1f + EXTRA_FADE_FRACTION) * (1f - scroll)).coerceIn(0f, 1f)
+        val end = (hero * (1f + EXTRA_FADE_FRACTION)).coerceAtMost(1f) * (1f - scroll)
         val width = (end * FADE_WIDTH_RATIO).coerceAtLeast(0.08f)
         val start = (end - width).coerceAtLeast(0f)
         return start to end
@@ -236,6 +242,7 @@ data class WeatherSceneSpec(
     val twilight: Float,
     val night: Float,
     val starIntensity: Float,
+    val scintillation: Float = 0f,
     val hazeDensity: Float,
     val dust: Float,
     val exposure: Float,
@@ -244,6 +251,8 @@ data class WeatherSceneSpec(
     val earthshine: Float,
     val phenomena: ScenePhenomena,
     val keyframes: WeatherKeyframes,
+    /** 面南观察时向屏幕右侧为正；未知时沿用预设风。 */
+    val crosswindMps: Float? = null,
     val skyVisibility: SkyVisibility = SkyVisibility.OPEN_SKY,
     val showMoon: Boolean = false,
     val sunVisible: Boolean = true,
@@ -278,6 +287,7 @@ data class FramePlan(
     val twilight: Float,
     val night: Float,
     val starIntensity: Float,
+    val scintillation: Float = 0f,
     val hazeDensity: Float,
     val dust: Float,
     val exposure: Float,

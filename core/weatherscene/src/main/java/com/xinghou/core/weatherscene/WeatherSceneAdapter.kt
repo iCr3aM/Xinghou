@@ -2,6 +2,7 @@ package com.xinghou.core.weatherscene
 
 import androidx.compose.ui.graphics.toArgb
 import com.xinghou.core.model.CelestialBody
+import com.xinghou.core.model.WindUnit
 import com.xinghou.core.model.SceneKind
 import com.xinghou.core.model.SceneThemeSpec
 import com.xinghou.core.scene.AstronomyLighting
@@ -29,7 +30,9 @@ object WeatherSceneAdapter {
         val twilight = (theme?.twilight ?: defaultTwilight(body.solarElevationDeg)).coerceIn(0f, 1f)
         val night = 1f - daylight
         val dust = (theme?.dustLevel ?: palette.dustLevel).coerceIn(0f, 1f)
-        val mode = modeFor(kind)
+        // 目录的 BARE_ROCK 共用岩质系外行星色板；不由色板推断厚大气。
+        val bareRock = body.specialSpec?.pattern == "BARE_ROCK"
+        val mode = if (bareRock) SceneMode.AIRLESS else modeFor(kind)
         val deck = cloudDeckLook(kind)
         val deckStyle = deck?.style?.toInt() ?: 0
         val preset = presetFor(kind, body.condition, daylight, twilight)
@@ -39,7 +42,14 @@ object WeatherSceneAdapter {
         val lighting = AstronomyLighting.sunLighting(kind, body.solarElevationDeg, body.solarAzimuthDeg, alpine)
         val moonPhase = MoonPhasePolicy.phaseFor(epochMillis)
         val earthshine = MoonPhasePolicy.earthshine(moonPhase)
-        val phenomena = scenePhenomenaFor(kind, body.condition, body.solarElevationDeg)
+        val local = scenePhenomenaFor(kind, body.condition, body.solarElevationDeg)
+        // 目录复用的是色板和材质，并不意味着所有同类地点都有喷泉、薄霾或喷发。
+        val phenomena = when {
+            kind == SceneKind.ENCELADUS && body.id != "enceladus" -> local.copy(geyser = 0f)
+            kind == SceneKind.PLUTO_ICE && body.parentBodyId !in setOf("pluto", "triton") -> local.copy(thinHaze = 0f)
+            body.id == "star_sirius_b" -> local.copy(solarActivity = 0f)
+            else -> local
+        }
         val weatherHaze = when {
             body.condition.contains("尘暴") || body.condition.contains("高尘") || body.condition.contains("扬尘") -> 0.75f
             body.condition.contains("霾") || body.condition.contains("云") || body.condition.contains("雾") -> 0.55f
@@ -51,10 +61,20 @@ object WeatherSceneAdapter {
         } else {
             0f
         }
-        val skyVisibility = visibilityFor(kind)
+        val skyVisibility = if (bareRock) SkyVisibility.AIRLESS else visibilityFor(kind)
+        // 屏幕透射率是视觉分档，不是由光学厚度反演的实测值。
+        val transmission = when (preset) {
+            WeatherPreset.CLEAR_NIGHT, WeatherPreset.CLEAR_DAY -> 1f
+            WeatherPreset.PARTLY -> 0.74f
+            WeatherPreset.CLOUDY -> 0.38f
+            WeatherPreset.HAZE -> 0.15f
+            WeatherPreset.DUST -> if (phenomena.dustGrading >= 0.95f) 0f else 0.26f
+            WeatherPreset.EXOTIC -> 0.65f
+            else -> 0f
+        }
         val starIntensity = when (skyVisibility) {
             SkyVisibility.AIRLESS -> 0.88f
-            SkyVisibility.OPEN_SKY -> (night * (0.55f + 0.45f * night)).coerceIn(0f, 1f)
+            SkyVisibility.OPEN_SKY -> night * night * transmission
             SkyVisibility.HAZE_SKY, SkyVisibility.GAS_OPAQUE, SkyVisibility.EMISSIVE -> 0f
         }
         val showMoon = kind == SceneKind.EARTH_NIGHT_CLOUD && night > 0.25f
@@ -127,6 +147,15 @@ object WeatherSceneAdapter {
             twilight = twilight,
             night = night,
             starIntensity = starIntensity,
+            scintillation = when (kind) {
+                SceneKind.EARTH_NIGHT_CLOUD -> 1f
+                SceneKind.MARS_TWILIGHT -> 0.16f
+                else -> 0f
+            },
+            // 与 screenSunPosition 一样面南；东风从画面左侧吹向右侧。
+            crosswindMps = body.wind?.takeIf { it.unit == WindUnit.MPS && it.speed.isFinite() }?.let { wind ->
+                wind.directionDeg?.let { (wind.speed * kotlin.math.sin(Math.toRadians(it.toDouble()))).toFloat() }
+            },
             hazeDensity = hazeDensity,
             dust = dust,
             exposure = lighting.exposure,
@@ -203,7 +232,8 @@ object WeatherSceneAdapter {
                     SceneKind.DEEP_SEA == kind -> if (daylight < 0.2f) WeatherPreset.CLEAR_NIGHT else WeatherPreset.CLEAR_DAY
                 condition.contains("尘暴") || condition.contains("沙") || condition.contains("尘") -> WeatherPreset.DUST
                 condition.contains("雾") || condition.contains("霾") -> WeatherPreset.FOG
-                condition.contains("雨") || condition.contains("放电") -> WeatherPreset.RAIN_LIGHT
+                kind == SceneKind.TITAN && condition.contains("甲烷雨") -> WeatherPreset.RAIN_LIGHT
+                condition.contains("放电") -> WeatherPreset.OVERCAST
                 condition.contains("云") || condition.contains("超旋") -> WeatherPreset.CLOUDY
                 condition.contains("晴") -> if (daylight < 0.2f) WeatherPreset.CLEAR_NIGHT else WeatherPreset.CLEAR_DAY
                 else -> WeatherPreset.EXOTIC
@@ -231,8 +261,8 @@ object WeatherSceneAdapter {
         if (condition.contains("雾")) return WeatherPreset.FOG
         if (condition.contains("霾")) return WeatherPreset.HAZE
         if (condition.contains("阴")) return WeatherPreset.OVERCAST
-        if (condition.contains("多云")) return WeatherPreset.CLOUDY
         if (condition.contains("晴间") || condition.contains("少云") || condition.contains("局部")) return WeatherPreset.PARTLY
+        if (condition.contains("多云")) return WeatherPreset.CLOUDY
         if (condition.startsWith("晴") || condition == "晴") {
             return if (daylight < 0.18f) WeatherPreset.CLEAR_NIGHT else WeatherPreset.CLEAR_DAY
         }

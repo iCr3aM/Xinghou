@@ -40,6 +40,10 @@ object MotionTokens {
     }
 
     object Follow {
+        val forecastSnap = spring<Float>(dampingRatio = 1f, stiffness = 620f)
+        val forecastEdgeReturn = spring<Float>(dampingRatio = 1f, stiffness = 1150f)
+        val sheetReturn = spring<Float>(dampingRatio = 1f, stiffness = 720f)
+
         val snap = spring<Float>(
             dampingRatio = 0.84f,
             stiffness = Spring.StiffnessMediumLow,

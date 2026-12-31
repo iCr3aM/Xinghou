@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -84,9 +85,12 @@ fun StaticSceneBackdrop(
     anchorY: Float = 0.5f,
 ) {
     val context = LocalContext.current
-    val overlayName = plan.overlayName
-    val image by produceState<ImageBitmap?>(initialValue = WeatherOverlayCache.peek(overlayName), overlayName) {
-        value = WeatherOverlayCache.load(context, overlayName) ?: value
+    val overlayName = plan.staticOverlayName()
+    // produceState 的键只重启加载，不会丢弃上一张图；切页必须同时隔离位图状态。
+    val image = if (overlayName == null) null else key(overlayName) {
+        produceState<ImageBitmap?>(initialValue = WeatherOverlayCache.peek(overlayName)) {
+            value = WeatherOverlayCache.load(context, overlayName)
+        }.value
     }
     val topColor = Color(plan.topArgb)
     val midColor = Color(plan.midArgb)
@@ -111,7 +115,9 @@ fun StaticSceneBackdrop(
             size = size,
         )
         val frame = image
-        if (frame != null) {
+        if (overlayName == null) {
+            drawLocalAtmosphere(plan, overlayAlpha.coerceIn(0f, 1f))
+        } else if (frame != null) {
             drawImageCover(
                 image = frame,
                 dstSize = IntSize(w.toInt().coerceAtLeast(1), h.toInt().coerceAtLeast(1)),

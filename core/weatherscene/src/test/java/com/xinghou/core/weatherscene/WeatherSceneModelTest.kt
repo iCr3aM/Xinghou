@@ -65,6 +65,96 @@ class WeatherSceneModelTest {
         wind = null,
     )
 
+    private fun sky(kind: SceneKind, weather: String, elevation: Double = -36.0, id: String = "test") =
+        FramePlanner.plan(WeatherSceneAdapter.from(body(id, kind, weather, elevation)), QualityTier.HIGH)
+
+    @Test
+    fun foregroundIsTransparentBeforeTheHeroClip() {
+        var previous = 1f
+        for (i in 0..100) {
+            val alpha = TransitionMask.foregroundAlpha(i / 100f)
+            assertTrue(alpha in 0f..previous && previous - alpha < 0.05f)
+            if (i >= 98) assertEquals(0f, alpha, 0f)
+            previous = alpha
+        }
+    }
+
+    @Test
+    fun staticFallbackDoesNotLeakClearEarthCloudsIntoOtherEnvironments() {
+        fun fallback(kind: SceneKind, weather: String = "晴") = FramePlanner.plan(
+            WeatherSceneAdapter.from(body(kind = kind, condition = weather)), QualityTier.STATIC,
+        ).staticOverlayName()
+        for (kind in SceneKind.entries) {
+            if (WeatherSceneAdapter.modeFor(kind) != SceneMode.ATMOSPHERE) assertNull(kind.name, fallback(kind))
+        }
+        assertNotNull(fallback(SceneKind.EARTH_NIGHT_CLOUD))
+        assertEquals("glass_rain", fallback(SceneKind.EXO_HOT_JUPITER, "玻璃雨"))
+        assertEquals("iron_rain", fallback(SceneKind.HOT_JUPITER, "铁雨"))
+        fun haze(parent: String) = WeatherSceneAdapter.from(
+            body(kind = SceneKind.PLUTO_ICE).copy(parentBodyId = parent),
+        ).phenomena.thinHaze
+        assertEquals(0f, haze("comet_67p"), 0f)
+        assertEquals(1f, haze("pluto"), 0f)
+    }
+
+    @Test
+    fun bareRockProfilesDoNotAcquireGenericExoplanetClouds() {
+        for (id in listOf("trappist_1b", "trappist_1c", "lhs_3844b")) {
+            val bare = body(id, SceneKind.EXO_ROCKY, "昼面 灼热").copy(
+                specialSpec = com.xinghou.core.model.SpecialSpec(pattern = "BARE_ROCK", baseTempK = 490.0),
+            )
+            val plan = FramePlanner.plan(WeatherSceneAdapter.from(bare), QualityTier.HIGH)
+            assertEquals(SkyVisibility.AIRLESS, plan.skyVisibility)
+            assertEquals(CloudMorph.NONE, plan.cloudMorph)
+            assertNull(plan.staticOverlayName())
+        }
+    }
+
+    @Test
+    fun starsRespectAirAndObscuration() {
+        val earth = SceneKind.EARTH_NIGHT_CLOUD
+        val clear = sky(earth, "晴")
+        assertTrue(clear.starIntensity > 0.6f)
+        assertTrue(sky(earth, "多云").starIntensity < clear.starIntensity)
+        assertEquals(0f, sky(earth, "暴雪").starIntensity, 0f)
+        assertEquals(0f, sky(earth, "浓雾").starIntensity, 0f)
+        assertEquals(0f, sky(SceneKind.MARS_TWILIGHT, "尘暴").starIntensity, 0f)
+        assertEquals(0f, sky(SceneKind.MARS_TWILIGHT, "晴").phenomena.blueSunset, 0f)
+        for (kind in SceneKind.entries) {
+            val plan = sky(kind, "晴")
+            if (plan.mode != SceneMode.ATMOSPHERE) assertEquals(kind.name, 0f, plan.hazeDensity, 0f)
+        }
+    }
+
+    @Test
+    fun condensationIsNotAutomaticallyPrecipitation() {
+        assertEquals(PrecipKind.NONE, sky(SceneKind.EARTH_NIGHT_CLOUD, "晴 霜").precip.kind)
+        assertEquals(PrecipKind.NONE, sky(SceneKind.VENUS_CLOUD, "硫酸云 云内放电").precip.kind)
+        assertEquals(PrecipKind.NONE, sky(SceneKind.LAVA_PLANET, "岩浆洋").precip.kind)
+        assertEquals(PrecipKind.NONE, sky(SceneKind.LAVA_PLANET, "岩浆海").precip.kind)
+        assertEquals(PrecipKind.NONE, sky(SceneKind.MOON_NIGHT, "雨").precip.kind)
+        assertEquals(PrecipKind.METHANE_RAIN, sky(SceneKind.TITAN, "甲烷雨").precip.kind)
+        assertEquals(PrecipKind.GLASS_RAIN, sky(SceneKind.EXO_HOT_JUPITER, "玻璃雨").precip.kind)
+        assertEquals(PrecipKind.IRON_RAIN, sky(SceneKind.HOT_JUPITER, "铁雨 傍晚").precip.kind)
+        assertEquals(PrecipKind.ROCK_RAIN, sky(SceneKind.LAVA_PLANET, "岩雨").precip.kind)
+        assertEquals(WeatherPreset.PARTLY, sky(SceneKind.EARTH_NIGHT_CLOUD, "晴间多云").preset)
+    }
+
+    @Test
+    fun localActivityAndMeasuredCrosswindAreNotFixedDecorations() {
+        val solar = SceneKind.SUN_PHOTOSPHERE
+        assertTrue(sky(solar, "光球 活跃").phenomena.solarActivity > sky(solar, "日冕 宁静").phenomena.solarActivity)
+        val ice = SceneKind.ENCELADUS
+        assertTrue(sky(ice, "冰喷泉 增强", id = "enceladus").phenomena.geyser >
+            sky(ice, "冰喷泉 减弱", id = "enceladus").phenomena.geyser)
+        assertEquals(0f, sky(ice, "冰喷泉 增强", id = "europa").phenomena.geyser, 0f)
+        fun slope(dir: Int) = FramePlanner.plan(WeatherSceneAdapter.from(body().copy(
+            wind = com.xinghou.core.model.WindInfo(8.0, directionDeg = dir),
+        )), QualityTier.HIGH).precip.windSlope
+        assertTrue(slope(90) > 0f && slope(270) < 0f)
+        assertEquals(0f, slope(180), 1e-5f)
+    }
+
     @Test
     fun presetMappingCoversCoreWeather() {
         val day = 0.9f
@@ -313,7 +403,7 @@ class WeatherSceneModelTest {
 
     @Test
     fun universalClimateProfileSeparatesCloudAndPrecipByBody() {
-        val lava = body(id = "cancri_55_e", kind = SceneKind.LAVA_PLANET, condition = "岩浆海", elevationDeg = 20.0)
+        val lava = body(id = "k2_141b", kind = SceneKind.LAVA_PLANET, condition = "岩雨", elevationDeg = 20.0)
         val lavaSpec = WeatherSceneAdapter.from(lava, heroPalette(lava), epochMillis = 1_700_000_000_000L)
         val lavaPlan = FramePlanner.plan(lavaSpec, QualityTier.HIGH)
         assertEquals(CloudMorph.ASH_PLUME, lavaPlan.cloudMorph)

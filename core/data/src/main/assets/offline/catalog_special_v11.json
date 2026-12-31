@@ -2796,8 +2796,8 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "冰壳喷泉",
-    "kind": "WIND"
+    "text": "冰壳 低温",
+    "kind": "TEMPERATURE"
    },
    "scene": {
     "kind": "ENCELADUS",
@@ -2828,8 +2828,8 @@
     },
     {
      "title": "羽流",
-     "value": "水汽羽流",
-     "caption": "HST 与木卫二相关观测",
+     "value": "疑似水汽羽流",
+     "caption": "哈勃观测线索，尚待证实",
      "meterFraction": 0.5
     },
     {
@@ -2860,7 +2860,7 @@
    "extremeLowK": 92.0,
    "forecastKind": "DETERMINISTIC",
    "specialSpec": {
-    "pattern": "GEYSER",
+    "pattern": "ICE",
     "baseTempK": 110.0,
     "swingK": 18.0,
     "periodHours": 85.23,
@@ -2868,9 +2868,9 @@
     "extremeHighK": 128.0,
     "extremeLowK": 92.0,
     "forecastKind": "DETERMINISTIC",
-    "windText": "水汽羽流 300 m/s",
-    "pillText": "冰壳喷泉",
-    "pillKind": "WIND",
+    "windText": "羽流待证实",
+    "pillText": "冰壳 低温",
+    "pillKind": "TEMPERATURE",
     "periodKind": "ORBIT",
     "orbitPeriodHours": null,
     "precessionPeriodHours": null,

@@ -274,6 +274,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setFloat("uMoonPhase", plan.moonPhase)
         setFloat("uEarthshine", plan.earthshine)
         setFloat("uStarIntensity", plan.starIntensity)
+        setFloat("uScintillation", plan.scintillation)
         setFloat("uHazeDensity", plan.hazeDensity)
         setFloat("uDust", plan.dust)
         setInt("uFogSteps", plan.fogSteps)
@@ -299,9 +300,9 @@ internal class SceneGlProgram(private val assets: AssetManager) {
 
         val p = plan.phenomena
         setVec4("uPhenA", p.blueSunset, p.methaneRain, p.ironRain, p.rockRain)
-        setVec4("uPhenB", p.glassRain, 0f, p.sulfuric, p.dustGrading)
-        setVec4("uPhenC", p.frost, p.raindrop, p.mercurySodiumTail, p.plutoHeart)
-        setVec4("uPhenD", p.venusSuperRotation, p.saturnRingGap, p.solarActivity, p.blackHoleBeaming)
+        setVec4("uPhenB", p.glassRain, p.plume, p.sulfuric, p.dustGrading)
+        setVec4("uPhenC", p.frost, p.raindrop, p.mercurySodiumTail, p.thinHaze)
+        setVec4("uPhenD", p.venusSuperRotation, p.geyser, p.solarActivity, p.supernovaFilaments)
         setVec4("uPhenE", p.galaxyArms, p.deepSeaSnow, p.hazeLayers.toFloat(), p.vortex)
         setFloat("uLightning", if (plan.lightningEnabled) p.lightning else 0f)
 
@@ -451,7 +452,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
             "uTop", "uMid", "uBottom", "uContentTop", "uContentMid", "uContentBottom",
             "uSunColor", "uHazeColor", "uCloudLight", "uCloudDark", "uCloudColor",
             "uSunPos", "uSunAngularDeg", "uMoonPos", "uMode", "uDeckStyle", "uDaylight", "uTwilight", "uNight", "uExposure",
-            "uSpin", "uMoonPhase", "uEarthshine", "uStarIntensity", "uHazeDensity", "uDust",
+            "uSpin", "uMoonPhase", "uEarthshine", "uStarIntensity", "uScintillation", "uHazeDensity", "uDust",
             "uFogSteps", "uCloudCover", "uCloudMorph", "uSkyVisibility", "uShowMoon", "uSunVisible",
             "uIllumHalo", "uIllumIntensity",
             "uCloudLayerCount", "uCloudLayerA", "uCloudLayerB",

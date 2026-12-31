@@ -15,7 +15,7 @@ object DeepSpaceRules : HazardRule {
     private val shockIds = setOf("sn1987a", "cas_a", "tycho_snr", "sn1006", "kepler_snr")
     private val pulsarIds = setOf("crab_pulsar", "crab_nebula")
     private val novaIds = setOf("nova_t_coronae_borealis", "nova_rs_ophiuchi")
-    private val geyserIds = setOf("enceladus", "europa", "triton")
+    private val geyserIds = setOf("enceladus", "triton")
 
     override fun evaluate(ctx: HazardContext): List<HazardResult> {
         if (ctx.isEarth || ctx.isMars || ctx.isVenus || ctx.isMoon || ctx.isMercury || ctx.isSun ||

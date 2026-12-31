@@ -122,9 +122,13 @@ def audit_logic_guards() -> None:
     hourly_nested_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/HourlySection.kt")
     overscroll_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/HorizontalOverscroll.kt")
     alert_nested_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/home/WeatherAlertCard.kt")
-    check("rememberHorizontalOverscrollConnection()" in hourly_nested_src
-          and "nestedScroll(overscrollConnection)" in hourly_nested_src
-          and "calculateSnapOffset(" in hourly_nested_src and "coerceIn(0f, maxScroll)" in hourly_nested_src
+    strip_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/ForecastStrip.kt")
+    daily_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
+    check("ForecastStrip(" in hourly_nested_src and "ForecastStrip(" in daily_src
+          and "nestedScroll(edge)" in strip_src and "NestedScrollSource.UserInput" in strip_src
+          and "calculateSnapOffset(" in strip_src and "coerceIn(0f, maxScroll)" in strip_src
+          and "MotionTokens.Follow.forecastEdgeReturn" in strip_src and "18.dp.toPx()" in strip_src
+          and "onPreScroll(" in strip_src and "onPostFling(" in strip_src
           and "val contentWidth = temps.size * colPx" in hourly_nested_src
           and "class HorizontalOverscrollConnection : NestedScrollConnection" in overscroll_src
           and "override suspend fun onPostFling(" in overscroll_src
@@ -274,7 +278,7 @@ def audit_logic_guards() -> None:
           "逻辑守卫 U10-A：15 日行模型 16 行（昨日 + 今天索引 1 + 后续）与今天索引纯函数",
           "FifteenDayPresentation + fifteenDayRowsFor")
     check("visibleDayColumnRange(" in sheet and "visibleDayColumnRange(" in presentation
-          and "targetX = 0f" in sheet and "targetX = size.width" in sheet,
+          and "targetX = 0f" in sheet and "targetX = contentWidth" in sheet and "translate(left = -scrollPx)" in sheet,
           "逻辑守卫 R1：15 日曲线单坐标绘制 + 仅首末真实数据外推 + 可见列中心范围",
           "FifteenDaySheet + visibleDayColumnRange")
     airless_rules = read("core/domain/src/main/kotlin/com/xinghou/core/domain/alerts/rules/AirlessRules.kt")
@@ -290,7 +294,7 @@ def audit_logic_guards() -> None:
           and "xinghouClickable(onClick = onClose" in shell_src and "closeTouch" in shell_src,
           "交互守卫 v3：15 日关闭按钮可点击且热区 48dp", "XinghouSheetHeader + closeTouch 48dp")
     check("rememberTextMeasurer" not in sheet and "fifteenDayColumnPolicy(" in sheet
-          and "layoutCurveLabels(" in sheet and "LazyRow(" in sheet and "drawBehind" in sheet
+          and "layoutCurveLabels(" in sheet and "LazyRow(" in sheet and "drawWithCache" in sheet and "onDrawBehind" in sheet
           and "today_fifteen_capsule" in sheet and "hasAnyNightGlyph" in sheet
           and "rowProbabilityText(" in sheet and "fifteenDayColumnPolicy(" in presentation,
           "UI 守卫 U10-A：15 日横向日列 + 跨列共享曲线 + 今日整列胶囊 + 固定槽位", "FifteenDaySheet")
@@ -461,25 +465,26 @@ def audit_logic_guards() -> None:
     moon_policy = read("core/scene/src/main/java/com/xinghou/core/scene/MoonPhasePolicy.kt")
     moon_test = ROOT / "core/scene/src/test/java/com/xinghou/core/scene/MoonPhasePolicyTest.kt"
     check("uMoonPhase" in shader_src and "uEarthshine" in shader_src
-          and "float moonDisc = (1.0 - smoothstep(0.030, 0.034, mdist)) * discPresence();" in shader_src
+          and "moonDisc" not in shader_src and "cos(uMoonPhase" in shader_src and "skyIrradiance(" in shader_src
           and "mariaField" not in shader_src and "craterFloor" not in shader_src
           and "object MoonPhasePolicy" in moon_policy and "fun phaseFor(" in moon_policy
           and "fun earthshine(" in moon_policy and moon_test.is_file(),
-          "D4 月球守卫：星空/月盘真实月相与地照纯函数/单测保留，无月面地形",
-          "SceneShaders moon disc + MoonPhasePolicy")
+          "D4 月球守卫：按月相和地照改变照度，保留纯函数与单测，不画月盘",
+          "SceneShaders skyIrradiance + MoonPhasePolicy")
     check("gasDeckScene(" in shader_src and "uDeckStyle" in shader_src
           and "float bandMain = sin(y * 24.0" in shader_src
           and "float y = clamp(uv.y, 0.0, 1.0);" in shader_src
           and "float worldCenterX = 0.64 * 0.4615;" in shader_src
-          and "float wisp = fbm2(" in shader_src
+          and "float wisp = fbm2(" in shader_src and "float eddy = vnoise(" in shader_src
+          and "atan(" not in shader_src.split("vec3 gasDeckScene(", 1)[-1].split("\n}", 1)[0]
           and "uSpin" in shader_src and "phenomena = phenomena" in adapter_src and "deckStyle" in planner_src
           and "SceneMode.DECK" in adapter_src and "SkyVisibility.GAS_OPAQUE" in adapter_src
           and "uSkyVisibility > 2.5 && uSkyVisibility < 3.5" in shader_src,
-          "气态行星守卫：全屏气体云顶（无太阳/星空/地平线），配置驱动带纹/湍流/风暴/环系参数，无实时 3D 步进",
+          "气态行星守卫：全屏气体云顶（无太阳/星空/地平线），连续域局部带纹/湍流/风切变，无实时 3D 步进",
           "SceneShaders gasDeckScene + Adapter")
-    check("LazyRow(" in hourly_src and "snapFlingBehavior(" in hourly_src
-          and "SnapLayoutInfoProvider(" in hourly_src and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
-          and "drawBehind" in hourly_src,
+    check("LazyRow(" in hourly_src and "snapFlingBehavior(" in strip_src
+          and "SnapLayoutInfoProvider(state, SnapPosition.Start)" in strip_src and "rememberSaveable(body.id, saver = LazyListState.Saver)" in hourly_src
+          and "drawWithCache" in hourly_src and "onDrawBehind" in hourly_src,
           "交互守卫 v3：24h LazyRow 弹簧吸附与曲线同层绘制、按 bodyId 持久化、默认含前一小时、风速行", "HourlySection")
     check("temperature_unit" in read("app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read("feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),

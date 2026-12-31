@@ -4,7 +4,7 @@ import com.xinghou.core.model.SceneKind
 
 /**
  * 全天体天气/现象参数（D7）：由场景类型与天气条件推导的纯函数结果，
- * 供 AGSL、GLES 与程序化回退统一驱动（金星硫酸云、土星环、气态涡旋、土卫六甲烷循环、
+ * 供 GLES 与程序化回退统一驱动（金星硫酸云、气态涡旋、土卫六甲烷循环、
  * 木卫一羽流、土卫二喷泉、冥王星冰原薄霾、熔岩/铁雨、雷暴闪电、霜/雨滴贴附等）。
  */
 data class ScenePhenomena(
@@ -31,7 +31,7 @@ data class ScenePhenomena(
     val venusSuperRotation: Float = 0f,
     val mercurySodiumTail: Float = 0f,
     val saturnRingGap: Float = 0f,
-    val plutoHeart: Float = 0f,
+    val thinHaze: Float = 0f,
     val solarActivity: Float = 0f,
     val blackHoleBeaming: Float = 0f,
     val supernovaFilaments: Float = 0f,
@@ -46,7 +46,7 @@ fun snowHeavinessFor(condition: String): Float = when {
     condition.contains("大雪") -> 0.85f
     condition.contains("中雪") -> 0.60f
     condition.contains("小雪") -> 0.25f
-    condition.contains("雪") || condition.contains("霜") || condition.contains("极寒") -> 0.55f
+    condition.contains("雪") -> 0.55f
     else -> 0f
 }
 
@@ -79,9 +79,9 @@ fun scenePhenomenaFor(
 ): ScenePhenomena {
     val daylight = AstronomyLighting.daylightFor(solarElevationDeg)
     val rainy = condition.contains("雨") || condition.contains("雷")
-    val snowy = condition.contains("雪") || condition.contains("霜") || condition.contains("极寒")
+    val snowy = condition.contains("雪")
     val cryoFrost = when (kind) {
-        SceneKind.EARTH_NIGHT_CLOUD -> snowy
+        SceneKind.EARTH_NIGHT_CLOUD -> snowy || condition.contains("霜")
         SceneKind.MARS_TWILIGHT -> condition.contains("霜")
         SceneKind.PLUTO_ICE -> condition.contains("极寒") || condition.contains("霜") || condition.contains("冰")
         SceneKind.IO -> condition.contains("霜")
@@ -90,10 +90,12 @@ fun scenePhenomenaFor(
     }
     return ScenePhenomena(
         // 火星稀薄 CO₂ 大气：太阳贴近地平线时细尘前向散射呈蓝调日落
-        blueSunset = if (kind == SceneKind.MARS_TWILIGHT) (1f - daylight).coerceIn(0f, 1f) else 0f,
+        blueSunset = if (kind == SceneKind.MARS_TWILIGHT) {
+            (1f - daylight) * ((solarElevationDeg + 14.0) / 10.0).toFloat().coerceIn(0f, 1f)
+        } else 0f,
         methaneRain = if (kind == SceneKind.TITAN && (condition.contains("甲烷") && (rainy || condition.contains("暴")))) 1f else 0f,
         ironRain = if ((kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && condition.contains("铁雨")) 1f else 0f,
-        rockRain = if (kind == SceneKind.LAVA_PLANET && (condition.contains("岩雨") || condition.contains("熔岩") || condition.contains("岩浆") || rainy)) 1f else 0f,
+        rockRain = if (kind == SceneKind.LAVA_PLANET && (condition.contains("岩雨") || condition.contains("岩石雨"))) 1f else 0f,
         glassRain = if ((kind == SceneKind.EXO_HOT_JUPITER || kind == SceneKind.HOT_JUPITER) && condition.contains("玻璃雨")) 1f else 0f,
         lightning = when {
             kind == SceneKind.VENUS_CLOUD ->
@@ -109,8 +111,12 @@ fun scenePhenomenaFor(
         sulfuric = if (kind == SceneKind.VENUS_CLOUD) 1f else 0f,
         methaneLake = if (kind == SceneKind.TITAN) 1f else 0f,
         icePlain = if (kind == SceneKind.PLUTO_ICE || kind == SceneKind.ENCELADUS) 1f else 0f,
-        geyser = if (kind == SceneKind.ENCELADUS) 1f else 0f,
-        plume = if (kind == SceneKind.IO) 1f else 0f,
+        geyser = if (kind == SceneKind.ENCELADUS) {
+            if (condition.contains("减弱")) 0.36f else 1f
+        } else 0f,
+        plume = if (kind == SceneKind.IO) {
+            if (condition.contains("霜")) 0.18f else 1f
+        } else 0f,
         ring = if (kind == SceneKind.SATURN_RINGS) 1f else 0f,
         vortex = when (kind) {
             SceneKind.JUPITER_BANDS, SceneKind.NEPTUNE_BANDS, SceneKind.EXO_HOT_JUPITER, SceneKind.HOT_JUPITER -> 1f
@@ -132,12 +138,17 @@ fun scenePhenomenaFor(
         } else 0f,
         mercurySodiumTail = if (kind == SceneKind.MERCURY_SOLAR) (1f - 0.45f * daylight).coerceIn(0.35f, 1f) else 0f,
         saturnRingGap = if (kind == SceneKind.SATURN_RINGS) 1f else 0f,
-        plutoHeart = if (kind == SceneKind.PLUTO_ICE) 1f else 0f,
+        thinHaze = if (kind == SceneKind.PLUTO_ICE) 1f else 0f,
         solarActivity = if (kind == SceneKind.SUN_PHOTOSPHERE) {
-            if (condition.contains("耀斑") || condition.contains("活动")) 1f else 0.55f
+            when {
+                condition.contains("耀斑") || condition.contains("喷发") -> 1f
+                condition.contains("活动区") || condition.contains("活跃") -> 0.86f
+                condition.contains("宁静") || condition.contains("本影") -> 0.22f
+                else -> 0.48f
+            }
         } else 0f,
         blackHoleBeaming = if (kind == SceneKind.BLACK_HOLE) 1f else 0f,
-        supernovaFilaments = if (kind == SceneKind.SUPERNOVA_REMNANT || kind == SceneKind.SUPERNOVA_PROGENITOR) 1f else 0f,
+        supernovaFilaments = if (kind == SceneKind.SUPERNOVA_REMNANT) 1f else 0f,
         magnetarArcs = if (kind == SceneKind.MAGNETAR) 1f else 0f,
         galaxyArms = if (kind == SceneKind.GALAXY) 1f else 0f,
         deepSeaSnow = if (kind == SceneKind.DEEP_SEA) 1f else 0f,

@@ -316,9 +316,10 @@ private fun legacyAdviceIcon(glyphKey: String): AdviceIcon = when (glyphKey) {
     else -> AdviceIcon.OBSERVE
 }
 
-private fun ClimateSpecDto.toClimateSpec(): ClimateSpec = ClimateSpec(
+private fun ClimateSpecDto.toClimateSpec(locationId: String): ClimateSpec = ClimateSpec(
     model = ClimateModelKind.valueOf(model),
-    bodyId = bodyId,
+    // SUN 以观测区域区分本影和活动区，其余模型按母体标识选择自转与大气。
+    bodyId = if (model == ClimateModelKind.SUN.name) locationId else bodyId,
     latitudeDeg = latitudeDeg,
     longitudeEastDeg = longitudeEastDeg,
     elevationM = elevationM,
@@ -431,7 +432,7 @@ internal fun BodyDto.toDomain(): CelestialBody = CelestialBody(
             detail = it.detail.orEmpty(),
         )
     },
-    climateSpec = climateSpec?.toClimateSpec(),
+    climateSpec = climateSpec?.toClimateSpec(bodyId),
     specialSpec = specialSpec?.toSpecialSpec(),
     category = category,
     aliases = aliases,

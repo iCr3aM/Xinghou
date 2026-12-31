@@ -3,7 +3,6 @@ package com.xinghou.feature.weather.sheet
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -23,20 +23,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -52,6 +55,7 @@ import com.xinghou.core.designsystem.component.XinghouSheet
 import com.xinghou.core.designsystem.component.XinghouSheetHeader
 import com.xinghou.core.designsystem.component.XinghouText
 import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
+import com.xinghou.core.designsystem.component.xinghouClickable
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -61,18 +65,19 @@ import com.xinghou.core.domain.climate.calibratedProbability
 import com.xinghou.core.domain.forecast.CurveColumnPoints
 import com.xinghou.core.domain.forecast.DailyForecastRow
 import com.xinghou.core.domain.forecast.FifteenDayColumnPolicy
+import com.xinghou.core.domain.forecast.extrapolateSeriesEdgeY
 import com.xinghou.core.domain.forecast.fifteenDayColumnPolicy
 import com.xinghou.core.domain.forecast.fifteenDayRowsFor
-import com.xinghou.core.domain.forecast.extrapolateSeriesEdgeY
 import com.xinghou.core.domain.forecast.layoutCurveLabels
 import com.xinghou.core.domain.forecast.stripNightPrefix
 import com.xinghou.core.domain.forecast.visibleDayColumnRange
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
+import com.xinghou.feature.weather.ForecastStrip
 import kotlin.math.abs
-import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * 15 日预报（U10-A）：横向可滑日列 + 跨列共享高低温双曲线 + 今日整列胶囊；
@@ -88,6 +93,14 @@ fun FifteenDaySheet(
     val rowsModel = remember(body.id, body.forecast15, body.yesterday) { fifteenDayRowsFor(body) }
     val rows = rowsModel.rows
     val todayIndex = rowsModel.todayIndex
+    val listState = rememberSaveable(body.id, saver = LazyListState.Saver) {
+        LazyListState(firstVisibleItemIndex = (todayIndex - 1).coerceAtLeast(0))
+    }
+    val awayFromToday by remember(listState, todayIndex) {
+        derivedStateOf { listState.firstVisibleItemIndex > todayIndex }
+    }
+    val motion = LocalMotionEnabled.current
+    val scope = rememberCoroutineScope()
     val special = body.forecastKind != "NORMAL"
     val weatherPhase = rememberGlyphPhaseSource(
         MotionTokens.IconLoop.weatherPeriodMs,
@@ -100,23 +113,36 @@ fun FifteenDaySheet(
         heightFraction = 0.94f,
         fillHeight = false,
     ) { dismiss ->
+        XinghouSheetHeader(
+            title = "15 日预报",
+            onClose = dismiss,
+            closeDescription = "关闭 15 日预报",
+            action = {
+                if (awayFromToday) {
+                    XinghouText(
+                        text = "回今天", role = AdaptiveTextTokens.RowLabel,
+                        color = LocalXinghouColors.current.accent,
+                        modifier = Modifier.xinghouClickable(onClick = {
+                            scope.launch {
+                                if (motion) listState.animateScrollToItem(0) else listState.scrollToItem(0)
+                            }
+                        }, contentDescription = "回到今天").height(48.dp).wrapContentHeight().padding(horizontal = 12.dp),
+                    )
+                }
+            },
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
-            XinghouSheetHeader(
-                title = "15 日预报",
-                onClose = dismiss,
-                closeDescription = "关闭 15 日预报",
-            )
             Spacer(Modifier.height(8.dp))
             FifteenDayColumnStrip(
                 rows = rows,
                 todayIndex = todayIndex,
                 unit = unit,
                 special = special,
-                stateKey = body.id,
+                listState = listState,
                 phase = weatherPhase,
             )
             Spacer(Modifier.height(8.dp))
@@ -141,7 +167,7 @@ private fun FifteenDayColumnStrip(
     todayIndex: Int,
     unit: TemperatureUnit,
     special: Boolean,
-    stateKey: String,
+    listState: LazyListState,
     phase: () -> Float = { 0f },
 ) {
     val colors = LocalXinghouColors.current
@@ -178,10 +204,6 @@ private fun FifteenDayColumnStrip(
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = LayoutTokens.pageHorizontalPadding)) {
         val policy = remember(maxWidth, textScale, shortScreen) { fifteenDayColumnPolicy(maxWidth.value, textScale, shortScreen) }
-        val listState = rememberSaveable(stateKey, saver = LazyListState.Saver) {
-            LazyListState(firstVisibleItemIndex = (todayIndex - 1).coerceAtLeast(0))
-        }
-        val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
         val curvePoints = remember(rows, policy.curveStageHeightDp, labelGapPx) {
             layoutCurveLabels(
                 highValuesK = rows.map { it.highK ?: (it.highC + 273.15) },
@@ -190,141 +212,122 @@ private fun FifteenDayColumnStrip(
                 labelGapPx = labelGapPx,
             )
         }
-        val colPx = with(density) { policy.columnWidthDp.dp.toPx() }
-        val stepPx = colPx + with(density) { policy.gapDp.dp.toPx() }
+        val colPx = with(density) { policy.columnWidthDp.dp.roundToPx().toFloat() }
+        val gapPx = with(density) { policy.gapDp.dp.roundToPx().toFloat() }
+        val stepPx = colPx + gapPx
         val columnHeight = 12.dp + topBlockHeight + policy.curveStageHeightDp.dp + bottomBlockHeight + 12.dp
         val highLineColor = colors.accent
         val lowLineColor = colors.dataRangeCold
 
-        LazyRow(
-            state = listState,
-            flingBehavior = snapBehavior,
-            horizontalArrangement = Arrangement.spacedBy(policy.gapDp.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(columnHeight)
-                .clipToBounds()
-                .drawBehind {
-                    if (curvePoints.size < 2) return@drawBehind
-                    val scrollPx = listState.firstVisibleItemIndex * stepPx + listState.firstVisibleItemScrollOffset
-                    fun contentX(i: Int): Float = i * stepPx + colPx * 0.5f
-                    fun xAt(i: Int): Float = contentX(i) - scrollPx
-                    fun highYAt(i: Int): Float = stageTopPx + curvePoints[i].lineHighY
-                    fun lowYAt(i: Int): Float = stageTopPx + curvePoints[i].lineLowY
-                    val visible = visibleDayColumnRange(
-                        count = curvePoints.size,
-                        stepPx = stepPx,
-                        colPx = colPx,
-                        scrollPx = scrollPx,
-                        viewportWidthPx = size.width,
-                    )
-                    val visibleStart = visible.first
-                    val visibleEnd = visible.last
-                    val drawStart = (visibleStart - 1).coerceAtLeast(0)
-                    val drawEnd = (visibleEnd + 1).coerceAtMost(curvePoints.lastIndex)
-                    fun drawSeries(yAt: (Int) -> Float, color: Color, dashed: Boolean) {
-                        val path = Path()
-                        val startX = xAt(drawStart)
-                        if (drawStart == 0 && startX > 0f) {
+        ForecastStrip(listState, rows.size, colPx, gapPx) { snapBehavior ->
+            LazyRow(
+                state = listState,
+                flingBehavior = snapBehavior,
+                horizontalArrangement = Arrangement.spacedBy(policy.gapDp.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(columnHeight)
+                    .clipToBounds()
+                    .drawWithCache {
+                        if (curvePoints.size < 2) return@drawWithCache onDrawBehind { }
+                        // 两条曲线都从真实内容起点起笔。滚动时只平移，不随首个可见列重新设定虚线相位。
+                        val last = curvePoints.lastIndex
+                        val contentWidth = curvePoints.size * stepPx - gapPx
+                        fun xAt(i: Int) = i * stepPx + colPx * 0.5f
+                        fun series(yAt: (Int) -> Float) = Path().apply {
                             val firstY = extrapolateSeriesEdgeY(
-                                previousY = yAt(1), edgeY = yAt(0),
-                                previousX = xAt(1), edgeX = startX,
-                                targetX = 0f,
+                                previousY = yAt(1), edgeY = yAt(0), previousX = xAt(1), edgeX = xAt(0), targetX = 0f,
                             )
-                            path.moveTo(0f, firstY)
-                            path.lineTo(startX, yAt(0))
-                        } else {
-                            path.moveTo(startX, yAt(drawStart))
-                        }
-                        for (i in drawStart until drawEnd) {
-                            val px = xAt(i)
-                            val py = yAt(i)
-                            val cx = xAt(i + 1)
-                            val cy = yAt(i + 1)
-                            path.cubicTo((px + cx) / 2f, py, (px + cx) / 2f, cy, cx, cy)
-                        }
-                        val endX = xAt(drawEnd)
-                        if (drawEnd == curvePoints.lastIndex && endX < size.width) {
+                            moveTo(0f, firstY)
+                            lineTo(xAt(0), yAt(0))
+                            for (i in 1..last) {
+                                val mid = (xAt(i - 1) + xAt(i)) * 0.5f
+                                cubicTo(mid, yAt(i - 1), mid, yAt(i), xAt(i), yAt(i))
+                            }
                             val lastY = extrapolateSeriesEdgeY(
-                                previousY = yAt(curvePoints.lastIndex - 1), edgeY = yAt(curvePoints.lastIndex),
-                                previousX = xAt(curvePoints.lastIndex - 1), edgeX = endX,
-                                targetX = size.width,
+                                previousY = yAt(last - 1), edgeY = yAt(last), previousX = xAt(last - 1),
+                                edgeX = xAt(last), targetX = contentWidth,
                             )
-                            path.lineTo(size.width, lastY)
+                            lineTo(contentWidth, lastY)
                         }
-                        // 曲线整体裁剪在曲线带内 + 首列左边界止步：
-                        // 首列外推的斜率尾巴不得越过"昨天"列左边界，也不得逃出曲线带逃进日期/天气标签区。
-                        val bandBottom = stageTopPx + with(density) { policy.curveStageHeightDp.dp.toPx() }
-                        val stageLeft = if (drawStart == 0) max(0f, xAt(0) - colPx * 0.5f) else 0f
-                        clipRect(left = stageLeft, top = stageTopPx, right = size.width, bottom = bandBottom) {
-                            drawPath(
-                                path = path,
-                                color = color,
-                                style = Stroke(
-                                    width = 1.6.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                    pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 6f)) else null,
-                                ),
+                        val high = series { stageTopPx + curvePoints[it].lineHighY }
+                        val low = series { stageTopPx + curvePoints[it].lineLowY }
+                        val solid = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
+                        val dashed = Stroke(
+                            width = solid.width, cap = StrokeCap.Round,
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
+                        )
+                        val bandBottom = stageTopPx + policy.curveStageHeightDp.dp.toPx()
+                        val connectorThreshold = 4.dp.toPx()
+                        val connectorWidth = 1.dp.toPx()
+                        val radius = 2.2.dp.toPx()
+                        onDrawBehind {
+                            val scrollPx = listState.firstVisibleItemIndex * stepPx + listState.firstVisibleItemScrollOffset
+                            clipRect(top = stageTopPx, bottom = bandBottom) {
+                                translate(left = -scrollPx) {
+                                    drawPath(high, highLineColor, style = solid)
+                                    drawPath(low, lowLineColor, style = dashed)
+                                }
+                            }
+                            // 将半径也计入裁剪，圆点从左右边沿逐渐移入。
+                            val visible = visibleDayColumnRange(
+                                count = curvePoints.size, stepPx = stepPx, colPx = colPx,
+                                scrollPx = scrollPx - radius, viewportWidthPx = size.width + 2 * radius,
                             )
-                        }
-                        for (i in visibleStart..visibleEnd) {
-                            drawCircle(color, radius = 2.2.dp.toPx(), center = Offset(xAt(i), yAt(i)))
+                            for (i in visible.first..visible.last) {
+                                val p = curvePoints[i]
+                                val x = xAt(i) - scrollPx
+                                drawCircle(highLineColor, radius, Offset(x, stageTopPx + p.lineHighY))
+                                drawCircle(lowLineColor, radius, Offset(x, stageTopPx + p.lineLowY))
+                                if (abs(p.highLabelY - p.lineHighY) > connectorThreshold) {
+                                    val edgeY = p.highLabelY + if (p.highLabelY < p.lineHighY) labelHalfPx else -labelHalfPx
+                                    drawLine(
+                                        color = highLineColor.copy(alpha = 0.5f),
+                                        start = Offset(x, stageTopPx + p.lineHighY),
+                                        end = Offset(x, stageTopPx + edgeY),
+                                        strokeWidth = connectorWidth,
+                                    )
+                                }
+                                if (abs(p.lowLabelY - p.lineLowY) > connectorThreshold) {
+                                    val edgeY = p.lowLabelY + if (p.lowLabelY > p.lineLowY) -labelHalfPx else labelHalfPx
+                                    drawLine(
+                                        color = lowLineColor.copy(alpha = 0.5f),
+                                        start = Offset(x, stageTopPx + p.lineLowY),
+                                        end = Offset(x, stageTopPx + edgeY),
+                                        strokeWidth = connectorWidth,
+                                    )
+                                }
+                            }
                         }
                     }
-                    drawSeries({ i -> highYAt(i) }, highLineColor, dashed = false)
-                    drawSeries({ i -> lowYAt(i) }, lowLineColor, dashed = true)
-                    val connectorThreshold = 4.dp.toPx()
-                    val connectorWidth = 1.dp.toPx()
-                    for (i in visibleStart..visibleEnd) {
-                        val p = curvePoints[i]
-                        val x = xAt(i)
-                        if (abs(p.highLabelY - p.lineHighY) > connectorThreshold) {
-                            val edgeY = p.highLabelY + if (p.highLabelY < p.lineHighY) labelHalfPx else -labelHalfPx
-                            drawLine(
-                                color = highLineColor.copy(alpha = 0.5f),
-                                start = Offset(x, stageTopPx + p.lineHighY),
-                                end = Offset(x, stageTopPx + edgeY),
-                                strokeWidth = connectorWidth,
-                            )
-                        }
-                        if (abs(p.lowLabelY - p.lineLowY) > connectorThreshold) {
-                            val edgeY = p.lowLabelY + if (p.lowLabelY > p.lineLowY) -labelHalfPx else labelHalfPx
-                            drawLine(
-                                color = lowLineColor.copy(alpha = 0.5f),
-                                start = Offset(x, stageTopPx + p.lineLowY),
-                                end = Offset(x, stageTopPx + edgeY),
-                                strokeWidth = connectorWidth,
-                            )
-                        }
-                    }
+                    .semantics { contentDescription = "15 日预报横向日列，横向滑动查看" },
+            ) {
+                itemsIndexed(rows, key = { _, row -> row.key }, contentType = { _, _ -> "dayColumn" }) { index, row ->
+                    FifteenDayColumn(
+                        row = row,
+                        index = index,
+                        isToday = index == todayIndex,
+                        unit = unit,
+                        special = special,
+                        policy = policy,
+                        points = curvePoints.getOrNull(index),
+                        topBlockHeight = topBlockHeight,
+                        bottomBlockHeight = bottomBlockHeight,
+                        columnHeight = columnHeight,
+                        labelHalfPx = labelHalfPx,
+                        hasAnyNightGlyph = hasAnyNightGlyph,
+                        hasAnyNightText = hasAnyNightText,
+                        hasAnyWind = hasAnyWind,
+                        hasAnyProbability = hasAnyProbability,
+                        captionLine = metaLine,
+                        conditionLines = conditionLines,
+                        captionLines = captionLines,
+                        glyphSize = glyphSize,
+                        topSpacer = topSpacer,
+                        nightGlyphSize = nightGlyphSlot,
+                        phase = phase,
+                    )
                 }
-                .semantics { contentDescription = "15 日预报横向日列，横向滑动查看" },
-        ) {
-            itemsIndexed(rows, key = { _, row -> row.key }, contentType = { _, _ -> "dayColumn" }) { index, row ->
-                FifteenDayColumn(
-                    row = row,
-                    index = index,
-                    isToday = index == todayIndex,
-                    unit = unit,
-                    special = special,
-                    policy = policy,
-                    points = curvePoints.getOrNull(index),
-                    topBlockHeight = topBlockHeight,
-                    bottomBlockHeight = bottomBlockHeight,
-                    columnHeight = columnHeight,
-                    labelHalfPx = labelHalfPx,
-                    hasAnyNightGlyph = hasAnyNightGlyph,
-                    hasAnyNightText = hasAnyNightText,
-                    hasAnyWind = hasAnyWind,
-                    hasAnyProbability = hasAnyProbability,
-                    captionLine = metaLine,
-                    conditionLines = conditionLines,
-                    captionLines = captionLines,
-                    glyphSize = glyphSize,
-                    topSpacer = topSpacer,
-                    nightGlyphSize = nightGlyphSlot,
-                    phase = phase,
-                )
             }
         }
     }

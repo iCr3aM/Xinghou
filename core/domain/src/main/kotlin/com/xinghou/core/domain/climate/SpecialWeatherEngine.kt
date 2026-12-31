@@ -104,7 +104,7 @@ object SpecialWeatherEngine {
         "kepler_snr" to Profile(Pattern.SHOCK, 5.2e7, 0.0, 24.0, 0.58, "DETERMINISTIC", "激波 4200 km/s", "Ia型遗迹 壳层", PillKind.RADIATION, "NONE", null, null, watchRate("")),
         "crab_pulsar" to Profile(Pattern.PULSAR, 1.0e6, 0.0, 24.0, 0.20, "DETERMINISTIC", "脉冲星风 1500 km/s", "脉冲周期 33 ms", PillKind.RADIATION, "NONE", null, null, watchRate("")),
         "triton" to Profile(Pattern.GEYSER, 38.0, 8.0, 141.04, 0.36, "DETERMINISTIC", "氮风 10 m/s", "氮冰 冻融", PillKind.WIND, "ORBIT"),
-        "europa" to Profile(Pattern.GEYSER, 110.0, 18.0, 85.23, 0.48, "DETERMINISTIC", "水汽羽流 300 m/s", "冰壳喷泉", PillKind.WIND, "ORBIT"),
+        "europa" to Profile(Pattern.ICE, 110.0, 18.0, 85.23, 0.48, "DETERMINISTIC", "羽流待证实", "冰壳 低温", PillKind.TEMPERATURE, "ORBIT"),
         "ceres" to Profile(Pattern.ICE, 168.0, 25.0, 9.07, 0.31, "DETERMINISTIC", "低密度尘气流", "冰幔 蒸发", PillKind.DUST, "SOLAR_DAY"),
         // KELT-9b：TESS 昼侧 4600 K / 夜侧 3040 K（Wong et al. 2020, AJ）；KPF 2026 实测昼侧风 11.7 km/s。
         "kelt_9b" to Profile(Pattern.IRON_RAIN, 3820.0, 780.0, 35.547, 0.62, "DETERMINISTIC", "超热大气风 11.7 km/s", "原子铁 大气逃逸", PillKind.DUST, "ORBIT"),
@@ -603,8 +603,8 @@ object SpecialWeatherEngine {
                     "沿开放步道行走，不擅自离队探路。"),
                 LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
                     "尘气流起时停下护住口鼻，等其减弱再走。"),
-                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "自转仅约 9 小时",
-                    "昼夜短而频繁，作息按钟点别跟着天光走。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "冰面明暗随光照变化",
+                    "按钟点安排作息，不要只依据天光。"),
             )
             Pattern.ASTEROID -> listOf(
                 LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,

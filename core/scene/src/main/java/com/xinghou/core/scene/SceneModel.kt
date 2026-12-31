@@ -360,18 +360,6 @@ object SceneNoise {
         return total / max(norm, 0.0001f)
     }
 
-    fun starfield(px: Float, py: Float, t: Float, thresh: Float): Float {
-        val cx = floor(px)
-        val cy = floor(py)
-        val fx = (px - cx) - 0.5f
-        val fy = (py - cy) - 0.5f
-        val h = hash21(cx, cy)
-        val on = if (h >= thresh) 1f else 0f
-        val tw = 0.6f + 0.4f * sin(t * 6.2832f + h * 37f)
-        val d = smoothstep(0.36f, 0f, kotlin.math.sqrt(fx * fx + fy * fy))
-        return on * tw * d
-    }
-
     fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
         if (edge0 == edge1) return if (x < edge0) 0f else 1f
         val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)

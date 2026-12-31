@@ -44,6 +44,15 @@ class SpecialWeatherEngineTest {
     )
 
     @Test
+    fun europaDoesNotForecastAnUnverifiedGeyserCycle() {
+        val europa = SpecialWeatherEngine.compute(base("europa"), 0L)
+        assertFalse(europa.condition.contains("喷泉"))
+        assertFalse(europa.forecast15.any { it.condition.contains("喷泉") })
+        assertFalse(europa.alerts.any { it.title.contains("喷泉") })
+        assertTrue(SpecialWeatherEngine.compute(base("enceladus"), 0L).condition.contains("喷泉"))
+    }
+
+    @Test
     fun all_18_profiles_generate_25_hourly_15_daily_and_extreme_temperature() {
         val ids = listOf(
             "bh_sgr_a","bh_m87","bh_cyg_x1","bh_ss433","quasar_3c273","star_betelgeuse","star_eta_carinae",

@@ -47,12 +47,12 @@ internal fun LiveCloudVeil(
             visible(frame.left) || frame.right?.let { visible(it) } == true
         }
     }
+    if (!hasClouds) return
     val context = LocalContext.current
     val cloud by produceState<ImageBitmap?>(initialValue = null) {
         value = loadForegroundCloudTexture(context, "cloud_thin.png")
     }
     val texture = cloud ?: return
-    if (!hasClouds) return
     val tick = remember { mutableLongStateOf(0L) }
     val animate = !paused && LocalMotionEnabled.current
     LaunchedEffect(animate) {
@@ -169,14 +169,13 @@ internal fun SwipeAtmosphereLayer(
 }
 
 internal fun foregroundCloudStrength(plan: FramePlan): Float {
-    if (plan.cloudMorph == CloudMorph.NONE || !plan.animated || plan.tier == QualityTier.STATIC) return 0f
+    if (plan.cloudMorph != CloudMorph.PHOTO_BANKS || !plan.animated || plan.tier == QualityTier.STATIC) return 0f
     val base = when (plan.preset) {
         WeatherPreset.CLEAR_DAY, WeatherPreset.CLEAR_NIGHT -> 0f
         WeatherPreset.PARTLY -> 0.46f
         WeatherPreset.CLOUDY, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST -> 0.68f
         else -> 0.86f
     }
-    val morph = if (plan.cloudMorph == CloudMorph.VENUS_DECK) 0.55f else 1f
     val reduced = if (plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW) 0.82f else 1f
-    return base * morph * reduced
+    return base * reduced
 }

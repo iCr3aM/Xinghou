@@ -27,7 +27,7 @@ import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.deterministicSceneTime
-import com.xinghou.core.weatherscene.drawImageCover
+import com.xinghou.core.weatherscene.TransitionMask
 import com.xinghou.core.weatherscene.drawImagePanCover
 import com.xinghou.core.weatherscene.loadForegroundCloudTexture
 import kotlin.math.roundToInt
@@ -137,7 +137,8 @@ internal fun DrawScope.drawTexturedCloudVeil(
         dstSize = IntSize(wPx, hPx),
         pan = pan,
         zoom = 1.22f,
-        anchorY = 0f,
+        anchorY = 1f,
+        continuousPan = true,
         alpha = (strength * 0.42f).coerceIn(0f, 0.42f),
     )
 }
@@ -163,7 +164,7 @@ internal fun DrawScope.drawRainForeground(
         val x0 = unit(i, seed + 13) * (w * 1.12f) - w * 0.06f
         val x = x0 + (yNorm - 0.5f) * slope * w * 0.85f
         val len = (0.032f + 0.045f * unit(i, seed + 14) + 0.02f * intensity) * h
-        val alpha = (0.16f + 0.16f * unit(i, seed + 15)) * (0.6f + 0.4f * intensity)
+        val alpha = (0.16f + 0.16f * unit(i, seed + 15)) * (0.6f + 0.4f * intensity) * TransitionMask.foregroundAlpha(yNorm)
         drawLine(
             color = tint.copy(alpha = alpha),
             start = Offset(x - slope * len * 0.5f, headY - len),
@@ -197,7 +198,7 @@ internal fun DrawScope.drawSnowForeground(
         val x = (unit(i, seed + 24) + drift + (yNorm - 0.5f) * slope) * w
         val cy = yNorm * h
         val radius = (5f + 9f * unit(i, seed + 25)) * density
-        val alpha = (0.20f + 0.14f * unit(i, seed + 26)) * (0.65f + 0.35f * intensity)
+        val alpha = (0.20f + 0.14f * unit(i, seed + 26)) * (0.65f + 0.35f * intensity) * TransitionMask.foregroundAlpha(yNorm)
         val brush = Brush.radialGradient(
             colorStops = arrayOf(
                 0f to Color.White.copy(alpha = alpha * 1.25f),
@@ -216,7 +217,7 @@ internal fun DrawScope.drawSnowForeground(
         val x = (unit(i, seed + 34) + drift + (yNorm - 0.5f) * slope) * w
         val cy = yNorm * h
         val radius = (1.1f + 1.5f * unit(i, seed + 35)) * density
-        val alpha = (0.42f + 0.25f * unit(i, seed + 36)) * (0.6f + 0.4f * intensity)
+        val alpha = (0.42f + 0.25f * unit(i, seed + 36)) * (0.6f + 0.4f * intensity) * TransitionMask.foregroundAlpha(yNorm)
         drawCircle(
             color = Color(0xF2F8FF).copy(alpha = alpha.coerceAtMost(0.85f)),
             radius = radius,
@@ -245,7 +246,7 @@ internal fun DrawScope.drawGlassForeground(
         val len = (10f + 20f * unit(i, seed + 45)) * density * (0.8f + 0.4f * intensity)
         val dx = len
         val dy = -len * slope
-        val alpha = (0.30f + 0.30f * unit(i, seed + 46)) * (0.65f + 0.35f * intensity)
+        val alpha = (0.30f + 0.30f * unit(i, seed + 46)) * (0.65f + 0.35f * intensity) * TransitionMask.foregroundAlpha(yNorm)
         val col = lerp(Color(0x9FDFFF), Color.White, 0.45f + 0.35f * unit(i, seed + 47))
         drawLine(
             color = col.copy(alpha = alpha),
@@ -299,7 +300,7 @@ internal fun DrawScope.drawMoltenForeground(
         val x = (unit(i, seed + 53) + (yNorm - 0.5f) * slope) * w
         val cy = yNorm * h
         val radius = (2.2f + 2.8f * unit(i, seed + 54)) * density * (0.8f + 0.35f * intensity)
-        val alpha = (0.55f + 0.30f * unit(i, seed + 55)) * (0.7f + 0.3f * intensity)
+        val alpha = (0.55f + 0.30f * unit(i, seed + 55)) * (0.7f + 0.3f * intensity) * TransitionMask.foregroundAlpha(yNorm)
         val coreColor = if (metallic) Color(0xFFF7E2) else Color(0xFFF2B8)
         val midColor = if (metallic) Color(0xFFB35E) else Color(0xFF8A2E)
         val tailLen = (14f + 26f * unit(i, seed + 56)) * density
@@ -341,7 +342,7 @@ internal fun DrawScope.drawMethaneForeground(
         val x = (unit(i, seed + 63) + sin(t * 0.22f + i) * 0.012f) * w
         val cy = yNorm * h
         val radius = (4.5f + 5.5f * unit(i, seed + 64)) * density * (0.8f + 0.3f * intensity)
-        val alpha = (0.38f + 0.24f * unit(i, seed + 65)) * (0.7f + 0.3f * intensity)
+        val alpha = (0.38f + 0.24f * unit(i, seed + 65)) * (0.7f + 0.3f * intensity) * TransitionMask.foregroundAlpha(yNorm)
         val amber = Color(0xFFD98A)
         val dropBrush = Brush.radialGradient(
             colorStops = arrayOf(

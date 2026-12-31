@@ -41,7 +41,7 @@ object FramePlanner {
             emptyList()
         } else {
             val recipe = when {
-                // 金星/土卫六：整片硫酸/有机云霭，以高覆盖阴天云幕为主，避免出现陆相积云团块
+                // 土卫六：整片有机云霭，以高覆盖阴天云幕为主，避免出现陆相积云团块
                 spec.skyVisibility == SkyVisibility.HAZE_SKY -> listOf(
                     CloudBankLayer(WeatherPresets.BANK_OVERCAST, 1.62f, -0.05f, 0.96f, 0.50f, 0.005f),
                     CloudBankLayer(WeatherPresets.BANK_THIN, 1.44f, 0.05f, 0.40f, 0.46f, 0.007f),
@@ -58,7 +58,12 @@ object FramePlanner {
             }
         }
 
-        val precip = WeatherPresets.precipFor(spec.preset, spec.phenomena, tier)
+        val material = WeatherPresets.precipFor(spec.preset, spec.phenomena, tier)
+        val wind = spec.crosswindMps
+        val precip = if (wind != null && spec.kind == SceneKind.EARTH_NIGHT_CLOUD && material.kind != PrecipKind.NONE) {
+            val limit = if (material.kind == PrecipKind.SNOW) 0.48f else 0.28f
+            material.copy(windSlope = limit * kotlin.math.tanh(wind / 9f))
+        } else material
         val lightning = tier.allowLightning && spec.phenomena.lightning > 0.01f
         val illum = if (spec.illuminator.kind != IlluminatorKind.NONE || !spec.sunVisible) {
             spec.illuminator
@@ -101,7 +106,10 @@ object FramePlanner {
             twilight = spec.twilight,
             night = spec.night,
             starIntensity = spec.starIntensity.coerceIn(0f, 1f),
-            hazeDensity = (spec.hazeDensity * 0.7f + sample.hazeAlpha * 0.45f).coerceIn(0f, 1.4f),
+            scintillation = spec.scintillation,
+            hazeDensity = if (spec.mode == SceneMode.ATMOSPHERE) {
+                (spec.hazeDensity * 0.7f + sample.hazeAlpha * 0.45f).coerceIn(0f, 1.4f)
+            } else 0f,
             dust = spec.dust,
             exposure = (spec.exposure * sample.exposure).coerceIn(0.55f, 1.25f),
             spin = spec.spin,
@@ -117,21 +125,24 @@ object FramePlanner {
             fogSteps = tier.fogSteps,
             lightningEnabled = lightning,
             animated = tier.animated,
-            overlayName = overlayNameFor(spec, precip),
+            overlayName = overlayNameFor(spec, if (tier == QualityTier.STATIC) {
+                // 静态不运行粒子，但仍需选取正确的降水材质。
+                WeatherPresets.precipFor(spec.preset, spec.phenomena, QualityTier.LITE)
+            } else precip),
             illuminator = illum,
             cloudMorph = morph,
         )
     }
 
-    /** 云型按天体气候类型显式分流：真实云图只服务地球类/金星/火星/土卫六，其余走专属程序化云系。 */
+    /** 云型按天体气候类型显式分流：真实云图只服务地球类/火星/土卫六，其余走专属程序化云系。 */
     fun cloudMorphFor(spec: WeatherSceneSpec): Int = when {
         spec.mode in FULL_SCREEN_MODES || spec.skyVisibility == SkyVisibility.GAS_OPAQUE ||
             spec.skyVisibility == SkyVisibility.EMISSIVE -> CloudMorph.NONE
         spec.kind == SceneKind.LAVA_PLANET -> CloudMorph.ASH_PLUME
         spec.kind == SceneKind.IO -> CloudMorph.SO2_PLUME
         spec.kind == SceneKind.VENUS_CLOUD -> CloudMorph.VENUS_DECK
-        spec.kind == SceneKind.EXO_ROCKY -> CloudMorph.EXO_HAZE
         spec.skyVisibility == SkyVisibility.AIRLESS -> CloudMorph.NONE
+        spec.kind == SceneKind.EXO_ROCKY -> CloudMorph.EXO_HAZE
         else -> CloudMorph.PHOTO_BANKS
     }
 

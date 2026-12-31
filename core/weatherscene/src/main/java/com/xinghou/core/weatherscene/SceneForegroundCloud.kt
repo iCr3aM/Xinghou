@@ -32,7 +32,9 @@ suspend fun loadForegroundCloudTexture(context: Context, bankName: String): Imag
             scaled.getPixels(pixels, 0, w, 0, 0, w, h)
             for (i in pixels.indices) {
                 val p = pixels[i]
-                val coverage = (p ushr 24) and 0xFF
+                // 对齐源窗口底边，在缓存生成时羽化，不为每帧申请全屏离屏层。
+                val y = (i / w).toFloat() / (h - 1).coerceAtLeast(1)
+                val coverage = ((p ushr 24) * TransitionMask.foregroundAlpha(y)).toInt()
                 val light = ((p ushr 8) and 0xFF) / 255f
                 val v = (158 + (light * 97f).toInt()).coerceIn(150, 255)
                 pixels[i] = (coverage shl 24) or (v shl 16) or (v shl 8) or v

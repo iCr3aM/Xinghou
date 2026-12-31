@@ -3,6 +3,8 @@ package com.xinghou.core.weatherscene
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -91,11 +93,29 @@ fun DrawScope.drawImagePanCover(
     pan: Float = 0f,
     zoom: Float = 1f,
     anchorY: Float = 0.5f,
+    continuousPan: Boolean = false,
     alpha: Float = 1f,
     filterQuality: FilterQuality = FilterQuality.Medium,
 ) {
     if (dstSize.width <= 0 || dstSize.height <= 0) return
     val crop = panCoverCrop(image.width, image.height, dstSize.width, dstSize.height, pan, zoom, anchorY) ?: return
+    if (continuousPan && crop.width + 2 <= image.width) {
+        // 360px 云幕的整像素平移会放大成屏幕数像素的顿挫。两侧留采样余量，平移小数部分。
+        val base = cropRectForAspect(image.width, image.height, dstSize.width, dstSize.height, anchorY) ?: return
+        val sourceX = base.left + (pan.coerceIn(-1f, 1f) + 1f) * 0.5f * (base.width - crop.width)
+        val left = (sourceX.toInt() - 1).coerceIn(0, image.width - crop.width - 2)
+        val width = dstSize.width * (crop.width + 2f) / crop.width
+        val shift = (sourceX - left) * dstSize.width / crop.width
+        clipRect(0f, 0f, dstSize.width.toFloat(), dstSize.height.toFloat()) {
+            translate(left = -shift) {
+                drawImage(
+                    image, srcOffset = IntOffset(left, crop.top), srcSize = IntSize(crop.width + 2, crop.height),
+                    dstSize = IntSize(width.roundToInt(), dstSize.height), alpha = alpha, filterQuality = filterQuality,
+                )
+            }
+        }
+        return
+    }
     drawImage(
         image = image,
         srcOffset = IntOffset(crop.left, crop.top),

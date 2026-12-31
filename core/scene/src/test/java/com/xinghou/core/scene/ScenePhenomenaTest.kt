@@ -109,7 +109,7 @@ class ScenePhenomenaTest {
         assertEquals(1f, scenePhenomenaFor(SceneKind.VENUS_CLOUD, "硫酸云", 10.0).venusSuperRotation, 1e-6f)
         assertTrue(scenePhenomenaFor(SceneKind.MERCURY_SOLAR, "晴", 10.0).mercurySodiumTail > 0.3f)
         assertEquals(1f, scenePhenomenaFor(SceneKind.SATURN_RINGS, "晴", 10.0).saturnRingGap, 1e-6f)
-        assertEquals(1f, scenePhenomenaFor(SceneKind.PLUTO_ICE, "晴", 10.0).plutoHeart, 1e-6f)
+        assertEquals(1f, scenePhenomenaFor(SceneKind.PLUTO_ICE, "晴", 10.0).thinHaze, 1e-6f)
         assertEquals(1f, scenePhenomenaFor(SceneKind.SUN_PHOTOSPHERE, "耀斑", 10.0).solarActivity, 1e-6f)
         assertEquals(1f, scenePhenomenaFor(SceneKind.BLACK_HOLE, "活动", 10.0).blackHoleBeaming, 1e-6f)
         assertEquals(1f, scenePhenomenaFor(SceneKind.SUPERNOVA_REMNANT, "活动", 10.0).supernovaFilaments, 1e-6f)

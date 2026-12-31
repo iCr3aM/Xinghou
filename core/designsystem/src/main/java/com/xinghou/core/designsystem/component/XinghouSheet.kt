@@ -2,6 +2,7 @@ package com.xinghou.core.designsystem.component
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -20,14 +21,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,7 +40,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -48,7 +51,11 @@ import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import com.xinghou.core.designsystem.theme.tokens.ShapeTokens
 import com.xinghou.core.designsystem.theme.tokens.XinghouTypeScale
 import com.xinghou.core.model.shouldDismissSheetOnDrag
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+
+// 标题留白与顶部短柄使用相同的手势。关闭键、操作键和预报带仍独立响应。
+private val LocalTitleDrag = staticCompositionLocalOf<Modifier> { Modifier }
 
 /** 统一 Sheet 头部：标题左对齐、右侧 48dp 关闭位，避免居中标题造成的左右占位不齐。 */
 @Composable
@@ -57,6 +64,7 @@ fun XinghouSheetHeader(
     onClose: () -> Unit,
     closeDescription: String = "关闭",
     modifier: Modifier = Modifier,
+    action: @Composable () -> Unit = {},
 ) {
     val colors = LocalXinghouColors.current
     Row(
@@ -71,8 +79,9 @@ fun XinghouSheetHeader(
             color = colors.inkPrimary,
             style = XinghouTypeScale.SheetTitle,
             maxLines = 2,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).then(LocalTitleDrag.current),
         )
+        action()
         Box(
             modifier = Modifier
                 .size(ComponentTokens.Sheet.closeTouch)
@@ -100,7 +109,18 @@ fun XinghouSheet(
     val motionEnabled = LocalMotionEnabled.current
     val scope = rememberCoroutineScope()
     val progress = remember { Animatable(if (motionEnabled) 0f else 1f) }
-    val dragAnim = remember { Animatable(0f) }
+    var dragPx by remember { mutableFloatStateOf(0f) }
+    var rebound by remember { mutableStateOf<Job?>(null) }
+    fun releaseDrag() {
+        rebound?.cancel()
+        if (!motionEnabled) {
+            dragPx = 0f
+        } else {
+            rebound = scope.launch {
+                animate(dragPx, 0f, animationSpec = MotionTokens.Follow.sheetReturn) { px, _ -> dragPx = px }
+            }
+        }
+    }
     var closing by remember { mutableStateOf(false) }
     var closeNotified by remember { mutableStateOf(false) }
     val latestOnDismiss by rememberUpdatedState(onDismissRequest)
@@ -111,7 +131,24 @@ fun XinghouSheet(
     var measuredHeightPx by remember { mutableIntStateOf(0) }
 
     fun dismiss() {
-        if (!closing) closing = true
+        if (!closing) {
+            rebound?.cancel()
+            closing = true
+        }
+    }
+
+    val dragHandle = Modifier.pointerInput(motionEnabled) {
+        detectVerticalDragGestures(
+            onDragStart = { rebound?.cancel() },
+            onDragCancel = { releaseDrag() },
+            onDragEnd = {
+                if (shouldDismissSheetOnDrag(dragPx, 90.dp.toPx())) dismiss() else releaseDrag()
+            },
+            onVerticalDrag = { change, amount ->
+                change.consume()
+                if (!closing) dragPx = (dragPx + amount).coerceIn(0f, measuredHeightPx.toFloat())
+            },
+        )
     }
 
     BackHandler { dismiss() }
@@ -143,7 +180,10 @@ fun XinghouSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
+                .graphicsLayer {
+                    val travel = measuredHeightPx.coerceAtLeast(1).toFloat()
+                    alpha = (progress.value * (1f - dragPx / travel)).coerceIn(0f, 1f)
+                }
                 .background(colors.scrimStrong.copy(alpha = 0.45f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -162,7 +202,7 @@ fun XinghouSheet(
                     // 面板本体不做 alpha 淡变：弹簧进出场期间保持完全不透明（位移进出场），
                     // 淡变仅作用于 scrim，避免面板半透明透出下方页面文字。
                     val slidePx = if (measuredHeightPx > 0) measuredHeightPx.toFloat() else fallbackSlidePx
-                    translationY = (1f - progress.value) * slidePx + dragAnim.value
+                    translationY = slidePx + (dragPx - slidePx) * progress.value
                 }
                 .clip(ShapeTokens.Sheet)
                 .background(colors.sheet)
@@ -178,28 +218,7 @@ fun XinghouSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(24.dp)
-                    .pointerInput(motionEnabled) {
-                        detectVerticalDragGestures(
-                            onDragCancel = {
-                                scope.launch {
-                                    if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Feedback.press) else dragAnim.snapTo(0f)
-                                }
-                            },
-                            onDragEnd = {
-                                if (shouldDismissSheetOnDrag(dragAnim.value, 90.dp.toPx())) {
-                                    dismiss()
-                                } else {
-                                    scope.launch {
-                                        if (motionEnabled) dragAnim.animateTo(0f, MotionTokens.Feedback.press) else dragAnim.snapTo(0f)
-                                    }
-                                }
-                            },
-                            onVerticalDrag = { change, amount ->
-                                change.consume()
-                                scope.launch { dragAnim.snapTo((dragAnim.value + amount).coerceAtLeast(0f)) }
-                            },
-                        )
-                    }
+                    .then(dragHandle)
                     .semantics { contentDescription = "拖动关闭面板" },
                 contentAlignment = Alignment.Center,
             ) {
@@ -210,7 +229,9 @@ fun XinghouSheet(
                         .background(colors.inkTertiary.copy(alpha = 0.55f)),
                 )
             }
-            content { dismiss() }
+            CompositionLocalProvider(LocalTitleDrag provides dragHandle) {
+                content { dismiss() }
+            }
         }
     }
 }

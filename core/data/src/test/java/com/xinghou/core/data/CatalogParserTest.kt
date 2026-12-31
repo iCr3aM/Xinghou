@@ -222,6 +222,23 @@ class CatalogParserTest {
     }
 
     @Test
+    fun solarRegionsReachTheClimateEngineWithoutChangingOtherPlanetIdentifiers() {
+        val regions = mapOf(
+            "sun_photosphere_corona_1p5" to "日冕 宁静",
+            "sun_corona_active_example" to "活动区 日冕",
+            "sun_umbra_example" to "黑子 本影",
+        )
+        val catalog = parseMerged().bodies.associateBy { it.bodyId }
+        regions.forEach { (id, condition) ->
+            val spec = requireNotNull(catalog.getValue(id).toDomain().climateSpec)
+            assertEquals(condition, com.xinghou.core.domain.climate.ClimateEngine.compute(spec, 0L).condition)
+        }
+        catalog.values.filter { it.climateSpec?.model != "SUN" }.forEach {
+            assertEquals(it.climateSpec?.bodyId, it.toDomain().climateSpec?.bodyId)
+        }
+    }
+
+    @Test
     fun dtoMapsToDomainModelsWithoutLoss() {
         val merged = parseMerged()
         val mapped = merged.bodies.map { it.toDomain() }
