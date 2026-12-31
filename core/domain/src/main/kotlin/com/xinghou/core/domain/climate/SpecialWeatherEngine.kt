@@ -84,12 +84,15 @@ object SpecialWeatherEngine {
         "sgr_1806_20" to Profile(Pattern.MAGNETAR, 7.2e6, 0.0, 24.0, 0.18, "PROBABILITY", "磁层粒子流", "磁场 10^15 G", PillKind.RADIATION, "NONE", null, null, watchRate(SGR_1806_URL)),
         "sgr_j1935_2154" to Profile(Pattern.MAGNETAR, 6.0e6, 0.0, 24.0, 0.56, "PROBABILITY", "射电暴 候选", "FRB 200428", PillKind.RADIATION, "NONE", null, null, watchRate(SGR_J1935_URL)),
         "titan" to Profile(Pattern.TITAN, 93.7, 3.0, 382.69, 0.35, "DETERMINISTIC", "甲烷风 5 m/s", "甲烷 循环", PillKind.WIND, "SOLAR_DAY"),
-        "io" to Profile(Pattern.VOLCANO, 130.0, 15.0, 42.46, 0.12, "DETERMINISTIC", "火山羽流 1 km/s", "SO₂ 活跃", PillKind.DUST, "ORBIT"),
+        // 木卫一表面均温 ~110 K（Diviner/Galileo 夜温 90–95 K），热点 >1600 K 仅限火山口局部。
+        "io" to Profile(Pattern.VOLCANO, 110.0, 20.0, 42.46, 0.12, "DETERMINISTIC", "火山羽流 1 km/s", "SO₂ 活跃", PillKind.DUST, "ORBIT"),
         "enceladus" to Profile(Pattern.GEYSER, 75.0, 12.0, 32.89, 0.40, "DETERMINISTIC", "喷泉 400 m/s", "虎纹 喷泉", PillKind.WIND, "ORBIT"),
-        "wasp_76b" to Profile(Pattern.IRON_RAIN, 2200.0, 450.0, 43.44, 0.55, "DETERMINISTIC", "铁风 5 km/s", "铁雨 傍晚", PillKind.DUST, "ORBIT"),
-        "cancri_55_e" to Profile(Pattern.LAVA, 2240.0, 430.0, 17.68, 0.25, "DETERMINISTIC", "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE, "ORBIT"),
-        // K2-141b：A&A 2022 相位曲线昼侧约 2049 K，轨道约 0.2803 天；MNRAS 2020 给出岩雨、岩浆洋与超音速风结果。
-        "k2_141b" to Profile(Pattern.ROCK_RAIN, 2049.0, 300.0, 6.728, 0.30, "DETERMINISTIC", "超音速风 1.4 km/s", "岩雨 循环", PillKind.TEMPERATURE, "ORBIT"),
+        // WASP-76b：Spitzer 昼侧 ~2500 K、夜侧 ~1300–1500 K（May & Komacek 2021）；ESPRESSO 晨线铁蒸气→夜侧凝铁雨（Ehrenreich 2020）。
+        "wasp_76b" to Profile(Pattern.IRON_RAIN, 1950.0, 550.0, 43.44, 0.55, "DETERMINISTIC", "铁风 5 km/s", "铁雨 傍晚", PillKind.DUST, "ORBIT"),
+        // 55 Cancri e：JWST MIRI 昼侧 ~1800 K（Hu et al. 2024, Nature；大气再分配使昼侧低于裸岩上限）。
+        "cancri_55_e" to Profile(Pattern.LAVA, 1800.0, 450.0, 17.68, 0.25, "DETERMINISTIC", "岩浆海热对流", "岩浆海", PillKind.TEMPERATURE, "ORBIT"),
+        // K2-141b：Spitzer 昼侧 2049 K（Zieba et al. 2022, A&A）；超音速风 ~1.75 km/s（Nguyen et al. 2020, MNRAS 岩雨-岩浆洋模型）。
+        "k2_141b" to Profile(Pattern.ROCK_RAIN, 2049.0, 300.0, 6.728, 0.30, "DETERMINISTIC", "超音速风 1.75 km/s", "岩雨 循环", PillKind.TEMPERATURE, "ORBIT"),
         "bh_grs1915" to Profile(Pattern.XRAY_BINARY, 1.2e7, 3.0e6, 812.4, 0.28, "DETERMINISTIC", "伴星风 1200 km/s", "X射线 微类星体", PillKind.RADIATION, "ORBIT"),
         "bh_v404_cyg" to Profile(Pattern.XRAY_BINARY, 1.1e7, 3.0e6, 155.35, 0.44, "DETERMINISTIC", "伴星风 1400 km/s", "X射线 暴发", PillKind.RADIATION, "ORBIT"),
         "nova_rs_ophiuchi" to Profile(Pattern.NOVA, 8.0e6, 0.0, 24.0, 0.33, "EVENT", "新星包层风 4000 km/s", "再发新星 再发间隔约 15 年", PillKind.RADIATION, "NONE", null, null, watchRate(RS_OPH_URL)),
@@ -100,7 +103,8 @@ object SpecialWeatherEngine {
         "triton" to Profile(Pattern.GEYSER, 38.0, 8.0, 141.04, 0.36, "DETERMINISTIC", "氮风 10 m/s", "氮冰 冻融", PillKind.WIND, "ORBIT"),
         "europa" to Profile(Pattern.GEYSER, 110.0, 18.0, 85.23, 0.48, "DETERMINISTIC", "水汽羽流 300 m/s", "冰壳喷泉", PillKind.WIND, "ORBIT"),
         "ceres" to Profile(Pattern.ICE, 168.0, 25.0, 9.07, 0.31, "DETERMINISTIC", "低密度尘气流", "冰幔 蒸发", PillKind.DUST, "SOLAR_DAY"),
-        "kelt_9b" to Profile(Pattern.IRON_RAIN, 4000.0, 800.0, 35.547, 0.62, "DETERMINISTIC", "超热大气风 10 km/s", "原子铁 大气逃逸", PillKind.DUST, "ORBIT"),
+        // KELT-9b：TESS 昼侧 4600 K / 夜侧 3040 K（Wong et al. 2020, AJ）；KPF 2026 实测昼侧风 11.7 km/s。
+        "kelt_9b" to Profile(Pattern.IRON_RAIN, 3820.0, 780.0, 35.547, 0.62, "DETERMINISTIC", "超热大气风 11.7 km/s", "原子铁 大气逃逸", PillKind.DUST, "ORBIT"),
         "milky_way" to Profile(Pattern.GALAXY, 1.0e6, 0.0, 24.0, 0.40, "DETERMINISTIC", "银道面粒子流", "银河系 冬夏季观测", PillKind.RADIATION, "NONE", null, null, watchRate("")),
     )
 

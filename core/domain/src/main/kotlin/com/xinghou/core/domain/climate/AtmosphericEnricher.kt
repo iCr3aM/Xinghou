@@ -127,7 +127,7 @@ internal object AtmosphericEnricher {
         }
         ClimateModelKind.GIANT -> when (spec.bodyId.substringBefore('_')) {
             "jupiter" -> "纬向风 120 m/s"
-            "saturn" -> "极区风 160 m/s"
+            "saturn" -> "极区风 150 m/s"
             "uranus" -> "纬向风 90 m/s"
             "neptune" -> "超音速风 580 m/s"
             else -> "纬向风 100 m/s"

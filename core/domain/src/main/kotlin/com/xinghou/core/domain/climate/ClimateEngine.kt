@@ -238,15 +238,29 @@ object ClimateEngine {
         return 36 + kotlin.math.floor(days / 686.98).toInt()
     }
 
-    /** 火星沙尘光学厚度：MEDA 校准基线 + Montabone 2015 沙尘季 + 确定性全球风暴。 */
+    /** 火星沙尘光学厚度：MEDA 校准基线 + Montabone 2015 沙尘季 + 概率化全球风暴。 */
     fun marsTau(lsDeg: Double, year: Int, baseTau: Double = 0.42): Double {
         val seasonal = 0.25 * exp(-0.5 * (angdiff(lsDeg, 250.0) / 50.0).let { it * it })
-        val storm = if (year % 3 == 0) 6.8 * exp(-0.5 * (angdiff(lsDeg, 220.0) / 20.0).let { it * it }) else 0.0
+        // 全球风暴为概率事件而非固定周期：Zurek & Martin 1993 统计 20 个火星年 9 有 11 无，
+        // 且全部发生在 Ls 180–360°（南半球春夏）；按火星年确定性哈希约一半年份发生，
+        // 峰值中心取 Ls≈251°（近日点）。
+        val storm = if (marsGlobalStormYear(year)) {
+            6.8 * exp(-0.5 * (angdiff(lsDeg, 251.0) / 20.0).let { it * it })
+        } else {
+            0.0
+        }
         return (baseTau + seasonal + storm).coerceIn(0.15, 9.0)
     }
 
-    /** 水平能见度经验式：以 MSL 2018 峰值 τ=8.5、2.7 km 定标。 */
-    fun marsVisibilityKm(tau: Double): Double = 23.0 / max(0.15, tau)
+    /** 全球风暴年份判定：确定性哈希约一半年份发生，可复现且逐年独立。 */
+    fun marsGlobalStormYear(year: Int): Boolean =
+        (mix64(year.toLong() * 0x5DEECE66DL + 0x2F84BDL) and 1L) == 0L
+
+    /**
+     * 水平能见度经验式：Mie 经验式 V≈3/τ（EMARS 再分析锚点 τ≈0.35→10.2 km），
+     * 强风暴段以 MSL 2018 峰值 τ=8.5→2.7 km 兜底；低/中 τ 段不再系统性偏高一个量级。
+     */
+    fun marsVisibilityKm(tau: Double): Double = max(2.7, 3.5 / max(0.15, tau))
 
     private fun angdiff(a: Double, b: Double): Double = (a - b + 180.0) % 360.0 - 180.0
 
@@ -373,13 +387,14 @@ object ClimateEngine {
 
     /**
      * 金星条件由 12 小时确定性槽位哈希驱动：以硫酸云为底色，
-     * 偶发云内放电（真实闪电证据仍有争议，仅作弱概率呈现）与云顶超旋条纹。
+     * 罕发放电迹象（真实闪电证据仍有争议：Akatsuki 光学观测零检出，仅电磁探测支持；
+     * 按 Lorenz et al. 2019 口径作 ≤5% 低概率呈现）与云顶超旋条纹。
      */
     private fun venusCondition(epochMillis: Long, longitudeEastDeg: Double): Pair<String, WeatherGlyphKind> {
         val slot = Math.floorDiv(epochMillis, 12L * 3_600_000L)
         val roll = roll100(slot, 0x56454E5553L, Math.round(longitudeEastDeg).toLong())
         return when {
-            roll < 18 -> "硫酸云 云内放电" to WeatherGlyphKind.CLOUD
+            roll < 5 -> "硫酸云 放电迹象" to WeatherGlyphKind.CLOUD
             roll < 40 -> "硫酸云 超旋" to WeatherGlyphKind.CLOUD
             else -> "硫酸云" to WeatherGlyphKind.CLOUD
         }
@@ -732,8 +747,9 @@ object ClimateEngine {
                 else -> "甲烷云"
             }
             "neptune" -> when {
-                // 大暗斑在南半球中低纬（约 20°S–40°S）生消，按槽位偶发出现。
-                lat in -60.0..-10.0 && roll < 35 -> "大暗斑 风暴"
+                // 大暗斑为瞬变事件：HST 长期监测约每 4–6 年出现一个、寿命 1–6 年（多数 ~2 年），
+                // 纬度 22°S–23°N 均有记录；此处按确定性长周期窗口生消，约四成周期有斑。
+                lat in -45.0..45.0 && neptuneDarkSpotActive(epochMillis, spec.bodyId) -> "大暗斑 风暴"
                 roll < 40 -> "甲烷云"
                 else -> "强风"
             }
@@ -741,12 +757,27 @@ object ClimateEngine {
         }
         val windText = when (spec.bodyId) {
             "jupiter" -> "纬向风 120 m/s"
-            "saturn" -> "极区风 160 m/s"
+            // 六边形边壁急流 ~100 m/s、极地气旋实测上限 ~150 m/s（Cassini）；
+            // 旧口径 160 m/s 超出观测支撑。
+            "saturn" -> "极区风 150 m/s"
             "uranus" -> "纬向风 90 m/s"
             "neptune" -> "超音速风 580 m/s"
             else -> "无风"
         }
         return steadySnapshot(epochMillis, astro, tempC, condition, WeatherGlyphKind.CLOUD, windText = windText)
+    }
+
+    /** 海王星大暗斑瞬变窗口：约 5 年周期内约四成周期有斑，斑寿命约 2 年（HST 长期监测口径）。 */
+    private fun neptuneDarkSpotActive(epochMillis: Long, bodyId: String): Boolean {
+        val periodMillis = 5L * 365 * 86_400_000L
+        val lifetimeMillis = 2L * 365 * 86_400_000L
+        val index = Math.floorDiv(epochMillis, periodMillis)
+        val seed = bodyId.hashCode().toLong()
+        val hasSpot = (mix64(index * 1_047_29L + seed) % 10L) < 4L
+        if (!hasSpot) return false
+        val startOffset = mix64(index * 7_919L + seed) % (periodMillis - lifetimeMillis)
+        val elapsed = epochMillis - index * periodMillis
+        return elapsed >= startOffset && elapsed < startOffset + lifetimeMillis
     }
 
     private fun computeDeepSea(epochMillis: Long, astro: AstronomySnapshot): WeatherSnapshot {

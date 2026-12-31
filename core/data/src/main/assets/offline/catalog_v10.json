@@ -31831,7 +31831,7 @@
       "highC": -138,
       "lowC": -138,
       "environmentPill": {
-        "text": "风速 160 m/s",
+        "text": "风速 150 m/s",
         "kind": "WIND"
       },
       "scene": {
@@ -31856,7 +31856,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -31868,7 +31868,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -31880,7 +31880,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "forecast15": [
@@ -31894,7 +31894,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -31906,7 +31906,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -31918,7 +31918,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -31930,7 +31930,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -31942,7 +31942,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -31954,7 +31954,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -31966,7 +31966,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -31978,7 +31978,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周四",
@@ -31990,7 +31990,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -32002,7 +32002,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -32014,7 +32014,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -32026,7 +32026,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -32038,7 +32038,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -32050,7 +32050,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -32062,7 +32062,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "hourly": [
@@ -32295,7 +32295,7 @@
       "highC": -140,
       "lowC": -140,
       "environmentPill": {
-        "text": "风速 160 m/s",
+        "text": "风速 150 m/s",
         "kind": "WIND"
       },
       "scene": {
@@ -32320,7 +32320,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -32332,7 +32332,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -32344,7 +32344,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "forecast15": [
@@ -32358,7 +32358,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -32370,7 +32370,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -32382,7 +32382,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -32394,7 +32394,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -32406,7 +32406,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -32418,7 +32418,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -32430,7 +32430,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -32442,7 +32442,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周四",
@@ -32454,7 +32454,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -32466,7 +32466,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -32478,7 +32478,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -32490,7 +32490,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -32502,7 +32502,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -32514,7 +32514,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -32526,7 +32526,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "hourly": [
@@ -32767,7 +32767,7 @@
       "highC": -139,
       "lowC": -139,
       "environmentPill": {
-        "text": "风速 160 m/s",
+        "text": "风速 150 m/s",
         "kind": "WIND"
       },
       "scene": {
@@ -32792,7 +32792,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -32804,7 +32804,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -32816,7 +32816,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "forecast15": [
@@ -32830,7 +32830,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -32842,7 +32842,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -32854,7 +32854,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -32866,7 +32866,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -32878,7 +32878,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -32890,7 +32890,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -32902,7 +32902,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -32914,7 +32914,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周四",
@@ -32926,7 +32926,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -32938,7 +32938,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -32950,7 +32950,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -32962,7 +32962,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -32974,7 +32974,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -32986,7 +32986,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -32998,7 +32998,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "hourly": [
@@ -33231,7 +33231,7 @@
       "highC": -140,
       "lowC": -140,
       "environmentPill": {
-        "text": "风速 160 m/s",
+        "text": "风速 150 m/s",
         "kind": "WIND"
       },
       "scene": {
@@ -33256,7 +33256,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -33268,7 +33268,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -33280,7 +33280,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "forecast15": [
@@ -33294,7 +33294,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "明天",
@@ -33306,7 +33306,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -33318,7 +33318,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -33330,7 +33330,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -33342,7 +33342,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -33354,7 +33354,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -33366,7 +33366,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -33378,7 +33378,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周四",
@@ -33390,7 +33390,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周五",
@@ -33402,7 +33402,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周六",
@@ -33414,7 +33414,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周日",
@@ -33426,7 +33426,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周一",
@@ -33438,7 +33438,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周二",
@@ -33450,7 +33450,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         },
         {
           "label": "周三",
@@ -33462,7 +33462,7 @@
           "nightCondition": "晴",
           "nightGlyph": "CLOUD",
           "aqiText": null,
-          "windText": "极区风 160 m/s"
+          "windText": "极区风 150 m/s"
         }
       ],
       "hourly": [

@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import kotlin.math.roundToLong
 
 class ClimateEngineTest {
 
@@ -296,13 +297,20 @@ class ClimateEngineTest {
             model = ClimateModelKind.MARS, bodyId = "mars",
             latitudeDeg = 18.44, longitudeEastDeg = 77.45, tau = 0.42,
         )
-        val stormEpoch = Instant.parse("2028-01-01T00:00:00Z").toEpochMilli()
-        val quietEpoch = Instant.parse("2029-11-18T00:00:00Z").toEpochMilli()
+        // 全球风暴概率化：约一半年份有风暴（Zurek & Martin 1993：20 个火星年 9 有 11 无），非固定 3 年周期
+        val stormTauYears = (36..100).count { ClimateEngine.marsTau(251.0, it, 0.42) > 6.0 }
+        assertTrue("应有约一半年份出现全球风暴（实测 $stormTauYears/65）", stormTauYears in 15..35)
+        val stormYear = (36..100).first { ClimateEngine.marsTau(251.0, it, 0.42) > 6.0 }
+        val quietYear = (36..100).first { ClimateEngine.marsTau(251.0, it, 0.42) < 1.0 }
+        // 风暴年 Ls≈251°（近日点）附近应达尘暴级
+        assertTrue(ClimateEngine.marsTau(251.0, stormYear, 0.42) in 6.0..9.0)
+        val anchor = Instant.parse("2021-02-07T00:00:00Z")
+        val stormEpoch = anchor.plusSeconds(((stormYear - 36) * 686.98 + 479).roundToLong() * 86_400L).toEpochMilli()
+        val quietEpoch = anchor.plusSeconds(((quietYear - 36) * 686.98 + 479).roundToLong() * 86_400L).toEpochMilli()
         val storm = ClimateEngine.compute(spec, stormEpoch)
         val quiet = ClimateEngine.compute(spec, quietEpoch)
-        assertTrue(ClimateEngine.marsTau(220.0, 39, 0.42) in 6.0..9.0)
-        assertEquals(39, ClimateEngine.marsYear(stormEpoch))
-        assertEquals(40, ClimateEngine.marsYear(quietEpoch))
+        assertEquals(stormYear, ClimateEngine.marsYear(stormEpoch))
+        assertEquals(quietYear, ClimateEngine.marsYear(quietEpoch))
         assertTrue("storm ${storm.highC - storm.lowC} vs quiet ${quiet.highC - quiet.lowC}",
             storm.highC - storm.lowC < quiet.highC - quiet.lowC)
         assertTrue(storm.condition == "尘暴")
@@ -412,7 +420,7 @@ class ClimateEngineTest {
         }
         assertTrue("所有金星条件都应属于硫酸云", conds.all { it.startsWith("硫酸云") })
         assertTrue("应出现超旋变体", conds.any { it == "硫酸云 超旋" })
-        assertTrue("应出现云内放电变体", conds.any { it == "硫酸云 云内放电" })
+        assertTrue("应出现放电迹象变体（Akatsuki 零检出后仅低概率呈现）", conds.any { it == "硫酸云 放电迹象" })
         assertTrue("应保留基础硫酸云", conds.any { it == "硫酸云" })
         assertTrue("金星不应出现地球降雨条件", conds.none { it.contains("雨") })
     }
@@ -446,9 +454,12 @@ class ClimateEngineTest {
         assertTrue("天王星应出现甲烷云", uranusMid.any { it == "甲烷云" })
         assertTrue("天王星应出现甲烷云风暴", uranusMid.any { it == "甲烷云 风暴" })
 
-        // 目录海王星南中纬带（-45°）应能出现大暗斑风暴
-        val neptuneSpot = conds(giant("neptune", -45.0))
-        assertTrue("海王星应出现大暗斑风暴", neptuneSpot.any { it == "大暗斑 风暴" })
+        // 大暗斑为瞬变事件：跨多个 5 年周期扫描，应既有活跃期也有空窗期（证伪"常驻 35% 槽位"旧口径）
+        val neptuneSpot = (0 until 260).map {
+            ClimateEngine.compute(giant("neptune", -20.0), refEpoch + it * 8L * 86_400_000L).condition
+        }
+        assertTrue("海王星应在瞬变窗口内出现大暗斑风暴", neptuneSpot.any { it == "大暗斑 风暴" })
+        assertTrue("大暗斑空窗期不应出现风暴（瞬变而非常驻）", neptuneSpot.count { it == "大暗斑 风暴" } < neptuneSpot.size / 2)
         assertTrue("海王星应保留强风", neptuneSpot.any { it == "强风" })
     }
 

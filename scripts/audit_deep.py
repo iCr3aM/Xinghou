@@ -209,7 +209,7 @@ def audit_logic_guards() -> None:
           and "Quadruple(\"CO₂ 霜\"" in climate_src
           and "Quadruple(\"水冰云\"" in climate_src
           and "private fun venusCondition(epochMillis: Long, longitudeEastDeg: Double)" in climate_src
-          and "\"硫酸云 云内放电\"" in climate_src and "\"硫酸云 超旋\"" in climate_src
+          and "\"硫酸云 放电迹象\"" in climate_src and "\"硫酸云 超旋\"" in climate_src
           and "\"大红斑 风暴\"" in climate_src and "\"大暗斑 风暴\"" in climate_src
           and "lat >= 70.0 -> \"六边形急流\"" in climate_src and "lat <= -70.0 -> \"极区 风暴\"" in climate_src
           and "if (condition.contains(\"放电\")) 0.35f else 0f" in phenomena_src

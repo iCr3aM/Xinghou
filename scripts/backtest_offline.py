@@ -229,20 +229,33 @@ def mars_year(epoch_ms: int) -> int:
     return 36 + int((epoch_ms - MARS_YEAR_ANCHOR_MS) // (686.98 * 86400000.0))
 
 
+def _mix64(value: int) -> int:
+    """SplitMix64，与 ClimateEngine.mix64 同式；用于全球风暴年份的确定性判定。"""
+    z = (value + 0x9E3779B97F4A7C15) & 0xFFFFFFFFFFFFFFFF
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & 0xFFFFFFFFFFFFFFFF
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & 0xFFFFFFFFFFFFFFFF
+    return z ^ (z >> 16)
+
+
+def mars_global_storm_year(year: int) -> bool:
+    """约一半年份发生全球风暴（Zurek & Martin 1993：20 个火星年 9 有 11 无），与引擎同哈希。"""
+    return (_mix64(year * 0x5DEECE66D + 0x2F84BD) & 1) == 0
+
+
 def mars_tau(ls_deg: float, year: int, base_tau: float = 0.42) -> float:
-    """火星沙尘光学厚度：MEDA 校准基线 + Montabone 2015 沙尘季 + 确定性全球风暴。
+    """火星沙尘光学厚度：MEDA 校准基线 + Montabone 2015 沙尘季 + 概率化全球风暴。
 
     非风暴年季节峰值约 0.67（Ls≈250，对齐气候态 CDOD 0.3–0.6）；
-    MY 编号为 3 的倍数时在 Ls≈220 出现全球沙尘暴（峰值约 7.2，量级对齐 MSL 2018 的 τ≈8.5）。
+    约一半年份在 Ls≈251（近日点）出现全球沙尘暴（峰值约 7.2，量级对齐 MSL 2018 的 τ≈8.5）。
     """
     seasonal = 0.25 * math.exp(-0.5 * (_angdiff(ls_deg, 250.0) / 50.0) ** 2)
-    storm = 6.8 * math.exp(-0.5 * (_angdiff(ls_deg, 220.0) / 20.0) ** 2) if year % 3 == 0 else 0.0
+    storm = 6.8 * math.exp(-0.5 * (_angdiff(ls_deg, 251.0) / 20.0) ** 2) if mars_global_storm_year(year) else 0.0
     return float(max(0.15, min(9.0, base_tau + seasonal + storm)))
 
 
 def mars_visibility_km(tau: float) -> float:
-    """水平能见度经验式：以 MSL 2018 峰值 τ=8.5、能见度 2.7 km 定标（V≈23/τ）。"""
-    return 23.0 / max(0.15, tau)
+    """水平能见度经验式：Mie 式 V≈3/τ（EMARS τ≈0.35→10.2 km），强风暴段 2.7 km@τ=8.5 兜底。"""
+    return max(2.7, 3.5 / max(0.15, tau))
 
 
 def _cosz_series(ls_deg: float, lat_deg: float, nstep: int) -> list[float]:
