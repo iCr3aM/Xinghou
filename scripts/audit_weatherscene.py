@@ -342,6 +342,33 @@ def main() -> int:
           and "RAPID_TAP_LOCK_NANOS" in hero_state_src,
           "管理点击守卫：可见卡片预热（后台规划）、正文后段 layer 淡入且仅过渡期挂层、快速连点同目标锁")
 
+    # 启动速度对齐守卫：目录二进制缓存、Application 非关键初始化后置、configChanges、Baseline Profile
+    loader_src = read(ROOT / "core/data/src/main/java/com/xinghou/core/data/CatalogAssetLoader.kt")
+    codec_src = read(ROOT / "core/data/src/main/java/com/xinghou/core/data/CatalogCodec.kt")
+    app_src = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouApplication.kt")
+    manifest_src = read(ROOT / "app/src/main/AndroidManifest.xml")
+    baseline_path = ROOT / "app/src/main/baseline-prof.txt"
+    baseline_text = read(baseline_path) if baseline_path.is_file() else ""
+    check("object CatalogCodec" in codec_src
+          and "fun encode(catalog: CatalogDto): ByteArray" in codec_src
+          and "fun decode(bytes: ByteArray): CatalogDto?" in codec_src
+          and "CatalogCodec.decode(" in loader_src and "CatalogCodec.encode(" in loader_src
+          and "catalog binary cache hit" in loader_src and "catalog_cache_" in loader_src,
+          "目录缓存守卫：二进制编解码与升级失效缓存，冷启动跳过 1.28MB JSON 解析")
+    check("delay(STARTUP_DEFERRED_WORK_MS)" in app_src
+          and "STARTUP_DEFERRED_WORK_MS = 1200L" in app_src
+          and "manager.getAppWidgetIds(" in app_src
+          and "if (ids.isEmpty()) return@collect" in app_src,
+          "启动后置守卫：Application 预警/小组件初始化延后且无小组件时不落盘")
+    check('android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"' in manifest_src,
+          "Activity 防重建守卫：旋转/尺寸变化不重建 MainActivity，不重放开屏与 GL 会话")
+    check(baseline_path.is_file() and len(baseline_text.strip().splitlines()) >= 8
+          and "Lcom/xinghou/weather/MainActivity;" in baseline_text
+          and "Lcom/xinghou/core/data/CatalogAssetLoader;" in baseline_text
+          and "Lcom/xinghou/core/domain/climate/ClimateEngine;" in baseline_text
+          and "libs.androidx.profileinstaller" in app_gradle_src,
+          "Baseline Profile 守卫：启动热路径基线配置与 profileinstaller 运行时安装依赖")
+
     # 用户点名问题回归守卫：温度整数/雪向下/吸顶栏不透明/横滑双向/展开叠层/回调校验
     temp_src = read(ROOT / "core/model/src/main/kotlin/com/xinghou/core/model/TemperatureFormatter.kt")
     header_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
