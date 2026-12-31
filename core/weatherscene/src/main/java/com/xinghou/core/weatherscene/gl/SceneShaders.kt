@@ -494,10 +494,10 @@ float lightningBoltG(vec2 uvTop, float phase, float seed) {
 
 // ---------- 极简真实雪花：柔和雪团贴图粒子，数量与参考实现同量级（轻/中/重 ≈ 30/100/200） ----------
 vec4 snowLayer(vec2 uv, float aspect, float layerF, float intensity, float windSlope) {
-    vec2 p = vec2(uv.x * aspect, uv.y);
+    // uv.y=0 在屏幕顶部、1 在底部；采样坐标随时间递减才向下飘落（此前写反导致雪向上飘）。
+    vec2 p = vec2(uv.x * aspect + uv.y * windSlope * (0.45 + 0.60 * layerF), uv.y);
     float speed = mix(0.055, 0.20, layerF) * (0.55 + 0.65 * intensity);
-    p.y += uTime * speed;
-    p.x += p.y * windSlope * (0.45 + 0.60 * layerF);
+    p.y -= uTime * speed;
     float scale = mix(24.0, 10.0, layerF);
     float cellsTotal = max(aspect * scale * scale, 1.0);
     float target = mix(7.0, 25.0, layerF) * (0.25 + 1.65 * intensity);

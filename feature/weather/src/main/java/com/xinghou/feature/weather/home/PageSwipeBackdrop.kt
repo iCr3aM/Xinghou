@@ -12,11 +12,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.xinghou.core.domain.destinations.swipeFrame
 import com.xinghou.core.domain.destinations.swipeLayers
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.drawImageCover
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
@@ -39,19 +39,19 @@ internal fun PageSwipeBackdrop(
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
-        val last = pages.lastIndex
-        val continuous = (pagerState.currentPage + pagerState.currentPageOffsetFraction)
-            .coerceIn(0f, last.toFloat())
-        val a = floor(continuous).toInt().coerceIn(0, last)
-        val b = (a + 1).coerceAtMost(last)
-        val t = (continuous - a).coerceIn(0f, 1f)
-        val planA = pagePlans.getOrNull(a) ?: return@Canvas
-        val planB = pagePlans.getOrNull(b) ?: planA
+        val frame = swipeFrame(
+            currentPage = pagerState.currentPage,
+            offsetFraction = pagerState.currentPageOffsetFraction,
+            pageCount = pages.size,
+        )
+        val planLeft = pagePlans.getOrNull(frame.leftPage) ?: return@Canvas
+        val planRight = pagePlans.getOrNull(frame.rightPage) ?: planLeft
+        val t = frame.spatialT
 
         // 底部内容色渐变随拖动连续插值，与 Shader scrim / 首页底层保持一致。
-        val top = lerp(Color(planA.contentTopArgb), Color(planB.contentTopArgb), t)
-        val mid = lerp(Color(planA.contentMidArgb), Color(planB.contentMidArgb), t)
-        val bottom = lerp(Color(planA.contentBottomArgb), Color(planB.contentBottomArgb), t)
+        val top = lerp(Color(planLeft.contentTopArgb), Color(planRight.contentTopArgb), t)
+        val mid = lerp(Color(planLeft.contentMidArgb), Color(planRight.contentMidArgb), t)
+        val bottom = lerp(Color(planLeft.contentBottomArgb), Color(planRight.contentBottomArgb), t)
         drawRect(
             brush = Brush.verticalGradient(
                 colorStops = arrayOf(0f to top, 0.5f to mid, 1f to bottom),
@@ -65,26 +65,28 @@ internal fun PageSwipeBackdrop(
         val overscan = w * 0.08f
         val dstWidth = (w + overscan * 2f).roundToInt().coerceAtLeast(1)
         val dstHeight = h.roundToInt().coerceAtLeast(1)
-        // 小米式两段淡变：旧天气先按层淡出，中段由同源背景渐变桥接，新天气后按层淡入。
-        val layers = swipeLayers(t)
-        val imageA = snapshots[pages[a].id]
-        if (imageA != null && layers.oldFade > 0.001f) {
-            val shiftA = (-t * overscan).roundToInt()
+        val baseOffset = (-overscan).roundToInt()
+        // 小米式两段淡变：旧天气先按层淡出，中段由同源背景渐变桥接，新天气后按层淡入；
+        // 方向统一由 swipeFrame 处理，向右滑回上一页时新旧页角色正确反转。
+        val layers = swipeLayers(frame.progress)
+        val outgoing = snapshots[pages.getOrNull(frame.outgoingPage)?.id]
+        if (outgoing != null && layers.oldFade > 0.001f) {
+            val shift = (frame.direction * frame.progress * overscan).roundToInt()
             drawImageCover(
-                image = imageA,
-                dstOffset = IntOffset((-overscan).roundToInt() + shiftA, 0),
+                image = outgoing,
+                dstOffset = IntOffset(baseOffset + shift, 0),
                 dstSize = IntSize(dstWidth, dstHeight),
                 alpha = (cover * layers.oldFade).coerceIn(0f, 1f),
                 filterQuality = FilterQuality.Medium,
             )
         }
-        if (b != a && t > 0.001f && layers.newFade > 0.001f) {
-            val imageB = snapshots[pages[b].id]
-            if (imageB != null) {
-                val shiftB = ((1f - t) * overscan).roundToInt()
+        if (frame.incomingPage != frame.outgoingPage && frame.progress > 0.001f && layers.newFade > 0.001f) {
+            val incoming = snapshots[pages.getOrNull(frame.incomingPage)?.id]
+            if (incoming != null) {
+                val shift = (-frame.direction * (1f - frame.progress) * overscan).roundToInt()
                 drawImageCover(
-                    image = imageB,
-                    dstOffset = IntOffset((-overscan).roundToInt() + shiftB, 0),
+                    image = incoming,
+                    dstOffset = IntOffset(baseOffset + shift, 0),
                     dstSize = IntSize(dstWidth, dstHeight),
                     alpha = (cover * layers.newFade).coerceIn(0f, 1f),
                     filterQuality = FilterQuality.Medium,

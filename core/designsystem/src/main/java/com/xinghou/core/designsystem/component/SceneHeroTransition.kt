@@ -318,7 +318,9 @@ fun SceneHeroTransitionOverlay(
             }
             if (wideCardImage != null && heroImage != null) {
                 if (active.direction == SceneHeroDirection.EXPAND_TO_HERO) {
-                    drawImageCover(wideCardImage, dstOffset, dstSize)
+                    // 展开阶段卡片宽幅帧随进度淡出、Hero 顶部裁剪帧淡入，同为同源渐变底，
+                    // 避免卡片云图从 Hero 底部渐隐区透出造成收尾跳变。
+                    drawImageCover(wideCardImage, dstOffset, dstSize, alpha = 1f - heroMix)
                     drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f, alpha = heroMix)
                 } else {
                     drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f)

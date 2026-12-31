@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.xinghou.core.domain.destinations.swipeFrame
 import com.xinghou.core.domain.destinations.swipeLayers
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.weatherscene.FramePlan
@@ -18,7 +19,6 @@ import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.WeatherPreset
 import com.xinghou.core.weatherscene.loadForegroundCloudTexture
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
@@ -43,16 +43,18 @@ internal fun SwipeAtmosphereLayer(
         val h = size.height
         val texture = cloudTexture
         if (cover <= 0.001f || pages.isEmpty() || pagePlans.isEmpty() || w <= 0f || h <= 0f || texture == null) return@Canvas
-        val last = pages.lastIndex
-        val continuous = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, last.toFloat())
-        val a = floor(continuous).toInt().coerceIn(0, last)
-        val b = (a + 1).coerceAtMost(last)
-        val t = (continuous - a).coerceIn(0f, 1f)
-        val layers = swipeLayers(t)
+        val frame = swipeFrame(
+            currentPage = pagerState.currentPage,
+            offsetFraction = pagerState.currentPageOffsetFraction,
+            pageCount = pages.size,
+        )
+        val layers = swipeLayers(frame.progress)
         val padPx = 24.dp.toPx().roundToInt()
+        val outgoingPlan = pagePlans.getOrNull(frame.outgoingPage)
+        val incomingPlan = pagePlans.getOrNull(frame.incomingPage).takeIf { frame.incomingPage != frame.outgoingPage }
         val entries = listOf(
-            Triple(pagePlans.getOrNull(a), layers.oldFade, (-t * padPx).roundToInt()),
-            Triple(pagePlans.getOrNull(b).takeIf { b != a }, layers.newFade, ((1f - t) * padPx).roundToInt()),
+            Triple(outgoingPlan, layers.oldFade, (frame.direction * frame.progress * padPx).roundToInt()),
+            Triple(incomingPlan, layers.newFade, (-frame.direction * (1f - frame.progress) * padPx).roundToInt()),
         )
         for ((plan, layerFade, parallax) in entries) {
             if (plan == null || layerFade <= 0.001f) continue

@@ -45,7 +45,8 @@ fun PinnedBlurHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.canvas.copy(alpha = 0.90f))
+            // 不透明底色彻底遮蔽滚动内容，避免半透明吸顶栏透出正文残影（不引入模糊采样）。
+            .background(colors.canvas)
             .statusBarsPadding()
             .height(LayoutTokens.topBlurBarHeight)
             .xinghouClickable(
