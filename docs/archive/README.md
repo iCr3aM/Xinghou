@@ -91,3 +91,8 @@
 ## 历史文档中的旧链接
 
 归档文档内指向 `docs/05`、`docs/06`、`docs/07`、`docs/09`、`docs/11`、`docs/12`、`docs/13`、`docs/16` 与旧 3D 设计路径的链接不再维护；如需追溯，请从本索引进入。现行文档与 README 中的旧链接必须指向本目录或新的现行路径。
+
+## 2026-12-31 归档补充
+
+- [docs/superpowers/specs/archive/](../superpowers/specs/archive/)：已执行完的 2026-12-27/12-28 设计与审计 specs（气候特效、GLES 3D 云、资产覆盖前身、引擎动效重写、管理卡片裁剪、R1–R6 交叉审计、通用天体气候、小米交互过渡性能审计）迁入此处；现行 specs 仅保留 [2026-12-27-weather-asset-coverage.md](../superpowers/specs/2026-12-27-weather-asset-coverage.md)（脚本再生成的覆盖报告）、2026-12-30/12-31 三份最新审计。
+- [docs/superpowers/plans/archive/](../superpowers/plans/archive/)：已执行完的 plans（2026-12-27 气候特效、2026-12-27 GLES 3D 云天体、2026-12-30 横滑/冷启动实施计划）迁入此处。

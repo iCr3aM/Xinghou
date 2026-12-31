@@ -3,7 +3,7 @@
 日期：2026-12-30
 基线：`HEAD = 1487e76`（已含 12-30 00:18/00:28 的前景云幕与木星卡片修复）
 输入：用户 5 张实机截图（20:32–20:36）、小米天气 APK `docs/ui_reference/xiaomi_weather.apk`（`com.miui.weather2 18.0.1.4-R`）、星候现行源码与模拟器冷启动实测。
-状态：已分批落地并通过交叉审计与随机模糊测试。实现计划：`docs/superpowers/plans/2026-12-30-swipe-transition-coldstart.md`。
+状态：已分批落地并通过交叉审计与随机模糊测试。实现计划：`docs/superpowers/plans/archive/2026-12-30-swipe-transition-coldstart.md`（已归档）。
 
 ---
 
