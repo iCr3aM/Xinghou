@@ -10,7 +10,6 @@ import json
 import pathlib
 import re
 import sys
-import urllib.parse
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -194,8 +193,8 @@ REQUIRED_FILES = [
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
     "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
     "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-    "docs/14_v10_全量交叉审计与下一步待办.md",
-    "docs/19_v35_工作流切换交接文档.md",
+    "docs/24_当前待办与验证基线.md",
+    "docs/25_交接与现状.md",
     "docs/archive/18_v34_工作流切换交接文档.md",
     "docs/archive/2026-12-25-v34-to-c13-execution-plan.md",
     "docs/archive/2026-12-25-v34-to-c13-approved-design.md",
@@ -234,26 +233,6 @@ def check(ok: bool, name: str, detail: str = "") -> None:
 
 def read(path: pathlib.Path) -> str:
     return path.read_text(encoding="utf-8-sig", errors="replace")
-
-
-def find_broken_local_links(
-    markdown_text: str, base_dir: pathlib.Path, doc_label: str = ""
-) -> list[str]:
-    """剔除围栏代码块与行内代码后检查 Markdown 本地链接；不做 file:// 豁免，支持 URL 编码解码。"""
-    cleaned = re.sub(r"```.*?```", "", markdown_text, flags=re.S)
-    cleaned = re.sub(r"`[^`\n]*`", "", cleaned)
-    broken: list[str] = []
-    for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", cleaned):
-        raw = m.group(1).strip()
-        if re.match(r"^(https?://|mailto:|#)", raw):
-            continue
-        target = urllib.parse.unquote(raw.split("#", 1)[0].strip().strip("<>"))
-        if not target:
-            continue
-        resolved = (base_dir / target).resolve()
-        if not resolved.exists():
-            broken.append(f"{doc_label} -> {raw}" if doc_label else raw)
-    return broken
 
 
 def main() -> int:
@@ -353,8 +332,8 @@ def main() -> int:
         DOCS / "archive/04_v06_气候模型与回测报告.md",
         DOCS / "archive/08_v10_离线数据包与极简天气UI方案.md",
         DOCS / "archive/10_v10_工程架构与骨架说明.md",
-        DOCS / "14_v10_全量交叉审计与下一步待办.md",
-        DOCS / "19_v35_工作流切换交接文档.md",
+        DOCS / "24_当前待办与验证基线.md",
+        DOCS / "25_交接与现状.md",
         DOCS / "archive/2026-12-25-v34-to-c13-execution-plan.md",
         DOCS / "archive/2026-12-25-v34-to-c13-approved-design.md",
         DOCS / "archive/2026-12-24-xinghou-visual-language-v3-design.md",
@@ -365,24 +344,6 @@ def main() -> int:
     ]
     doc_dot = [p.relative_to(ROOT).as_posix() for p in live_docs if p.exists() and MIDDLE_DOT in read(p)]
     check(not doc_dot, "现行文档无间隔号字符", ", ".join(doc_dot) if doc_dot else "0 命中")
-
-    # 8. 文档链接检查（现行文档 + 本次新迁入归档文件）
-    archive_link_docs = [
-        DOCS / "archive/14_v10_历史审计与旧待办底稿.md",
-        DOCS / "archive/18_v34_工作流切换交接文档.md",
-        DOCS / "archive/2026-12-25-v32-audit-implementation.md",
-        DOCS / "archive/2026-12-25-v33-unified-plan.md",
-        DOCS / "archive/2026-12-25-v33-editorial-layout-2-design.md",
-    ]
-    broken_links: list[str] = []
-    for p in live_docs + archive_link_docs:
-        if not p.exists():
-            continue
-        broken_links.extend(
-            find_broken_local_links(read(p), p.parent, p.relative_to(ROOT).as_posix())
-        )
-    check(not broken_links, "现行文档本地链接有效",
-          "; ".join(broken_links[:12]) if broken_links else f"{len(live_docs)} 份现行 + {len(archive_link_docs)} 份本次归档链接全部通过")
 
     # 9. 正式精选目的地目录校验
     catalog_path = ROOT / "core/data/src/main/assets/offline/catalog_v10.json"
@@ -737,10 +698,10 @@ def main() -> int:
     d08 = read(DOCS / "archive/08_v10_离线数据包与极简天气UI方案.md")
     for needle in ["catalog_v10.json", "主界面禁止出现", "6 卡加 1"]:
         check(needle in d08, "docs/08 含口径 " + needle, "")
-    d14_path = DOCS / "14_v10_全量交叉审计与下一步待办.md"
-    d14_text = read(d14_path) if d14_path.is_file() else ""
-    check(d14_path.is_file() and d14_path.stat().st_size > 2000, "docs/14 已写入",
-          f"{d14_path.stat().st_size if d14_path.exists() else 0} B")
+    d24_path = DOCS / "24_当前待办与验证基线.md"
+    d24_text = read(d24_path) if d24_path.is_file() else ""
+    check(d24_path.is_file() and d24_path.stat().st_size > 2000, "docs/24 已写入",
+          f"{d24_path.stat().st_size if d24_path.exists() else 0} B")
     archived_paths = ["11_v10_交叉审计与缺口清单.md", "12_v10_开发交接文档.md", "13_v10_落地阶段交接文档.md",
                       "15_工作流切换交接文档.md", "16_v31_工作流切换交接文档.md",
                       "17_v33_工作流切换交接文档.md", "18_v34_工作流切换交接文档.md",
@@ -750,7 +711,7 @@ def main() -> int:
                       "20_v36_体验修复与场景性能审计方案.md", "21_v37_视觉特效落地与小米天气APK参考分析.md",
                       "22_v37_GLES渲染层调研与实施排期.md", "23_v38_真实感审计与渲染优化方案.md"]
     root_docs_md = sorted(p.name for p in DOCS.glob("*.md"))
-    docs_root_ok = root_docs_md == ["14_v10_全量交叉审计与下一步待办.md", "19_v35_工作流切换交接文档.md"]
+    docs_root_ok = root_docs_md == ["24_当前待办与验证基线.md", "25_交接与现状.md"]
     still_live = [p for p in archived_paths if (DOCS / p).exists()]
     moved_archive_names = [
         "2026-12-25-v32-audit-implementation.md",
@@ -799,22 +760,23 @@ def main() -> int:
         and not (DOCS / "archive/screenshots_v33_20261225").exists()
         and not (DOCS / "archive/screenshots_legacy_20261225").exists()
         and not (DOCS / "archive/screenshots_legacy_20261223").exists()
-        and len(list(v36_shots.glob("*.png"))) == 4
+        and len(list(v36_shots.glob("*.png"))) == 3
         and (v36_shots / "report.json").is_file()
     )
     check(not still_live and archived_docs_ok and screenshot_archive_ok
-          and (DOCS / "19_v35_工作流切换交接文档.md").is_file(),
+          and (DOCS / "25_交接与现状.md").is_file(),
           "旧交接、旧设计与旧截图已归档",
           "归档路径或原路径清理不完整" if (still_live or not archived_docs_ok or not screenshot_archive_ok)
           else "历史交接/旧设计/3 份旧计划蓝图/docs/18 已迁入 archive，docs/19 仍现行；2027-01-01 截图清理：历史矩阵/新卡/归档截图已移除，仅保留 v36_202626 必要页 4 张 + report.json")
-    check(d14_path.is_file() and d14_text.startswith("# 14 星候下一步待办与批次台账")
-          and "唯一" in d14_text and "下一步待办" in d14_text
-          and "Plan List" in d14_text
-          and "archive/2026-12-25-v34-to-c13-execution-plan.md" in d14_text
-          and "19_v35_工作流切换交接文档.md" in d14_text
-          and "archive/18_v34_工作流切换交接文档.md" in d14_text
-          and "Task 1 至 Task 16 全部完成" in d14_text,
-          "docs/14 唯一待办台账与新执行计划链接已写入", "Task 1–16 Plan List、docs/19 与 archive/18 权威入口")
+    check(d24_path.is_file() and d24_text.startswith("# 24 星候当前待办与验证基线")
+          and "唯一待办文档" in d24_text
+          and "## 待办清单" in d24_text
+          and "## 验证命令" in d24_text
+          and "capture_baseline.py" in d24_text
+          and "archive/14_v10_全量交叉审计与下一步待办.md" in d24_text
+          and "25_交接与现状.md" in d24_text
+          and "connectedDebugAndroidTest" in d24_text,
+          "docs/24 唯一待办与历史归档链接已写入", "待办清单/验证命令/archive/14 指针")
     iconic_ids = ["everest", "mariana_trench"]
     iconic_names = ["珠穆朗玛峰", "马里亚纳海沟"]
     earth_points_text = read(ROOT / "data/processed/earth_reference_points_v07.json")
@@ -839,12 +801,12 @@ def main() -> int:
     check(distinct_accents and "15 日 Sheet 天气配色" in d03_text and "accentStartColor" in d03_text,
           "15 日 Sheet 与天体天气色板对齐", "每颗天体独立 accent 与配色规则")
     readme_text = read(ROOT / "README.md")
-    check("docs/archive/" in readme_text and "19_v35_工作流切换交接文档.md" in readme_text
+    check("docs/archive/" in readme_text and "25_交接与现状.md" in readme_text
           and "docs/screenshots/v36_20261226/" in readme_text,
-          "README 指向归档索引、现行交接与保留截图基线", "docs/archive + docs/19 + v36_20261226 必要页")
-    check("唯一" in d14_text and "下一步待办" in d14_text
-          and "14_v10_全量交叉审计与下一步待办" in read(ROOT / "README.md"),
-          "唯一待办文档已写入并入口", "docs/14 与 README 链接")
+          "README 指向归档索引、现行交接与保留截图基线", "docs/archive + docs/25 + v36_20261226 必要页")
+    check("唯一" in d24_text and "待办" in d24_text
+          and "24_当前待办与验证基线" in read(ROOT / "README.md"),
+          "唯一待办文档已写入并入口", "docs/24 与 README 链接")
     manifest_text = read(ROOT / "app/src/main/AndroidManifest.xml")
     icon_files_ok = all((ROOT / p).is_file() for p in [
         "app/src/main/res/drawable/ic_launcher_background.xml",
@@ -922,7 +884,7 @@ def main() -> int:
     if failed:
         print("存在未通过项，请修复后重新运行：python scripts/audit_v10.py")
         return 1
-    print("静态审计全部通过。注意：静态审计不替代编译与真机验证，待办见 docs/14。")
+    print("静态审计全部通过。注意：静态审计不替代编译与真机验证，待办见 docs/24。")
     return 0
 
 

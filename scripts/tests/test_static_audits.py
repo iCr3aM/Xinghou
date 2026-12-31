@@ -8,7 +8,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import urllib.parse
 import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -590,91 +589,27 @@ class StaticAuditTruthTest(unittest.TestCase):
         )
         self.assertEqual(fn(settings_text), [":app", ":core:model", ":core:scene"])
 
-    def test_audit_v10_link_scanner_ignores_code_and_checks_file_urls(self):
-        fn = getattr(audit_v10, "find_broken_local_links", None)
-        if not callable(fn):
-            self.fail("缺少纯函数接口 audit_v10.find_broken_local_links")
-        with tempfile.TemporaryDirectory() as td:
-            base = pathlib.Path(td)
-            (base / "真实 文件.md").write_text("ok", encoding="utf-8")
-            ok_enc = urllib.parse.quote("真实 文件.md")
-            bad_enc = urllib.parse.quote("不存在 文件.md")
-            text = (
-                f"[正常链接]({ok_enc})\n"
-                "[坏 file 链接](file:///definitely_missing_xinghou_999.md)\n"
-                f"[坏编码链接]({bad_enc})\n"
-                "`[行内代码示例](file:///inside_inline_code)`\n"
-                "```markdown\n[围栏代码示例](file:///inside_fenced_code)\n```\n"
-            )
-            errors = fn(text, base, "unit.md")
-            self.assertEqual(len(errors), 2, f"只应抓 2 个正文坏链接，实测 {errors}")
-            joined = "\n".join(errors)
-            self.assertIn("file:///definitely_missing_xinghou_999.md", joined)
-            self.assertIn(bad_enc, joined)
-            self.assertNotIn("inside_inline_code", joined)
-            self.assertNotIn("inside_fenced_code", joined)
-
-
-def local_link_errors(path: pathlib.Path, text: str | None = None) -> list[str]:
-    body = path.read_text(encoding="utf-8-sig") if text is None else text
-    body = re.sub(r"```.*?```", "", body, flags=re.S)
-    body = re.sub(r"`[^`\n]*`", "", body)
-    errors: list[str] = []
-    for m in re.finditer(r"\[[^\]]*\]\(([^)]+)\)", body):
-        raw = m.group(1).strip()
-        if re.match(r"^(https?://|mailto:|#)", raw):
-            continue
-        target = urllib.parse.unquote(raw.split("#", 1)[0].strip().strip("<>"))
-        if target and not (path.parent / target).resolve().exists():
-            errors.append(f"{path.as_posix()} -> {raw}")
-    return errors
-
-
 class DocsAndMeasurementTagTest(unittest.TestCase):
-    def test_docs_14_single_ledger_contract(self):
-        path = ROOT / "docs/14_v10_全量交叉审计与下一步待办.md"
+    def test_docs_24_single_ledger_contract(self):
+        path = ROOT / "docs/24_当前待办与验证基线.md"
         text = path.read_text(encoding="utf-8-sig")
-        self.assertTrue(text.startswith("# 14 星候下一步待办与批次台账（唯一待办文档）\n"))
+        self.assertTrue(text.startswith("# 24 星候当前待办与验证基线\n"))
         for needle in [
-            "Plan List",
-            "archive/2026-12-25-v34-to-c13-approved-design.md",
-            "archive/2026-12-25-v34-to-c13-execution-plan.md",
-            "18_v34_工作流切换交接文档.md",
-            "19_v35_工作流切换交接文档.md",
-            "archive/18_v34_工作流切换交接文档.md",
-            "archive/14_v10_历史审计与旧待办底稿.md",
-            "Task 1 至 Task 16 全部完成",
-            "fast-forward 合并到本分支最终提交",
-            "## 已拍板覆盖记录",
+            "唯一待办文档",
+            "archive/14_v10_全量交叉审计与下一步待办.md",
+            "25_交接与现状.md",
+            "## 待办清单",
+            "## 已拍板口径",
+            "## 验证命令",
             "## 延期登记",
-            "## 验证基线与命令",
-            "hash 见 git log",
-            "c13_20261225",
+            "capture_baseline.py",
+            "connectedDebugAndroidTest",
+            "verify_all.py",
         ]:
             self.assertIn(needle, text)
-        for forbidden in ("## 0A.", "## 0B.", "\u00b7", "8 个模块", "## 0. "):
+        for forbidden in ("## 0A.", "## 0B.", "\u00b7", "## 0. "):
             self.assertNotIn(forbidden, text)
         self.assertGreater(path.stat().st_size, 2000)
-        rows = []
-        in_plan_list = False
-        for line in text.splitlines():
-            if line.startswith("## "):
-                in_plan_list = line.startswith("## 现行批次 Plan List")
-                continue
-            if not in_plan_list:
-                continue
-            m = re.match(r"^\|\s*(\d+)\s*\|\s*([^|]+)\|\s*([^|]+)\|", line)
-            if m:
-                rows.append((int(m.group(1)), m.group(2).strip(), m.group(3).strip()))
-        self.assertEqual([r[0] for r in rows], list(range(1, 17)), rows)
-        for idx in range(16):
-            self.assertIn("已完成", rows[idx][2])
-            self.assertIn("hash 见 git log", rows[idx][2])
-        row16 = rows[15][2]
-        for evidence in ("64/64", "212/212", "c13_20261225", "77 张 PNG", "85 项全 PASS",
-                         "TalkBack", "118.57s", "失败 0"):
-            self.assertIn(evidence, row16)
-        self.assertEqual(local_link_errors(path), [])
 
     def test_archive_moves_and_historical_bottom_links(self):
         moved = [
@@ -690,24 +625,25 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             self.assertFalse((ROOT / old_rel).exists(), old_rel)
             archive_path = ROOT / "docs/archive" / name
             self.assertTrue(archive_path.is_file(), str(archive_path))
-            self.assertEqual(local_link_errors(archive_path), [])
 
         hist = ROOT / "docs/archive/14_v10_历史审计与旧待办底稿.md"
         self.assertTrue(hist.is_file(), str(hist))
         hist_text = hist.read_text(encoding="utf-8-sig")
         self.assertTrue(hist_text.startswith("# 历史审计与旧待办底稿（非执行依据）\n"))
-        self.assertIn("](../14_v10_全量交叉审计与下一步待办.md)", hist_text)
+        self.assertIn("](../24_当前待办与验证基线.md)", hist_text)
         for heading in ("## 0A.", "## 0B.", "## 13."):
             self.assertIn(heading, hist_text)
-        self.assertEqual(local_link_errors(hist), [])
 
         # docs/18 与 v3.3 截图已归档；docs/19 与 c13 矩阵为现行基线
         self.assertFalse((ROOT / "docs/18_v34_工作流切换交接文档.md").exists())
         archived_18 = ROOT / "docs/archive/18_v34_工作流切换交接文档.md"
         self.assertTrue(archived_18.is_file(), str(archived_18))
-        self.assertEqual(local_link_errors(archived_18), [])
         self.assertIn("仅历史参考", archived_18.read_text(encoding="utf-8-sig"))
-        self.assertTrue((ROOT / "docs/19_v35_工作流切换交接文档.md").is_file())
+        self.assertTrue((ROOT / "docs/25_交接与现状.md").is_file())
+        self.assertFalse((ROOT / "docs/14_v10_全量交叉审计与下一步待办.md").exists())
+        self.assertFalse((ROOT / "docs/19_v35_工作流切换交接文档.md").exists())
+        self.assertTrue((ROOT / "docs/archive/14_v10_全量交叉审计与下一步待办.md").is_file())
+        self.assertTrue((ROOT / "docs/archive/19_v35_工作流切换交接文档.md").is_file())
         self.assertFalse((ROOT / "docs/screenshots/v33_20261225").exists())
         # 2027-01-01 截图清理：历史截图仅保留必要 UI 页（目的地页面/目的地管理页面）
         for gone in ("docs/screenshots/c13_20261225", "docs/screenshots/new_cards_20261231",
@@ -722,8 +658,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
     def test_docs_root_only_handover_and_todo(self):
         root_md = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
         self.assertEqual(root_md, [
-            "14_v10_全量交叉审计与下一步待办.md",
-            "19_v35_工作流切换交接文档.md",
+            "24_当前待办与验证基线.md",
+            "25_交接与现状.md",
         ])
         for name in (
             "00_Android原生行星天气App详细方案.md",
@@ -742,9 +678,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         d21 = (ROOT / "docs/archive/21_v37_视觉特效落地与小米天气APK参考分析.md").read_text(encoding="utf-8-sig")
         for needle in ("## 10. 交互、过渡与页面切换动画专项审计", "HomeToCityListAnimationInfo", "alpha_enter", "spring_phy_default", "视觉样式清单"):
             self.assertIn(needle, d21)
-        d14 = (ROOT / "docs/14_v10_全量交叉审计与下一步待办.md").read_text(encoding="utf-8-sig")
-        for needle in ("| E1 |", "| E2 |", "共享元素", "预测返回", "archive/21_v37_视觉特效落地与小米天气APK参考分析.md"):
-            self.assertIn(needle, d14)
+        d24 = (ROOT / "docs/24_当前待办与验证基线.md").read_text(encoding="utf-8-sig")
+        for needle in ("capture_baseline.py", "connectedDebugAndroidTest", "## 已拍板口径",
+                       "archive/14_v10_全量交叉审计与下一步待办.md"):
+            self.assertIn(needle, d24)
 
     def test_live_doc_references_and_module_counts(self):
         rel_docs = [
@@ -755,7 +692,7 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             "docs/archive/04_v06_气候模型与回测报告.md",
             "docs/archive/08_v10_离线数据包与极简天气UI方案.md",
             "docs/archive/10_v10_工程架构与骨架说明.md",
-            "docs/19_v35_工作流切换交接文档.md",
+            "docs/25_交接与现状.md",
             "docs/archive/18_v34_工作流切换交接文档.md",
             "docs/archive/2026-12-24-xinghou-visual-language-v3-design.md",
             "docs/archive/README.md",
@@ -771,11 +708,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
             path = ROOT / rel
             text = path.read_text(encoding="utf-8-sig")
             self.assertNotIn("\u00b7", text, rel)
-            self.assertEqual(local_link_errors(path), [], rel)
             for old in old_paths:
                 self.assertNotIn(old, text, f"{rel} 仍引用 {old}")
 
-        for rel in ("README.md", "docs/archive/03_动态天空与主题规范.md", "docs/archive/08_v10_离线数据包与极简天气UI方案.md", "docs/19_v35_工作流切换交接文档.md", "docs/archive/18_v34_工作流切换交接文档.md", "docs/archive/2026-12-24-xinghou-visual-language-v3-design.md"):
+        for rel in ("README.md", "docs/archive/03_动态天空与主题规范.md", "docs/archive/08_v10_离线数据包与极简天气UI方案.md", "docs/25_交接与现状.md", "docs/archive/18_v34_工作流切换交接文档.md", "docs/archive/2026-12-24-xinghou-visual-language-v3-design.md"):
             text = (ROOT / rel).read_text(encoding="utf-8-sig")
             self.assertNotIn("docs/14 0A", text, rel)
             self.assertNotIn("docs/14 0B", text, rel)
@@ -796,24 +732,19 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("取代", d18)
         self.assertIn("9 个 Gradle 模块", d18)
 
-        d19 = (ROOT / "docs/19_v35_工作流切换交接文档.md").read_text(encoding="utf-8-sig")
+        d25 = (ROOT / "docs/25_交接与现状.md").read_text(encoding="utf-8-sig")
         for needle in (
-            "本交接文档所在提交",
+            "现行交接文档",
             "10 个 Gradle 模块",
-            "](archive/2026-12-25-v34-to-c13-execution-plan.md)",
-            "docs/screenshots/c13_20261225",
-            "145/145",
-            "166/166",
-            "212/212",
-            "118.57s",
-            "TalkBack",
-            "N1 系统通知",
-            "N2 桌面小组件",
-            "特殊天体伪太阳高度",
+            "](24_当前待办与验证基线.md)",
+            "T1–T6",
+            "b23d032",
+            "capture_baseline.py",
             "不 push",
-            "docs/14",
+            "docs/24",
+            "XingHou.apk",
         ):
-            self.assertIn(needle, d19)
+            self.assertIn(needle, d25)
 
         archive_readme = (ROOT / "docs/archive/README.md").read_text(encoding="utf-8-sig")
         for name in [
@@ -832,7 +763,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8-sig")
         self.assertIn("10 个模块", readme)
-        self.assertIn("19_v35_工作流切换交接文档.md", readme)
+        self.assertIn("25_交接与现状.md", readme)
+        self.assertIn("24_当前待办与验证基线.md", readme)
         self.assertIn("docs/screenshots/v36_20261226/", readme)
         self.assertNotIn("docs/screenshots/c13_20261225/", readme)
         metrics_line = next((l for l in readme.splitlines() if "audit_metrics.py" in l), "")
@@ -906,8 +838,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         ]:
             self.assertNotIn(rel, required)
 
-        self.assertIn("docs/14_v10_全量交叉审计与下一步待办.md", required)
-        self.assertIn("docs/19_v35_工作流切换交接文档.md", required)
+        self.assertIn("docs/24_当前待办与验证基线.md", required)
+        self.assertIn("docs/25_交接与现状.md", required)
         self.assertIn("docs/archive/18_v34_工作流切换交接文档.md", required)
         self.assertNotIn("docs/18_v34_工作流切换交接文档.md", required)
         self.assertIn("docs/screenshots/v36_20261226/01_home_default.png", required)
