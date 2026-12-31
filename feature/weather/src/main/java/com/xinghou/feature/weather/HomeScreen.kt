@@ -307,6 +307,7 @@ fun HomeScreen(
         val selectedId by rememberUpdatedState(body.id)
 
         val pageIds = remember(pages) { pages.map { it.id } }
+        val livePages by rememberUpdatedState(pages)
         // 分页同步：本地停稳页是唯一来源，先上报本地页并抑制旧 selectedId 拉回；仅外部选中才滚动。
         LaunchedEffect(pagerState, pageIds, motionEnabled) {
             var pendingLocalId: String? = null
@@ -430,7 +431,10 @@ fun HomeScreen(
                     pageSnapshots[page.id] = cached
                 } else {
                     snapshots.request(plan, snapshotWidth, snapshotHeight, heroFraction) { image ->
-                        if (image != null) pageSnapshots[page.id] = image
+                        // 迟到回调仅写回仍在当前目的地列表中的页，避免旧页/旧计划覆盖或残留位图。
+                        if (image != null && livePages.any { it.id == page.id }) {
+                            pageSnapshots[page.id] = image
+                        }
                     }
                 }
             }
@@ -651,13 +655,22 @@ private fun HomePageContent(
             ((state.progress - 0.42f) / 0.58f).coerceIn(0f, 1f)
         } else 1f
     }
+    // 仅过渡激活时挂离屏 layer（整次过渡只触发起止两次重组），日常滚动不为每个 section 保留离屏缓冲。
+    val revealLayerActive = isActiveHero &&
+        heroTransition?.active?.direction == SceneHeroDirection.EXPAND_TO_HERO
     val sectionModifier = Modifier
         .fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = LayoutTokens.contentMaxWidth)
         .padding(horizontal = pagePadding)
         .fillMaxWidth()
-        .graphicsLayer { alpha = contentReveal() }
+        .then(
+            if (revealLayerActive) {
+                Modifier.graphicsLayer { alpha = contentReveal() }
+            } else {
+                Modifier
+            },
+        )
     val nowMillis by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
         while (true) {
             kotlinx.coroutines.delay(60_000L)

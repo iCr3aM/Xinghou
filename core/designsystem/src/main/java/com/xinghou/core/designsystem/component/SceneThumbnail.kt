@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -44,13 +45,16 @@ fun SceneThumbnail(
         var snapshot by remember(plan, snapshotWidth, snapshotHeight, heroFraction) {
             mutableStateOf(snapshots?.peek(plan, snapshotWidth, snapshotHeight, heroFraction, opaque = true))
         }
+        val requestToken = remember(plan, snapshotWidth, snapshotHeight, heroFraction) { Any() }
+        val activeToken by rememberUpdatedState(requestToken)
         LaunchedEffect(plan, snapshots, snapshotWidth, snapshotHeight, heroFraction) {
             val cached = snapshots?.peek(plan, snapshotWidth, snapshotHeight, heroFraction, opaque = true)
             if (cached != null) {
                 snapshot = cached
             } else if (snapshots != null) {
                 snapshots.request(plan, snapshotWidth, snapshotHeight, heroFraction, opaque = true) { image ->
-                    snapshot = image
+                    // 仅接受仍对应当前请求的结果，避免计划/尺寸变化后旧帧迟到覆盖闪烁。
+                    if (activeToken === requestToken) snapshot = image
                 }
             }
         }

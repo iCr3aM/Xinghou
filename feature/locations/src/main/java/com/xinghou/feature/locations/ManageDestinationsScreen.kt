@@ -115,9 +115,11 @@ import com.xinghou.core.weatherscene.WeatherSceneAdapter
 import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import com.xinghou.core.weatherscene.cardSnapshotSize
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** 目的地管理页：整卡天气缩略背景、搜索全目录、恢复默认确认、左滑露出删除、撤销。 */
 @Composable
@@ -168,9 +170,11 @@ fun LocationsRoute(
             append('|')
             append(body.solarAzimuthDeg.toInt())
         }
-        if (planCache.size > 96) planCache.clear()
-        return planCache.getOrPut(key) {
-            FramePlanner.plan(WeatherSceneAdapter.from(body, heroPalette(body), SceneThemeResolver.resolve(body)), tier, body.id)
+        synchronized(planCache) {
+            if (planCache.size > 96) planCache.clear()
+            return planCache.getOrPut(key) {
+                FramePlanner.plan(WeatherSceneAdapter.from(body, heroPalette(body), SceneThemeResolver.resolve(body)), tier, body.id)
+            }
         }
     }
     val selectedPlan = remember(selected, tier) {
@@ -233,6 +237,15 @@ fun LocationsRoute(
         scope.launch {
             if (!wasSaved) weatherRepository.addSavedBody(bodyId)
             weatherRepository.selectBody(bodyId)
+        }
+        // 兜底：极端异常下选中流未追上时释放门控，避免后续点击被永久拒绝。
+        scope.launch {
+            delay(2500)
+            if (pendingNavigate && pendingSelectId == bodyId) {
+                pendingNavigate = false
+                pendingPlan = null
+                selectionGate.reset()
+            }
         }
     }
     val baseColors = LocalXinghouColors.current
@@ -425,10 +438,11 @@ fun LocationsRoute(
                         .collect { visible ->
                             val from = (visible.minOrNull() ?: 0) - 1
                             val to = (visible.maxOrNull() ?: 0) + 1
-                            for (rowIndex in maxOf(0, from)..minOf(rows.lastIndex, to)) {
-                                for (body in rows[rowIndex]) {
-                                    snapshots.request(planFor(body), w, h, heroFraction, opaque = true)
-                                }
+                            val bodies = (maxOf(0, from)..minOf(rows.lastIndex, to)).flatMap { rows[it] }
+                            // FramePlan 计算移到后台线程，避免进入管理页/滚动时在主线程批量规划掉帧。
+                            val plans = withContext(Dispatchers.Default) { bodies.map { planFor(it) } }
+                            for (plan in plans) {
+                                snapshots.request(plan, w, h, heroFraction, opaque = true)
                             }
                         }
                 }

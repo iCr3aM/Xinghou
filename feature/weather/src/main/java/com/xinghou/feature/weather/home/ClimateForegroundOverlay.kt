@@ -47,8 +47,22 @@ fun ClimateForegroundOverlay(
     val motionEnabled = LocalMotionEnabled.current
     val time = remember(plan.bodyId) { mutableFloatStateOf(2.4f) }
     val layerPaused = paused || !motionEnabled
-    LaunchedEffect(plan.bodyId, layerPaused) {
-        if (layerPaused) return@LaunchedEffect
+    val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW
+    val cloudStrength = when (plan.preset) {
+        WeatherPreset.CLEAR_DAY, WeatherPreset.CLEAR_NIGHT -> 0f
+        WeatherPreset.PARTLY -> 0.46f
+        WeatherPreset.CLOUDY, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST -> 0.68f
+        else -> 0.86f
+    } * when (plan.cloudMorph) {
+        CloudMorph.NONE -> 0f
+        CloudMorph.VENUS_DECK -> 0.55f
+        else -> 1f
+    } * if (reduced) 0.82f else 1f
+    val needsFrames = cloudStrength > 0.01f ||
+        (plan.precip.kind != PrecipKind.NONE && plan.precip.intensity > 0.01f)
+    LaunchedEffect(plan.bodyId, layerPaused, needsFrames) {
+        // 无云幕也无降水时不驱动帧循环，避免静止画面每帧空转重绘。
+        if (layerPaused || !needsFrames) return@LaunchedEffect
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
@@ -60,7 +74,6 @@ fun ClimateForegroundOverlay(
             }
         }
     }
-    val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW
     val seed = remember(plan.bodyId) { plan.bodyId.hashCode() }
     val cloudLight = Color(plan.cloudLightArgb)
     val precipColor = Color(plan.precip.colorArgb)
@@ -71,16 +84,6 @@ fun ClimateForegroundOverlay(
     val cloudTexture by produceState<ImageBitmap?>(initialValue = null, cloudBankName) {
         value = if (cloudBankName.isBlank()) null else loadForegroundCloudTexture(context, cloudBankName)
     }
-    val cloudStrength = when (plan.preset) {
-        WeatherPreset.CLEAR_DAY, WeatherPreset.CLEAR_NIGHT -> 0f
-        WeatherPreset.PARTLY -> 0.46f
-        WeatherPreset.CLOUDY, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST -> 0.68f
-        else -> 0.86f
-    } * when (plan.cloudMorph) {
-        CloudMorph.NONE -> 0f
-        CloudMorph.VENUS_DECK -> 0.55f
-        else -> 1f
-    } * if (reduced) 0.82f else 1f
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -125,14 +128,28 @@ internal fun DrawScope.drawTexturedCloudVeil(
     parallaxDx: Int = 0,
     padPx: Int = 0,
 ) {
-    // 使用真实体积云切片生成的云絮纹理等比铺满英雄区；pad 保证视差位移下始终覆盖整幅，不出现竖向切边。
+    // 使用真实体积云切片生成的云絮纹理等比铺满英雄区；pad 保证视差位移下始终覆盖整幅。
+    // t 驱动横向循环漂移（双拷贝首尾衔接覆盖视口），不再是无变化的静态贴图。
     val pad = padPx.coerceAtLeast(0)
+    val tileW = (w.toInt() + pad * 2).coerceAtLeast(1)
+    val tileH = h.toInt().coerceAtLeast(1)
+    val driftPx = (t * 6f * density).toInt()
+    val drift = ((driftPx % tileW) + tileW) % tileW
+    val baseX = parallaxDx - pad
+    val alpha = (strength * 0.42f).coerceIn(0f, 0.42f)
     drawImageCover(
         image = image,
-        dstOffset = IntOffset(parallaxDx - pad, 0),
-        dstSize = IntSize((w.toInt() + pad * 2).coerceAtLeast(1), h.toInt().coerceAtLeast(1)),
+        dstOffset = IntOffset(baseX - drift, 0),
+        dstSize = IntSize(tileW, tileH),
         anchorY = 0f,
-        alpha = (strength * 0.42f).coerceIn(0f, 0.42f),
+        alpha = alpha,
+    )
+    drawImageCover(
+        image = image,
+        dstOffset = IntOffset(baseX - drift + tileW, 0),
+        dstSize = IntSize(tileW, tileH),
+        anchorY = 0f,
+        alpha = alpha,
     )
 }
 

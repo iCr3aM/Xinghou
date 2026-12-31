@@ -12,6 +12,7 @@ import kotlin.math.roundToInt
 /**
  * 首页场景定格帧缓存：使用 SceneSession 离屏 FBO 渲染当前真实 GL 场景，
  * 供目的地管理卡片预览、管理↔首页过渡源/目标画面与横向切页跟手背景复用。
+ * 卡片宽幅帧池（3 MB）与竖屏帧池（5 MB）按字节 LRU 分开管理，互不淘汰。
  * 所有请求在主线程串行排队，在 GL 线程逐张渲染，回调回主线程；不创建额外 EGL 会话。
  */
 class WeatherSceneSnapshotCache(
