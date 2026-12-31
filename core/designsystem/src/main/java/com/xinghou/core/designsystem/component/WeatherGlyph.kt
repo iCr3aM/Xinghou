@@ -29,6 +29,14 @@ private val DustColor = GlyphTokens.IconDust
 private val RainColor = GlyphTokens.IconRain
 private const val TAU = (2.0 * PI).toFloat()
 
+// 静态起点避开粒子生灭处；循环首尾完全透明，雨丝、雪点不会从底端瞬移到顶端。
+private const val DROP_START = 0.09f
+
+internal fun glyphDropAlpha(t: Float): Float {
+    val edge = (minOf(t, 1f - t) / DROP_START).coerceIn(0f, 1f)
+    return edge * edge * (3f - 2f * edge) * (0.35f + 0.65f * sin(PI.toFloat() * t))
+}
+
 /** 天气图标：24 网格内少色块面 + 克制线条，随尺寸等比缩放；相位 0 时与静态完整外观一致。 */
 @Composable
 fun WeatherGlyph(
@@ -74,10 +82,10 @@ fun WeatherGlyph(
                 }
                 repeat(3) { index ->
                     val x = 7.6f + index * 4.2f
-                    val t = (p + index * 0.33f) % 1f
+                    val t = (p + DROP_START + index * 0.33f) % 1f
                     val fall = t * 3.6f
                     drawLine(
-                        color = RainColor.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t)),
+                        color = RainColor.copy(alpha = glyphDropAlpha(t)),
                         start = Offset(x + 0.8f, 15.8f + fall),
                         end = Offset(x - 0.6f, 19.0f + fall),
                         strokeWidth = GlyphSpec.StrokePrimary,
@@ -90,10 +98,10 @@ fun WeatherGlyph(
                     drawCloud(Offset(12f, 9.4f), 13f)
                 }
                 repeat(3) { index ->
-                    val t = (p + index * 0.37f) % 1f
+                    val t = (p + DROP_START + index * 0.37f) % 1f
                     val cx = 7.8f + index * 4.2f + sin(TAU * (p + index * 0.2f)) * 0.4f
                     val cy = 16.2f + (index % 2) * 1.4f + t * 2.4f
-                    val flakeColor = CloudColor.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t))
+                    val flakeColor = CloudColor.copy(alpha = glyphDropAlpha(t))
                     drawLine(flakeColor, Offset(cx - 1.4f, cy), Offset(cx + 1.4f, cy), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                     drawLine(flakeColor, Offset(cx, cy - 1.4f), Offset(cx, cy + 1.4f), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
                 }
@@ -110,10 +118,10 @@ fun WeatherGlyph(
                 )
                 repeat(4) { index ->
                     val x = 5.8f + index * 3.6f
-                    val t = (p + index * 0.27f) % 1f
+                    val t = (p + DROP_START + index * 0.27f) % 1f
                     val y = 12.6f + (index % 2) * 2.2f + t * 3.2f
                     drawLine(
-                        color = DustColor.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t)),
+                        color = DustColor.copy(alpha = glyphDropAlpha(t)),
                         start = Offset(x, y),
                         end = Offset(x - 1.0f, y + 3.0f),
                         strokeWidth = GlyphSpec.StrokePrimary,
@@ -126,11 +134,11 @@ fun WeatherGlyph(
                     drawCloud(Offset(12f, 9.2f), 13f, color = GlyphTokens.MetricDust)
                 }
                 repeat(2) { index ->
-                    val t = (p + index * 0.5f) % 1f
+                    val t = (p + DROP_START + index * 0.5f) % 1f
                     drawCircle(
-                        color = GlyphTokens.MetricDust.copy(alpha = 0.35f + 0.65f * sin(PI.toFloat() * t)),
+                        color = GlyphTokens.MetricDust.copy(alpha = glyphDropAlpha(t)),
                         radius = 1.5f,
-                        center = Offset(9.4f + index * 5.2f, 19.6f - index * 1.2f - t * 3.4f),
+                        center = Offset(9.4f + index * 5.2f, 16.2f - index * 1.2f + t * 3.4f),
                     )
                 }
             }

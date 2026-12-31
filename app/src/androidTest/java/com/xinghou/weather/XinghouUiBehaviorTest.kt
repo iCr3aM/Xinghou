@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xinghou.core.designsystem.component.LocalGlyphMotionPaused
+import com.xinghou.core.designsystem.component.glyphPhaseOffset
+import com.xinghou.core.designsystem.component.rememberGlyphPhaseSource
 import com.xinghou.core.designsystem.theme.XinghouTheme
 import com.xinghou.core.domain.destinations.SavedDestinations
 import com.xinghou.core.domain.repository.SettingsRepository
@@ -378,6 +380,49 @@ class XinghouUiBehaviorTest {
             rule.onNodeWithTag("life_day_icon_$i", useUnmergedTree = true).assertExists()
         }
         rule.onAllNodesWithTag("life_day_advice_0", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun forecastGlyphsLeaveFramesForGesturesWithoutResettingPhase() {
+        rule.mainClock.autoAdvance = false
+        val scrolling = mutableStateOf(false)
+        lateinit var phase: () -> Float
+        rule.setContent { phase = rememberGlyphPhaseSource(16_000, enabled = true, hold = { scrolling.value }) }
+        rule.mainClock.advanceTimeBy(96)
+        var changes = 0
+        var previous = phase()
+        repeat(60) {
+            rule.mainClock.advanceTimeByFrame()
+            if (previous != phase()) changes++
+            previous = phase()
+        }
+        assertTrue("装饰相位不必每帧重绘：$changes", changes in 14..31)
+        assertTrue("节流不能拖慢周期：$previous", previous in 0.055f..0.071f)
+        rule.runOnUiThread { scrolling.value = true }
+        rule.mainClock.advanceTimeBy(320)
+        assertEquals(previous, phase(), 0f)
+        rule.runOnUiThread { scrolling.value = false }
+        rule.mainClock.advanceTimeBy(96)
+        assertTrue("恢复既不跳回零也不追赶", phase() > previous && phase() - previous < 0.009f)
+    }
+
+    @Test
+    fun glyphStaggerDoesNotRestartWhenTheClockWraps() {
+        rule.mainClock.autoAdvance = false
+        lateinit var phase: () -> Float
+        rule.setContent { phase = rememberGlyphPhaseSource(1_000) }
+        rule.mainClock.advanceTimeBy(256)
+        var previous = glyphPhaseOffset(phase(), 5)
+        var cycles = 0
+        repeat(192) {
+            rule.mainClock.advanceTimeByFrame()
+            val current = glyphPhaseOffset(phase(), 5)
+            val step = (current - previous + 1f) % 1f
+            assertTrue("循环边界必须保持错峰：$previous → $current", step <= 0.081f)
+            if (current < previous) cycles++
+            previous = current
+        }
+        assertTrue("应跨越至少两个完整周期", cycles >= 2)
     }
 
     @Test

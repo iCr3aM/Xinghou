@@ -4,6 +4,7 @@ import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
 import com.xinghou.core.designsystem.component.PHASE_OFFSET_FADE_CYCLES
+import com.xinghou.core.designsystem.component.glyphDropAlpha
 import com.xinghou.core.designsystem.component.glyphPhaseOffset
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
 import org.junit.Assert.assertEquals
@@ -74,6 +75,18 @@ class MotionPolicyTest {
         assertTrue("开启瞬间应接近 0，实测 $tiny", tiny in 0f..0.003f)
         val mid = glyphPhaseOffset(PHASE_OFFSET_FADE_CYCLES, 12)
         assertEquals((PHASE_OFFSET_FADE_CYCLES + 12 * 0.113f) % 1f, mid, 1e-3f)
+    }
+
+    @Test
+    fun precipitationGlyphsFadeBeforeTheyWrap() {
+        assertEquals(0f, glyphDropAlpha(0f), 0f)
+        assertEquals(0f, glyphDropAlpha(1f), 0f)
+        assertEquals(1f, glyphDropAlpha(0.5f), 1e-6f)
+        for (step in 0..1000) {
+            val t = step / 1000f
+            assertTrue(glyphDropAlpha(t) in 0f..1f)
+            assertEquals(glyphDropAlpha(t), glyphDropAlpha(1f - t), 1e-5f)
+        }
     }
 
     @Test

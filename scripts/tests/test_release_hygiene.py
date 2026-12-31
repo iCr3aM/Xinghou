@@ -45,7 +45,10 @@ class ReleaseHygieneTests(unittest.TestCase):
         self.assertIn("天体/天体组：70", doc)
         self.assertIn("场景类型：25 类", doc)
         self.assertIn("缺失映射：无", doc)
-        self.assertIn("41 / 154（26.6%）", doc)
+        self.assertIn("33 / 154（21.4%）", doc)
+        self.assertIn("154/154 地点有场景映射", doc)
+        self.assertIn("`VENUS_CLOUD`（金星浓霾天空） | 8 |", doc)
+        self.assertNotIn("日盘", doc)
         for kind in (
             "EARTH_NIGHT_CLOUD", "VENUS_CLOUD", "MARS_TWILIGHT", "TITAN", "JUPITER_BANDS",
             "SATURN_RINGS", "URANUS_BANDS", "NEPTUNE_BANDS", "EXO_HOT_JUPITER", "HOT_JUPITER",

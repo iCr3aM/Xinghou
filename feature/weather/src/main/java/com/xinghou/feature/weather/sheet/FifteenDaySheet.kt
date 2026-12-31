@@ -105,6 +105,7 @@ fun FifteenDaySheet(
     val weatherPhase = rememberGlyphPhaseSource(
         MotionTokens.IconLoop.weatherPeriodMs,
         enabled = LocalMotionEnabled.current,
+        hold = { listState.isScrollInProgress },
     )
 
     XinghouSheet(

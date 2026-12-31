@@ -64,6 +64,7 @@ internal fun HourlySection(
     val weatherPhase = rememberGlyphPhaseSource(
         MotionTokens.IconLoop.weatherPeriodMs,
         enabled = LocalMotionEnabled.current,
+        hold = { listState.isScrollInProgress },
     )
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {

@@ -25,6 +25,7 @@
 
 ## 当前状态（v4.2，2027-01-01）
 
+- [第一人称气候与交互审计](docs/superpowers/specs/2027-01-01-first-person-atmosphere-motion-audit.md)：天空去除日月盘与天体模型，太阳采用外层喷流视角，星闪由大气条件驱动；预报带统一限幅回弹和列吸附，15 日支持回今天与标题下拉。
 - 实时横滑：HIGH/MEDIUM 在单个 GLES 窗口内绘制相邻两页，云、雾与降水按深度渐变，停稳后回到单页绘制；LOW/LITE 保留定格帧，STATIC 使用静态渐变。管理页共享容器只在有图时覆盖原页面。
 - 前序 T1–T6 已落地：快照↔live 双源同语义渲染（scrim 曲线统一 + unpremultiply + live 相位桶）、单一转场时钟（锁定目标矩形 + 覆盖层自身退场 alpha）、横滑位置驱动契约（翻转点连续）、不透明表面去整层 alpha 与吸顶阈值修正、组合/时钟收敛、守卫真验收（陈旧 XML 门禁）。
 - 交叉审计与复核报告：[2026-12-31-transition-flicker-deep-audit](docs/superpowers/specs/2026-12-31-transition-flicker-deep-audit.md)（R1–R8 根因、小米 APK 逆向参考、§8 复核结论）。
@@ -60,7 +61,7 @@ python -m unittest discover -s scripts\tests
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（仪器测试 XML 24h 陈旧门禁）
 ```
 
-本轮验证（2027-01-01）：Python 72 项、JVM 282 项通过，模拟器验证见 [docs/24](docs/24_当前待办与验证基线.md)。基线截图重采：`python scripts\capture_baseline.py`（普通字号，实机最小化口径）。
+本轮验证（2027-01-01）：Python 72 项、JVM 291 项通过，模拟器验证见 [docs/24](docs/24_当前待办与验证基线.md)。基线截图重采：`python scripts\capture_baseline.py`（普通字号，实机最小化口径）。
 
 ## 目录结构
 
