@@ -51,6 +51,8 @@ class SpecialWeatherEngineTest {
             "enceladus","wasp_76b","cancri_55_e",
             "bh_grs1915","bh_v404_cyg","nova_rs_ophiuchi","nova_t_coronae_borealis",
             "sn1006","kepler_snr","crab_pulsar","triton","europa","ceres","kelt_9b","k2_141b","milky_way",
+            "bennu","comet_67p","charon","mimas","miranda",
+            "star_sirius_b","star_luhman_16b","voyager_heliosphere","vela_pulsar","jwst_l2",
         )
         ids.forEach { id ->
             assertNotNull("profile $id", SpecialWeatherEngine.profileFor(id))
@@ -217,7 +219,7 @@ class SpecialWeatherEngineTest {
         val watchIds = listOf(
             "bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154", "nova_rs_ophiuchi",
             "nova_t_coronae_borealis", "sn1987a", "crab_nebula", "cas_a", "tycho_snr",
-            "sn1006", "kepler_snr", "crab_pulsar", "milky_way",
+            "sn1006", "kepler_snr", "crab_pulsar", "milky_way", "vela_pulsar",
         )
         val alertWords = listOf("强耀发", "巨耀发警戒", "新星爆发")
         val baseTime = Instant.parse("2026-12-24T00:00:00Z").toEpochMilli()
@@ -257,7 +259,7 @@ class SpecialWeatherEngineTest {
         val text = file.readText(Charsets.UTF_8)
         val bodyPattern = Regex("\\{\\s*\"bodyId\": \"([a-z0-9_]+)\"")
         val ids = bodyPattern.findAll(text).map { it.groupValues[1] }.toList()
-        assertEquals(31, ids.size)
+        assertEquals(41, ids.size)
         ids.forEach { id ->
             val profile = SpecialWeatherEngine.profileFor(id) ?: error("缺少 profile $id")
             val block = text.substringAfter("\"bodyId\": \"$id\"")
@@ -277,6 +279,31 @@ class SpecialWeatherEngineTest {
         }
     }
 
+    @Test
+    fun tier1_expansion_bodies_cover_their_phases_and_bounds() {
+        val baseTime = Instant.parse("2026-12-24T00:00:00Z").toEpochMilli()
+        // 贝努 4.296h 循环应覆盖昼面热循环与夜面深寒
+        val bennu = (0 until 12).map {
+            SpecialWeatherEngine.compute(base("bennu"), baseTime + (it * 4.296 * 3_600_000.0 / 12.0).toLong())
+        }
+        assertTrue("贝努应出现昼面热循环", bennu.any { it.condition == "昼面 热循环" })
+        assertTrue("贝努应出现夜面深寒", bennu.any { it.condition == "夜面 深寒" })
+        assertTrue("贝努应出现颗粒弹射", bennu.any { it.condition == "颗粒弹射" })
+        // JWST 温度极值应覆盖 40–300 K 区间
+        val jwst = SpecialWeatherEngine.compute(base("jwst_l2"), baseTime)
+        val jwstCur = jwst.extremeTemperatureK ?: 0.0
+        assertTrue("JWST 温度应在 40–300 K 区间", jwstCur in 40.0..300.0)
+        assertTrue((jwst.extremeHighK ?: 0.0) >= 295.0)
+        assertTrue((jwst.extremeLowK ?: 0.0) <= 50.0)
+        // 冥卫一互锁周期 153.29h
+        assertEquals(153.29, SpecialWeatherEngine.profileFor("charon")!!.periodHours, 0.01)
+        assertEquals("ORBIT", SpecialWeatherEngine.profileFor("charon")!!.periodKind)
+        // 天狼星 B 稳态无摆动
+        val siriusB = SpecialWeatherEngine.profileFor("star_sirius_b")!!
+        assertEquals(0.0, siriusB.swingK, 1e-9)
+        assertEquals("NONE", siriusB.periodKind)
+    }
+
     private fun findRepoFile(relative: String): File {
         var dir: File? = File("").absoluteFile
         while (dir != null) {
@@ -292,6 +319,7 @@ class SpecialWeatherEngineTest {
         "sn1987a", "crab_nebula", "cas_a", "tycho_snr", "sgr_1806_20", "sgr_j1935_2154", "titan", "io",
         "enceladus", "wasp_76b", "cancri_55_e", "k2_141b", "bh_grs1915", "bh_v404_cyg", "nova_rs_ophiuchi",
         "nova_t_coronae_borealis", "sn1006", "kepler_snr", "crab_pulsar", "triton", "europa", "ceres",
-        "kelt_9b", "milky_way",
+        "kelt_9b", "milky_way", "bennu", "comet_67p", "charon", "mimas", "miranda",
+        "star_sirius_b", "star_luhman_16b", "voyager_heliosphere", "vela_pulsar", "jwst_l2",
     )
 }

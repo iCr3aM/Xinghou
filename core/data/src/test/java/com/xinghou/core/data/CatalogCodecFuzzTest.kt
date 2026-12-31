@@ -1,4 +1,4 @@
-package com.xinghou.core.data
+﻿package com.xinghou.core.data
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -57,7 +57,7 @@ class CatalogCodecFuzzTest {
                 if (bytes.contentEquals(valid)) {
                     assertEquals(parsed, result)
                 }
-                assertTrue("decoded bodies out of range", result.bodies.size <= 129)
+                assertTrue("decoded bodies out of range", result.bodies.size <= 139)
                 decodedCount++
             }
             assertTrue("step=$step bytes=${bytes.size} result=$result", result == null || result.bodies.isNotEmpty())

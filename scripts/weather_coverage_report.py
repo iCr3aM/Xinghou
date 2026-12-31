@@ -81,7 +81,7 @@ def main() -> int:
     lines.append(f"- 场景类型：{len(by_kind)} 类，全部有专属渲染分支；缺失映射：{missing_kinds if missing_kinds else '无'}")
     lines.append(f"- 使用自研离线体积云切片的地点：{real_count} / {total}（{real_count / total * 100:.1f}%）")
     lines.append(f"- 专属程序化场景的地点：{total - real_count} / {total}（{(total - real_count) / total * 100:.1f}%）")
-    lines.append("- 场景覆盖：129/129 地点有对应视觉；体积云切片覆盖“地球类云雪天空”，其余天体使用针对性程序化云系/气体/深空着色；所有带云与降水的场景共用前景遮挡层。")
+    lines.append("- 场景覆盖：139/139 地点有对应视觉；体积云切片覆盖“地球类云雪天空”，其余天体使用针对性程序化云系/气体/深空着色；所有带云与降水的场景共用前景遮挡层。")
     lines.append("")
     lines.append("## 2. 按场景类型（视觉覆盖）")
     lines.append("")

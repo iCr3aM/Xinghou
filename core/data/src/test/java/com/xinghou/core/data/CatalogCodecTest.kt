@@ -1,4 +1,4 @@
-package com.xinghou.core.data
+﻿package com.xinghou.core.data
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -37,7 +37,7 @@ class CatalogCodecTest {
         val decoded = CatalogCodec.decode(bytes)
         assertNotNull(decoded)
         assertEquals(merged, decoded)
-        assertEquals(129, decoded!!.bodies.size)
+        assertEquals(139, decoded!!.bodies.size)
         val bytesAgain = CatalogCodec.encode(decoded)
         assertEquals(bytes.toList(), bytesAgain.toList())
         // 二进制体积应明显小于格式化 JSON。

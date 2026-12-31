@@ -41,11 +41,11 @@ class ReleaseHygieneTests(unittest.TestCase):
         p = run_python(["scripts/weather_coverage_report.py"])
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         doc = (ROOT / "docs/superpowers/specs/2026-12-27-weather-asset-coverage.md").read_text(encoding="utf-8")
-        self.assertIn("地点总数：129", doc)
-        self.assertIn("天体/天体组：45", doc)
+        self.assertIn("地点总数：139", doc)
+        self.assertIn("天体/天体组：55", doc)
         self.assertIn("场景类型：25 类", doc)
         self.assertIn("缺失映射：无", doc)
-        self.assertIn("41 / 129（31.8%）", doc)
+        self.assertIn("41 / 139（29.5%）", doc)
         for kind in (
             "EARTH_NIGHT_CLOUD", "VENUS_CLOUD", "MARS_TWILIGHT", "TITAN", "JUPITER_BANDS",
             "SATURN_RINGS", "URANUS_BANDS", "NEPTUNE_BANDS", "EXO_HOT_JUPITER", "HOT_JUPITER",

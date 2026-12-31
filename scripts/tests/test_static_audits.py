@@ -1443,7 +1443,7 @@ class AccentContrastMirrorTest(unittest.TestCase):
         for scene, expected_accent, expected_on in audit_contrast.ACCENT_FIXED_VECTORS:
             self.assertEqual((expected_accent, expected_on), audit_contrast.resolve_accent(scene), hex(scene))
         colors = audit_contrast.load_scene_accent_colors()
-        self.assertEqual(387, len(colors))
+        self.assertEqual(417, len(colors))
         for bid, key, color in colors:
             accent, on_accent = audit_contrast.resolve_accent(color)
             plate = audit_contrast.mix_double(audit_contrast.OBSIDIAN, color, audit_contrast.f32(0.06))

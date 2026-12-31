@@ -303,7 +303,7 @@ def audit_logic_guards() -> None:
                       and {b["bodyId"] for b in special} >= {"bh_sgr_a", "sn1987a", "sgr_1806_20", "titan"})
     except Exception:
         special_ok = False
-    check(special_ok, "特殊天体：18 处硬科幻观测对象与 K 本征温度已入目录", "catalog_special_v11.json")
+    check(special_ok, "特殊天体：41 处硬科幻观测对象与 K 本征温度已入目录", "catalog_special_v11.json")
     check("MaxCount: Int = 10" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/SavedDestinations.kt")
           and "DestinationSearch" in read("core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/DestinationSearch.kt"),
           "交互守卫：统一可添加上限 10 与独立搜索 domain", "SavedDestinations + DestinationSearch")

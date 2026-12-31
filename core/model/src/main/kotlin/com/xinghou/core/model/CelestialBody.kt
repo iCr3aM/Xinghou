@@ -5,6 +5,9 @@ enum class BodyType {
     PLANET,
     DWARF_PLANET,
     MOON,
+    ASTEROID,
+    COMET,
+    PROBE,
     BLACK_HOLE,
     SUPERNOVA_REMNANT,
     SUPERNOVA_PROGENITOR,
@@ -49,6 +52,9 @@ enum class TemperatureKind {
 
     /** 再发新星白矮星表面/包层温度。 */
     NOVA_SURFACE,
+
+    /** 深空观测平台结构温度（遮阳板热/冷侧）。 */
+    PROBE_PLATFORM,
 }
 
 enum class SceneKind {

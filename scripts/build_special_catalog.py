@@ -105,6 +105,36 @@ OBJECTS = [
     ("k2_141b","k2_141","K2-141","K2-141","K2-141b","K2-141 b","PLANET",False,"昼侧表面温度","SURFACE","EXOPLANET","ROCK_RAIN",2049.0,300.0,6.728,0.30,"DETERMINISTIC",0,"超音速风 1.75 km/s","岩雨 循环","TEMPERATURE",
      ["K2-141b","K2-141 b","岩石雨行星"],["系外行星","超短周期","岩雨","岩浆洋","潮汐锁定"],"LAVA_PLANET",("#1A0C06","#8A3410","#2A1206","#140A04","#080402"),
      [("温度基准","昼侧约 2,049 K","A&A 2022 相位曲线；昼夜温差显著"),("轨道","0.28 天（约 6.7 小时）","超短周期，潮汐锁定"),("天气","岩雨与岩浆洋","超音速风约 1.75 km/s（MNRAS 2020 模型）"),("历史","2018 公布","K2 发现，Spitzer 相位曲线后续观测")]),
+    ("bennu","bennu","小行星带","Asteroid Belt","贝努","Bennu","ASTEROID",True,"地表温度","SURFACE","ASTEROID","ASTEROID",300.0,100.0,4.296,0.30,"DETERMINISTIC",0,"微重力 扬尘","颗粒弹射 300+","DUST",
+     ["Bennu","101955 贝努"],["小行星","近地天体","颗粒弹射","热疲劳"],"MOON_NIGHT",("#14100C","#4A3A28","#1C140C","#0E0A08","#060404"),
+     [("温度基准","赤道昼约 400 K","夜约 200 K；昼夜变幅约 200 K"),("自转","4.296 小时","太阳系最快自转之一，冰石堆积"),("活动","300+ 次颗粒弹射","午后至傍晚集中；热疲劳万年裂解巨石"),("历史","1999 年发现","OSIRIS-REx 2020 采样，2023 送回 121.6 g")]),
+    ("comet_67p","comet_67p","彗星","Comet","丘泽彗星 67P","67P/Churyumov-Gerasimenko","COMET",True,"核面温度","SURFACE","COMET","GEYSER",205.0,25.0,12.4,0.35,"DETERMINISTIC",0,"昼侧升华喷流","水冰 日循环","WIND",
+     ["67P","Churyumov-Gerasimenko","楚留莫夫彗星"],["彗星","木星族","水冰升华","着陆"],"PLUTO_ICE",("#0C1014","#2E4456","#121C26","#0A1016","#05080C"),
+     [("温度基准","全盘平均约 205 K","昼侧 180–230 K，热惯量极低"),("自转","12.4 小时","水冰昼升华、夜再凝结"),("季节","6.45 年轨道","北半球长夏、南半球短夏剥蚀"),("历史","1969 年发现","Rosetta 2014–2016 首次环绕彗核")]),
+    ("charon","charon","冥王星","Pluto","冥卫一","Charon","MOON",True,"表面温度","SURFACE","ICE_WORLD","ICE",44.0,4.0,153.29,0.50,"DETERMINISTIC",0,"无大气 静风","托林 极冠","TEMPERATURE",
+     ["Charon","卡戎","冥卫1"],["卫星","潮汐锁定","托林","冰面"],"PLUTO_ICE",("#120E10","#3C3238","#181216","#0C0A0C","#060506"),
+     [("温度基准","REX 昼 47.2 K / 夜 40.9 K","无大气，表面温度极稳"),("潮汐","6.387 天","与冥王星互锁，一面永远相望"),("极冠","Mordor Macula","冥王星逃逸甲烷被紫外加工染红"),("历史","1978 年发现","2015 New Horizons 掠过")]),
+    ("mimas","mimas","土星","Saturn","土卫一","Mimas","MOON",True,"表面温度","SURFACE","ICE_WORLD","ICE",64.0,8.0,22.62,0.20,"DETERMINISTIC",0,"无大气 静风","年轻 地下海洋","TEMPERATURE",
+     ["Mimas","米玛斯","土卫1"],["卫星","冰面","地下海洋","撞击坑"],"PLUTO_ICE",("#0E1218","#2E4252","#141E28","#0A1014","#05080A"),
+     [("温度基准","约 64 K","CIRS 昼热异常 74–88 K 低于预期"),("地下海洋","推断存在","冰壳下 20–30 km，年轻于 2500 万年"),("撞击坑","赫歇尔坑 130 km","约 1/3 直径，几乎解体"),("历史","1780 年发现","2024 Nature 地下海洋推断")]),
+    ("miranda","miranda","天王星","Uranus","天卫五","Miranda","MOON",True,"表面温度","SURFACE","ICE_WORLD","ICE",60.0,12.0,33.91,0.40,"DETERMINISTIC",0,"无大气 静风","Verona Rupes","TEMPERATURE",
+     ["Miranda","天卫5"],["卫星","冰面","悬崖","极昼极夜"],"PLUTO_ICE",("#0E1418","#324450","#161E26","#0A1014","#05080A"),
+     [("温度基准","平均约 60 K","日下点 84–86 K（Voyager 2 IRIS）"),("地貌","Verona Rupes","悬崖约 5–15 km，太阳系最高"),("昼夜","42 年极昼极夜","天王星 98° 倾角，轨道 1.413 天"),("历史","1948 年发现","唯一近掠影像来自 1986 Voyager 2")]),
+    ("star_sirius_b","sirius_b","大犬座","Canis Major","天狼星 B","Sirius B","STAR",False,"光球温度","PHOTOSPHERE","WHITE_DWARF","WHITE_DWARF",25200.0,0.0,24.0,0.50,"DETERMINISTIC",0,"氢层 静默","高温 稳态","TEMPERATURE",
+     ["Sirius B","天狼伴星","白矮星"],["恒星","白矮星","致密星","双星"],"SUN_PHOTOSPHERE",("#0E1420","#3C5580","#16203A","#0A0F1A","#06080F"),
+     [("温度基准","有效温度 25,200 K","光度仅 0.02 L☉"),("尺寸","半径约 5,634 km","比地球略小；log g≈8.59"),("大气","氢层极薄","约十米厚；尚未碳结晶"),("历史","1862 年发现","首颗确认白矮星")]),
+    ("star_luhman_16b","luhman_16b","船帆座","Vela","鲁赫曼 16B","Luhman 16B","STAR",False,"光球温度","PHOTOSPHERE","BROWN_DWARF","BROWN_DWARF",1250.0,60.0,5.28,0.30,"DETERMINISTIC",0,"云带环流","变云 光变","TEMPERATURE",
+     ["Luhman 16B","WISE 1049B","褐矮星"],["恒星","褐矮星","变云","近邻"],"HOT_JUPITER",("#140C0A","#5A3020","#1C120C","#0E0A08","#060404"),
+     [("温度基准","Teff 约 1,250 K","HST 光变 7–11%"),("自转","5.28 小时","一个自转周内云形即变"),("云系","硅酸盐云+甲烷吸收","双成分云模型（理论预期）"),("历史","2013 年发现","6.5 光年，最近的褐矮星")]),
+    ("voyager_heliosphere","voyager_heliosphere","星际空间","Interstellar Space","旅行者号与日球层顶","Voyager & Heliopause","PROBE",False,"等离子体温度","SHOCK_PLASMA","HELIOSPHERE","PLASMA",40000.0,5000.0,24.0,0.20,"DETERMINISTIC",0,"星际风 26 km/s","热但 极稀薄","TEMPERATURE",
+     ["Voyager 1","Voyager 2","旅行者1号","日球层顶"],["深空","太阳系边缘","等离子体","星际介质"],"GALAXY",("#0A0C18","#1C2448","#0E1224","#080A14","#04050A"),
+     [("温度基准","边界等离子体 3–5 万 K","密度极低，探测器毫发无损"),("穿越","V1 2012 / V2 2018","日球层顶 121.6 / 119.0 AU"),("等离子体","密度跳变约 20 倍","0.002→0.04–0.08 cm⁻³"),("行程","V1 约 172 AU","约 300 年后达奥尔特云内缘")]),
+    ("vela_pulsar","vela_pulsar","船帆座","Vela","船帆座脉冲星","Vela Pulsar","STAR",False,"表面温度","MAGNETAR_SURFACE","NEUTRON_STAR","PULSAR",680000.0,0.0,24.0,0.45,"DETERMINISTIC",0,"脉冲星风 0.7c","glitch 约每 3 年","RADIATION",
+     ["Vela","PSR B0833-45","船帆座脉冲星"],["脉冲星","中子星","glitch","超新星遗迹"],"SUPERNOVA_REMNANT",("#0C0E1A","#24345C","#121830","#0A0E18","#05060C"),
+     [("温度基准","表面约 0.68 MK","磁场氢大气模型（Chandra）"),("脉冲","89.3 ms","每秒 11.2 转的灯塔"),("风云","喷流 0.7c","脉冲星风星云与赤道环"),("事件","glitch 约每 3 年","自转突然加速，独有天气事件")]),
+    ("jwst_l2","jwst_l2","日地 L2","Sun-Earth L2","韦布望远镜","JWST","PROBE",False,"平台温度","PROBE_PLATFORM","OBSERVATORY","PROBE",170.0,130.0,24.0,0.50,"DETERMINISTIC",0,"无风 深空","遮阳板 能量漏斗","TEMPERATURE",
+     ["JWST","韦布","James Webb"],["深空","观测平台","遮阳板","L2"],"GALAXY",("#0A0A12","#1A1E3A","#0E1020","#08080F","#040408"),
+     [("温度基准","热侧 300 K / 冷侧 40 K","五层遮阳板 200 kW→约 1 W"),("轨道","日地 L2 晕轨道","距地 150 万 km，约 6 个月周期"),("环境","被动制冷","无需制冷剂的永冬观测位"),("历史","2021 年发射","2022 首批科学图像")]),
 ]
 
 def scene_colors(colors):
@@ -130,6 +160,12 @@ SHORT_LABELS = {
     "sn1987a": ("SN 1987A", "大麦哲伦云"),
     "bh_m87": ("M87*", "室女座"),
     "bh_cyg_x1": ("天鹅座 X-1", "天鹅座"),
+    "comet_67p": ("67P 彗星", "木星族彗星"),
+    "star_sirius_b": ("天狼星B", "大犬座"),
+    "star_luhman_16b": ("Luhman 16B", "船帆座"),
+    "voyager_heliosphere": ("旅行者号", "星际空间"),
+    "vela_pulsar": ("船帆座脉冲星", "船帆座"),
+    "jwst_l2": ("韦布望远镜", "日地 L2"),
 }
 
 PERIOD_KINDS = {
@@ -141,6 +177,9 @@ PERIOD_KINDS = {
     "bh_v404_cyg": "ORBIT", "nova_rs_ophiuchi": "NONE", "nova_t_coronae_borealis": "NONE",
     "sn1006": "NONE", "kepler_snr": "NONE", "crab_pulsar": "NONE", "triton": "ORBIT",
     "europa": "ORBIT", "ceres": "SOLAR_DAY", "kelt_9b": "ORBIT", "milky_way": "NONE",
+    "bennu": "SOLAR_DAY", "comet_67p": "SOLAR_DAY", "charon": "ORBIT", "mimas": "SOLAR_DAY",
+    "miranda": "ORBIT", "star_sirius_b": "NONE", "star_luhman_16b": "SOLAR_DAY",
+    "voyager_heliosphere": "NONE", "vela_pulsar": "NONE", "jwst_l2": "NONE",
 }
 ORBIT_PERIOD_HOURS = {"bh_ss433": 313.92}
 PRECESSION_PERIOD_HOURS = {"bh_ss433": 3897.6}
@@ -154,7 +193,7 @@ WATCH_URLS = {
 WATCH_IDS = {
     "bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154", "nova_rs_ophiuchi",
     "nova_t_coronae_borealis", "sn1987a", "crab_nebula", "cas_a", "tycho_snr",
-    "sn1006", "kepler_snr", "crab_pulsar", "milky_way",
+    "sn1006", "kepler_snr", "crab_pulsar", "milky_way", "vela_pulsar",
 }
 SGR_A_EVENT_RATE = {
     "mode": "POISSON", "ratePerDayMin": 1.0, "ratePerDayMax": 2.0,

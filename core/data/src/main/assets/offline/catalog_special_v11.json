@@ -3305,6 +3305,1051 @@
    "distanceLy": null,
    "commDelayOneWaySecondsMin": null,
    "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "bennu",
+   "parentBodyId": "bennu",
+   "parentNameZh": "小行星带",
+   "parentNameEn": "Asteroid Belt",
+   "nameZh": "贝努",
+   "nameEn": "Bennu",
+   "bodyType": "ASTEROID",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "贝努",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "颗粒弹射 300+",
+    "kind": "DUST"
+   },
+   "scene": {
+    "kind": "MOON_NIGHT",
+    "topColor": "#14100C",
+    "midColor": "#4A3A28",
+    "bottomColor": "#1C140C",
+    "contentTopColor": "#0E0A08",
+    "contentBottomColor": "#060404",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "赤道昼约 400 K",
+     "caption": "夜约 200 K；昼夜变幅约 200 K",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "自转",
+     "value": "4.296 小时",
+     "caption": "太阳系最快自转之一，冰石堆积",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "活动",
+     "value": "300+ 次颗粒弹射",
+     "caption": "午后至傍晚集中；热疲劳万年裂解巨石",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1999 年发现",
+     "caption": "OSIRIS-REx 2020 采样，2023 送回 121.6 g",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "ASTEROID",
+   "aliases": [
+    "Bennu",
+    "101955 贝努"
+   ],
+   "tags": [
+    "小行星",
+    "近地天体",
+    "颗粒弹射",
+    "热疲劳"
+   ],
+   "shortNameZh": "",
+   "subtitleZh": "",
+   "extremeTemperatureK": 300.0,
+   "extremeHighK": 400.0,
+   "extremeLowK": 200.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "ASTEROID",
+    "baseTempK": 300.0,
+    "swingK": 100.0,
+    "periodHours": 4.296,
+    "phaseOffset": 0.3,
+    "extremeHighK": 400.0,
+    "extremeLowK": 200.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "微重力 扬尘",
+    "pillText": "颗粒弹射 300+",
+    "pillKind": "DUST",
+    "periodKind": "SOLAR_DAY",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "comet_67p",
+   "parentBodyId": "comet_67p",
+   "parentNameZh": "彗星",
+   "parentNameEn": "Comet",
+   "nameZh": "丘泽彗星 67P",
+   "nameEn": "67P/Churyumov-Gerasimenko",
+   "bodyType": "COMET",
+   "landable": true,
+   "primaryMetricLabel": "核面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "丘泽彗星 67P",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "水冰 日循环",
+    "kind": "WIND"
+   },
+   "scene": {
+    "kind": "PLUTO_ICE",
+    "topColor": "#0C1014",
+    "midColor": "#2E4456",
+    "bottomColor": "#121C26",
+    "contentTopColor": "#0A1016",
+    "contentBottomColor": "#05080C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "全盘平均约 205 K",
+     "caption": "昼侧 180–230 K，热惯量极低",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "自转",
+     "value": "12.4 小时",
+     "caption": "水冰昼升华、夜再凝结",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "季节",
+     "value": "6.45 年轨道",
+     "caption": "北半球长夏、南半球短夏剥蚀",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1969 年发现",
+     "caption": "Rosetta 2014–2016 首次环绕彗核",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "COMET",
+   "aliases": [
+    "67P",
+    "Churyumov-Gerasimenko",
+    "楚留莫夫彗星"
+   ],
+   "tags": [
+    "彗星",
+    "木星族",
+    "水冰升华",
+    "着陆"
+   ],
+   "shortNameZh": "67P 彗星",
+   "subtitleZh": "木星族彗星",
+   "extremeTemperatureK": 205.0,
+   "extremeHighK": 230.0,
+   "extremeLowK": 180.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "GEYSER",
+    "baseTempK": 205.0,
+    "swingK": 25.0,
+    "periodHours": 12.4,
+    "phaseOffset": 0.35,
+    "extremeHighK": 230.0,
+    "extremeLowK": 180.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "昼侧升华喷流",
+    "pillText": "水冰 日循环",
+    "pillKind": "WIND",
+    "periodKind": "SOLAR_DAY",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "charon",
+   "parentBodyId": "charon",
+   "parentNameZh": "冥王星",
+   "parentNameEn": "Pluto",
+   "nameZh": "冥卫一",
+   "nameEn": "Charon",
+   "bodyType": "MOON",
+   "landable": true,
+   "primaryMetricLabel": "表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "冥卫一",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "托林 极冠",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "PLUTO_ICE",
+    "topColor": "#120E10",
+    "midColor": "#3C3238",
+    "bottomColor": "#181216",
+    "contentTopColor": "#0C0A0C",
+    "contentBottomColor": "#060506",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "REX 昼 47.2 K / 夜 40.9 K",
+     "caption": "无大气，表面温度极稳",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "潮汐",
+     "value": "6.387 天",
+     "caption": "与冥王星互锁，一面永远相望",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "极冠",
+     "value": "Mordor Macula",
+     "caption": "冥王星逃逸甲烷被紫外加工染红",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1978 年发现",
+     "caption": "2015 New Horizons 掠过",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "ICE_WORLD",
+   "aliases": [
+    "Charon",
+    "卡戎",
+    "冥卫1"
+   ],
+   "tags": [
+    "卫星",
+    "潮汐锁定",
+    "托林",
+    "冰面"
+   ],
+   "shortNameZh": "",
+   "subtitleZh": "",
+   "extremeTemperatureK": 44.0,
+   "extremeHighK": 48.0,
+   "extremeLowK": 40.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "ICE",
+    "baseTempK": 44.0,
+    "swingK": 4.0,
+    "periodHours": 153.29,
+    "phaseOffset": 0.5,
+    "extremeHighK": 48.0,
+    "extremeLowK": 40.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无大气 静风",
+    "pillText": "托林 极冠",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "mimas",
+   "parentBodyId": "mimas",
+   "parentNameZh": "土星",
+   "parentNameEn": "Saturn",
+   "nameZh": "土卫一",
+   "nameEn": "Mimas",
+   "bodyType": "MOON",
+   "landable": true,
+   "primaryMetricLabel": "表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "土卫一",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "年轻 地下海洋",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "PLUTO_ICE",
+    "topColor": "#0E1218",
+    "midColor": "#2E4252",
+    "bottomColor": "#141E28",
+    "contentTopColor": "#0A1014",
+    "contentBottomColor": "#05080A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "约 64 K",
+     "caption": "CIRS 昼热异常 74–88 K 低于预期",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "地下海洋",
+     "value": "推断存在",
+     "caption": "冰壳下 20–30 km，年轻于 2500 万年",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "撞击坑",
+     "value": "赫歇尔坑 130 km",
+     "caption": "约 1/3 直径，几乎解体",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1780 年发现",
+     "caption": "2024 Nature 地下海洋推断",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "ICE_WORLD",
+   "aliases": [
+    "Mimas",
+    "米玛斯",
+    "土卫1"
+   ],
+   "tags": [
+    "卫星",
+    "冰面",
+    "地下海洋",
+    "撞击坑"
+   ],
+   "shortNameZh": "",
+   "subtitleZh": "",
+   "extremeTemperatureK": 64.0,
+   "extremeHighK": 72.0,
+   "extremeLowK": 56.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "ICE",
+    "baseTempK": 64.0,
+    "swingK": 8.0,
+    "periodHours": 22.62,
+    "phaseOffset": 0.2,
+    "extremeHighK": 72.0,
+    "extremeLowK": 56.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无大气 静风",
+    "pillText": "年轻 地下海洋",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "SOLAR_DAY",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "miranda",
+   "parentBodyId": "miranda",
+   "parentNameZh": "天王星",
+   "parentNameEn": "Uranus",
+   "nameZh": "天卫五",
+   "nameEn": "Miranda",
+   "bodyType": "MOON",
+   "landable": true,
+   "primaryMetricLabel": "表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "天卫五",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "Verona Rupes",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "PLUTO_ICE",
+    "topColor": "#0E1418",
+    "midColor": "#324450",
+    "bottomColor": "#161E26",
+    "contentTopColor": "#0A1014",
+    "contentBottomColor": "#05080A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "平均约 60 K",
+     "caption": "日下点 84–86 K（Voyager 2 IRIS）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "地貌",
+     "value": "Verona Rupes",
+     "caption": "悬崖约 5–15 km，太阳系最高",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "昼夜",
+     "value": "42 年极昼极夜",
+     "caption": "天王星 98° 倾角，轨道 1.413 天",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1948 年发现",
+     "caption": "唯一近掠影像来自 1986 Voyager 2",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "ICE_WORLD",
+   "aliases": [
+    "Miranda",
+    "天卫5"
+   ],
+   "tags": [
+    "卫星",
+    "冰面",
+    "悬崖",
+    "极昼极夜"
+   ],
+   "shortNameZh": "",
+   "subtitleZh": "",
+   "extremeTemperatureK": 60.0,
+   "extremeHighK": 72.0,
+   "extremeLowK": 48.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "ICE",
+    "baseTempK": 60.0,
+    "swingK": 12.0,
+    "periodHours": 33.91,
+    "phaseOffset": 0.4,
+    "extremeHighK": 72.0,
+    "extremeLowK": 48.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无大气 静风",
+    "pillText": "Verona Rupes",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "star_sirius_b",
+   "parentBodyId": "sirius_b",
+   "parentNameZh": "大犬座",
+   "parentNameEn": "Canis Major",
+   "nameZh": "天狼星 B",
+   "nameEn": "Sirius B",
+   "bodyType": "STAR",
+   "landable": false,
+   "primaryMetricLabel": "光球温度",
+   "temperatureKind": "PHOTOSPHERE",
+   "locationName": "天狼星 B",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "高温 稳态",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "SUN_PHOTOSPHERE",
+    "topColor": "#0E1420",
+    "midColor": "#3C5580",
+    "bottomColor": "#16203A",
+    "contentTopColor": "#0A0F1A",
+    "contentBottomColor": "#06080F",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "有效温度 25,200 K",
+     "caption": "光度仅 0.02 L☉",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "尺寸",
+     "value": "半径约 5,634 km",
+     "caption": "比地球略小；log g≈8.59",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "氢层极薄",
+     "caption": "约十米厚；尚未碳结晶",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1862 年发现",
+     "caption": "首颗确认白矮星",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "WHITE_DWARF",
+   "aliases": [
+    "Sirius B",
+    "天狼伴星",
+    "白矮星"
+   ],
+   "tags": [
+    "恒星",
+    "白矮星",
+    "致密星",
+    "双星"
+   ],
+   "shortNameZh": "天狼星B",
+   "subtitleZh": "大犬座",
+   "extremeTemperatureK": 25200.0,
+   "extremeHighK": 25200.0,
+   "extremeLowK": 25200.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "WHITE_DWARF",
+    "baseTempK": 25200.0,
+    "swingK": 0.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.5,
+    "extremeHighK": 25200.0,
+    "extremeLowK": 25200.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "氢层 静默",
+    "pillText": "高温 稳态",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "star_luhman_16b",
+   "parentBodyId": "luhman_16b",
+   "parentNameZh": "船帆座",
+   "parentNameEn": "Vela",
+   "nameZh": "鲁赫曼 16B",
+   "nameEn": "Luhman 16B",
+   "bodyType": "STAR",
+   "landable": false,
+   "primaryMetricLabel": "光球温度",
+   "temperatureKind": "PHOTOSPHERE",
+   "locationName": "鲁赫曼 16B",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "变云 光变",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "HOT_JUPITER",
+    "topColor": "#140C0A",
+    "midColor": "#5A3020",
+    "bottomColor": "#1C120C",
+    "contentTopColor": "#0E0A08",
+    "contentBottomColor": "#060404",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teff 约 1,250 K",
+     "caption": "HST 光变 7–11%",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "自转",
+     "value": "5.28 小时",
+     "caption": "一个自转周内云形即变",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "云系",
+     "value": "硅酸盐云+甲烷吸收",
+     "caption": "双成分云模型（理论预期）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2013 年发现",
+     "caption": "6.5 光年，最近的褐矮星",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "BROWN_DWARF",
+   "aliases": [
+    "Luhman 16B",
+    "WISE 1049B",
+    "褐矮星"
+   ],
+   "tags": [
+    "恒星",
+    "褐矮星",
+    "变云",
+    "近邻"
+   ],
+   "shortNameZh": "Luhman 16B",
+   "subtitleZh": "船帆座",
+   "extremeTemperatureK": 1250.0,
+   "extremeHighK": 1310.0,
+   "extremeLowK": 1190.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "BROWN_DWARF",
+    "baseTempK": 1250.0,
+    "swingK": 60.0,
+    "periodHours": 5.28,
+    "phaseOffset": 0.3,
+    "extremeHighK": 1310.0,
+    "extremeLowK": 1190.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "云带环流",
+    "pillText": "变云 光变",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "SOLAR_DAY",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "voyager_heliosphere",
+   "parentBodyId": "voyager_heliosphere",
+   "parentNameZh": "星际空间",
+   "parentNameEn": "Interstellar Space",
+   "nameZh": "旅行者号与日球层顶",
+   "nameEn": "Voyager & Heliopause",
+   "bodyType": "PROBE",
+   "landable": false,
+   "primaryMetricLabel": "等离子体温度",
+   "temperatureKind": "SHOCK_PLASMA",
+   "locationName": "旅行者号与日球层顶",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "热但 极稀薄",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "GALAXY",
+    "topColor": "#0A0C18",
+    "midColor": "#1C2448",
+    "bottomColor": "#0E1224",
+    "contentTopColor": "#080A14",
+    "contentBottomColor": "#04050A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "边界等离子体 3–5 万 K",
+     "caption": "密度极低，探测器毫发无损",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "穿越",
+     "value": "V1 2012 / V2 2018",
+     "caption": "日球层顶 121.6 / 119.0 AU",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "等离子体",
+     "value": "密度跳变约 20 倍",
+     "caption": "0.002→0.04–0.08 cm⁻³",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "行程",
+     "value": "V1 约 172 AU",
+     "caption": "约 300 年后达奥尔特云内缘",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "HELIOSPHERE",
+   "aliases": [
+    "Voyager 1",
+    "Voyager 2",
+    "旅行者1号",
+    "日球层顶"
+   ],
+   "tags": [
+    "深空",
+    "太阳系边缘",
+    "等离子体",
+    "星际介质"
+   ],
+   "shortNameZh": "旅行者号",
+   "subtitleZh": "星际空间",
+   "extremeTemperatureK": 40000.0,
+   "extremeHighK": 45000.0,
+   "extremeLowK": 35000.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "PLASMA",
+    "baseTempK": 40000.0,
+    "swingK": 5000.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.2,
+    "extremeHighK": 45000.0,
+    "extremeLowK": 35000.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "星际风 26 km/s",
+    "pillText": "热但 极稀薄",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "vela_pulsar",
+   "parentBodyId": "vela_pulsar",
+   "parentNameZh": "船帆座",
+   "parentNameEn": "Vela",
+   "nameZh": "船帆座脉冲星",
+   "nameEn": "Vela Pulsar",
+   "bodyType": "STAR",
+   "landable": false,
+   "primaryMetricLabel": "表面温度",
+   "temperatureKind": "MAGNETAR_SURFACE",
+   "locationName": "船帆座脉冲星",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "glitch 约每 3 年",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "SUPERNOVA_REMNANT",
+    "topColor": "#0C0E1A",
+    "midColor": "#24345C",
+    "bottomColor": "#121830",
+    "contentTopColor": "#0A0E18",
+    "contentBottomColor": "#05060C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "表面约 0.68 MK",
+     "caption": "磁场氢大气模型（Chandra）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "脉冲",
+     "value": "89.3 ms",
+     "caption": "每秒 11.2 转的灯塔",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "风云",
+     "value": "喷流 0.7c",
+     "caption": "脉冲星风星云与赤道环",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "事件",
+     "value": "glitch 约每 3 年",
+     "caption": "自转突然加速，独有天气事件",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "NEUTRON_STAR",
+   "aliases": [
+    "Vela",
+    "PSR B0833-45",
+    "船帆座脉冲星"
+   ],
+   "tags": [
+    "脉冲星",
+    "中子星",
+    "glitch",
+    "超新星遗迹"
+   ],
+   "shortNameZh": "船帆座脉冲星",
+   "subtitleZh": "船帆座",
+   "extremeTemperatureK": 680000.0,
+   "extremeHighK": 680000.0,
+   "extremeLowK": 680000.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "PULSAR",
+    "baseTempK": 680000.0,
+    "swingK": 0.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.45,
+    "extremeHighK": 680000.0,
+    "extremeLowK": 680000.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "脉冲星风 0.7c",
+    "pillText": "glitch 约每 3 年",
+    "pillKind": "RADIATION",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": {
+     "mode": "WATCH",
+     "ratePerDayMin": null,
+     "ratePerDayMax": null,
+     "referenceUrl": "",
+     "calibrated": false
+    }
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "jwst_l2",
+   "parentBodyId": "jwst_l2",
+   "parentNameZh": "日地 L2",
+   "parentNameEn": "Sun-Earth L2",
+   "nameZh": "韦布望远镜",
+   "nameEn": "JWST",
+   "bodyType": "PROBE",
+   "landable": false,
+   "primaryMetricLabel": "平台温度",
+   "temperatureKind": "PROBE_PLATFORM",
+   "locationName": "韦布望远镜",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "遮阳板 能量漏斗",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "GALAXY",
+    "topColor": "#0A0A12",
+    "midColor": "#1A1E3A",
+    "bottomColor": "#0E1020",
+    "contentTopColor": "#08080F",
+    "contentBottomColor": "#040408",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "热侧 300 K / 冷侧 40 K",
+     "caption": "五层遮阳板 200 kW→约 1 W",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "日地 L2 晕轨道",
+     "caption": "距地 150 万 km，约 6 个月周期",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "环境",
+     "value": "被动制冷",
+     "caption": "无需制冷剂的永冬观测位",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2021 年发射",
+     "caption": "2022 首批科学图像",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "OBSERVATORY",
+   "aliases": [
+    "JWST",
+    "韦布",
+    "James Webb"
+   ],
+   "tags": [
+    "深空",
+    "观测平台",
+    "遮阳板",
+    "L2"
+   ],
+   "shortNameZh": "韦布望远镜",
+   "subtitleZh": "日地 L2",
+   "extremeTemperatureK": 170.0,
+   "extremeHighK": 300.0,
+   "extremeLowK": 40.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "PROBE",
+    "baseTempK": 170.0,
+    "swingK": 130.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.5,
+    "extremeHighK": 300.0,
+    "extremeLowK": 40.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无风 深空",
+    "pillText": "遮阳板 能量漏斗",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   }
  ]
 }

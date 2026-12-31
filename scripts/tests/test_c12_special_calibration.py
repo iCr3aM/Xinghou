@@ -18,7 +18,7 @@ MANIFEST = ROOT / "data/sources_manifest.csv"
 WATCH_IDS = {
     "bh_m87", "quasar_3c273", "sgr_1806_20", "sgr_j1935_2154", "nova_rs_ophiuchi",
     "nova_t_coronae_borealis", "sn1987a", "crab_nebula", "cas_a", "tycho_snr",
-    "sn1006", "kepler_snr", "crab_pulsar", "milky_way",
+    "sn1006", "kepler_snr", "crab_pulsar", "milky_way", "vela_pulsar",
 }
 ZERO_SWING_IDS = WATCH_IDS | {"bh_sgr_a"}
 EXPECTED_PERIODS = {
@@ -69,8 +69,8 @@ class C12SpecialCalibrationTest(unittest.TestCase):
         cls.catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
         cls.specs = {b["bodyId"]: b.get("specialSpec") or {} for b in cls.catalog["bodies"]}
 
-    def test_catalog_has_31_bodies_with_special_spec(self):
-        self.assertEqual(31, len(self.specs))
+    def test_catalog_has_41_bodies_with_special_spec(self):
+        self.assertEqual(41, len(self.specs))
         required = {
             "pattern", "baseTempK", "swingK", "periodHours", "phaseOffset", "forecastKind",
             "windText", "pillText", "pillKind", "periodKind", "orbitPeriodHours",

@@ -33,6 +33,7 @@ object SpecialWeatherEngine {
     enum class Pattern {
         FLARE, MAGNETAR, SHOCK, STELLAR_WIND, PULSAR, JET, XRAY_BINARY, QUASAR,
         TITAN, VOLCANO, GEYSER, IRON_RAIN, LAVA, ROCK_RAIN, NOVA, GALAXY, ICE,
+        ASTEROID, WHITE_DWARF, BROWN_DWARF, PLASMA, PROBE,
     }
 
     data class Profile(
@@ -106,6 +107,27 @@ object SpecialWeatherEngine {
         // KELT-9b：TESS 昼侧 4600 K / 夜侧 3040 K（Wong et al. 2020, AJ）；KPF 2026 实测昼侧风 11.7 km/s。
         "kelt_9b" to Profile(Pattern.IRON_RAIN, 3820.0, 780.0, 35.547, 0.62, "DETERMINISTIC", "超热大气风 11.7 km/s", "原子铁 大气逃逸", PillKind.DUST, "ORBIT"),
         "milky_way" to Profile(Pattern.GALAXY, 1.0e6, 0.0, 24.0, 0.40, "DETERMINISTIC", "银道面粒子流", "银河系 冬夏季观测", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        // 第一梯队拓展（2026-12-31 调研）：小行星/彗星/冰卫星/致密星/深空平台
+        // 贝努：OSIRIS-REx 实测赤道昼约 127 °C、夜约 −73 °C（NASA 两种年份口径），自转 4.296 h。
+        "bennu" to Profile(Pattern.ASTEROID, 300.0, 100.0, 4.296, 0.30, "DETERMINISTIC", "微重力 扬尘", "颗粒弹射 300+", PillKind.DUST, "SOLAR_DAY"),
+        // 67P：Rosetta/VIRTIS 昼侧 180–230 K、全盘平均约 205 K；自转 12.4 h，水冰昼升华夜再凝。
+        "comet_67p" to Profile(Pattern.GEYSER, 205.0, 25.0, 12.4, 0.35, "DETERMINISTIC", "昼侧升华喷流", "水冰 日循环", PillKind.WIND, "SOLAR_DAY"),
+        // 冥卫一：New Horizons REX 昼 47.2 K / 夜 40.9 K；与冥王星互锁 6.387 天。
+        "charon" to Profile(Pattern.ICE, 44.0, 4.0, 153.29, 0.50, "DETERMINISTIC", "无大气 静风", "托林 极冠", PillKind.TEMPERATURE, "ORBIT"),
+        // 土卫一：CIRS 约 64 K，昼热异常 74–88 K 低于预期；2024 年 Nature 推断年轻地下海洋。
+        "mimas" to Profile(Pattern.ICE, 64.0, 8.0, 22.62, 0.20, "DETERMINISTIC", "无大气 静风", "年轻 地下海洋", PillKind.TEMPERATURE, "SOLAR_DAY"),
+        // 天卫五：平均约 60 K、日下点 84–86 K（Voyager 2 IRIS）；轨道 1.413 天互锁。
+        "miranda" to Profile(Pattern.ICE, 60.0, 12.0, 33.91, 0.40, "DETERMINISTIC", "无大气 静风", "Verona Rupes", PillKind.TEMPERATURE, "ORBIT"),
+        // 天狼星 B：Teff 25,200±200 K（氢大气模型），半径 5,634 km，光度仅 0.02 L☉，稳态。
+        "star_sirius_b" to Profile(Pattern.WHITE_DWARF, 25200.0, 0.0, 24.0, 0.50, "DETERMINISTIC", "氢层 静默", "高温 稳态", PillKind.TEMPERATURE, "NONE"),
+        // Luhman 16B：Teff ~1,200–1,300 K，HST 光变 7–11%，自转 5.28 h（变云）。
+        "star_luhman_16b" to Profile(Pattern.BROWN_DWARF, 1250.0, 60.0, 5.28, 0.30, "DETERMINISTIC", "云带环流", "变云 光变", PillKind.TEMPERATURE, "SOLAR_DAY"),
+        // 日球层顶：V1/V2 实测等离子体温度 3–5 万 K 但密度极低（0.002→0.04–0.08 cm⁻³）；星际风 26 km/s。
+        "voyager_heliosphere" to Profile(Pattern.PLASMA, 40000.0, 5000.0, 24.0, 0.20, "DETERMINISTIC", "星际风 26 km/s", "热但 极稀薄", PillKind.TEMPERATURE, "NONE"),
+        // 船帆座脉冲星：表面约 0.68 MK（磁场氢大气模型，Chandra）；P=89.3 ms；glitch 约每 3 年（WATCH）。
+        "vela_pulsar" to Profile(Pattern.PULSAR, 680000.0, 0.0, 24.0, 0.45, "DETERMINISTIC", "脉冲星风 0.7c", "glitch 约每 3 年", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        // JWST @ 日地 L2：热侧 300 K / 冷侧 40 K，五层遮阳板 200 kW→约 1 W；晕轨道约 6 个月。
+        "jwst_l2" to Profile(Pattern.PROBE, 170.0, 130.0, 24.0, 0.50, "DETERMINISTIC", "无风 深空", "遮阳板 能量漏斗", PillKind.TEMPERATURE, "NONE"),
     )
 
     fun profileFor(bodyId: String): Profile? = profiles[bodyId]
@@ -316,6 +338,19 @@ object SpecialWeatherEngine {
             Pattern.NOVA -> "低态观测中" to WeatherGlyphKind.SUN
             Pattern.GALAXY -> if (phase in 0.25..0.75) "银道面活跃" to WeatherGlyphKind.SUN else "银道面宁静" to WeatherGlyphKind.CLOUD
             Pattern.ICE -> if (phase in 0.35..0.65) "冰面升温" to WeatherGlyphKind.SUN else "冰面低温" to WeatherGlyphKind.SNOW
+            Pattern.ASTEROID -> when {
+                phase in 0.30..0.48 -> "颗粒弹射" to WeatherGlyphKind.DUST
+                phase < 0.5 -> "昼面 热循环" to WeatherGlyphKind.SUN
+                else -> "夜面 深寒" to WeatherGlyphKind.MOON
+            }
+            Pattern.WHITE_DWARF -> "炽热 稳态" to WeatherGlyphKind.SUN
+            Pattern.BROWN_DWARF -> when {
+                phase in 0.30..0.55 -> "变云 亮斑" to WeatherGlyphKind.CLOUD
+                phase in 0.55..0.80 -> "硅酸盐 云带" to WeatherGlyphKind.CLOUD
+                else -> "变云 暗带" to WeatherGlyphKind.CLOUD
+            }
+            Pattern.PLASMA -> if (phase in 0.25..0.60) "等离子体 密度跳变" to WeatherGlyphKind.SHOCK else "星际风 平稳" to WeatherGlyphKind.SUN
+            Pattern.PROBE -> if (phase < 0.5) "遮阳板 热侧" to WeatherGlyphKind.SUN else "深空 冷侧" to WeatherGlyphKind.MOON
         }
 
     /**
@@ -524,6 +559,76 @@ object SpecialWeatherEngine {
                     "尘气流起时停下护住口鼻，等其减弱再走。"),
                 LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "自转仅约 9 小时",
                     "昼夜短而频繁，作息按钟点别跟着天光走。"),
+            )
+            Pattern.ASTEROID -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "昼面光照均匀时地形对比最清楚，选窗口期出行。"),
+                LifeAdvice("颗粒留意", "dust", AdviceIcon.DUST, "微重力颗粒弹射",
+                    "弹射多发于午后，护住目镜与松散随身物。"),
+                LifeAdvice("昼夜温差", "thermo", AdviceIcon.THERMO, "4 小时昼夜摆动逾百摄氏度",
+                    "随自转快速增减衣物，护住指尖与耳廓。"),
+                LifeAdvice("微重行走", "pulse", AdviceIcon.PULSE, "逃逸速度极低",
+                    "步伐放轻，跳跃即可脱离表面，务必系留。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "白昼热疲劳剥落",
+                    "行程按 4 小时昼夜规划，避开弹射高峰。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "一天仅 4.3 小时",
+                    "按钟点作息，别跟着 4 小时的天光走。"),
+            )
+            Pattern.WHITE_DWARF -> listOf(
+                LifeAdvice("远距观赏", "observe", AdviceIcon.OBSERVE, condition,
+                    "小而极亮，选长焦机位远距离观赏最安全。"),
+                LifeAdvice("强光防护", "sun", AdviceIcon.SUN, "紫外与可见光过强",
+                    "观测全程戴专业减光镜，不直视星点。"),
+                LifeAdvice("高能绕行", "shield", AdviceIcon.SHIELD, "高温白矮星辐射强",
+                    "按标示路线观景，贴近轨道务必绕行。"),
+                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "平台与环境温差大",
+                    "分层穿衣随手增减，长时间驻留备热饮。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "稳态无周期起伏",
+                    "全天皆可观测，行程按自身节奏安排。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "长时间曝光耗时",
+                    "分段观测勤休息，避免长时间熬夜。"),
+            )
+            Pattern.BROWN_DWARF -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "亮斑转至正面时云形最丰富，选窗口期出行。"),
+                LifeAdvice("亮度变化", "sun", AdviceIcon.SUN, "光变 7–11%",
+                    "亮度随自转起伏，拍摄预留多组曝光。"),
+                LifeAdvice("云尘颗粒", "dust", AdviceIcon.DUST, "硅酸盐云颗粒",
+                    "云尘弥漫时段收好光学设备，归来即清理。"),
+                LifeAdvice("风场留意", "wind", AdviceIcon.WIND, wind,
+                    "云带环流强劲时段站稳扶好，远离开阔高地。"),
+                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "云层厚薄引起波动",
+                    "分层穿衣随手增减，感到寒冷及时回到住处。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "一天约 5.3 小时",
+                    "昼夜短而频繁，作息按钟点别跟着天光走。"),
+            )
+            Pattern.PLASMA -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "密度平稳期边界最清晰，选窗口期出行。"),
+                LifeAdvice("密度跳变", "storm", AdviceIcon.STORM, condition,
+                    "密度跳变时段注意身体与设备状态，暂缓深入。"),
+                LifeAdvice("高能绕行", "shield", AdviceIcon.SHIELD, "高能粒子区",
+                    "按标示路线观景，高能扇区务必绕行。"),
+                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "高温但极稀薄",
+                    "稀薄等离子体不烫人，观景位与住处温差仍大，注意增减。"),
+                LifeAdvice("身体留意", "pulse", AdviceIcon.PULSE, "长时间驻留",
+                    "感到不适立即返回住处，结伴并告知行程。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "深空昼夜模糊",
+                    "按钟点作息，用照明配合调节节律。"),
+            )
+            Pattern.PROBE -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "平台背阳面观景最稳，避开太阳直晒时段。"),
+                LifeAdvice("热侧防护", "sun", AdviceIcon.SUN, "热侧 300 K",
+                    "热侧时段减少户外停留，补足饮水。"),
+                LifeAdvice("深空保暖", "thermo", AdviceIcon.THERMO, "冷侧 40 K",
+                    "冷侧全防寒衣物穿足，护住指尖与面罩。"),
+                LifeAdvice("冷凝湿滑", "water", AdviceIcon.WATER, "结构表面冷凝",
+                    "扶手与步道结霜易滑，穿防滑鞋扶稳再走。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "6 个月晕轨道节律",
+                    "行程按轨道节律预留余量，别排太满。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "深空昼夜模糊",
+                    "按钟点作息，用遮光与照明调节节律。"),
             )
         }
     }
