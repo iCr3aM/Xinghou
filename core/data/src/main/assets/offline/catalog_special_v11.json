@@ -1443,8 +1443,8 @@
    "details": [
     {
      "title": "温度基准",
-     "value": "地表 93.7 K",
-     "caption": "93.7 K，气压 1.5 bar",
+     "value": "地表 94 K",
+     "caption": "94 K，气压 1.5 bar",
      "meterFraction": 0.5
     },
     {

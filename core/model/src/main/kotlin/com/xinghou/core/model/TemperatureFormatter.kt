@@ -39,11 +39,8 @@ object TemperatureFormatter {
         if (abs >= 100_000.0) {
             return scientific(shown, compact) + suffix
         }
-        val rounded = shown.roundToLong()
-        if (abs(shown - rounded) >= 0.05 && abs(shown) < 1000.0) {
-            return String.format(java.util.Locale.US, "%.1f", shown).replace('-', '−') + suffix
-        }
-        return grouped(rounded) + suffix
+        // 温度统一取整显示，不保留小数点；极端量级仍走科学计数/M/k 记法。
+        return grouped(shown.roundToLong()) + suffix
     }
 
     /**

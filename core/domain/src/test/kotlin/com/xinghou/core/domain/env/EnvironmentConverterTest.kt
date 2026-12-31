@@ -104,8 +104,8 @@ class EnvironmentConverterTest {
         assertEquals(226.15, EnvironmentConverter.celsiusToKelvin(-47.0), 1e-9)
         assertEquals(-52.6, EnvironmentConverter.celsiusToFahrenheit(-47.0), 1e-9)
         assertEquals("−47°", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.CELSIUS))
-        assertEquals("−52.6°F", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.FAHRENHEIT))
-        assertEquals("226.1K", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.KELVIN))
+        assertEquals("−53°F", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.FAHRENHEIT))
+        assertEquals("226K", EnvironmentConverter.formatConvertedTemperatureC(-47.0, TemperatureUnit.KELVIN))
         assertEquals("47°", EnvironmentConverter.formatConvertedTemperatureC(47.0, TemperatureUnit.CELSIUS))
 
         // 气压与重量仍只接受非负数

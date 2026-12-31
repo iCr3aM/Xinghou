@@ -3,6 +3,7 @@ package com.xinghou.core.domain
 import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TemperatureFormatterTest {
@@ -64,6 +65,18 @@ class TemperatureFormatterTest {
         assertEquals("3,600K", TemperatureFormatter.formatKelvin(3600.0, TemperatureUnit.KELVIN))
         assertEquals("3.3×10⁷°", TemperatureFormatter.formatKelvin(3.3e7, TemperatureUnit.CELSIUS))
         assertEquals("1e10K", TemperatureFormatter.formatKelvin(1.0e10, TemperatureUnit.KELVIN, compact = true))
+    }
+
+    @Test
+    fun kelvinDerivedTemperaturesRoundToWholeNumbers() {
+        // 土卫二 79 K → −194.15°C 应显示整数，不出现 −194.2°
+        assertEquals("−194°", TemperatureFormatter.formatKelvin(79.0, TemperatureUnit.CELSIUS))
+        // 土卫六 93.7 K → 显示 94 K / −179°
+        assertEquals("94K", TemperatureFormatter.formatKelvin(93.7, TemperatureUnit.KELVIN))
+        assertEquals("−179°", TemperatureFormatter.formatKelvin(93.7, TemperatureUnit.CELSIUS))
+        assertEquals("0°", TemperatureFormatter.formatKelvin(273.15, TemperatureUnit.CELSIUS))
+        assertTrue(TemperatureFormatter.formatKelvin(79.0, TemperatureUnit.CELSIUS).none { it == '.' })
+        assertTrue(TemperatureFormatter.formatKelvin(79.0, TemperatureUnit.FAHRENHEIT).none { it == '.' })
     }
 
     @Test
