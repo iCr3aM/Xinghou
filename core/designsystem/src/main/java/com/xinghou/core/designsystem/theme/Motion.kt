@@ -108,6 +108,9 @@ fun <T> MotionAnimatedContent(
                     .togetherWith(
                         fadeOut(MotionTokens.Content.exit) + slideOutVertically(tween(180, easing = MotionTokens.EasingEmphasized)) { -it / 4 },
                     )
+                    // 显式禁用默认 SizeTransform(clip=true, spring)：文本/数值切换时容器高度
+                    // 不做裁剪式弹簧变形，新旧内容重叠期不产生收缩裁切闪变。
+                    .using(null)
             },
             label = label,
         ) { state ->

@@ -90,7 +90,9 @@ fun StaticSceneBackdrop(
     }
     val topColor = Color(plan.topArgb)
     val midColor = Color(plan.midArgb)
-    val bottomColor = Color(plan.bottomArgb)
+    // 首页回退态（fadeOutProvider != null）底部与 live GL 全出血交接对齐：
+    // GL 在 hero 以下绘制 contentBottom scrim，静态回退底部改用同一色，交接无底部色带跳变。
+    val bottomColor = if (fadeOutProvider != null) Color(plan.contentBottomArgb) else Color(plan.bottomArgb)
     val layered = if (fadeOutProvider != null) {
         modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     } else {

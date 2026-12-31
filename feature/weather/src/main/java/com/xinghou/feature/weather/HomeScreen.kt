@@ -719,13 +719,6 @@ private fun HomePageContent(
     val persistentAlerts = remember(body.alerts) { body.alerts.filter { it.persistent } }
     val process = processSummary(body)
     val heroHeightPx = with(density) { heroHeight.toPx() }.coerceAtLeast(1f)
-    var localHeroBounds by remember { mutableStateOf(Rect.Zero) }
-    LaunchedEffect(isActiveHero, localHeroBounds) {
-        if (isActiveHero && localHeroBounds.width > 0f) {
-            onHeroBoundsChanged(localHeroBounds)
-            heroTransition?.heroRect = localHeroBounds
-        }
-    }
     // 滚动只把偏移与英雄区可见性写入桥接状态，不重组列表；出屏后会话停帧但保留 EGL 与最后一帧。
     LaunchedEffect(listState, scrollBridge, heroHeightPx) {
         if (scrollBridge == null) return@LaunchedEffect
@@ -760,12 +753,13 @@ private fun HomePageContent(
                         .fillMaxWidth()
                         .height(heroHeight)
                         .onGloballyPositioned { coordinates ->
+                            // heroRect/heroBounds 仅在事件回调与 draw/snapshotFlow 中读取（无组合期读者）：
+                            // 直接写入不触发重组；滚动期每帧边界变化不再拉起 LaunchedEffect
+                            // 逐帧重启与 HomePageContent 逐帧重组（P1 性能收敛）。
                             val bounds = coordinates.boundsInRoot()
-                            if (bounds != localHeroBounds) {
-                                localHeroBounds = bounds
-                            }
                             if (isActiveHero) {
                                 heroTransition?.heroRect = bounds
+                                onHeroBoundsChanged(bounds)
                             }
                         },
                 ) {

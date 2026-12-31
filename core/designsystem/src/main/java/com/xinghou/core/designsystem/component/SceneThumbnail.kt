@@ -88,7 +88,9 @@ fun SceneThumbnail(
                     plan = plan,
                     modifier = Modifier.fillMaxSize(),
                     overlayAlpha = 1f,
-                    anchorY = 0.25f,
+                    // 与 GL 定格帧（drawImageCover 默认 anchorY=0.5）同一竖向锚点：
+                    // 静态回退 → GL 首帧交接无构图跳变（旧 0.25 顶部偏置与 GL 帧错位）。
+                    anchorY = 0.5f,
                 )
             }
         }

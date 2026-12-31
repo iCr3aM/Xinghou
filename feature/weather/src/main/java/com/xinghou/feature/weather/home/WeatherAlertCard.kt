@@ -28,6 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.SubcomposeLayout
@@ -241,21 +245,31 @@ internal fun AlertCarousel(
                         fillHeight = true,
                     )
                 }
-                val position = pagerState.currentPage + pagerState.currentPageOffsetFraction
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     repeat(alerts.size) { index ->
-                        val proximity = (1f - kotlin.math.abs(position - index)).coerceIn(0f, 1f)
+                        // pager 偏移只在 draw 阶段读取：轮播拖动期间指示点不再逐帧重组/重测
+                        //（旧实现在 SubcomposeLayout 组合体内读 currentPageOffsetFraction）。
+                        // 槽位宽度固定，胶囊在槽内按邻近度伸缩，布局稳定无回流抖动。
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 2.dp)
                                 .height(4.dp)
-                                .width(6.dp + 12.dp * proximity)
-                                .clip(ShapeTokens.Full)
-                                .background(lerp(colors.inkTertiary.copy(alpha = 0.5f), colors.accentFunctional, proximity)),
+                                .width(18.dp)
+                                .drawBehind {
+                                    val position = pagerState.currentPage + pagerState.currentPageOffsetFraction
+                                    val proximity = (1f - kotlin.math.abs(position - index)).coerceIn(0f, 1f)
+                                    val dotWidth = 6.dp.toPx() + 12.dp.toPx() * proximity
+                                    drawRoundRect(
+                                        color = lerp(colors.inkTertiary.copy(alpha = 0.5f), colors.accentFunctional, proximity),
+                                        topLeft = Offset(center.x - dotWidth / 2f, center.y),
+                                        size = Size(dotWidth, size.height),
+                                        cornerRadius = CornerRadius(size.height / 2f),
+                                    )
+                                },
                         )
                     }
                 }
