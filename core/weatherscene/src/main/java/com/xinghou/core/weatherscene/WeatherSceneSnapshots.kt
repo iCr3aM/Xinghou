@@ -203,7 +203,7 @@ fun deterministicSceneTime(bodyId: String, epochMillis: Long): Float =
 
 /**
  * 定格帧实时相位桶：以 [bucketMillis]（默认 20s）粒度跟随 wall clock。
- * 透明竖屏帧（转场/横滑交接用）取该相位渲染，快照与 live GL 的云相/降水漂移
+ * 透明竖屏帧（转场/横滑交接用）取该相位渲染，定格帧与 live GL 的云相/降水漂移
  * 被压到桶粒度量级；桶粒度同时保证缓存 key 稳定，不会每帧失效。
  */
 fun liveBucketSceneTime(bodyId: String, epochMillis: Long, bucketMillis: Long = 20_000L): Float =

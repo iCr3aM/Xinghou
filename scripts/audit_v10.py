@@ -550,7 +550,7 @@ def main() -> int:
     home = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt")
     home_dir = ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home"
     home_hero = read(home_dir / "HomeHero.kt") if (home_dir / "HomeHero.kt").is_file() else ""
-    for needle in ["PinnedBlurHeader", "FooterNote", "FloatingDock", "MotionAnimatedVisibility", "fadeIn", "fadeOut",
+    for needle in ["PinnedBlurHeader", "FooterNote", "FloatingDock", "MotionAnimatedVisibility", "expandVertically", "shrinkVertically",
                    "SceneThemeResolver", "return@Box", "WeatherAlertCard",
                    "ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection"]:
         check(needle in home, "HomeScreen 含 " + needle, "")
@@ -675,8 +675,9 @@ def main() -> int:
     check("#080A0F" in read(ROOT / "app/src/main/res/values/themes.xml")
           and "SystemBarStyle.dark" in read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt"),
           "窗口底色与系统栏图标适配深色背景", "#080A0F + light icons")
-    check("MotionAnimatedVisibility" in home and "fadeIn" in home and "fadeOut" in home,
-          "吸顶栏带淡入淡出过渡", "MotionAnimatedVisibility")
+    check("MotionAnimatedVisibility" in home and "expandVertically" in home and "shrinkVertically" in home
+          and "fadeIn(tween(180))" not in home and "fadeOut(tween(140))" not in home,
+          "吸顶栏不透明底衬全程无 alpha 淡变（高度展开/收起过渡）", "MotionAnimatedVisibility")
     check("temperature_unit" in read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouContainer.kt")
           and "temperatureUnit" in read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/HomeViewModel.kt"),
           "温度单位切换与持久化已接入", "SharedPreferences + HomeViewModel")

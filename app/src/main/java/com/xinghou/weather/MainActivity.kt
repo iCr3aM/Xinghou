@@ -12,8 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -99,7 +98,9 @@ class MainActivity : ComponentActivity() {
                     if (navReady) XinghouNavHost(container = container)
                     MotionAnimatedVisibility(
                         visible = showSplash,
-                        exit = fadeOut(tween(160)),
+                        // 开屏为全不透明表面：淡出会让首页从背后透出（透底闪烁）。
+                        // 数据就绪后硬切进首页——首页已组合完毕，单帧替换无空白窗口。
+                        exit = ExitTransition.None,
                     ) {
                         SplashScreen(motionEnabled = motionEnabled)
                     }

@@ -159,8 +159,8 @@ fun XinghouSheet(
                 .then(if (fillHeight) Modifier.height(sheetMaxHeight) else Modifier)
                 .onSizeChanged { measuredHeightPx = it.height }
                 .graphicsLayer {
-                    val p = progress.value.coerceIn(0f, 1f)
-                    alpha = p
+                    // 面板本体不做 alpha 淡变：弹簧进出场期间保持完全不透明（位移进出场），
+                    // 淡变仅作用于 scrim，避免面板半透明透出下方页面文字。
                     val slidePx = if (measuredHeightPx > 0) measuredHeightPx.toFloat() else fallbackSlidePx
                     translationY = (1f - progress.value) * slidePx + dragAnim.value
                 }

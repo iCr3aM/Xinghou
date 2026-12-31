@@ -142,9 +142,9 @@ def audit_logic_guards() -> None:
           and "sceneTiltProvider" not in hero_src and "tiltProvider" not in hero_src
           and "cameraDistance = 14f" not in hero_src,
           "场景与传感器守卫：传感器倾斜视差已移除，Hero 不再承载场景图层", "HomeHero")
-    check("val themeColors = remember(activePageIndex, pageAccents)" in home_src
-          and "xinghouAnimateColorAsState(" not in home_src
-          and "CompositionLocalProvider(LocalXinghouColors provides themeColors)" in home_src
+    check("private fun SceneAccentTheme(" in home_src
+          and "xinghouAnimateColorAsState(targetAccent" in home_src
+          and "targetAccent = Color(pageAccents" in home_src
           and "homeBackdropAt(" in home_src and "interpolatePagerAccent(" not in home_src
           and "alpha = 1f - 0.45f * distance" not in home_src
           and "WeatherSceneHost(" in home_src and "rememberWeatherSceneSession(" in home_src
@@ -1312,14 +1312,14 @@ def check_task7_guards(files: dict[str, str]) -> list[tuple[str, bool, str]]:
     ))
 
     theme_checks = {
-        "主题色按停稳页静态派发": "val themeColors = remember(activePageIndex, pageAccents)" in home
+        "主题色随停稳页连续过渡（作用域隔离）": "private fun SceneAccentTheme(" in home
             and "xinghouColors(" in home
-            and "CompositionLocalProvider(LocalXinghouColors provides themeColors)" in home,
-        "移除逐帧全局颜色动画": "xinghouAnimateColorAsState(" not in home and "animateColorAsState(" not in home
-            and "MotionTokens.Transition.color" not in home and "sharedColors" not in home,
+            and "CompositionLocalProvider(LocalXinghouColors provides colors)" in home,
+        "颜色动画仅在 provider 容器内（拖动期零重组）": "xinghouAnimateColorAsState(targetAccent" in home
+            and "sharedColors" not in home,
         "整页背景按分页偏移连续插值": "homeBackdropAt(" in home
             and "pagerState.currentPageOffsetFraction" in home and "drawBehind {" in home,
-        "Dock 与 Sheet 共享主题": "themeColors" in home and "FloatingDock(" in home and "FifteenDaySheet(" in home,
+        "Dock 与 Sheet 共享主题": "targetAccent" in home and "FloatingDock(" in home and "FifteenDaySheet(" in home,
     }
     results.append((
         "Task 7 守卫：U14 首页主题静态派发无逐帧全局重组且无每页孤立动画",

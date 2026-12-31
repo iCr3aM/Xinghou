@@ -2,8 +2,8 @@ package com.xinghou.feature.weather
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -418,7 +418,7 @@ fun HomeScreen(
         }
         // 空闲时为当前与相邻目的地预取同源 GL 定格帧：收起过渡与横向跟手背景直接命中缓存。
         // key 用 ids 签名替代列表实例：天气 60s 刷新不应重置 180ms 预取延迟。
-        // 周期刷新（20s）：透明竖屏帧按 live 相位 20s 桶轮换 key，定期重取使快照与 live GL
+        // 周期刷新（20s）：透明竖屏帧按 live 相位 20s 桶轮换 key，定期重取使定格帧与 live GL
         // 的云相漂移始终收敛在约一个桶粒度内，转场/横滑交接帧不再携带陈旧相位。
         val livePagePlans by rememberUpdatedState(pagePlans)
         LaunchedEffect(
@@ -523,6 +523,7 @@ fun HomeScreen(
                             scene = scene,
                             unit = unit,
                             heroHeight = heroHeight,
+                            statusBarInsetDp = statusBarInset,
                             pagePlan = pagePlans.getOrElse(pageIndex) { activePlan },
                             scrollBridge = if (pageIndex == activePageIndex) scrollBridge else null,
                             heroTransition = heroTransition,
@@ -639,6 +640,7 @@ private fun HomePageContent(
     scene: SceneThemeSpec,
     unit: TemperatureUnit,
     heroHeight: Dp,
+    statusBarInsetDp: Dp,
     pagePlan: FramePlan,
     scrollBridge: SceneScrollBridge?,
     heroTransition: SceneHeroTransitionState?,
@@ -662,7 +664,9 @@ private fun HomePageContent(
         WindowInsets.navigationBars.getBottom(this).toDp()
     }
     val listBottomPadding = LayoutTokens.dockOverlayHeight + LayoutTokens.listBottomInset + navigationBottomInset
-    val headerThresholdPx = with(density) { LayoutTokens.topBlurBarHeight.toPx() }.toInt()
+    // 阈值 = 状态栏 + 吸顶栏内容高度：与吸顶栏真实遮挡高度（statusBarsPadding + 56dp）几何一致，
+    // 消除吸顶栏提前约一个状态栏高度出现、遮住尚未滚到位的场景顶部。
+    val headerThresholdPx = with(density) { (LayoutTokens.topBlurBarHeight + statusBarInsetDp).toPx() }.toInt()
     val showHeader by remember(headerThresholdPx) {
         derivedStateOf {
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > headerThresholdPx
@@ -908,10 +912,12 @@ private fun HomePageContent(
             }
         }
 
+        // 吸顶栏：不透明底衬不做整层 alpha 淡入淡出（过渡期整栏半透明透出滚动正文残片），
+        // 改用高度展开/收起，底衬全程不透明、无透底窗口。
         MotionAnimatedVisibility(
             visible = showHeader,
-            enter = fadeIn(tween(180)),
-            exit = fadeOut(tween(140)),
+            enter = expandVertically(MotionTokens.Content.expand),
+            exit = shrinkVertically(MotionTokens.Content.expand),
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             PinnedBlurHeader(

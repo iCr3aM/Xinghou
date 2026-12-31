@@ -39,17 +39,20 @@ fun SplashScreen(
             progress.animateTo(1f, tween(480, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)))
         }
     }
-    val p = progress.value
-    val ease = CubicBezierEasing(0.22f, 1f, 0.36f, 1f).transform(p)
     Canvas(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF080A0F), Color(0xFF0E1117), Color(0xFF080A0F))))
             .graphicsLayer {
+                // 动画值只在 layer/draw 阶段读取：旧实现在组合期读 Animatable.value，
+                // 480ms 进场每帧重组 Splash。
+                val ease = CubicBezierEasing(0.22f, 1f, 0.36f, 1f).transform(progress.value)
                 scaleX = 0.86f + 0.14f * ease
                 scaleY = 0.86f + 0.14f * ease
             },
     ) {
+        val p = progress.value
+        val ease = CubicBezierEasing(0.22f, 1f, 0.36f, 1f).transform(p)
         val w = size.width
         val h = size.height
         val center = Offset(w * 0.5f, h * 0.47f)

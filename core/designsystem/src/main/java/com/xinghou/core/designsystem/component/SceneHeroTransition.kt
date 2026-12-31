@@ -348,7 +348,7 @@ fun SceneHeroTransitionOverlay(
                 ((0.65f - p) / 0.50f).coerceIn(0f, 1f)
             }
             if (wideCardImage != null || heroImage != null) {
-                // 统一「卡帧在下、Hero 顶裁帧按 heroMix 交叉淡化在上」：快照迟到时平滑汇入当前
+                // 统一「卡帧在下、Hero 顶裁帧按 heroMix 交叉淡化在上」：定格帧迟到时平滑汇入当前
                 // 画面，不再发生单图/fallback 分支硬切换；始终等比覆盖裁剪，不改变画面宽高比。
                 if (wideCardImage != null) {
                     drawImageCover(

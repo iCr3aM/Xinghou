@@ -42,48 +42,54 @@ fun PinnedBlurHeader(
         LayoutTokens.pageHorizontalPadding
     }
     val interaction = remember { MutableInteractionSource() }
+    // 不透明底衬在最外层且不做任何变换/淡变：彻底遮蔽滚动内容、过渡期不透明；
+    // 按压缩放只作用于内层内容盒（无底衬），底色下缘不再随按压回缩。
     Box(
         modifier = modifier
             .fillMaxWidth()
-            // 不透明底色彻底遮蔽滚动内容，避免半透明吸顶栏透出正文残影（不引入模糊采样）。
-            .background(colors.canvas)
-            .statusBarsPadding()
-            .height(LayoutTokens.topBlurBarHeight)
-            .xinghouClickable(
-                onClick = { onClick?.invoke() },
-                enabled = onClick != null,
-                pressedScale = 0.99f,
-                contentDescription = if (onClick != null) "快速切换或管理目的地" else null,
-            ),
-        contentAlignment = Alignment.Center,
+            .background(colors.canvas),
     ) {
-        Row(
+        Box(
             modifier = Modifier
-                .widthIn(max = LayoutTokens.contentMaxWidth)
                 .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(horizontal = pagePadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start,
+                .statusBarsPadding()
+                .height(LayoutTokens.topBlurBarHeight)
+                .xinghouClickable(
+                    onClick = { onClick?.invoke() },
+                    enabled = onClick != null,
+                    pressedScale = 0.99f,
+                    contentDescription = if (onClick != null) "快速切换或管理目的地" else null,
+                ),
+            contentAlignment = Alignment.Center,
         ) {
-            val titleWidth = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2 - 22.dp
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .widthIn(max = LayoutTokens.contentMaxWidth)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .padding(horizontal = pagePadding),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start,
             ) {
-                XinghouText(
-                    text = title,
-                    role = AdaptiveTextTokens.PinnedTitle,
-                    color = colors.inkPrimary,
-                    fontWeight = FontWeight.SemiBold,
-                    maxWidth = titleWidth.coerceAtLeast(120.dp),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (onClick != null) {
-                    Spacer(Modifier.size(4.dp))
-                    ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN, Modifier.size(18.dp), color = colors.inkSecondary)
+                val titleWidth = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2 - 22.dp
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    XinghouText(
+                        text = title,
+                        role = AdaptiveTextTokens.PinnedTitle,
+                        color = colors.inkPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                        maxWidth = titleWidth.coerceAtLeast(120.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (onClick != null) {
+                        Spacer(Modifier.size(4.dp))
+                        ObservatoryGlyph(ObservatoryIcon.CHEVRON_DOWN, Modifier.size(18.dp), color = colors.inkSecondary)
+                    }
                 }
             }
         }

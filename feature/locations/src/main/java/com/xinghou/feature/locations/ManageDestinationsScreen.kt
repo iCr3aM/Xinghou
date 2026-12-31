@@ -580,8 +580,9 @@ fun LocationsRoute(
         }
         MotionAnimatedVisibility(
             visible = undoBody != null,
-            enter = fadeIn(MotionTokens.Content.enter) + slideInVertically(tween(260, easing = MotionTokens.EasingEmphasized)) { it / 3 },
-            exit = fadeOut(MotionTokens.Content.exit) + slideOutVertically(tween(180, easing = MotionTokens.EasingEmphasized)) { it / 3 },
+            // 撤销条为不透明底板：不做整层 alpha 淡变（短暂透底），仅位移进出。
+            enter = slideInVertically(tween(260, easing = MotionTokens.EasingEmphasized)) { it / 3 },
+            exit = slideOutVertically(tween(180, easing = MotionTokens.EasingEmphasized)) { it / 3 },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
