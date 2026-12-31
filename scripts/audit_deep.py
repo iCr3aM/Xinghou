@@ -156,7 +156,7 @@ def audit_logic_guards() -> None:
     check("class SceneSession(" in session_src and "SceneEglCore" in session_src
           and "Choreographer" in session_src and "Looper.loop()" in session_src
           and "fun attachSurface(" in session_src and "fun detachSurface(" in session_src
-          and "fun requestSnapshot(" in session_src and "glReadPixels" not in session_src
+          and "fun requestSnapshotFor(" in session_src and "glReadPixels" not in session_src
           and "AndroidEmbeddedExternalSurface" not in session_src
           and "setPlan(" in session_src and "setPaused(" in session_src and "setVisible(" in session_src
           and "WeatherSceneLog.glInit(" in session_src,
@@ -164,7 +164,7 @@ def audit_logic_guards() -> None:
           "SceneSession + SceneEglCore")
     check("SceneSessionCallbacks" in session_src and "onSurfaceAttached" in session_src
           and "onSurfaceLost" in session_src and "onError" in session_src
-          and "requestSnapshot(" in session_src and "showFallback" in ui_src and "StaticSceneBackdrop(" in ui_src,
+          and "requestSnapshotFor(" in session_src and "showFallback" in ui_src and "StaticSceneBackdrop(" in ui_src,
           "回退守卫：首帧/Surface 丢失/GL 失败均用同源静态回退覆盖，不重建第二上下文",
           "WeatherSceneUi fallback")
     adapter_src = read("core/weatherscene/src/main/java/com/xinghou/core/weatherscene/WeatherSceneAdapter.kt")

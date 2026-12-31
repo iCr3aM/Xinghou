@@ -493,6 +493,7 @@ fun HomeScreen(
                     pagePlans = pagePlans,
                     snapshots = pageSnapshots,
                     coverAlpha = { swipeCover.value },
+                    heroFraction = heroFraction,
                     modifier = Modifier.fillMaxSize(),
                 )
                 HorizontalPager(

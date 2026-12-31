@@ -198,7 +198,7 @@
 | 批次 | 落地内容 | 验证证据 |
 |---|---|---|
 | Task 1 | `PagerSettlementPolicy`（`shouldSnapOffset`/`allowAnimatedExternalScroll`/`swipeLayers`）+ `HomeScreen` 停稳归零、过渡期禁止 `animateScrollToPage` | `core:domain` 188/0（含 2000 步随机事件收敛单测）、`audit_weatherscene` 55/0 |
-| Task 2 | `PageSwipeBackdrop` 两段淡出/淡入 + 背景桥接；`SwipeAtmosphereLayer` 页面级前景层；`ClimateForegroundOverlay` 覆盖期交棒 | `audit_weatherscene` 56/0，模拟器横滑中间帧 `docs/screenshots/20261230_swipe_transition/02_mid_swipe.png` 无竖缝 |
+| Task 2 | `PageSwipeBackdrop` 两段淡出/淡入 + 背景桥接；`SwipeAtmosphereLayer` 页面级前景层；`ClimateForegroundOverlay` 覆盖期交棒 | `audit_weatherscene` 56/0，模拟器横滑中间帧（截图已随 2026-12-31 清理移除）无竖缝 |
 | Task 3 | `gasDeckScene` 统一世界坐标（以大红斑经度为中心）、`applyCloudBank` 参考竖屏世界尺度、`deterministicSceneTime` 同源相位 | `core:weatherscene` 14/0、`audit_deep` 175/0，木星卡片/首页截图 `04_manage_cards.png` / `05_jupiter_home.png` 同色带同红斑、卡片显示更宽经度带 |
 | Task 4 | 快照缓存改 3MB 卡片池 + 5MB 竖屏池、可见±1 行预热、正文后段 layer 淡入、快速连点同目标 120ms 锁 | `audit_weatherscene` 58/0，10/10 目的地不再互相淘汰 |
 | Task 5 | 开屏 480ms、首页延后组合、云片 mipmap 延后首帧、前景纹理 360 宽 | 模拟器 force-stop 冷启动 `Displayed` 899/935/773ms → 549/522ms，`Choreographer: Skipped 34 frames` → 0 |

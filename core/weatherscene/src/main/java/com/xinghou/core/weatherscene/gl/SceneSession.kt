@@ -1,5 +1,4 @@
 package com.xinghou.core.weatherscene.gl
-
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.opengl.EGL14
@@ -225,27 +224,6 @@ class SceneSession(
         }
     }
 
-    /** 读取当前帧为位图（转场定格用），在 GL 线程读像素后主线程回调；无表面时返回 null。 */
-    fun requestSnapshot(callback: (Bitmap?) -> Unit) {
-        if (!tier.usesGl || released.get() || failed) {
-            mainHandler.post { callback(null) }
-            return
-        }
-        post {
-            if (released.get() || failed) {
-                mainHandler.post { callback(null) }
-                return@post
-            }
-            val bitmap = try {
-                drawSnapshot()
-            } catch (t: Throwable) {
-                WeatherSceneLog.error(tier, "snapshot failed: ${t.javaClass.simpleName}: ${t.message}")
-                null
-            }
-            mainHandler.post { callback(bitmap) }
-        }
-    }
-
     fun release() {
         if (!released.compareAndSet(false, true)) return
         val h = synchronized(lock) { handler }
@@ -437,21 +415,6 @@ class SceneSession(
             throw SceneGlException("eglSwapBuffers failed: $error")
         }
         return true
-    }
-
-    private fun drawSnapshot(): Bitmap? {
-        if (!attached || failed) return null
-        val core = egl ?: return null
-        val prog = program ?: return null
-        if (!core.hasSurface) return null
-        val width = core.surfaceWidth().takeIf { it > 0 } ?: fallbackWidth
-        val height = core.surfaceHeight().takeIf { it > 0 } ?: fallbackHeight
-        if (width <= 0 || height <= 0) return null
-        prog.draw(currentPlan, width, height, elapsedSeconds + phaseBaseSeconds, scrollFraction, heroFraction)
-        val bitmap = prog.readPixels(width, height)
-        core.swapBuffers()
-        if (bitmap != null) WeatherSceneLog.snapshot(tier, width, height)
-        return bitmap
     }
 
     private fun cleanupGl() {

@@ -421,7 +421,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         const val GL_FRAMEBUFFER_COMPLETE = 0x8CD5
 
         val UNIFORM_NAMES = arrayOf(
-            "uResolution", "uTime", "uAspect", "uParallax", "uFadeStart", "uFadeEnd", "uLite",
+            "uResolution", "uTime", "uAspect", "uParallax", "uFadeStart", "uFadeEnd", "uFullBleed", "uLite",
             "uTop", "uMid", "uBottom", "uContentTop", "uContentMid", "uContentBottom",
             "uSunColor", "uHazeColor", "uCloudLight", "uCloudDark", "uCloudColor",
             "uSunPos", "uSunAngularDeg", "uMoonPos", "uMode", "uDeckStyle", "uDaylight", "uTwilight", "uNight", "uExposure",

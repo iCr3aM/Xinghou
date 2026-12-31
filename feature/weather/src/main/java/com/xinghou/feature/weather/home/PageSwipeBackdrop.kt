@@ -32,6 +32,7 @@ internal fun PageSwipeBackdrop(
     pagePlans: List<FramePlan>,
     snapshots: Map<String, ImageBitmap>,
     coverAlpha: () -> Float,
+    heroFraction: Float = 0.62f,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
@@ -102,6 +103,22 @@ internal fun PageSwipeBackdrop(
                     endY = h,
                 ),
                 alpha = (cover * layers.bridgeBlur).coerceIn(0f, 1f),
+            )
+        }
+        // hero 分界以下补不透明连续插值渐变：live GL 已是全出血一体场景（旧页场景 +
+        // 新页 scrim），横滑中若靠定格帧透明区露出 live，内容底色会在停稳瞬间跳色，
+        // 违背"整页背景按分页偏移连续插值"拍板；此层保证覆盖期内容底色连续，
+        // 停稳后 cover 淡出交接给 GL 新页 scrim（同色系无缝）。
+        val heroPx = (h * heroFraction.coerceIn(0.05f, 1f)).coerceIn(0f, h)
+        if (heroPx < h - 1f) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(0f to top, 0.5f to mid, 1f to bottom),
+                    startY = 0f,
+                    endY = h,
+                ),
+                topLeft = Offset(0f, heroPx),
+                size = Size(w, h - heroPx),
             )
         }
     }

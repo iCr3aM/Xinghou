@@ -128,6 +128,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** 省电模式等可能把窗口切回低刷新档，回前台时重申最高刷新率请求。 */
+    override fun onResume() {
+        super.onResume()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            requestPeakRefreshRate()
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
