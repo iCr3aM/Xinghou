@@ -44,8 +44,10 @@ android {
     buildTypes {
         // release 启用 R8 收缩/优化：离线构建由根 build.gradle.kts 跳过 lint/注解提取任务，
         // 实测 debug APK 14.6MB → release 6.2MB，冷启动 Displayed 522ms → 193ms。
+        // 使用 debug 签名便于本机安装体验（正式发布需替换正式签名配置）。
         release {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -102,4 +104,17 @@ configurations.configureEach {
         "androidx.compose.ui:ui-test-manifest:1.7.5",
         "androidx.compose.ui:ui-test-junit4:1.7.5",
     )
+}
+// 把签名后的 release APK 导出为根目录 XingHou.apk（显眼位置，直接安装体验）。
+tasks.register("exportXinghouApk") {
+    group = "build"
+    description = "Assemble release and export the signed APK to the project root as XingHou.apk"
+    dependsOn("assembleRelease")
+    // 用 doLast 直接复制：仓库根目录含 Gradle 无法跟踪的系统文件，且避免与 AGP listing 任务输出目录冲突。
+    doLast {
+        val apk = layout.buildDirectory.file("outputs/apk/release/app-release.apk").get().asFile
+        if (!apk.isFile) throw GradleException("release APK not found: $apk")
+        apk.copyTo(rootProject.projectDir.resolve("XingHou.apk"), overwrite = true)
+        logger.lifecycle("XingHou.apk exported -> ${rootProject.projectDir.resolve("XingHou.apk")}")
+    }
 }
