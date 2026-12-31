@@ -111,12 +111,16 @@ class SceneSession(
         if (visible == value) return
         visible = value
         post {
-            if (released.get()) return@post
+            if (released.get() || failed) return@post
             if (value) {
                 lastFrameNanos = 0L
                 if (attached && !paused) scheduleNextFrame()
             } else {
                 removeFrameCallback()
+                // 滚动出 Hero 后必须补画一次最新 viewport 的最终帧，否则残留旧云带（图 3 残影）。
+                if (attached && !paused) {
+                    if (!drawFrame()) handleSurfaceLostDuringDraw()
+                }
             }
         }
     }
@@ -127,7 +131,7 @@ class SceneSession(
         if (this.heroFraction == clampedHero && this.scrollFraction == clampedScroll) return
         this.heroFraction = clampedHero
         this.scrollFraction = clampedScroll
-        post { if (attached && (paused || !visible)) drawFrame() }
+        post { if (attached && !failed && !released.get() && (paused || !visible)) drawFrame() }
     }
 
     fun attachSurface(surface: Surface, width: Int, height: Int, plan: FramePlan? = null) {

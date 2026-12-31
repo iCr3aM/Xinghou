@@ -9,12 +9,52 @@ import java.util.Random
 class PagerSettlementPolicyTest {
 
     @Test
-    fun snapsSmallResidualOffsetWhenIdle() {
+    fun snapsAnyResidualOffsetWhenIdle() {
+        assertTrue(shouldSnapOffset(0.0006f, isScrollInProgress = false))
         assertTrue(shouldSnapOffset(0.016f, isScrollInProgress = false))
         assertTrue(shouldSnapOffset(-0.016f, isScrollInProgress = false))
+        // 用户截图实测残留约 0.028（14px/497px）也必须归零
+        assertTrue(shouldSnapOffset(0.028f, isScrollInProgress = false))
+        assertTrue(shouldSnapOffset(0.28f, isScrollInProgress = false))
         assertFalse(shouldSnapOffset(0.016f, isScrollInProgress = true))
-        assertFalse(shouldSnapOffset(0.25f, isScrollInProgress = false))
+        assertFalse(shouldSnapOffset(0.28f, isScrollInProgress = true))
         assertFalse(shouldSnapOffset(0f, isScrollInProgress = false))
+        assertFalse(shouldSnapOffset(0.0001f, isScrollInProgress = false))
+    }
+
+    @Test
+    fun coverStateUsesSameIdleThresholdAsSnap() {
+        assertTrue(isPagerCovered(0.2f, isScrollInProgress = true))
+        assertTrue(isPagerCovered(0.016f, isScrollInProgress = false))
+        assertFalse(isPagerCovered(0.0001f, isScrollInProgress = false))
+        assertFalse(isPagerCovered(0f, isScrollInProgress = false))
+    }
+
+    @Test
+    fun swipeFrameHandlesForwardAndBackwardDirection() {
+        // 滑向下一页：当前页 2 为旧页，3 为新页，进度随 offset 增大
+        val forwardStart = swipeFrame(currentPage = 2, offsetFraction = 0f, pageCount = 5)
+        assertEquals(2, forwardStart.outgoingPage)
+        assertEquals(3, forwardStart.incomingPage)
+        assertEquals(0f, forwardStart.progress, 0.001f)
+        assertEquals(-1f, forwardStart.direction, 0.001f)
+        val forwardMid = swipeFrame(currentPage = 2, offsetFraction = 0.3f, pageCount = 5)
+        assertEquals(2, forwardMid.outgoingPage)
+        assertEquals(3, forwardMid.incomingPage)
+        assertEquals(0.3f, forwardMid.progress, 0.001f)
+
+        // 滑回上一页：当前页 2 为旧页，1 为新页，进度随 |offset| 增大
+        val backStart = swipeFrame(currentPage = 2, offsetFraction = -0.01f, pageCount = 5)
+        assertEquals(2, backStart.outgoingPage)
+        assertEquals(1, backStart.incomingPage)
+        assertEquals(0.01f, backStart.progress, 0.001f)
+        assertEquals(1f, backStart.direction, 0.001f)
+        val backMid = swipeFrame(currentPage = 2, offsetFraction = -0.4f, pageCount = 5)
+        assertEquals(2, backMid.outgoingPage)
+        assertEquals(1, backMid.incomingPage)
+        assertEquals(0.4f, backMid.progress, 0.001f)
+        assertEquals(0.6f, backMid.spatialT, 0.001f)
+        assertTrue(backMid.leftPage == 1 && backMid.rightPage == 2)
     }
 
     @Test

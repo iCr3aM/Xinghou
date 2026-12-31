@@ -99,6 +99,7 @@ import com.xinghou.core.domain.climate.processSummary
 import com.xinghou.core.domain.destinations.PagerSyncDecision
 import com.xinghou.core.domain.destinations.allowAnimatedExternalScroll
 import com.xinghou.core.domain.destinations.decidePagerSync
+import com.xinghou.core.domain.destinations.isPagerCovered
 import com.xinghou.core.domain.destinations.nextPreviousSettledId
 import com.xinghou.core.domain.destinations.shouldSnapOffset
 import com.xinghou.core.domain.repository.SettingsRepository
@@ -134,8 +135,8 @@ import com.xinghou.feature.weather.home.ProcessCard
 import com.xinghou.feature.weather.home.SwipeAtmosphereLayer
 import com.xinghou.feature.weather.home.ThreeDaySection
 import com.xinghou.feature.weather.home.WeatherAlertCard
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlin.math.abs
 import kotlin.math.floor
 
 internal data class HomeBackdropColors(val top: Color, val mid: Color, val bottom: Color)
@@ -384,15 +385,16 @@ fun HomeScreen(
         val sceneCoveredPause by rememberUpdatedState(paused || !sceneForeground)
         LaunchedEffect(pagerState, sceneSession) {
             snapshotFlow {
-                val covered = pagerState.isScrollInProgress || abs(pagerState.currentPageOffsetFraction) > 0.001f
+                val covered = isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)
                 covered to pagerState.settledPage
-            }.distinctUntilChanged().collect { (covered, _) ->
+            }.distinctUntilChanged().collectLatest { (covered, _) ->
                 if (covered) {
                     swipeCover.snapTo(1f)
                     if (!sceneCoveredPause) sceneSession?.setPaused(true)
                 } else {
+                    // collectLatest：新的拖动立即取消停稳延迟/淡出动画，避免覆盖层滞后闪帧。
                     kotlinx.coroutines.delay(60)
-                    if (!pagerState.isScrollInProgress && abs(pagerState.currentPageOffsetFraction) <= 0.001f) {
+                    if (!isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)) {
                         if (!sceneCoveredPause) sceneSession?.setPaused(false)
                         swipeCover.animateTo(0f, tween(140, easing = MotionTokens.EasingEffects))
                     }
