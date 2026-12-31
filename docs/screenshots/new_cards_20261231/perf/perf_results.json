@@ -1,0 +1,155 @@
+{
+  "scene_paths": {
+    "log": "scene_paths_log.txt",
+    "lines": [
+      "12-26 12:00:02.549  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=EARTH_NIGHT_CLOUD shader=sky tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:02.720  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=MARS_TWILIGHT shader=sky tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:02.721  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=MARS_TWILIGHT shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:02.804  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=MOON_NIGHT shader=sky tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:03.507  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=EARTH_NIGHT_CLOUD shader=sky tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:03.807  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=MOON_NIGHT shader=sky tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:03.875  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:03.877  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:04.004  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=MARS_TWILIGHT shader=sky tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:07.029  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=MARS_TWILIGHT shader=sky tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:07.751  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=EARTH_NIGHT_CLOUD shader=sky tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:08.821  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=EARTH_NIGHT_CLOUD shader=sky tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:09.567  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=MOON_NIGHT shader=sky tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:10.653  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=MOON_NIGHT shader=sky tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:11.400  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:11.400  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:17.065  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:17.066  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:17.080  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:17.081  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:19.998  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:19.998  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:20.014  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:20.014  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:22.948  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:22.948  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:22.963  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:22.964  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:25.898  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:25.898  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:25.914  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:25.914  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:28.898  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:28.899  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:28.914  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:28.914  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:32.145  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:32.147  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:32.175  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:32.175  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:35.348  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:35.349  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:35.365  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:35.366  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:38.382  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:38.382  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:38.398  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:38.399  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:41.414  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:41.415  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:41.431  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:41.431  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:44.515  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:44.515  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:44.531  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:44.532  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:47.684  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:47.685  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:47.704  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:47.704  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:50.948  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:50.948  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:50.963  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:50.964  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:53.528  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:53.530  3064  3064 I XinghouScene: path=AGSL quality=LOW sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=0.5,steps=5,layers=2,animate=true]",
+      "12-26 12:00:57.199  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=deck tier=[scale=1.0,steps=5,layers=2,animate=true]",
+      "12-26 12:00:57.199  3064  3064 I XinghouScene: path=AGSL quality=HIGH sdk=35 kind=JUPITER_BANDS shader=veil tier=[scale=1.0,steps=5,layers=2,animate=true]"
+    ],
+    "has_agsl_high": true,
+    "has_unavailable": false
+  },
+  "cold_start": {
+    "runs": [
+      {
+        "run": 1,
+        "total_time_ms": 1197,
+        "wait_time_ms": 1199
+      },
+      {
+        "run": 2,
+        "total_time_ms": 1260,
+        "wait_time_ms": 1263
+      },
+      {
+        "run": 3,
+        "total_time_ms": 1226,
+        "wait_time_ms": 1227
+      },
+      {
+        "run": 4,
+        "total_time_ms": 1164,
+        "wait_time_ms": 1165
+      },
+      {
+        "run": 5,
+        "total_time_ms": 1384,
+        "wait_time_ms": 1385
+      }
+    ],
+    "median_total_ms": 1226,
+    "home_ready_after_launch_ms": 3444
+  },
+  "gfx": [
+    {
+      "total_frames": 650,
+      "janky_frames": 6,
+      "janky_percent": 0.92,
+      "p50": 18,
+      "p90": 23,
+      "p95": 29,
+      "p99": 34,
+      "name": "home_scroll"
+    },
+    {
+      "total_frames": 801,
+      "janky_frames": 12,
+      "janky_percent": 1.5,
+      "p50": 17,
+      "p90": 21,
+      "p95": 22,
+      "p99": 32,
+      "name": "hourly_scroll"
+    },
+    {
+      "total_frames": 1301,
+      "janky_frames": 2,
+      "janky_percent": 0.15,
+      "p50": 20,
+      "p90": 23,
+      "p95": 24,
+      "p99": 27,
+      "name": "fifteen_day_scroll"
+    },
+    {
+      "total_frames": 658,
+      "janky_frames": 17,
+      "janky_percent": 2.58,
+      "p50": 19,
+      "p90": 34,
+      "p95": 34,
+      "p99": 48,
+      "name": "pager_switch"
+    }
+  ],
+  "memory": {
+    "pss_initial_kb": 132528,
+    "pss_after_switches_kb": 136773,
+    "growth_percent": 3.2
+  }
+}

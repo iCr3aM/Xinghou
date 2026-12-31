@@ -125,7 +125,7 @@ object SpecialWeatherEngine {
         // Luhman 16B：Teff ~1,200–1,300 K，HST 光变 7–11%，自转 5.28 h（变云）。
         "star_luhman_16b" to Profile(Pattern.BROWN_DWARF, 1250.0, 60.0, 5.28, 0.30, "DETERMINISTIC", "云带环流", "变云 光变", PillKind.TEMPERATURE, "SOLAR_DAY"),
         // 船帆座脉冲星：表面约 0.68 MK（磁场氢大气模型，Chandra）；P=89.3 ms；glitch 约每 3 年（WATCH）。
-        "vela_pulsar" to Profile(Pattern.PULSAR, 680000.0, 0.0, 24.0, 0.45, "DETERMINISTIC", "脉冲星风 0.7c", "glitch 约每 3 年", PillKind.RADIATION, "NONE", null, null, watchRate("")),
+        "vela_pulsar" to Profile(Pattern.PULSAR, 680000.0, 0.0, 24.0, 0.45, "DETERMINISTIC", "脉冲星风 0.7c", "自转突增 约每 3 年", PillKind.RADIATION, "NONE", null, null, watchRate("")),
         // JWST @ 日地 L2：热侧 300 K / 冷侧 40 K，五层遮阳板 200 kW→约 1 W；晕轨道约 6 个月。
         "jwst_l2" to Profile(Pattern.PROBE, 170.0, 130.0, 24.0, 0.50, "DETERMINISTIC", "无风 深空", "遮阳板 能量漏斗", PillKind.TEMPERATURE, "NONE"),
         // 系外行星批次 C（2026-12-31 调研口径）：TRAPPIST-1 家族 + 裸岩 + 热木星 + 宜居带候选
@@ -141,8 +141,8 @@ object SpecialWeatherEngine {
         "trappist_1g" to Profile(Pattern.HABITABLE, 181.0, 12.0, 296.45, 0.60, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "ORBIT"),
         // TRAPPIST-1h：Teq ≈ 148 K（宜居带外缘）；轨道 18.773 天。
         "trappist_1h" to Profile(Pattern.ICE, 148.0, 10.0, 450.55, 0.25, "DETERMINISTIC", "无大气 静风", "寒冷 候选", PillKind.TEMPERATURE, "ORBIT"),
-        // LHS 3844b：Spitzer 昼侧 770 K、夜侧近室温坍缩（裸岩无热点偏移）；轨道 0.4465 天。
-        "lhs_3844b" to Profile(Pattern.BARE_ROCK, 410.0, 360.0, 10.72, 0.30, "DETERMINISTIC", "无大气 静风", "裸岩 无热点偏移", PillKind.TEMPERATURE, "ORBIT"),
+        // LHS 3844b：Spitzer 昼侧 770 K、夜侧坍缩至近室温约 300 K（裸岩无热点偏移）；轨道 0.4465 天。
+        "lhs_3844b" to Profile(Pattern.BARE_ROCK, 535.0, 235.0, 10.72, 0.30, "DETERMINISTIC", "无大气 静风", "裸岩 无热点偏移", PillKind.TEMPERATURE, "ORBIT"),
         // Kepler-10b：昼侧 >1,370 °C 岩浆海并拖出岩石蒸气彗尾；轨道 0.8375 天。
         "kepler_10b" to Profile(Pattern.LAVA, 1700.0, 250.0, 20.10, 0.40, "DETERMINISTIC", "岩浆蒸汽 外流", "岩浆海 彗尾", PillKind.TEMPERATURE, "ORBIT"),
         // WASP-121b：昼侧约 2,700 K / 夜侧约 1,800 K；金属云与刚玉"宝石雨"、水循环（HST/JWST 口径）；轨道 1.2747 天。
@@ -152,10 +152,10 @@ object SpecialWeatherEngine {
         // TOI-700 d：Teq ≈ 269 K（TESS 宜居带候选）；轨道 37.42 天。
         "toi_700_d" to Profile(Pattern.HABITABLE, 269.0, 15.0, 898.1, 0.40, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "NONE"),
         // Ross 128b：Teq ≈ 213–301 K（M 矮星耀发风险）；轨道 9.86 天。
-        "ross_128b" to Profile(Pattern.HABITABLE, 260.0, 45.0, 236.6, 0.20, "DETERMINISTIC", "环星气流", "耀发风险", PillKind.RADIATION, "ORBIT"),
+        "ross_128b" to Profile(Pattern.HABITABLE, 260.0, 45.0, 236.6, 0.20, "DETERMINISTIC", "环星气流", "M 矮星 耀发", PillKind.RADIATION, "ORBIT"),
         // 人造天体批次 D（2026-12-31 调研口径）：旅行者 1/2 + 先驱者 10/11（合并卡"旅行者号与日球层顶"已拆分移除）
         // 旅行者 1 号：VLISM 等离子体约 4 万 K（Richardson 2019 区间 3–5 万 K）；2026-11 达一光日（约 172.5 AU）；巡航 17 km/s。
-        "voyager_1" to Profile(Pattern.DEEP_PROBE, 40000.0, 5000.0, 24.0, 0.20, "DETERMINISTIC", "巡航 17 km/s", "一光日 之远", PillKind.TEMPERATURE, "NONE"),
+        "voyager_1" to Profile(Pattern.DEEP_PROBE, 40000.0, 5000.0, 24.0, 0.20, "DETERMINISTIC", "巡航 17 km/s", "距地 一光日", PillKind.TEMPERATURE, "NONE"),
         // 旅行者 2 号：穿越日球层顶时 PLS 原位实测 3–5 万 K（Richardson 2019）；约 143 AU；巡航 15 km/s。
         "voyager_2" to Profile(Pattern.DEEP_PROBE, 40000.0, 7000.0, 24.0, 0.60, "DETERMINISTIC", "巡航 15 km/s", "穿越 日球层顶", PillKind.TEMPERATURE, "NONE"),
         // 先驱者 10 号：2003 年最后信号后静默；RTG 核心余温约 800 K 为模型推算（SNAP-19 热端设计值）；约 139 AU；漂航 12 km/s。
@@ -386,21 +386,17 @@ object SpecialWeatherEngine {
             Pattern.PROBE -> if (phase < 0.5) "遮阳板 热侧" to WeatherGlyphKind.SUN else "深空 冷侧" to WeatherGlyphKind.MOON
             Pattern.HABITABLE -> when {
                 phase in 0.30..0.65 -> "晨昏 风暴" to WeatherGlyphKind.CLOUD
-                phase < 0.30 -> "昼侧 云雨" to WeatherGlyphKind.RAIN
+                phase < 0.30 -> if (tempK >= 260.0) "昼侧 云雨" to WeatherGlyphKind.RAIN else "昼侧 云层" to WeatherGlyphKind.CLOUD
                 else -> "夜面 冰晶" to WeatherGlyphKind.SNOW
             }
             Pattern.BARE_ROCK -> if (phase < 0.5) "昼面 灼热" to WeatherGlyphKind.SUN else "夜面 冷阱" to WeatherGlyphKind.MOON
-            Pattern.HOT_EXO -> if (phase in 0.40..0.70) "金属云 傍晚" to WeatherGlyphKind.DUST else "超速 环流" to WeatherGlyphKind.CLOUD
+            Pattern.HOT_EXO -> if (phase in 0.40..0.70) "金属云 傍晚" to WeatherGlyphKind.DUST else "超速环流" to WeatherGlyphKind.CLOUD
             Pattern.DEEP_PROBE -> when {
-                phase in 0.25..0.60 -> "数据 回传中" to WeatherGlyphKind.SUN
+                phase in 0.25..0.60 -> "数据 回传" to WeatherGlyphKind.SUN
                 phase in 0.60..0.85 -> "等离子 微涌" to WeatherGlyphKind.SHOCK
                 else -> "静默 巡航" to WeatherGlyphKind.MOON
             }
-            Pattern.SILENT_PROBE -> when {
-                phase in 0.30..0.60 -> "余热 缓降" to WeatherGlyphKind.SUN
-                phase in 0.60..0.85 -> "热辐 微推" to WeatherGlyphKind.DUST
-                else -> "静默 漂航" to WeatherGlyphKind.MOON
-            }
+            Pattern.SILENT_PROBE -> if (phase in 0.30..0.85) "静默 漂航" to WeatherGlyphKind.MOON else "余温 缓降" to WeatherGlyphKind.SUN
         }
 
     /**
@@ -671,7 +667,7 @@ object SpecialWeatherEngine {
                     "晨昏带云形与色彩层次最丰富，选窗口期出行。"),
                 LifeAdvice("晨昏风暴", "storm", AdviceIcon.STORM, condition,
                     "晨昏带风暴强劲时段收好随身物品，远离开阔高地。"),
-                LifeAdvice("昼夜温差", "thermo", AdviceIcon.THERMO, "昼夜温差按大气再分配",
+                LifeAdvice("昼夜温差", "thermo", AdviceIcon.THERMO, "昼夜温差尚待观测确认",
                     "分层穿衣随手增减，夜间备足保暖。"),
                 LifeAdvice("耀发留意", "sun", AdviceIcon.SUN, "M 矮星耀发风险",
                     "耀发预警时段取消户外观景，等解除再出门。"),
@@ -725,7 +721,7 @@ object SpecialWeatherEngine {
             Pattern.SILENT_PROBE -> listOf(
                 LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
                     "静默漂航期观感最完整，选向阳窗口出行。"),
-                LifeAdvice("余热缓降", "thermo", AdviceIcon.THERMO, "RTG 余温逐年缓降",
+                LifeAdvice("余热缓降", "thermo", AdviceIcon.THERMO, "余温逐年缓降",
                     "贴近热源处仍有余温，其余区域全防寒。"),
                 LifeAdvice("微尘留意", "dust", AdviceIcon.DUST, "星际微尘",
                     "高速巡航下微尘撞击不可见，护好随身物。"),

@@ -48,8 +48,14 @@ fun instrumentCardsFor(body: CelestialBody, unit: TemperatureUnit): List<Instrum
     val details = body.details
     val special = body.forecastKind != "NORMAL"
     if (special) {
-        val period = details.firstOrNull { it.title.contains("周期") || it.title.contains("节律") }?.value
-            ?: details.getOrNull(2)?.value ?: "—"
+        // 周期/节律事实行标题匹配集：轨道/自转/公转/脉冲/潮汐/昼夜 均为节律口径，
+        // 避免回落 details[2] 时把"状态/大气"类行错位到"周期与节律"卡。
+        val period = details.firstOrNull {
+            val t = it.title
+            t.contains("周期") || t.contains("节律") || t.contains("轨道") ||
+                t.contains("自转") || t.contains("公转") || t.contains("脉冲") ||
+                t.contains("潮汐") || t.contains("昼夜")
+        }?.value ?: details.getOrNull(2)?.value ?: "—"
         val prob = instrumentProbability(body.alerts, body.forecast)
         val probCaption = prob?.let { "24 小时活动概率 $it%" }
             ?: if (body.forecastKind == "PROBABILITY") "监测中" else "周期节律平稳"

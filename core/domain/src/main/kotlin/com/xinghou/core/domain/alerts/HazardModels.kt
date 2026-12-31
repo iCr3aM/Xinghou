@@ -8,6 +8,13 @@ import com.xinghou.core.model.HazardKind
 import com.xinghou.core.model.WindInfo
 import com.xinghou.core.model.WindUnit
 
+/** 特殊目录中的系外行星：与引擎 Profile 一一对应，避免新增卡漏入预警链路。 */
+private val EXO_SPECIAL_IDS = setOf(
+    "wasp_76b", "cancri_55_e", "kelt_9b", "k2_141b",
+    "trappist_1b", "trappist_1c", "trappist_1d", "trappist_1f", "trappist_1g", "trappist_1h",
+    "lhs_3844b", "kepler_10b", "wasp_121b", "kepler_16b", "toi_700_d", "ross_128b",
+)
+
 /** 预警/风险引擎的统一上下文：由 AlertInput 汇总，规则只读。 */
 data class HazardContext(
     val bodyId: String,
@@ -51,7 +58,7 @@ data class HazardContext(
     val isTitan: Boolean get() = bodyId == "titan" || parentBodyId == "titan"
     val isExoplanet: Boolean get() = model == "EXOPLANET" || model == "EQUILIBRIUM" ||
         bodyId.startsWith("exo_") || parentBodyId == "exo_rocky" || parentBodyId == "exo_hot_jupiter" ||
-        parentBodyId == "exo_sub_neptune" || bodyId in setOf("wasp_76b", "cancri_55_e", "kelt_9b", "k2_141b")
+        parentBodyId == "exo_sub_neptune" || bodyId in EXO_SPECIAL_IDS
     val windSpeedMps: Double? get() = wind?.takeIf { it.unit == WindUnit.MPS }?.speed
     val thermalRangeC: Int get() = (highC - lowC).coerceAtLeast(0)
 

@@ -31,6 +31,7 @@ from capture_c13_acceptance import (  # noqa: E402
     find_node,
     node_center,
     parse_nodes,
+    search_on_add_page,
     wait_home,
     wait_text,
 )
@@ -39,12 +40,12 @@ from capture_c13_acceptance import (  # noqa: E402
 NEW_CARDS = [
     # 批次 B：第一梯队特殊天体
     ("bennu", "贝努", "贝努"),
-    ("comet_67p", "67P", "丘泽彗星 67P"),
+    ("comet_67p", "67P", "67P 彗星"),
     ("charon", "冥卫一", "冥卫一"),
     ("mimas", "土卫一", "土卫一"),
     ("miranda", "天卫五", "天卫五"),
-    ("star_sirius_b", "天狼星B", "天狼星 B"),
-    ("star_luhman_16b", "Luhman", "鲁赫曼 16B"),
+    ("star_sirius_b", "天狼星B", "天狼星B"),
+    ("star_luhman_16b", "Luhman", "鲁赫曼16B"),
     ("vela_pulsar", "船帆座脉冲星", "船帆座脉冲星"),
     ("jwst_l2", "韦布", "韦布望远镜"),
     # 批次 C：系外行星
@@ -94,13 +95,15 @@ def capture_card(dev: Device, ctx: CaptureContext, cid: str, query: str, hero_te
     search_on_add_page(dev, ctx, f"nc_{cid}_search", query, [hero_text, "搜索结果"])
     if len(ctx.failures) != before:
         return
-    # 点第一个「添加 …」胶囊，等待直达首页
+    # 点目标卡的「添加 …」胶囊：搜索可能并列命中多张卡（如 LHS 1140b/LHS 3844b），
+    # 必须按 hero_text 精确选胶囊，不能取第一个。
     nodes = parse_nodes(dev.dump_ui())
     addable = [n for n in nodes if n["desc"].startswith("添加 ")]
-    if not addable:
-        ctx.failures.append(f"{cid}: 搜索结果中无未添加胶囊")
+    target = next((n for n in addable if n["desc"] == f"添加 {hero_text}"), None)
+    if target is None:
+        ctx.failures.append(f"{cid}: 未找到目标胶囊（实际 {sorted(n['desc'] for n in addable)}）")
         return
-    dev.tap(*node_center(addable[0]))
+    dev.tap(*node_center(target))
     if wait_home(dev, timeout=12) is None:
         ctx.failures.append(f"{cid}: 添加后未直达首页")
         return

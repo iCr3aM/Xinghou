@@ -86,7 +86,7 @@
 | 金牛座（pioneer_10）（先驱者 10 号 等） | 1 | GALAXY | 专属程序化 |
 | 天鹰座（pioneer_11）（先驱者 11 号 等） | 1 | GALAXY | 专属程序化 |
 | 冥王星（汤博区 等） | 6 | PLUTO_ICE | 专属程序化 |
-| 处女座（Ross 128b 等） | 1 | EXO_ROCKY | 专属程序化 |
+| 室女座（Ross 128b 等） | 1 | EXO_ROCKY | 专属程序化 |
 | 蛇夫座（rs_ophiuchi）（RS Ophiuchi 等） | 1 | SUPERNOVA_PROGENITOR | 专属程序化 |
 | 土星（赤道带 等） | 4 | SATURN_RINGS | 专属程序化 |
 | 银河系（sgr_1806）（SGR 1806-20 等） | 1 | MAGNETAR | 专属程序化 |

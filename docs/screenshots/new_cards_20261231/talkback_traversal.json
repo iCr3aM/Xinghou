@@ -1,0 +1,1384 @@
+{
+  "steps": [
+    {
+      "screen": "home_top",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        136,
+        662,
+        266
+      ],
+      "focused_text": "火星 耶泽罗撞击坑",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        161,
+        591,
+        244
+      ],
+      "screen_texts": [
+        "火星 耶泽罗撞击坑",
+        "地表温度",
+        "−47°",
+        "晴  最高 −19°  最低 −73°",
+        "预报",
+        "15 日预报",
+        "今天",
+        "晴"
+      ]
+    },
+    {
+      "screen": "home_top",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        136,
+        662,
+        266
+      ],
+      "focused_text": "火星 耶泽罗撞击坑",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        161,
+        591,
+        244
+      ],
+      "screen_texts": [
+        "火星 耶泽罗撞击坑",
+        "地表温度",
+        "−47°",
+        "晴  最高 −19°  最低 −73°",
+        "预报",
+        "15 日预报",
+        "今天",
+        "晴"
+      ]
+    },
+    {
+      "screen": "home_top",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        136,
+        662,
+        266
+      ],
+      "focused_text": "火星 耶泽罗撞击坑",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        161,
+        591,
+        244
+      ],
+      "screen_texts": [
+        "火星 耶泽罗撞击坑",
+        "地表温度",
+        "−47°",
+        "晴  最高 −19°  最低 −73°",
+        "预报",
+        "15 日预报",
+        "今天",
+        "晴"
+      ]
+    },
+    {
+      "screen": "home",
+      "key": "TAP",
+      "label": "打开 15 日预报",
+      "opened": true
+    },
+    {
+      "screen": "fifteen_day",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        942
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "15 日预报",
+        "昨天",
+        "12/25",
+        "晴",
+        "−18°",
+        "−73°",
+        "低温",
+        "8.7 m/s"
+      ]
+    },
+    {
+      "screen": "fifteen_day",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        942
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "15 日预报",
+        "昨天",
+        "12/25",
+        "晴",
+        "−18°",
+        "−73°",
+        "低温",
+        "8.7 m/s"
+      ]
+    },
+    {
+      "screen": "fifteen_day",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        942
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "15 日预报",
+        "昨天",
+        "12/25",
+        "晴",
+        "−18°",
+        "−73°",
+        "低温",
+        "8.7 m/s"
+      ]
+    },
+    {
+      "screen": "fifteen_day",
+      "key": "KEYCODE_BACK",
+      "closed": true,
+      "screen_texts": [
+        "火星 耶泽罗撞击坑",
+        "地表温度",
+        "−47°",
+        "晴  最高 −19°  最低 −73°",
+        "预报",
+        "15 日预报",
+        "今天",
+        "晴"
+      ]
+    },
+    {
+      "screen": "life_advice_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        1318
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "生活建议",
+        "夜间保暖",
+        "夜间降至 −73° 附近",
+        "厚外套、手套与围巾全套穿好，减少皮肤外露。",
+        "今天",
+        "12/26",
+        "−19° / −73°",
+        "明天"
+      ]
+    },
+    {
+      "screen": "life_advice_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        1318
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "生活建议",
+        "夜间保暖",
+        "夜间降至 −73° 附近",
+        "厚外套、手套与围巾全套穿好，减少皮肤外露。",
+        "今天",
+        "12/26",
+        "−19° / −73°",
+        "明天"
+      ]
+    },
+    {
+      "screen": "life_advice_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        1318
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "生活建议",
+        "夜间保暖",
+        "夜间降至 −73° 附近",
+        "厚外套、手套与围巾全套穿好，减少皮肤外露。",
+        "今天",
+        "12/26",
+        "−19° / −73°",
+        "明天"
+      ]
+    },
+    {
+      "screen": "life_advice_sheet",
+      "key": "KEYCODE_BACK",
+      "closed": true,
+      "screen_texts": [
+        "观测",
+        "05:38 / 18:22",
+        "纬度 18.4°  火星时",
+        "7.40 hPa",
+        "湿度 2%",
+        "西风 8.5 m/s",
+        "天气现象",
+        "晴"
+      ]
+    },
+    {
+      "screen": "environment_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        280
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "环境折算",
+        "温度与气压",
+        "输入温度（°C）",
+        "-47",
+        "摄氏",
+        "−47°",
+        "华氏",
+        "−52.6°F"
+      ]
+    },
+    {
+      "screen": "environment_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        280
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "环境折算",
+        "温度与气压",
+        "输入温度（°C）",
+        "-47",
+        "摄氏",
+        "−47°",
+        "华氏",
+        "−52.6°F"
+      ]
+    },
+    {
+      "screen": "environment_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        280
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "环境折算",
+        "温度与气压",
+        "输入温度（°C）",
+        "-47",
+        "摄氏",
+        "−47°",
+        "华氏",
+        "−52.6°F"
+      ]
+    },
+    {
+      "screen": "environment_sheet",
+      "key": "KEYCODE_BACK",
+      "closed": true,
+      "screen_texts": [
+        "观测",
+        "05:38 / 18:22",
+        "纬度 18.4°  火星时",
+        "7.40 hPa",
+        "湿度 2%",
+        "西风 8.5 m/s",
+        "天气现象",
+        "晴"
+      ]
+    },
+    {
+      "screen": "alert_detail",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        466
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "预警提示",
+        "预警与风险",
+        "风险提示",
+        "强紫外线风险",
+        "12:01 更新 / 已生效 / 至 18:01",
+        "当前紫外线指数约 9，户外辐射较强。",
+        "做好遮阳与防晒，减少午间长时间暴露。",
+        "长期风险"
+      ]
+    },
+    {
+      "screen": "alert_detail",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        466
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "预警提示",
+        "预警与风险",
+        "风险提示",
+        "强紫外线风险",
+        "12:01 更新 / 已生效 / 至 18:01",
+        "当前紫外线指数约 9，户外辐射较强。",
+        "做好遮阳与防晒，减少午间长时间暴露。",
+        "长期风险"
+      ]
+    },
+    {
+      "screen": "alert_detail",
+      "key": "KEYCODE_TAB",
+      "focus_box": null,
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": null,
+      "screen_texts": [
+        "预警提示",
+        "预警与风险",
+        "风险提示",
+        "强紫外线风险",
+        "12:01 更新 / 已生效 / 至 18:01",
+        "当前紫外线指数约 9，户外辐射较强。",
+        "做好遮阳与防晒，减少午间长时间暴露。",
+        "长期风险"
+      ]
+    },
+    {
+      "screen": "alert_detail",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        466
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "预警提示",
+        "预警与风险",
+        "风险提示",
+        "强紫外线风险",
+        "12:01 更新 / 已生效 / 至 18:01",
+        "当前紫外线指数约 9，户外辐射较强。",
+        "做好遮阳与防晒，减少午间长时间暴露。",
+        "长期风险"
+      ]
+    },
+    {
+      "screen": "alert_detail",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        466
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "预警提示",
+        "预警与风险",
+        "风险提示",
+        "强紫外线风险",
+        "12:01 更新 / 已生效 / 至 18:01",
+        "当前紫外线指数约 9，户外辐射较强。",
+        "做好遮阳与防晒，减少午间长时间暴露。",
+        "长期风险"
+      ]
+    },
+    {
+      "screen": "alert_detail",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        466
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "预警提示",
+        "预警与风险",
+        "风险提示",
+        "强紫外线风险",
+        "12:01 更新 / 已生效 / 至 18:01",
+        "当前紫外线指数约 9，户外辐射较强。",
+        "做好遮阳与防晒，减少午间长时间暴露。",
+        "长期风险"
+      ]
+    },
+    {
+      "screen": "alert_detail",
+      "key": "KEYCODE_BACK",
+      "closed": true,
+      "screen_texts": [
+        "火星 耶泽罗撞击坑",
+        "地表温度",
+        "−47°",
+        "晴  最高 −19°  最低 −73°",
+        "预报",
+        "15 日预报",
+        "今天",
+        "晴"
+      ]
+    },
+    {
+      "screen": "home_multi_alert",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        364,
+        142,
+        422
+      ],
+      "focused_text": "周一",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        363,
+        143,
+        424
+      ],
+      "screen_texts": [
+        "今天",
+        "晴",
+        "−73°",
+        "−19°",
+        "周一",
+        "晴",
+        "−73°",
+        "−19°"
+      ]
+    },
+    {
+      "screen": "home_multi_alert",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        98,
+        290,
+        188,
+        312
+      ],
+      "focused_text": "11:00",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": [
+        97,
+        290,
+        190,
+        314
+      ],
+      "screen_texts": [
+        "周一",
+        "晴",
+        "−73°",
+        "−19°",
+        "11:00",
+        "−40°",
+        "8.3 m/s",
+        "现在"
+      ]
+    },
+    {
+      "screen": "home_multi_alert",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        98,
+        290,
+        188,
+        312
+      ],
+      "focused_text": "11:00",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": [
+        97,
+        290,
+        190,
+        314
+      ],
+      "screen_texts": [
+        "周一",
+        "晴",
+        "−73°",
+        "−19°",
+        "11:00",
+        "−40°",
+        "8.3 m/s",
+        "现在"
+      ]
+    },
+    {
+      "screen": "home_multi_alert",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        98,
+        290,
+        188,
+        312
+      ],
+      "focused_text": "11:00",
+      "focused_desc": "",
+      "focused_tag": "",
+      "focused_bounds": [
+        97,
+        290,
+        190,
+        314
+      ],
+      "screen_texts": [
+        "周一",
+        "晴",
+        "−73°",
+        "−19°",
+        "11:00",
+        "−40°",
+        "8.3 m/s",
+        "现在"
+      ]
+    },
+    {
+      "screen": "manage",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "目的地管理",
+        "已添加 4 / 10",
+        "恢复默认",
+        "搜索目的地",
+        "耶泽罗撞击坑",
+        "晴",
+        "−47°",
+        "−19° / −73°"
+      ]
+    },
+    {
+      "screen": "manage",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "目的地管理",
+        "已添加 4 / 10",
+        "恢复默认",
+        "搜索目的地",
+        "耶泽罗撞击坑",
+        "晴",
+        "−47°",
+        "−19° / −73°"
+      ]
+    },
+    {
+      "screen": "manage",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        188,
+        314,
+        980,
+        442
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "目的地管理",
+        "已添加 4 / 10",
+        "恢复默认",
+        "搜索目的地",
+        "耶泽罗撞击坑",
+        "晴",
+        "−47°",
+        "−19° / −73°"
+      ]
+    },
+    {
+      "screen": "manage",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "目的地管理",
+        "已添加 4 / 10",
+        "恢复默认",
+        "搜索目的地",
+        "耶泽罗撞击坑",
+        "晴",
+        "−47°",
+        "−19° / −73°"
+      ]
+    },
+    {
+      "screen": "manage",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "目的地管理",
+        "已添加 4 / 10",
+        "恢复默认",
+        "搜索目的地",
+        "耶泽罗撞击坑",
+        "晴",
+        "−47°",
+        "−19° / −73°"
+      ]
+    },
+    {
+      "screen": "manage",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "目的地管理",
+        "已添加 4 / 10",
+        "恢复默认",
+        "搜索目的地",
+        "耶泽罗撞击坑",
+        "晴",
+        "−47°",
+        "−19° / −73°"
+      ]
+    },
+    {
+      "screen": "manage_undo_bar",
+      "key": "OBSERVED",
+      "focused_text": "已移除 地球 珠穆朗玛峰",
+      "focused_desc": "撤销移除",
+      "screen_texts": [
+        "目的地管理",
+        "已添加 3 / 10",
+        "恢复默认",
+        "搜索目的地",
+        "耶泽罗撞击坑",
+        "晴",
+        "−47°",
+        "−19° / −73°"
+      ]
+    },
+    {
+      "screen": "manage_reset_confirm",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        1644
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "恢复默认列表",
+        "将清空当前 4 个目的地并恢复 4 个默认目的地，是否继续？",
+        "取消",
+        "恢复默认"
+      ]
+    },
+    {
+      "screen": "manage_reset_confirm",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        1644
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "恢复默认列表",
+        "将清空当前 4 个目的地并恢复 4 个默认目的地，是否继续？",
+        "取消",
+        "恢复默认"
+      ]
+    },
+    {
+      "screen": "manage_reset_confirm",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        1644
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "恢复默认列表",
+        "将清空当前 4 个目的地并恢复 4 个默认目的地，是否继续？",
+        "取消",
+        "恢复默认"
+      ]
+    },
+    {
+      "screen": "add",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "添加目的地",
+        "已添加 4 / 10",
+        "搜索目的地",
+        "推荐目的地",
+        "乞力马扎罗山",
+        "地球",
+        "开普勒-452b",
+        "系外行星"
+      ]
+    },
+    {
+      "screen": "add",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        188,
+        314,
+        980,
+        444
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "添加目的地",
+        "已添加 4 / 10",
+        "搜索目的地",
+        "推荐目的地",
+        "乞力马扎罗山",
+        "地球",
+        "开普勒-452b",
+        "系外行星"
+      ]
+    },
+    {
+      "screen": "add",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "添加目的地",
+        "已添加 4 / 10",
+        "搜索目的地",
+        "推荐目的地",
+        "乞力马扎罗山",
+        "地球",
+        "开普勒-452b",
+        "系外行星"
+      ]
+    },
+    {
+      "screen": "add",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "添加目的地",
+        "已添加 4 / 10",
+        "搜索目的地",
+        "推荐目的地",
+        "乞力马扎罗山",
+        "地球",
+        "开普勒-452b",
+        "系外行星"
+      ]
+    },
+    {
+      "screen": "add",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "添加目的地",
+        "已添加 4 / 10",
+        "搜索目的地",
+        "推荐目的地",
+        "乞力马扎罗山",
+        "地球",
+        "开普勒-452b",
+        "系外行星"
+      ]
+    },
+    {
+      "screen": "settings",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "数据说明",
+        "单位与偏好",
+        "温度单位",
+        "°C",
+        "动效",
+        "跟随设备设置",
+        "数据来源",
+        "气候数据"
+      ]
+    },
+    {
+      "screen": "settings",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "数据说明",
+        "单位与偏好",
+        "温度单位",
+        "°C",
+        "动效",
+        "跟随设备设置",
+        "数据来源",
+        "气候数据"
+      ]
+    },
+    {
+      "screen": "settings",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        56,
+        158,
+        186,
+        288
+      ],
+      "focused_text": "",
+      "focused_desc": "返回",
+      "focused_tag": "",
+      "focused_bounds": [
+        55,
+        158,
+        187,
+        290
+      ],
+      "screen_texts": [
+        "数据说明",
+        "单位与偏好",
+        "温度单位",
+        "°C",
+        "动效",
+        "跟随设备设置",
+        "数据来源",
+        "气候数据"
+      ]
+    },
+    {
+      "screen": "credits_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        280
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "素材与许可",
+        "素材与字体署名",
+        "界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。",
+        "资料来源汇总",
+        "气候数据：星候离线气候数据 v2.0",
+        "基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构"
+      ]
+    },
+    {
+      "screen": "credits_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        280
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "素材与许可",
+        "素材与字体署名",
+        "界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。",
+        "资料来源汇总",
+        "气候数据：星候离线气候数据 v2.0",
+        "基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构"
+      ]
+    },
+    {
+      "screen": "credits_sheet",
+      "key": "KEYCODE_TAB",
+      "focus_box": [
+        0,
+        0,
+        1078,
+        280
+      ],
+      "focused_text": "",
+      "focused_desc": "",
+      "focused_tag": "content",
+      "focused_bounds": [
+        0,
+        0,
+        1080,
+        2340
+      ],
+      "screen_texts": [
+        "素材与许可",
+        "素材与字体署名",
+        "界面字体 Sarasa UI SC（SIL Open Font License 1.1）：字体文件经子集化处理，随包附许可证。",
+        "资料来源汇总",
+        "气候数据：星候离线气候数据 v2.0",
+        "基础资料：NASA、JPL、USGS、IAU、PDS、ESA 公开资料，版权归原机构"
+      ]
+    },
+    {
+      "screen": "credits_sheet",
+      "key": "KEYCODE_BACK",
+      "closed": true,
+      "screen_texts": [
+        "数据说明",
+        "单位与偏好",
+        "温度单位",
+        "°C",
+        "动效",
+        "跟随设备设置",
+        "数据来源",
+        "气候数据"
+      ]
+    }
+  ],
+  "banned_hits": [],
+  "service": "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService",
+  "enabled": true,
+  "talkback_crash_lines": [],
+  "summary": {
+    "total_steps": 49,
+    "non_empty_focus_steps": 19,
+    "screens_covered": [
+      "add",
+      "alert_detail",
+      "credits_sheet",
+      "environment_sheet",
+      "fifteen_day",
+      "home",
+      "home_multi_alert",
+      "home_top",
+      "life_advice_sheet",
+      "manage",
+      "manage_reset_confirm",
+      "manage_undo_bar",
+      "settings"
+    ],
+    "sample_focus": [
+      {
+        "screen": "home_top",
+        "text": "火星 耶泽罗撞击坑",
+        "desc": ""
+      },
+      {
+        "screen": "home_top",
+        "text": "火星 耶泽罗撞击坑",
+        "desc": ""
+      },
+      {
+        "screen": "home_top",
+        "text": "火星 耶泽罗撞击坑",
+        "desc": ""
+      },
+      {
+        "screen": "home_multi_alert",
+        "text": "周一",
+        "desc": ""
+      },
+      {
+        "screen": "home_multi_alert",
+        "text": "11:00",
+        "desc": ""
+      },
+      {
+        "screen": "home_multi_alert",
+        "text": "11:00",
+        "desc": ""
+      },
+      {
+        "screen": "home_multi_alert",
+        "text": "11:00",
+        "desc": ""
+      },
+      {
+        "screen": "manage",
+        "text": "",
+        "desc": "返回"
+      },
+      {
+        "screen": "manage",
+        "text": "",
+        "desc": "返回"
+      },
+      {
+        "screen": "manage",
+        "text": "",
+        "desc": "返回"
+      },
+      {
+        "screen": "manage",
+        "text": "",
+        "desc": "返回"
+      },
+      {
+        "screen": "manage",
+        "text": "",
+        "desc": "返回"
+      }
+    ]
+  },
+  "carousel_state_descriptions": {
+    "visited": 45,
+    "states": "text=|desc=|state=第 2 条，共 2 条 ;; text=|desc=|state=第 1 条，共 2 条",
+    "instrument_ok": true,
+    "instrument_output_tail": [
+      "OK (1 test)"
+    ]
+  }
+}

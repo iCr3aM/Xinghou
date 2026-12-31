@@ -3659,6 +3659,12 @@
      "meterFraction": 0.5
     },
     {
+     "title": "自转",
+     "value": "22.62 小时",
+     "caption": "潮汐锁定；昼夜各约 11.3 小时",
+     "meterFraction": 0.5
+    },
+    {
      "title": "地下海洋",
      "value": "推断存在",
      "caption": "冰壳下 20–30 km，年轻于 2500 万年",
@@ -3882,6 +3888,12 @@
      "value": "1862 年发现",
      "caption": "首颗确认白矮星",
      "meterFraction": 0.5
+    },
+    {
+     "title": "节律",
+     "value": "无周期 稳态",
+     "caption": "白矮星演化以十亿年计",
+     "meterFraction": 0.5
     }
    ],
    "advice": [],
@@ -3965,7 +3977,7 @@
    "details": [
     {
      "title": "温度基准",
-     "value": "Teff 约 1,250 K",
+     "value": "有效温度约 1,250 K",
      "caption": "HST 光变 7–11%",
      "meterFraction": 0.5
     },
@@ -4002,7 +4014,7 @@
     "变云",
     "近邻"
    ],
-   "shortNameZh": "Luhman 16B",
+   "shortNameZh": "鲁赫曼16B",
    "subtitleZh": "船帆座",
    "extremeTemperatureK": 1250.0,
    "extremeHighK": 1310.0,
@@ -4049,7 +4061,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "glitch 约每 3 年",
+    "text": "自转突增 约每 3 年",
     "kind": "RADIATION"
    },
    "scene": {
@@ -4090,6 +4102,12 @@
      "value": "glitch 约每 3 年",
      "caption": "自转突然加速，独有天气事件",
      "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "1967 年发现",
+     "caption": "首个射电脉冲星；距离约 1,000 光年",
+     "meterFraction": 0.5
     }
    ],
    "advice": [],
@@ -4122,7 +4140,7 @@
     "extremeLowK": 680000.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "脉冲星风 0.7c",
-    "pillText": "glitch 约每 3 年",
+    "pillText": "自转突增 约每 3 年",
     "pillKind": "RADIATION",
     "periodKind": "NONE",
     "orbitPeriodHours": null,
@@ -4901,7 +4919,7 @@
     {
      "title": "温度基准",
      "value": "昼侧约 770 K",
-     "caption": "Spitzer 实测；夜侧坍缩至近室温",
+     "caption": "Spitzer 实测；夜侧坍缩至近室温（约 300 K）",
      "meterFraction": 0.5
     },
     {
@@ -4938,18 +4956,18 @@
    ],
    "shortNameZh": "LHS 3844b",
    "subtitleZh": "豺狼座",
-   "extremeTemperatureK": 410.0,
+   "extremeTemperatureK": 535.0,
    "extremeHighK": 770.0,
-   "extremeLowK": 50.0,
+   "extremeLowK": 300.0,
    "forecastKind": "DETERMINISTIC",
    "specialSpec": {
     "pattern": "BARE_ROCK",
-    "baseTempK": 410.0,
-    "swingK": 360.0,
+    "baseTempK": 535.0,
+    "swingK": 235.0,
     "periodHours": 10.72,
     "phaseOffset": 0.3,
     "extremeHighK": 770.0,
-    "extremeLowK": 50.0,
+    "extremeLowK": 300.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "无大气 静风",
     "pillText": "裸岩 无热点偏移",
@@ -5381,7 +5399,7 @@
   {
    "bodyId": "ross_128b",
    "parentBodyId": "ross_128b",
-   "parentNameZh": "处女座",
+   "parentNameZh": "室女座",
    "parentNameEn": "Virgo",
    "nameZh": "Ross 128b",
    "nameEn": "Ross 128b",
@@ -5395,7 +5413,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "耀发风险",
+    "text": "M 矮星 耀发",
     "kind": "RADIATION"
    },
    "scene": {
@@ -5453,7 +5471,7 @@
     "耀发"
    ],
    "shortNameZh": "Ross 128b",
-   "subtitleZh": "处女座",
+   "subtitleZh": "室女座",
    "extremeTemperatureK": 260.0,
    "extremeHighK": 305.0,
    "extremeLowK": 215.0,
@@ -5468,7 +5486,7 @@
     "extremeLowK": 215.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "环星气流",
-    "pillText": "耀发风险",
+    "pillText": "M 矮星 耀发",
     "pillKind": "RADIATION",
     "periodKind": "ORBIT",
     "orbitPeriodHours": null,
@@ -5499,7 +5517,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "一光日 之远",
+    "text": "距地 一光日",
     "kind": "TEMPERATURE"
    },
    "scene": {
@@ -5540,6 +5558,12 @@
      "value": "约 4 万年后",
      "caption": "以 1.6 光年距离掠过蛇夫座恒星 AC+79 3888",
      "meterFraction": 0.5
+    },
+    {
+     "title": "节律",
+     "value": "每周采样 一次",
+     "caption": "等离子体波仪 48 秒宽带采样；约 4 个月回放",
+     "meterFraction": 0.5
     }
    ],
    "advice": [],
@@ -5572,7 +5596,7 @@
     "extremeLowK": 35000.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "巡航 17 km/s",
-    "pillText": "一光日 之远",
+    "pillText": "距地 一光日",
     "pillKind": "TEMPERATURE",
     "periodKind": "NONE",
     "orbitPeriodHours": null,
@@ -5643,6 +5667,12 @@
      "title": "远方",
      "value": "约 2035 年",
      "caption": "抵达一光日里程碑；朝黄道以南 48° 飞行",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "节律",
+     "value": "三仪 轮值",
+     "caption": "节电改造延长观测寿命",
      "meterFraction": 0.5
     }
    ],
@@ -5748,6 +5778,12 @@
      "value": "约 200 万年后",
      "caption": "飞掠金牛座毕宿五当前位置",
      "meterFraction": 0.5
+    },
+    {
+     "title": "节律",
+     "value": "静默 漂航",
+     "caption": "2003 年后不再回传遥测",
+     "meterFraction": 0.5
     }
    ],
    "advice": [],
@@ -5851,6 +5887,12 @@
      "title": "远方",
      "value": "约 400 万年后",
      "caption": "掠过天鹰座 λ 星附近",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "节律",
+     "value": "静默 漂航",
+     "caption": "1995 年后不再回传遥测",
      "meterFraction": 0.5
     }
    ],
