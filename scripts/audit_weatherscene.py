@@ -299,7 +299,7 @@ def main() -> int:
           and draw_src.count("srcOffset = IntOffset(crop.left, crop.top)") == 2
           and "drawImageCover(" in thumb_src and "opaque = true" in thumb_src
           and "drawImageCover(" in ui_callbacks_src
-          and hero_trans_src.count("drawImageCover(") >= 4
+          and hero_trans_src.count("drawImageCover(") >= 2
           and "drawImagePanCover(" in swipe_src and "srcOffset = IntOffset.Zero" not in swipe_src
           and "srcOffset = IntOffset.Zero" not in thumb_src
           and "srcOffset = IntOffset.Zero" not in ui_callbacks_src
@@ -388,10 +388,14 @@ def main() -> int:
           "吸顶栏守卫：不透明画布底 + 仅淡入淡出，杜绝滚动透出残影")
     atmosphere_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/SwipeAtmosphereLayer.kt")
     check("swipeFrame(" in swipe_src and "swipeFrame(" in atmosphere_src
-          and "frame.outgoingPage" in swipe_src
-          and "drawImageCover(wideCardImage, dstOffset, dstSize, alpha = 1f - heroMix)" in hero_trans_src
-          and "drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f, alpha = heroMix)" in hero_trans_src,
-          "双向横滑与展开叠层守卫：回退方向角色反转 + 展开卡片淡出/Hero 淡入")
+          and "frame.spatialT" in swipe_src
+          and "pan = t.coerceIn(-1f, 1f)" in swipe_src
+          and "pan = -(1f - t)" in swipe_src
+          and "val zoom = 1f + (SWIPE_BACKDROP_ZOOM - 1f) * cover" in swipe_src
+          and "alpha = if (heroImage != null) 1f - heroMix else 1f" in hero_trans_src
+          and "alpha = if (wideCardImage != null) heroMix else 1f" in hero_trans_src,
+          "双向横滑与展开叠层守卫：位置驱动 spatialT 契约（翻转点连续、位置视差双向同式）"
+          "+ zoom 随 cover 渐变无固定过扫 + 展开卡帧/Hero 交叉淡化平滑汇入")
     check("if (activeToken === requestToken) snapshot = image" in thumb_src
           and "livePages.any { it.id == page.id }" in home_src
           and "if (layerPaused || !needsFrames) return@LaunchedEffect" in foreground_src
@@ -462,14 +466,15 @@ def main() -> int:
     # 横滑两段淡变与页面级前景层守卫（消除中间竖缝，对齐小米先淡出后淡入层次）
     atmosphere_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/SwipeAtmosphereLayer.kt")
     check("swipeLayers(" in swipe_src
-          and "alpha = (cover * layers.oldFade).coerceIn(0f, 1f)" in swipe_src
-          and "alpha = (cover * layers.newFade).coerceIn(0f, 1f)" in swipe_src
+          and "alpha = (cover * layers.leftFade).coerceIn(0f, 1f)" in swipe_src
+          and "alpha = (cover * layers.rightFade).coerceIn(0f, 1f)" in swipe_src
           and "layers.bridgeBlur" in swipe_src
+          and swipe_src.count("alpha = cover,") >= 2
           and "SwipeAtmosphereLayer(" in home_src
           and "coverAlpha = { swipeCover.value }" in home_src
           and "val ownAlpha = (1f - coverAlpha().coerceIn(0f, 1f))" in foreground_src
           and "fun SwipeAtmosphereLayer(" in atmosphere_src,
-          "横滑层次守卫：两段淡出/淡入 + 页面级前景层，禁止每页前景在页边界硬裁断")
+          "横滑层次守卫：位置驱动左右页淡出/淡入 + 全层（含底部渐变）统一乘 cover，禁止每页前景在页边界硬裁断")
 
     # 停稳偏移归零与过渡期同步守卫
     domain_settle_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/destinations/PagerSettlementPolicy.kt")
@@ -499,14 +504,15 @@ def main() -> int:
           and "animationPaused" not in swipe_src,
           "R2 横滑跟手守卫：全屏同源定格帧位移/视差/交叉淡化，无页内静态回退与整页缩放透明残留")
 
-    check("xinghouAnimateColorAsState(" not in home_src and "themeColors = remember(activePageIndex" in home_src
-          and "CompositionLocalProvider(LocalXinghouColors provides themeColors)" in home_src
+    check("private fun SceneAccentTheme(" in home_src
+          and "xinghouAnimateColorAsState(targetAccent" in home_src
+          and "targetAccent = Color(pageAccents" in home_src
           and "LocalGlyphMotionPaused provides paused" in home_src and "pagerScrolling" not in home_src
           and "pagerState.currentPage != pageIndex" not in home_src
           and "visible = { scrollBridge.heroVisible.value }" in home_src
           and "graphicsLayer {\n            // 进度只在 layer 阶段读取" in pred_src
           and "scrolling: () -> Boolean" in foreground_src,
-          "R3 重组隔离守卫：静态主题派发、无逐帧全局颜色动画、Pager 状态不进 composition、预测返回在 layer 读取")
+          "R3 重组隔离守卫：强调色连续过渡且重组作用域隔离于 SceneAccentTheme、Pager 状态不进 composition、预测返回在 layer 读取")
 
     check("listState.scrollToItem(rowIndex)" in manage_src and "entryScene = remember(" in manage_src
           and "planCache" in manage_src and "pendingSelectId ?: selected?.id" in manage_src

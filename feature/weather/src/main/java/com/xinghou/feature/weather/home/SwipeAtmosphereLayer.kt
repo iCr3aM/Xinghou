@@ -71,13 +71,16 @@ internal fun SwipeAtmosphereLayer(
             offsetFraction = pagerState.currentPageOffsetFraction,
             pageCount = pages.size,
         )
-        val layers = swipeLayers(frame.progress)
+        // 位置驱动契约：左右页权重与视差都是 spatialT 的纯位置函数，翻转点连续、双向一致；
+        // 视差与 PageSwipeBackdrop 同式（左页 +t / 右页 -(1-t)），云幕与背景位移同源。
+        val layers = swipeLayers(frame.spatialT)
+        val spatialT = frame.spatialT
         val t = swipeTime.floatValue
-        val outgoingPlan = pagePlans.getOrNull(frame.outgoingPage)
-        val incomingPlan = pagePlans.getOrNull(frame.incomingPage).takeIf { frame.incomingPage != frame.outgoingPage }
+        val leftPlan = pagePlans.getOrNull(frame.leftPage)
+        val rightPlan = pagePlans.getOrNull(frame.rightPage).takeIf { frame.rightPage != frame.leftPage }
         val entries = listOf(
-            Triple(outgoingPlan, layers.oldFade, frame.direction * frame.progress),
-            Triple(incomingPlan, layers.newFade, -frame.direction * (1f - frame.progress)),
+            Triple(leftPlan, layers.leftFade, spatialT),
+            Triple(rightPlan, layers.rightFade, -(1f - spatialT)),
         )
         for ((plan, layerFade, parallax) in entries) {
             if (plan == null || layerFade <= 0.001f) continue
@@ -94,7 +97,8 @@ internal fun SwipeAtmosphereLayer(
                 )
             }
             val precip = plan.precip
-            if (precip.kind != PrecipKind.NONE && precip.intensity > 0.01f && layerFade > 0.5f) {
+            // 连续 alpha 渐变：旧实现 layerFade > 0.5f 硬门槛让降水在中段整层瞬现/瞬隐。
+            if (precip.kind != PrecipKind.NONE && precip.intensity > 0.01f && layerFade > 0.001f) {
                 val intensity = (precip.intensity.coerceIn(0f, 1f) * cover * layerFade).coerceIn(0f, 1f)
                 val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW
                 val seed = plan.bodyId.hashCode()

@@ -81,6 +81,7 @@ import com.xinghou.feature.weather.sheet.FifteenDaySheet
 import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
+import com.xinghou.core.designsystem.theme.xinghouAnimateColorAsState
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.heroHeightDp
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -300,11 +301,11 @@ fun HomeScreen(
         var sceneForeground by remember(lifecycleOwner) { mutableStateOf(true) }
         LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) { sceneForeground = true }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) { sceneForeground = false }
-        // 主题色按停稳页静态派发：不再在拖动/落位期间每帧驱动全局 CompositionLocal 重组。
-        val themeColors = remember(activePageIndex, pageAccents) {
-            val index = activePageIndex.coerceIn(0, (pageAccents.size - 1).coerceAtLeast(0))
-            xinghouColors(Color(pageAccents.getOrElse(index) { AccentColorPolicy.resolve(null).accentArgb }))
-        }
+        // 主题强调色随停稳页连续过渡：目标色仅在停稳时离散变化，经 MotionTokens.Transition.color
+        // 插值消除停稳瞬间强调色跳变；颜色动画的重组作用域隔离在 SceneAccentTheme 内，
+        // 拖动期零重组（对齐 398f8db 的静态派发性能口径）。
+        val accentIndex = activePageIndex.coerceIn(0, (pageAccents.size - 1).coerceAtLeast(0))
+        val targetAccent = Color(pageAccents.getOrElse(accentIndex) { AccentColorPolicy.resolve(null).accentArgb })
         val selectedId by rememberUpdatedState(body.id)
 
         val pageIds = remember(pages) { pages.map { it.id } }
@@ -396,7 +397,9 @@ fun HomeScreen(
             }.distinctUntilChanged().collectLatest { (covered, scenePause) ->
                 sceneSession?.setPaused(covered || scenePause)
                 if (covered) {
-                    swipeCover.snapTo(1f)
+                    // 短淡入替代旧 snapTo(1f)：定格帧 zoom 随 cover 从 1.0 渐入（与 live GL 一致），
+                    // 起手帧无固定 1.18 过扫跳变；拖动开始瞬间的 90ms 淡入被手势运动掩盖。
+                    swipeCover.animateTo(1f, tween(90, easing = MotionTokens.EasingEffects))
                 } else {
                     // collectLatest：新的拖动立即取消停稳延迟/淡出动画，避免覆盖层滞后闪帧。
                     kotlinx.coroutines.delay(60)
@@ -470,7 +473,7 @@ fun HomeScreen(
             }
         }
 
-        CompositionLocalProvider(LocalXinghouColors provides themeColors) {
+        SceneAccentTheme(targetAccent = targetAccent) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
@@ -950,4 +953,12 @@ private fun SectionAction(text: String, onClick: () -> Unit) {
             maxLines = 1,
         )
     }
+}
+
+/** 场景强调色连续过渡容器：把颜色动画的重组作用域隔离在本组合内，内容 lambda 不随之逐帧重组。 */
+@Composable
+private fun SceneAccentTheme(targetAccent: Color, content: @Composable () -> Unit) {
+    val accent by xinghouAnimateColorAsState(targetAccent, MotionTokens.Transition.color)
+    val colors = remember(accent) { xinghouColors(accent) }
+    CompositionLocalProvider(LocalXinghouColors provides colors) { content() }
 }

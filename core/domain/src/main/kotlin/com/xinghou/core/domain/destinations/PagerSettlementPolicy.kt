@@ -1,27 +1,30 @@
 package com.xinghou.core.domain.destinations
 
 import kotlin.math.floor
+import kotlin.math.max
 
-/** 横滑两段层次淡变权重：旧天气按层淡出、新天气按层淡入，中间由背景渐变桥接。 */
+/**
+ * 横滑位置驱动的左右页可见度：左页（旧页）先淡出、中段由背景渐变桥接、右页（新页）后淡入。
+ * 权重是 [spatialT]（视口在左右页之间的位置进度）的纯位置函数，不携带滑动方向：
+ * 前进翻转（fraction 0→+0.5→翻页 -0.5→0）与后拉回翻在翻转点前后取值连续，
+ * 双向滑动均无角色反转与 alpha 阶跃。
+ */
 data class SwipeLayers(
-    val oldFade: Float,
-    val newFade: Float,
+    val leftFade: Float,
+    val rightFade: Float,
     val bridgeBlur: Float,
 )
 
 /**
- * 横滑帧几何与方向：把 `currentPage + offsetFraction` 归一为
- * 左右页空间位置与「旧页淡出 / 新页淡入」进度；向右滑回上一页时正确反转角色。
+ * 横滑帧几何：把 `currentPage + offsetFraction` 归一为左右页与连续位置 [spatialT]。
+ * [spatialT] 是位置量 ∈ [0,1]，在 ±0.5 翻转点前后取值连续（0.5→0.5）。
+ * 符号契约与 Compose Pager 平台一致（androidx `getOffsetDistanceInPages` 算例锚定）：
+ * 正 `currentPageOffsetFraction` = 滑向下一页。
  */
 data class SwipeFrame(
     val leftPage: Int,
     val rightPage: Int,
     val spatialT: Float,
-    val outgoingPage: Int,
-    val incomingPage: Int,
-    val progress: Float,
-    /** -1 = 滑向下一页（内容左移），+1 = 滑回上一页（内容右移）。 */
-    val direction: Float,
 )
 
 /**
@@ -48,21 +51,7 @@ fun isPagerCovered(
 fun allowAnimatedExternalScroll(transitionActive: Boolean, isScrollInProgress: Boolean): Boolean =
     !transitionActive && !isScrollInProgress
 
-/** 按小米「先淡出、后淡入」结构计算两段权重；中点由 bridgeBlur 承接，消除硬竖缝。 */
-fun swipeLayers(offsetFraction: Float): SwipeLayers {
-    val p = offsetFraction.coerceIn(0f, 1f)
-    val out = (p / 0.48f).coerceIn(0f, 1f)
-    val oldFade = 1f - out * out * (3f - 2f * out)
-    val inn = ((p - 0.42f) / 0.58f).coerceIn(0f, 1f)
-    val newFade = inn * inn * (3f - 2f * inn)
-    return SwipeLayers(
-        oldFade = oldFade,
-        newFade = newFade,
-        bridgeBlur = (1f - kotlin.math.max(oldFade, newFade)).coerceIn(0f, 1f),
-    )
-}
-
-/** 统一计算左右页与方向感知的出入页/进度，供背景与前景层共用，保证双向横滑一致。 */
+/** 统一计算左右页与连续位置进度，供背景与前景层共用；纯位置函数，与滑动方向解耦。 */
 fun swipeFrame(currentPage: Int, offsetFraction: Float, pageCount: Int): SwipeFrame {
     val last = (pageCount - 1).coerceAtLeast(0)
     val page = currentPage.coerceIn(0, last)
@@ -71,11 +60,22 @@ fun swipeFrame(currentPage: Int, offsetFraction: Float, pageCount: Int): SwipeFr
     val left = floor(continuous).toInt().coerceIn(0, last)
     val right = (left + 1).coerceAtMost(last)
     val spatialT = (continuous - left).coerceIn(0f, 1f)
-    // offsetFraction >= 0 表示滑向下一页：左页(current)是旧页；负值表示滑回上一页：右页(current)是旧页。
-    val toNext = fraction >= 0f || left == last
-    return if (toNext) {
-        SwipeFrame(left, right, spatialT, outgoingPage = left, incomingPage = right, progress = spatialT, direction = -1f)
-    } else {
-        SwipeFrame(left, right, spatialT, outgoingPage = right, incomingPage = left, progress = 1f - spatialT, direction = 1f)
-    }
+    return SwipeFrame(leftPage = left, rightPage = right, spatialT = spatialT)
+}
+
+/**
+ * 按小米「先淡出、后淡入」结构计算位置权重：左页 [0,0.45] 淡出、右页 [0.55,1] 淡入，
+ * 中点由 bridgeBlur 承接消除硬竖缝；t=0.5（翻转点）附近左右页权重连续，无阶跃。
+ */
+fun swipeLayers(spatialT: Float): SwipeLayers {
+    val t = spatialT.coerceIn(0f, 1f)
+    val out = (t / 0.45f).coerceIn(0f, 1f)
+    val leftFade = 1f - out * out * (3f - 2f * out)
+    val inn = ((t - 0.55f) / 0.45f).coerceIn(0f, 1f)
+    val rightFade = inn * inn * (3f - 2f * inn)
+    return SwipeLayers(
+        leftFade = leftFade,
+        rightFade = rightFade,
+        bridgeBlur = (1f - max(leftFade, rightFade)).coerceIn(0f, 1f),
+    )
 }

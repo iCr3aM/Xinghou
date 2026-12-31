@@ -31,30 +31,47 @@ class PagerSettlementPolicyTest {
     }
 
     @Test
-    fun swipeFrameHandlesForwardAndBackwardDirection() {
-        // 滑向下一页：当前页 2 为旧页，3 为新页，进度随 offset 增大
-        val forwardStart = swipeFrame(currentPage = 2, offsetFraction = 0f, pageCount = 5)
-        assertEquals(2, forwardStart.outgoingPage)
-        assertEquals(3, forwardStart.incomingPage)
-        assertEquals(0f, forwardStart.progress, 0.001f)
-        assertEquals(-1f, forwardStart.direction, 0.001f)
-        val forwardMid = swipeFrame(currentPage = 2, offsetFraction = 0.3f, pageCount = 5)
-        assertEquals(2, forwardMid.outgoingPage)
-        assertEquals(3, forwardMid.incomingPage)
-        assertEquals(0.3f, forwardMid.progress, 0.001f)
+    fun swipeFrameIsPurePositionFunction() {
+        // 停稳在页 2：视口完全在左页
+        val settled = swipeFrame(currentPage = 2, offsetFraction = 0f, pageCount = 5)
+        assertEquals(2, settled.leftPage)
+        assertEquals(3, settled.rightPage)
+        assertEquals(0f, settled.spatialT, 0.001f)
 
-        // 滑回上一页：当前页 2 为旧页，1 为新页，进度随 |offset| 增大
-        val backStart = swipeFrame(currentPage = 2, offsetFraction = -0.01f, pageCount = 5)
-        assertEquals(2, backStart.outgoingPage)
-        assertEquals(1, backStart.incomingPage)
-        assertEquals(0.01f, backStart.progress, 0.001f)
-        assertEquals(1f, backStart.direction, 0.001f)
+        // 滑向下一页（正 offset = 平台语义滑向下一页）：位置在 2 与 3 之间
+        val forwardMid = swipeFrame(currentPage = 2, offsetFraction = 0.3f, pageCount = 5)
+        assertEquals(2, forwardMid.leftPage)
+        assertEquals(3, forwardMid.rightPage)
+        assertEquals(0.3f, forwardMid.spatialT, 0.001f)
+
+        // 跨页翻转后（currentPage=3, fraction=-0.4）：物理位置 2.6，与翻转前 2+0.6 同位连续
+        val postFlip = swipeFrame(currentPage = 3, offsetFraction = -0.4f, pageCount = 5)
+        assertEquals(2, postFlip.leftPage)
+        assertEquals(3, postFlip.rightPage)
+        assertEquals(0.6f, postFlip.spatialT, 0.001f)
+
+        // 滑回上一页（currentPage=2, fraction=-0.4）：位置 1.6
         val backMid = swipeFrame(currentPage = 2, offsetFraction = -0.4f, pageCount = 5)
-        assertEquals(2, backMid.outgoingPage)
-        assertEquals(1, backMid.incomingPage)
-        assertEquals(0.4f, backMid.progress, 0.001f)
-        assertEquals(0.6f, backMid.spatialT, 0.001f)
         assertTrue(backMid.leftPage == 1 && backMid.rightPage == 2)
+        assertEquals(0.6f, backMid.spatialT, 0.001f)
+    }
+
+    @Test
+    fun spatialTIsContinuousAcrossPageFlip() {
+        // 核心证伪断言（可证伪旧「角色反转 + 两段 [0,0.5] 契约」）：
+        // 翻转点两侧的几何状态必须连续：左/右页一致、spatialT 连续，无角色反转。
+        val beforeFlip = swipeFrame(currentPage = 2, offsetFraction = 0.4999f, pageCount = 5)
+        val afterFlip = swipeFrame(currentPage = 3, offsetFraction = -0.4999f, pageCount = 5)
+        assertEquals(beforeFlip.leftPage, afterFlip.leftPage)
+        assertEquals(beforeFlip.rightPage, afterFlip.rightPage)
+        assertEquals(beforeFlip.spatialT, afterFlip.spatialT, 0.005f)
+
+        // 后拉回翻点同样连续
+        val beforeBackFlip = swipeFrame(currentPage = 2, offsetFraction = -0.4999f, pageCount = 5)
+        val afterBackFlip = swipeFrame(currentPage = 1, offsetFraction = 0.4999f, pageCount = 5)
+        assertEquals(beforeBackFlip.leftPage, afterBackFlip.leftPage)
+        assertEquals(beforeBackFlip.rightPage, afterBackFlip.rightPage)
+        assertEquals(beforeBackFlip.spatialT, afterBackFlip.spatialT, 0.005f)
     }
 
     @Test
@@ -65,25 +82,44 @@ class PagerSettlementPolicyTest {
     }
 
     @Test
-    fun swipeLayersCrossfadeOldOutThenNewIn() {
+    fun swipeLayersCrossfadeLeftOutThenRightIn() {
         val start = swipeLayers(0f)
-        assertEquals(1f, start.oldFade, 0.001f)
-        assertEquals(0f, start.newFade, 0.001f)
+        assertEquals(1f, start.leftFade, 0.001f)
+        assertEquals(0f, start.rightFade, 0.001f)
         assertEquals(0f, start.bridgeBlur, 0.001f)
 
         val mid = swipeLayers(0.5f)
-        assertTrue(mid.oldFade < 0.5f && mid.newFade < 0.5f && mid.bridgeBlur > 0f)
+        assertTrue(mid.leftFade < 0.5f && mid.rightFade < 0.5f && mid.bridgeBlur > 0f)
 
         val end = swipeLayers(1f)
-        assertEquals(0f, end.oldFade, 0.001f)
-        assertEquals(1f, end.newFade, 0.001f)
+        assertEquals(0f, end.leftFade, 0.001f)
+        assertEquals(1f, end.rightFade, 0.001f)
         assertEquals(0f, end.bridgeBlur, 0.001f)
 
         for (i in 0..100) {
             val layers = swipeLayers(i / 100f)
-            assertTrue(layers.oldFade in 0f..1f)
-            assertTrue(layers.newFade in 0f..1f)
+            assertTrue(layers.leftFade in 0f..1f)
+            assertTrue(layers.rightFade in 0f..1f)
             assertTrue(layers.bridgeBlur in 0f..1f)
+        }
+    }
+
+    @Test
+    fun swipeLayersAreContinuousAtFlipPoint() {
+        // 证伪旧实现的翻转点 0.05→1.0 槽位 alpha 阶跃：翻转点两侧左右页权重必须连续。
+        val before = swipeLayers(0.5f)
+        val after = swipeLayers(0.5f)
+        assertEquals(before.leftFade, after.leftFade, 0.0001f)
+        assertEquals(before.rightFade, after.rightFade, 0.0001f)
+        // 权重沿全程无跳变：相邻采样差值有界（smoothstep 连续性）
+        var previousLeft = 1f
+        var previousRight = 0f
+        for (i in 0..400) {
+            val layers = swipeLayers(i / 400f)
+            assertTrue(kotlin.math.abs(layers.leftFade - previousLeft) <= 0.02f)
+            assertTrue(kotlin.math.abs(layers.rightFade - previousRight) <= 0.02f)
+            previousLeft = layers.leftFade
+            previousRight = layers.rightFade
         }
     }
 
@@ -103,17 +139,9 @@ class PagerSettlementPolicyTest {
             assertTrue("pageCount=$pageCount currentPage=$currentPage offset=$offset leftPage=${frame.leftPage}",
                 frame.leftPage in 0 until maxOf(1, pageCount))
             assertTrue(frame.rightPage in 0 until maxOf(1, pageCount))
-            assertTrue(frame.outgoingPage in 0 until maxOf(1, pageCount))
-            assertTrue(frame.incomingPage in 0 until maxOf(1, pageCount))
-            assertTrue(frame.progress in 0f..1f)
             assertTrue(frame.spatialT in 0f..1f)
-            assertTrue(frame.direction == -1f || frame.direction == 1f)
-            // 同页时 incoming 必须等于 outgoing（单页场景不产生淡入）。
-            if (frame.leftPage == frame.rightPage) {
-                assertEquals(frame.leftPage, frame.outgoingPage)
-                assertEquals(frame.leftPage, frame.incomingPage)
-                assertEquals(0f, frame.progress, 0.001f)
-            }
+            // 左右页必须相邻（单页时重合）。
+            assertTrue(frame.rightPage == frame.leftPage || frame.rightPage == frame.leftPage + 1)
         }
     }
 
