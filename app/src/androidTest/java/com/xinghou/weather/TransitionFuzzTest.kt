@@ -74,4 +74,39 @@ class TransitionFuzzTest {
         assertFalse("no FATAL EXCEPTION", log.contains("FATAL EXCEPTION"))
         assertFalse("no ANR", log.contains("ActivityManager: ANR") || log.contains("ANR in ${ctx.packageName}"))
     }
+
+    /** 旋转/后台/前景 + 快速操作压力测试：Activity 不因 configChanges 重建，进程存活，无崩溃/ANR。 */
+    @Test
+    fun rotationAndBackgroundStressDoNotCrash() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val ctx = inst.targetContext
+        ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        Thread.sleep(900)
+        val dm = ctx.resources.displayMetrics
+        val w = dm.widthPixels.toFloat()
+        val h = dm.heightPixels.toFloat()
+        val rng = Random(20261231L)
+        repeat(30) {
+            when (rng.nextInt(8)) {
+                0 -> inst.uiAutomation.executeShellCommand("settings put system user_rotation 1")
+                1 -> inst.uiAutomation.executeShellCommand("settings put system user_rotation 0")
+                2 -> sendTap(w * 0.50f, h * 0.40f)
+                3 -> sendSwipe(w * 0.80f, h * 0.50f, w * 0.20f)
+                4 -> inst.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                5 -> inst.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME")
+                6 -> ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                7 -> Thread.sleep(rng.nextInt(60).toLong())
+            }
+            Thread.sleep(30)
+        }
+        // 恢复竖屏
+        inst.uiAutomation.executeShellCommand("settings put system user_rotation 0")
+        Thread.sleep(600)
+        val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        assertTrue("process alive", am.runningAppProcesses.any { it.processName == ctx.packageName })
+        val logcat = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "400"))
+        val log = logcat.inputStream.bufferedReader().use { it.readText() }
+        assertFalse("no FATAL EXCEPTION", log.contains("FATAL EXCEPTION"))
+        assertFalse("no ANR", log.contains("ActivityManager: ANR") || log.contains("ANR in ${ctx.packageName}"))
+    }
 }

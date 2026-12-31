@@ -88,6 +88,36 @@ class PagerSettlementPolicyTest {
     }
 
     @Test
+    fun fuzzSwipeFrameAcrossAllPagesAndExtremeOffsets() {
+        val rng = Random(20261231L)
+        repeat(3000) {
+            val pageCount = rng.nextInt(12) + 1
+            val currentPage = rng.nextInt(pageCount + 2) - 1 // 含越界页号
+            val offset = when (rng.nextInt(4)) {
+                0 -> rng.nextFloat() * 2f - 1f
+                1 -> rng.nextFloat() * 0.5f
+                2 -> -rng.nextFloat() * 0.5f
+                else -> 0f
+            }
+            val frame = swipeFrame(currentPage, offset, pageCount)
+            assertTrue("pageCount=$pageCount currentPage=$currentPage offset=$offset leftPage=${frame.leftPage}",
+                frame.leftPage in 0 until maxOf(1, pageCount))
+            assertTrue(frame.rightPage in 0 until maxOf(1, pageCount))
+            assertTrue(frame.outgoingPage in 0 until maxOf(1, pageCount))
+            assertTrue(frame.incomingPage in 0 until maxOf(1, pageCount))
+            assertTrue(frame.progress in 0f..1f)
+            assertTrue(frame.spatialT in 0f..1f)
+            assertTrue(frame.direction == -1f || frame.direction == 1f)
+            // 同页时 incoming 必须等于 outgoing（单页场景不产生淡入）。
+            if (frame.leftPage == frame.rightPage) {
+                assertEquals(frame.leftPage, frame.outgoingPage)
+                assertEquals(frame.leftPage, frame.incomingPage)
+                assertEquals(0f, frame.progress, 0.001f)
+            }
+        }
+    }
+
+    @Test
     fun fuzzRapidSelectionEventsAlwaysConverge() {
         val rng = Random(20261230L)
         var offset = 0f

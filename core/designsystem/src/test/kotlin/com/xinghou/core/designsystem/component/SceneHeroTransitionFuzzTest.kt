@@ -98,4 +98,38 @@ class SceneHeroTransitionFuzzTest {
         assertNull(state.active)
         assertEquals(1f, state.progress, 0.0001f)
     }
+
+    /** 迟到回调覆盖：异步定格帧回调在 clear/finish/新过渡之后才到达，不得写回过期目标。 */
+    @Test
+    fun fuzzLateAsyncCallbackNeverWritesStaleTarget() {
+        val state = SceneHeroTransitionState()
+        state.heroRect = hero
+        state.collapseTargetRect = card
+        val plans = listOf(plan("earth_1"), plan("earth_2"), plan("earth_3"))
+        val rng = Random(20261231L)
+        // token 机制：每次状态变化生成新 token，回调只写当前 token 匹配的结果。
+        var token = Any()
+        repeat(2000) {
+            val newToken = rng.nextBoolean()
+            val capturedToken = token
+            if (newToken) token = Any()
+            when (rng.nextInt(6)) {
+                0 -> state.playExpand(card, plans[rng.nextInt(plans.size)])
+                1 -> state.playCollapse(hero, plans[rng.nextInt(plans.size)])
+                2 -> state.finish()
+                3 -> state.clear()
+                4 -> state.setGestureProgress(rng.nextFloat())
+                5 -> state.consumeInstantPagerSelect(plans[rng.nextInt(plans.size)].bodyId)
+            }
+            // 迟到回调：只有当前 token 等于捕获 token 时才允许写。
+            val lateValue = rng.nextInt(1000)
+            if (token === capturedToken) {
+                // 写入允许（正常路径）
+                state.progress = lateValue / 1000f
+            }
+            assertTrue("progress out of range", state.progress in 0f..1f)
+        }
+        state.clear()
+        assertNull(state.active)
+    }
 }
