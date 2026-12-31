@@ -52,12 +52,12 @@ class CatalogParserTest {
         val base = parseBase()
         val special = parseSpecial()
         assertEquals(98, base.bodies.size)
-        assertEquals(53, special.bodies.size)
+        assertEquals(56, special.bodies.size)
         assertEquals("mars_029", base.defaultBodyId)
         assertEquals("bh_sgr_a", special.defaultBodyId)
 
         val merged = mergeCatalogs(base, special)
-        assertEquals(151, merged.bodies.size)
+        assertEquals(154, merged.bodies.size)
         val ids = merged.bodies.map { it.bodyId }
         assertEquals("目录 bodyId 必须唯一", ids.size, ids.toSet().size)
         assertTrue(merged.bodies.any { it.bodyId == base.defaultBodyId })
@@ -149,8 +149,8 @@ class CatalogParserTest {
             json.parseToJsonElement(readAsset(path)).jsonObject["bodies"]!!.jsonArray
         }
         val dtos = parseMerged().bodies
-        assertEquals(151, rawBodies.size)
-        assertEquals(151, dtos.size)
+        assertEquals(154, rawBodies.size)
+        assertEquals(154, dtos.size)
         rawBodies.forEachIndexed { index, element ->
             val raw = element.jsonObject
             val dto = dtos[index]
@@ -193,7 +193,7 @@ class CatalogParserTest {
     fun specialSpecAndEventRateFieldsParse() {
         val special = parseSpecial()
         val withSpec = special.bodies.filter { it.specialSpec != null }
-        assertEquals(53, withSpec.size)
+        assertEquals(56, withSpec.size)
 
         val eventRates = special.bodies.mapNotNull { body -> body.specialSpec?.eventRate?.let { body.bodyId to it } }
         assertEquals(16, eventRates.size)
@@ -215,7 +215,7 @@ class CatalogParserTest {
             assertNull("$bodyId WATCH 不应有速率上限", rate.ratePerDayMax)
         }
         val withoutRate = special.bodies.filter { it.bodyId != "bh_sgr_a" && it.bodyId !in watch.map { w -> w.first } }
-        assertEquals(37, withoutRate.size)
+        assertEquals(40, withoutRate.size)
         withoutRate.forEach { body ->
             assertNull("${body.bodyId} 不应有 eventRate", body.specialSpec?.eventRate)
         }
@@ -225,7 +225,7 @@ class CatalogParserTest {
     fun dtoMapsToDomainModelsWithoutLoss() {
         val merged = parseMerged()
         val mapped = merged.bodies.map { it.toDomain() }
-        assertEquals(151, mapped.size)
+        assertEquals(154, mapped.size)
         assertEquals(merged.bodies.map { it.bodyId }, mapped.map { it.id })
 
         merged.bodies.zip(mapped).forEach { (dto, model) ->
@@ -263,7 +263,7 @@ class CatalogParserTest {
         assertEquals(1.0, sgr.specialSpec!!.eventRate!!.ratePerDayMin!!, 0.0)
         assertEquals(2.0, sgr.specialSpec!!.eventRate!!.ratePerDayMax!!, 0.0)
 
-        assertEquals(53, mapped.count { it.specialSpec != null })
+        assertEquals(56, mapped.count { it.specialSpec != null })
         assertEquals(98, mapped.count { it.climateSpec != null })
         val watchModels = mapped.filter { it.specialSpec?.eventRate?.mode == "WATCH" }
         assertEquals(15, watchModels.size)

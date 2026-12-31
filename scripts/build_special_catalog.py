@@ -126,9 +126,6 @@ OBJECTS = [
     ("star_luhman_16b","luhman_16b","船帆座","Vela","鲁赫曼 16B","Luhman 16B","STAR",False,"光球温度","PHOTOSPHERE","BROWN_DWARF","BROWN_DWARF",1250.0,60.0,5.28,0.30,"DETERMINISTIC",0,"云带环流","变云 光变","TEMPERATURE",
      ["Luhman 16B","WISE 1049B","褐矮星"],["恒星","褐矮星","变云","近邻"],"HOT_JUPITER",("#140C0A","#5A3020","#1C120C","#0E0A08","#060404"),
      [("温度基准","Teff 约 1,250 K","HST 光变 7–11%"),("自转","5.28 小时","一个自转周内云形即变"),("云系","硅酸盐云+甲烷吸收","双成分云模型（理论预期）"),("历史","2013 年发现","6.5 光年，最近的褐矮星")]),
-    ("voyager_heliosphere","voyager_heliosphere","星际空间","Interstellar Space","旅行者号与日球层顶","Voyager & Heliopause","PROBE",False,"等离子体温度","SHOCK_PLASMA","HELIOSPHERE","PLASMA",40000.0,5000.0,24.0,0.20,"DETERMINISTIC",0,"星际风 26 km/s","热但 极稀薄","TEMPERATURE",
-     ["Voyager 1","Voyager 2","旅行者1号","日球层顶"],["深空","太阳系边缘","等离子体","星际介质"],"GALAXY",("#0A0C18","#1C2448","#0E1224","#080A14","#04050A"),
-     [("温度基准","边界等离子体 3–5 万 K","密度极低，探测器毫发无损"),("穿越","V1 2012 / V2 2018","日球层顶 121.6 / 119.0 AU"),("等离子体","密度跳变约 20 倍","0.002→0.04–0.08 cm⁻³"),("行程","V1 约 172 AU","约 300 年后达奥尔特云内缘")]),
     ("vela_pulsar","vela_pulsar","船帆座","Vela","船帆座脉冲星","Vela Pulsar","STAR",False,"表面温度","MAGNETAR_SURFACE","NEUTRON_STAR","PULSAR",680000.0,0.0,24.0,0.45,"DETERMINISTIC",0,"脉冲星风 0.7c","glitch 约每 3 年","RADIATION",
      ["Vela","PSR B0833-45","船帆座脉冲星"],["脉冲星","中子星","glitch","超新星遗迹"],"SUPERNOVA_REMNANT",("#0C0E1A","#24345C","#121830","#0A0E18","#05060C"),
      [("温度基准","表面约 0.68 MK","磁场氢大气模型（Chandra）"),("脉冲","89.3 ms","每秒 11.2 转的灯塔"),("风云","喷流 0.7c","脉冲星风星云与赤道环"),("事件","glitch 约每 3 年","自转突然加速，独有天气事件")]),
@@ -171,6 +168,18 @@ OBJECTS = [
     ("ross_128b","ross_128b","处女座","Virgo","Ross 128b","Ross 128b","PLANET",True,"地表温度","SURFACE","EXOPLANET","HABITABLE",260.0,45.0,236.6,0.20,"DETERMINISTIC",0,"环星气流","耀发风险","RADIATION",
      ["Ross 128 b","ROSS 128b","罗斯128b"],["系外行星","岩质","宜居带","耀发"],"EXO_ROCKY",("#0D1114","#2E3C46","#141C22","#080D10","#040608"),
      [("温度基准","Teq 约 213–301 K","第二近的温带系外行星候选"),("轨道","9.86 天","近潮汐锁定"),("恒星","红矮星耀发","相对安静但仍有耀发风险"),("历史","2017 公布","CARMENES 视向速度发现")]),
+    ("voyager_1","voyager_1","星际空间","Interstellar Space","旅行者 1 号","Voyager 1","PROBE",False,"星际等离子体温度","INTERSTELLAR_PLASMA","HUMAN_PROBE","DEEP_PROBE",40000.0,5000.0,24.0,0.20,"DETERMINISTIC",0,"巡航 17 km/s","一光日 之远","TEMPERATURE",
+     ["旅行者1号","Voyager 1","V1"],["深空","人造天体","星际介质","探测器"],"GALAXY",("#0A0C18","#1C2448","#0E1224","#080A14","#04050A"),
+     [("温度基准","星际等离子体约 4 万 K","原位实测区间 3–5 万 K（Richardson 2019）"),("位置","约 172.5 AU","2026-11 达一光日；单程光行时约 24 小时"),("状态","RTG 约 220 W","仅剩磁强计与等离子体波仪；信号预计可维持至约 2036 年"),("远方","约 4 万年后","以 1.6 光年距离掠过蛇夫座恒星 AC+79 3888")]),
+    ("voyager_2","voyager_2","星际空间","Interstellar Space","旅行者 2 号","Voyager 2","PROBE",False,"星际等离子体温度","INTERSTELLAR_PLASMA","HUMAN_PROBE","DEEP_PROBE",40000.0,7000.0,24.0,0.60,"DETERMINISTIC",0,"巡航 15 km/s","穿越 日球层顶","TEMPERATURE",
+     ["旅行者2号","Voyager 2","V2"],["深空","人造天体","星际介质","探测器"],"GALAXY",("#0C0E1A","#20284E","#101426","#080A14","#04050B"),
+     [("温度基准","星际等离子体 3–5 万 K","穿越日球层顶时原位实测（Richardson 2019）"),("位置","约 143 AU","2018-11-05 穿越 119 AU 日球层顶"),("状态","RTG 约 215 W","磁强计、等离子体波与宇宙线仪仍在工作"),("远方","约 2035 年","抵达一光日里程碑；朝黄道以南 48° 飞行")]),
+    ("pioneer_10","pioneer_10","金牛座","Taurus","先驱者 10 号","Pioneer 10","PROBE",False,"RTG 余温","RTG_CORE","HUMAN_PROBE","SILENT_PROBE",800.0,30.0,24.0,0.40,"DETERMINISTIC",0,"漂航 12 km/s","遥指 毕宿五","TEMPERATURE",
+     ["先驱者10号","Pioneer 10","P10"],["深空","人造天体","静默漂航","探测器"],"GALAXY",("#120E0A","#3A2E1E","#160F0C","#0A0806","#050403"),
+     [("温度基准","RTG 核心余温约 800 K","静默后为模型推算（SNAP-19 设计值）"),("位置","约 139 AU","1997 年结束常规跟踪；2003-01-23 最后信号"),("状态","已静默","RTG 功率不足以驱动发射机"),("远方","约 200 万年后","飞掠金牛座毕宿五当前位置")]),
+    ("pioneer_11","pioneer_11","天鹰座","Aquila","先驱者 11 号","Pioneer 11","PROBE",False,"RTG 余温","RTG_CORE","HUMAN_PROBE","SILENT_PROBE",780.0,30.0,24.0,0.70,"DETERMINISTIC",0,"漂航 11 km/s","天鹰 引路","TEMPERATURE",
+     ["先驱者11号","Pioneer 11","P11"],["深空","人造天体","静默漂航","探测器"],"GALAXY",("#101016","#322E42","#15121C","#0A090E","#050406"),
+     [("温度基准","RTG 核心余温约 780 K","静默后为模型推算（SNAP-19 设计值）"),("位置","约 117 AU","1995-09-30 停止每日联系"),("状态","已静默","地球移出天线视场后无法回指"),("远方","约 400 万年后","掠过天鹰座 λ 星附近")]),
 ]
 
 def scene_colors(colors):
@@ -199,7 +208,10 @@ SHORT_LABELS = {
     "comet_67p": ("67P 彗星", "木星族彗星"),
     "star_sirius_b": ("天狼星B", "大犬座"),
     "star_luhman_16b": ("Luhman 16B", "船帆座"),
-    "voyager_heliosphere": ("旅行者号", "星际空间"),
+    "voyager_1": ("旅行者 1 号", "星际空间"),
+    "voyager_2": ("旅行者 2 号", "星际空间"),
+    "pioneer_10": ("先驱者 10 号", "金牛座"),
+    "pioneer_11": ("先驱者 11 号", "天鹰座"),
     "vela_pulsar": ("船帆座脉冲星", "船帆座"),
     "jwst_l2": ("韦布望远镜", "日地 L2"),
     "trappist_1b": ("TRAPPIST-1b", "宝瓶座"),
@@ -227,10 +239,11 @@ PERIOD_KINDS = {
     "europa": "ORBIT", "ceres": "SOLAR_DAY", "kelt_9b": "ORBIT", "milky_way": "NONE",
     "bennu": "SOLAR_DAY", "comet_67p": "SOLAR_DAY", "charon": "ORBIT", "mimas": "SOLAR_DAY",
     "miranda": "ORBIT", "star_sirius_b": "NONE", "star_luhman_16b": "SOLAR_DAY",
-    "voyager_heliosphere": "NONE", "vela_pulsar": "NONE", "jwst_l2": "NONE",
+    "voyager_1": "NONE", "voyager_2": "NONE", "pioneer_10": "NONE", "pioneer_11": "NONE", "vela_pulsar": "NONE", "jwst_l2": "NONE",
     "trappist_1b": "ORBIT", "trappist_1c": "ORBIT", "trappist_1d": "ORBIT", "trappist_1f": "ORBIT",
     "trappist_1g": "ORBIT", "trappist_1h": "ORBIT", "lhs_3844b": "ORBIT", "kepler_10b": "ORBIT",
     "wasp_121b": "ORBIT", "kepler_16b": "NONE", "toi_700_d": "NONE", "ross_128b": "ORBIT",
+    "voyager_1": "NONE", "voyager_2": "NONE", "pioneer_10": "NONE", "pioneer_11": "NONE",
 }
 ORBIT_PERIOD_HOURS = {"bh_ss433": 313.92}
 PRECESSION_PERIOD_HOURS = {"bh_ss433": 3897.6}

@@ -37,6 +37,8 @@ private fun temperatureKindLabel(kind: TemperatureKind): String = when (kind) {
     TemperatureKind.SHOCK_PLASMA -> "激波温度"
     TemperatureKind.MAGNETAR_SURFACE -> "磁星表面温度"
     TemperatureKind.NOVA_SURFACE -> "包层温度"
+    TemperatureKind.INTERSTELLAR_PLASMA -> "星际等离子体温度"
+    TemperatureKind.RTG_CORE -> "RTG 余温"
     TemperatureKind.PROBE_PLATFORM -> "平台温度"
 }
 

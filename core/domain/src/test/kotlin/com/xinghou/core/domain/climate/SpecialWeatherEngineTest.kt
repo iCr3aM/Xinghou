@@ -52,9 +52,10 @@ class SpecialWeatherEngineTest {
             "bh_grs1915","bh_v404_cyg","nova_rs_ophiuchi","nova_t_coronae_borealis",
             "sn1006","kepler_snr","crab_pulsar","triton","europa","ceres","kelt_9b","k2_141b","milky_way",
             "bennu","comet_67p","charon","mimas","miranda",
-            "star_sirius_b","star_luhman_16b","voyager_heliosphere","vela_pulsar","jwst_l2",
+            "star_sirius_b","star_luhman_16b","vela_pulsar","jwst_l2",
             "trappist_1b","trappist_1c","trappist_1d","trappist_1f","trappist_1g","trappist_1h",
             "lhs_3844b","kepler_10b","wasp_121b","kepler_16b","toi_700_d","ross_128b",
+            "voyager_1","voyager_2","pioneer_10","pioneer_11",
         )
         ids.forEach { id ->
             assertNotNull("profile $id", SpecialWeatherEngine.profileFor(id))
@@ -261,7 +262,7 @@ class SpecialWeatherEngineTest {
         val text = file.readText(Charsets.UTF_8)
         val bodyPattern = Regex("\\{\\s*\"bodyId\": \"([a-z0-9_]+)\"")
         val ids = bodyPattern.findAll(text).map { it.groupValues[1] }.toList()
-        assertEquals(53, ids.size)
+        assertEquals(56, ids.size)
         ids.forEach { id ->
             val profile = SpecialWeatherEngine.profileFor(id) ?: error("缺少 profile $id")
             val block = text.substringAfter("\"bodyId\": \"$id\"")
@@ -347,8 +348,9 @@ class SpecialWeatherEngineTest {
         "enceladus", "wasp_76b", "cancri_55_e", "k2_141b", "bh_grs1915", "bh_v404_cyg", "nova_rs_ophiuchi",
         "nova_t_coronae_borealis", "sn1006", "kepler_snr", "crab_pulsar", "triton", "europa", "ceres",
         "kelt_9b", "milky_way", "bennu", "comet_67p", "charon", "mimas", "miranda",
-        "star_sirius_b", "star_luhman_16b", "voyager_heliosphere", "vela_pulsar", "jwst_l2",
+        "star_sirius_b", "star_luhman_16b", "vela_pulsar", "jwst_l2",
         "trappist_1b", "trappist_1c", "trappist_1d", "trappist_1f", "trappist_1g", "trappist_1h",
         "lhs_3844b", "kepler_10b", "wasp_121b", "kepler_16b", "toi_700_d", "ross_128b",
+        "voyager_1", "voyager_2", "pioneer_10", "pioneer_11",
     )
 }

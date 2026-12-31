@@ -33,8 +33,9 @@ object SpecialWeatherEngine {
     enum class Pattern {
         FLARE, MAGNETAR, SHOCK, STELLAR_WIND, PULSAR, JET, XRAY_BINARY, QUASAR,
         TITAN, VOLCANO, GEYSER, IRON_RAIN, LAVA, ROCK_RAIN, NOVA, GALAXY, ICE,
-        ASTEROID, WHITE_DWARF, BROWN_DWARF, PLASMA, PROBE,
+        ASTEROID, WHITE_DWARF, BROWN_DWARF, PROBE,
         HABITABLE, BARE_ROCK, HOT_EXO,
+        DEEP_PROBE, SILENT_PROBE,
     }
 
     data class Profile(
@@ -123,8 +124,6 @@ object SpecialWeatherEngine {
         "star_sirius_b" to Profile(Pattern.WHITE_DWARF, 25200.0, 0.0, 24.0, 0.50, "DETERMINISTIC", "氢层 静默", "高温 稳态", PillKind.TEMPERATURE, "NONE"),
         // Luhman 16B：Teff ~1,200–1,300 K，HST 光变 7–11%，自转 5.28 h（变云）。
         "star_luhman_16b" to Profile(Pattern.BROWN_DWARF, 1250.0, 60.0, 5.28, 0.30, "DETERMINISTIC", "云带环流", "变云 光变", PillKind.TEMPERATURE, "SOLAR_DAY"),
-        // 日球层顶：V1/V2 实测等离子体温度 3–5 万 K 但密度极低（0.002→0.04–0.08 cm⁻³）；星际风 26 km/s。
-        "voyager_heliosphere" to Profile(Pattern.PLASMA, 40000.0, 5000.0, 24.0, 0.20, "DETERMINISTIC", "星际风 26 km/s", "热但 极稀薄", PillKind.TEMPERATURE, "NONE"),
         // 船帆座脉冲星：表面约 0.68 MK（磁场氢大气模型，Chandra）；P=89.3 ms；glitch 约每 3 年（WATCH）。
         "vela_pulsar" to Profile(Pattern.PULSAR, 680000.0, 0.0, 24.0, 0.45, "DETERMINISTIC", "脉冲星风 0.7c", "glitch 约每 3 年", PillKind.RADIATION, "NONE", null, null, watchRate("")),
         // JWST @ 日地 L2：热侧 300 K / 冷侧 40 K，五层遮阳板 200 kW→约 1 W；晕轨道约 6 个月。
@@ -154,6 +153,15 @@ object SpecialWeatherEngine {
         "toi_700_d" to Profile(Pattern.HABITABLE, 269.0, 15.0, 898.1, 0.40, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "NONE"),
         // Ross 128b：Teq ≈ 213–301 K（M 矮星耀发风险）；轨道 9.86 天。
         "ross_128b" to Profile(Pattern.HABITABLE, 260.0, 45.0, 236.6, 0.20, "DETERMINISTIC", "环星气流", "耀发风险", PillKind.RADIATION, "ORBIT"),
+        // 人造天体批次 D（2026-12-31 调研口径）：旅行者 1/2 + 先驱者 10/11（合并卡"旅行者号与日球层顶"已拆分移除）
+        // 旅行者 1 号：VLISM 等离子体约 4 万 K（Richardson 2019 区间 3–5 万 K）；2026-11 达一光日（约 172.5 AU）；巡航 17 km/s。
+        "voyager_1" to Profile(Pattern.DEEP_PROBE, 40000.0, 5000.0, 24.0, 0.20, "DETERMINISTIC", "巡航 17 km/s", "一光日 之远", PillKind.TEMPERATURE, "NONE"),
+        // 旅行者 2 号：穿越日球层顶时 PLS 原位实测 3–5 万 K（Richardson 2019）；约 143 AU；巡航 15 km/s。
+        "voyager_2" to Profile(Pattern.DEEP_PROBE, 40000.0, 7000.0, 24.0, 0.60, "DETERMINISTIC", "巡航 15 km/s", "穿越 日球层顶", PillKind.TEMPERATURE, "NONE"),
+        // 先驱者 10 号：2003 年最后信号后静默；RTG 核心余温约 800 K 为模型推算（SNAP-19 热端设计值）；约 139 AU；漂航 12 km/s。
+        "pioneer_10" to Profile(Pattern.SILENT_PROBE, 800.0, 30.0, 24.0, 0.40, "DETERMINISTIC", "漂航 12 km/s", "遥指 毕宿五", PillKind.TEMPERATURE, "NONE"),
+        // 先驱者 11 号：1995 年停止联系后静默；RTG 核心余温约 780 K 模型推算；约 117 AU；漂航 11 km/s。
+        "pioneer_11" to Profile(Pattern.SILENT_PROBE, 780.0, 30.0, 24.0, 0.70, "DETERMINISTIC", "漂航 11 km/s", "天鹰 引路", PillKind.TEMPERATURE, "NONE"),
     )
 
     fun profileFor(bodyId: String): Profile? = profiles[bodyId]
@@ -375,7 +383,6 @@ object SpecialWeatherEngine {
                 phase in 0.55..0.80 -> "硅酸盐 云带" to WeatherGlyphKind.CLOUD
                 else -> "变云 暗带" to WeatherGlyphKind.CLOUD
             }
-            Pattern.PLASMA -> if (phase in 0.25..0.60) "等离子体 密度跳变" to WeatherGlyphKind.SHOCK else "星际风 平稳" to WeatherGlyphKind.SUN
             Pattern.PROBE -> if (phase < 0.5) "遮阳板 热侧" to WeatherGlyphKind.SUN else "深空 冷侧" to WeatherGlyphKind.MOON
             Pattern.HABITABLE -> when {
                 phase in 0.30..0.65 -> "晨昏 风暴" to WeatherGlyphKind.CLOUD
@@ -384,6 +391,16 @@ object SpecialWeatherEngine {
             }
             Pattern.BARE_ROCK -> if (phase < 0.5) "昼面 灼热" to WeatherGlyphKind.SUN else "夜面 冷阱" to WeatherGlyphKind.MOON
             Pattern.HOT_EXO -> if (phase in 0.40..0.70) "金属云 傍晚" to WeatherGlyphKind.DUST else "超速 环流" to WeatherGlyphKind.CLOUD
+            Pattern.DEEP_PROBE -> when {
+                phase in 0.25..0.60 -> "数据 回传中" to WeatherGlyphKind.SUN
+                phase in 0.60..0.85 -> "等离子 微涌" to WeatherGlyphKind.SHOCK
+                else -> "静默 巡航" to WeatherGlyphKind.MOON
+            }
+            Pattern.SILENT_PROBE -> when {
+                phase in 0.30..0.60 -> "余热 缓降" to WeatherGlyphKind.SUN
+                phase in 0.60..0.85 -> "热辐 微推" to WeatherGlyphKind.DUST
+                else -> "静默 漂航" to WeatherGlyphKind.MOON
+            }
         }
 
     /**
@@ -635,20 +652,6 @@ object SpecialWeatherEngine {
                 LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "一天约 5.3 小时",
                     "昼夜短而频繁，作息按钟点别跟着天光走。"),
             )
-            Pattern.PLASMA -> listOf(
-                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
-                    "密度平稳期边界最清晰，选窗口期出行。"),
-                LifeAdvice("密度跳变", "storm", AdviceIcon.STORM, condition,
-                    "密度跳变时段注意身体与设备状态，暂缓深入。"),
-                LifeAdvice("高能绕行", "shield", AdviceIcon.SHIELD, "高能粒子区",
-                    "按标示路线观景，高能扇区务必绕行。"),
-                LifeAdvice("温差防护", "thermo", AdviceIcon.THERMO, "高温但极稀薄",
-                    "稀薄等离子体不烫人，观景位与住处温差仍大，注意增减。"),
-                LifeAdvice("身体留意", "pulse", AdviceIcon.PULSE, "长时间驻留",
-                    "感到不适立即返回住处，结伴并告知行程。"),
-                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "深空昼夜模糊",
-                    "按钟点作息，用照明配合调节节律。"),
-            )
             Pattern.PROBE -> listOf(
                 LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
                     "平台背阳面观景最稳，避开太阳直晒时段。"),
@@ -704,6 +707,34 @@ object SpecialWeatherEngine {
                     "分两天分别造访昼侧与夜侧，别一天赶完。"),
                 LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "潮汐锁定无昼夜轮换",
                     "按钟点作息，别跟着固定天光走。"),
+            )
+            Pattern.DEEP_PROBE -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "回传数据期间影像最清晰，选窗口期出行。"),
+                LifeAdvice("射线留意", "shield", AdviceIcon.SHIELD, "星系宇宙射线",
+                    "高能射线无大气遮挡，防护装备全程佩戴。"),
+                LifeAdvice("深空保暖", "thermo", AdviceIcon.THERMO, "平台电力有限",
+                    "户外停留宜短，分层保暖随身增减。"),
+                LifeAdvice("信号时长", "pulse", AdviceIcon.PULSE, "单程光行时以小时计",
+                    "与住处约定联络窗口，错峰等待回音。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "巡航按年计",
+                    "行程按巡航节律预留余量，别排太满。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "深空昼夜模糊",
+                    "按钟点作息，用照明配合调节节律。"),
+            )
+            Pattern.SILENT_PROBE -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "静默漂航期观感最完整，选向阳窗口出行。"),
+                LifeAdvice("余热缓降", "thermo", AdviceIcon.THERMO, "RTG 余温逐年缓降",
+                    "贴近热源处仍有余温，其余区域全防寒。"),
+                LifeAdvice("微尘留意", "dust", AdviceIcon.DUST, "星际微尘",
+                    "高速巡航下微尘撞击不可见，护好随身物。"),
+                LifeAdvice("热辐微推", "sun", AdviceIcon.SUN, "热辐射反冲",
+                    "方向固定的微小推力，观景位按指引保持。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "漂航以万年计",
+                    "行程按巡航节律预留余量，别排太满。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "深空昼夜模糊",
+                    "按钟点作息，用照明配合调节节律。"),
             )
         }
     }

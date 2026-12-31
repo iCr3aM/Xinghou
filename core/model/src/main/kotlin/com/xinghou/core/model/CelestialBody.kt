@@ -53,6 +53,12 @@ enum class TemperatureKind {
     /** 再发新星白矮星表面/包层温度。 */
     NOVA_SURFACE,
 
+    /** 星际介质等离子体温度（旅行者号）。 */
+    INTERSTELLAR_PLASMA,
+
+    /** 静默探测器 RTG 核心余温（模型推算）。 */
+    RTG_CORE,
+
     /** 深空观测平台结构温度（遮阳板热/冷侧）。 */
     PROBE_PLATFORM,
 }

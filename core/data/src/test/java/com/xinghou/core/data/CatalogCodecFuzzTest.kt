@@ -57,7 +57,7 @@ class CatalogCodecFuzzTest {
                 if (bytes.contentEquals(valid)) {
                     assertEquals(parsed, result)
                 }
-                assertTrue("decoded bodies out of range", result.bodies.size <= 151)
+                assertTrue("decoded bodies out of range", result.bodies.size <= 154)
                 decodedCount++
             }
             assertTrue("step=$step bytes=${bytes.size} result=$result", result == null || result.bodies.isNotEmpty())

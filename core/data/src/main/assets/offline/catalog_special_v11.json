@@ -4033,111 +4033,6 @@
    "commDelayOneWaySecondsMax": null
   },
   {
-   "bodyId": "voyager_heliosphere",
-   "parentBodyId": "voyager_heliosphere",
-   "parentNameZh": "星际空间",
-   "parentNameEn": "Interstellar Space",
-   "nameZh": "旅行者号与日球层顶",
-   "nameEn": "Voyager & Heliopause",
-   "bodyType": "PROBE",
-   "landable": false,
-   "primaryMetricLabel": "等离子体温度",
-   "temperatureKind": "SHOCK_PLASMA",
-   "locationName": "旅行者号与日球层顶",
-   "condition": "监测中",
-   "temperatureC": 0,
-   "highC": 0,
-   "lowC": 0,
-   "environmentPill": {
-    "text": "热但 极稀薄",
-    "kind": "TEMPERATURE"
-   },
-   "scene": {
-    "kind": "GALAXY",
-    "topColor": "#0A0C18",
-    "midColor": "#1C2448",
-    "bottomColor": "#0E1224",
-    "contentTopColor": "#080A14",
-    "contentBottomColor": "#04050A",
-    "accentStartColor": "#9AD4F0",
-    "accentMidColor": "#F1D77D",
-    "accentEndColor": "#F0B16E"
-   },
-   "forecast": [],
-   "forecast15": [],
-   "hourly": [],
-   "details": [
-    {
-     "title": "温度基准",
-     "value": "边界等离子体 3–5 万 K",
-     "caption": "密度极低，探测器毫发无损",
-     "meterFraction": 0.5
-    },
-    {
-     "title": "穿越",
-     "value": "V1 2012 / V2 2018",
-     "caption": "日球层顶 121.6 / 119.0 AU",
-     "meterFraction": 0.5
-    },
-    {
-     "title": "等离子体",
-     "value": "密度跳变约 20 倍",
-     "caption": "0.002→0.04–0.08 cm⁻³",
-     "meterFraction": 0.5
-    },
-    {
-     "title": "行程",
-     "value": "V1 约 172 AU",
-     "caption": "约 300 年后达奥尔特云内缘",
-     "meterFraction": 0.5
-    }
-   ],
-   "advice": [],
-   "climateSpec": null,
-   "category": "HELIOSPHERE",
-   "aliases": [
-    "Voyager 1",
-    "Voyager 2",
-    "旅行者1号",
-    "日球层顶"
-   ],
-   "tags": [
-    "深空",
-    "太阳系边缘",
-    "等离子体",
-    "星际介质"
-   ],
-   "shortNameZh": "旅行者号",
-   "subtitleZh": "星际空间",
-   "extremeTemperatureK": 40000.0,
-   "extremeHighK": 45000.0,
-   "extremeLowK": 35000.0,
-   "forecastKind": "DETERMINISTIC",
-   "specialSpec": {
-    "pattern": "PLASMA",
-    "baseTempK": 40000.0,
-    "swingK": 5000.0,
-    "periodHours": 24.0,
-    "phaseOffset": 0.2,
-    "extremeHighK": 45000.0,
-    "extremeLowK": 35000.0,
-    "forecastKind": "DETERMINISTIC",
-    "windText": "星际风 26 km/s",
-    "pillText": "热但 极稀薄",
-    "pillKind": "TEMPERATURE",
-    "periodKind": "NONE",
-    "orbitPeriodHours": null,
-    "precessionPeriodHours": null,
-    "eventRate": null
-   },
-   "surfaceGravityMps2": null,
-   "solarDayHours": null,
-   "siderealRotationHours": null,
-   "distanceLy": null,
-   "commDelayOneWaySecondsMin": null,
-   "commDelayOneWaySecondsMax": null
-  },
-  {
    "bodyId": "vela_pulsar",
    "parentBodyId": "vela_pulsar",
    "parentNameZh": "船帆座",
@@ -5576,6 +5471,422 @@
     "pillText": "耀发风险",
     "pillKind": "RADIATION",
     "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "voyager_1",
+   "parentBodyId": "voyager_1",
+   "parentNameZh": "星际空间",
+   "parentNameEn": "Interstellar Space",
+   "nameZh": "旅行者 1 号",
+   "nameEn": "Voyager 1",
+   "bodyType": "PROBE",
+   "landable": false,
+   "primaryMetricLabel": "星际等离子体温度",
+   "temperatureKind": "INTERSTELLAR_PLASMA",
+   "locationName": "旅行者 1 号",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "一光日 之远",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "GALAXY",
+    "topColor": "#0A0C18",
+    "midColor": "#1C2448",
+    "bottomColor": "#0E1224",
+    "contentTopColor": "#080A14",
+    "contentBottomColor": "#04050A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "星际等离子体约 4 万 K",
+     "caption": "原位实测区间 3–5 万 K（Richardson 2019）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "位置",
+     "value": "约 172.5 AU",
+     "caption": "2026-11 达一光日；单程光行时约 24 小时",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "状态",
+     "value": "RTG 约 220 W",
+     "caption": "仅剩磁强计与等离子体波仪；信号预计可维持至约 2036 年",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "远方",
+     "value": "约 4 万年后",
+     "caption": "以 1.6 光年距离掠过蛇夫座恒星 AC+79 3888",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "HUMAN_PROBE",
+   "aliases": [
+    "旅行者1号",
+    "Voyager 1",
+    "V1"
+   ],
+   "tags": [
+    "深空",
+    "人造天体",
+    "星际介质",
+    "探测器"
+   ],
+   "shortNameZh": "旅行者 1 号",
+   "subtitleZh": "星际空间",
+   "extremeTemperatureK": 40000.0,
+   "extremeHighK": 45000.0,
+   "extremeLowK": 35000.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "DEEP_PROBE",
+    "baseTempK": 40000.0,
+    "swingK": 5000.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.2,
+    "extremeHighK": 45000.0,
+    "extremeLowK": 35000.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "巡航 17 km/s",
+    "pillText": "一光日 之远",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "voyager_2",
+   "parentBodyId": "voyager_2",
+   "parentNameZh": "星际空间",
+   "parentNameEn": "Interstellar Space",
+   "nameZh": "旅行者 2 号",
+   "nameEn": "Voyager 2",
+   "bodyType": "PROBE",
+   "landable": false,
+   "primaryMetricLabel": "星际等离子体温度",
+   "temperatureKind": "INTERSTELLAR_PLASMA",
+   "locationName": "旅行者 2 号",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "穿越 日球层顶",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "GALAXY",
+    "topColor": "#0C0E1A",
+    "midColor": "#20284E",
+    "bottomColor": "#101426",
+    "contentTopColor": "#080A14",
+    "contentBottomColor": "#04050B",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "星际等离子体 3–5 万 K",
+     "caption": "穿越日球层顶时原位实测（Richardson 2019）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "位置",
+     "value": "约 143 AU",
+     "caption": "2018-11-05 穿越 119 AU 日球层顶",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "状态",
+     "value": "RTG 约 215 W",
+     "caption": "磁强计、等离子体波与宇宙线仪仍在工作",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "远方",
+     "value": "约 2035 年",
+     "caption": "抵达一光日里程碑；朝黄道以南 48° 飞行",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "HUMAN_PROBE",
+   "aliases": [
+    "旅行者2号",
+    "Voyager 2",
+    "V2"
+   ],
+   "tags": [
+    "深空",
+    "人造天体",
+    "星际介质",
+    "探测器"
+   ],
+   "shortNameZh": "旅行者 2 号",
+   "subtitleZh": "星际空间",
+   "extremeTemperatureK": 40000.0,
+   "extremeHighK": 47000.0,
+   "extremeLowK": 33000.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "DEEP_PROBE",
+    "baseTempK": 40000.0,
+    "swingK": 7000.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.6,
+    "extremeHighK": 47000.0,
+    "extremeLowK": 33000.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "巡航 15 km/s",
+    "pillText": "穿越 日球层顶",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "pioneer_10",
+   "parentBodyId": "pioneer_10",
+   "parentNameZh": "金牛座",
+   "parentNameEn": "Taurus",
+   "nameZh": "先驱者 10 号",
+   "nameEn": "Pioneer 10",
+   "bodyType": "PROBE",
+   "landable": false,
+   "primaryMetricLabel": "RTG 余温",
+   "temperatureKind": "RTG_CORE",
+   "locationName": "先驱者 10 号",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "遥指 毕宿五",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "GALAXY",
+    "topColor": "#120E0A",
+    "midColor": "#3A2E1E",
+    "bottomColor": "#160F0C",
+    "contentTopColor": "#0A0806",
+    "contentBottomColor": "#050403",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "RTG 核心余温约 800 K",
+     "caption": "静默后为模型推算（SNAP-19 设计值）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "位置",
+     "value": "约 139 AU",
+     "caption": "1997 年结束常规跟踪；2003-01-23 最后信号",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "状态",
+     "value": "已静默",
+     "caption": "RTG 功率不足以驱动发射机",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "远方",
+     "value": "约 200 万年后",
+     "caption": "飞掠金牛座毕宿五当前位置",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "HUMAN_PROBE",
+   "aliases": [
+    "先驱者10号",
+    "Pioneer 10",
+    "P10"
+   ],
+   "tags": [
+    "深空",
+    "人造天体",
+    "静默漂航",
+    "探测器"
+   ],
+   "shortNameZh": "先驱者 10 号",
+   "subtitleZh": "金牛座",
+   "extremeTemperatureK": 800.0,
+   "extremeHighK": 830.0,
+   "extremeLowK": 770.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "SILENT_PROBE",
+    "baseTempK": 800.0,
+    "swingK": 30.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.4,
+    "extremeHighK": 830.0,
+    "extremeLowK": 770.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "漂航 12 km/s",
+    "pillText": "遥指 毕宿五",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "pioneer_11",
+   "parentBodyId": "pioneer_11",
+   "parentNameZh": "天鹰座",
+   "parentNameEn": "Aquila",
+   "nameZh": "先驱者 11 号",
+   "nameEn": "Pioneer 11",
+   "bodyType": "PROBE",
+   "landable": false,
+   "primaryMetricLabel": "RTG 余温",
+   "temperatureKind": "RTG_CORE",
+   "locationName": "先驱者 11 号",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "天鹰 引路",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "GALAXY",
+    "topColor": "#101016",
+    "midColor": "#322E42",
+    "bottomColor": "#15121C",
+    "contentTopColor": "#0A090E",
+    "contentBottomColor": "#050406",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "RTG 核心余温约 780 K",
+     "caption": "静默后为模型推算（SNAP-19 设计值）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "位置",
+     "value": "约 117 AU",
+     "caption": "1995-09-30 停止每日联系",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "状态",
+     "value": "已静默",
+     "caption": "地球移出天线视场后无法回指",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "远方",
+     "value": "约 400 万年后",
+     "caption": "掠过天鹰座 λ 星附近",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "HUMAN_PROBE",
+   "aliases": [
+    "先驱者11号",
+    "Pioneer 11",
+    "P11"
+   ],
+   "tags": [
+    "深空",
+    "人造天体",
+    "静默漂航",
+    "探测器"
+   ],
+   "shortNameZh": "先驱者 11 号",
+   "subtitleZh": "天鹰座",
+   "extremeTemperatureK": 780.0,
+   "extremeHighK": 810.0,
+   "extremeLowK": 750.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "SILENT_PROBE",
+    "baseTempK": 780.0,
+    "swingK": 30.0,
+    "periodHours": 24.0,
+    "phaseOffset": 0.7,
+    "extremeHighK": 810.0,
+    "extremeLowK": 750.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "漂航 11 km/s",
+    "pillText": "天鹰 引路",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
     "orbitPeriodHours": null,
     "precessionPeriodHours": null,
     "eventRate": null

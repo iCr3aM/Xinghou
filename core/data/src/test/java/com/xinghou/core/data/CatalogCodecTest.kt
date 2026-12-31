@@ -37,7 +37,7 @@ class CatalogCodecTest {
         val decoded = CatalogCodec.decode(bytes)
         assertNotNull(decoded)
         assertEquals(merged, decoded)
-        assertEquals(151, decoded!!.bodies.size)
+        assertEquals(154, decoded!!.bodies.size)
         val bytesAgain = CatalogCodec.encode(decoded)
         assertEquals(bytes.toList(), bytesAgain.toList())
         // 二进制体积应明显小于格式化 JSON。
