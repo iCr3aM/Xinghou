@@ -118,6 +118,7 @@ import com.xinghou.core.weatherscene.WeatherSceneAdapter
 import com.xinghou.core.weatherscene.WeatherSceneHost
 import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
+import com.xinghou.core.weatherscene.deterministicSceneTime
 import com.xinghou.core.weatherscene.rememberWeatherSceneSession
 import com.xinghou.core.weatherscene.sceneSnapshotSize
 import com.xinghou.feature.weather.home.AlertCarousel
@@ -414,6 +415,8 @@ fun HomeScreen(
         }
         // 空闲时为当前与相邻目的地预取同源 GL 定格帧：收起过渡与横向跟手背景直接命中缓存。
         // key 用 ids 签名替代列表实例：天气 60s 刷新不应重置 180ms 预取延迟。
+        // 周期刷新（20s）：透明竖屏帧按 live 相位 20s 桶轮换 key，定期重取使快照与 live GL
+        // 的云相漂移始终收敛在约一个桶粒度内，转场/横滑交接帧不再携带陈旧相位。
         val livePagePlans by rememberUpdatedState(pagePlans)
         LaunchedEffect(
             sceneSession,
@@ -426,41 +429,44 @@ fun HomeScreen(
             config.screenHeightDp,
         ) {
             if (sceneSession == null || snapshots == null || !sceneStatus.ready) return@LaunchedEffect
-            val currentPages = livePages
-            val currentPlans = livePagePlans
-            kotlinx.coroutines.delay(180)
-            val targets = listOf(activePageIndex - 1, activePageIndex, activePageIndex + 1)
-                .filter { it in currentPages.indices }
-                .distinct()
-            // 只保留当前与相邻页的定格帧引用，避免随访问页数累积额外位图内存。
-            val keepIds = targets.map { currentPages[it].id }.toSet()
-            pageSnapshots.keys.retainAll(keepIds)
-            for (index in targets) {
-                val page = currentPages[index]
-                val plan = currentPlans.getOrNull(index) ?: continue
-                val (snapshotWidth, snapshotHeight) =
-                    sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp, plan.tier)
-                val cached = snapshots.peek(plan, snapshotWidth, snapshotHeight, heroFraction)
-                // 缓存命中/未命中分支都会回填当前可见页映射
-                if (cached != null) {
-                    pageSnapshots[page.id] = cached
-                } else {
-                    fun requestSnapshot(retry: Boolean) {
-                        snapshots.request(plan, snapshotWidth, snapshotHeight, heroFraction) { image ->
-                            // 迟到回调仅写回仍在当前目的地列表中的页，避免旧页/旧计划覆盖或残留位图。
-                            if (image != null) {
-                                if (livePages.any { it.id == page.id }) {
-                                    pageSnapshots[page.id] = image
+            while (true) {
+                kotlinx.coroutines.delay(180)
+                val currentPages = livePages
+                val currentPlans = livePagePlans
+                val targets = listOf(activePageIndex - 1, activePageIndex, activePageIndex + 1)
+                    .filter { it in currentPages.indices }
+                    .distinct()
+                // 只保留当前与相邻页的定格帧引用，避免随访问页数累积额外位图内存。
+                val keepIds = targets.map { currentPages[it].id }.toSet()
+                pageSnapshots.keys.retainAll(keepIds)
+                for (index in targets) {
+                    val page = currentPages[index]
+                    val plan = currentPlans.getOrNull(index) ?: continue
+                    val (snapshotWidth, snapshotHeight) =
+                        sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp, plan.tier)
+                    val cached = snapshots.peek(plan, snapshotWidth, snapshotHeight, heroFraction)
+                    // 缓存命中/未命中分支都会回填当前可见页映射
+                    if (cached != null) {
+                        pageSnapshots[page.id] = cached
+                    } else {
+                        fun requestSnapshot(retry: Boolean) {
+                            snapshots.request(plan, snapshotWidth, snapshotHeight, heroFraction) { image ->
+                                // 迟到回调仅写回仍在当前目的地列表中的页，避免旧页/旧计划覆盖或残留位图。
+                                if (image != null) {
+                                    if (livePages.any { it.id == page.id }) {
+                                        pageSnapshots[page.id] = image
+                                    }
+                                } else if (!retry) {
+                                    // 定格帧渲染失败（surface 未就绪/GPU 争用）单次立即重试，
+                                    // 旧实现失败后要等下次 key 变化（最长 60s）才补，首滑会露出无内容渐变桥。
+                                    requestSnapshot(retry = true)
                                 }
-                            } else if (!retry) {
-                                // 定格帧渲染失败（surface 未就绪/GPU 争用）单次立即重试，
-                                // 旧实现失败后要等下次 key 变化（最长 60s）才补，首滑会露出无内容渐变桥。
-                                requestSnapshot(retry = true)
                             }
                         }
+                        requestSnapshot(retry = false)
                     }
-                    requestSnapshot(retry = false)
                 }
+                kotlinx.coroutines.delay(20_000L)
             }
         }
 
@@ -538,6 +544,7 @@ fun HomeScreen(
                     pages = pages,
                     pagePlans = pagePlans,
                     coverAlpha = { swipeCover.value },
+                    initialPhaseSeconds = deterministicSceneTime(activePlan.bodyId, System.currentTimeMillis()),
                     modifier = Modifier.fillMaxSize(),
                 )
 

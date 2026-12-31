@@ -60,7 +60,7 @@ class WeatherSceneSnapshotCache(
         opaque: Boolean = false,
         timeSeconds: Float? = null,
     ): ImageBitmap? {
-        val key = keyFor(plan, width, height, heroFraction, opaque, timeSeconds ?: deterministicSceneTime(plan.bodyId, clock()))
+        val key = keyFor(plan, width, height, heroFraction, opaque, defaultSceneTime(plan, opaque, timeSeconds))
         val lru = lruFor(opaque)
         return synchronized(lru) { lru.get(key) }
     }
@@ -68,7 +68,9 @@ class WeatherSceneSnapshotCache(
     /**
      * 请求指定 [plan] 的定格帧；命中缓存时同步回调，未命中时后台排队渲染。
      * [opaque] = true 时关闭底部渐隐与内容色 scrim，输出不透明场景帧（卡片宽幅预览用）。
-     * [timeSeconds] 为空时使用 [deterministicSceneTime] 保证卡片/首页/转场同源同相位。
+     * [timeSeconds] 为空时：不透明卡帧用 [deterministicSceneTime]（静态预览，缓存稳定）；
+     * 透明竖屏帧用 [liveBucketSceneTime]（20s 桶跟随实时相位，转场/横滑交接帧与 live GL 云相漂移
+     * 收敛到桶粒度量级，替代旧 10 分钟桶最长 5 分钟的相位偏差）。
      * 返回已缓存位图（或 null）。
      */
     fun request(
@@ -80,7 +82,7 @@ class WeatherSceneSnapshotCache(
         timeSeconds: Float? = null,
         onReady: ((ImageBitmap?) -> Unit)? = null,
     ): ImageBitmap? {
-        val effectiveTime = timeSeconds ?: deterministicSceneTime(plan.bodyId, clock())
+        val effectiveTime = defaultSceneTime(plan, opaque, timeSeconds)
         val key = keyFor(plan, width, height, heroFraction, opaque, effectiveTime)
         synchronized(this) {
             val lru = lruFor(opaque)
@@ -198,6 +200,22 @@ class WeatherSceneSnapshotCache(
 /** 定格帧确定性动画相位：同一 10 分钟桶内稳定，卡片/首页/过渡取同源云动画面且不频繁失效缓存。 */
 fun deterministicSceneTime(bodyId: String, epochMillis: Long): Float =
     ((bodyId.hashCode().toLong() xor (epochMillis / 600_000L)) and 0xFFFF).toFloat() / 60f
+
+/**
+ * 定格帧实时相位桶：以 [bucketMillis]（默认 20s）粒度跟随 wall clock。
+ * 透明竖屏帧（转场/横滑交接用）取该相位渲染，快照与 live GL 的云相/降水漂移
+ * 被压到桶粒度量级；桶粒度同时保证缓存 key 稳定，不会每帧失效。
+ */
+fun liveBucketSceneTime(bodyId: String, epochMillis: Long, bucketMillis: Long = 20_000L): Float =
+    ((bodyId.hashCode().toLong() xor (epochMillis / bucketMillis)) and 0xFFFF).toFloat() / 60f
+
+/** 透明帧取 live 相位桶、不透明卡帧取确定性桶（静态预览无需跟实时）。 */
+private fun defaultSceneTime(plan: FramePlan, opaque: Boolean, timeSeconds: Float?): Float =
+    timeSeconds ?: if (opaque) {
+        deterministicSceneTime(plan.bodyId, clock())
+    } else {
+        liveBucketSceneTime(plan.bodyId, clock())
+    }
 
 internal fun clock(): Long = System.currentTimeMillis()
 

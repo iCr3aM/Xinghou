@@ -998,7 +998,8 @@ void main() {
     // uFullBleed=1（live 主窗口，小米式一体过渡）：天空按滚动深度溶解进内容背景渐变后，
     // 整屏保持不透明、由 GL 继续绘制内容背景（含抖动防 banding）——不再回落 alpha=0
     // 露出 Compose 双源背景，色差接缝从构造上消失。
-    // uFullBleed=0（离屏定格帧）：保持旧的透明淡出语义，供横滑跟手背景/转场自由组合。
+    // uFullBleed=0（离屏定格帧）：同一 scrim 溶解曲线 + alpha 渐隐语义，供横滑跟手背景/转场自由组合。
+    // 两个分支的 RGB 必须逐点一致（同 mix(scrim, col, 1-dissolve)），交接帧才无亮度/色阶跳变。
     col *= uExposure;
     col += dither8(gl_FragCoord.xy) / 255.0;
     float fadeEnd = max(uFadeEnd, uFadeStart + 0.0001);
@@ -1011,7 +1012,7 @@ void main() {
         fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     } else {
         float fade = 1.0 - dissolve;
-        col = mix(col, scrim, smoothstep(0.22, 1.0, dissolve) * 0.98);
+        col = mix(scrim, col, 1.0 - dissolve);
         fragColor = vec4(clamp(col, 0.0, 1.0) * fade, fade);
     }
 }

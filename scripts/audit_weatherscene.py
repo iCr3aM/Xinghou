@@ -434,6 +434,23 @@ def main() -> int:
           and "timeSeconds: Float? = null" in session_gl_src,
           "跨视口投影守卫：卡片/首页统一世界坐标与云纹密度、定格帧同源确定性相位")
 
+    # T1 双源同语义守卫（可证伪旧实现：快照私有 scrim 曲线 / 预乘双乘变暗 / 10 分钟桶陈旧相位 / 2.4f 常量重启）
+    gl_program_src = read(src_dir / "gl/SceneGlProgram.kt")
+    climate_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/ClimateForegroundOverlay.kt")
+    check("smoothstep(0.22, 1.0, dissolve)" not in shader_src2
+          and shader_src2.count("col = mix(scrim, col, 1.0 - dissolve);") == 2
+          and "((r * 255) / a)" in gl_program_src
+          and "((g * 255) / a)" in gl_program_src
+          and "((b * 255) / a)" in gl_program_src
+          and "fun liveBucketSceneTime(" in snap_src
+          and "liveBucketSceneTime(plan.bodyId, clock())" in snap_src
+          and "kotlinx.coroutines.delay(20_000L)" in home_src
+          and "deterministicSceneTime(activePlan.bodyId, System.currentTimeMillis())" in home_src
+          and "initialPhaseSeconds" in atmosphere_src
+          and "deterministicSceneTime(plan.bodyId, System.currentTimeMillis())" in climate_src,
+          "双源同语义守卫：快照/live 共用 scrim 溶解曲线、readPixels unpremultiply 防二次预乘、"
+          "透明帧 live 相位 20s 桶 + 20s 周期刷新、前景时钟与 GL 同源（禁 2.4f 常量重启）")
+
     # 金星硫酸云幕与静态叠加图软边守卫（修复椭圆雾块与矩形硬边）
     asset_script = read(ROOT / "scripts/build_weather_assets.py")
     check('Image.new("L", (bw, bh), 0)' in asset_script

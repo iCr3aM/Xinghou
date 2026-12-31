@@ -37,11 +37,13 @@ internal fun SwipeAtmosphereLayer(
     pages: List<CelestialBody>,
     pagePlans: List<FramePlan>,
     coverAlpha: () -> Float,
+    initialPhaseSeconds: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val motionEnabled = LocalMotionEnabled.current
-    val swipeTime = remember { mutableFloatStateOf(2.4f) }
+    // 相位由首页传入（与当前停稳页 GL 场景同源），替代旧 2.4f 常量；remember 无 key 保持连续。
+    val swipeTime = remember { mutableFloatStateOf(initialPhaseSeconds) }
     LaunchedEffect(motionEnabled) {
         if (!motionEnabled) return@LaunchedEffect
         var last = withFrameNanos { it }

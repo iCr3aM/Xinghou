@@ -314,7 +314,13 @@ internal class SceneGlProgram(private val assets: AssetManager) {
                 val g = row[offset + 1].toInt() and 0xFF
                 val b = row[offset + 2].toInt() and 0xFF
                 val a = row[offset + 3].toInt() and 0xFF
-                pixels[destRow + x] = (a shl 24) or (r shl 16) or (g shl 8) or b
+                // 着色器写入预乘 RGB（col*fade）；ARGB_8888 Bitmap 按 straight-alpha 语义存储，
+                // 必须在此 unpremultiply 一次：否则 Skia 绘制时二次预乘，渐隐带有效亮度约 col*fade² 变暗，
+                // 与 live GL 交接帧出现亮度/条带跳变。
+                val sr = if (a > 0) ((r * 255) / a).coerceAtMost(255) else 0
+                val sg = if (a > 0) ((g * 255) / a).coerceAtMost(255) else 0
+                val sb = if (a > 0) ((b * 255) / a).coerceAtMost(255) else 0
+                pixels[destRow + x] = (a shl 24) or (sr shl 16) or (sg shl 8) or sb
                 x += 1
                 offset += 4
             }

@@ -27,6 +27,7 @@ import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.WeatherPreset
+import com.xinghou.core.weatherscene.deterministicSceneTime
 import com.xinghou.core.weatherscene.drawImageCover
 import com.xinghou.core.weatherscene.drawImagePanCover
 import com.xinghou.core.weatherscene.loadForegroundCloudTexture
@@ -47,7 +48,11 @@ fun ClimateForegroundOverlay(
 ) {
     if (!plan.animated || plan.tier == QualityTier.STATIC) return
     val motionEnabled = LocalMotionEnabled.current
-    val time = remember(plan.bodyId) { mutableFloatStateOf(2.4f) }
+    // 相位与 GL 场景同源（deterministicSceneTime 同 10 分钟桶）：替代旧 2.4f 常量重启，
+    // 覆盖期交接时前景云幕/降水相位与场景一致，无相位跳变。
+    val time = remember(plan.bodyId) {
+        mutableFloatStateOf(deterministicSceneTime(plan.bodyId, System.currentTimeMillis()))
+    }
     val layerPaused = paused || !motionEnabled
     val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW
     val cloudStrength = when (plan.preset) {
