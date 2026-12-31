@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import com.xinghou.core.domain.destinations.swipeFrame
 import com.xinghou.core.domain.destinations.swipeLayers
 import com.xinghou.core.model.CelestialBody
@@ -19,7 +18,6 @@ import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.WeatherPreset
 import com.xinghou.core.weatherscene.loadForegroundCloudTexture
-import kotlin.math.roundToInt
 
 /**
  * 页面级气候前景层：横滑期间统一绘制旧/新目的地的前景云幕与降水，按两段深度淡变权重交替，
@@ -49,12 +47,11 @@ internal fun SwipeAtmosphereLayer(
             pageCount = pages.size,
         )
         val layers = swipeLayers(frame.progress)
-        val padPx = 24.dp.toPx().roundToInt()
         val outgoingPlan = pagePlans.getOrNull(frame.outgoingPage)
         val incomingPlan = pagePlans.getOrNull(frame.incomingPage).takeIf { frame.incomingPage != frame.outgoingPage }
         val entries = listOf(
-            Triple(outgoingPlan, layers.oldFade, (frame.direction * frame.progress * padPx).roundToInt()),
-            Triple(incomingPlan, layers.newFade, (-frame.direction * (1f - frame.progress) * padPx).roundToInt()),
+            Triple(outgoingPlan, layers.oldFade, frame.direction * frame.progress),
+            Triple(incomingPlan, layers.newFade, -frame.direction * (1f - frame.progress)),
         )
         for ((plan, layerFade, parallax) in entries) {
             if (plan == null || layerFade <= 0.001f) continue
@@ -67,8 +64,7 @@ internal fun SwipeAtmosphereLayer(
                     t = 2.4f,
                     strength = strength,
                     tint = androidx.compose.ui.graphics.Color(plan.cloudLightArgb),
-                    parallaxDx = parallax,
-                    padPx = padPx,
+                    parallaxFraction = parallax,
                 )
             }
             val precip = plan.precip

@@ -10,14 +10,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.xinghou.core.domain.destinations.swipeFrame
 import com.xinghou.core.domain.destinations.swipeLayers
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.weatherscene.FramePlan
-import com.xinghou.core.weatherscene.drawImageCover
+import com.xinghou.core.weatherscene.drawImagePanCover
 import kotlin.math.roundToInt
+
+private const val SWIPE_BACKDROP_ZOOM = 1.18f
 
 /**
  * 横向切换跟手背景层：拖动期间用当前/相邻页的同源 GL 定格帧做横向位移+视差+交叉淡化，
@@ -62,20 +63,19 @@ internal fun PageSwipeBackdrop(
             alpha = cover,
         )
 
-        val overscan = w * 0.08f
-        val dstWidth = (w + overscan * 2f).roundToInt().coerceAtLeast(1)
+        val dstWidth = w.roundToInt().coerceAtLeast(1)
         val dstHeight = h.roundToInt().coerceAtLeast(1)
-        val baseOffset = (-overscan).roundToInt()
         // 小米式两段淡变：旧天气先按层淡出，中段由同源背景渐变桥接，新天气后按层淡入；
         // 方向统一由 swipeFrame 处理，向右滑回上一页时新旧页角色正确反转。
+        // 视差改用源窗口 pan（无负 dstOffset 越界），避免硬件合成竖向亮线。
         val layers = swipeLayers(frame.progress)
         val outgoing = snapshots[pages.getOrNull(frame.outgoingPage)?.id]
         if (outgoing != null && layers.oldFade > 0.001f) {
-            val shift = (frame.direction * frame.progress * overscan).roundToInt()
-            drawImageCover(
+            drawImagePanCover(
                 image = outgoing,
-                dstOffset = IntOffset(baseOffset + shift, 0),
                 dstSize = IntSize(dstWidth, dstHeight),
+                pan = (frame.direction * frame.progress).coerceIn(-1f, 1f),
+                zoom = SWIPE_BACKDROP_ZOOM,
                 alpha = (cover * layers.oldFade).coerceIn(0f, 1f),
                 filterQuality = FilterQuality.Medium,
             )
@@ -83,11 +83,11 @@ internal fun PageSwipeBackdrop(
         if (frame.incomingPage != frame.outgoingPage && frame.progress > 0.001f && layers.newFade > 0.001f) {
             val incoming = snapshots[pages.getOrNull(frame.incomingPage)?.id]
             if (incoming != null) {
-                val shift = (-frame.direction * (1f - frame.progress) * overscan).roundToInt()
-                drawImageCover(
+                drawImagePanCover(
                     image = incoming,
-                    dstOffset = IntOffset(baseOffset + shift, 0),
                     dstSize = IntSize(dstWidth, dstHeight),
+                    pan = (-frame.direction * (1f - frame.progress)).coerceIn(-1f, 1f),
+                    zoom = SWIPE_BACKDROP_ZOOM,
                     alpha = (cover * layers.newFade).coerceIn(0f, 1f),
                     filterQuality = FilterQuality.Medium,
                 )

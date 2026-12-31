@@ -724,10 +724,11 @@ def main() -> int:
           "PredictiveBack + MotionTokens + SceneHeroTransition")
     check("return@Box" in home, "HomeScreen 空态返回路径", "存在 return@Box")
     header = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
-    check("hazeChild" not in header and "HazeState" not in header and "colors.canvas.copy(alpha = 0.90f)" in header
+    check("hazeChild" not in header and "HazeState" not in header and "background(colors.canvas)" in header
+          and "copy(alpha = 0.90f)" not in header
           and ".haze(" not in home and "HazeState" not in home,
-          "吸顶栏守卫：纯色半透明底，不对场景 Surface 做模糊采样（D8）",
-          "PinnedBlurHeader solid translucent + no haze source")
+          "吸顶栏守卫：纯色不透明遮罩，不对场景 Surface 做模糊采样（D8）且不透出滚动残影",
+          "PinnedBlurHeader solid opaque + no haze source")
     nav = read(ROOT / "app/src/main/java/com/xinghou/weather/XinghouNavHost.kt")
     for route in ["home", "locations", "settings", "HomeRoute", "LocationsRoute", "SettingsRoute"]:
         check(route in nav, "导航含 " + route, "")

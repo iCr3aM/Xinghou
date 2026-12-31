@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.weatherscene.CloudMorph
 import com.xinghou.core.weatherscene.FramePlan
@@ -27,6 +28,7 @@ import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.WeatherPreset
 import com.xinghou.core.weatherscene.drawImageCover
+import com.xinghou.core.weatherscene.drawImagePanCover
 import com.xinghou.core.weatherscene.loadForegroundCloudTexture
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -94,7 +96,9 @@ fun ClimateForegroundOverlay(
         if (ownAlpha <= 0.001f) return@Canvas
         val texture = cloudTexture
         if (texture != null && cloudStrength > 0.01f) {
-            drawTexturedCloudVeil(texture, w, h, t, cloudStrength * ownAlpha, cloudLight)
+            drawTexturedCloudVeil(
+                texture, w, h, t, cloudStrength * ownAlpha, cloudLight,
+            )
         }
         val precip = plan.precip
         if (precip.kind == PrecipKind.NONE || precip.intensity <= 0.01f) return@Canvas
@@ -125,31 +129,21 @@ internal fun DrawScope.drawTexturedCloudVeil(
     t: Float,
     strength: Float,
     tint: Color,
-    parallaxDx: Int = 0,
-    padPx: Int = 0,
+    parallaxFraction: Float = 0f,
 ) {
-    // 使用真实体积云切片生成的云絮纹理等比铺满英雄区；pad 保证视差位移下始终覆盖整幅。
-    // t 驱动横向循环漂移（双拷贝首尾衔接覆盖视口），不再是无变化的静态贴图。
-    val pad = padPx.coerceAtLeast(0)
-    val tileW = (w.toInt() + pad * 2).coerceAtLeast(1)
-    val tileH = h.toInt().coerceAtLeast(1)
-    val driftPx = (t * 6f * density).toInt()
-    val drift = ((driftPx % tileW) + tileW) % tileW
-    val baseX = parallaxDx - pad
-    val alpha = (strength * 0.42f).coerceIn(0f, 0.42f)
-    drawImageCover(
+    // 使用真实体积云切片生成的云絮纹理等比铺满英雄区：通过源窗口平移+轻微放大实现漂移/视差，
+    // 始终绘制在目标矩形内部（禁止负 dstOffset 过扫描，避免硬件合成竖向亮线）。
+    val wPx = w.toInt().coerceAtLeast(1)
+    val hPx = h.toInt().coerceAtLeast(1)
+    val sway = sin(t * 0.12f) * 0.55f
+    val pan = (sway + parallaxFraction * 0.75f).coerceIn(-1f, 1f)
+    drawImagePanCover(
         image = image,
-        dstOffset = IntOffset(baseX - drift, 0),
-        dstSize = IntSize(tileW, tileH),
+        dstSize = IntSize(wPx, hPx),
+        pan = pan,
+        zoom = 1.22f,
         anchorY = 0f,
-        alpha = alpha,
-    )
-    drawImageCover(
-        image = image,
-        dstOffset = IntOffset(baseX - drift + tileW, 0),
-        dstSize = IntSize(tileW, tileH),
-        anchorY = 0f,
-        alpha = alpha,
+        alpha = (strength * 0.42f).coerceIn(0f, 0.42f),
     )
 }
 

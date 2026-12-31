@@ -294,11 +294,13 @@ def main() -> int:
     draw_src = read(src_dir / "SceneImageDraw.kt")
     check("fun cropRectForAspect(" in draw_src and "fun DrawScope.drawImageCover(" in draw_src
           and "max(dstW.toFloat() / srcW.toFloat(), dstH.toFloat() / srcH.toFloat())" in draw_src
-          and draw_src.count("drawImage(") == 1
+          and draw_src.count("drawImage(") == 2
+          and "fun panCoverCrop(" in draw_src
+          and draw_src.count("srcOffset = IntOffset(crop.left, crop.top)") == 2
           and "drawImageCover(" in thumb_src and "opaque = true" in thumb_src
           and "drawImageCover(" in ui_callbacks_src
           and hero_trans_src.count("drawImageCover(") >= 4
-          and "drawImageCover(" in swipe_src and "srcOffset = IntOffset.Zero" not in swipe_src
+          and "drawImagePanCover(" in swipe_src and "srcOffset = IntOffset.Zero" not in swipe_src
           and "srcOffset = IntOffset.Zero" not in thumb_src
           and "srcOffset = IntOffset.Zero" not in ui_callbacks_src
           and "srcOffset = IntOffset.Zero" not in hero_trans_src
@@ -311,23 +313,74 @@ def main() -> int:
     main_src = read(ROOT / "app/src/main/java/com/xinghou/weather/MainActivity.kt")
     splash_src = read(ROOT / "app/src/main/java/com/xinghou/weather/SplashScreen.kt")
     foreground_src2 = read(src_dir / "SceneForegroundCloud.kt")
+    repo_impl_src = read(ROOT / "core/data/src/main/java/com/xinghou/core/data/OfflineWeatherRepository.kt")
+    repo_iface_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt")
+    app_gradle_src = read(ROOT / "app/build.gradle.kts")
+    root_gradle_src = read(ROOT / "build.gradle.kts")
     check("if (navReady) XinghouNavHost(container = container)" in main_src
           and "kotlinx.coroutines.delay(480L)" in main_src
+          and "observeReady().first { it }" in main_src
+          and "observeSelectedBody()" in main_src and "filterNotNull()" in main_src
           and "tween(480, easing =" in splash_src
           and "fun ensureMipmaps()" in program_gl_src
           and "post { runCatching { program?.ensureMipmaps() } }" in session_gl_src
-          and "if (src.width > 360)" in foreground_src2,
-          "冷启动守卫：开屏 ≤480ms 且首页延后组合、云片 mipmap 延后首帧、前景纹理 360 宽低开销")
+          and "if (src.width > 360)" in foreground_src2
+          and "fun observeReady(): Flow<Boolean>" in repo_iface_src
+          and "displayBodies" in repo_impl_src and "readyState.value = true" in repo_impl_src
+          and "collectLatest { (ids, now) -> refreshSavedWeather(ids, now) }" in repo_impl_src,
+          "冷启动守卫：开屏等首份数据就绪、两段式首屏（先选中后其余）、云片 mipmap 延后首帧、前景纹理 360 宽")
 
     # 管理点击预热与快速连点守卫
     manage_src = read(ROOT / "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt")
     hero_state_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneHeroTransition.kt")
     check("snapshotFlow { listState.layoutInfo.visibleItemsInfo.map { it.index } }" in manage_src
-          and "snapshots.request(planFor(body), w, h, heroFraction, opaque = true)" in manage_src
+          and "snapshots.request(plan, w, h, heroFraction, opaque = true)" in manage_src
+          and "withContext(Dispatchers.Default) { bodies.map { planFor(it) } }" in manage_src
           and "val contentReveal: () -> Float =" in home_src
           and ".graphicsLayer { alpha = contentReveal() }" in home_src
+          and "val revealLayerActive =" in home_src
           and "RAPID_TAP_LOCK_NANOS" in hero_state_src,
-          "管理点击守卫：可见卡片预热、正文后段 layer 淡入、快速连点同目标锁")
+          "管理点击守卫：可见卡片预热（后台规划）、正文后段 layer 淡入且仅过渡期挂层、快速连点同目标锁")
+
+    # 用户点名问题回归守卫：温度整数/雪向下/吸顶栏不透明/横滑双向/展开叠层/回调校验
+    temp_src = read(ROOT / "core/model/src/main/kotlin/com/xinghou/core/model/TemperatureFormatter.kt")
+    header_src = read(ROOT / "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
+    special_catalog = read(ROOT / "core/data/src/main/assets/offline/catalog_special_v11.json")
+    check("abs(shown - rounded)" not in temp_src
+          and "grouped(shown.roundToLong())" in temp_src
+          and "地表 94 K" in read(ROOT / "scripts/build_special_catalog.py")
+          and "地表 94 K" in special_catalog and "93.7 K" not in special_catalog,
+          "温度守卫：formatKelvin 取整不出现小数点，特殊目录土卫六 94 K")
+    check("p.y -= uTime * speed;" in shader_src2
+          and "p.y += uTime * speed" not in shader_src2
+          and "uv.x * aspect + uv.y * windSlope" in shader_src2,
+          "降雪方向守卫：GL 背景雪随时间向下飘落（与雨/前景雪一致）")
+    check("background(colors.canvas)" in header_src
+          and "copy(alpha = 0.90f)" not in header_src
+          and "slideInVertically" not in home_src and "slideOutVertically" not in home_src,
+          "吸顶栏守卫：不透明画布底 + 仅淡入淡出，杜绝滚动透出残影")
+    atmosphere_src = read(ROOT / "feature/weather/src/main/java/com/xinghou/feature/weather/home/SwipeAtmosphereLayer.kt")
+    check("swipeFrame(" in swipe_src and "swipeFrame(" in atmosphere_src
+          and "frame.outgoingPage" in swipe_src
+          and "drawImageCover(wideCardImage, dstOffset, dstSize, alpha = 1f - heroMix)" in hero_trans_src
+          and "drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f, alpha = heroMix)" in hero_trans_src,
+          "双向横滑与展开叠层守卫：回退方向角色反转 + 展开卡片淡出/Hero 淡入")
+    check("if (activeToken === requestToken) snapshot = image" in thumb_src
+          and "livePages.any { it.id == page.id }" in home_src
+          and "if (layerPaused || !needsFrames) return@LaunchedEffect" in foreground_src
+          and "drawImagePanCover(" in foreground_src
+          and "drawImagePanCover(" in swipe_src and "SWIPE_BACKDROP_ZOOM" in swipe_src
+          and "fun panCoverCrop(" in draw_src and "fun DrawScope.drawImagePanCover(" in draw_src
+          and "dstOffset = IntOffset(baseX" not in foreground_src
+          and "if (!drawFrame()) handleSurfaceLostDuringDraw()" in session_gl_src
+          and "isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)" in home_src
+          and "collectLatest { (covered, _) ->" in home_src,
+          "回调与最终帧守卫：过期定格帧回调拦截、前景/横滑用源窗口平移避免负偏移亮线、GL 滚出后补画最终帧、覆盖层 collectLatest")
+    check("isMinifyEnabled = true" in app_gradle_src
+          and "isMinifyEnabled = false" not in app_gradle_src
+          and "gradle.startParameter.isOffline" in root_gradle_src
+          and "androidx.activity:activity:1.9.2" in root_gradle_src,
+          "release R8 守卫：release 启用 R8，离线构建跳过 lint/注解链路且统一依赖版本")
 
     # 跨视口统一投影与确定性相位守卫
     check("float refAspect = 0.4615;" in shader_src2
@@ -384,7 +437,7 @@ def main() -> int:
     check("PageSwipeBackdrop(" in home_src and "showStaticBackdrop" not in home_src
           and "fallbackAlpha" not in home_src and "beyondViewportPageCount = 1" in home_src
           and "scale = 1f - 0.04f * distance" not in home_src and "alpha = 1f - 0.35f * distance" not in home_src
-          and "snapshots: Map<String, ImageBitmap>" in swipe_src and "drawImageCover(" in swipe_src
+          and "snapshots: Map<String, ImageBitmap>" in swipe_src and "drawImagePanCover(" in swipe_src
           and "animationPaused" not in swipe_src,
           "R2 横滑跟手守卫：全屏同源定格帧位移/视差/交叉淡化，无页内静态回退与整页缩放透明残留")
 

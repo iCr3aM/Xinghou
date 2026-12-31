@@ -55,3 +55,54 @@ fun DrawScope.drawImageCover(
         colorFilter = colorFilter,
     )
 }
+
+/**
+ * 平移 + 轻微放大的等比覆盖源窗口：始终画到目标矩形内部（不使用负 dstOffset 过扫描），
+ * 规避硬件合成在 RenderNode 越界裁切处产生竖向亮线/接缝。
+ * [pan] ∈ [-1, 1]：正数表示采样窗口向右移动（画面内容相对向左移动）；
+ * [zoom] >= 1 提供平移余量，pan = ±1 时吃满全部余量。
+ */
+fun panCoverCrop(
+    srcW: Int,
+    srcH: Int,
+    dstW: Int,
+    dstH: Int,
+    pan: Float = 0f,
+    zoom: Float = 1f,
+    anchorY: Float = 0.5f,
+): CoverCrop? {
+    if (srcW <= 0 || srcH <= 0 || dstW <= 0 || dstH <= 0) return null
+    val base = cropRectForAspect(srcW, srcH, dstW, dstH, anchorY) ?: return null
+    val z = zoom.coerceAtLeast(1f)
+    if (z <= 1.001f) return base
+    val cropW = (base.width / z).roundToInt().coerceIn(1, base.width)
+    val cropH = (base.height / z).roundToInt().coerceIn(1, base.height)
+    val rangeX = base.width - cropW
+    val rangeY = base.height - cropH
+    val offsetX = (((pan.coerceIn(-1f, 1f) + 1f) * 0.5f) * rangeX).roundToInt().coerceIn(0, rangeX)
+    val offsetY = (rangeY * anchorY.coerceIn(0f, 1f)).roundToInt().coerceIn(0, rangeY)
+    return CoverCrop(base.left + offsetX, base.top + offsetY, cropW, cropH)
+}
+
+/** 以源窗口平移到 dst 全幅的方式绘制 cover 图，无越界 dstOffset，可安全用于 RenderNode 内。 */
+fun DrawScope.drawImagePanCover(
+    image: ImageBitmap,
+    dstSize: IntSize,
+    pan: Float = 0f,
+    zoom: Float = 1f,
+    anchorY: Float = 0.5f,
+    alpha: Float = 1f,
+    filterQuality: FilterQuality = FilterQuality.Medium,
+) {
+    if (dstSize.width <= 0 || dstSize.height <= 0) return
+    val crop = panCoverCrop(image.width, image.height, dstSize.width, dstSize.height, pan, zoom, anchorY) ?: return
+    drawImage(
+        image = image,
+        srcOffset = IntOffset(crop.left, crop.top),
+        srcSize = IntSize(crop.width, crop.height),
+        dstOffset = IntOffset.Zero,
+        dstSize = dstSize,
+        alpha = alpha,
+        filterQuality = filterQuality,
+    )
+}

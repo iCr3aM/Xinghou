@@ -94,9 +94,10 @@ def audit_rules_and_outline() -> None:
           "设计大纲：无底部 Tab", "单页 LazyColumn")
     header = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PinnedBlurHeader.kt")
     check("haze(hazeState)" not in home and ".haze(" not in home and "HazeState" not in home
-          and "hazeChild" not in header and "colors.canvas.copy(alpha = 0.90f)" in header
+          and "hazeChild" not in header and "background(colors.canvas)" in header
+          and "copy(alpha = 0.90f)" not in header
           and "PinnedBlurHeader(" in home,
-          "设计大纲：吸顶栏纯色半透明（不对场景做模糊采样，D8）", "PinnedBlurHeader solid + no Haze")
+          "设计大纲：吸顶栏纯色不透明遮罩（不对场景做模糊采样，D8，不允许透出滚动残影）", "PinnedBlurHeader solid opaque + no Haze")
     for needle in ["ThreeDaySection", "HourlySection", "InstrumentGrid", "LifeAdviceSection", "FooterNote",
                    "FloatingDock", "WeatherAlertCard", "ProcessCard"]:
         check(needle in home, "设计大纲 v3：首页元素 " + needle, "")
