@@ -709,15 +709,15 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("仅历史参考", archived_18.read_text(encoding="utf-8-sig"))
         self.assertTrue((ROOT / "docs/19_v35_工作流切换交接文档.md").is_file())
         self.assertFalse((ROOT / "docs/screenshots/v33_20261225").exists())
-        self.assertTrue((ROOT / "docs/archive/screenshots_v33_20261225/01_home_mars_top.png").is_file())
-        c13_dir = ROOT / "docs/screenshots/c13_20261225"
-        self.assertEqual(len(list(c13_dir.glob("*.png"))), 77)
-        self.assertEqual(len(list((c13_dir / "bounds").glob("*.xml"))), 77)
-        self.assertEqual(len(list((c13_dir / "frames").glob("*.png"))), 25)
-        for name in ("metrics_results.json", "scenario_manifest.json", "captures_manifest.json",
-                     "frames_manifest.json", "talkback_traversal.json", "talkback_probe_output.txt",
-                     "scene_paths_log.txt", "perf/perf_results.json", "perf/lowend.json", "perf/monkey.json"):
-            self.assertTrue((c13_dir / name).is_file(), name)
+        # 2027-01-01 截图清理：历史截图仅保留必要 UI 页（目的地页面/目的地管理页面）
+        for gone in ("docs/screenshots/c13_20261225", "docs/screenshots/new_cards_20261231",
+                     "docs/archive/screenshots_v33_20261225", "docs/archive/screenshots_legacy_20261223",
+                     "docs/archive/screenshots_legacy_20261225", "docs/ui_reference/round_20261224"):
+            self.assertFalse((ROOT / gone).exists(), gone)
+        baseline = ROOT / "docs/screenshots/v36_20261226"
+        self.assertEqual(sorted(p.name for p in baseline.glob("*.png")),
+                         ["01_home_everest.png", "10_home_moon.png", "12_manage_393_200.png", "13_manage_320_200.png"])
+        self.assertTrue((baseline / "report.json").is_file())
 
     def test_docs_root_only_handover_and_todo(self):
         root_md = sorted(p.name for p in (ROOT / "docs").glob("*.md"))
@@ -833,7 +833,8 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8-sig")
         self.assertIn("10 个模块", readme)
         self.assertIn("19_v35_工作流切换交接文档.md", readme)
-        self.assertIn("docs/screenshots/c13_20261225/", readme)
+        self.assertIn("docs/screenshots/v36_20261226/", readme)
+        self.assertNotIn("docs/screenshots/c13_20261225/", readme)
         metrics_line = next((l for l in readme.splitlines() if "audit_metrics.py" in l), "")
         self.assertIn("audit_metrics.py", metrics_line)
         self.assertIn("14 项", metrics_line)
@@ -909,9 +910,10 @@ class DocsAndMeasurementTagTest(unittest.TestCase):
         self.assertIn("docs/19_v35_工作流切换交接文档.md", required)
         self.assertIn("docs/archive/18_v34_工作流切换交接文档.md", required)
         self.assertNotIn("docs/18_v34_工作流切换交接文档.md", required)
-        self.assertIn("docs/screenshots/c13_20261225/metrics_results.json", required)
-        self.assertIn("docs/screenshots/c13_20261225/scenario_manifest.json", required)
-        self.assertIn("docs/archive/screenshots_v33_20261225/01_home_mars_top.png", required)
+        self.assertIn("docs/screenshots/v36_20261226/01_home_everest.png", required)
+        self.assertIn("docs/screenshots/v36_20261226/12_manage_393_200.png", required)
+        self.assertNotIn("docs/screenshots/c13_20261225/metrics_results.json", required)
+        self.assertNotIn("docs/archive/screenshots_v33_20261225/01_home_mars_top.png", required)
 
         p = run_python(["scripts/audit_v10.py"])
         self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr)
