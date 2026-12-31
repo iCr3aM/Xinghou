@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -69,6 +70,12 @@ class SceneHeroTransitionState {
     /** 0 = 来源位置，1 = 目标位置；仅在 draw/layer 阶段读取，禁止进入 composition。 */
     var progress by mutableFloatStateOf(1f)
 
+    /**
+     * 转场启动时锁定的目标矩形：动画期间首页布局上报的新矩形不再改写锚点，
+     * 消除「放大途中目标矩形被改写 → 画面跳变」；`finish()`/`clear()` 复位。
+     */
+    var lockedTargetRect by mutableStateOf(Rect.Zero)
+
     /** 首页 Hero 占比，用于渲染与首页一致的场景定格帧。 */
     var heroFraction by mutableFloatStateOf(0.38f)
 
@@ -95,6 +102,9 @@ class SceneHeroTransitionState {
         lastStartNanos = now
         lastStartedBodyId = plan.bodyId
         collapseTargetRect = Rect.Zero
+        // 重置陈旧 heroRect：就绪等待必须拿到本次转场期间首页新上报的布局，
+        // 旧实现直接复用上次转场遗留矩形起跳，导致起点锚点错误。
+        heroRect = Rect.Zero
         instantSelectBodyId = if (instantPagerSelect) plan.bodyId else null
         instantSelectSetAtNanos = System.nanoTime()
         progress = 0f
@@ -126,6 +136,8 @@ class SceneHeroTransitionState {
     fun beginBackGesture(fromRect: Rect, plan: FramePlan) {
         if (fromRect.width <= 0f || fromRect.height <= 0f) return
         instantSelectBodyId = null
+        // 手势驱动无就绪等待，直接锁定当前首页 Hero 矩形，手势期间布局上报不改锚点。
+        lockedTargetRect = if (heroRect.width > 0f && heroRect.height > 0f) heroRect else Rect.Zero
         progress = 0f
         active = SceneHeroTransition(
             direction = SceneHeroDirection.EXPAND_TO_HERO,
@@ -155,6 +167,7 @@ class SceneHeroTransitionState {
         active = null
         progress = 1f
         collapseTargetRect = Rect.Zero
+        lockedTargetRect = Rect.Zero
     }
 
     fun targetRect(): Rect = when (active?.direction) {
@@ -167,6 +180,7 @@ class SceneHeroTransitionState {
         active = null
         progress = 1f
         collapseTargetRect = Rect.Zero
+        lockedTargetRect = Rect.Zero
         instantSelectBodyId = null
     }
 
@@ -186,6 +200,11 @@ private fun lerpRect(a: Rect, b: Rect, t: Float): Rect {
         right = a.right + (b.right - a.right) * k,
         bottom = a.bottom + (b.bottom - a.bottom) * k,
     )
+}
+
+private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
+    val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
 }
 
 /**
@@ -262,6 +281,8 @@ fun SceneHeroTransitionOverlay(
             if (state.active === current) state.finish()
             return@LaunchedEffect
         }
+        // 锁定目标矩形：动画期间首页每帧布局上报不再改写锚点，消除放大途中锚点跳变。
+        state.lockedTargetRect = state.targetRect()
         state.progress = 0f
         val spec = if (current.direction == SceneHeroDirection.EXPAND_TO_HERO) {
             MotionTokens.Transition.heroExpand
@@ -278,10 +299,20 @@ fun SceneHeroTransitionOverlay(
     if (active == null) return
     val heroImage = heroSnapshot
     val wideCardImage = cardSnapshot
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(
+        modifier = modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                // 覆盖层自身退场 alpha：几何弹簧进入终点段时平滑淡出，
+                // finish() 撤除帧 alpha≈0，文字/场景不再被一帧硬显（I2：禁止 active=null 一帧硬撤）。
+                val p = state.progress.coerceIn(0f, 1f)
+                alpha = 1f - smoothstep(0.82f, 1f, p)
+            },
+    ) {
         // 仅在绘制阶段读取 progress / 目标矩形，避免每帧重组与重排。
         val p = state.progress.coerceIn(0f, 1f)
-        val target = state.targetRect()
+        val locked = state.lockedTargetRect
+        val target = if (locked.width > 0f && locked.height > 0f) locked else state.targetRect()
         val effectiveTarget = if (target.width > 0f && target.height > 0f) target else active.fromRect
         val rect = lerpRect(active.fromRect, effectiveTarget, p)
         if (rect.width <= 0f || rect.height <= 0f) return@Canvas
@@ -316,41 +347,41 @@ fun SceneHeroTransitionOverlay(
             } else {
                 ((0.65f - p) / 0.50f).coerceIn(0f, 1f)
             }
-            if (wideCardImage != null && heroImage != null) {
-                if (active.direction == SceneHeroDirection.EXPAND_TO_HERO) {
-                    // 展开阶段卡片宽幅帧随进度淡出、Hero 顶部裁剪帧淡入，同为同源渐变底，
-                    // 避免卡片云图从 Hero 底部渐隐区透出造成收尾跳变。
-                    drawImageCover(wideCardImage, dstOffset, dstSize, alpha = 1f - heroMix)
-                    drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f, alpha = heroMix)
-                } else {
-                    drawImageCover(heroImage, dstOffset, dstSize, anchorY = 0f)
-                    drawImageCover(wideCardImage, dstOffset, dstSize, alpha = 1f - heroMix)
-                }
-            } else {
-                val fallback = heroImage ?: wideCardImage
-                if (fallback != null) {
+            if (wideCardImage != null || heroImage != null) {
+                // 统一「卡帧在下、Hero 顶裁帧按 heroMix 交叉淡化在上」：快照迟到时平滑汇入当前
+                // 画面，不再发生单图/fallback 分支硬切换；始终等比覆盖裁剪，不改变画面宽高比。
+                if (wideCardImage != null) {
                     drawImageCover(
-                        image = fallback,
+                        image = wideCardImage,
                         dstOffset = dstOffset,
                         dstSize = dstSize,
-                        anchorY = if (fallback === heroImage) 0f else 0.5f,
-                    )
-                } else {
-                    // 定格帧尚未就绪时保持轻量场景感，不出现空白框。
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = 0.10f),
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.18f),
-                            ),
-                            startY = rect.top,
-                            endY = rect.bottom,
-                        ),
-                        topLeft = rect.topLeft,
-                        size = rect.size,
+                        alpha = if (heroImage != null) 1f - heroMix else 1f,
                     )
                 }
+                if (heroImage != null) {
+                    drawImageCover(
+                        image = heroImage,
+                        dstOffset = dstOffset,
+                        dstSize = dstSize,
+                        anchorY = 0f,
+                        alpha = if (wideCardImage != null) heroMix else 1f,
+                    )
+                }
+            } else {
+                // 定格帧尚未就绪时保持轻量场景感，不出现空白框。
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.10f),
+                            Color.Transparent,
+                            Color.Black.copy(alpha = 0.18f),
+                        ),
+                        startY = rect.top,
+                        endY = rect.bottom,
+                    ),
+                    topLeft = rect.topLeft,
+                    size = rect.size,
+                )
             }
         }
     }
