@@ -3,11 +3,15 @@ package com.xinghou.core.domain.repository
 import com.xinghou.core.model.CelestialBody
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 
 interface WeatherRepository {
     fun observeBodies(): Flow<List<CelestialBody>>
     fun observeSelectedBody(): Flow<CelestialBody?>
     fun observeSavedBodyIds(): Flow<List<String>>
+
+    /** 首屏数据就绪信号：离线仓库在目录加载并发布选中目的地后置 true；默认实现始终就绪。 */
+    fun observeReady(): Flow<Boolean> = flowOf(true)
     suspend fun selectBody(bodyId: String)
     suspend fun addSavedBody(bodyId: String)
     suspend fun removeSavedBody(bodyId: String)

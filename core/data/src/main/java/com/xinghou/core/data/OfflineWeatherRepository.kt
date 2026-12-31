@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.delay
@@ -63,6 +64,9 @@ class OfflineWeatherRepository(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val catalogState = MutableStateFlow<CatalogDto?>(null)
     private val bodiesFlow = MutableStateFlow<List<CelestialBody>>(emptyList())
+    /** 两段式首屏：先发布选中目的地天气，其余已保存目的地由后台预热后增量回写。 */
+    private val displayBodies = MutableStateFlow<List<CelestialBody>>(emptyList())
+    private val readyState = MutableStateFlow(false)
     private val selectedBodyId = MutableStateFlow("")
     private val savedBodyIds = MutableStateFlow<List<String>>(emptyList())
     private val clockTick = MutableStateFlow(clock())
@@ -77,6 +81,7 @@ class OfflineWeatherRepository(
                 val catalog = CatalogAssetLoader.load(context, json)
                 val domainBodies = catalog.bodies.map { it.toDomain() }
                 bodiesFlow.value = domainBodies
+                displayBodies.value = domainBodies
                 val available = domainBodies.map { it.id }.toSet()
                 val persisted = preferences?.loadSelectedBody()
                 val initial = when {
@@ -92,8 +97,21 @@ class OfflineWeatherRepository(
                 selectedBodyId.value = initial
                 preferences?.saveSavedBodies(saved)
                 catalogState.value = catalog
+                // 第一段：先算选中目的地并立即发布，首页可交互后其余已保存目的地由后台补齐。
+                val now = clockTick.value
+                val initialBase = domainBodies.firstOrNull { it.id == initial }
+                val initialWeather = initialBase?.let { bodyWithWeather(it, now) }
+                if (initialWeather != null) {
+                    displayBodies.value = domainBodies.map { if (it.id == initial) initialWeather else it }
+                }
+                readyState.value = true
             } finally {
                 ready.complete(Unit)
+            }
+            // 第二段：后台预热/周期刷新所有已保存目的地，不阻塞首页首帧。
+            scope.launch {
+                combine(savedBodyIds, clockTick) { ids, now -> ids to now }
+                    .collectLatest { (ids, now) -> refreshSavedWeather(ids, now) }
             }
             while (isActive) {
                 delay(60_000L)
@@ -102,15 +120,21 @@ class OfflineWeatherRepository(
         }
     }
 
-    override fun observeBodies(): Flow<List<CelestialBody>> =
-        combine(bodiesFlow, selectedBodyId, savedBodyIds, clockTick) { bodies, selectedId, savedIds, now ->
-            if (selectedId.isBlank()) return@combine bodies
-            val weatherIds = (savedIds + selectedId).toSet()
-            // 仅按需计算已添加与当前选中的目的地；管理/搜索页使用目录静态值，避免每次 tick 全量推演。
-            bodies.map { body ->
-                if (body.id in weatherIds) bodyWithWeather(body, now) else body
-            }
-        }.flowOn(Dispatchers.Default)
+    private fun refreshSavedWeather(ids: List<String>, now: Long) {
+        if (ids.isEmpty()) return
+        val baseById = bodiesFlow.value.associateBy { it.id }
+        val updated = HashMap<String, CelestialBody>(ids.size)
+        for (id in ids) {
+            val base = baseById[id] ?: continue
+            updated[id] = bodyWithWeather(base, now)
+        }
+        if (updated.isEmpty()) return
+        displayBodies.value = bodiesFlow.value.map { body -> updated[body.id] ?: body }
+    }
+
+    override fun observeBodies(): Flow<List<CelestialBody>> = displayBodies
+
+    override fun observeReady(): Flow<Boolean> = readyState
 
     override fun observeSelectedBody(): Flow<CelestialBody?> =
         combine(bodiesFlow, selectedBodyId, clockTick) { bodies, selectedId, now ->

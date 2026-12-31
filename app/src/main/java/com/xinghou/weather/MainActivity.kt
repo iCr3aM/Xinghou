@@ -29,6 +29,8 @@ import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.XinghouTheme
 import com.xinghou.core.weatherscene.WeatherSceneRuntime
 import com.xinghou.weather.reminder.AlertReminderNotifications
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -72,7 +74,21 @@ class MainActivity : ComponentActivity() {
             var showSplash by remember { mutableStateOf(true) }
             var navReady by remember { mutableStateOf(false) }
             androidx.compose.runtime.LaunchedEffect(Unit) {
-                if (motionEnabled) kotlinx.coroutines.delay(480L)
+                // 两段式首屏：开屏保持到目录就绪且选中目的地天气可用（最短 480ms），再切入首页。
+                kotlinx.coroutines.coroutineScope {
+                    val minSplash = if (motionEnabled) {
+                        launch { kotlinx.coroutines.delay(480L) }
+                    } else {
+                        null
+                    }
+                    kotlinx.coroutines.withTimeoutOrNull(2500L) {
+                        container.weatherRepository.observeReady().first { it }
+                        container.weatherRepository.observeSelectedBody()
+                            .filterNotNull()
+                            .first()
+                    }
+                    minSplash?.join()
+                }
                 navReady = true
                 showSplash = false
             }
@@ -84,10 +100,7 @@ class MainActivity : ComponentActivity() {
                         visible = showSplash,
                         exit = fadeOut(tween(160)),
                     ) {
-                        SplashScreen(
-                            motionEnabled = motionEnabled,
-                            onFinished = { showSplash = false },
-                        )
+                        SplashScreen(motionEnabled = motionEnabled)
                     }
                 }
             }

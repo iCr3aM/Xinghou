@@ -23,20 +23,20 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** 开屏动画：应用图标的动态版本，暮光行星与轨道环缩放淡入后旋入首页。 */
+/**
+ * 开屏动画：应用图标的动态版本，暮光行星与轨道环缩放淡入。
+ * 保持不透明直至真实首份数据就绪，由调用方淡出切入首页，避免「正在准备天气…」空态闪现。
+ */
 @Composable
 fun SplashScreen(
     motionEnabled: Boolean,
-    onFinished: () -> Unit,
 ) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         if (!motionEnabled) {
             progress.snapTo(1f)
-            onFinished()
         } else {
             progress.animateTo(1f, tween(480, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)))
-            onFinished()
         }
     }
     val p = progress.value
@@ -46,7 +46,6 @@ fun SplashScreen(
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF080A0F), Color(0xFF0E1117), Color(0xFF080A0F))))
             .graphicsLayer {
-                alpha = (1f - ((p - 0.72f) / 0.28f).coerceIn(0f, 1f))
                 scaleX = 0.86f + 0.14f * ease
                 scaleY = 0.86f + 0.14f * ease
             },

@@ -39,7 +39,10 @@ class HomeViewModel(
         settingsRepository.observeTemperatureUnit(),
     ) { selected, bodies, savedIds, unit ->
         val byId = bodies.associateBy { it.id }
-        val savedBodies = savedIds.mapNotNull { id -> byId[id] }
+        // 两段式首屏：选中页优先使用已就绪的 selectedBody，其余页随后台预热逐页补齐。
+        val savedBodies = savedIds.mapNotNull { id ->
+            if (id == selected?.id) selected else byId[id]
+        }
         HomeUiState(
             selectedBody = selected,
             bodies = bodies,
