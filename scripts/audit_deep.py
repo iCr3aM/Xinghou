@@ -1961,10 +1961,21 @@ TASK14_DEAD_FILES = (
 )
 
 TASK14_ANIMATION_WHITELIST = frozenset({
+    # 统一动效封装层（Motion/MotionTokens）
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/Motion.kt",
-    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/tokens/MotionTokens.kt",
+    # 有状态动效所有者：低层 Animatable/帧循环是该机制的唯一实现路径且为单一 owner（I2/I3/I7），
+    # 新增裸 API 使用必须先进入本清单并在提交说明中论证，否则守卫失败。
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt",
     "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/GlyphMotion.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/StateLayer.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/PredictiveBack.kt",
+    "core/designsystem/src/main/java/com/xinghou/core/designsystem/component/SceneHeroTransition.kt",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/HomeScreen.kt",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/home/ClimateForegroundOverlay.kt",
+    "feature/weather/src/main/java/com/xinghou/feature/weather/home/SwipeAtmosphereLayer.kt",
+    "feature/locations/src/main/java/com/xinghou/feature/locations/ManageDestinationsScreen.kt",
+    "app/src/main/java/com/xinghou/weather/SplashScreen.kt",
 })
 
 TASK14_BARE_ANIMATION_APIS = (
@@ -1975,6 +1986,11 @@ TASK14_BARE_ANIMATION_APIS = (
     "AnimatedContent(",
     "rememberInfiniteTransition(",
     "animateItem(",
+    "Animatable(",
+    "spring(",
+    "tween(",
+    "withFrameNanos(",
+    "withFrameMillis(",
 )
 
 

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 
 /** 动效令牌 2.0：按压 / 过渡 / 内容 / 跟随 / 数字 / 图标循环分组，旧名保留委托。 */
@@ -30,6 +31,9 @@ object MotionTokens {
     object Content {
         val enter = tween<Float>(260, easing = EasingEmphasized)
         val exit = tween<Float>(180, easing = EasingEmphasized)
+        // 位移进出场规格（slideIn/OutVertically 需要 IntOffset 维度）：与 enter/exit 同曲线同时长。
+        val enterOffset = tween<IntOffset>(260, easing = EasingEmphasized)
+        val exitOffset = tween<IntOffset>(180, easing = EasingEmphasized)
         val expand = spring<IntSize>(dampingRatio = 0.88f, stiffness = Spring.StiffnessMediumLow)
         const val staggerStepMs = 28
         const val listStaggerMs = 20

@@ -1348,12 +1348,18 @@ def _good_task7_guard_files() -> dict[str, str]:
             "}\n"
         ),
         "home": (
-            "val themeColors = remember(activePageIndex, pageAccents) { xinghouColors(Color(pageAccents[activePageIndex])) }\n"
-            "CompositionLocalProvider(LocalXinghouColors provides themeColors) {\n"
+            "val accentIndex = activePageIndex.coerceIn(0, pageAccents.size - 1)\n"
+            "val targetAccent = Color(pageAccents[accentIndex])\n"
+            "SceneAccentTheme(targetAccent = targetAccent) {\n"
             "    Box(Modifier.matchParentSize().drawBehind { homeBackdropAt(pagePalettes, pagerState.currentPage, pagerState.currentPageOffsetFraction) })\n"
             "    HorizontalPager(state = pagerState) { pageIndex -> HomePageContent(body = pageBody) }\n"
             "    FloatingDock(pageCount = pageCount)\n"
             "    FifteenDaySheet(body = body)\n"
+            "}\n"
+            "private fun SceneAccentTheme(targetAccent: Color, content: @Composable () -> Unit) {\n"
+            "    val accent by xinghouAnimateColorAsState(targetAccent, MotionTokens.Transition.color)\n"
+            "    val colors = remember(accent) { xinghouColors(accent) }\n"
+            "    CompositionLocalProvider(LocalXinghouColors provides colors) { content() }\n"
             "}\n"
         ),
         "hero": "fun HomeHero(body: CelestialBody) {}\n",
@@ -1414,9 +1420,9 @@ class Task7StaticGuardTest(unittest.TestCase):
         mutations = [
             ("semantic", good["semantic"].replace("accentFunctional = accentFunctional", "accentFunctional = PrimitiveTokens.Aurora"), "U14 accentFunctional"),
             ("accent", good["accent"].replace("fun interpolatePagerAccent(", "fun interpolateAccent("), "U14 accentFunctional"),
-            ("home", good["home"] + "val old = animateColorAsState(x)\n", "首页主题静态派发"),
+            ("home", good["home"].replace("xinghouAnimateColorAsState(targetAccent", "xinghouAnimateColorAsState(other)"), "首页主题静态派发"),
             ("home", good["home"].replace("xinghouColors(", "plainColors("), "首页主题静态派发"),
-            ("home", good["home"].replace("CompositionLocalProvider(LocalXinghouColors provides themeColors)", "CompositionLocalProvider(LocalXinghouColors provides null)"), "首页主题静态派发"),
+            ("home", good["home"].replace("LocalXinghouColors provides colors", "LocalXinghouColors provides null"), "首页主题静态派发"),
             ("manage", good["manage"].replace("beginSelection(", "selectBody("), "即时启动过渡"),
             ("selection", good["selection"].replace("synchronized(", "plain("), "即时启动过渡"),
             ("hourly", "fun HourlySection() {}\n", "U16"),
@@ -2356,7 +2362,7 @@ def _good_task14_guard_files() -> dict[str, str]:
             "Modifier.rotate(arrowDegrees)\n"
             "MotionAnimatedContent(targetState = value, label = \"settingValue\") { shown -> Text(shown) }\n"
         ),
-        P["main"]: "MotionAnimatedVisibility(visible = showSplash, exit = fadeOut(tween(260))) { Splash() }\n",
+        P["main"]: "MotionAnimatedVisibility(visible = showSplash, exit = ExitTransition.None) { Splash() }\n",
         P["navhost"]: (
             "val pageEnter = motionSpec(motionEnabled, tween<Float>(MotionTokens.Transition.pageFade.durationMillis))\n"
             "enterTransition = { if (initialState.destination.route == Routes.MANAGE) EnterTransition.None else fadeIn(pageEnter) }\n"

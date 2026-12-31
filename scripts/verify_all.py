@@ -190,12 +190,22 @@ def collect_jvm_tests() -> dict:
     return total
 
 
+ANDROID_TEST_MAX_AGE_SECONDS = 24 * 3600
+
+
 def collect_android_tests() -> dict:
     pattern = str(ROOT / "app/build/outputs/androidTest-results/**/*.xml")
     files = sorted(glob.glob(pattern, recursive=True))
-    agg = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0, "files": []}
+    agg = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0, "files": [], "stale_files": []}
+    now = time.time()
     for rel in files:
         path = pathlib.Path(rel)
+        # 陈旧结果门禁（R6）：超过 24h 的仪器测试 XML 不计入通过证据；
+        # 旧实现直接复用 4 天前的 XML 制造假绿。
+        age_seconds = now - path.stat().st_mtime
+        if age_seconds > ANDROID_TEST_MAX_AGE_SECONDS:
+            agg["stale_files"].append(f"{path.relative_to(ROOT)}（{age_seconds / 3600:.1f}h 前）")
+            continue
         try:
             root = ET.parse(path).getroot()
         except Exception as exc:  # noqa: BLE001
@@ -312,6 +322,11 @@ def main(argv: list[str] | None = None) -> int:
         f"errors={android_tests['errors']}，skipped={android_tests['skipped']}",
         flush=True,
     )
+    if android_tests.get("stale_files"):
+        print(
+            f"  [WARN] 陈旧仪器测试结果（>24h，未计入通过证据）: {'; '.join(android_tests['stale_files'][:4])}",
+            flush=True,
+        )
 
     # 5. 硬性规则：任何失败都不吞
     rule_failures: list[str] = []
@@ -331,6 +346,11 @@ def main(argv: list[str] | None = None) -> int:
     if android_tests["failures"] > 0 or android_tests["errors"] > 0:
         rule_failures.append(
             f"仪器测试失败 failures={android_tests['failures']} errors={android_tests['errors']}"
+        )
+    if android_tests["tests"] == 0 and android_tests["stale_files"] and not args.skip_android_test:
+        rule_failures.append(
+            "仪器测试 XML 全部陈旧（>24h），不作为通过证据：请在真机/模拟器重跑 :app:connectedDebugAndroidTest；"
+            "陈旧文件: " + "; ".join(android_tests["stale_files"][:4])
         )
 
     total_seconds = round(time.time() - started, 2)
