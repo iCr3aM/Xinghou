@@ -890,6 +890,23 @@ def audit_scene_plate_units_tokens() -> None:
           "B3 单位守卫：目录静态文案无硬编码单位，建议正文用占位符按当前单位渲染",
           "; ".join(unit_residue) if unit_residue else "两份目录 0 处 °C/°F 残留")
 
+    immersion_banned = ["模型推算", "模型推测", "间接测定", "理论预期", "推断存在",
+                        "未测定", "存争议", "候补", "低于预期", "尚待观测"]
+    immersion_hits = []
+    for rel in ("core/data/src/main/assets/offline/catalog_v10.json",
+                "core/data/src/main/assets/offline/catalog_special_v11.json"):
+        raw = read(rel)
+        for word in immersion_banned:
+            if word in raw:
+                immersion_hits.append(f"{rel.split('/')[-1]}:{word}")
+    engine_code = _strip_kotlin_comments(special_src)
+    for word in immersion_banned:
+        if word in engine_code:
+            immersion_hits.append(f"SpecialWeatherEngine:{word}")
+    check(not immersion_hits,
+          "B3 沉浸感守卫：目录与引擎无免责式/方法论/不确定性文案（模型推算、间接测定、未测定、存争议等）",
+          "; ".join(immersion_hits[:8]) if immersion_hits else f"{len(immersion_banned)} 词 x 3 面 0 命中")
+
     theme_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/theme/XinghouTheme.kt")
     sheet_src = read("feature/weather/src/main/java/com/xinghou/feature/weather/sheet/FifteenDaySheet.kt")
     sheet_shell_src = read("core/designsystem/src/main/java/com/xinghou/core/designsystem/component/XinghouSheet.kt")

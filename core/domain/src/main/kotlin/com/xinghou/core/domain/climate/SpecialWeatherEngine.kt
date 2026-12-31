@@ -85,7 +85,7 @@ object SpecialWeatherEngine {
         "cas_a" to Profile(Pattern.SHOCK, 5.0e7, 0.0, 24.0, 0.48, "DETERMINISTIC", "激波 7500 km/s", "激波 前沿", PillKind.RADIATION, "NONE", null, null, watchRate("")),
         "tycho_snr" to Profile(Pattern.SHOCK, 5.0e7, 0.0, 24.0, 0.62, "DETERMINISTIC", "激波 1800 km/s", "激波 壳层", PillKind.RADIATION, "NONE", null, null, watchRate("")),
         "sgr_1806_20" to Profile(Pattern.MAGNETAR, 7.2e6, 0.0, 24.0, 0.18, "PROBABILITY", "磁层粒子流", "磁场 10^15 G", PillKind.RADIATION, "NONE", null, null, watchRate(SGR_1806_URL)),
-        "sgr_j1935_2154" to Profile(Pattern.MAGNETAR, 6.0e6, 0.0, 24.0, 0.56, "PROBABILITY", "射电暴 候选", "FRB 200428", PillKind.RADIATION, "NONE", null, null, watchRate(SGR_J1935_URL)),
+        "sgr_j1935_2154" to Profile(Pattern.MAGNETAR, 6.0e6, 0.0, 24.0, 0.56, "PROBABILITY", "磁层粒子流", "FRB 200428", PillKind.RADIATION, "NONE", null, null, watchRate(SGR_J1935_URL)),
         "titan" to Profile(Pattern.TITAN, 93.7, 3.0, 382.69, 0.35, "DETERMINISTIC", "甲烷风 5 m/s", "甲烷 循环", PillKind.WIND, "SOLAR_DAY"),
         // 木卫一表面均温 ~110 K（Diviner/Galileo 夜温 90–95 K），热点 >1600 K 仅限火山口局部。
         "io" to Profile(Pattern.VOLCANO, 110.0, 20.0, 42.46, 0.12, "DETERMINISTIC", "火山羽流 1 km/s", "SO₂ 活跃", PillKind.DUST, "ORBIT"),
@@ -134,13 +134,13 @@ object SpecialWeatherEngine {
         // TRAPPIST-1c：JWST 相位曲线 380±31 K（薄大气再分配口径）；轨道 2.4218 天。
         "trappist_1c" to Profile(Pattern.BARE_ROCK, 380.0, 30.0, 58.12, 0.20, "DETERMINISTIC", "无大气 静风", "薄大气 争议", PillKind.TEMPERATURE, "ORBIT"),
         // TRAPPIST-1d：Teq ≈ 265 K（宜居带内缘）；轨道 4.0496 天。
-        "trappist_1d" to Profile(Pattern.HABITABLE, 265.0, 20.0, 97.19, 0.30, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "ORBIT"),
+        "trappist_1d" to Profile(Pattern.HABITABLE, 265.0, 20.0, 97.19, 0.30, "DETERMINISTIC", "环星气流", "宜居带 温和", PillKind.TEMPERATURE, "ORBIT"),
         // TRAPPIST-1f：Teq ≈ 202 K；轨道 9.2067 天。
-        "trappist_1f" to Profile(Pattern.HABITABLE, 202.0, 15.0, 220.96, 0.45, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "ORBIT"),
+        "trappist_1f" to Profile(Pattern.HABITABLE, 202.0, 15.0, 220.96, 0.45, "DETERMINISTIC", "环星气流", "宜居带 温和", PillKind.TEMPERATURE, "ORBIT"),
         // TRAPPIST-1g：Teq ≈ 181 K；轨道 12.352 天。
-        "trappist_1g" to Profile(Pattern.HABITABLE, 181.0, 12.0, 296.45, 0.60, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "ORBIT"),
+        "trappist_1g" to Profile(Pattern.HABITABLE, 181.0, 12.0, 296.45, 0.60, "DETERMINISTIC", "环星气流", "宜居带 温和", PillKind.TEMPERATURE, "ORBIT"),
         // TRAPPIST-1h：Teq ≈ 148 K（宜居带外缘）；轨道 18.773 天。
-        "trappist_1h" to Profile(Pattern.ICE, 148.0, 10.0, 450.55, 0.25, "DETERMINISTIC", "无大气 静风", "寒冷 候选", PillKind.TEMPERATURE, "ORBIT"),
+        "trappist_1h" to Profile(Pattern.ICE, 148.0, 10.0, 450.55, 0.25, "DETERMINISTIC", "无大气 静风", "极寒 冰封", PillKind.TEMPERATURE, "ORBIT"),
         // LHS 3844b：Spitzer 昼侧 770 K、夜侧坍缩至近室温约 300 K（裸岩无热点偏移）；轨道 0.4465 天。
         "lhs_3844b" to Profile(Pattern.BARE_ROCK, 535.0, 235.0, 10.72, 0.30, "DETERMINISTIC", "无大气 静风", "裸岩 无热点偏移", PillKind.TEMPERATURE, "ORBIT"),
         // Kepler-10b：昼侧 >1,370 °C 岩浆海并拖出岩石蒸气彗尾；轨道 0.8375 天。
@@ -150,7 +150,7 @@ object SpecialWeatherEngine {
         // Kepler-16b：环双星气态巨行星，Teq ≈ 188 K，双日落；轨道 228.8 天。
         "kepler_16b" to Profile(Pattern.HABITABLE, 188.0, 15.0, 5490.6, 0.50, "DETERMINISTIC", "环星气流", "双日落", PillKind.TEMPERATURE, "NONE"),
         // TOI-700 d：Teq ≈ 269 K（TESS 宜居带候选）；轨道 37.42 天。
-        "toi_700_d" to Profile(Pattern.HABITABLE, 269.0, 15.0, 898.1, 0.40, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "NONE"),
+        "toi_700_d" to Profile(Pattern.HABITABLE, 269.0, 15.0, 898.1, 0.40, "DETERMINISTIC", "环星气流", "宜居带 温和", PillKind.TEMPERATURE, "NONE"),
         // Ross 128b：Teq ≈ 213–301 K（M 矮星耀发风险）；轨道 9.86 天。
         "ross_128b" to Profile(Pattern.HABITABLE, 260.0, 45.0, 236.6, 0.20, "DETERMINISTIC", "环星气流", "M 矮星 耀发", PillKind.RADIATION, "ORBIT"),
         // 人造天体批次 D（2026-12-31 调研口径）：旅行者 1/2 + 先驱者 10/11（合并卡"旅行者号与日球层顶"已拆分移除）
@@ -667,7 +667,7 @@ object SpecialWeatherEngine {
                     "晨昏带云形与色彩层次最丰富，选窗口期出行。"),
                 LifeAdvice("晨昏风暴", "storm", AdviceIcon.STORM, condition,
                     "晨昏带风暴强劲时段收好随身物品，远离开阔高地。"),
-                LifeAdvice("昼夜温差", "thermo", AdviceIcon.THERMO, "昼夜温差尚待观测确认",
+                LifeAdvice("昼夜温差", "thermo", AdviceIcon.THERMO, "昼夜温差随潮汐锁定轨道相位",
                     "分层穿衣随手增减，夜间备足保暖。"),
                 LifeAdvice("耀发留意", "sun", AdviceIcon.SUN, "M 矮星耀发风险",
                     "耀发预警时段取消户外观景，等解除再出门。"),

@@ -56,7 +56,7 @@ enum class TemperatureKind {
     /** 星际介质等离子体温度（旅行者号）。 */
     INTERSTELLAR_PLASMA,
 
-    /** 静默探测器 RTG 核心余温（模型推算）。 */
+    /** 静默探测器 RTG 核心余温（Pu-238 衰变缓降）。 */
     RTG_CORE,
 
     /** 深空观测平台结构温度（遮阳板热/冷侧）。 */

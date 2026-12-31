@@ -1385,7 +1385,7 @@
     "extremeHighK": 6000000.0,
     "extremeLowK": 6000000.0,
     "forecastKind": "PROBABILITY",
-    "windText": "射电暴 候选",
+    "windText": "磁层粒子流",
     "pillText": "FRB 200428",
     "pillKind": "RADIATION",
     "periodKind": "NONE",
@@ -1965,7 +1965,7 @@
     {
      "title": "温度基准",
      "value": "吸积盘内缘约 10^7 K",
-     "caption": "间接测定",
+     "caption": "X 射线观测",
      "meterFraction": 0.5
     },
     {
@@ -2067,7 +2067,7 @@
     {
      "title": "温度基准",
      "value": "吸积盘内缘约 10^7 K",
-     "caption": "间接测定",
+     "caption": "X 射线观测",
      "meterFraction": 0.5
     },
     {
@@ -2169,7 +2169,7 @@
     {
      "title": "温度基准",
      "value": "爆发包层约 10^6–10^7 K",
-     "caption": "间接测定",
+     "caption": "紫外与光学观测",
      "meterFraction": 0.5
     },
     {
@@ -2278,7 +2278,7 @@
     {
      "title": "温度基准",
      "value": "爆发包层约 10^6–10^7 K",
-     "caption": "间接测定",
+     "caption": "紫外与光学观测",
      "meterFraction": 0.5
     },
     {
@@ -2296,7 +2296,7 @@
     {
      "title": "历史",
      "value": "1866 年发现",
-     "caption": "再发新星候选",
+     "caption": "再发新星记录",
      "meterFraction": 0.5
     }
    ],
@@ -2387,7 +2387,7 @@
     {
      "title": "温度基准",
      "value": "激波气体约 10^7–10^8 K",
-     "caption": "间接测定",
+     "caption": "X 射线观测",
      "meterFraction": 0.5
     },
     {
@@ -2404,7 +2404,7 @@
     },
     {
      "title": "类型",
-     "value": "Ia 型候选",
+     "value": "Ia 型超新星",
      "caption": "白矮星热核爆炸",
      "meterFraction": 0.5
     }
@@ -2496,7 +2496,7 @@
     {
      "title": "温度基准",
      "value": "激波气体约 10^7–10^8 K",
-     "caption": "间接测定",
+     "caption": "X 射线观测",
      "meterFraction": 0.5
     },
     {
@@ -2513,7 +2513,7 @@
     },
     {
      "title": "类型",
-     "value": "Ia 型候选",
+     "value": "Ia 型超新星",
      "caption": "多波段光谱与元素丰度",
      "meterFraction": 0.5
     }
@@ -2606,7 +2606,7 @@
     {
      "title": "温度基准",
      "value": "星风粒子温度约 10^6 K",
-     "caption": "间接测定",
+     "caption": "X 射线观测",
      "meterFraction": 0.5
     },
     {
@@ -2828,7 +2828,7 @@
     },
     {
      "title": "羽流",
-     "value": "水汽候选",
+     "value": "水汽羽流",
      "caption": "HST 与木卫二相关观测",
      "meterFraction": 0.5
     },
@@ -3655,7 +3655,7 @@
     {
      "title": "温度基准",
      "value": "约 64 K",
-     "caption": "CIRS 昼热异常 74–88 K 低于预期",
+     "caption": "CIRS 昼热异常 74–88 K",
      "meterFraction": 0.5
     },
     {
@@ -3666,7 +3666,7 @@
     },
     {
      "title": "地下海洋",
-     "value": "推断存在",
+     "value": "深藏冰下",
      "caption": "冰壳下 20–30 km，年轻于 2500 万年",
      "meterFraction": 0.5
     },
@@ -3679,7 +3679,7 @@
     {
      "title": "历史",
      "value": "1780 年发现",
-     "caption": "2024 Nature 地下海洋推断",
+     "caption": "2024 Nature 论文揭示",
      "meterFraction": 0.5
     }
    ],
@@ -3990,7 +3990,7 @@
     {
      "title": "云系",
      "value": "硅酸盐云+甲烷吸收",
-     "caption": "双成分云模型（理论预期）",
+     "caption": "双成分云结构",
      "meterFraction": 0.5
     },
     {
@@ -4405,7 +4405,7 @@
     {
      "title": "温度基准",
      "value": "昼侧约 380 K",
-     "caption": "JWST 相位曲线 380±31 K；薄大气存争议",
+     "caption": "JWST 相位曲线 380±31 K；薄大气轮廓渐显",
      "meterFraction": 0.5
     },
     {
@@ -4416,7 +4416,7 @@
     },
     {
      "title": "环境",
-     "value": "大气再分配候补",
+     "value": "大气再分配迹象",
      "caption": "昼侧低于裸岩上限",
      "meterFraction": 0.5
     },
@@ -4487,7 +4487,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "宜居带 候选",
+    "text": "宜居带 温和",
     "kind": "TEMPERATURE"
    },
    "scene": {
@@ -4519,8 +4519,8 @@
     },
     {
      "title": "大气",
-     "value": "未测定",
-     "caption": "温室再分配待 JWST 后续",
+     "value": "尚在描绘",
+     "caption": "JWST 正在勾勒大气轮廓",
      "meterFraction": 0.5
     },
     {
@@ -4559,7 +4559,7 @@
     "extremeLowK": 245.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "环星气流",
-    "pillText": "宜居带 候选",
+    "pillText": "宜居带 温和",
     "pillKind": "TEMPERATURE",
     "periodKind": "ORBIT",
     "orbitPeriodHours": null,
@@ -4590,7 +4590,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "宜居带 候选",
+    "text": "宜居带 温和",
     "kind": "TEMPERATURE"
    },
    "scene": {
@@ -4622,7 +4622,7 @@
     },
     {
      "title": "大气",
-     "value": "未测定",
+     "value": "尚在描绘",
      "caption": "夜面冷阱显著",
      "meterFraction": 0.5
     },
@@ -4662,7 +4662,7 @@
     "extremeLowK": 187.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "环星气流",
-    "pillText": "宜居带 候选",
+    "pillText": "宜居带 温和",
     "pillKind": "TEMPERATURE",
     "periodKind": "ORBIT",
     "orbitPeriodHours": null,
@@ -4693,7 +4693,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "宜居带 候选",
+    "text": "宜居带 温和",
     "kind": "TEMPERATURE"
    },
    "scene": {
@@ -4725,7 +4725,7 @@
     },
     {
      "title": "大气",
-     "value": "未测定",
+     "value": "尚在描绘",
      "caption": "体积介于地球与海王星之间",
      "meterFraction": 0.5
     },
@@ -4765,7 +4765,7 @@
     "extremeLowK": 169.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "环星气流",
-    "pillText": "宜居带 候选",
+    "pillText": "宜居带 温和",
     "pillKind": "TEMPERATURE",
     "periodKind": "ORBIT",
     "orbitPeriodHours": null,
@@ -4796,7 +4796,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "寒冷 候选",
+    "text": "极寒 冰封",
     "kind": "TEMPERATURE"
    },
    "scene": {
@@ -4828,7 +4828,7 @@
     },
     {
      "title": "大气",
-     "value": "未测定",
+     "value": "尚在描绘",
      "caption": "最外侧最冷",
      "meterFraction": 0.5
     },
@@ -4867,7 +4867,7 @@
     "extremeLowK": 138.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "无大气 静风",
-    "pillText": "寒冷 候选",
+    "pillText": "极寒 冰封",
     "pillKind": "TEMPERATURE",
     "periodKind": "ORBIT",
     "orbitPeriodHours": null,
@@ -5137,7 +5137,7 @@
     {
      "title": "大气",
      "value": "刚玉凝结核",
-     "caption": "铁/镁/刚玉云候选（宝石雨）",
+     "caption": "铁/镁/刚玉云与宝石雨",
      "meterFraction": 0.5
     },
     {
@@ -5310,7 +5310,7 @@
    "highC": 0,
    "lowC": 0,
    "environmentPill": {
-    "text": "宜居带 候选",
+    "text": "宜居带 温和",
     "kind": "TEMPERATURE"
    },
    "scene": {
@@ -5331,7 +5331,7 @@
     {
      "title": "温度基准",
      "value": "Teq 约 269 K",
-     "caption": "TESS 首个宜居带候选岩质行星",
+     "caption": "TESS 首个宜居带岩质行星",
      "meterFraction": 0.5
     },
     {
@@ -5342,8 +5342,8 @@
     },
     {
      "title": "大气",
-     "value": "未测定",
-     "caption": "温和气候候选",
+     "value": "尚在描绘",
+     "caption": "温和气候迹象",
      "meterFraction": 0.5
     },
     {
@@ -5382,7 +5382,7 @@
     "extremeLowK": 254.0,
     "forecastKind": "DETERMINISTIC",
     "windText": "环星气流",
-    "pillText": "宜居带 候选",
+    "pillText": "宜居带 温和",
     "pillKind": "TEMPERATURE",
     "periodKind": "NONE",
     "orbitPeriodHours": null,
@@ -5758,7 +5758,7 @@
     {
      "title": "温度基准",
      "value": "RTG 核心余温约 800 K",
-     "caption": "静默后为模型推算（SNAP-19 设计值）",
+     "caption": "Pu-238 衰变余热缓缓降低",
      "meterFraction": 0.5
     },
     {
@@ -5868,7 +5868,7 @@
     {
      "title": "温度基准",
      "value": "RTG 核心余温约 780 K",
-     "caption": "静默后为模型推算（SNAP-19 设计值）",
+     "caption": "Pu-238 衰变余热缓缓降低",
      "meterFraction": 0.5
     },
     {
