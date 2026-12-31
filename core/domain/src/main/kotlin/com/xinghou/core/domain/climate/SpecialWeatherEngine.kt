@@ -34,6 +34,7 @@ object SpecialWeatherEngine {
         FLARE, MAGNETAR, SHOCK, STELLAR_WIND, PULSAR, JET, XRAY_BINARY, QUASAR,
         TITAN, VOLCANO, GEYSER, IRON_RAIN, LAVA, ROCK_RAIN, NOVA, GALAXY, ICE,
         ASTEROID, WHITE_DWARF, BROWN_DWARF, PLASMA, PROBE,
+        HABITABLE, BARE_ROCK, HOT_EXO,
     }
 
     data class Profile(
@@ -128,6 +129,31 @@ object SpecialWeatherEngine {
         "vela_pulsar" to Profile(Pattern.PULSAR, 680000.0, 0.0, 24.0, 0.45, "DETERMINISTIC", "脉冲星风 0.7c", "glitch 约每 3 年", PillKind.RADIATION, "NONE", null, null, watchRate("")),
         // JWST @ 日地 L2：热侧 300 K / 冷侧 40 K，五层遮阳板 200 kW→约 1 W；晕轨道约 6 个月。
         "jwst_l2" to Profile(Pattern.PROBE, 170.0, 130.0, 24.0, 0.50, "DETERMINISTIC", "无风 深空", "遮阳板 能量漏斗", PillKind.TEMPERATURE, "NONE"),
+        // 系外行星批次 C（2026-12-31 调研口径）：TRAPPIST-1 家族 + 裸岩 + 热木星 + 宜居带候选
+        // TRAPPIST-1b：JWST 昼侧 490±17 K（裸岩，无热点偏移）；轨道 1.5109 天。
+        "trappist_1b" to Profile(Pattern.BARE_ROCK, 490.0, 30.0, 36.26, 0.35, "DETERMINISTIC", "无大气 静风", "裸岩 无大气", PillKind.TEMPERATURE, "ORBIT"),
+        // TRAPPIST-1c：JWST 相位曲线 380±31 K（薄大气再分配口径）；轨道 2.4218 天。
+        "trappist_1c" to Profile(Pattern.BARE_ROCK, 380.0, 30.0, 58.12, 0.20, "DETERMINISTIC", "无大气 静风", "薄大气 争议", PillKind.TEMPERATURE, "ORBIT"),
+        // TRAPPIST-1d：Teq ≈ 265 K（宜居带内缘）；轨道 4.0496 天。
+        "trappist_1d" to Profile(Pattern.HABITABLE, 265.0, 20.0, 97.19, 0.30, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "ORBIT"),
+        // TRAPPIST-1f：Teq ≈ 202 K；轨道 9.2067 天。
+        "trappist_1f" to Profile(Pattern.HABITABLE, 202.0, 15.0, 220.96, 0.45, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "ORBIT"),
+        // TRAPPIST-1g：Teq ≈ 181 K；轨道 12.352 天。
+        "trappist_1g" to Profile(Pattern.HABITABLE, 181.0, 12.0, 296.45, 0.60, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "ORBIT"),
+        // TRAPPIST-1h：Teq ≈ 148 K（宜居带外缘）；轨道 18.773 天。
+        "trappist_1h" to Profile(Pattern.ICE, 148.0, 10.0, 450.55, 0.25, "DETERMINISTIC", "无大气 静风", "寒冷 候选", PillKind.TEMPERATURE, "ORBIT"),
+        // LHS 3844b：Spitzer 昼侧 770 K、夜侧近室温坍缩（裸岩无热点偏移）；轨道 0.4465 天。
+        "lhs_3844b" to Profile(Pattern.BARE_ROCK, 410.0, 360.0, 10.72, 0.30, "DETERMINISTIC", "无大气 静风", "裸岩 无热点偏移", PillKind.TEMPERATURE, "ORBIT"),
+        // Kepler-10b：昼侧 >1,370 °C 岩浆海并拖出岩石蒸气彗尾；轨道 0.8375 天。
+        "kepler_10b" to Profile(Pattern.LAVA, 1700.0, 250.0, 20.10, 0.40, "DETERMINISTIC", "岩浆蒸汽 外流", "岩浆海 彗尾", PillKind.TEMPERATURE, "ORBIT"),
+        // WASP-121b：昼侧约 2,700 K / 夜侧约 1,800 K；金属云与刚玉"宝石雨"、水循环（HST/JWST 口径）；轨道 1.2747 天。
+        "wasp_121b" to Profile(Pattern.HOT_EXO, 2250.0, 450.0, 30.59, 0.55, "DETERMINISTIC", "超速环流", "金属云 宝石雨", PillKind.DUST, "ORBIT"),
+        // Kepler-16b：环双星气态巨行星，Teq ≈ 188 K，双日落；轨道 228.8 天。
+        "kepler_16b" to Profile(Pattern.HABITABLE, 188.0, 15.0, 5490.6, 0.50, "DETERMINISTIC", "环星气流", "双日落", PillKind.TEMPERATURE, "NONE"),
+        // TOI-700 d：Teq ≈ 269 K（TESS 宜居带候选）；轨道 37.42 天。
+        "toi_700_d" to Profile(Pattern.HABITABLE, 269.0, 15.0, 898.1, 0.40, "DETERMINISTIC", "环星气流", "宜居带 候选", PillKind.TEMPERATURE, "NONE"),
+        // Ross 128b：Teq ≈ 213–301 K（M 矮星耀发风险）；轨道 9.86 天。
+        "ross_128b" to Profile(Pattern.HABITABLE, 260.0, 45.0, 236.6, 0.20, "DETERMINISTIC", "环星气流", "耀发风险", PillKind.RADIATION, "ORBIT"),
     )
 
     fun profileFor(bodyId: String): Profile? = profiles[bodyId]
@@ -351,6 +377,13 @@ object SpecialWeatherEngine {
             }
             Pattern.PLASMA -> if (phase in 0.25..0.60) "等离子体 密度跳变" to WeatherGlyphKind.SHOCK else "星际风 平稳" to WeatherGlyphKind.SUN
             Pattern.PROBE -> if (phase < 0.5) "遮阳板 热侧" to WeatherGlyphKind.SUN else "深空 冷侧" to WeatherGlyphKind.MOON
+            Pattern.HABITABLE -> when {
+                phase in 0.30..0.65 -> "晨昏 风暴" to WeatherGlyphKind.CLOUD
+                phase < 0.30 -> "昼侧 云雨" to WeatherGlyphKind.RAIN
+                else -> "夜面 冰晶" to WeatherGlyphKind.SNOW
+            }
+            Pattern.BARE_ROCK -> if (phase < 0.5) "昼面 灼热" to WeatherGlyphKind.SUN else "夜面 冷阱" to WeatherGlyphKind.MOON
+            Pattern.HOT_EXO -> if (phase in 0.40..0.70) "金属云 傍晚" to WeatherGlyphKind.DUST else "超速 环流" to WeatherGlyphKind.CLOUD
         }
 
     /**
@@ -629,6 +662,48 @@ object SpecialWeatherEngine {
                     "行程按轨道节律预留余量，别排太满。"),
                 LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "深空昼夜模糊",
                     "按钟点作息，用遮光与照明调节节律。"),
+            )
+            Pattern.HABITABLE -> listOf(
+                LifeAdvice("观景窗口", "observe", AdviceIcon.OBSERVE, condition,
+                    "晨昏带云形与色彩层次最丰富，选窗口期出行。"),
+                LifeAdvice("晨昏风暴", "storm", AdviceIcon.STORM, condition,
+                    "晨昏带风暴强劲时段收好随身物品，远离开阔高地。"),
+                LifeAdvice("昼夜温差", "thermo", AdviceIcon.THERMO, "昼夜温差按大气再分配",
+                    "分层穿衣随手增减，夜间备足保暖。"),
+                LifeAdvice("耀发留意", "sun", AdviceIcon.SUN, "M 矮星耀发风险",
+                    "耀发预警时段取消户外观景，等解除再出门。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "轨道周期较长",
+                    "行程按轨道节律预留余量，别按地球昼夜排。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "异星昼夜错位",
+                    "按钟点作息，用照明配合调节节律。"),
+            )
+            Pattern.BARE_ROCK -> listOf(
+                LifeAdvice("昼面避晒", "sun", AdviceIcon.SUN, "昼面 灼热",
+                    "昼面活动以短时为宜，补水与降温并重。"),
+                LifeAdvice("夜面保暖", "thermo", AdviceIcon.THERMO, "夜面 辐射冷却",
+                    "夜面严寒，全防寒衣物穿足再出门。"),
+                LifeAdvice("辐射防护", "shield", AdviceIcon.SHIELD, "无大气遮挡",
+                    "恒星辐射无遮挡，防护装备全程佩戴。"),
+                LifeAdvice("微尘留意", "dust", AdviceIcon.DUST, "静电微尘",
+                    "静电扬尘易附着设备，归来及时清理。"),
+                LifeAdvice("行程弹性", "suit", AdviceIcon.SUIT, "昼夜温差极大",
+                    "行程按昼热夜寒分日安排，别硬赶。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "短周期昼夜",
+                    "按钟点作息，别跟着短周期天光走。"),
+            )
+            Pattern.HOT_EXO -> listOf(
+                LifeAdvice("晨昏观景", "observe", AdviceIcon.OBSERVE, condition,
+                    "晨昏带金属云色边最壮观，选相位窗口出行。"),
+                LifeAdvice("金属云防护", "shield", AdviceIcon.SHIELD, "金属云 凝结",
+                    "凝结时段留在遮蔽处，结束后再观景。"),
+                LifeAdvice("超速风", "wind", AdviceIcon.WIND, wind,
+                    "超速环流时段站稳扶好，收好随身物品。"),
+                LifeAdvice("高温防暑", "thermo", AdviceIcon.THERMO, "昼侧酷热",
+                    "昼侧活动尽量缩短，补水与降温并重。"),
+                LifeAdvice("行程分日", "suit", AdviceIcon.SUIT, "昼侧与夜侧景观迥异",
+                    "分两天分别造访昼侧与夜侧，别一天赶完。"),
+                LifeAdvice("作息规律", "sleep", AdviceIcon.SLEEP, "潮汐锁定无昼夜轮换",
+                    "按钟点作息，别跟着固定天光走。"),
             )
         }
     }

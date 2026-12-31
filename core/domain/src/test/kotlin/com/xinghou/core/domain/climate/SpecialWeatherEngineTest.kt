@@ -53,6 +53,8 @@ class SpecialWeatherEngineTest {
             "sn1006","kepler_snr","crab_pulsar","triton","europa","ceres","kelt_9b","k2_141b","milky_way",
             "bennu","comet_67p","charon","mimas","miranda",
             "star_sirius_b","star_luhman_16b","voyager_heliosphere","vela_pulsar","jwst_l2",
+            "trappist_1b","trappist_1c","trappist_1d","trappist_1f","trappist_1g","trappist_1h",
+            "lhs_3844b","kepler_10b","wasp_121b","kepler_16b","toi_700_d","ross_128b",
         )
         ids.forEach { id ->
             assertNotNull("profile $id", SpecialWeatherEngine.profileFor(id))
@@ -259,7 +261,7 @@ class SpecialWeatherEngineTest {
         val text = file.readText(Charsets.UTF_8)
         val bodyPattern = Regex("\\{\\s*\"bodyId\": \"([a-z0-9_]+)\"")
         val ids = bodyPattern.findAll(text).map { it.groupValues[1] }.toList()
-        assertEquals(41, ids.size)
+        assertEquals(53, ids.size)
         ids.forEach { id ->
             val profile = SpecialWeatherEngine.profileFor(id) ?: error("缺少 profile $id")
             val block = text.substringAfter("\"bodyId\": \"$id\"")
@@ -304,6 +306,31 @@ class SpecialWeatherEngineTest {
         assertEquals("NONE", siriusB.periodKind)
     }
 
+    @Test
+    fun batch_c_exoplanets_cover_bare_rock_and_temperate_phases() {
+        val baseTime = Instant.parse("2026-12-24T00:00:00Z").toEpochMilli()
+        // TRAPPIST-1b 裸岩相位应覆盖昼面灼热与夜面冷阱
+        val b = (0 until 12).map {
+            SpecialWeatherEngine.compute(base("trappist_1b"), baseTime + (it * 36.26 * 3_600_000.0 / 12.0).toLong())
+        }
+        assertTrue("裸岩应出现昼面灼热", b.any { it.condition == "昼面 灼热" })
+        assertTrue("裸岩应出现夜面冷阱", b.any { it.condition == "夜面 冷阱" })
+        // LHS 3844b 昼侧应触及 ~770 K 极值
+        val lhs = SpecialWeatherEngine.compute(base("lhs_3844b"), baseTime)
+        assertTrue("LHS 3844b 极值应达裸岩口径", (lhs.extremeHighK ?: 0.0) >= 750.0)
+        // 宜居带候选无概率伪造，条件应属温和世界
+        val d = (0 until 12).map {
+            SpecialWeatherEngine.compute(base("trappist_1d"), baseTime + (it * 97.19 * 3_600_000.0 / 12.0).toLong())
+        }
+        assertTrue("宜居带候选应出现晨昏风暴", d.any { it.condition == "晨昏 风暴" })
+        assertTrue(d.all { it.hourly.all { h -> h.probability == null } })
+        // WASP-121b 金属云相位
+        val w = (0 until 12).map {
+            SpecialWeatherEngine.compute(base("wasp_121b"), baseTime + (it * 30.59 * 3_600_000.0 / 12.0).toLong())
+        }
+        assertTrue("WASP-121b 应出现金属云傍晚", w.any { it.condition == "金属云 傍晚" })
+    }
+
     private fun findRepoFile(relative: String): File {
         var dir: File? = File("").absoluteFile
         while (dir != null) {
@@ -321,5 +348,7 @@ class SpecialWeatherEngineTest {
         "nova_t_coronae_borealis", "sn1006", "kepler_snr", "crab_pulsar", "triton", "europa", "ceres",
         "kelt_9b", "milky_way", "bennu", "comet_67p", "charon", "mimas", "miranda",
         "star_sirius_b", "star_luhman_16b", "voyager_heliosphere", "vela_pulsar", "jwst_l2",
+        "trappist_1b", "trappist_1c", "trappist_1d", "trappist_1f", "trappist_1g", "trappist_1h",
+        "lhs_3844b", "kepler_10b", "wasp_121b", "kepler_16b", "toi_700_d", "ross_128b",
     )
 }

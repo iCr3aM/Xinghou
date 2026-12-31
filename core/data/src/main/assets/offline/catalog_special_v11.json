@@ -4350,6 +4350,1242 @@
    "distanceLy": null,
    "commDelayOneWaySecondsMin": null,
    "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "trappist_1b",
+   "parentBodyId": "trappist_1b",
+   "parentNameZh": "宝瓶座",
+   "parentNameEn": "Aquarius",
+   "nameZh": "TRAPPIST-1b",
+   "nameEn": "TRAPPIST-1b",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "昼侧表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "TRAPPIST-1b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "裸岩 无大气",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#160E0C",
+    "midColor": "#5A2E1C",
+    "bottomColor": "#1C100A",
+    "contentTopColor": "#0E0A08",
+    "contentBottomColor": "#060404",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "昼侧约 490 K",
+     "caption": "JWST 相位曲线 490±17 K，裸岩无热点偏移",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "1.51 天",
+     "caption": "超短周期，潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "环境",
+     "value": "无大气",
+     "caption": "昼夜温差由辐射冷却主导",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2016 公布",
+     "caption": "TRAPPIST-1 七行星系统首颗",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "TRAPPIST 1b",
+    "TRAPPIST-1 b"
+   ],
+   "tags": [
+    "系外行星",
+    "裸岩",
+    "潮汐锁定",
+    "宜居带"
+   ],
+   "shortNameZh": "TRAPPIST-1b",
+   "subtitleZh": "宝瓶座",
+   "extremeTemperatureK": 490.0,
+   "extremeHighK": 520.0,
+   "extremeLowK": 460.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "BARE_ROCK",
+    "baseTempK": 490.0,
+    "swingK": 30.0,
+    "periodHours": 36.26,
+    "phaseOffset": 0.35,
+    "extremeHighK": 520.0,
+    "extremeLowK": 460.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无大气 静风",
+    "pillText": "裸岩 无大气",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "trappist_1c",
+   "parentBodyId": "trappist_1c",
+   "parentNameZh": "宝瓶座",
+   "parentNameEn": "Aquarius",
+   "nameZh": "TRAPPIST-1c",
+   "nameEn": "TRAPPIST-1c",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "昼侧表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "TRAPPIST-1c",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "薄大气 争议",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#141010",
+    "midColor": "#4E3428",
+    "bottomColor": "#1A120E",
+    "contentTopColor": "#0C0A08",
+    "contentBottomColor": "#060404",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "昼侧约 380 K",
+     "caption": "JWST 相位曲线 380±31 K；薄大气存争议",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "2.42 天",
+     "caption": "潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "环境",
+     "value": "大气再分配候补",
+     "caption": "昼侧低于裸岩上限",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2016 公布",
+     "caption": "TRAPPIST-1 七行星系统第二颗",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "TRAPPIST 1c",
+    "TRAPPIST-1 c"
+   ],
+   "tags": [
+    "系外行星",
+    "岩质",
+    "潮汐锁定",
+    "宜居带"
+   ],
+   "shortNameZh": "TRAPPIST-1c",
+   "subtitleZh": "宝瓶座",
+   "extremeTemperatureK": 380.0,
+   "extremeHighK": 410.0,
+   "extremeLowK": 350.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "BARE_ROCK",
+    "baseTempK": 380.0,
+    "swingK": 30.0,
+    "periodHours": 58.12,
+    "phaseOffset": 0.2,
+    "extremeHighK": 410.0,
+    "extremeLowK": 350.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无大气 静风",
+    "pillText": "薄大气 争议",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "trappist_1d",
+   "parentBodyId": "trappist_1d",
+   "parentNameZh": "宝瓶座",
+   "parentNameEn": "Aquarius",
+   "nameZh": "TRAPPIST-1d",
+   "nameEn": "TRAPPIST-1d",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "TRAPPIST-1d",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "宜居带 候选",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#0E1216",
+    "midColor": "#2E4456",
+    "bottomColor": "#141C26",
+    "contentTopColor": "#0A1014",
+    "contentBottomColor": "#05080C",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teq 约 265 K",
+     "caption": "宜居带内缘；质量与半径最小",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "4.05 天",
+     "caption": "潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "未测定",
+     "caption": "温室再分配待 JWST 后续",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2016 公布",
+     "caption": "TRAPPIST-1 七行星系统第三颗",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "TRAPPIST 1d",
+    "TRAPPIST-1 d"
+   ],
+   "tags": [
+    "系外行星",
+    "岩质",
+    "宜居带",
+    "潮汐锁定"
+   ],
+   "shortNameZh": "TRAPPIST-1d",
+   "subtitleZh": "宝瓶座",
+   "extremeTemperatureK": 265.0,
+   "extremeHighK": 285.0,
+   "extremeLowK": 245.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "HABITABLE",
+    "baseTempK": 265.0,
+    "swingK": 20.0,
+    "periodHours": 97.19,
+    "phaseOffset": 0.3,
+    "extremeHighK": 285.0,
+    "extremeLowK": 245.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "环星气流",
+    "pillText": "宜居带 候选",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "trappist_1f",
+   "parentBodyId": "trappist_1f",
+   "parentNameZh": "宝瓶座",
+   "parentNameEn": "Aquarius",
+   "nameZh": "TRAPPIST-1f",
+   "nameEn": "TRAPPIST-1f",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "TRAPPIST-1f",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "宜居带 候选",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#0D1216",
+    "midColor": "#2A4050",
+    "bottomColor": "#131B24",
+    "contentTopColor": "#090F14",
+    "contentBottomColor": "#04080A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teq 约 202 K",
+     "caption": "宜居带中部；冰线附近",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "9.21 天",
+     "caption": "潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "未测定",
+     "caption": "夜面冷阱显著",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2017 公布",
+     "caption": "TRAPPIST-1 七行星系统第六颗",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "TRAPPIST 1f",
+    "TRAPPIST-1 f"
+   ],
+   "tags": [
+    "系外行星",
+    "岩质",
+    "宜居带",
+    "潮汐锁定"
+   ],
+   "shortNameZh": "TRAPPIST-1f",
+   "subtitleZh": "宝瓶座",
+   "extremeTemperatureK": 202.0,
+   "extremeHighK": 217.0,
+   "extremeLowK": 187.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "HABITABLE",
+    "baseTempK": 202.0,
+    "swingK": 15.0,
+    "periodHours": 220.96,
+    "phaseOffset": 0.45,
+    "extremeHighK": 217.0,
+    "extremeLowK": 187.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "环星气流",
+    "pillText": "宜居带 候选",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "trappist_1g",
+   "parentBodyId": "trappist_1g",
+   "parentNameZh": "宝瓶座",
+   "parentNameEn": "Aquarius",
+   "nameZh": "TRAPPIST-1g",
+   "nameEn": "TRAPPIST-1g",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "TRAPPIST-1g",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "宜居带 候选",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#0C1014",
+    "midColor": "#283C4C",
+    "bottomColor": "#121A22",
+    "contentTopColor": "#080E12",
+    "contentBottomColor": "#04070A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teq 约 181 K",
+     "caption": "宜居带外缘附近",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "12.35 天",
+     "caption": "潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "未测定",
+     "caption": "体积介于地球与海王星之间",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2017 公布",
+     "caption": "TRAPPIST-1 七行星系统第七颗",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "TRAPPIST 1g",
+    "TRAPPIST-1 g"
+   ],
+   "tags": [
+    "系外行星",
+    "岩质",
+    "宜居带",
+    "潮汐锁定"
+   ],
+   "shortNameZh": "TRAPPIST-1g",
+   "subtitleZh": "宝瓶座",
+   "extremeTemperatureK": 181.0,
+   "extremeHighK": 193.0,
+   "extremeLowK": 169.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "HABITABLE",
+    "baseTempK": 181.0,
+    "swingK": 12.0,
+    "periodHours": 296.45,
+    "phaseOffset": 0.6,
+    "extremeHighK": 193.0,
+    "extremeLowK": 169.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "环星气流",
+    "pillText": "宜居带 候选",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "trappist_1h",
+   "parentBodyId": "trappist_1h",
+   "parentNameZh": "宝瓶座",
+   "parentNameEn": "Aquarius",
+   "nameZh": "TRAPPIST-1h",
+   "nameEn": "TRAPPIST-1h",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "TRAPPIST-1h",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "寒冷 候选",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "PLUTO_ICE",
+    "topColor": "#0C1014",
+    "midColor": "#26323E",
+    "bottomColor": "#121820",
+    "contentTopColor": "#080D11",
+    "contentBottomColor": "#04060A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teq 约 148 K",
+     "caption": "宜居带外缘之外，冰封世界",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "18.77 天",
+     "caption": "潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "未测定",
+     "caption": "最外侧最冷",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2017 公布",
+     "caption": "TRAPPIST-1 七行星系统最外一颗",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "TRAPPIST 1h",
+    "TRAPPIST-1 h"
+   ],
+   "tags": [
+    "系外行星",
+    "冰面",
+    "潮汐锁定"
+   ],
+   "shortNameZh": "TRAPPIST-1h",
+   "subtitleZh": "宝瓶座",
+   "extremeTemperatureK": 148.0,
+   "extremeHighK": 158.0,
+   "extremeLowK": 138.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "ICE",
+    "baseTempK": 148.0,
+    "swingK": 10.0,
+    "periodHours": 450.55,
+    "phaseOffset": 0.25,
+    "extremeHighK": 158.0,
+    "extremeLowK": 138.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无大气 静风",
+    "pillText": "寒冷 候选",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "lhs_3844b",
+   "parentBodyId": "lhs_3844b",
+   "parentNameZh": "豺狼座",
+   "parentNameEn": "Lupus",
+   "nameZh": "LHS 3844b",
+   "nameEn": "LHS 3844b",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "昼侧表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "LHS 3844b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "裸岩 无热点偏移",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#140C0A",
+    "midColor": "#4A2E20",
+    "bottomColor": "#180F0A",
+    "contentTopColor": "#0C0806",
+    "contentBottomColor": "#050303",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "昼侧约 770 K",
+     "caption": "Spitzer 实测；夜侧坍缩至近室温",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "0.446 天",
+     "caption": "超短周期，潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "无大气",
+     "caption": "相位曲线无热点偏移",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2019 相位曲线",
+     "caption": "M 矮星裸岩世界代表",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "LHS 3844 b",
+    "GJ 105-42"
+   ],
+   "tags": [
+    "系外行星",
+    "裸岩",
+    "潮汐锁定",
+    "超短周期"
+   ],
+   "shortNameZh": "LHS 3844b",
+   "subtitleZh": "豺狼座",
+   "extremeTemperatureK": 410.0,
+   "extremeHighK": 770.0,
+   "extremeLowK": 50.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "BARE_ROCK",
+    "baseTempK": 410.0,
+    "swingK": 360.0,
+    "periodHours": 10.72,
+    "phaseOffset": 0.3,
+    "extremeHighK": 770.0,
+    "extremeLowK": 50.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "无大气 静风",
+    "pillText": "裸岩 无热点偏移",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "kepler_10b",
+   "parentBodyId": "kepler_10b",
+   "parentNameZh": "天龙座",
+   "parentNameEn": "Draco",
+   "nameZh": "开普勒-10b",
+   "nameEn": "Kepler-10b",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "昼侧表面温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "开普勒-10b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "岩浆海 彗尾",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "LAVA_PLANET",
+    "topColor": "#160A06",
+    "midColor": "#7A3A14",
+    "bottomColor": "#1C0E08",
+    "contentTopColor": "#0E0A06",
+    "contentBottomColor": "#060302",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "昼侧超过 1,643 K",
+     "caption": "岩浆海并拖出岩石蒸气彗尾",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "0.837 天",
+     "caption": "首颗确认的岩质系外行星",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "质量",
+     "value": "3.3 M⊕",
+     "caption": "铁核致密",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2011 公布",
+     "caption": "Kepler 首批岩质发现",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "Kepler 10b",
+    "开普勒10b"
+   ],
+   "tags": [
+    "系外行星",
+    "熔岩",
+    "岩浆洋",
+    "潮汐锁定"
+   ],
+   "shortNameZh": "开普勒-10b",
+   "subtitleZh": "天龙座",
+   "extremeTemperatureK": 1700.0,
+   "extremeHighK": 1950.0,
+   "extremeLowK": 1450.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "LAVA",
+    "baseTempK": 1700.0,
+    "swingK": 250.0,
+    "periodHours": 20.1,
+    "phaseOffset": 0.4,
+    "extremeHighK": 1950.0,
+    "extremeLowK": 1450.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "岩浆蒸汽 外流",
+    "pillText": "岩浆海 彗尾",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "wasp_121b",
+   "parentBodyId": "wasp_121b",
+   "parentNameZh": "船尾座",
+   "parentNameEn": "Puppis",
+   "nameZh": "WASP-121b",
+   "nameEn": "WASP-121b",
+   "bodyType": "PLANET",
+   "landable": false,
+   "primaryMetricLabel": "云顶温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "WASP-121b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "金属云 宝石雨",
+    "kind": "DUST"
+   },
+   "scene": {
+    "kind": "EXO_HOT_JUPITER",
+    "topColor": "#160E12",
+    "midColor": "#6E2830",
+    "bottomColor": "#1C1016",
+    "contentTopColor": "#0E0A0C",
+    "contentBottomColor": "#060405",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "昼侧约 2,700 K",
+     "caption": "夜侧约 1,800 K；水循环与金属云",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "1.275 天",
+     "caption": "潮汐锁定，近洛希极限",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "刚玉凝结核",
+     "caption": "铁/镁/刚玉云候选（宝石雨）",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2016 公布",
+     "caption": "平流层反转首个确证行星",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "WASP 121b",
+    "WASP-121 b"
+   ],
+   "tags": [
+    "系外行星",
+    "超热木星",
+    "金属云",
+    "宝石雨"
+   ],
+   "shortNameZh": "WASP-121b",
+   "subtitleZh": "船尾座",
+   "extremeTemperatureK": 2250.0,
+   "extremeHighK": 2700.0,
+   "extremeLowK": 1800.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "HOT_EXO",
+    "baseTempK": 2250.0,
+    "swingK": 450.0,
+    "periodHours": 30.59,
+    "phaseOffset": 0.55,
+    "extremeHighK": 2700.0,
+    "extremeLowK": 1800.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "超速环流",
+    "pillText": "金属云 宝石雨",
+    "pillKind": "DUST",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "kepler_16b",
+   "parentBodyId": "kepler_16b",
+   "parentNameZh": "天鹅座",
+   "parentNameEn": "Cygnus",
+   "nameZh": "开普勒-16b",
+   "nameEn": "Kepler-16b",
+   "bodyType": "PLANET",
+   "landable": false,
+   "primaryMetricLabel": "平衡温度",
+   "temperatureKind": "EQUILIBRIUM",
+   "locationName": "开普勒-16b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "双日落",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_SUB_NEPTUNE",
+    "topColor": "#0E1018",
+    "midColor": "#2C3050",
+    "bottomColor": "#141626",
+    "contentTopColor": "#080A12",
+    "contentBottomColor": "#04050A",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teq 约 188 K",
+     "caption": "双日落气态巨行星",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "228.8 天",
+     "caption": "环绕双星系统",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大小",
+     "value": "约 0.75 R_Jup",
+     "caption": "土星量级",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2011 公布",
+     "caption": "首颗确认环双星行星",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "Kepler 16b",
+    "开普勒16b"
+   ],
+   "tags": [
+    "系外行星",
+    "环双星",
+    "气态巨行星",
+    "双日落"
+   ],
+   "shortNameZh": "开普勒-16b",
+   "subtitleZh": "天鹅座",
+   "extremeTemperatureK": 188.0,
+   "extremeHighK": 203.0,
+   "extremeLowK": 173.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "HABITABLE",
+    "baseTempK": 188.0,
+    "swingK": 15.0,
+    "periodHours": 5490.6,
+    "phaseOffset": 0.5,
+    "extremeHighK": 203.0,
+    "extremeLowK": 173.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "环星气流",
+    "pillText": "双日落",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "toi_700_d",
+   "parentBodyId": "toi_700_d",
+   "parentNameZh": "剑鱼座",
+   "parentNameEn": "Dorado",
+   "nameZh": "TOI-700 d",
+   "nameEn": "TOI-700 d",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "TOI-700 d",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "宜居带 候选",
+    "kind": "TEMPERATURE"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#0D1214",
+    "midColor": "#2C4038",
+    "bottomColor": "#131C1A",
+    "contentTopColor": "#080F0D",
+    "contentBottomColor": "#040706",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teq 约 269 K",
+     "caption": "TESS 首个宜居带候选岩质行星",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "37.4 天",
+     "caption": "近潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "大气",
+     "value": "未测定",
+     "caption": "温和气候候选",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2020 公布",
+     "caption": "TESS 宜居带发现",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "TOI 700 d",
+    "TOI-700 d"
+   ],
+   "tags": [
+    "系外行星",
+    "岩质",
+    "宜居带",
+    "M 矮星"
+   ],
+   "shortNameZh": "TOI-700 d",
+   "subtitleZh": "剑鱼座",
+   "extremeTemperatureK": 269.0,
+   "extremeHighK": 284.0,
+   "extremeLowK": 254.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "HABITABLE",
+    "baseTempK": 269.0,
+    "swingK": 15.0,
+    "periodHours": 898.1,
+    "phaseOffset": 0.4,
+    "extremeHighK": 284.0,
+    "extremeLowK": 254.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "环星气流",
+    "pillText": "宜居带 候选",
+    "pillKind": "TEMPERATURE",
+    "periodKind": "NONE",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
+  },
+  {
+   "bodyId": "ross_128b",
+   "parentBodyId": "ross_128b",
+   "parentNameZh": "处女座",
+   "parentNameEn": "Virgo",
+   "nameZh": "Ross 128b",
+   "nameEn": "Ross 128b",
+   "bodyType": "PLANET",
+   "landable": true,
+   "primaryMetricLabel": "地表温度",
+   "temperatureKind": "SURFACE",
+   "locationName": "Ross 128b",
+   "condition": "监测中",
+   "temperatureC": 0,
+   "highC": 0,
+   "lowC": 0,
+   "environmentPill": {
+    "text": "耀发风险",
+    "kind": "RADIATION"
+   },
+   "scene": {
+    "kind": "EXO_ROCKY",
+    "topColor": "#0D1114",
+    "midColor": "#2E3C46",
+    "bottomColor": "#141C22",
+    "contentTopColor": "#080D10",
+    "contentBottomColor": "#040608",
+    "accentStartColor": "#9AD4F0",
+    "accentMidColor": "#F1D77D",
+    "accentEndColor": "#F0B16E"
+   },
+   "forecast": [],
+   "forecast15": [],
+   "hourly": [],
+   "details": [
+    {
+     "title": "温度基准",
+     "value": "Teq 约 213–301 K",
+     "caption": "第二近的温带系外行星候选",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "轨道",
+     "value": "9.86 天",
+     "caption": "近潮汐锁定",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "恒星",
+     "value": "红矮星耀发",
+     "caption": "相对安静但仍有耀发风险",
+     "meterFraction": 0.5
+    },
+    {
+     "title": "历史",
+     "value": "2017 公布",
+     "caption": "CARMENES 视向速度发现",
+     "meterFraction": 0.5
+    }
+   ],
+   "advice": [],
+   "climateSpec": null,
+   "category": "EXOPLANET",
+   "aliases": [
+    "Ross 128 b",
+    "ROSS 128b",
+    "罗斯128b"
+   ],
+   "tags": [
+    "系外行星",
+    "岩质",
+    "宜居带",
+    "耀发"
+   ],
+   "shortNameZh": "Ross 128b",
+   "subtitleZh": "处女座",
+   "extremeTemperatureK": 260.0,
+   "extremeHighK": 305.0,
+   "extremeLowK": 215.0,
+   "forecastKind": "DETERMINISTIC",
+   "specialSpec": {
+    "pattern": "HABITABLE",
+    "baseTempK": 260.0,
+    "swingK": 45.0,
+    "periodHours": 236.6,
+    "phaseOffset": 0.2,
+    "extremeHighK": 305.0,
+    "extremeLowK": 215.0,
+    "forecastKind": "DETERMINISTIC",
+    "windText": "环星气流",
+    "pillText": "耀发风险",
+    "pillKind": "RADIATION",
+    "periodKind": "ORBIT",
+    "orbitPeriodHours": null,
+    "precessionPeriodHours": null,
+    "eventRate": null
+   },
+   "surfaceGravityMps2": null,
+   "solarDayHours": null,
+   "siderealRotationHours": null,
+   "distanceLy": null,
+   "commDelayOneWaySecondsMin": null,
+   "commDelayOneWaySecondsMax": null
   }
  ]
 }

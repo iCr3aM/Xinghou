@@ -70,7 +70,7 @@ class C12SpecialCalibrationTest(unittest.TestCase):
         cls.specs = {b["bodyId"]: b.get("specialSpec") or {} for b in cls.catalog["bodies"]}
 
     def test_catalog_has_41_bodies_with_special_spec(self):
-        self.assertEqual(41, len(self.specs))
+        self.assertEqual(53, len(self.specs))
         required = {
             "pattern", "baseTempK", "swingK", "periodHours", "phaseOffset", "forecastKind",
             "windText", "pillText", "pillKind", "periodKind", "orbitPeriodHours",
