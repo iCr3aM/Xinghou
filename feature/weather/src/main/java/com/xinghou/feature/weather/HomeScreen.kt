@@ -307,15 +307,19 @@ fun HomeScreen(
         val selectedId by rememberUpdatedState(body.id)
 
         val pageIds = remember(pages) { pages.map { it.id } }
+        val livePageIds by rememberUpdatedState(pageIds)
         val livePages by rememberUpdatedState(pages)
+        // key 用 ids 拼接签名：天气每 60s 刷新会产生新 pages 实例，按列表实例做 key 会周期性重启
+        // 收集器并重置 pending 状态，写回窗口内可能触发"拉回旧页"跳变；签名稳定则不重启。
+        val pageIdsSignature = pages.joinToString(separator = "\u0000") { it.id }
         // 分页同步：本地停稳页是唯一来源，先上报本地页并抑制旧 selectedId 拉回；仅外部选中才滚动。
-        LaunchedEffect(pagerState, pageIds, motionEnabled) {
+        LaunchedEffect(pagerState, pageIdsSignature, motionEnabled) {
             var pendingLocalId: String? = null
             var localBaseSelectedId: String? = null
-            var previousSettledId: String? = pageIds.getOrNull(pagerState.settledPage)
+            var previousSettledId: String? = livePageIds.getOrNull(pagerState.settledPage)
             snapshotFlow {
                 PagerSyncSnapshot(
-                    ids = pageIds,
+                    ids = livePageIds,
                     selectedId = selectedId,
                     settledPage = pagerState.settledPage,
                     scrolling = pagerState.isScrollInProgress,
@@ -373,39 +377,48 @@ fun HomeScreen(
         LaunchedEffect(pagerState) {
             snapshotFlow {
                 pagerState.currentPageOffsetFraction to pagerState.isScrollInProgress
-            }.distinctUntilChanged().collect { (offset, scrolling) ->
-                if (shouldSnapOffset(offset, scrolling)) {
+            }.distinctUntilChanged().collect { (offset, _) ->
+                // 执行时实时重读 isScrollInProgress：emission 捕获与处理之间用户可能已重新按下，
+                // 撕裂窗口内不得打断正在进行的 settle 动画。
+                if (shouldSnapOffset(offset, pagerState.isScrollInProgress)) {
                     pagerState.scrollToPage(pagerState.currentPage)
                 }
             }
         }
         // 跟手背景覆盖层生命周期：拖动/落位期间保持不透明并暂停 GL 重绘；
         // 停稳后先让 GL 画好目标首帧，再淡出覆盖层交还，避免硬切、残影与 GPU 争用。
-        val sceneCoveredPause by rememberUpdatedState(paused || !sceneForeground)
+        // 暂停语义在此独占写入（covered/开卡/前后台三条件），消除双写者互相解除暂停的竞态。
         LaunchedEffect(pagerState, sceneSession) {
             snapshotFlow {
                 val covered = isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)
-                covered to pagerState.settledPage
-            }.distinctUntilChanged().collectLatest { (covered, _) ->
+                covered to (paused || !sceneForeground)
+            }.distinctUntilChanged().collectLatest { (covered, scenePause) ->
+                sceneSession?.setPaused(covered || scenePause)
                 if (covered) {
                     swipeCover.snapTo(1f)
-                    if (!sceneCoveredPause) sceneSession?.setPaused(true)
                 } else {
                     // collectLatest：新的拖动立即取消停稳延迟/淡出动画，避免覆盖层滞后闪帧。
                     kotlinx.coroutines.delay(60)
-                    if (!isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)) {
-                        if (!sceneCoveredPause) sceneSession?.setPaused(false)
-                        swipeCover.animateTo(0f, tween(140, easing = MotionTokens.EasingEffects))
+                    // 收敛轮询：emission 到处理之间状态可能已翻转，复查未过就下一帧再查；
+                    // 旧实现复查失败即静默 return，distinctUntilChanged 下可能永无重试，
+                    // 覆盖层与 GL 暂停一起滞留 → 停稳后雨冻结。
+                    while (
+                        isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)
+                    ) {
+                        kotlinx.coroutines.delay(16)
                     }
+                    sceneSession?.setPaused(false)
+                    swipeCover.animateTo(0f, tween(140, easing = MotionTokens.EasingEffects))
                 }
             }
         }
         // 空闲时为当前与相邻目的地预取同源 GL 定格帧：收起过渡与横向跟手背景直接命中缓存。
+        // key 用 ids 签名替代列表实例：天气 60s 刷新不应重置 180ms 预取延迟。
+        val livePagePlans by rememberUpdatedState(pagePlans)
         LaunchedEffect(
             sceneSession,
             snapshots,
-            pages,
-            pagePlans,
+            pageIdsSignature,
             activePageIndex,
             sceneStatus.ready,
             heroFraction,
@@ -413,16 +426,18 @@ fun HomeScreen(
             config.screenHeightDp,
         ) {
             if (sceneSession == null || snapshots == null || !sceneStatus.ready) return@LaunchedEffect
+            val currentPages = livePages
+            val currentPlans = livePagePlans
             kotlinx.coroutines.delay(180)
             val targets = listOf(activePageIndex - 1, activePageIndex, activePageIndex + 1)
-                .filter { it in pages.indices }
+                .filter { it in currentPages.indices }
                 .distinct()
             // 只保留当前与相邻页的定格帧引用，避免随访问页数累积额外位图内存。
-            val keepIds = targets.map { pages[it].id }.toSet()
+            val keepIds = targets.map { currentPages[it].id }.toSet()
             pageSnapshots.keys.retainAll(keepIds)
             for (index in targets) {
-                val page = pages[index]
-                val plan = pagePlans.getOrNull(index) ?: continue
+                val page = currentPages[index]
+                val plan = currentPlans.getOrNull(index) ?: continue
                 val (snapshotWidth, snapshotHeight) =
                     sceneSnapshotSize(config.screenWidthDp, config.screenHeightDp, plan.tier)
                 val cached = snapshots.peek(plan, snapshotWidth, snapshotHeight, heroFraction)
@@ -430,12 +445,21 @@ fun HomeScreen(
                 if (cached != null) {
                     pageSnapshots[page.id] = cached
                 } else {
-                    snapshots.request(plan, snapshotWidth, snapshotHeight, heroFraction) { image ->
-                        // 迟到回调仅写回仍在当前目的地列表中的页，避免旧页/旧计划覆盖或残留位图。
-                        if (image != null && livePages.any { it.id == page.id }) {
-                            pageSnapshots[page.id] = image
+                    fun requestSnapshot(retry: Boolean) {
+                        snapshots.request(plan, snapshotWidth, snapshotHeight, heroFraction) { image ->
+                            // 迟到回调仅写回仍在当前目的地列表中的页，避免旧页/旧计划覆盖或残留位图。
+                            if (image != null) {
+                                if (livePages.any { it.id == page.id }) {
+                                    pageSnapshots[page.id] = image
+                                }
+                            } else if (!retry) {
+                                // 定格帧渲染失败（surface 未就绪/GPU 争用）单次立即重试，
+                                // 旧实现失败后要等下次 key 变化（最长 60s）才补，首滑会露出无内容渐变桥。
+                                requestSnapshot(retry = true)
+                            }
                         }
                     }
+                    requestSnapshot(retry = false)
                 }
             }
         }
@@ -461,7 +485,6 @@ fun HomeScreen(
                     heroFraction = heroFraction,
                     scrollFraction = { scrollBridge.fraction.floatValue },
                     visible = { scrollBridge.heroVisible.value },
-                    paused = paused || !sceneForeground,
                     modifier = Modifier.fillMaxSize(),
                 )
                 PageSwipeBackdrop(

@@ -401,8 +401,22 @@ def main() -> int:
           and "dstOffset = IntOffset(baseX" not in foreground_src
           and "if (!drawFrame()) handleSurfaceLostDuringDraw()" in session_gl_src
           and "isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)" in home_src
-          and "collectLatest { (covered, _) ->" in home_src,
+          and "collectLatest { (covered, scenePause) ->" in home_src,
           "回调与最终帧守卫：过期定格帧回调拦截、前景/横滑用源窗口平移避免负偏移亮线、GL 滚出后补画最终帧、覆盖层 collectLatest")
+    host_ui_src = read(src_dir / "WeatherSceneUi.kt")
+    check("sceneSession?.setPaused(covered || scenePause)" in home_src
+          and "sceneCoveredPause" not in home_src
+          and "kotlinx.coroutines.delay(16)" in home_src
+          and "paused = paused || !sceneForeground" not in home_src
+          and "session.setPaused(paused)" not in host_ui_src
+          and "swipeTime.floatValue" in atmosphere_src
+          and "drawRainForeground(w, h, 2.4f" not in atmosphere_src
+          and "deterministicSceneTime(plan.bodyId, clock()) - elapsedSeconds" in session_gl_src
+          and "phaseBaseSeconds" in session_gl_src
+          and "scheduleSurfaceRetry()" in session_gl_src
+          and "lastSurface" in session_gl_src,
+          "停稳收敛守卫：GL 暂停单写者（covered/开卡/前后台）+ 覆盖层轮询收敛绝不静默放弃、"
+          "横滑氛围层时钟推进消除 t=2.4 静态雨、GL 相位对齐确定性桶、Surface 丢失有限次自愈")
     check("isMinifyEnabled = true" in app_gradle_src
           and "isMinifyEnabled = false" not in app_gradle_src
           and "gradle.startParameter.isOffline" in root_gradle_src
@@ -445,7 +459,7 @@ def main() -> int:
     check("fun shouldSnapOffset(" in domain_settle_src
           and "fun allowAnimatedExternalScroll(" in domain_settle_src
           and "fun swipeLayers(" in domain_settle_src
-          and "shouldSnapOffset(offset, scrolling)" in home_src
+          and "shouldSnapOffset(offset, pagerState.isScrollInProgress)" in home_src
           and "allowAnimatedExternalScroll(heroTransition?.active != null" in home_src,
           "Pager 归零守卫：停稳残留瞬时归零、过渡期禁止 animateScrollToPage、两段淡变纯函数")
 

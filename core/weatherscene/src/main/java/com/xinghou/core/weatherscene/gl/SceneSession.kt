@@ -10,9 +10,12 @@ import android.view.Choreographer
 import android.view.Surface
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.QualityTier
+import com.xinghou.core.weatherscene.clock
+import com.xinghou.core.weatherscene.deterministicSceneTime
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /** 页面级会话回调：仅用于首帧就绪与不可恢复错误（Surface 丢失由宿主自行用定格帧兜底）。 */
 interface SceneSessionCallbacks {
@@ -71,11 +74,30 @@ class SceneSession(
     private var choreographer: Choreographer? = null
     private var frameCallback: Choreographer.FrameCallback? = null
     private var elapsedSeconds: Float = 0f
+
+    /**
+     * 相位对齐偏移：切换目的地时把活动帧相位重置到 [deterministicSceneTime] 桶相位，
+     * 使停稳揭示瞬间的 GL 活动帧与预取定格帧同源同相，消除淡出揭示时的内容跳变。
+     * 仅在 bodyId 变化时重置；同一天体的小幅 plan 更新（天气跨档）保持时间连续。
+     */
+    private var phaseBaseSeconds: Float = 0f
     private var lastFrameNanos: Long = 0L
     private var fallbackWidth: Int = 0
     private var fallbackHeight: Int = 0
     private var contextReady: Boolean = false
     private var attached: Boolean = false
+
+    // Surface 自愈：swapBuffers 失败/首帧绘制失败后用最近一次 Surface 有限次重挂，
+    // 否则一次瞬时 GPU 争用就会让会话永久停留在静态回退图上（定格帧/前景雨全部静止）。
+    @Volatile
+    private var lastSurface: Surface? = null
+
+    @Volatile
+    private var lastSurfaceWidth: Int = 0
+
+    @Volatile
+    private var lastSurfaceHeight: Int = 0
+    private val surfaceRetryAttempts = AtomicInteger(0)
 
     init {
         if (tier.usesGl) {
@@ -88,8 +110,14 @@ class SceneSession(
 
     fun setPlan(plan: FramePlan) {
         if (currentPlan == plan) return
+        val bodyChanged = currentPlan.bodyId != plan.bodyId
         currentPlan = plan
-        post { if (attached && (paused || !visible || !tier.animated)) drawFrame() }
+        post {
+            if (bodyChanged) {
+                phaseBaseSeconds = deterministicSceneTime(plan.bodyId, clock()) - elapsedSeconds
+            }
+            if (attached && (paused || !visible || !tier.animated)) drawFrame()
+        }
     }
 
     fun setPaused(value: Boolean) {
@@ -137,6 +165,9 @@ class SceneSession(
     fun attachSurface(surface: Surface, width: Int, height: Int, plan: FramePlan? = null) {
         if (released.get() || failed || !tier.usesGl) return
         if (plan != null) currentPlan = plan
+        lastSurface = surface
+        lastSurfaceWidth = width
+        lastSurfaceHeight = height
         val w = width.coerceAtLeast(1)
         val h = height.coerceAtLeast(1)
         post {
@@ -184,7 +215,7 @@ class SceneSession(
                     height = height.coerceAtMost(MAX_SNAPSHOT_HEIGHT),
                     heroFraction = heroFraction.coerceIn(0.05f, 1f),
                     opaque = opaque,
-                    timeSeconds = timeSeconds ?: elapsedSeconds,
+                    timeSeconds = timeSeconds ?: (elapsedSeconds + phaseBaseSeconds),
                 )
             } catch (t: Throwable) {
                 WeatherSceneLog.error(tier, "snapshot render failed: ${t.javaClass.simpleName}: ${t.message}")
@@ -275,6 +306,8 @@ class SceneSession(
                 prog.create()
                 program = prog
                 contextReady = true
+                // 首次建上下文时把相位对齐到确定性桶相位：从第一帧起活动画面与预取定格帧同源同相。
+                phaseBaseSeconds = deterministicSceneTime(currentPlan.bodyId, clock()) - elapsedSeconds
                 val renderer = GLES20.glGetString(GLES20.GL_RENDERER) ?: "unknown"
                 WeatherSceneLog.glInit(tier, renderer, (System.nanoTime() - startNanos) / 1_000_000L)
                 mainHandler.post { callbacks.onReady(tier) }
@@ -288,6 +321,7 @@ class SceneSession(
             }
             // 首帧提交后再补 mipmap，不阻塞启动首帧。
             post { runCatching { program?.ensureMipmaps() } }
+            surfaceRetryAttempts.set(0)
             mainHandler.post { callbacks.onSurfaceAttached() }
             if (!paused && visible && !released.get()) scheduleNextFrame()
         } catch (t: Throwable) {
@@ -313,6 +347,21 @@ class SceneSession(
         runCatching { egl?.detach() }
         WeatherSceneLog.surfaceLost(tier, error.message ?: error.javaClass.simpleName)
         mainHandler.post { callbacks.onSurfaceLost() }
+        scheduleSurfaceRetry()
+    }
+
+    /** Surface 丢失后按退避有限次重挂最近一次 Surface；重挂成功后恢复活动帧循环。 */
+    private fun scheduleSurfaceRetry() {
+        if (released.get() || failed) return
+        val attempts = surfaceRetryAttempts.incrementAndGet()
+        if (attempts > MAX_SURFACE_RETRIES) return
+        val surface = lastSurface ?: return
+        val width = lastSurfaceWidth
+        val height = lastSurfaceHeight
+        mainHandler.postDelayed({
+            if (released.get() || failed) return@postDelayed
+            post { onAttach(surface, width, height) }
+        }, SURFACE_RETRY_DELAY_MS * attempts)
     }
 
     private fun handleFatal(error: Throwable) {
@@ -367,6 +416,7 @@ class SceneSession(
         runCatching { egl?.detach() }
         WeatherSceneLog.surfaceLost(tier, "swapBuffers failed")
         mainHandler.post { callbacks.onSurfaceLost() }
+        scheduleSurfaceRetry()
     }
 
     /** 绘制并提交一帧；返回 false 表示 Surface 已失效。 */
@@ -378,7 +428,7 @@ class SceneSession(
         val width = core.surfaceWidth().takeIf { it > 0 } ?: fallbackWidth
         val height = core.surfaceHeight().takeIf { it > 0 } ?: fallbackHeight
         if (width <= 0 || height <= 0) return false
-        prog.draw(currentPlan, width, height, elapsedSeconds, scrollFraction, heroFraction)
+        prog.draw(currentPlan, width, height, elapsedSeconds + phaseBaseSeconds, scrollFraction, heroFraction)
         if (!core.swapBuffers()) {
             val error = EGL14.eglGetError()
             if (released.get() || error == EGL14.EGL_BAD_SURFACE || error == EGL14.EGL_BAD_NATIVE_WINDOW) {
@@ -397,7 +447,7 @@ class SceneSession(
         val width = core.surfaceWidth().takeIf { it > 0 } ?: fallbackWidth
         val height = core.surfaceHeight().takeIf { it > 0 } ?: fallbackHeight
         if (width <= 0 || height <= 0) return null
-        prog.draw(currentPlan, width, height, elapsedSeconds, scrollFraction, heroFraction)
+        prog.draw(currentPlan, width, height, elapsedSeconds + phaseBaseSeconds, scrollFraction, heroFraction)
         val bitmap = prog.readPixels(width, height)
         core.swapBuffers()
         if (bitmap != null) WeatherSceneLog.snapshot(tier, width, height)
@@ -422,5 +472,7 @@ class SceneSession(
         const val MAX_DT = 0.05f
         const val MAX_SNAPSHOT_WIDTH = 540
         const val MAX_SNAPSHOT_HEIGHT = 1170
+        const val MAX_SURFACE_RETRIES = 4
+        const val SURFACE_RETRY_DELAY_MS = 400L
     }
 }

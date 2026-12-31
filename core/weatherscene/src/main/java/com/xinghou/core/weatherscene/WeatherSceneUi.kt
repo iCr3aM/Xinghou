@@ -238,7 +238,6 @@ fun WeatherSceneHost(
     heroFraction: Float,
     scrollFraction: () -> Float,
     visible: () -> Boolean,
-    paused: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val tier = session?.tier ?: QualityTier.STATIC
@@ -260,10 +259,11 @@ fun WeatherSceneHost(
                 .collect { value -> session.setViewport(value, heroFraction) }
         }
     }
-    LaunchedEffect(session, paused) {
+    // 暂停语义由首页覆盖层收集器独占写入（covered/overlay/前后台三条件），
+    // 此处只负责可见性与视口，避免双写者在生命周期往返时互相解除暂停。
+    LaunchedEffect(session) {
         if (session != null) {
             session.setVisible(visible())
-            session.setPaused(paused)
             snapshotFlow { visible() }
                 .distinctUntilChanged()
                 .collect { value -> session.setVisible(value) }
