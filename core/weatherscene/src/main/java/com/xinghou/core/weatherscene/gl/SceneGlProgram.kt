@@ -10,12 +10,14 @@ import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.IlluminatorKind
 import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
+import com.xinghou.core.weatherscene.SceneClock
+import com.xinghou.core.weatherscene.SceneFrame
 import com.xinghou.core.weatherscene.TransitionMask
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * 单通道 GLES 3.0 渲染程序：编译统一着色器、上传程序化云图集与噪声 LUT 并逐帧下发 [FramePlan]。
+ * 单程序 GLES 3.0 渲染程序：编译统一着色器、上传程序化云图集与噪声 LUT 并逐帧下发 [FramePlan]。
  * 所有纹理启动时一次性上传缓存，帧内不创建任何 GL 对象。
  */
 internal class SceneGlProgram(private val assets: AssetManager) {
@@ -31,6 +33,8 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     private var fboTexture = 0
     private var fboWidth = 0
     private var fboHeight = 0
+    private val layerA = FloatArray(3 * 4)
+    private val layerB = FloatArray(3 * 4)
     private var mipmapsReady = false
     private val uniformMap = HashMap<String, Int>()
 
@@ -101,16 +105,20 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         return tex
     }
 
-    fun draw(
-        plan: FramePlan,
-        width: Int,
-        height: Int,
-        timeSeconds: Float,
-        scrollFraction: Float,
-        heroFraction: Float,
-    ) {
-        // live 主窗口走全出血一体过渡（小米式）；离屏定格帧保持透明语义供自由组合。
-        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction, opaque = false, fullBleed = true)
+    /** 同一窗口背缓冲中先写左页，再以常量权重混入右页；只交换一次，不读回、不分配全屏纹理。 */
+    fun draw(frame: SceneFrame, width: Int, height: Int, clock: SceneClock) {
+        val left = frame.left
+        drawInternal(
+            left.plan, width, height, clock.time(left.plan.bodyId), left.scrollFraction,
+            frame.heroFraction, opaque = false, fullBleed = true, swipeOffset = frame.leftOffset,
+        )
+        val right = frame.right ?: return
+        drawInternal(
+            right.plan, width, height, clock.time(right.plan.bodyId), right.scrollFraction,
+            frame.heroFraction, opaque = false, fullBleed = true, swipeOffset = frame.rightOffset,
+            mixWeight = frame.rightWeight,
+        )
+        GLES20.glDisable(GLES20.GL_BLEND)
     }
 
     /**
@@ -130,7 +138,11 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         if (program == 0 || width <= 0 || height <= 0) return null
         if (!ensureFramebuffer(width, height)) return null
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo)
-        drawInternal(plan, width, height, timeSeconds, scrollFraction, heroFraction, opaque = opaque)
+        // 实时横滑档的竖屏帧仅供共享容器使用，沿用窗口不透明 scrim；低档跟手位图仍需透明底。
+        drawInternal(
+            plan, width, height, timeSeconds, scrollFraction, heroFraction,
+            opaque = opaque, fullBleed = plan.tier.liveSwipe && !opaque,
+        )
         val bitmap = readPixels(width, height)
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         return bitmap
@@ -188,10 +200,18 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         heroFraction: Float,
         opaque: Boolean,
         fullBleed: Boolean = false,
+        swipeOffset: Float = 0f,
+        mixWeight: Float = 1f,
     ) {
         if (program == 0 || width <= 0 || height <= 0) return
         GLES20.glViewport(0, 0, width, height)
-        GLES20.glDisable(GLES20.GL_BLEND)
+        if (mixWeight < 1f) {
+            GLES20.glEnable(GLES20.GL_BLEND)
+            GLES20.glBlendColor(0f, 0f, 0f, mixWeight)
+            GLES20.glBlendFunc(GLES20.GL_CONSTANT_ALPHA, GLES20.GL_ONE_MINUS_CONSTANT_ALPHA)
+        } else {
+            GLES20.glDisable(GLES20.GL_BLEND)
+        }
         GLES20.glDisable(GLES20.GL_DEPTH_TEST)
         GLES20.glDisable(GLES20.GL_CULL_FACE)
         GLES20.glUseProgram(program)
@@ -217,8 +237,9 @@ internal class SceneGlProgram(private val assets: AssetManager) {
 
         setVec2("uResolution", width.toFloat(), height.toFloat())
         setFloat("uTime", timeSeconds)
+        setFloat("uSwipeOffset", swipeOffset)
         setFloat("uAspect", width.toFloat() / height.toFloat())
-        setFloat("uParallax", (scrollFraction * 0.30f).coerceIn(0f, 0.30f))
+        setFloat("uParallax", (scrollFraction * heroFraction * 0.30f).coerceIn(0f, 0.30f))
         val (fadeStart, fadeEnd) = TransitionMask.fadeRange(heroFraction, scrollFraction)
         // 不透明卡片帧：让 fade/scrim 溶解窗口落在屏幕之外，保留完整云层与光照。
         setFloat("uFadeStart", if (opaque) 1f else fadeStart)
@@ -262,9 +283,8 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setFloat("uSkyVisibility", plan.skyVisibility.code)
         setFloat("uShowMoon", if (plan.showMoon) 1f else 0f)
         setFloat("uSunVisible", if (illum.visible && illum.kind != IlluminatorKind.NONE) 1f else 0f)
-        val layerA = FloatArray(3 * 4)
-        val layerB = FloatArray(3 * 4)
-        plan.cloudBankLayers.take(3).forEachIndexed { i, layer ->
+        for (i in 0 until minOf(3, plan.cloudBankLayers.size)) {
+            val layer = plan.cloudBankLayers[i]
             val base = i * 4
             layerA[base] = layer.bank.toFloat()
             layerA[base + 1] = layer.scaleW
@@ -427,7 +447,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         const val GL_FRAMEBUFFER_COMPLETE = 0x8CD5
 
         val UNIFORM_NAMES = arrayOf(
-            "uResolution", "uTime", "uAspect", "uParallax", "uFadeStart", "uFadeEnd", "uFullBleed", "uLite",
+            "uResolution", "uTime", "uSwipeOffset", "uAspect", "uParallax", "uFadeStart", "uFadeEnd", "uFullBleed", "uLite",
             "uTop", "uMid", "uBottom", "uContentTop", "uContentMid", "uContentBottom",
             "uSunColor", "uHazeColor", "uCloudLight", "uCloudDark", "uCloudColor",
             "uSunPos", "uSunAngularDeg", "uMoonPos", "uMode", "uDeckStyle", "uDaylight", "uTwilight", "uNight", "uExposure",

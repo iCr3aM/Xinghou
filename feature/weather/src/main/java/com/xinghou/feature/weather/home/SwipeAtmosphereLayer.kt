@@ -4,29 +4,81 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.IntOffset
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.domain.destinations.swipeFrame
 import com.xinghou.core.domain.destinations.swipeLayers
 import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.weatherscene.FramePlan
+import com.xinghou.core.weatherscene.SceneFrame
+import com.xinghou.core.weatherscene.ScenePage
+import com.xinghou.core.weatherscene.gl.SceneSession
 import com.xinghou.core.weatherscene.CloudMorph
 import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.WeatherPreset
 import com.xinghou.core.weatherscene.loadForegroundCloudTexture
 
+/** 实时路径只有一层跨页穿字云幕，静止、拖动、落位共用它；降水完全由 GL 绘制。 */
+@Composable
+internal fun LiveCloudVeil(
+    viewport: () -> SceneFrame,
+    session: SceneSession,
+    paused: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val currentViewport by rememberUpdatedState(viewport)
+    val hasClouds by remember {
+        derivedStateOf {
+            val frame = currentViewport()
+            fun visible(page: ScenePage) = page.scrollFraction < 0.99f && foregroundCloudStrength(page.plan) > 0f
+            visible(frame.left) || frame.right?.let { visible(it) } == true
+        }
+    }
+    val context = LocalContext.current
+    val cloud by produceState<ImageBitmap?>(initialValue = null) {
+        value = loadForegroundCloudTexture(context, "cloud_thin.png")
+    }
+    val texture = cloud ?: return
+    if (!hasClouds) return
+    val tick = remember { mutableLongStateOf(0L) }
+    val animate = !paused && LocalMotionEnabled.current
+    LaunchedEffect(animate) {
+        if (animate) while (true) withFrameNanos { tick.longValue = it }
+    }
+    Canvas(modifier) {
+        // 只在绘制阶段订阅帧，不用 Compose 自己累加相位。
+        tick.longValue
+        val frame = currentViewport()
+        fun veil(page: ScenePage, weight: Float, offset: Float) {
+            val strength = foregroundCloudStrength(page.plan) * weight
+            if (strength <= 0f || page.scrollFraction >= 1f) return
+            translate(top = -size.height * page.scrollFraction) {
+                drawTexturedCloudVeil(
+                    texture, size.width, size.height, session.sceneTime(page.plan.bodyId),
+                    strength, Color(page.plan.cloudLightArgb), offset,
+                )
+            }
+        }
+        veil(frame.left, 1f - frame.rightWeight, frame.leftOffset)
+        frame.right?.let { veil(it, frame.rightWeight, frame.rightOffset) }
+    }
+}
+
 /**
- * 页面级气候前景层：横滑期间统一绘制旧/新目的地的前景云幕与降水，按两段深度淡变权重交替，
+ * 低档位页面级气候前景层：横滑期间统一绘制旧/新目的地的前景云幕与降水，按两段深度淡变权重交替，
  * 避免每页前景在 HorizontalPager 边界被裁出硬竖缝。所有 pager 状态只在 Canvas draw 阶段读取。
  * 降水与云幕使用推进的动画时钟：旧实现把相位固定在常量 2.4s，覆盖期内雨层天然静止，
  * 停稳回落稍慢就会在整屏留下"冻住的雨"。
@@ -116,7 +168,7 @@ internal fun SwipeAtmosphereLayer(
     }
 }
 
-private fun foregroundCloudStrength(plan: FramePlan): Float {
+internal fun foregroundCloudStrength(plan: FramePlan): Float {
     if (plan.cloudMorph == CloudMorph.NONE || !plan.animated || plan.tier == QualityTier.STATIC) return 0f
     val base = when (plan.preset) {
         WeatherPreset.CLEAR_DAY, WeatherPreset.CLEAR_NIGHT -> 0f

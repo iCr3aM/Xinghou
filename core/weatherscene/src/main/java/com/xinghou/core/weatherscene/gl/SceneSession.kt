@@ -1,4 +1,5 @@
 package com.xinghou.core.weatherscene.gl
+
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.opengl.EGL14
@@ -9,8 +10,10 @@ import android.view.Choreographer
 import android.view.Surface
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.QualityTier
+import com.xinghou.core.weatherscene.SceneClock
+import com.xinghou.core.weatherscene.SceneFrame
+import com.xinghou.core.weatherscene.ScenePage
 import com.xinghou.core.weatherscene.clock
-import com.xinghou.core.weatherscene.deterministicSceneTime
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -38,19 +41,13 @@ class SceneSession(
     private val callbacks: SceneSessionCallbacks = object : SceneSessionCallbacks {},
 ) {
     @Volatile
-    private var currentPlan: FramePlan = initialPlan
+    private var currentFrame = SceneFrame.single(ScenePage(initialPlan, 0f), 0.62f)
 
     @Volatile
     private var paused: Boolean = false
 
     @Volatile
     private var visible: Boolean = true
-
-    @Volatile
-    private var scrollFraction: Float = 0f
-
-    @Volatile
-    private var heroFraction: Float = 0.62f
 
     @Volatile
     var surfaceAttached: Boolean = false
@@ -67,19 +64,13 @@ class SceneSession(
     private var handler: Handler? = null
     private var thread: Thread? = null
 
+    private val sceneClock = SceneClock(clock())
+
     // 以下字段仅 GL 线程访问
     private var egl: SceneEglCore? = null
     private var program: SceneGlProgram? = null
     private var choreographer: Choreographer? = null
     private var frameCallback: Choreographer.FrameCallback? = null
-    private var elapsedSeconds: Float = 0f
-
-    /**
-     * 相位对齐偏移：切换目的地时把活动帧相位重置到 [deterministicSceneTime] 桶相位，
-     * 使停稳揭示瞬间的 GL 活动帧与预取定格帧同源同相，消除淡出揭示时的内容跳变。
-     * 仅在 bodyId 变化时重置；同一天体的小幅 plan 更新（天气跨档）保持时间连续。
-     */
-    private var phaseBaseSeconds: Float = 0f
     private var lastFrameNanos: Long = 0L
     private var fallbackWidth: Int = 0
     private var fallbackHeight: Int = 0
@@ -107,17 +98,22 @@ class SceneSession(
         }
     }
 
-    fun setPlan(plan: FramePlan) {
-        if (currentPlan == plan) return
-        val bodyChanged = currentPlan.bodyId != plan.bodyId
-        currentPlan = plan
-        post {
-            if (bodyChanged) {
-                phaseBaseSeconds = deterministicSceneTime(plan.bodyId, clock()) - elapsedSeconds
-            }
-            if (attached && (paused || !visible || !tier.animated)) drawFrame()
+    fun setFrame(frame: SceneFrame) {
+        if (currentFrame == frame) return
+        currentFrame = frame
+        if (visible != frame.visible) {
+            setVisible(frame.visible)
+        } else if (paused || !visible) {
+            // 动画停下时也要提交最终位置；正常跟手只替换最新值，不积压绘制任务。
+            post { if (attached && !failed && !released.get() && !drawFrame()) handleSurfaceLostDuringDraw() }
         }
     }
+
+    /** 首页穿字云幕只读此时钟，不再独立计时或在停稳时重启。 */
+    fun sceneTime(bodyId: String): Float = sceneClock.time(bodyId)
+
+    internal fun snapshotTime(bodyId: String): Float =
+        sceneClock.snapshotTime(bodyId, if (tier.liveSwipe) 1f else 20f)
 
     fun setPaused(value: Boolean) {
         if (paused == value) return
@@ -134,7 +130,7 @@ class SceneSession(
         }
     }
 
-    fun setVisible(value: Boolean) {
+    private fun setVisible(value: Boolean) {
         if (visible == value) return
         visible = value
         post {
@@ -152,25 +148,14 @@ class SceneSession(
         }
     }
 
-    fun setViewport(scrollFraction: Float, heroFraction: Float) {
-        val clampedHero = heroFraction.coerceIn(0.05f, 1f)
-        val clampedScroll = scrollFraction.coerceAtLeast(0f)
-        if (this.heroFraction == clampedHero && this.scrollFraction == clampedScroll) return
-        this.heroFraction = clampedHero
-        this.scrollFraction = clampedScroll
-        post { if (attached && !failed && !released.get() && (paused || !visible)) drawFrame() }
-    }
-
-    fun attachSurface(surface: Surface, width: Int, height: Int, plan: FramePlan? = null) {
+    fun attachSurface(surface: Surface, width: Int, height: Int) {
         if (released.get() || failed || !tier.usesGl) return
-        if (plan != null) currentPlan = plan
         lastSurface = surface
         lastSurfaceWidth = width
         lastSurfaceHeight = height
         val w = width.coerceAtLeast(1)
         val h = height.coerceAtLeast(1)
         post {
-            if (plan != null) currentPlan = plan
             onAttach(surface, w, h)
         }
     }
@@ -214,7 +199,7 @@ class SceneSession(
                     height = height.coerceAtMost(MAX_SNAPSHOT_HEIGHT),
                     heroFraction = heroFraction.coerceIn(0.05f, 1f),
                     opaque = opaque,
-                    timeSeconds = timeSeconds ?: (elapsedSeconds + phaseBaseSeconds),
+                    timeSeconds = timeSeconds ?: sceneClock.time(plan.bodyId),
                 )
             } catch (t: Throwable) {
                 WeatherSceneLog.error(tier, "snapshot render failed: ${t.javaClass.simpleName}: ${t.message}")
@@ -284,8 +269,6 @@ class SceneSession(
                 prog.create()
                 program = prog
                 contextReady = true
-                // 首次建上下文时把相位对齐到确定性桶相位：从第一帧起活动画面与预取定格帧同源同相。
-                phaseBaseSeconds = deterministicSceneTime(currentPlan.bodyId, clock()) - elapsedSeconds
                 val renderer = GLES20.glGetString(GLES20.GL_RENDERER) ?: "unknown"
                 WeatherSceneLog.glInit(tier, renderer, (System.nanoTime() - startNanos) / 1_000_000L)
                 mainHandler.post { callbacks.onReady(tier) }
@@ -375,7 +358,7 @@ class SceneSession(
                 ((frameTimeNanos - lastFrameNanos) / 1_000_000_000.0).toFloat().coerceIn(0f, MAX_DT)
             }
             lastFrameNanos = frameTimeNanos
-            elapsedSeconds += dt
+            sceneClock.advance(dt)
             if (drawFrame()) {
                 if (!released.get() && !paused && visible && attached) scheduleNextFrame()
             } else {
@@ -406,7 +389,7 @@ class SceneSession(
         val width = core.surfaceWidth().takeIf { it > 0 } ?: fallbackWidth
         val height = core.surfaceHeight().takeIf { it > 0 } ?: fallbackHeight
         if (width <= 0 || height <= 0) return false
-        prog.draw(currentPlan, width, height, elapsedSeconds + phaseBaseSeconds, scrollFraction, heroFraction)
+        prog.draw(currentFrame, width, height, sceneClock)
         if (!core.swapBuffers()) {
             val error = EGL14.eglGetError()
             if (released.get() || error == EGL14.EGL_BAD_SURFACE || error == EGL14.EGL_BAD_NATIVE_WINDOW) {

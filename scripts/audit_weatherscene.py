@@ -274,8 +274,8 @@ def main() -> int:
           "R1 转场绘制守卫：进度只在 Canvas 绘制阶段读取、弹簧 token、定格帧源，不逐帧重组/重排")
 
     check("fun onSurfaceDetached()" in session_gl_src and "callbacks.onSurfaceDetached()" in session_gl_src
-          and "plan: FramePlan? = null" in session_gl_src
-          and "session.attachSurface(surface, width, height, latestPlan)" in ui_callbacks_src
+          and "fun setFrame(frame: SceneFrame)" in session_gl_src
+          and 0 <= ui_callbacks_src.find("session.setFrame(latestFrame())") < ui_callbacks_src.find("session.attachSurface(surface, width, height)")
           and "override fun onSurfaceDetached()" in ui_callbacks_src
           and "requestSnapshotFor(" in session_gl_src and "renderSnapshot(" in program_gl_src
           and "GL_FRAMEBUFFER_COMPLETE" in program_gl_src and "EGL_PBUFFER_BIT" in egl_src,
@@ -392,8 +392,10 @@ def main() -> int:
           and "pan = t.coerceIn(-1f, 1f)" in swipe_src
           and "pan = -(1f - t)" in swipe_src
           and "val zoom = 1f + (SWIPE_BACKDROP_ZOOM - 1f) * cover" in swipe_src
-          and "alpha = if (heroImage != null) 1f - heroMix else 1f" in hero_trans_src
-          and "alpha = if (wideCardImage != null) heroMix else 1f" in hero_trans_src,
+          and "alpha = sceneOverlayAlpha(" in hero_trans_src
+          and "drawImageCover(image = wideCardImage, dstOffset = dstOffset, dstSize = dstSize)" in hero_trans_src
+          and "alpha = if (wideCardImage != null) heroWeight(p, active.direction) else 1f" in hero_trans_src
+          and "fullBleed = plan.tier.liveSwipe && !opaque" in program_gl_src,
           "双向横滑与展开叠层守卫：位置驱动 spatialT 契约（翻转点连续、位置视差双向同式）"
           "+ zoom 随 cover 渐变无固定过扫 + 展开卡帧/Hero 交叉淡化平滑汇入")
     check("if (activeToken === requestToken) snapshot = image" in thumb_src
@@ -405,22 +407,38 @@ def main() -> int:
           and "dstOffset = IntOffset(baseX" not in foreground_src
           and "if (!drawFrame()) handleSurfaceLostDuringDraw()" in session_gl_src
           and "isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)" in home_src
-          and "collectLatest { (covered, scenePause) ->" in home_src,
+          and "collectLatest { covered ->" in home_src,
           "回调与最终帧守卫：过期定格帧回调拦截、前景/横滑用源窗口平移避免负偏移亮线、GL 滚出后补画最终帧、覆盖层 collectLatest")
     host_ui_src = read(src_dir / "WeatherSceneUi.kt")
-    check("sceneSession?.setPaused(covered || scenePause)" in home_src
-          and "sceneCoveredPause" not in home_src
-          and "kotlinx.coroutines.delay(16)" in home_src
-          and "paused = paused || !sceneForeground" not in home_src
-          and "session.setPaused(paused)" not in host_ui_src
+    frame_src = read(src_dir / "SceneFrame.kt")
+    check("val covered = useSnapshots && isPagerCovered(" in home_src
+          and "paused || !sceneForeground || covered" in home_src
+          and home_src.count(".setPaused(") == 1 and ".setPaused(" not in host_ui_src
           and "swipeTime.floatValue" in atmosphere_src
           and "drawRainForeground(w, h, 2.4f" not in atmosphere_src
-          and "deterministicSceneTime(plan.bodyId, clock()) - elapsedSeconds" in session_gl_src
-          and "phaseBaseSeconds" in session_gl_src
-          and "scheduleSurfaceRetry()" in session_gl_src
-          and "lastSurface" in session_gl_src,
-          "停稳收敛守卫：GL 暂停单写者（covered/开卡/前后台）+ 覆盖层轮询收敛绝不静默放弃、"
-          "横滑氛围层时钟推进消除 t=2.4 静态雨、GL 相位对齐确定性桶、Surface 丢失有限次自愈")
+          and "sceneClock.advance(dt)" in session_gl_src
+          and "phaseBaseSeconds" not in session_gl_src
+          and "scheduleSurfaceRetry()" in session_gl_src and "lastSurface" in session_gl_src,
+          "停稳收敛守卫：仅低档定格帧允许横滑暂停、开卡/前后台暂停单写者、共用 GL 时钟、Surface 有限次自愈")
+    window_draw = program_gl_src.split("fun draw(", 1)[1].split("fun renderSnapshot(", 1)[0]
+    check("SceneFrame.between(" in home_src and "swipe.spatialT" in home_src
+          and "snapshotFlow { latestFrame() }" in host_ui_src
+          and "prog.draw(currentFrame, width, height, sceneClock)" in session_gl_src
+          and window_draw.count("drawInternal(") == 2 and "frame.right ?: return" in window_draw
+          and "readPixels(" not in window_draw and "ensureFramebuffer(" not in window_draw
+          and "GLES20.GL_CONSTANT_ALPHA, GLES20.GL_ONE_MINUS_CONSTANT_ALPHA" in program_gl_src
+          and "mixWeight = frame.rightWeight" in window_draw
+          and "leftOffset - 1f" in frame_src and "clock.time(right.plan.bodyId)" in window_draw,
+          "实时横滑：位置与两页视口一次提交，窗口双绘制恒定权重混合，端点单绘制，无 FBO 读回")
+    live_veil = atmosphere_src.split("fun SwipeAtmosphereLayer(", 1)[0]
+    check('setFloat("uSwipeOffset", swipeOffset)' in program_gl_src
+          and '"uSwipeOffset"' in program_gl_src.split("val UNIFORM_NAMES =", 1)[-1]
+          and "abs(uSwipeOffset)" in shader_src2 and "density *= layerPresence(" in shader_src2
+          and "s.a *= layerPresence(lf)" in shader_src2 and "weight * layerPresence(depth)" in shader_src2
+          and "discPresence()" in shader_src2 and "LiveCloudVeil(" in home_src
+          and "session.sceneTime(" in live_veil and "drawRainForeground(" not in live_veil
+          and re.search(r"if \(!pagePlan.tier.liveSwipe\) \{\s*ClimateForegroundOverlay\(", home_src),
+          "气候层守卫：偏移 uniform 注册/下发、逐像素云深、雾层与粒子分层退场，日月不双曝、实时前景不重复降水")
     check("isMinifyEnabled = true" in app_gradle_src
           and "isMinifyEnabled = false" not in app_gradle_src
           and "gradle.startParameter.isOffline" in root_gradle_src
@@ -446,14 +464,15 @@ def main() -> int:
           and "((r * 255) / a)" in gl_program_src
           and "((g * 255) / a)" in gl_program_src
           and "((b * 255) / a)" in gl_program_src
-          and "fun liveBucketSceneTime(" in snap_src
-          and "liveBucketSceneTime(plan.bodyId, clock())" in snap_src
+          and "session?.snapshotTime(plan.bodyId)" in snap_src
+          and "deterministicSceneTime(bodyId, epochMillis)" in frame_src
+          and "liveBucketSceneTime(" not in snap_src
           and "kotlinx.coroutines.delay(20_000L)" in home_src
           and "deterministicSceneTime(activePlan.bodyId, System.currentTimeMillis())" in home_src
           and "initialPhaseSeconds" in atmosphere_src
           and "deterministicSceneTime(plan.bodyId, System.currentTimeMillis())" in climate_src,
           "双源同语义守卫：快照/live 共用 scrim 溶解曲线、readPixels unpremultiply 防二次预乘、"
-          "透明帧 live 相位 20s 桶 + 20s 周期刷新、前景时钟与 GL 同源（禁 2.4f 常量重启）")
+          "透明帧按会话时间分桶、低档 20s 周期刷新（禁 2.4f 常量重启）")
 
     # 金星硫酸云幕与静态叠加图软边守卫（修复椭圆雾块与矩形硬边）
     asset_script = read(ROOT / "scripts/build_weather_assets.py")
@@ -497,19 +516,21 @@ def main() -> int:
           and 'parts += "${timeFormatter.format(updated)} 更新"' not in meta_body.split("when {", 1)[0],
           "预警时间锚点守卫：元信息以预测生效/已发生时刻为起点，长期/常驻不显示入口生成时间更新")
 
-    check("PageSwipeBackdrop(" in home_src and "showStaticBackdrop" not in home_src
+    check("tier.usesGl && !tier.liveSwipe" in home_src and "if (!useSnapshots || sceneSession == null" in home_src
+          and re.search(r"if \(useSnapshots\) \{\s*PageSwipeBackdrop\(", home_src)
+          and "showStaticBackdrop" not in home_src
           and "fallbackAlpha" not in home_src and "beyondViewportPageCount = 1" in home_src
           and "scale = 1f - 0.04f * distance" not in home_src and "alpha = 1f - 0.35f * distance" not in home_src
           and "snapshots: Map<String, ImageBitmap>" in swipe_src and "drawImagePanCover(" in swipe_src
           and "animationPaused" not in swipe_src,
-          "R2 横滑跟手守卫：全屏同源定格帧位移/视差/交叉淡化，无页内静态回退与整页缩放透明残留")
+          "R2 低档横滑回退：全屏同源定格帧位移/视差/交叉淡化，无页内静态回退与整页缩放透明残留")
 
     check("private fun SceneAccentTheme(" in home_src
           and "xinghouAnimateColorAsState(targetAccent" in home_src
           and "targetAccent = Color(pageAccents" in home_src
           and "LocalGlyphMotionPaused provides paused" in home_src and "pagerScrolling" not in home_src
           and "pagerState.currentPage != pageIndex" not in home_src
-          and "visible = { scrollBridge.heroVisible.value }" in home_src
+          and "scrollBridges[index].fraction.floatValue" in home_src and "frame.visible" in session_gl_src
           and "graphicsLayer {\n            // 进度只在 layer 阶段读取" in pred_src
           and "scrolling: () -> Boolean" in foreground_src,
           "R3 重组隔离守卫：强调色连续过渡且重组作用域隔离于 SceneAccentTheme、Pager 状态不进 composition、预测返回在 layer 读取")

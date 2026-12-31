@@ -344,6 +344,7 @@ fun LocationsRoute(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = LayoutTokens.touchTargetMin)
+                    .graphicsLayer { alpha = heroTransition?.manageTitleAlpha() ?: 1f }
                     .padding(horizontal = LayoutTokens.pageHorizontalPadding, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -55,6 +55,8 @@ import com.xinghou.core.model.TemperatureKind
 import com.xinghou.core.model.TemperatureUnit
 import com.xinghou.core.model.WeatherAlert
 import com.xinghou.core.model.WeatherGlyphKind
+import com.xinghou.core.weatherscene.WeatherSceneRuntime
+import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
 import com.xinghou.feature.locations.LocationsRoute
 import com.xinghou.feature.settings.SettingsRoute
 import com.xinghou.feature.weather.HomeRoute
@@ -512,6 +514,73 @@ class XinghouUiBehaviorTest {
             rule.onAllNodesWithText("环境提示").fetchSemanticsNodes().isNotEmpty(),
         )
         rule.onAllNodesWithText("预警与风险").assertCountEquals(0)
+    }
+
+    @Test
+    fun heldHalfSwipeKeepsWeatherMovingAndReversesWithoutSelecting() {
+        val cities = listOf("earth_a", "earth_b").map { id ->
+            val base = testBody(id, id)
+            base.copy(
+                parentBodyId = "earth",
+                condition = "暴雪",
+                scene = base.scene.copy(kind = SceneKind.EARTH_NIGHT_CLOUD),
+            )
+        }
+        val repo = FakeWeatherRepository(cities, cities.first().id, cities.map { it.id })
+        val settings = FakeSettingsRepository()
+        val holder = WeatherSceneSessionHolder()
+        rule.mainClock.autoAdvance = false
+        WeatherSceneRuntime.applyDebugOverride("high", false)
+        try {
+            rule.setContent {
+                XinghouTheme(motionEnabled = true) {
+                    HomeRoute(repo, settings, {}, {}, {}, sceneHolder = holder)
+                }
+            }
+            rule.waitUntil(10_000) {
+                rule.mainClock.advanceTimeBy(48)
+                holder.status.surfaceReady
+            }
+            rule.mainClock.advanceTimeBy(300)
+            rule.onRoot().performTouchInput {
+                down(Offset(width * 0.85f, height * 0.18f))
+                moveTo(Offset(width * 0.72f, height * 0.18f), 100)
+                moveTo(Offset(width * 0.33f, height * 0.18f), 200)
+            }
+            // 手指停在翻页中点；取系统合成后的帧，包含 TextureView。旧路径此处只有渐变桥。
+            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+            rule.mainClock.advanceTimeBy(400)
+            val incoming = rule.onNode(hasTestTag("home_list") and hasAnyDescendant(hasText("earth_b", substring = true)))
+                .getUnclippedBoundsInRoot()
+            val position = incoming.left.value / (incoming.right - incoming.left).value
+            assertTrue("拖动未到翻页中点：$position", position in 0.42f..0.58f)
+            Thread.sleep(250)
+            val first = automation.takeScreenshot()
+            Thread.sleep(320)
+            val next = automation.takeScreenshot()
+            var changed = 0
+            var samples = 0
+            for (y in first.height / 10 until first.height / 4 step 3) {
+                for (x in first.width / 8 until first.width * 7 / 8 step 3) {
+                    val delta = (first.getPixel(x, y) and 255) - (next.getPixel(x, y) and 255)
+                    if (abs(delta) > 3) changed++
+                    samples++
+                }
+            }
+            first.recycle()
+            next.recycle()
+            rule.onRoot().performTouchInput {
+                moveTo(Offset(width * 0.85f, height * 0.18f), 300)
+                up()
+            }
+            rule.mainClock.advanceTimeBy(1_000)
+            rule.waitForIdle()
+            assertTrue("半滑停留时气候被冻结：$changed/$samples", changed > samples / 500)
+            assertTrue("回拖不应提交新城市", repo.selectCalls.isEmpty())
+        } finally {
+            rule.runOnIdle { holder.release() }
+            WeatherSceneRuntime.reset()
+        }
     }
 
     @Test

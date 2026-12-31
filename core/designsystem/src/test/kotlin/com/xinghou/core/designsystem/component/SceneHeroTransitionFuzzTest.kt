@@ -53,6 +53,33 @@ class SceneHeroTransitionFuzzTest {
     private val hero = androidx.compose.ui.geometry.Rect(0f, 0f, 1000f, 900f)
 
     @Test
+    fun manageTitleWaitsUntilTheOutgoingHeroTitleHasCleared() {
+        val state = SceneHeroTransitionState()
+        assertEquals(1f, state.manageTitleAlpha(), 0f)
+        state.playCollapse(hero, plan("earth_1"))
+        assertEquals(0f, state.manageTitleAlpha(), 0f)
+        state.progress = 0.4f
+        assertTrue(state.manageTitleAlpha() in 0.01f..0.99f)
+        state.progress = 0.9f
+        assertEquals(1f, state.manageTitleAlpha(), 0f)
+        state.finish()
+        assertEquals(1f, state.manageTitleAlpha(), 0f)
+    }
+
+    @Test
+    fun sharedSceneNeverCoversTheSourceWithAnEmptyGradient() {
+        for (direction in SceneHeroDirection.entries) {
+            assertEquals(0f, sceneOverlayAlpha(0f, direction, true, true), 0f)
+            assertEquals(0f, sceneOverlayAlpha(1f, direction, true, true), 0f)
+            assertEquals(1f, sceneOverlayAlpha(0.4f, direction, true, true), 0f)
+            assertEquals(0f, sceneOverlayAlpha(0.4f, direction, false, false), 0f)
+            assertTrue(sceneOverlayAlpha(0.8f, direction, true, true) in 0.05f..0.95f)
+        }
+        assertEquals(0f, sceneOverlayAlpha(0.2f, SceneHeroDirection.COLLAPSE_TO_CARD, false, true), 0f)
+        assertEquals(0f, sceneOverlayAlpha(0.2f, SceneHeroDirection.EXPAND_TO_HERO, true, false), 0f)
+    }
+
+    @Test
     fun rapidTapSameBodyIsIgnoredAndDifferentBodyReplaces() {
         val state = SceneHeroTransitionState()
         state.heroRect = hero

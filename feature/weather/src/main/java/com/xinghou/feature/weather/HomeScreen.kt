@@ -101,6 +101,7 @@ import com.xinghou.core.domain.destinations.decidePagerSync
 import com.xinghou.core.domain.destinations.isPagerCovered
 import com.xinghou.core.domain.destinations.nextPreviousSettledId
 import com.xinghou.core.domain.destinations.shouldSnapOffset
+import com.xinghou.core.domain.destinations.swipeFrame
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.domain.theme.SceneThemeResolver
@@ -114,6 +115,8 @@ import com.xinghou.core.scene.heroPalette
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.FramePlanner
 import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
+import com.xinghou.core.weatherscene.SceneFrame
+import com.xinghou.core.weatherscene.ScenePage
 import com.xinghou.core.weatherscene.QualityTier
 import com.xinghou.core.weatherscene.WeatherSceneAdapter
 import com.xinghou.core.weatherscene.WeatherSceneHost
@@ -128,6 +131,7 @@ import com.xinghou.feature.weather.home.ClimateForegroundOverlay
 import com.xinghou.feature.weather.home.FooterNote
 import com.xinghou.feature.weather.home.HomeHero
 import com.xinghou.feature.weather.home.HourlySection
+import com.xinghou.feature.weather.home.LiveCloudVeil
 import com.xinghou.feature.weather.home.PageSwipeBackdrop
 import com.xinghou.feature.weather.home.InstrumentGrid
 import com.xinghou.feature.weather.home.LifeAdviceSection
@@ -141,10 +145,9 @@ import kotlin.math.floor
 
 internal data class HomeBackdropColors(val top: Color, val mid: Color, val bottom: Color)
 
-/** 首页滚动到场景宿主的轻量桥：只传偏移与英雄区可见性，不触发列表重组。 */
+/** 首页滚动到场景宿主的轻量桥：只传各页偏移，不触发列表重组。 */
 internal class SceneScrollBridge {
     val fraction = mutableFloatStateOf(0f)
-    val heroVisible = mutableStateOf(true)
 }
 
 /** 首页连续背景：按 Pager 跟手位置在两页气候色板之间插值，避免拖动中硬切与停稳后再补过渡。 */
@@ -281,7 +284,6 @@ fun HomeScreen(
             tier = tier,
             holder = sceneHolder,
         )
-        val scrollBridge = remember { SceneScrollBridge() }
         val heroTransition = LocalSceneHeroTransition.current
         val snapshots = LocalWeatherSceneSnapshots.current
         LaunchedEffect(sceneSession, snapshots) {
@@ -309,6 +311,17 @@ fun HomeScreen(
         val selectedId by rememberUpdatedState(body.id)
 
         val pageIds = remember(pages) { pages.map { it.id } }
+        val scrollBridges = remember(pageIds) { pageIds.map { SceneScrollBridge() } }
+        val useSnapshots = tier.usesGl && !tier.liveSwipe && !sceneStatus.failed
+        // 在 snapshotFlow / draw 中求值，不让手势逐帧重组首页。左右页和各自纵向视口一起提交。
+        val viewportState = remember(pagePlans, scrollBridges, pagerState, heroFraction) {
+            derivedStateOf {
+                fun page(index: Int) = ScenePage(pagePlans[index], scrollBridges[index].fraction.floatValue)
+                val swipe = swipeFrame(pagerState.currentPage, pagerState.currentPageOffsetFraction, pagePlans.size)
+                SceneFrame.between(page(swipe.leftPage), page(swipe.rightPage), swipe.spatialT, heroFraction)
+            }
+        }
+        val viewport = { viewportState.value }
         val livePageIds by rememberUpdatedState(pageIds)
         val livePages by rememberUpdatedState(pages)
         // key 用 ids 拼接签名：天气每 60s 刷新会产生新 pages 实例，按列表实例做 key 会周期性重启
@@ -387,39 +400,33 @@ fun HomeScreen(
                 }
             }
         }
-        // 跟手背景覆盖层生命周期：拖动/落位期间保持不透明并暂停 GL 重绘；
-        // 停稳后先让 GL 画好目标首帧，再淡出覆盖层交还，避免硬切、残影与 GPU 争用。
-        // 暂停语义在此独占写入（covered/开卡/前后台三条件），消除双写者互相解除暂停的竞态。
-        LaunchedEffect(pagerState, sceneSession) {
+        // 暂停只有一个写入者。实时路径不因按下、松手或翻过半页而停帧。
+        // 低档位才启用定格帧，覆盖层的延迟退场不能解除开卡/后台暂停。
+        LaunchedEffect(sceneSession, paused, sceneForeground, useSnapshots, pagerState) {
             snapshotFlow {
-                val covered = isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)
-                covered to (paused || !sceneForeground)
-            }.distinctUntilChanged().collectLatest { (covered, scenePause) ->
-                sceneSession?.setPaused(covered || scenePause)
+                val covered = useSnapshots && isPagerCovered(
+                    pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress,
+                )
+                paused || !sceneForeground || covered
+            }.collect { sceneSession?.setPaused(it) }
+        }
+        LaunchedEffect(pagerState, useSnapshots) {
+            if (!useSnapshots) {
+                swipeCover.snapTo(0f)
+                return@LaunchedEffect
+            }
+            snapshotFlow {
+                isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)
+            }.collectLatest { covered ->
                 if (covered) {
-                    // 短淡入替代旧 snapTo(1f)：定格帧 zoom 随 cover 从 1.0 渐入（与 live GL 一致），
-                    // 起手帧无固定 1.18 过扫跳变；拖动开始瞬间的 90ms 淡入被手势运动掩盖。
                     swipeCover.animateTo(1f, tween(90, easing = MotionTokens.EasingEffects))
                 } else {
-                    // collectLatest：新的拖动立即取消停稳延迟/淡出动画，避免覆盖层滞后闪帧。
                     kotlinx.coroutines.delay(60)
-                    // 收敛轮询：emission 到处理之间状态可能已翻转，复查未过就下一帧再查；
-                    // 旧实现复查失败即静默 return，distinctUntilChanged 下可能永无重试，
-                    // 覆盖层与 GL 暂停一起滞留 → 停稳后雨冻结。
-                    while (
-                        isPagerCovered(pagerState.currentPageOffsetFraction, pagerState.isScrollInProgress)
-                    ) {
-                        kotlinx.coroutines.delay(16)
-                    }
-                    sceneSession?.setPaused(false)
                     swipeCover.animateTo(0f, tween(140, easing = MotionTokens.EasingEffects))
                 }
             }
         }
-        // 空闲时为当前与相邻目的地预取同源 GL 定格帧：收起过渡与横向跟手背景直接命中缓存。
-        // key 用 ids 签名替代列表实例：天气 60s 刷新不应重置 180ms 预取延迟。
-        // 周期刷新（20s）：透明竖屏帧按 live 相位 20s 桶轮换 key，定期重取使定格帧与 live GL
-        // 的云相漂移始终收敛在约一个桶粒度内，转场/横滑交接帧不再携带陈旧相位。
+        // 低档位预取相邻定格帧；实时横滑不做周期性 FBO 读回，管理转场按需请求。
         val livePagePlans by rememberUpdatedState(pagePlans)
         LaunchedEffect(
             sceneSession,
@@ -427,11 +434,12 @@ fun HomeScreen(
             pageIdsSignature,
             activePageIndex,
             sceneStatus.ready,
+            useSnapshots,
             heroFraction,
             config.screenWidthDp,
             config.screenHeightDp,
         ) {
-            if (sceneSession == null || snapshots == null || !sceneStatus.ready) return@LaunchedEffect
+            if (!useSnapshots || sceneSession == null || snapshots == null || !sceneStatus.ready) return@LaunchedEffect
             while (true) {
                 kotlinx.coroutines.delay(180)
                 val currentPages = livePages
@@ -488,27 +496,43 @@ fun HomeScreen(
                         },
                 )
                 WeatherSceneHost(
-                    plan = activePlan,
                     session = sceneSession,
                     status = sceneStatus,
-                    heroFraction = heroFraction,
-                    scrollFraction = { scrollBridge.fraction.floatValue },
-                    visible = { scrollBridge.heroVisible.value },
+                    frame = if (useSnapshots) {
+                        { SceneFrame.single(ScenePage(activePlan, scrollBridges[activePageIndex].fraction.floatValue), heroFraction) }
+                    } else viewport,
                     modifier = Modifier.fillMaxSize(),
                 )
-                PageSwipeBackdrop(
-                    pagerState = pagerState,
-                    pages = pages,
-                    pagePlans = pagePlans,
-                    snapshots = pageSnapshots,
-                    coverAlpha = { swipeCover.value },
-                    heroFraction = heroFraction,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                if (useSnapshots) {
+                    PageSwipeBackdrop(
+                        pagerState = pagerState,
+                        pages = pages,
+                        pagePlans = pagePlans,
+                        snapshots = pageSnapshots,
+                        coverAlpha = { swipeCover.value },
+                        heroFraction = heroFraction,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                // 顶部文字保护渐变属于窗口而非 Pager 子页，否则左右色板在页边界形成竖缝。
+                Box(Modifier.fillMaxWidth().height(heroHeight).drawBehind {
+                    val frame = viewport()
+                    val left = frame.left
+                    val right = frame.right ?: left
+                    val top = lerp(Color(left.plan.contentTopArgb), Color(right.plan.contentTopArgb), frame.rightWeight)
+                    val scroll = left.scrollFraction + (right.scrollFraction - left.scrollFraction) * frame.rightWeight
+                    if (scroll < 0.28f) {
+                        drawRect(Brush.verticalGradient(
+                            colors = listOf(top.copy(alpha = 0.86f), Color.Transparent),
+                            startY = -scroll * size.height,
+                            endY = (0.28f - scroll) * size.height,
+                        ))
+                    }
+                })
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
-                    // 预组合页数固定为相邻 1 页，配合全屏定格帧减少整页组合成本。
+                    // 只预组合相邻 1 页，提前获得目标页的纵向视口。
                     beyondViewportPageCount = 1,
                     pageSpacing = 0.dp,
                     userScrollEnabled = pages.size > 1,
@@ -525,7 +549,7 @@ fun HomeScreen(
                             heroHeight = heroHeight,
                             statusBarInsetDp = statusBarInset,
                             pagePlan = pagePlans.getOrElse(pageIndex) { activePlan },
-                            scrollBridge = if (pageIndex == activePageIndex) scrollBridge else null,
+                            scrollBridge = scrollBridges[pageIndex],
                             heroTransition = heroTransition,
                             isActiveHero = pageIndex == activePageIndex,
                             onHeroBoundsChanged = { bounds -> heroBounds = bounds },
@@ -543,14 +567,23 @@ fun HomeScreen(
                     }
                 }
 
-                SwipeAtmosphereLayer(
-                    pagerState = pagerState,
-                    pages = pages,
-                    pagePlans = pagePlans,
-                    coverAlpha = { swipeCover.value },
-                    initialPhaseSeconds = deterministicSceneTime(activePlan.bodyId, System.currentTimeMillis()),
-                    modifier = Modifier.fillMaxSize(),
-                )
+                if (tier.liveSwipe && sceneSession != null && sceneStatus.surfaceReady) {
+                    LiveCloudVeil(
+                        viewport = viewport,
+                        session = sceneSession,
+                        paused = paused || !sceneForeground,
+                        modifier = Modifier.fillMaxWidth().height(heroHeight),
+                    )
+                } else if (useSnapshots) {
+                    SwipeAtmosphereLayer(
+                        pagerState = pagerState,
+                        pages = pages,
+                        pagePlans = pagePlans,
+                        coverAlpha = { swipeCover.value },
+                        initialPhaseSeconds = deterministicSceneTime(activePlan.bodyId, System.currentTimeMillis()),
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
 
                 val pageCount = pages.size
                 Box(
@@ -642,7 +675,7 @@ private fun HomePageContent(
     heroHeight: Dp,
     statusBarInsetDp: Dp,
     pagePlan: FramePlan,
-    scrollBridge: SceneScrollBridge?,
+    scrollBridge: SceneScrollBridge,
     heroTransition: SceneHeroTransitionState?,
     isActiveHero: Boolean,
     onHeroBoundsChanged: (Rect) -> Unit,
@@ -721,18 +754,13 @@ private fun HomePageContent(
     val heroHeightPx = with(density) { heroHeight.toPx() }.coerceAtLeast(1f)
     // 滚动只把偏移与英雄区可见性写入桥接状态，不重组列表；出屏后会话停帧但保留 EGL 与最后一帧。
     LaunchedEffect(listState, scrollBridge, heroHeightPx) {
-        if (scrollBridge == null) return@LaunchedEffect
         snapshotFlow {
             val heroGone = listState.firstVisibleItemIndex > 0
             val offset = if (heroGone) heroHeightPx else listState.firstVisibleItemScrollOffset.toFloat()
-            val fraction = (offset / heroHeightPx).coerceIn(0f, 1f)
-            fraction to (fraction < 0.99f)
+            (offset / heroHeightPx).coerceIn(0f, 1f)
         }
             .distinctUntilChanged()
-            .collect { (fraction, visible) ->
-                scrollBridge.fraction.floatValue = fraction
-                scrollBridge.heroVisible.value = visible
-            }
+            .collect { scrollBridge.fraction.floatValue = it }
     }
 
     CompositionLocalProvider(
@@ -790,13 +818,15 @@ private fun HomePageContent(
                                 }
                             },
                     )
-                    ClimateForegroundOverlay(
-                        plan = pagePlan,
-                        paused = paused,
-                        scrolling = isScrolling,
-                        coverAlpha = coverAlpha,
-                        modifier = Modifier.matchParentSize(),
-                    )
+                    if (!pagePlan.tier.liveSwipe) {
+                        ClimateForegroundOverlay(
+                            plan = pagePlan,
+                            paused = paused,
+                            scrolling = isScrolling,
+                            coverAlpha = coverAlpha,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    }
                 }
             }
             if (activeAlerts.isNotEmpty() || persistentAlerts.isNotEmpty()) {

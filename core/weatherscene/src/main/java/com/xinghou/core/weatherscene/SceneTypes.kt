@@ -37,6 +37,7 @@ enum class QualityTier(
     STATIC("static", 0f, 0, 0, 0, 0, false, false),
     ;
 
+    val liveSwipe: Boolean get() = this == HIGH || this == MEDIUM
     val usesGl: Boolean get() = this != STATIC
 }
 
@@ -123,9 +124,8 @@ object TransitionMask {
     fun fadeRange(heroFraction: Float, scrollFraction: Float): Pair<Float, Float> {
         val hero = heroFraction.coerceIn(0f, 1f)
         val scroll = scrollFraction.coerceIn(0f, 1f)
-        val baseEnd = (hero - scroll).coerceIn(0f, 1f)
-        val extra = hero * EXTRA_FADE_FRACTION * (1f - scroll)
-        val end = (baseEnd + extra).coerceIn(0f, 1f)
+        // scroll 是已滚过的 Hero 比例，不是屏幕比例。按剩余高度收缩，横滑回来也沿用同一视口。
+        val end = (hero * (1f + EXTRA_FADE_FRACTION) * (1f - scroll)).coerceIn(0f, 1f)
         val width = (end * FADE_WIDTH_RATIO).coerceAtLeast(0.08f)
         val start = (end - width).coerceAtLeast(0f)
         return start to end

@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -36,7 +37,6 @@ import com.xinghou.core.weatherscene.gl.SceneSession
 import com.xinghou.core.weatherscene.gl.SceneSessionCallbacks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 
 /** 会话状态：Compose 只观察这些状态位，不参与 GL 线程调度。 */
@@ -234,12 +234,9 @@ fun rememberWeatherSceneSession(
  */
 @Composable
 fun WeatherSceneHost(
-    plan: FramePlan,
     session: SceneSession?,
     status: WeatherSceneStatus,
-    heroFraction: Float,
-    scrollFraction: () -> Float,
-    visible: () -> Boolean,
+    frame: () -> SceneFrame,
     modifier: Modifier = Modifier,
 ) {
     val tier = session?.tier ?: QualityTier.STATIC
@@ -247,32 +244,13 @@ fun WeatherSceneHost(
     val showFallback by remember(useGl) {
         derivedStateOf { !useGl || !status.surfaceReady }
     }
-    val fadeRange: () -> Pair<Float, Float> = remember(heroFraction) {
-        { TransitionMask.fadeRange(heroFraction, scrollFraction()) }
-    }
-    LaunchedEffect(session, plan) {
-        session?.setPlan(plan)
-    }
-    LaunchedEffect(session, heroFraction) {
-        if (session != null) {
-            session.setViewport(scrollFraction(), heroFraction)
-            snapshotFlow { scrollFraction() }
-                .distinctUntilChanged()
-                .collect { value -> session.setViewport(value, heroFraction) }
-        }
-    }
-    // 暂停语义由首页覆盖层收集器独占写入（covered/overlay/前后台三条件），
-    // 此处只负责可见性与视口，避免双写者在生命周期往返时互相解除暂停。
+    val latestFrame by rememberUpdatedState(frame)
+    // 同一个 snapshot 读取页对、手势和两侧纵向位置，避免停稳页回写抢在位置帧之前。
     LaunchedEffect(session) {
-        if (session != null) {
-            session.setVisible(visible())
-            snapshotFlow { visible() }
-                .distinctUntilChanged()
-                .collect { value -> session.setVisible(value) }
-        }
+        if (session != null) snapshotFlow { latestFrame() }.collect { session.setFrame(it) }
     }
     Box(modifier = modifier) {
-        if (useGl && session != null) {
+        if (useGl) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val density = LocalDensity.current
                 val widthPx = with(density) { maxWidth.roundToPx() }.coerceAtLeast(1)
@@ -283,14 +261,14 @@ fun WeatherSceneHost(
                         (heightPx * tier.internalScale).toInt().coerceAtLeast(1),
                     )
                 }
-                val latestPlan by androidx.compose.runtime.rememberUpdatedState(plan)
                 AndroidEmbeddedExternalSurface(
                     modifier = Modifier.fillMaxSize(),
                     isOpaque = false,
                     surfaceSize = surfaceSize,
                     onInit = {
                         onSurface { surface, width, height ->
-                            session.attachSurface(surface, width, height, latestPlan)
+                            session.setFrame(latestFrame())
+                            session.attachSurface(surface, width, height)
                             try {
                                 awaitCancellation()
                             } finally {
@@ -302,12 +280,28 @@ fun WeatherSceneHost(
             }
         }
         if (showFallback) {
+            // 无 GL 或 Surface 恢复期间也沿相同页距交叉淡变，不等 settledPage 才替换整屏。
+            val plans by remember {
+                derivedStateOf { latestFrame().let { it.left.plan to it.right?.plan } }
+            }
             StaticSceneBackdrop(
-                plan = plan,
-                overlayAlpha = 1f,
-                fadeOutProvider = fadeRange,
+                plan = plans.first,
+                fadeOutProvider = {
+                    val current = latestFrame()
+                    TransitionMask.fadeRange(current.heroFraction, current.left.scrollFraction)
+                },
                 modifier = Modifier.fillMaxSize(),
             )
+            plans.second?.let { right ->
+                StaticSceneBackdrop(
+                    plan = right,
+                    fadeOutProvider = {
+                        val current = latestFrame()
+                        TransitionMask.fadeRange(current.heroFraction, current.right?.scrollFraction ?: 0f)
+                    },
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = latestFrame().rightWeight },
+                )
+            }
         }
     }
 }

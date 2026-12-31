@@ -518,8 +518,10 @@ def main() -> int:
           and "sceneTiltProvider" not in home_hero and "tiltProvider" not in home_hero,
           "排版 2.0：首页启用 SectionHeader 区块抬头、无编号标题、无卡片容器；传感器倾斜视差已移除",
           "SectionHeader + 无编号 + 无传感器视差")
-    for needle in ["XinghouText", "onToggleUnit", "ObservatoryGlyph", "MotionAnimatedContent", "heroPalette"]:
+    for needle in ["XinghouText", "onToggleUnit", "ObservatoryGlyph", "MotionAnimatedContent"]:
         check(needle in home_hero, "HomeHero 含 " + needle, "")
+    check("heroPalette(pageBody)" in home and "frame.rightWeight" in home and "heroPalette(" not in home_hero,
+          "首页按场景混合标题保护色，Hero 子页不再独立覆盖色板", "HomeScreen")
     for legacy in ["com.xinghou.core.scene.SceneHost", "SceneHost(state", "GlesWeatherSurface", "GlesCloudOverlay", "WeatherVeil", "SceneQualitySelector", "SceneState("]:
         check(legacy not in home_hero and legacy not in home, "首页不含旧引擎入口 " + legacy, "")
     section_files = [

@@ -16,8 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
@@ -33,6 +31,8 @@ import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
 import com.xinghou.core.weatherscene.cardSnapshotSize
 import com.xinghou.core.weatherscene.drawImageCover
 import com.xinghou.core.weatherscene.sceneSnapshotSize
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
@@ -87,6 +87,11 @@ class SceneHeroTransitionState {
     private var instantSelectSetAtNanos: Long = 0L
     private var lastStartNanos: Long = 0L
     private var lastStartedBodyId: String? = null
+
+    /** 首页收拢时先移开原城市标题，再显示管理页抬头，避免两行字在同一位置短暂叠印。 */
+    fun manageTitleAlpha(): Float = if (active?.direction == SceneHeroDirection.COLLAPSE_TO_CARD) {
+        smoothstep(0.24f, 0.64f, progress)
+    } else 1f
 
     fun updateHeroFraction(value: Float) {
         heroFraction = value.coerceIn(0.05f, 1f)
@@ -207,6 +212,24 @@ private fun smoothstep(edge0: Float, edge1: Float, x: Float): Float {
     return t * t * (3f - 2f * t)
 }
 
+private fun heroWeight(progress: Float, direction: SceneHeroDirection): Float {
+    val expanded = if (direction == SceneHeroDirection.EXPAND_TO_HERO) progress else 1f - progress
+    return smoothstep(0.35f, 0.80f, expanded)
+}
+
+/** 没有图时露出原页面。仅一帧就绪时，不能让它在另一个端点顶替未就绪的源图。 */
+internal fun sceneOverlayAlpha(
+    progress: Float,
+    direction: SceneHeroDirection,
+    hasHero: Boolean,
+    hasCard: Boolean,
+): Float {
+    val weight = heroWeight(progress, direction)
+    val coverage = (if (hasHero) weight else 0f) + (if (hasCard) 1f - weight else 0f)
+    // 和几何、文字共用同一进度；两端给页面文字留出显隐窗口，手势撤销也能原路返回。
+    return coverage * smoothstep(0f, 0.18f, progress) * (1f - smoothstep(0.56f, 1f, progress))
+}
+
 /**
  * 转场层：按真实 bounds 在卡片与 Hero 之间绘制同源场景定格帧，圆角连续变化。
  * 所有随进度变化的几何/裁剪都在 Canvas 绘制阶段读取，不触发 composition 重组。
@@ -228,8 +251,8 @@ fun SceneHeroTransitionOverlay(
             active?.plan?.tier ?: com.xinghou.core.weatherscene.QualityTier.HIGH,
         )
     }
-    var heroSnapshot by remember(active?.plan?.bodyId) { mutableStateOf<ImageBitmap?>(null) }
-    var cardSnapshot by remember(active?.plan?.bodyId) { mutableStateOf<ImageBitmap?>(null) }
+    var heroSnapshot by remember(active) { mutableStateOf<ImageBitmap?>(null) }
+    var cardSnapshot by remember(active) { mutableStateOf<ImageBitmap?>(null) }
 
     LaunchedEffect(active, snapshots, heroWidth, heroHeight, state.heroFraction, state.collapseTargetRect) {
         val current = active ?: return@LaunchedEffect
@@ -249,19 +272,15 @@ fun SceneHeroTransitionOverlay(
             112,
             current.plan.tier,
         )
-        val cachedHero = snapshots?.peek(current.plan, heroWidth, heroHeight, heroFraction)
-        heroSnapshot = cachedHero
-        if (cachedHero == null && snapshots != null) {
+        // 卡片宽高落定可能重启此 effect；保留已取到的源帧，旧尺寸/旧路由迟到的结果不得覆盖它。
+        if (snapshots != null) {
             snapshots.request(current.plan, heroWidth, heroHeight, heroFraction) { image ->
-                if (state.active === current) heroSnapshot = image
+                if (isActive && state.active === current && image != null) heroSnapshot = image
             }
-        }
-        val cachedCard = snapshots?.peek(current.plan, cardWidth, cardHeight, heroFraction, opaque = true)
-        cardSnapshot = cachedCard
-        if (cachedCard == null && snapshots != null) {
             snapshots.request(current.plan, cardWidth, cardHeight, heroFraction, opaque = true) { image ->
-                if (state.active === current) cardSnapshot = image
+                if (isActive && state.active === current && image != null) cardSnapshot = image
             }
+            awaitCancellation()
         }
     }
 
@@ -303,10 +322,9 @@ fun SceneHeroTransitionOverlay(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer {
-                // 覆盖层自身退场 alpha：几何弹簧进入终点段时平滑淡出，
-                // finish() 撤除帧 alpha≈0，文字/场景不再被一帧硬显（I2：禁止 active=null 一帧硬撤）。
-                val p = state.progress.coerceIn(0f, 1f)
-                alpha = 1f - smoothstep(0.82f, 1f, p)
+                alpha = sceneOverlayAlpha(
+                    state.progress, active.direction, heroImage != null, wideCardImage != null,
+                )
             },
     ) {
         // 仅在绘制阶段读取 progress / 目标矩形，避免每帧重组与重排。
@@ -322,65 +340,22 @@ fun SceneHeroTransitionOverlay(
             addRoundRect(RoundRect(rect, CornerRadius(radiusPx, radiusPx)))
         }
         clipPath(clip) {
-            // 定格帧带 alpha 渐隐时由同源内容色渐变兜底，移除后与首页底层渐变衔接。
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(active.plan.contentTopArgb),
-                        Color(active.plan.contentMidArgb),
-                        Color(active.plan.contentBottomArgb),
-                    ),
-                    startY = rect.top,
-                    endY = rect.bottom,
-                ),
-                topLeft = rect.topLeft,
-                size = rect.size,
-            )
             val dstOffset = androidx.compose.ui.unit.IntOffset(rect.left.roundToInt(), rect.top.roundToInt())
             val dstSize = IntSize(
                 rect.width.roundToInt().coerceAtLeast(1),
                 rect.height.roundToInt().coerceAtLeast(1),
             )
-            // 卡片宽幅帧与整屏 Hero 顶部裁剪帧按进度交叉淡入，始终等比覆盖裁剪，不改变画面宽高比。
-            val heroMix = if (active.direction == SceneHeroDirection.EXPAND_TO_HERO) {
-                ((p - 0.35f) / 0.50f).coerceIn(0f, 1f)
-            } else {
-                ((0.65f - p) / 0.50f).coerceIn(0f, 1f)
+            // SrcOver：卡片作为不透明底图，只调上层权重。双边都乘 alpha 会在中点漏出 25% 底色。
+            if (wideCardImage != null) {
+                drawImageCover(image = wideCardImage, dstOffset = dstOffset, dstSize = dstSize)
             }
-            if (wideCardImage != null || heroImage != null) {
-                // 统一「卡帧在下、Hero 顶裁帧按 heroMix 交叉淡化在上」：定格帧迟到时平滑汇入当前
-                // 画面，不再发生单图/fallback 分支硬切换；始终等比覆盖裁剪，不改变画面宽高比。
-                if (wideCardImage != null) {
-                    drawImageCover(
-                        image = wideCardImage,
-                        dstOffset = dstOffset,
-                        dstSize = dstSize,
-                        alpha = if (heroImage != null) 1f - heroMix else 1f,
-                    )
-                }
-                if (heroImage != null) {
-                    drawImageCover(
-                        image = heroImage,
-                        dstOffset = dstOffset,
-                        dstSize = dstSize,
-                        anchorY = 0f,
-                        alpha = if (wideCardImage != null) heroMix else 1f,
-                    )
-                }
-            } else {
-                // 定格帧尚未就绪时保持轻量场景感，不出现空白框。
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.10f),
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.18f),
-                        ),
-                        startY = rect.top,
-                        endY = rect.bottom,
-                    ),
-                    topLeft = rect.topLeft,
-                    size = rect.size,
+            if (heroImage != null) {
+                drawImageCover(
+                    image = heroImage,
+                    dstOffset = dstOffset,
+                    dstSize = dstSize,
+                    anchorY = 0f,
+                    alpha = if (wideCardImage != null) heroWeight(p, active.direction) else 1f,
                 )
             }
         }

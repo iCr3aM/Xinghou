@@ -104,15 +104,16 @@ def audit_rules_and_outline() -> None:
     check("WeatherSceneHost(" in home and "rememberWeatherSceneSession(" in home
           and "PinnedBlurHeader(" in home and "return@Box" in home,
           "首页结构守卫：页面级固定场景宿主 + 吸顶栏 + 空态返回", "WeatherSceneHost in HomeScreen")
-    check("0f to palette.contentTop.copy(alpha = 0.86f)" in home_hero
-          and "1f to Color.Transparent" in home_hero
+    check("top.copy(alpha = 0.86f), Color.Transparent" in home
+          and "palette.contentTop.copy(" not in home_hero
+          and "frame.rightWeight" in home and "SceneFrame.between(" in home
           and "SceneHost(" not in home_hero and "GlesWeatherSurface" not in home_hero
           and "WeatherVeil" not in home_hero
           and "homeBackdropAt(" in home and "pagerState.currentPageOffsetFraction" in home
-          and "PageSwipeBackdrop(" in home and "scrollBridge.fraction.floatValue" in home
+          and "PageSwipeBackdrop(" in home and "scrollBridges[index].fraction.floatValue" in home
           and "showStaticBackdrop" not in home and "fallbackAlpha" not in home
           and "val climateBrush" not in home,
-          "背景衔接守卫：场景固定宿主 + 顶部文字保护渐变 + 整页背景分页连续插值；横滑使用同源定格帧跟手背景，Hero 不承载静态回退层",
+          "背景衔接守卫：场景固定宿主 + 顶部文字保护渐变 + 整页背景分页连续插值；实时横滑共用一层标题渐变，Hero 不承载静态回退层",
           "WeatherSceneHost + homeBackdropAt + PageSwipeBackdrop")
     check("96.dp" not in home, "旧 Hero 96dp 硬渐变层已移除", "")
 
@@ -151,14 +152,14 @@ def audit_logic_guards() -> None:
           and "sceneHolder" in home_src and "PageSwipeBackdrop(" in home_src
           and "WeatherSceneAdapter.from(" in home_src and "FramePlanner.plan(" in home_src
           and "RuntimeShaderCache" not in feature_src and "warmUpSceneShaders" not in feature_src,
-          "地点切换性能守卫：静态主题色派发无逐帧全局重组 + 单会话跨路由保活 + 同源定格帧跟手背景，无旧 AGSL 预热/质量降档",
+          "地点切换性能守卫：静态主题色派发无逐帧全局重组 + 单会话跨路由保活 + 实时双场景与低档回退，无旧 AGSL 预热/质量降档",
           "HomeScreen + WeatherSceneHost + SceneSession")
     check("class SceneSession(" in session_src and "SceneEglCore" in session_src
           and "Choreographer" in session_src and "Looper.loop()" in session_src
           and "fun attachSurface(" in session_src and "fun detachSurface(" in session_src
           and "fun requestSnapshotFor(" in session_src and "glReadPixels" not in session_src
           and "AndroidEmbeddedExternalSurface" not in session_src
-          and "setPlan(" in session_src and "setPaused(" in session_src and "setVisible(" in session_src
+          and "setFrame(" in session_src and "setPaused(" in session_src and "setVisible(" in session_src
           and "WeatherSceneLog.glInit(" in session_src,
           "单会话守卫：每 Session 仅单线程单上下文一次 glInit，Surface 可反复附着/分离，滚动仅停帧保留最后一帧与相位",
           "SceneSession + SceneEglCore")
@@ -460,7 +461,7 @@ def audit_logic_guards() -> None:
     moon_policy = read("core/scene/src/main/java/com/xinghou/core/scene/MoonPhasePolicy.kt")
     moon_test = ROOT / "core/scene/src/test/java/com/xinghou/core/scene/MoonPhasePolicyTest.kt"
     check("uMoonPhase" in shader_src and "uEarthshine" in shader_src
-          and "float moonDisc = smoothstep(0.034, 0.030, mdist);" in shader_src
+          and "float moonDisc = (1.0 - smoothstep(0.030, 0.034, mdist)) * discPresence();" in shader_src
           and "mariaField" not in shader_src and "craterFloor" not in shader_src
           and "object MoonPhasePolicy" in moon_policy and "fun phaseFor(" in moon_policy
           and "fun earthshine(" in moon_policy and moon_test.is_file(),

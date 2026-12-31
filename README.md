@@ -25,7 +25,8 @@
 
 ## 当前状态（v4.2，2027-01-01）
 
-- v4.2 动效/文字闪烁批次 T1–T6 已全部落地：快照↔live 双源同语义渲染（scrim 曲线统一 + unpremultiply + live 相位桶）、单一转场时钟（锁定目标矩形 + 覆盖层自身退场 alpha）、横滑位置驱动契约（翻转点连续）、不透明表面去整层 alpha 与吸顶阈值修正、组合/时钟收敛、守卫真验收（陈旧 XML 门禁）。
+- 实时横滑：HIGH/MEDIUM 在单个 GLES 窗口内绘制相邻两页，云、雾与降水按深度渐变，停稳后回到单页绘制；LOW/LITE 保留定格帧，STATIC 使用静态渐变。管理页共享容器只在有图时覆盖原页面。
+- 前序 T1–T6 已落地：快照↔live 双源同语义渲染（scrim 曲线统一 + unpremultiply + live 相位桶）、单一转场时钟（锁定目标矩形 + 覆盖层自身退场 alpha）、横滑位置驱动契约（翻转点连续）、不透明表面去整层 alpha 与吸顶阈值修正、组合/时钟收敛、守卫真验收（陈旧 XML 门禁）。
 - 交叉审计与复核报告：[2026-12-31-transition-flicker-deep-audit](docs/superpowers/specs/2026-12-31-transition-flicker-deep-audit.md)（R1–R8 根因、小米 APK 逆向参考、§8 复核结论）。
 - 唯一待办入口：[docs/24 当前待办与验证基线](docs/24_当前待办与验证基线.md)；现行交接：[docs/25 交接与现状](docs/25_交接与现状.md)。
 
@@ -53,13 +54,13 @@ python scripts\audit_deep.py         # 逻辑、精度与交互交叉审计（17
 python scripts\audit_metrics.py      # 比例/排版 token 真实断言（14 项；支持 --bounds/--expect/--require-measurement）
 python scripts\audit_contrast.py     # 语义色对比度（17 项）
 python scripts\audit_data_depth.py --strict
-python scripts\audit_weatherscene.py # 气候展示引擎与交互/启动守卫（71 项）
+python scripts\audit_weatherscene.py # 气候展示引擎与交互/启动守卫（73 项）
 python scripts\verify_mars24.py
 python -m unittest discover -s scripts\tests
 python scripts\verify_all.py         # 单测、守卫、Mars24、JVM 测试与构建汇总（仪器测试 XML 24h 陈旧门禁）
 ```
 
-最新离线结果（v4.2，2027-01-01）：Python 73/73；audit_deep 176/176、audit_weatherscene 71/71、audit_metrics 14/14、audit_contrast 17/17、audit_data_depth 9/9；JVM 334（model 13、domain 196、data 12、scene 60、weatherscene 14、designsystem 29、settings 3、weather 7）；`:app:assembleDebug` 通过；失败 0。基线截图重采：`python scripts\capture_baseline.py`（普通字号，实机最小化口径）。
+本轮验证（2027-01-01）：Python 72 项、JVM 282 项通过，模拟器验证见 [docs/24](docs/24_当前待办与验证基线.md)。基线截图重采：`python scripts\capture_baseline.py`（普通字号，实机最小化口径）。
 
 ## 目录结构
 

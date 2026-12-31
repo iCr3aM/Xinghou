@@ -1,6 +1,5 @@
 package com.xinghou.feature.weather.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalDensity
@@ -45,7 +43,6 @@ import com.xinghou.core.model.CelestialBody
 import com.xinghou.core.model.SceneThemeSpec
 import com.xinghou.core.model.TemperatureFormatter
 import com.xinghou.core.model.TemperatureUnit
-import com.xinghou.core.scene.heroPalette
 
 /**
  * 首页 Hero 文字层：场景由页面级固定 [com.xinghou.core.weatherscene.WeatherSceneHost] 承载，
@@ -68,7 +65,6 @@ internal fun HomeHero(
 ) {
     val colors = LocalXinghouColors.current
     val density = LocalDensity.current
-    val palette = remember(body) { heroPalette(body) }
     // 柔和文字阴影：只用于压在场景之上的 Hero 文字，在亮云等浅色背景上保持可读而不显生硬
     val heroTextShadow = remember(density) {
         Shadow(
@@ -84,18 +80,6 @@ internal fun HomeHero(
             .heightIn(min = heroHeight)
             .then(if (heroSemanticsHidden) Modifier.clearAndSetSemantics {} else Modifier),
     ) {
-        // 顶部文字保护渐变；底部透明，让场景与页面连续背景自然衔接。
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to palette.contentTop.copy(alpha = 0.86f),
-                        0.28f to Color.Transparent,
-                        1f to Color.Transparent,
-                    ),
-                ),
-        )
         val widthDp = contentWidthDp
         BoxWithConstraints(
             modifier = Modifier

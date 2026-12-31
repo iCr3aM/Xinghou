@@ -26,7 +26,6 @@ import com.xinghou.core.weatherscene.CloudMorph
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.PrecipKind
 import com.xinghou.core.weatherscene.QualityTier
-import com.xinghou.core.weatherscene.WeatherPreset
 import com.xinghou.core.weatherscene.deterministicSceneTime
 import com.xinghou.core.weatherscene.drawImageCover
 import com.xinghou.core.weatherscene.drawImagePanCover
@@ -55,16 +54,7 @@ fun ClimateForegroundOverlay(
     }
     val layerPaused = paused || !motionEnabled
     val reduced = plan.tier == QualityTier.LITE || plan.tier == QualityTier.LOW
-    val cloudStrength = when (plan.preset) {
-        WeatherPreset.CLEAR_DAY, WeatherPreset.CLEAR_NIGHT -> 0f
-        WeatherPreset.PARTLY -> 0.46f
-        WeatherPreset.CLOUDY, WeatherPreset.FOG, WeatherPreset.HAZE, WeatherPreset.DUST -> 0.68f
-        else -> 0.86f
-    } * when (plan.cloudMorph) {
-        CloudMorph.NONE -> 0f
-        CloudMorph.VENUS_DECK -> 0.55f
-        else -> 1f
-    } * if (reduced) 0.82f else 1f
+    val cloudStrength = foregroundCloudStrength(plan)
     val needsFrames = cloudStrength > 0.01f ||
         (plan.precip.kind != PrecipKind.NONE && plan.precip.intensity > 0.01f)
     LaunchedEffect(plan.bodyId, layerPaused, needsFrames) {
@@ -77,7 +67,7 @@ fun ClimateForegroundOverlay(
             last = now
             // 拖动/落位期间冻结前景计时但不重启协程、不重组页面。
             if (!scrolling()) {
-                time.floatValue = (time.floatValue + dt) % 240f
+                time.floatValue += dt
             }
         }
     }

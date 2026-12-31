@@ -155,6 +155,56 @@ class WeatherSceneModelTest {
     }
 
     @Test
+    fun halfScrolledHeroRetainsHalfItsFadeRangeAcrossScreenSizes() {
+        for (hero in listOf(0.32f, 0.48f, 0.75f)) {
+            val full = TransitionMask.fadeRange(hero, 0f).second
+            assertEquals(full / 2f, TransitionMask.fadeRange(hero, 0.5f).second, 0.0001f)
+            assertEquals(0f, TransitionMask.fadeRange(hero, 1f).second, 0f)
+        }
+    }
+
+    @Test
+    fun liveSwipeKeepsEachViewportAndCollapsesToOnePassAtBothEnds() {
+        val b = body()
+        val plan = FramePlanner.plan(WeatherSceneAdapter.from(b, heroPalette(b)), QualityTier.HIGH)
+        val left = ScenePage(plan, 1f)
+        val right = ScenePage(plan.copy(bodyId = "other"), 0.15f)
+        fun frame(t: Float) = SceneFrame.between(left, right, t, 0.62f)
+        assertEquals(SceneFrame.single(left, 0.62f), frame(0f))
+        assertEquals(SceneFrame.single(right, 0.62f), frame(1f))
+        assertFalse(frame(0f).visible)
+        assertTrue(frame(0.01f).visible)
+        assertTrue(frame(1f).visible)
+        assertEquals(0.5f, frame(0.5f).rightWeight, 0.0001f)
+        for (i in 1..99) {
+            val t = i / 100f
+            val swipe = frame(t)
+            assertEquals(left, swipe.left)
+            assertEquals(right, swipe.right)
+            assertEquals(1f, swipe.rightWeight + frame(1f - t).rightWeight, 0.0001f)
+            assertEquals(t, swipe.leftOffset, 0f)
+            assertEquals(t - 1f, swipe.rightOffset, 0f)
+        }
+        assertEquals(SceneFrame.single(left, 0.62f), SceneFrame.between(left, left, 0.5f, 0.62f))
+    }
+
+    @Test
+    fun liveSceneClockDoesNotReseedOnSettlementOrSnapshotBucketChange() {
+        val clock = SceneClock(1_700_000_000_000L)
+        val start = clock.time("earth")
+        clock.advance(19.99f)
+        val before = clock.time("earth")
+        clock.time("moon")
+        clock.advance(0.02f)
+        val after = clock.time("earth")
+        assertEquals(0.02f, after - before, 0.0002f)
+        assertEquals(start + 20f, clock.snapshotTime("earth", 20f), 0.0002f)
+        assertEquals(after, clock.time("earth"), 0f)
+        assertTrue(QualityTier.HIGH.liveSwipe && QualityTier.MEDIUM.liveSwipe)
+        assertFalse(QualityTier.LOW.liveSwipe || QualityTier.LITE.liveSwipe || QualityTier.STATIC.liveSwipe)
+    }
+
+    @Test
     fun framePlanIsDeterministicAndTierOnlyAffectsBudget() {
         val b = body(condition = "暴雪", elevationDeg = -5.0)
         val palette = heroPalette(b)
