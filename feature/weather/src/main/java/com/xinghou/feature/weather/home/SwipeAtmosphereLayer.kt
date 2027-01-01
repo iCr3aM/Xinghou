@@ -1,5 +1,7 @@
 package com.xinghou.feature.weather.home
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
@@ -49,10 +51,17 @@ internal fun LiveCloudVeil(
     }
     if (!hasClouds) return
     val context = LocalContext.current
-    val cloud by produceState<ImageBitmap?>(initialValue = null) {
-        value = loadForegroundCloudTexture(context, "cloud_thin.png")
+    val motion = LocalMotionEnabled.current
+    val clouds by produceState<Pair<ImageBitmap, ImageBitmap?>?>(null, motion) {
+        val middle = loadForegroundCloudTexture(context, "cloud_thin.png") ?: return@produceState
+        val near = if (motion) loadForegroundCloudTexture(context, "cloud_cumulonimbus.png") else null
+        value = middle to near
     }
-    val texture = cloud ?: return
+    val (texture, closeCloud) = clouds ?: return
+    val arrival = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(motion) {
+        if (motion) arrival.animateTo(1f, tween(220)) else arrival.snapTo(1f)
+    }
     val tick = remember { mutableLongStateOf(0L) }
     val animate = !paused && LocalMotionEnabled.current
     LaunchedEffect(animate) {
@@ -63,13 +72,19 @@ internal fun LiveCloudVeil(
         tick.longValue
         val frame = currentViewport()
         fun veil(page: ScenePage, weight: Float, offset: Float) {
-            val strength = foregroundCloudStrength(page.plan) * weight
+            val strength = foregroundCloudStrength(page.plan) * weight * arrival.value
             if (strength <= 0f || page.scrollFraction >= 1f) return
             translate(top = -size.height * page.scrollFraction) {
-                drawTexturedCloudVeil(
-                    texture, size.width, size.height, session.sceneTime(page.plan.bodyId),
-                    strength, Color(page.plan.cloudLightArgb), offset,
-                )
+                val time = session.sceneTime(page.plan.bodyId)
+                val tint = Color(page.plan.cloudLightArgb)
+                drawTexturedCloudVeil(texture, size.width, size.height, time, strength, tint, offset)
+                // 手指带动近云先越过温标，半途停住仍随会话时钟漂移，回拖不重播。
+                val crossing = if (motion) cloudCrossing(offset) else 0f
+                if (closeCloud != null && crossing > 0f) {
+                    drawTexturedCloudVeil(
+                        closeCloud, size.width, size.height, time, strength * crossing, tint, offset, near = true,
+                    )
+                }
             }
         }
         veil(frame.left, 1f - frame.rightWeight, frame.leftOffset)
@@ -135,8 +150,10 @@ internal fun SwipeAtmosphereLayer(
             Triple(rightPlan, layers.rightFade, -(1f - spatialT)),
         )
         for ((plan, layerFade, parallax) in entries) {
-            if (plan == null || layerFade <= 0.001f) continue
-            val strength = foregroundCloudStrength(plan) * cover * layerFade
+            if (plan == null) continue
+            val distance = kotlin.math.abs(parallax)
+            val cloudWeight = 1f - distance * distance * (3f - 2f * distance)
+            val strength = foregroundCloudStrength(plan) * cover * cloudWeight
             if (strength > 0.01f) {
                 drawTexturedCloudVeil(
                     image = texture,
@@ -166,6 +183,12 @@ internal fun SwipeAtmosphereLayer(
             }
         }
     }
+}
+
+internal fun cloudCrossing(offset: Float): Float {
+    val d = kotlin.math.abs(offset)
+    fun ease(t: Float): Float = t.coerceIn(0f, 1f).let { it * it * (3f - 2f * it) }
+    return ease(d / 0.24f) * ease((0.76f - d) / 0.34f)
 }
 
 internal fun foregroundCloudStrength(plan: FramePlan): Float {

@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import com.xinghou.feature.weather.heroInk
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -61,8 +63,12 @@ internal fun HomeHero(
     onTitleClick: () -> Unit,
     onToggleUnit: () -> Unit,
     heroSemanticsHidden: Boolean = false,
+    swipeDistance: (() -> Float)? = null,
     modifier: Modifier = Modifier,
 ) {
+    fun Modifier.ink(temp: Boolean = false) = if (swipeDistance == null) this else graphicsLayer {
+        alpha = heroInk(swipeDistance(), temp)
+    }
     val colors = LocalXinghouColors.current
     val density = LocalDensity.current
     // 柔和文字阴影：只用于压在场景之上的 Hero 文字，在亮云等浅色背景上保持可读而不显生硬
@@ -133,7 +139,10 @@ internal fun HomeHero(
                 Row(
                     modifier = Modifier
                         .heightIn(min = ComponentTokens.Hero.titleRowHeight)
-                        .xinghouClickable(onClick = onTitleClick, pressedScale = 0.97f, contentDescription = "目的地管理"),
+                        .ink()
+                        .then(if (swipeDistance == null) Modifier.xinghouClickable(
+                            onClick = onTitleClick, pressedScale = 0.97f, contentDescription = "目的地管理",
+                        ) else Modifier),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     XinghouText(
@@ -151,7 +160,7 @@ internal fun HomeHero(
                 }
                 Spacer(Modifier.height(4.dp))
                 Box(
-                    modifier = Modifier.heightIn(min = ComponentTokens.Hero.descriptorRowHeight),
+                    modifier = Modifier.ink().heightIn(min = ComponentTokens.Hero.descriptorRowHeight),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     XinghouText(
@@ -176,7 +185,7 @@ internal fun HomeHero(
                 }
                 val tempRole = AdaptiveTextTokens.HeroTemp
                 BoxWithConstraints(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier.weight(1f).fillMaxWidth().ink(temp = true),
                     contentAlignment = Alignment.BottomStart,
                 ) {
                     val heightCapSp = with(density) {
@@ -197,7 +206,7 @@ internal fun HomeHero(
                             maxLines = 1,
                             maxSp = resolvedTempMaxSp,
                             shadow = heroTextShadow,
-                            modifier = Modifier
+                            modifier = if (swipeDistance != null) Modifier else Modifier
                                 .xinghouClickable(
                                     onClick = onToggleUnit,
                                     pressedScale = 0.98f,
@@ -210,7 +219,7 @@ internal fun HomeHero(
                 Spacer(Modifier.height(8.dp))
                 val statusLine = "${body.condition}  最高 ${TemperatureFormatter.formatBodyHigh(body, unit)}  最低 ${TemperatureFormatter.formatBodyLow(body, unit)}"
                 Box(
-                    modifier = Modifier.heightIn(min = ComponentTokens.Hero.statusRowHeight),
+                    modifier = Modifier.ink().heightIn(min = ComponentTokens.Hero.statusRowHeight),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     XinghouText(

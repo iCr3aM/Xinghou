@@ -676,8 +676,8 @@ def main() -> int:
           and "tween<Float>(320" in motion_tokens_src and "tween<Float>(240" in motion_tokens_src
           and "spring<Float>(dampingRatio = 0.88f, stiffness = 360f)" in motion_tokens_src
           and "spring<Float>(dampingRatio = 1f, stiffness = 460f)" in motion_tokens_src
-          and "heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 420f)" in motion_tokens_src
-          and "heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 460f)" in motion_tokens_src
+          and "heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 174f)" in motion_tokens_src
+          and "heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 156f)" in motion_tokens_src
           and "pageFade = tween<Float>(180" in motion_tokens_src and "listStaggerMs = 20" in motion_tokens_src
           and "scale = 1f - 0.04f * p" in predictive_src and "alpha = 1f - 0.45f * p" in predictive_src,
           "E2 转场守卫：Hero 展开/收拢采用弹簧 token、页面淡入淡出 token、管理页手势进度直接驱动共享容器，添加入口与设置页预测返回跟手",

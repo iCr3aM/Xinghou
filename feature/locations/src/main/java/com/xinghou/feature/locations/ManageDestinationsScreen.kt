@@ -308,6 +308,12 @@ fun LocationsRoute(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .graphicsLayer {
+                val state = heroTransition
+                alpha = if (state?.active?.direction == SceneHeroDirection.COLLAPSE_TO_CARD) {
+                    (state.progress / 0.42f).coerceIn(0f, 1f)
+                } else 1f
+            }
             .background(pageBg)
             .predictiveBackDriven(
                 enabled = !showResetConfirm,
@@ -471,7 +477,7 @@ fun LocationsRoute(
                                     val active = state?.active
                                     if (active != null && active.direction == SceneHeroDirection.COLLAPSE_TO_CARD) {
                                         val p = state.progress
-                                        val start = 0.22f + rowIndex * 0.04f
+                                        val start = 0.24f + rowIndex.coerceAtMost(6) * 0.038f
                                         alpha = ((p - start) / 0.50f).coerceIn(0f, 1f)
                                     }
                                 }
@@ -866,12 +872,11 @@ internal fun ManagedDestinationCard(
                 modifier = Modifier
                     .matchParentSize()
                     .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.Black.copy(alpha = 0.42f),
-                                Color.Black.copy(alpha = 0.18f),
-                                Color.Black.copy(alpha = 0.58f),
-                            ),
+                        Brush.horizontalGradient(
+                            0f to Color.Black.copy(alpha = 0.52f),
+                            0.31f to Color.Black.copy(alpha = 0.30f),
+                            0.56f to Color.Black.copy(alpha = 0.06f),
+                            1f to Color.Black.copy(alpha = 0.54f),
                         ),
                     ),
             )
@@ -890,7 +895,7 @@ internal fun ManagedDestinationCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = cardHeight)
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LayoutTokens.rowGap)) {
@@ -903,8 +908,8 @@ internal fun ManagedDestinationCard(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = listOf(body.subtitleZh.takeIf { it.isNotBlank() }, body.condition)
-                            .filterNotNull().joinToString(" / "),
+                        text = listOf(body.subtitleZh.takeIf { it.isNotBlank() && it != label }, body.condition.takeUnless { it == label })
+                            .filterNotNull().distinct().joinToString(" / ").ifBlank { body.parentNameZh },
                         color = Color.White.copy(alpha = 0.86f),
                         style = XinghouTypeScale.Caption,
                         maxLines = 3,

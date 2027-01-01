@@ -22,8 +22,14 @@ object MotionTokens {
         val sheetIn = spring<Float>(dampingRatio = 0.88f, stiffness = 360f)
         val sheetOut = spring<Float>(dampingRatio = 1f, stiffness = 460f)
         val color = tween<Color>(300, easing = EasingEffects)
-        val heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 420f)
-        val heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 460f)
+        val splashReveal = tween<Float>(230, easing = androidx.compose.animation.core.LinearEasing)
+        val firstFrame = tween<Float>(160)
+        val cardPreview = tween<Float>(180, easing = EasingEffects)
+        // 收拢时管理页绘于来源上方；列表首轮排版不能抢在共享容器之前把来源撤掉。
+        val underCard = tween<Float>(80, delayMillis = 340, easing = EasingEffects)
+        val retainSource = tween<Float>(150, delayMillis = 115, easing = EasingEffects)
+        val heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 174f)
+        val heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 156f)
         val pageFade = tween<Float>(180, easing = EasingEffects)
         val background = tween<Float>(280, easing = EasingEffects)
     }

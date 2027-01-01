@@ -67,7 +67,7 @@ object ComponentTokens {
     }
 
     object Manage {
-        val cardHeight = 112.dp
+        val cardHeight = 96.dp
         val corner = 20.dp
         val swipeRevealWidth = 80.dp
         val rightColumnMaxWidth = 120.dp

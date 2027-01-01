@@ -279,8 +279,8 @@ def main() -> int:
     check("Canvas(" in hero_trans_src and "val p = state.progress.coerceIn(0f, 1f)" in hero_trans_src
           and "val p = if (targetReady) state.progress" not in hero_trans_src
           and "withTimeoutOrNull(600)" in hero_trans_src
-          and "heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 420f)" in motion_src
-          and "heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 460f)" in motion_src
+          and "heroExpand = spring<Float>(dampingRatio = 0.88f, stiffness = 174f)" in motion_src
+          and "heroCollapse = spring<Float>(dampingRatio = 0.90f, stiffness = 156f)" in motion_src
           and "snapshots.request(" in hero_trans_src,
           "R1 转场绘制守卫：进度只在 Canvas 绘制阶段读取、弹簧 token、定格帧源，不逐帧重组/重排")
 
@@ -329,7 +329,12 @@ def main() -> int:
     repo_iface_src = read(ROOT / "core/domain/src/main/kotlin/com/xinghou/core/domain/repository/WeatherRepository.kt")
     app_gradle_src = read(ROOT / "app/build.gradle.kts")
     root_gradle_src = read(ROOT / "build.gradle.kts")
-    check("if (navReady) XinghouNavHost(container = container)" in main_src
+    check("if (navReady) XinghouNavHost(container = container, sceneHolder = sceneHolder)" in main_src
+          and "status.surfaceReady || status.staticReady" in main_src
+          and "handoffAlpha = xinghouAnimateFloatAsState(" in home_src
+          and "status.staticReady = true" in ui_source
+          and "withTimeoutOrNull(850L)" in main_src and "withTimeoutOrNull(2500L)" in main_src
+          and main_src.index("navReady = true") < main_src.index("status.surfaceReady") < main_src.index("showSplash = false")
           and "kotlinx.coroutines.delay(480L)" in main_src
           and "observeReady().first { it }" in main_src
           and "observeSelectedBody()" in main_src and "filterNotNull()" in main_src

@@ -33,239 +33,145 @@ fun AdviceGlyph(
 
 private fun DrawScope.drawAdviceGlyph(icon: AdviceIcon, color: Color) {
     val stroke = Stroke(width = GlyphSpec.StrokePrimary, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val accent = when (icon) {
+        AdviceIcon.THERMO, AdviceIcon.PULSE -> Color(0xFFFF9281)
+        AdviceIcon.SUN, AdviceIcon.EQUIPMENT, AdviceIcon.STORM -> Color(0xFFFFC463)
+        AdviceIcon.SLEEP, AdviceIcon.OBSERVE -> Color(0xFFC0A2FF)
+        AdviceIcon.WATER, AdviceIcon.SIGNAL, AdviceIcon.PRESSURE, AdviceIcon.SUIT -> Color(0xFF71C4FF)
+        AdviceIcon.WIND, AdviceIcon.SHIELD, AdviceIcon.DUST -> Color(0xFF5BE4BE)
+    }.copy(alpha = color.alpha)
+    val wash = accent.copy(alpha = color.alpha * 0.19f)
+    fun contour(ink: Color = color, fill: Boolean = false, shape: Path.() -> Unit) {
+        val path = Path().apply(shape)
+        if (fill) drawPath(path, wash)
+        drawPath(path, ink, style = stroke)
+    }
+    fun line(x: Float, y: Float, u: Float, v: Float, ink: Color = accent) =
+        drawLine(ink, Offset(x, y), Offset(u, v), GlyphSpec.StrokePrimary, StrokeCap.Round)
+
     when (icon) {
         AdviceIcon.SUIT -> {
-            drawCircle(color, radius = 2.9f, center = Offset(12f, 6.4f), style = stroke)
-            val shoulders = Path().apply {
-                moveTo(5.9f, 19.6f)
-                quadraticTo(6.4f, 12.6f, 12f, 12.6f)
-                quadraticTo(17.6f, 12.6f, 18.1f, 19.6f)
+            contour(fill = true) {
+                moveTo(8f, 3.5f); lineTo(16f, 3.5f); lineTo(20f, 7f); lineTo(21f, 17.5f)
+                lineTo(17f, 18f); lineTo(17f, 20.5f); lineTo(7f, 20.5f); lineTo(7f, 18f)
+                lineTo(3f, 17.5f); lineTo(4f, 7f); close()
             }
-            drawPath(shoulders, color, style = stroke)
-            drawLine(
-                color = color.copy(alpha = 0.58f),
-                start = Offset(12f, 13.6f),
-                end = Offset(12f, 18.8f),
-                strokeWidth = GlyphSpec.StrokePrimary,
-                cap = StrokeCap.Round,
-            )
+            line(7f, 18f, 7f, 11f, color); line(17f, 18f, 17f, 11f, color)
+            contour(accent) { moveTo(8f, 4f); lineTo(12f, 8f); lineTo(16f, 4f) }
+            line(12f, 8f, 12f, 20f)
         }
         AdviceIcon.SHIELD -> {
-            val shield = Path().apply {
-                moveTo(12f, 3.2f)
-                lineTo(18f, 5.9f)
-                lineTo(18f, 12.2f)
-                quadraticTo(18f, 17.6f, 12f, 20.8f)
-                quadraticTo(6f, 17.6f, 6f, 12.2f)
-                lineTo(6f, 5.9f)
-                close()
+            contour(fill = true) {
+                moveTo(12f, 2.8f); quadraticTo(16f, 5.3f, 19.4f, 5.7f)
+                lineTo(19.4f, 11f); quadraticTo(19.4f, 17.4f, 12f, 21.2f)
+                quadraticTo(4.6f, 17.4f, 4.6f, 11f); lineTo(4.6f, 5.7f)
+                quadraticTo(8f, 5.3f, 12f, 2.8f); close()
             }
-            drawPath(shield, color, style = stroke)
-            val check = Path().apply {
-                moveTo(9.4f, 12.2f)
-                lineTo(11.5f, 14.6f)
-                lineTo(15f, 9.8f)
-            }
-            drawPath(check, color.copy(alpha = 0.86f), style = stroke)
+            contour(accent) { moveTo(8.5f, 11.8f); lineTo(11f, 14.4f); lineTo(15.8f, 9.6f) }
         }
         AdviceIcon.SUN -> {
-            drawCircle(color, radius = 4.0f, center = Offset(12f, 12f), style = stroke)
-            repeat(8) { index ->
-                val a = Math.toRadians((index * 45).toDouble())
-                val c = cos(a).toFloat()
-                val s = sin(a).toFloat()
-                drawLine(
-                    color = color,
-                    start = Offset(12f + c * 6.6f, 12f + s * 6.6f),
-                    end = Offset(12f + c * 9.0f, 12f + s * 9.0f),
-                    strokeWidth = GlyphSpec.StrokePrimary,
-                    cap = StrokeCap.Round,
-                )
+            drawCircle(wash, 4.6f, Offset(12f, 12f))
+            drawCircle(color, 4.6f, Offset(12f, 12f), style = stroke)
+            repeat(8) {
+                val a = it * Math.PI / 4
+                val x = cos(a).toFloat()
+                val y = sin(a).toFloat()
+                line(12f + 7.4f * x, 12f + 7.4f * y, 12f + 9.4f * x, 12f + 9.4f * y)
             }
         }
         AdviceIcon.THERMO -> {
-            drawRoundRect(
-                color = color,
-                topLeft = Offset(10.2f, 3.2f),
-                size = Size(3.6f, 12.2f),
-                cornerRadius = CornerRadius(1.8f, 1.8f),
-                style = stroke,
-            )
-            drawCircle(color, radius = 3.2f, center = Offset(12f, 17.8f), style = stroke)
-            drawLine(
-                color = color.copy(alpha = 0.80f),
-                start = Offset(12f, 15.4f),
-                end = Offset(12f, 8.2f),
-                strokeWidth = GlyphSpec.StrokeEmphasis,
-                cap = StrokeCap.Round,
-            )
+            contour(fill = true) {
+                moveTo(7f, 13.4f); lineTo(7f, 6f); cubicTo(7f, 2f, 13f, 2f, 13f, 6f)
+                lineTo(13f, 13.4f); cubicTo(16.5f, 16.4f, 14.1f, 21f, 10f, 21f)
+                cubicTo(5.9f, 21f, 3.5f, 16.4f, 7f, 13.4f); close()
+            }
+            line(10f, 9.5f, 10f, 16.5f); drawCircle(accent, 1.8f, Offset(10f, 16.5f))
+            line(16.6f, 6f, 19.3f, 6f, color); line(16.6f, 10.4f, 18f, 10.4f, color)
         }
         AdviceIcon.WIND -> {
-            val top = Path().apply {
-                moveTo(3.8f, 8.2f)
-                lineTo(13.2f, 8.2f)
-                cubicTo(15f, 8.2f, 16f, 6.6f, 15f, 5.2f)
-                cubicTo(14.2f, 4.1f, 12.4f, 4.4f, 12.2f, 5.9f)
+            contour {
+                moveTo(4f, 8f); lineTo(10f, 8f); cubicTo(14f, 8f, 12.3f, 1.5f, 8.7f, 4.3f)
+                moveTo(5.5f, 16f); lineTo(13f, 16f); cubicTo(17f, 16f, 15.3f, 22.5f, 11.7f, 19.7f)
             }
-            val mid = Path().apply {
-                moveTo(3.8f, 12f)
-                lineTo(17.8f, 12f)
-                cubicTo(19.8f, 12f, 20.4f, 9.6f, 18.9f, 8.5f)
-                cubicTo(17.8f, 7.7f, 16.2f, 8.3f, 16.2f, 9.7f)
+            contour(accent) {
+                moveTo(2.8f, 12f); lineTo(18f, 12f); cubicTo(23.8f, 12f, 20.4f, 3.4f, 16.3f, 7.8f)
             }
-            val bottom = Path().apply {
-                moveTo(3.8f, 15.8f)
-                lineTo(12.6f, 15.8f)
-                cubicTo(14.8f, 15.8f, 15.6f, 17.8f, 14.4f, 19.2f)
-                cubicTo(13.4f, 20.3f, 11.6f, 19.9f, 11.4f, 18.4f)
-            }
-            drawPath(top, color, style = stroke)
-            drawPath(mid, color, style = stroke)
-            drawPath(bottom, color.copy(alpha = 0.88f), style = stroke)
         }
         AdviceIcon.DUST -> {
-            val upper = Path().apply {
-                moveTo(4.2f, 10.2f)
-                cubicTo(8.2f, 7.8f, 12.4f, 12.6f, 16f, 10f)
-                quadraticTo(18.2f, 8.8f, 20.2f, 10.2f)
+            contour {
+                moveTo(5.5f, 9f); cubicTo(1f, 7f, 2f, 15f, 6f, 15.5f)
+                moveTo(18.5f, 9f); cubicTo(23f, 7f, 22f, 15f, 18f, 15.5f)
             }
-            val lower = Path().apply {
-                moveTo(4.8f, 14.8f)
-                cubicTo(8.6f, 12.6f, 12.8f, 17f, 16.4f, 14.6f)
-                quadraticTo(18f, 13.6f, 19.4f, 14.8f)
+            contour(fill = true) {
+                moveTo(5.5f, 7.4f); lineTo(12f, 4.8f); lineTo(18.5f, 7.4f); lineTo(18.5f, 13f)
+                quadraticTo(18.5f, 17.3f, 12f, 19.5f); quadraticTo(5.5f, 17.3f, 5.5f, 13f); close()
             }
-            drawPath(upper, color, style = stroke)
-            drawPath(lower, color.copy(alpha = 0.82f), style = stroke)
-            drawCircle(color.copy(alpha = 0.72f), radius = 0.9f, center = Offset(6.4f, 18.4f))
-            drawCircle(color.copy(alpha = 0.60f), radius = 0.8f, center = Offset(17.8f, 6.8f))
+            line(9f, 10f, 15f, 10f); line(10f, 13.6f, 14f, 13.6f)
         }
         AdviceIcon.PRESSURE -> {
-            drawArc(
-                color = color,
-                startAngle = 200f,
-                sweepAngle = 140f,
-                useCenter = false,
-                topLeft = Offset(4f, 5.4f),
-                size = Size(16f, 16f),
-                style = stroke,
-            )
-            drawLine(
-                color = color,
-                start = Offset(12f, 15.8f),
-                end = Offset(15.2f, 10.4f),
-                strokeWidth = GlyphSpec.StrokePrimary,
-                cap = StrokeCap.Round,
-            )
-            drawCircle(color, radius = 1.3f, center = Offset(12f, 15.8f))
+            drawArc(wash, 145f, 250f, true, Offset(3f, 4f), Size(18f, 18f))
+            drawArc(color, 145f, 250f, false, Offset(3f, 4f), Size(18f, 18f), style = stroke)
+            line(12f, 4f, 12f, 6f, color); line(5.6f, 6.6f, 7f, 8f, color)
+            line(12f, 13f, 16.9f, 8.2f); drawCircle(accent, 1.9f, Offset(12f, 13f))
+            line(8f, 19.5f, 16f, 19.5f, color)
         }
         AdviceIcon.WATER -> {
-            val drop = Path().apply {
-                moveTo(12f, 3.2f)
-                cubicTo(16.8f, 9.8f, 17.8f, 13.6f, 16f, 16.8f)
-                cubicTo(14.2f, 20.4f, 9.8f, 20.4f, 8f, 16.8f)
-                cubicTo(6.2f, 13.6f, 7.2f, 9.8f, 12f, 3.2f)
-                close()
+            contour(fill = true) {
+                moveTo(12f, 2.6f); cubicTo(10f, 5.6f, 5f, 10.1f, 5f, 14f)
+                cubicTo(5f, 23.4f, 19f, 23.4f, 19f, 14f)
+                cubicTo(19f, 10.1f, 14f, 5.6f, 12f, 2.6f); close()
             }
-            drawPath(drop, color, style = stroke)
-            drawLine(
-                color = color.copy(alpha = 0.46f),
-                start = Offset(9.6f, 13.2f),
-                end = Offset(9.0f, 15.4f),
-                strokeWidth = GlyphSpec.StrokePrimary,
-                cap = StrokeCap.Round,
-            )
+            contour(accent) { moveTo(8.8f, 14f); quadraticTo(8.8f, 16.8f, 11.6f, 17.2f) }
         }
         AdviceIcon.PULSE -> {
-            val path = Path().apply {
-                moveTo(2.8f, 12.4f)
-                lineTo(7.4f, 12.4f)
-                lineTo(9.8f, 7.6f)
-                lineTo(13.2f, 17.2f)
-                lineTo(15.6f, 12.4f)
-                lineTo(21.2f, 12.4f)
+            contour(fill = true) {
+                moveTo(12f, 7f); cubicTo(6f, -1f, -5f, 9f, 12f, 20.6f)
+                cubicTo(29f, 9f, 18f, -1f, 12f, 7f); close()
             }
-            drawPath(path, color, style = stroke)
+            contour(accent) {
+                moveTo(6.7f, 12.4f); lineTo(9.4f, 12.4f); lineTo(11f, 9.5f)
+                lineTo(13f, 15f); lineTo(14.6f, 12.4f); lineTo(17.3f, 12.4f)
+            }
         }
         AdviceIcon.SLEEP -> {
-            drawArc(
-                color = color,
-                startAngle = 70f,
-                sweepAngle = 240f,
-                useCenter = false,
-                topLeft = Offset(4.6f, 4.0f),
-                size = Size(14.6f, 15.6f),
-                style = Stroke(width = GlyphSpec.StrokeEmphasis, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-            drawLine(
-                color = color.copy(alpha = 0.86f),
-                start = Offset(17.4f, 6.4f),
-                end = Offset(20.2f, 6.4f),
-                strokeWidth = GlyphSpec.StrokePrimary,
-                cap = StrokeCap.Round,
-            )
-            drawLine(
-                color = color.copy(alpha = 0.68f),
-                start = Offset(18.8f, 8.4f),
-                end = Offset(20.8f, 8.4f),
-                strokeWidth = GlyphSpec.StrokePrimary,
-                cap = StrokeCap.Round,
-            )
+            contour(fill = true) {
+                moveTo(10f, 3.4f); cubicTo(6.7f, 11.3f, 13.3f, 17.1f, 20.6f, 14.3f)
+                cubicTo(18.6f, 22.4f, 7.3f, 23.1f, 4f, 15.1f)
+                quadraticTo(1f, 6.8f, 10f, 3.4f); close()
+            }
+            contour(accent) { moveTo(14.6f, 4.4f); lineTo(19.5f, 4.4f); lineTo(14.6f, 9.4f); lineTo(19.5f, 9.4f) }
         }
         AdviceIcon.SIGNAL -> {
-            drawLine(color, Offset(12f, 20.4f), Offset(12f, 11.4f), strokeWidth = GlyphSpec.StrokePrimary, cap = StrokeCap.Round)
-            drawCircle(color, radius = 1.7f, center = Offset(12f, 10.8f))
-            drawArc(
-                color = color,
-                startAngle = 205f,
-                sweepAngle = 130f,
-                useCenter = false,
-                topLeft = Offset(5.6f, 4.6f),
-                size = Size(12.8f, 12.8f),
-                style = stroke,
-            )
-            drawArc(
-                color = color.copy(alpha = 0.82f),
-                startAngle = 220f,
-                sweepAngle = 100f,
-                useCenter = false,
-                topLeft = Offset(8.4f, 7.4f),
-                size = Size(7.2f, 7.2f),
-                style = stroke,
-            )
+            for (radius in listOf(5.4f, 9.2f)) {
+                val origin = Offset(12f - radius, 10.8f - radius)
+                val area = Size(radius * 2, radius * 2)
+                for (angle in listOf(-44f, 136f)) drawArc(color, angle, 88f, false, origin, area, style = stroke)
+            }
+            line(12f, 11f, 12f, 20f); drawCircle(accent, 2.3f, Offset(12f, 10.8f))
+            line(9f, 20f, 15f, 20f, color)
         }
         AdviceIcon.OBSERVE -> {
-            val outline = Path().apply {
-                moveTo(2.8f, 12f)
-                quadraticTo(12f, 4.6f, 21.2f, 12f)
-                quadraticTo(12f, 19.4f, 2.8f, 12f)
+            contour(fill = true) {
+                moveTo(2.5f, 12f); quadraticTo(12f, -1.5f, 21.5f, 12f)
+                quadraticTo(12f, 25.5f, 2.5f, 12f); close()
             }
-            drawPath(outline, color, style = stroke)
-            drawCircle(color, radius = 3.0f, center = Offset(12f, 12f), style = stroke)
-            drawCircle(color, radius = 1.1f, center = Offset(12f, 12f))
+            drawCircle(accent, 3.2f, Offset(12f, 12f), style = stroke)
+            drawCircle(color, 1f, Offset(13.2f, 10.6f))
         }
         AdviceIcon.EQUIPMENT -> {
-            val path = Path()
-            repeat(6) { index ->
-                val a = Math.toRadians(60.0 * index - 30.0)
-                val px = 12f + cos(a).toFloat() * 8f
-                val py = 12f + sin(a).toFloat() * 8f
-                if (index == 0) path.moveTo(px, py) else path.lineTo(px, py)
-            }
-            path.close()
-            drawPath(path, color, style = stroke)
-            drawCircle(color, radius = 2.8f, center = Offset(12f, 12f), style = stroke)
+            contour { moveTo(8.5f, 7.5f); lineTo(9f, 4f); lineTo(15f, 4f); lineTo(15.5f, 7.5f) }
+            drawRoundRect(wash, Offset(3f, 7.5f), Size(18f, 12f), CornerRadius(2.4f))
+            drawRoundRect(color, Offset(3f, 7.5f), Size(18f, 12f), CornerRadius(2.4f), style = stroke)
+            line(3f, 12.5f, 21f, 12.5f, color)
+            line(8f, 11f, 8f, 14.4f); line(16f, 11f, 16f, 14.4f)
         }
         AdviceIcon.STORM -> {
-            val bolt = Path().apply {
-                moveTo(13.2f, 2.8f)
-                lineTo(7.4f, 12.8f)
-                lineTo(11.8f, 12.8f)
-                lineTo(10.2f, 21.2f)
-                lineTo(17f, 10.8f)
-                lineTo(12.4f, 10.8f)
-                close()
+            contour(fill = true) {
+                moveTo(6f, 15f); cubicTo(1.8f, 15f, 1.6f, 8.9f, 6f, 8.3f)
+                cubicTo(7.6f, 1.7f, 16.8f, 1.7f, 18.1f, 8.3f)
+                cubicTo(22.4f, 9f, 22.1f, 15f, 18f, 15f)
             }
-            drawPath(bolt, color, style = stroke)
+            contour(accent) { moveTo(13f, 10.3f); lineTo(9f, 15.6f); lineTo(14.8f, 15.6f); lineTo(11f, 21f) }
         }
     }
 }

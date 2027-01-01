@@ -1,5 +1,10 @@
 package com.xinghou.core.designsystem.component
 
+import com.xinghou.core.designsystem.theme.xinghouAnimateFloatAsState
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -59,9 +64,18 @@ fun SceneThumbnail(
             }
         }
         val image = snapshot
+        val reveal = key(requestToken) {
+            xinghouAnimateFloatAsState(
+                if (image == null) 0f else 1f, MotionTokens.Transition.cardPreview, "cardPreview",
+            )
+        }
+        val loading by remember(reveal) { derivedStateOf { reveal.value < 1f } }
         Box(modifier = Modifier.fillMaxSize()) {
+            if (loading || image == null) {
+                StaticSceneBackdrop(plan = plan, modifier = Modifier.fillMaxSize(), anchorY = 0.25f)
+            }
             if (image != null) {
-                Canvas(modifier = Modifier.fillMaxSize()) {
+                Canvas(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = reveal.value }) {
                     drawRect(
                         brush = Brush.verticalGradient(
                             colors = listOf(
@@ -83,15 +97,6 @@ fun SceneThumbnail(
                         anchorY = 0.5f,
                     )
                 }
-            } else {
-                StaticSceneBackdrop(
-                    plan = plan,
-                    modifier = Modifier.fillMaxSize(),
-                    overlayAlpha = 1f,
-                    // 与 GL 定格帧（drawImageCover 默认 anchorY=0.5）同一竖向锚点：
-                    // 静态回退 → GL 首帧交接无构图跳变（旧 0.25 顶部偏置与 GL 帧错位）。
-                    anchorY = 0.5f,
-                )
             }
         }
     }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -44,6 +45,7 @@ import kotlinx.coroutines.withContext
 class WeatherSceneStatus {
     var ready by mutableStateOf(false)
     var surfaceReady by mutableStateOf(false)
+    var staticReady by mutableStateOf(false)
     var failed by mutableStateOf(false)
     var surfaceLost by mutableStateOf(false)
 }
@@ -83,6 +85,7 @@ fun StaticSceneBackdrop(
     overlayAlpha: Float = 1f,
     fadeOutProvider: (() -> Pair<Float, Float>)? = null,
     anchorY: Float = 0.5f,
+    onReady: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val overlayName = plan.staticOverlayName()
@@ -91,6 +94,13 @@ fun StaticSceneBackdrop(
         produceState<ImageBitmap?>(initialValue = WeatherOverlayCache.peek(overlayName)) {
             value = WeatherOverlayCache.load(context, overlayName)
         }.value
+    }
+    // 静态档也等叠加纹理，不能把纯底色误报成已加载。资源缺失由开屏超时放行。
+    if (onReady != null && (overlayName == null || image != null)) {
+        LaunchedEffect(overlayName) {
+            androidx.compose.runtime.withFrameNanos { }
+            onReady()
+        }
     }
     val topColor = Color(plan.topArgb)
     val midColor = Color(plan.midArgb)
@@ -211,6 +221,8 @@ class WeatherSceneSessionHolder {
         session = null
         created = false
         status.ready = false
+        status.staticReady = false
+        status.failed = false
         status.surfaceReady = false
         status.surfaceLost = false
     }
@@ -243,6 +255,7 @@ fun WeatherSceneHost(
     session: SceneSession?,
     status: WeatherSceneStatus,
     frame: () -> SceneFrame,
+    handoffAlpha: State<Float>,
     modifier: Modifier = Modifier,
 ) {
     val tier = session?.tier ?: QualityTier.STATIC
@@ -285,18 +298,21 @@ fun WeatherSceneHost(
                 )
             }
         }
-        if (showFallback) {
+        // 首帧及重挂后渐退兜底。淡出完成直接卸载，不给常态帧增加离屏合成。
+        val fading by remember(handoffAlpha) { derivedStateOf { handoffAlpha.value > 0f } }
+        if (showFallback || fading) {
             // 无 GL 或 Surface 恢复期间也沿相同页距交叉淡变，不等 settledPage 才替换整屏。
             val plans by remember {
                 derivedStateOf { latestFrame().let { it.left.plan to it.right?.plan } }
             }
             StaticSceneBackdrop(
                 plan = plans.first,
+                onReady = if (!useGl && !status.staticReady) ({ status.staticReady = true }) else null,
                 fadeOutProvider = {
                     val current = latestFrame()
                     TransitionMask.fadeRange(current.heroFraction, current.left.scrollFraction)
                 },
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (showFallback) 1f else handoffAlpha.value },
             )
             plans.second?.let { right ->
                 StaticSceneBackdrop(
@@ -305,7 +321,9 @@ fun WeatherSceneHost(
                         val current = latestFrame()
                         TransitionMask.fadeRange(current.heroFraction, current.right?.scrollFraction ?: 0f)
                     },
-                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = latestFrame().rightWeight },
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        alpha = latestFrame().rightWeight * (if (showFallback) 1f else handoffAlpha.value)
+                    },
                 )
             }
         }

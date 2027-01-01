@@ -125,21 +125,25 @@ internal fun DrawScope.drawTexturedCloudVeil(
     strength: Float,
     tint: Color,
     parallaxFraction: Float = 0f,
+    near: Boolean = false,
 ) {
     // 使用真实体积云切片生成的云絮纹理等比铺满英雄区：通过源窗口平移+轻微放大实现漂移/视差，
     // 始终绘制在目标矩形内部（禁止负 dstOffset 过扫描，避免硬件合成竖向亮线）。
     val wPx = w.toInt().coerceAtLeast(1)
     val hPx = h.toInt().coerceAtLeast(1)
-    val sway = sin(t * 0.12f) * 0.55f
-    val pan = (sway + parallaxFraction * 0.75f).coerceIn(-1f, 1f)
+    val sway = if (near) sin(t * 0.18f) * 0.19f else sin(t * 0.12f) * 0.48f
+    val pan = (sway + parallaxFraction * (if (near) 1.54f else 0.67f)).coerceIn(-1f, 1f)
     drawImagePanCover(
         image = image,
         dstSize = IntSize(wPx, hPx),
         pan = pan,
-        zoom = 1.22f,
+        zoom = if (near) 1.65f else 1.22f,
         anchorY = 1f,
         continuousPan = true,
-        alpha = (strength * 0.42f).coerceIn(0f, 0.42f),
+        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
+            lerp(Color.White, tint, if (near) 0.65f else 0.40f), androidx.compose.ui.graphics.BlendMode.Modulate,
+        ),
+        alpha = (strength * (if (near) 1.42f else 0.42f)).coerceIn(0f, if (near) 0.90f else 0.42f),
     )
 }
 

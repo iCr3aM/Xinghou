@@ -1,6 +1,17 @@
 package com.xinghou.weather
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.captureToImage
+import com.xinghou.core.designsystem.component.AdviceGlyph
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
@@ -339,6 +350,36 @@ class XinghouUiBehaviorTest {
             }
         }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun eachAdviceGlyphHasDistinctTwoToneInkInsideTheGrid() {
+        val background = 0xff151922.toInt()
+        rule.setContent {
+            Column(Modifier.background(Color(background))) {
+                AdviceIcon.entries.chunked(4).forEach { row ->
+                    Row {
+                        row.forEach { icon ->
+                            AdviceGlyph(icon, Modifier.padding(8.dp).size(28.dp).testTag("advice_$icon"))
+                        }
+                    }
+                }
+            }
+        }
+        val signatures = mutableSetOf<Int>()
+        for (icon in AdviceIcon.entries) {
+            val bitmap = rule.onNodeWithTag("advice_$icon").captureToImage().asAndroidBitmap()
+            val w = bitmap.width
+            val pixels = IntArray(w * bitmap.height)
+            bitmap.getPixels(pixels, 0, w, 0, 0, w, bitmap.height)
+            fun channel(p: Int, shift: Int) = (p ushr shift) and 255
+            assertTrue("$icon 主轮廓", pixels.count { channel(it, 8) > 100 } > pixels.size / 16)
+            assertTrue("$icon 重点色", pixels.count { abs(channel(it, 16) - channel(it, 0)) > 32 } > pixels.size / 100)
+            assertTrue("$icon 触边", pixels.indices.none {
+                (it % w == 0 || it % w == w - 1 || it < w || it >= pixels.size - w) && pixels[it] != background
+            })
+            assertTrue("$icon 与其他建议重复", signatures.add(pixels.contentHashCode()))
+        }
     }
 
     @Test
@@ -684,7 +725,7 @@ class XinghouUiBehaviorTest {
                 holder.status.surfaceReady
             }
             val session = checkNotNull(holder.session)
-            fun pixels(kind: SceneKind, t: Float, stars: Boolean = true): IntArray {
+            fun pixels(kind: SceneKind, t: Float, stars: Boolean = true, height: Int = 720): IntArray {
                 val body = base.copy(scene = base.scene.copy(kind = kind), solarElevationDeg = -36.0, condition = "晴")
                 val spec = WeatherSceneAdapter.from(body, epochMillis = 0L)
                 val plan = FramePlanner.plan(spec, QualityTier.HIGH)
@@ -692,10 +733,11 @@ class XinghouUiBehaviorTest {
                 session.requestSnapshotFor(plan.copy(
                     starIntensity = if (stars) plan.starIntensity else 0f,
                     cloudBankLayers = emptyList(), hazeDensity = 0f,
-                ), 360, 720, 1f, opaque = true, timeSeconds = t) { if (it != null) ready.offer(it) }
+                ), 360, height, 1f, opaque = true, timeSeconds = t) { if (it != null) ready.offer(it) }
                 val bitmap = checkNotNull(ready.poll(5, java.util.concurrent.TimeUnit.SECONDS))
-                return IntArray(360 * 360).also {
-                    bitmap.getPixels(it, 0, 360, 0, 0, 360, 360)
+                val rows = minOf(height, 360)
+                return IntArray(360 * rows).also {
+                    bitmap.getPixels(it, 0, 360, 0, 0, 360, rows)
                     bitmap.recycle()
                 }
             }
@@ -709,6 +751,18 @@ class XinghouUiBehaviorTest {
             assertEquals("真空恒星不应呼吸", 0, changed(moon, pixels(vacuum, 0.43f)))
             val night = pixels(air, 0f)
             assertTrue("不能整片按秒循环", changed(night, pixels(air, 1f)) > 10)
+            // 同一世界宽 0.72，同一相位；卡片中心 0.185 对应 500px 高竖幅的第 92.5 行。
+            for (kind in listOf(SceneKind.SUN_PHOTOSPHERE, SceneKind.JUPITER_BANDS)) {
+                val sky = pixels(kind, 873.25f, height = 500)
+                val card = pixels(kind, 873.25f, height = 99)
+                val mismatch = card.indices.count { i ->
+                    val a = card[i]
+                    val b = sky[i + 43 * 360]
+                    abs(((a ushr 16) and 255) - ((b ushr 16) and 255)) > 5
+                }
+                assertTrue("$kind 卡片与首页相位或投影错位 $mismatch", mismatch < card.size / 100)
+                assertTrue("$kind 卡片不能为空", card.toSet().size > 100)
+            }
             val sun = SceneKind.SUN_PHOTOSPHERE
             assertTrue("外层等离子体应持续流动", changed(pixels(sun, 0f), pixels(sun, 0.6f)) > 1000)
         } finally {

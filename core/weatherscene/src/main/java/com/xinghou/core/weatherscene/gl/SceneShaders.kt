@@ -17,6 +17,7 @@ void main() {
 
     const val FRAGMENT: String = """#version 300 es
 precision highp float;
+precision highp int;
 in vec2 vUv;
 out vec4 fragColor;
 
@@ -24,6 +25,7 @@ uniform vec2 uResolution;
 uniform float uTime;
 uniform float uSwipeOffset;
 uniform float uAspect;
+uniform vec2 uSceneWindow;
 uniform float uParallax;
 uniform float uFadeStart;
 uniform float uFadeEnd;
@@ -92,14 +94,24 @@ float hash21(vec2 p) {
     return fract((p3.x + p3.y) * p3.z);
 }
 
+// 连续场只用整型格点。相邻单元的共享角点必须逐位相同，不能让浮点乘加误差经 fract 放大。
+float latticeValue(ivec2 cell) {
+    uvec2 k = uvec2(cell);
+    uint h = (k.x * 0x9e3779b1u) ^ (k.y * 0x85ebca77u) ^ 0xc2b2ae3du;
+    h = (h ^ (h >> 16u)) * 0x7feb352du;
+    h = (h ^ (h >> 15u)) * 0x846ca68bu;
+    h ^= h >> 16u;
+    return float(h >> 8u) * (1.0 / 16777216.0);
+}
+
 float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash21(i);
-    float b = hash21(i + vec2(1.0, 0.0));
-    float c = hash21(i + vec2(0.0, 1.0));
-    float d = hash21(i + vec2(1.0, 1.0));
+    ivec2 i = ivec2(floor(p));
+    vec2 f = p - vec2(i);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float a = latticeValue(i);
+    float b = latticeValue(i + ivec2(1, 0));
+    float c = latticeValue(i + ivec2(0, 1));
+    float d = latticeValue(i + ivec2(1, 1));
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
@@ -189,6 +201,8 @@ vec3 solarEnvelope(vec2 uv, float aspect, float t) {
         float bend = vnoise(vec2(axis * 12.0 - flow, normal * 24.0)) - 0.5;
         float strand = normal + bend * 0.012;
         float threads = vnoise(vec2(axis * 3.2 - flow, strand * 310.0 + layer * 80.0));
+        // 按目标像素覆盖的世界宽度压低亚像素细丝，窄卡片也保留喷发轮廓。
+        threads = mix(threads, 0.5, smoothstep(0.45, 1.3, 310.0 * uSceneWindow.y / uResolution.y));
         float pulse = vnoise(vec2(axis * 20.0 - flow * 9.0, strand * 72.0));
         float veil = exp(-abs(strand) * 30.0);
         float knots = smoothstep(0.56, 0.92, vnoise(vec2(abs(axis) * 32.0 - flow * 14.0, strand * 142.0)));
@@ -318,7 +332,7 @@ vec3 applyCloudBank(vec3 col, vec2 uv, float aspect) {
         // 用深度通道做内部视差二次采样：受光面与背面密度差产生体积明暗
         vec2 puv = suv + vec2((uv.x - 0.5) * 0.018 + (uSunPos.x - uv.x) * 0.028, (uv.y - 0.36) * 0.014) * (0.30 + tex.r);
         vec4 tex2 = sampleCloudBank(bank, puv, bias + 0.25);
-        float density = clamp(tex.b * (0.82 + 0.30 * tex2.b) * la.w, 0.0, 1.0);
+        float density = clamp(tex.a * tex.b * (0.82 + 0.30 * tex2.b) * la.w, 0.0, 1.0);
         // 云图 R 是逐像素深度；与云组的远近共同决定消隐窗口，不能只淡化整张天空。
         density *= layerPresence(0.56 * tex.r + 0.22 * fi);
         if (density <= 0.004) continue;
@@ -783,7 +797,7 @@ vec3 gasDeckScene(vec2 uv, float aspect, float t) {
 void main() {
     vec2 raw = clamp(vUv, 0.0, 1.0);
     vec2 uv = vec2(raw.x, 1.0 - raw.y);
-    float aspect = uAspect;
+    float aspect = uAspect * uSceneWindow.y;
     float y = uv.y;
 
     // 已彻底溶解的屏幕下部只需内容底色。两次绘制都跳过不可见的云、雨雪和噪声采样。
@@ -799,7 +813,7 @@ void main() {
     }
 
     // 滚动视差：仅小幅偏移场景采样坐标，不重建 Surface。
-    vec2 sceneUv = vec2(uv.x + uSwipeOffset * 0.085, clamp(uv.y + uParallax, 0.0, 1.0));
+    vec2 sceneUv = vec2(uv.x + uSwipeOffset * 0.085, clamp(uSceneWindow.x + uv.y * uSceneWindow.y + uParallax, 0.0, 1.0));
     vec3 col;
 
     if (uMode > 2.5 && uMode < 3.5) {

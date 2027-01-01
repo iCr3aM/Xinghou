@@ -94,6 +94,7 @@ fun DrawScope.drawImagePanCover(
     zoom: Float = 1f,
     anchorY: Float = 0.5f,
     continuousPan: Boolean = false,
+    colorFilter: ColorFilter? = null,
     alpha: Float = 1f,
     filterQuality: FilterQuality = FilterQuality.Medium,
 ) {
@@ -110,7 +111,7 @@ fun DrawScope.drawImagePanCover(
             translate(left = -shift) {
                 drawImage(
                     image, srcOffset = IntOffset(left, crop.top), srcSize = IntSize(crop.width + 2, crop.height),
-                    dstSize = IntSize(width.roundToInt(), dstSize.height), alpha = alpha, filterQuality = filterQuality,
+                    dstSize = IntSize(width.roundToInt(), dstSize.height), alpha = alpha, filterQuality = filterQuality, colorFilter = colorFilter,
                 )
             }
         }
@@ -122,6 +123,7 @@ fun DrawScope.drawImagePanCover(
         srcSize = IntSize(crop.width, crop.height),
         dstOffset = IntOffset.Zero,
         dstSize = dstSize,
+        colorFilter = colorFilter,
         alpha = alpha,
         filterQuality = filterQuality,
     )

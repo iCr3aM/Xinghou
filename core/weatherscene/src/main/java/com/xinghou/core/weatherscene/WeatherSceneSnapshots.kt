@@ -48,7 +48,18 @@ class WeatherSceneSnapshotCache(
     @Volatile
     var session: SceneSession? = null
 
+    // 进入管理时冻结整个列表的会话相位，预取、卡片和共享容器使用相同的时间键。
+    private var cardTimes: Map<String, Float> = emptyMap()
+
+    fun freezeCardTimes(plans: List<FramePlan>) {
+        val live = session ?: return
+        cardTimes = plans.associate { it.bodyId to live.sceneTime(it.bodyId) }
+    }
+
+    fun cardTime(plan: FramePlan): Float? = cardTimes[plan.bodyId]
+
     fun updateSession(newSession: SceneSession?) {
+        if (session !== newSession) cardTimes = emptyMap()
         session = newSession
     }
 
@@ -68,7 +79,7 @@ class WeatherSceneSnapshotCache(
     /**
      * 请求指定 [plan] 的定格帧；命中缓存时同步回调，未命中时后台排队渲染。
      * [opaque] = true 时关闭底部渐隐与内容色 scrim，输出不透明场景帧（卡片宽幅预览用）。
-     * [timeSeconds] 为空时：不透明卡帧用 [deterministicSceneTime]（静态预览，缓存稳定）；
+     * [timeSeconds] 为空时：不透明卡帧优先用本次进入管理时的冻结相位；
      * 竖屏帧取会话实际动画时间的分桶值，不能用另一套 wall clock 哈希代替。
      * 返回已缓存位图（或 null）。
      */
@@ -167,7 +178,7 @@ class WeatherSceneSnapshotCache(
 
     private fun defaultSceneTime(plan: FramePlan, opaque: Boolean, timeSeconds: Float?): Float =
         timeSeconds ?: if (opaque) {
-            deterministicSceneTime(plan.bodyId, clock())
+            cardTime(plan) ?: deterministicSceneTime(plan.bodyId, clock())
         } else {
             session?.snapshotTime(plan.bodyId) ?: deterministicSceneTime(plan.bodyId, clock())
         }

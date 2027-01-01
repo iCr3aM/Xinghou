@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.tokens.MotionTokens
+import com.xinghou.core.designsystem.theme.tokens.ComponentTokens
 import com.xinghou.core.weatherscene.FramePlan
 import com.xinghou.core.weatherscene.LocalWeatherSceneSnapshots
 import com.xinghou.core.weatherscene.cardSnapshotSize
@@ -261,20 +262,20 @@ fun SceneHeroTransitionOverlay(
             SceneHeroDirection.EXPAND_TO_HERO -> current.fromRect
             SceneHeroDirection.COLLAPSE_TO_CARD -> state.collapseTargetRect
         }
-        // 卡片目标尚未布局时按管理页卡片常规宽高比 (约 3.06) 预取，避免首帧等待。
+        // 卡片目标尚未布局时按管理页卡片常规宽高比 (约 3.7) 预取，避免首帧等待。
         val cardAspect = if (cardRect.width > 0f && cardRect.height > 0f) {
             cardRect.width / cardRect.height
         } else {
-            3.06f
+            3.7f
         }
         val (cardWidth, cardHeight) = cardSnapshotSize(
-            (cardAspect * 112f).roundToInt().coerceAtLeast(1),
-            112,
+            (cardAspect * ComponentTokens.Manage.cardHeight.value).roundToInt().coerceAtLeast(1),
+            ComponentTokens.Manage.cardHeight.value.roundToInt(),
             current.plan.tier,
         )
         // 卡片宽高落定可能重启此 effect；保留已取到的源帧，旧尺寸/旧路由迟到的结果不得覆盖它。
         if (snapshots != null) {
-            snapshots.request(current.plan, heroWidth, heroHeight, heroFraction) { image ->
+            snapshots.request(current.plan, heroWidth, heroHeight, heroFraction, timeSeconds = snapshots.cardTime(current.plan)) { image ->
                 if (isActive && state.active === current && image != null) heroSnapshot = image
             }
             snapshots.request(current.plan, cardWidth, cardHeight, heroFraction, opaque = true) { image ->
@@ -354,7 +355,8 @@ fun SceneHeroTransitionOverlay(
                     image = heroImage,
                     dstOffset = dstOffset,
                     dstSize = dstSize,
-                    anchorY = 0f,
+                    // 收窄时保持视线靠近卡片采样中心；铺满 Hero 后回到屏幕顶端。
+                    anchorY = 0.11f * (1f - heroWeight(p, active.direction)),
                     alpha = if (wideCardImage != null) heroWeight(p, active.direction) else 1f,
                 )
             }

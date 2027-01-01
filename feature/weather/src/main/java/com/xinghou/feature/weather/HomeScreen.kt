@@ -82,6 +82,7 @@ import com.xinghou.feature.weather.sheet.LifeAdviceSheet
 import com.xinghou.core.designsystem.theme.LocalMotionEnabled
 import com.xinghou.core.designsystem.theme.MotionAnimatedVisibility
 import com.xinghou.core.designsystem.theme.xinghouAnimateColorAsState
+import com.xinghou.core.designsystem.theme.xinghouAnimateFloatAsState
 import com.xinghou.core.designsystem.theme.tokens.AdaptiveTextTokens
 import com.xinghou.core.designsystem.theme.tokens.heroHeightDp
 import com.xinghou.core.designsystem.theme.tokens.LayoutTokens
@@ -142,6 +143,14 @@ import com.xinghou.feature.weather.home.WeatherAlertCard
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.floor
+
+// 只由页距决定，回拖时完全可逆。读数先隐，标题与状态在翻过半页时交接。
+internal fun heroInk(distance: Float, temperature: Boolean): Float {
+    val start = if (temperature) 0.05f else 0.27f
+    val end = if (temperature) 0.46f else 0.50f
+    val t = ((kotlin.math.abs(distance) - start) / (end - start)).coerceIn(0f, 1f)
+    return 1f - t * t * (3f - 2f * t)
+}
 
 internal data class HomeBackdropColors(val top: Color, val mid: Color, val bottom: Color)
 
@@ -264,6 +273,12 @@ fun HomeScreen(
         val compact = config.screenWidthDp < 360
         val wide = config.screenWidthDp >= 600
         val landscape = config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val pagePadding = when {
+            wide -> LayoutTokens.pageHorizontalPaddingWide
+            compact -> LayoutTokens.pageHorizontalPaddingCompact
+            else -> LayoutTokens.pageHorizontalPadding
+        }
+        val contentWidthDp = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2
         val statusBarInset = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
         val textScale = with(density) {
             AdaptiveTextTokens.RowLabel.base.lineHeight.toDp()
@@ -294,6 +309,7 @@ fun HomeScreen(
         }
         var heroBounds by remember { mutableStateOf(Rect.Zero) }
         val openManageWithTransition: () -> Unit = {
+            snapshots?.freezeCardTimes(pagePlans)
             if (motionEnabled && heroBounds.width > 0f && heroBounds.height > 0f) {
                 heroTransition?.playCollapse(heroBounds, activePlan)
             }
@@ -498,10 +514,21 @@ fun HomeScreen(
                 WeatherSceneHost(
                     session = sceneSession,
                     status = sceneStatus,
+                    handoffAlpha = xinghouAnimateFloatAsState(
+                        if (sceneStatus.surfaceReady) 0f else 1f,
+                        if (sceneStatus.surfaceReady) MotionTokens.Transition.firstFrame else androidx.compose.animation.core.snap(),
+                        "sceneHandoff",
+                    ),
                     frame = if (useSnapshots) {
                         { SceneFrame.single(ScenePage(activePlan, scrollBridges[activePageIndex].fraction.floatValue), heroFraction) }
                     } else viewport,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        // 卡片尚在原位时，背景只保留色板，避免同时看到两套天空。
+                        val state = heroTransition
+                        alpha = if (state?.active?.direction == SceneHeroDirection.EXPAND_TO_HERO) {
+                            ((state.progress - 0.34f) / 0.5f).coerceIn(0f, 1f)
+                        } else 1f
+                    },
                 )
                 if (useSnapshots) {
                     PageSwipeBackdrop(
@@ -529,6 +556,18 @@ fun HomeScreen(
                         ))
                     }
                 })
+                // LazyColumn 会裁剪越界的子项，不能用反向位移抵消横移。拖动时只在窗口画最近一页，
+                // 保留列表里的布局、点击和语义。窗口副本没有指针处理器，不拦截下一次滑动。
+                val pinnedPage by remember(pagerState, motionEnabled, scrollBridges) {
+                    derivedStateOf {
+                        // 任一侧已纵滚时让标题随对应列表一起走，避免覆盖另一页的吸顶栏或正文。
+                        if (!motionEnabled || !pagerState.isScrollInProgress) return@derivedStateOf null
+                        val swipe = swipeFrame(pagerState.currentPage, pagerState.currentPageOffsetFraction, scrollBridges.size)
+                        if (scrollBridges[swipe.leftPage].fraction.floatValue == 0f &&
+                            scrollBridges[swipe.rightPage].fraction.floatValue == 0f
+                        ) pagerState.currentPage else null
+                    }
+                }
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
@@ -548,6 +587,10 @@ fun HomeScreen(
                             unit = unit,
                             heroHeight = heroHeight,
                             statusBarInsetDp = statusBarInset,
+                            pagePadding = pagePadding,
+                            contentWidthDp = contentWidthDp,
+                            landscape = landscape,
+                            pinned = pinnedPage != null,
                             pagePlan = pagePlans.getOrElse(pageIndex) { activePlan },
                             scrollBridge = scrollBridges[pageIndex],
                             heroTransition = heroTransition,
@@ -563,6 +606,27 @@ fun HomeScreen(
                             onOpenSettings = onOpenSettings,
                             onAdviceClick = { overlay = HomeOverlay.LifeAdvice(it, pageBody.id) },
                             onOpenAlerts = { initialId -> overlay = HomeOverlay.Alerts(initialId, pageBody.id) },
+                        )
+                    }
+                }
+
+                pinnedPage?.takeIf { it in pages.indices }?.let { index ->
+                    val page = pages[index]
+                    androidx.compose.runtime.key(page.id) {
+                        HomeHero(
+                            body = page,
+                            scene = remember(page) { SceneThemeResolver.resolve(page) },
+                            heroHeight = heroHeight,
+                            contentWidthDp = contentWidthDp,
+                            contentInset = pagePadding,
+                            maxTempOverride = if (landscape) 64f else null,
+                            unit = unit,
+                            paused = true,
+                            heroSemanticsHidden = true,
+                            onTitleClick = {},
+                            onToggleUnit = {},
+                            swipeDistance = { pagerState.currentPage - index + pagerState.currentPageOffsetFraction },
+                            modifier = Modifier.fillMaxWidth().height(heroHeight),
                         )
                     }
                 }
@@ -674,6 +738,10 @@ private fun HomePageContent(
     unit: TemperatureUnit,
     heroHeight: Dp,
     statusBarInsetDp: Dp,
+    pagePadding: Dp,
+    contentWidthDp: Dp,
+    landscape: Boolean,
+    pinned: Boolean,
     pagePlan: FramePlan,
     scrollBridge: SceneScrollBridge,
     heroTransition: SceneHeroTransitionState?,
@@ -705,17 +773,6 @@ private fun HomePageContent(
             listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > headerThresholdPx
         }
     }
-    val config = LocalConfiguration.current
-    val screenWidthDp = config.screenWidthDp.dp
-    val compact = config.screenWidthDp < 360
-    val wide = config.screenWidthDp >= 600
-    val landscape = config.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val pagePadding = when {
-        wide -> LayoutTokens.pageHorizontalPaddingWide
-        compact -> LayoutTokens.pageHorizontalPaddingCompact
-        else -> LayoutTokens.pageHorizontalPadding
-    }
-    val contentWidthDp = minOf(screenWidthDp, LayoutTokens.contentMaxWidth) - pagePadding * 2
     // 首页正文在场景基本铺开后按 layer 阶段淡入，不触发整页重组（对齐小米 _contentOpacity 时序）。
     val contentReveal: () -> Float = {
         val state = heroTransition
@@ -809,7 +866,7 @@ private fun HomePageContent(
                                 // 仅在 layer 阶段读取转场进度：卡片放大时首页文字渐入，不重组整页内容。
                                 val state = heroTransition
                                 val active = state?.active
-                                alpha = if (isActiveHero && state != null && active != null &&
+                                alpha = if (pinned) 0f else if (isActiveHero && state != null && active != null &&
                                     active.direction == SceneHeroDirection.EXPAND_TO_HERO
                                 ) {
                                     ((state.progress - 0.35f) / 0.65f).coerceIn(0f, 1f)

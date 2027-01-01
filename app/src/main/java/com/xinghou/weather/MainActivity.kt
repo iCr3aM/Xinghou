@@ -12,7 +12,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.ExitTransition
+import com.xinghou.core.designsystem.theme.tokens.MotionTokens
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import com.xinghou.core.weatherscene.WeatherSceneSessionHolder
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -73,34 +77,32 @@ class MainActivity : ComponentActivity() {
             }
             var showSplash by remember { mutableStateOf(true) }
             var navReady by remember { mutableStateOf(false) }
+            val sceneHolder = remember { WeatherSceneSessionHolder() }
             androidx.compose.runtime.LaunchedEffect(Unit) {
-                // 两段式首屏：开屏保持到目录就绪且选中目的地天气可用（最短 480ms），再切入首页。
                 kotlinx.coroutines.coroutineScope {
-                    val minSplash = if (motionEnabled) {
-                        launch { kotlinx.coroutines.delay(480L) }
-                    } else {
-                        null
-                    }
+                    // 数据、首页布局和着色器预热与开屏重叠。编译就绪不代表 Surface 已提交首帧。
+                    val minSplash = launch { if (motionEnabled) kotlinx.coroutines.delay(480L) }
                     kotlinx.coroutines.withTimeoutOrNull(2500L) {
                         container.weatherRepository.observeReady().first { it }
-                        container.weatherRepository.observeSelectedBody()
-                            .filterNotNull()
-                            .first()
+                        container.weatherRepository.observeSelectedBody().filterNotNull().first()
+                        navReady = true
+                        kotlinx.coroutines.withTimeoutOrNull(850L) {
+                            val status = sceneHolder.status
+                            snapshotFlow { status.surfaceReady || status.staticReady }.first { it }
+                        }
+                        withFrameNanos { }
                     }
-                    minSplash?.join()
+                    navReady = true
+                    minSplash.join()
                 }
-                navReady = true
                 showSplash = false
             }
             XinghouTheme(motionEnabled = motionEnabled) {
                 Box(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
-                    // 开屏覆盖期间不组合首页十个目的地的完整页面，消除启动期主线程阻塞。
-                    if (navReady) XinghouNavHost(container = container)
+                    if (navReady) XinghouNavHost(container = container, sceneHolder = sceneHolder)
                     MotionAnimatedVisibility(
                         visible = showSplash,
-                        // 开屏为全不透明表面：淡出会让首页从背后透出（透底闪烁）。
-                        // 数据就绪后硬切进首页——首页已组合完毕，单帧替换无空白窗口。
-                        exit = ExitTransition.None,
+                        exit = fadeOut(MotionTokens.Transition.splashReveal),
                     ) {
                         SplashScreen(motionEnabled = motionEnabled)
                     }

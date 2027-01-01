@@ -16,6 +16,10 @@ import com.xinghou.core.weatherscene.TransitionMask
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
+// 横卡取上层天气的一个等比视窗，不把整片纵深压入短边。竖屏（含离屏对照帧）不裁切。
+internal fun sceneSpan(aspect: Float, opaque: Boolean): Float =
+    if (opaque && aspect > 1f) 0.72f / aspect else 1f
+
 /**
  * 单程序 GLES 3.0 渲染程序：编译统一着色器、上传程序化云图集与噪声 LUT 并逐帧下发 [FramePlan]。
  * 所有纹理启动时一次性上传缓存，帧内不创建任何 GL 对象。
@@ -87,7 +91,10 @@ internal class SceneGlProgram(private val assets: AssetManager) {
     }
 
     private fun loadTexture(path: String, repeat: Boolean, mipmap: Boolean): Int {
-        val bitmap: Bitmap = assets.open(path).use { BitmapFactory.decodeStream(it) }
+        // 云的 RGB 为深度、受光和密度，而非已乘覆盖率的显示颜色。
+        val cloud = path.startsWith("weatherscene/cloud_")
+        val options = BitmapFactory.Options().apply { inPremultiplied = !cloud && !path.endsWith("noise_lut.png") }
+        val bitmap: Bitmap = assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
             ?: throw SceneGlException("asset decode failed: $path")
         val textures = IntArray(1)
         GLES20.glGenTextures(1, textures, 0)
@@ -97,7 +104,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
         val wrap = if (repeat) GLES20.GL_REPEAT else GLES20.GL_CLAMP_TO_EDGE
         GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, wrap)
-        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, wrap)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, if (cloud) GLES20.GL_CLAMP_TO_EDGE else wrap)
         GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
         if (mipmap) GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0)
@@ -238,7 +245,10 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         setVec2("uResolution", width.toFloat(), height.toFloat())
         setFloat("uTime", timeSeconds)
         setFloat("uSwipeOffset", swipeOffset)
-        setFloat("uAspect", width.toFloat() / height.toFloat())
+        val aspect = width.toFloat() / height
+        val span = sceneSpan(aspect, opaque)
+        setFloat("uAspect", aspect)
+        setVec2("uSceneWindow", (0.185f - span * 0.5f).coerceAtLeast(0f), span)
         setFloat("uParallax", (scrollFraction * heroFraction * 0.30f).coerceIn(0f, 0.30f))
         val (fadeStart, fadeEnd) = TransitionMask.fadeRange(heroFraction, scrollFraction)
         // 不透明卡片帧：让 fade/scrim 溶解窗口落在屏幕之外，保留完整云层与光照。
@@ -448,7 +458,7 @@ internal class SceneGlProgram(private val assets: AssetManager) {
         const val GL_FRAMEBUFFER_COMPLETE = 0x8CD5
 
         val UNIFORM_NAMES = arrayOf(
-            "uResolution", "uTime", "uSwipeOffset", "uAspect", "uParallax", "uFadeStart", "uFadeEnd", "uFullBleed", "uLite",
+            "uResolution", "uTime", "uSwipeOffset", "uAspect", "uSceneWindow", "uParallax", "uFadeStart", "uFadeEnd", "uFullBleed", "uLite",
             "uTop", "uMid", "uBottom", "uContentTop", "uContentMid", "uContentBottom",
             "uSunColor", "uHazeColor", "uCloudLight", "uCloudDark", "uCloudColor",
             "uSunPos", "uSunAngularDeg", "uMoonPos", "uMode", "uDeckStyle", "uDaylight", "uTwilight", "uNight", "uExposure",

@@ -45,7 +45,7 @@ private fun NavHostController.navigateHomeClearingStack() {
 }
 
 @Composable
-fun XinghouNavHost(container: XinghouContainer) {
+fun XinghouNavHost(container: XinghouContainer, sceneHolder: WeatherSceneSessionHolder) {
     val navController = rememberNavController()
     val motionEnabled = LocalMotionEnabled.current
     val pageFade = motionSpec(
@@ -64,12 +64,13 @@ fun XinghouNavHost(container: XinghouContainer) {
             easing = MotionTokens.EasingEmphasized,
         ),
     )
+    val underCard = motionSpec(motionEnabled, MotionTokens.Transition.underCard)
+    val retainSource = motionSpec(motionEnabled, MotionTokens.Transition.retainSource)
     val pageOut = motionSpec(
         motionEnabled,
         tween<Float>(MotionTokens.Transition.pageFade.durationMillis, easing = MotionTokens.EasingEffects),
     )
     // 会话提升到导航层：进入管理/添加页时仅分离 Surface，返回首页续用同一 EGL 上下文与纹理。
-    val sceneHolder = remember { WeatherSceneSessionHolder() }
     val sceneTransition = remember { SceneHeroTransitionState() }
     val snapshotCache = remember { WeatherSceneSnapshotCache() }
     DisposableEffect(sceneHolder) {
@@ -100,7 +101,12 @@ fun XinghouNavHost(container: XinghouContainer) {
                     }
                 },
                 exitTransition = {
-                    fadeOut(pageOut)
+                    // 给共享容器留出目标首轮布局的时间，不能在锚点生成前先撤下来源页。
+                    when {
+                        initialState.destination.route == Routes.HOME && targetState.destination.route == Routes.MANAGE -> fadeOut(underCard)
+                        sceneTransition.active != null -> fadeOut(retainSource)
+                        else -> fadeOut(pageOut)
+                    }
                 },
                 popEnterTransition = {
                     if (initialState.destination.route == Routes.MANAGE &&
@@ -112,7 +118,7 @@ fun XinghouNavHost(container: XinghouContainer) {
                     }
                 },
                 popExitTransition = {
-                    fadeOut(pageOut)
+                    fadeOut(if (sceneTransition.active != null) retainSource else pageOut)
                 },
             ) {
                 composable(Routes.HOME) {

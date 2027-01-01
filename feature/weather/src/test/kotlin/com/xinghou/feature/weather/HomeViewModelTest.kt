@@ -1,6 +1,7 @@
 package com.xinghou.feature.weather
 
 import com.xinghou.core.domain.destinations.SavedDestinations
+import com.xinghou.feature.weather.home.cloudCrossing
 import com.xinghou.core.domain.repository.SettingsRepository
 import com.xinghou.core.domain.repository.WeatherRepository
 import com.xinghou.core.model.AlertSeverity
@@ -38,6 +39,26 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
+    @Test fun closeCloudCrossesBothDirectionsBeforeMidpoint() {
+        assertEquals(0f, cloudCrossing(0f))
+        assertEquals(0f, cloudCrossing(1f))
+        assertEquals(1f, cloudCrossing(0.30f))
+        assertEquals(cloudCrossing(0.42f), cloudCrossing(-0.42f))
+        assertTrue(cloudCrossing(0.5f) > 0f)
+    }
+
+    @Test fun swipeReadingsFadeBeforeTitleAndNeverOverlap() {
+        assertEquals(1f, heroInk(0f, temperature = true))
+        assertTrue(heroInk(0.26f, true) < heroInk(0.26f, false))
+        for (i in 0..100) {
+            val t = i / 100f
+            for (temp in listOf(false, true)) {
+                assertEquals(heroInk(t, temp), heroInk(-t, temp))
+                assertEquals(0f, heroInk(t, temp) * heroInk(t - 1f, temp))
+            }
+        }
+    }
+
     private val dispatcher = StandardTestDispatcher()
 
     @Before

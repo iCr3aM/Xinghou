@@ -18,6 +18,23 @@ import org.junit.Test
 import java.io.File
 
 class WeatherSceneModelTest {
+    @Test fun continuousFieldsShareExactIntegerCorners() {
+        val shader = com.xinghou.core.weatherscene.gl.SceneShaders.FRAGMENT
+        val noise = shader.substringAfter("float vnoise(vec2 p)").substringBefore("float fbm2")
+        assertTrue(shader.contains("precision highp int;"))
+        assertFalse(noise.contains("hash21("))
+        assertEquals(4, noise.split("latticeValue(").size - 1)
+    }
+
+    @Test fun cardUsesHeroWindowWithoutDistortingWorldUnits() {
+        for (aspect in listOf(1.2f, 3.2f, 4f, 6f)) {
+            val span = com.xinghou.core.weatherscene.gl.sceneSpan(aspect, opaque = true)
+            assertEquals(0.72f, span * aspect, 0.0001f)
+            assertEquals(1f, com.xinghou.core.weatherscene.gl.sceneSpan(aspect, opaque = false))
+        }
+        assertEquals(1f, com.xinghou.core.weatherscene.gl.sceneSpan(0.5f, opaque = true))
+    }
+
 
     private fun body(
         id: String = "earth-beijing",
